@@ -8,6 +8,17 @@ class org.flashNight.arki.skill.SkillPanelServiceTest {
     private static var failed:Number = 0;
 
     public static function runAllTests():Void {
+        var hadSaveOwner:Boolean = Object.prototype.hasOwnProperty.call(_root, "存档系统");
+        var savedOwner:Object = _root.存档系统;
+        try {
+            runIsolatedTests();
+        } finally {
+            if (hadSaveOwner) _root.存档系统 = savedOwner;
+            else delete _root.存档系统;
+        }
+    }
+
+    private static function runIsolatedTests():Void {
         passed = failed = 0;
         testInstallRegistersCommandsAndBridges();
         testManageOpenUsesStrictJson();
@@ -602,6 +613,7 @@ class org.flashNight.arki.skill.SkillPanelServiceTest {
         var trainerCatalog:Object = {}; trainerCatalog[0] = "闪现"; trainerCatalog[3] = "刀技";
         var npc:Object = {_name:"技能教师", 可学的技能:trainerCatalog};
         r.gameworld[npc._name] = npc;
+        _root.存档系统 = r.存档系统;
         SkillLoadoutService.testOnlyUseRoot(r);
         SkillPanelService.install();
         return {root:r, npc:npc};

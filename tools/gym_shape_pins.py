@@ -14,7 +14,7 @@ else:
     from skill_catalog.swf import _movie, _Sprite
 
 
-SWF = '02ee06a4a4e09a7c6b7c2db3f67d3feff7a3016230fea0bf08b8122753b804a8'
+SWF = 'bbfb163be47a796654858fabcf32ec10cce74165de4ad42bf1c7e32e8ad8af3d'
 JAR = '7f75b47152d955be5ccc853eb259a1a7910ea9a0bd2b41cf9b9085bcfb003952'
 PAYLOADS = {
     'shape/Symbol 621':'f9370a979d2778724bba759270abe9a12ee5604a38f8c5524340b65d9fd699f3',

@@ -44,6 +44,26 @@ namespace CF7Launcher.Tasks
         }
         public void SetPostToWeb(Action<string> post) { _post = post; }
         public void SetInvoker(Action<Action> invoke) { _invoke = invoke; }
+        internal bool AdmitModeChange(CF7Launcher.Save.JsonSaveRequest request)
+        {
+            lock (_gate)
+            {
+                if (_disposed || request.Kind != "settings" || request.Attempt != 1
+                    || _unresolvedToken != request.OperationId || _unresolvedMode == null || !_unresolvedTarget.HasValue)
+                    return false;
+                string patch = new JObject { ["mode"] = _unresolvedMode, ["targetMinutes"] = _unresolvedTarget.Value }
+                    .ToString(Newtonsoft.Json.Formatting.None);
+                if (request.Patch != patch) return false;
+                var data = CF7Launcher.Save.JsonSaveSnapshot.ParseBusinessData(request.Data);
+                if (!CF7Launcher.Save.SettingsCanonical.TryEncodeRawSave(data, out _)) return false;
+                var settings = data["others"]["设置"];
+                bool frozen = _unresolvedMode == "frozen", enabled = _unresolvedMode != "always_day";
+                if (!JToken.DeepEquals(settings["开启昼夜系统"], new JValue(enabled))
+                    || !JToken.DeepEquals(settings["暂停昼夜系统"], new JValue(frozen))) return false;
+                return !enabled || JToken.DeepEquals(data["ext"]?["dayNight"]?[frozen ? "frozenMinutes" : "flowMinutes"],
+                    new JValue(_unresolvedTarget.Value));
+            }
+        }
         public void ClearPending() { lock (_gate) _pending.Clear(); }
         public void Dispose() { lock (_gate) { _disposed = true; _pending.Dispose(); } }
 
@@ -128,12 +148,14 @@ namespace CF7Launcher.Tasks
                 bool rejected = Integer(message?["v"], 1, 1) && Text(message?["operation"]) == entry.Cmd
                     && Text(message?["token"]) == entry.Token && message?["success"]?.Type == JTokenType.Boolean
                     && !message.Value<bool>("success") && DefinitiveErrors.Contains(Text(message["error"]) ?? "");
-                if (state || rejected)
+                bool awaitingArchive = Text(message?["error"])=="save_pending" && entry.Token==_unresolvedToken
+                    && Text(message["token"])==entry.Token && Text(message["operation"])==entry.Cmd;
+                if (state || rejected || awaitingArchive)
                 {
                     response = (JObject)message.DeepClone();
                     if (state) response["supportsModeSwitch"] = true;
                     // 只有原 token 的完整状态或本轮明确拒绝才能消除未知结果。
-                    if (entry.Token == _unresolvedToken && (state || entry.IsWrite))
+                    if (!awaitingArchive && entry.Token == _unresolvedToken && (state || entry.IsWrite))
                     { _unresolvedToken = null; _unresolvedTarget = null; _unresolvedMode = null; }
                 }
                 else response = new JObject { ["success"] = false, ["error"] = "malformed_response" };

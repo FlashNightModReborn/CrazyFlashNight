@@ -3,7 +3,7 @@
 // Run from a late-game cf7_agent_* room seed with visuals on and six free bag cells.
 // The source slot is never entered. All actions target the new isolated clone.
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
+const {readSlot, assertVacantClone} = require('./lib/harness-save-files');
 const path = require('node:path');
 const {randomUUID} = require('node:crypto');
 const {setTimeout: delay} = require('node:timers/promises');
@@ -17,13 +17,12 @@ const asset = ['萨姆地狱火箭弹', '萨姆制导火箭弹', '毁灭者穿�
 async function run(seed) {
   assertAgentSlot(seed);
   const slot = 'cf7_agent_s4_' + randomUUID().replace(/-/g,'').slice(0,14);
-  const savePath = name => path.join(root, 'saves', name + '.json');
-  const source = JSON.parse(fs.readFileSync(savePath(seed), 'utf8'));
+  const {data:source} = readSlot(root,seed);
   assert.ok(source[0][3] >= 60 && source.others.设置.是否视觉元素 !== false, 'need level 60 and visuals');
   const inv = source.inventory;
   const existing = [inv.装备栏.长枪, ...Object.values(inv.背包)].filter(Boolean);
   assert.ok(!existing.some(i => guns.includes(i.name)), 'seed already contains a test gun');
-  assert.ok(!fs.existsSync(savePath(slot)));
+  assertVacantClone(root,slot);
   const client = createMcpServer({projectRoot:root});
   const baseline = snapshotPlayerSaves(root);
   const report = {slot, shots:[], passed:false};
@@ -157,13 +156,13 @@ async function run(seed) {
     try {
       if (entered) {
         const exit = await call('session_save_and_exit',{timeoutMs:45000});
-        assert.ok(exit.exitedCleanly && exit.saveAndExitResult?.shadowConfirmed && exit.playerSaveIntegrity?.ok);
+        assert.ok(exit.exitedCleanly && exit.saveAndExitResult?.commitConfirmed && exit.playerSaveIntegrity?.ok);
         report.cleanExit=true;
         if (tested) await call('save_delete',{slot});
       } else {
         const s = await client.orchestrator.status();
         if (s.launch?.launchState==='Error' && !s.flashPid && !s.launch.saveRuntime && s.launch.save?.slot===slot)
-          await client.orchestrator.shutdownSession({forceOnTimeout:false});
+          await client.orchestrator.shutdownSession();
       }
       const check = verifyPlayerSavesUnchanged(baseline);
       assert.ok(check.ok);

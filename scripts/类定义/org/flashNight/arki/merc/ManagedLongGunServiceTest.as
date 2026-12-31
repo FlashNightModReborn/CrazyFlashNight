@@ -24,6 +24,15 @@ class org.flashNight.arki.merc.ManagedLongGunServiceTest {
     private static var failed:Number = 0;
 
     public static function runAllTests():Void {
+        var admission:Object = org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
+        try {
+            runIsolatedTests();
+        } finally {
+            org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(admission);
+        }
+    }
+
+    private static function runIsolatedTests():Void {
         passed = 0;
         failed = 0;
         trace("=== ManagedLongGunServiceTest start ===");
@@ -1218,10 +1227,10 @@ class org.flashNight.arki.merc.ManagedLongGunServiceTest {
                     && _root.金钱 == 1000
                     && poisonFaultUnit.淬毒 == undefined
                     && poisonFaultUnit.已常驻淬毒 === false
-                    && _root.存档系统.dirtyMark === false
+                    && _root.存档系统.dirtyMark === true
                     && poisonReceipts.length == 0
                     && org.flashNight.arki.item.PlayerAssetTransaction.current() == null,
-                "常驻淬毒 record 后 marker fault exact 恢复金币/毒性/marker/dirty 并清 frame");
+                "常驻淬毒 record 后 marker fault exact 恢复金币/毒性/marker，仍待存并清 frame");
             var poisonUnrestorableUnit:Object = {
                 延迟常驻淬毒结算:false,
                 宠物属性:{常驻淬毒:{来源:"玩家", 启用:true}},
@@ -1704,11 +1713,11 @@ class org.flashNight.arki.merc.ManagedLongGunServiceTest {
                     && stoneCollection.getValue("战宠灵石") == 20
                     && _root.宠物信息[0][1] == 5
                     && _root.宠物信息[0][5].宠物升级所需经验 == 5000
-                    && _root.存档系统.dirtyMark === false
+                    && _root.存档系统.dirtyMark === true
                     && levelReceipts.length == 0
                     && org.flashNight.arki.item.PlayerAssetTransaction.current() == null
                     && Number(EventBus.getInstance()["_dispatchDepth"]) == 0,
-                "升级扣石 listener fault exact 恢复灵石/等级/dirty 并丢弃 partial receipt");
+                "升级扣石 listener fault exact 恢复灵石/等级，仍待存并丢弃 partial receipt");
             stoneCollection.setDispatcher(null);
             var levelRecovered:Object = PetPanelService.levelUpSlot(0);
             check(levelRecovered.success === true
@@ -1756,11 +1765,11 @@ class org.flashNight.arki.merc.ManagedLongGunServiceTest {
                     && _root.宠物信息[0][0] == 66
                     && _root.宠物信息[0][1] == 25
                     && _root.宠物信息[0][5].宠物升级所需经验 == 10000
-                    && _root.存档系统.dirtyMark === false
+                    && _root.存档系统.dirtyMark === true
                     && deleteReceipts.length == 0
                     && org.flashNight.arki.item.PlayerAssetTransaction.current() == null
                     && Number(EventBus.getInstance()["_dispatchDepth"]) == 0,
-                "解散返还 listener fault exact 恢复灵石/宠物/dirty 并丢弃 partial receipt");
+                "解散返还 listener fault exact 恢复灵石/宠物，仍待存并丢弃 partial receipt");
             deleteStoneCollection.setDispatcher(null);
             // 退款失败且扩展 owner 已由外部替换：通用回滚失败必须进入既有 Web 对账分支。
             var beforeDeleteExt:Object = _root._saveExt;

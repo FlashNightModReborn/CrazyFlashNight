@@ -1,4 +1,5 @@
 "use strict";
+const checkpointFixture = require("../../lib/json-checkpoint-fixture");
 
 if (require.main === module) {
   console.error("Offline fixture is admitted only by the canonical Crafting bootstrap check");
@@ -456,7 +457,7 @@ function buildTranscript(phase) {
 function session(pid, port, ticks, lifecycle, marker) {
   const value = {
     schema: LauncherObservation.SESSION_SCHEMA,
-    apiVersion: LauncherObservation.API_VERSION,
+    apiVersion: LauncherObservation.RUNTIME_API_VERSION,
     openedAt: "2026-08-03T00:00:00.000Z",
     pid, httpPort: port, socketPort: port + 100,
     portsFile: "tmp/ports-" + marker + ".json",
@@ -486,7 +487,7 @@ function identity(pid, httpPort) {
 function processContract(identityValue, sessionValue, marker) {
   const value = {
     schema: "workbench-live-e2e.launcher-process-contract.v1",
-    apiVersion: LauncherObservation.API_VERSION,
+    apiVersion: LauncherObservation.RUNTIME_API_VERSION,
     observedAt: "2026-08-03T00:00:00.000Z",
     pid: identityValue.pid, processPath: path.resolve(identityValue.processPath),
     processStartUtcTicks: sessionValue.processStartUtcTicks,
@@ -603,7 +604,7 @@ function hostLines(transcript, startMinute) {
   });
 }
 
-function artifactSet(slot, appDataRoot, jsonHash, solHash, capturedAt) {
+function artifactSet(slot, appDataRoot, jsonHash, solHash, capturedAt, committed = false) {
   const artifacts = [];
   if (solHash) artifacts.push({
     kind: "sol",
@@ -611,7 +612,8 @@ function artifactSet(slot, appDataRoot, jsonHash, solHash, capturedAt) {
       + slot + ".sol",
     sha256: solHash, bytes: 32, regularFile: true, exactRealPath: true,
   });
-  artifacts.push({ kind: "json", locator: "root:saves/" + slot + ".json",
+  const dir = committed ? "root:saves/slots-v1/" : "root:saves/";
+  if (jsonHash) artifacts.push({ kind: "json", locator: dir + slot + ".json",
     sha256: jsonHash, bytes: 1024, regularFile: true, exactRealPath: true });
   artifacts.sort((left, right) => left.locator.localeCompare(right.locator));
   const payload = { schema: CloneGuard.ARTIFACT_SET_SCHEMA,
@@ -636,8 +638,9 @@ function stableArtifactSet(set, marker) {
 }
 
 function disk(marker) {
-  return { schema: "workbench-live-e2e.disk-save-evidence.v1",
-    slot: TARGET_SLOT, path: path.join(ROOT, "saves", TARGET_SLOT + ".json"),
+  return { schema: LauncherObservation.DISK_SCHEMA, binding: checkpointFixture(TARGET_SLOT).binding,
+    baseDigest: "C".repeat(64), legacyStamp: null, flowMinutes: null, businessSha256: marker.repeat(64),
+    slot: TARGET_SLOT, path: path.join(ROOT, "saves", "slots-v1", TARGET_SLOT + ".json"),
     sha256: marker.repeat(64), bytes: 1024, textCharacters: 990,
     capturedAt: "2026-08-03T00:15:00.000Z" };
 }
@@ -768,7 +771,7 @@ function loadedProduction(closure, binding, identityValue, lifecycle) {
 function residue(identityValue, sessionValue, marker) {
   const value = {
     schema: LauncherObservation.RESIDUE_SCHEMA,
-    apiVersion: LauncherObservation.API_VERSION,
+    apiVersion: LauncherObservation.RUNTIME_API_VERSION,
     observedAt: marker === "a" ? "2026-08-03T00:17:30.000Z"
       : "2026-08-03T00:23:10.000Z",
     expectedPid: identityValue.pid,
@@ -980,7 +983,7 @@ function candidateProducerEvidence(fingerprint, identityValue) {
   return value;
 }
 
-function buildValidBundle() {
+function buildValidBundle({ restartAutosave = false } = {}) {
   const firstTranscript = buildTranscript("first");
   const restartTranscript = buildTranscript("restart");
   const firstIdentity = identity(4100, 18080);
@@ -999,46 +1002,48 @@ function buildValidBundle() {
   const firstBoundary = emptyBoundary(firstSession);
   const restartBoundary = emptyBoundary(restartSession);
   const firstLines = hostLines(firstTranscript, 1);
-  firstLines.push("08:11:00.000 [Save] sv:1", "08:12:00.000 [Save] sv:2",
-    "08:13:00.000 [Save] archive");
+  firstLines.push("08:12:00.000 " + checkpointFixture(TARGET_SLOT).line,
+    "08:13:00.000 " + checkpointFixture.accepted("save"));
   const firstLog = logSnapshot(firstSession, firstLines,
     "2026-08-03T00:14:00.000Z");
-  const restartLog = logSnapshot(restartSession, hostLines(restartTranscript, 18),
-    "2026-08-03T00:22:40.000Z");
+  const committedDisk = disk("6");
+  const restartDisk = clone(committedDisk);
+  const restartLines = hostLines(restartTranscript, 18);
+  if (restartAutosave) {
+    const parent = committedDisk.binding;
+    const auto = checkpointFixture(TARGET_SLOT, undefined, {
+      rev: parent.rev + 1, baseRev: parent.rev, baseDigest: parent.digest,
+      kind: "background", commitId: "fixture.3", operationId: "fixture.3",
+    });
+    restartLines.unshift("08:17:59.000 " + auto.line);
+    Object.assign(restartDisk, { binding: auto.binding, baseDigest: parent.digest,
+      sha256: "7".repeat(64), capturedAt: "2026-08-03T00:19:00.000Z" });
+  }
+  const restartLog = logSnapshot(restartSession, restartLines, "2026-08-03T00:22:40.000Z");
   const appData = path.join(ROOT, "fixture-appdata");
   const seed = artifactSet(SEED_SLOT, appData, "1".repeat(64), "2".repeat(64));
-  const targetBefore = artifactSet(TARGET_SLOT, appData, "9".repeat(64), "a".repeat(64));
+  const targetBefore = artifactSet(TARGET_SLOT, appData, null, null);
   const prepared = artifactSet(TARGET_SLOT, appData, "3".repeat(64), null);
-  const committed = artifactSet(TARGET_SLOT, appData, "6".repeat(64), "7".repeat(64),
-    "2026-08-03T00:15:00.000Z");
+  const committed = artifactSet(TARGET_SLOT, appData, committedDisk.sha256, null,
+    committedDisk.capturedAt, true);
+  const restarted = artifactSet(TARGET_SLOT, appData, restartDisk.sha256, null,
+    restartDisk.capturedAt, true);
   const preparationBase = {
     schema: CloneGuard.PREPARATION_SCHEMA, apiVersion: CloneGuard.API_VERSION,
     root: ROOT, runDir: RUN_DIR, seedSlot: SEED_SLOT, targetSlot: TARGET_SLOT,
-    transformId: "crafting-clone-lastSaved-v3",
+    transformId: "business-snapshot-v1",
     seedBegin: seed, seedAfterPrepare: clone(seed),
     targetBefore, targetPrepared: prepared, backups: [],
   };
   const preparation = Object.assign({}, preparationBase, {
     preparationSha256: Evidence.sha256Text(Evidence.canonicalJson(preparationBase)),
   });
-  const committedDisk = disk("6");
-  const archive = {
-    schema: LauncherObservation.ARCHIVE_SCHEMA,
-    apiVersion: LauncherObservation.API_VERSION,
-    boundary: firstBoundary, finalSnapshotSha256: firstLog.tailSha256,
-    requiredOrder: ["sv1", "sv2", "archive"],
-    positions: { sv1: { lineNumber: firstLog.total - 2, offset: 0 },
-      sv2: { lineNumber: firstLog.total - 1, offset: 0 },
-      archive: { lineNumber: firstLog.total, offset: 0 } },
-    archive: { lineNumber: firstLog.total, offset: 0,
-      characters: committedDisk.textCharacters, path: committedDisk.path },
-    disk: clone(committedDisk),
-  };
-  archive.evidenceSha256 = Evidence.sha256Text(Evidence.canonicalJson(archive));
+  const archive = LauncherObservation.archiveSaveEvidence({ root: ROOT, slot: TARGET_SLOT,
+    boundary: firstBoundary, snapshot: firstLog, diskEvidence: clone(committedDisk) });
   const release = {
     schema: CloneGuard.RELEASE_SCHEMA, apiVersion: CloneGuard.API_VERSION,
     releasedAt: "2026-08-03T00:20:00.000Z",
-    seedEnd: clone(seed), targetEnd: clone(committed),
+    seedEnd: clone(seed), targetEnd: clone(restarted),
     backupsVerified: true, preparedRecoveryRecordSha256: "8".repeat(64),
     lockRelease: { lockFileAbsent: true, terminalPrivateRelease: true },
     recoveryClear: { recoveryFileAbsent: true },
@@ -1058,6 +1063,7 @@ function buildValidBundle() {
       startBoundary: firstBoundary, finalLogSnapshot: firstLog,
       loadedProduction: loadedProduction(closure, binding, firstIdentity, "first") },
     restart: { identity: restartIdentity, attemptId: "attempt_fixture_restart",
+      ready: checkpointFixture.restartReady(archive.disk.binding, restartSession),
       sessionEvidence: restartSession, processContract: restartContract,
       cdpBinding: cdpBinding(19223, 4200, 5200, "b"),
       startBoundary: restartBoundary, finalLogSnapshot: restartLog,
@@ -1077,10 +1083,10 @@ function buildValidBundle() {
     preparation,
     stability: { targetPrepared: stableArtifactSet(prepared, "05"),
       afterCommit: stableArtifactSet(committed, "15"),
-      afterRestart: stableArtifactSet(committed, "19") },
-    afterCommit: committed, afterRestart: clone(committed), seedEnd: clone(seed),
-    diskAfterCommit: committedDisk, diskAfterRestart: clone(committedDisk),
-    archiveEvidence: archive, release,
+      afterRestart: stableArtifactSet(restarted, "19") },
+    afterCommit: committed, afterRestart: restarted, seedEnd: clone(seed),
+    diskAfterCommit: committedDisk, diskAfterRestart: restartDisk,
+    archiveEvidence: archive, closedExit: checkpointFixture.closedExit(firstSession, firstLog, archive), release,
   };
   const firstHost = { schema: "workbench-live-e2e.crafting.host-as2-tail.v3",
     label: "first", sessionEvidence: firstSession, startBoundary: firstBoundary,

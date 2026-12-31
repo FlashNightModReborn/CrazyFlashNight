@@ -74,7 +74,7 @@ $suiteConfigs = @{
             '(?m)^EquipmentInventoryTest Tests Failed: 0\r?$'
             '(?m)^ArrayInventoryIndexTest Tests Passed: 31\r?$'
             '(?m)^ArrayInventoryIndexTest Tests Failed: 0\r?$'
-            '(?m)^InventoryPanelServiceTest Tests Passed: 198\r?$'
+            '(?m)^InventoryPanelServiceTest Tests Passed: 199\r?$'
             '(?m)^InventoryPanelServiceTest Tests Failed: 0\r?$'
             '(?m)^CraftingPanelServiceTest Tests Passed: 235\r?$'
             '(?m)^CraftingPanelServiceTest Tests Failed: 0\r?$'
@@ -82,7 +82,7 @@ $suiteConfigs = @{
             '(?m)^NpcShopPanelServiceTest Tests Passed: 163\r?$'
             '(?m)^NpcShopPanelServiceTest Tests Failed: 0\r?$'
         )
-        Summary = 'ArrayInventoryIndex 31/31, EquipmentInventory 28/28, Inventory 198/198, Crafting 235/235, Synthesis 18/18, NPC 163/163'
+        Summary = 'ArrayInventoryIndex 31/31, EquipmentInventory 28/28, Inventory 199/199, Crafting 235/235, Synthesis 18/18, NPC 163/163'
     }
     Shared = @{
         DomainId = 'item-panels-shared'
@@ -103,10 +103,10 @@ $suiteConfigs = @{
             '(?m)^EquipmentInventoryTest Tests Failed: 0\r?$'
             '(?m)^ArrayInventoryIndexTest Tests Passed: 31\r?$'
             '(?m)^ArrayInventoryIndexTest Tests Failed: 0\r?$'
-            '(?m)^InventoryPanelServiceTest Tests Passed: 198\r?$'
+            '(?m)^InventoryPanelServiceTest Tests Passed: 199\r?$'
             '(?m)^InventoryPanelServiceTest Tests Failed: 0\r?$'
         )
-        Summary = 'ArrayInventoryIndex 31/31, EquipmentInventory 28/28, Inventory 198/198'
+        Summary = 'ArrayInventoryIndex 31/31, EquipmentInventory 28/28, Inventory 199/199'
     }
     Crafting = @{
         DomainId = 'item-panels-crafting'

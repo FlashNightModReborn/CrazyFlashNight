@@ -1,15 +1,18 @@
 ﻿import org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture;
+import org.flashNight.neur.Server.test.CheckpointFixture;
 import org.flashNight.arki.ui.GymTrainingPanelService;
 
 /** 健身付费边界的 TestLoader 回归；所有存档、货币播报均为内存替身。 */
 class org.flashNight.arki.ui.GymTrainingPanelServiceTest {
     private static var passed:Number = 0;
     private static var failed:Number = 0;
+    private static var fixture:Object;
 
     public static function runAllTests():Void {
         passed = 0; failed = 0;
         var saved:Object = capture();
         var admissionFixture:Object = LegacySettingsAdmissionFixture.begin();
+        fixture = CheckpointFixture.begin();
         try {
             testAppearanceOnOpenWire();
             testStartCancelAndClock();
@@ -28,6 +31,7 @@ class org.flashNight.arki.ui.GymTrainingPanelServiceTest {
             LegacySettingsAdmissionFixture.end(admissionFixture);
             restore(saved);
             GymTrainingPanelService._resetForTests();
+            CheckpointFixture.end(fixture); fixture = null;
         }
         trace("GymTrainingPanelServiceTest Tests Passed: " + passed);
         trace("GymTrainingPanelServiceTest Tests Failed: " + failed);
@@ -64,6 +68,7 @@ class org.flashNight.arki.ui.GymTrainingPanelServiceTest {
         _root.gameworld = {hero:{}};
         _root.控制目标 = "hero";
         _root.savePath = "gym-test-slot";
+        _root._saveExt = {};
         _root.关卡地图帧值 = "gym-test-map";
         _root.允许存档 = true;
         _root.主线任务进度 = 120;
@@ -85,15 +90,12 @@ class org.flashNight.arki.ui.GymTrainingPanelServiceTest {
         _root.全局健身内力加成 = 0;
         _root.根据等级得升级所需经验 = function(level):Number { return 1000000000000; };
         _root.根据等级计算获得技能点 = function(level):Number { return 25; };
-        _root.存档系统 = {
-            dirtyMark:false,
-            markDirty:function():Void { _root.__gymDirty++; this.dirtyMark = true; },
-            flushDurableNow:function(reason):Boolean {
-                _root.__gymFlush++;
-                _root.__gymReason = reason;
-                return _root.__gymSaveSucceeds;
-            }
-        };
+        _root.存档系统 = {markDirty:function():Void {this.dirtyMark = true;}, marked:false};
+        _root.存档系统.addProperty("dirtyMark",function():Boolean { return this.marked; },function(value:Boolean):Void {
+            if (value && this.rejectMark === true) throw new Error("stub");
+            if (value) _root.__gymDirty++;
+            this.marked = value;
+        });
         _root.记录玩家货币变化 = function(money, kpoint, context):Void {
             _root.__gymFeed++;
             _root.__gymMoneyDelta += Number(money);
@@ -115,7 +117,16 @@ class org.flashNight.arki.ui.GymTrainingPanelServiceTest {
             stationId:preview.stationId,projectId:projectId});
     }
     private static function invoke(operation:String, token:String):Object {
-        return GymTrainingPanelService.execute(operation, {v:1,sessionToken:token});
+        var count:Number = fixture.count;
+        var previous:Object = fixture.pending;
+        var result:Object = GymTrainingPanelService.execute(operation, {v:1,sessionToken:token});
+        _root.__gymFlush += fixture.count-count;
+        _root.__gymReason = fixture.reason;
+        if (previous == null && fixture.pending != null) {
+            if (!CheckpointFixture.complete(fixture,_root.__gymSaveSucceeds ? "confirmed" : "not_committed",true)) throw new Error("gym_pending");
+            return GymTrainingPanelService.execute("query",{v:1,sessionToken:token});
+        }
+        return result;
     }
 
     private static function testStartCancelAndClock():Void {
@@ -124,6 +135,7 @@ class org.flashNight.arki.ui.GymTrainingPanelServiceTest {
         check(preview.v == 2 && typeof preview.openToken == "string"
             && preview.projects[0].baseExperience == 10000,
             "open gives versioned token and source-based experience terms");
+        _root._saveExt = org.flashNight.gesh.object.PersistedSnapshot.cloneData(_root._saveExt);
         var running:Object = start(preview, "dummy.0");
         check(running.success && running.phase == "running" && running.durationMs == 10000
             && running.award.kind == "stat" && running.award.amount == 3,
@@ -231,6 +243,10 @@ class org.flashNight.arki.ui.GymTrainingPanelServiceTest {
             && _root.__gymDirty == 1 && _root.__gymFlush == 1
             && _root.金钱 == 4940000 && _root.全局健身空攻加成 == 3,
             "save failure retains applied live state behind pending status");
+        var priorExt:Object = _root._saveExt;
+        _root._saveExt = org.flashNight.gesh.object.PersistedSnapshot.cloneData(priorExt);
+        check(_root._saveExt !== priorExt && GymTrainingPanelService.hasUnconfirmedGrowth(),
+            "same-role reward replacement preserves the unconfirmed growth fence");
         check(invoke("query", running.sessionToken).phase == "save_pending"
             && invoke("finish", running.sessionToken).phase == "save_pending"
             && _root.__gymDirty == 1 && _root.__gymFlush == 1,
@@ -253,6 +269,43 @@ class org.flashNight.arki.ui.GymTrainingPanelServiceTest {
         check(saved.success && saved.saved && saved.phase == "applied"
             && _root.__gymDirty == 1 && _root.__gymFlush == 2
             && _root.__gymFeed == 1, "retrySave repeats only the durable fence");
+        setup(); running=start(open("dummy"),"dummy.0"); GymTrainingPanelService._setNowForTests(11000);
+        fixture.busy = true;
+        check(invoke("finish",running.sessionToken).error=="save_unavailable" && _root.__gymDirty==0
+            && _root.金钱==5000000 && _root.经验值==100,"busy training never charges or awards");
+        fixture.busy = false;
+        setup(); running=start(open("dummy"),"dummy.0"); GymTrainingPanelService._setNowForTests(11000);
+        var before:Number = fixture.count;
+        var provisional:Object = GymTrainingPanelService.execute("finish",{v:1,sessionToken:running.sessionToken});
+        check(provisional.phase=="save_pending" && GymTrainingPanelService.hasUnconfirmedGrowth()
+            && fixture.pending.operationId===running.sessionToken && fixture.pending.attempt===1, "growth remains behind the pending read gate");
+        check(invoke("retrySave",running.sessionToken).phase=="save_pending" && fixture.count===before+1
+            && _root.__gymFeed==1,"same-slot retry cannot resubmit an unresolved training");
+        _root._saveExt = org.flashNight.gesh.object.PersistedSnapshot.cloneData(_root._saveExt);
+        CheckpointFixture.complete(fixture,"confirmed",false);
+        _root._saveExt = org.flashNight.gesh.object.PersistedSnapshot.cloneData(_root._saveExt);
+        check(invoke("query",running.sessionToken).saved && !GymTrainingPanelService.hasUnconfirmedGrowth()
+            && _root.__gymFeed==1 && _root.金钱==4940000,"confirmed growth releases once despite disconnect");
+        var originalId:String = fixture.saveId;
+        fixture.saveId="ffffffffffffffffffffffffffffffff";
+        check(invoke("query",running.sessionToken).error=="context_changed","same-slot replacement cannot reuse growth receipt");
+        fixture.saveId=originalId;
+        org.flashNight.arki.unit.PlayerStatRefreshCoordinator.production().resetContext(
+            _root.存档系统, String(_root.savePath), _root._saveExt);
+        check(invoke("query", running.sessionToken).error == "context_changed"
+            && _root.__gymFeed == 1 && _root.金钱 == 4940000,
+            "same slot, owner and saveId cannot use a receipt after a real reload");
+        setup();
+        _root.__gymSaveSucceeds = false;
+        running = start(open("dummy"), "dummy.0");
+        GymTrainingPanelService._setNowForTests(11000);
+        pending = invoke("finish", running.sessionToken);
+        org.flashNight.arki.unit.PlayerStatRefreshCoordinator.production().resetContext(
+            _root.存档系统, String(_root.savePath), _root._saveExt);
+        check(pending.phase == "save_pending" && !GymTrainingPanelService.hasUnconfirmedGrowth()
+            && invoke("retrySave", running.sessionToken).error == "context_changed"
+            && open("squat").stationId == "squat" && _root.__gymFlush == 1 && _root.__gymFeed == 1,
+            "a real reload retires pending growth without blocking or replaying on the new role");
     }
 
     private static function testNoWriteRefusalsAndLevelGrowth():Void {
@@ -270,8 +323,10 @@ class org.flashNight.arki.ui.GymTrainingPanelServiceTest {
         _root.金钱 = 5000000;
         var running:Object = start(preview, "dummy.0");
         GymTrainingPanelService._setNowForTests(11000);
-        _root.存档系统.flushDurableNow = undefined;
+        var method:Function = fixture.manager.checkpoint;
+        fixture.manager.checkpoint = undefined;
         var refused:Object = invoke("finish", running.sessionToken);
+        fixture.manager.checkpoint = method;
         check(!refused.success && refused.error == "save_unavailable"
             && refused.phase == "cancelled" && refused.sessionToken == running.sessionToken
             && _root.__gymDirty == 0 && _root.金钱 == 5000000,
@@ -290,7 +345,7 @@ class org.flashNight.arki.ui.GymTrainingPanelServiceTest {
         setup();
         running = start(open("dummy"), "dummy.0");
         GymTrainingPanelService._setNowForTests(11000);
-        _root.存档系统.markDirty = function():Void { throw new Error("stub"); };
+        _root.存档系统.rejectMark = true;
         refused = invoke("finish", running.sessionToken);
         check(!refused.success && refused.error == "save_unavailable"
             && refused.phase == "cancelled" && _root.金钱 == 5000000
@@ -342,6 +397,18 @@ class org.flashNight.arki.ui.GymTrainingPanelServiceTest {
         check(invalid.phase == "cancelled" && _root.__gymDirty == 0
             && _root.金钱 == 5000000,
             "scene stamp change cancels even if the world and actor references persist");
+        setup();
+        running = start(open("dummy"), "dummy.0");
+        _root.gameworld.__stageReturnWorldIdentity = {};
+        GymTrainingPanelService._setNowForTests(11000);
+        check(invoke("finish", running.sessionToken).phase == "cancelled" && _root.__gymDirty == 0
+            && _root.金钱 == 5000000, "new world generation blocks charging even if clip references compare equal");
+        setup();
+        var stalePreview:Object = open("dummy");
+        org.flashNight.arki.unit.PlayerStatRefreshCoordinator.production().resetContext(
+            _root.存档系统, String(_root.savePath), _root._saveExt);
+        check(start(stalePreview, "dummy.0").error == "context_changed" && _root.__gymDirty == 0,
+            "same-slot role reload invalidates an old open token");
         check(!invoke("finish", "gym.session.foreign").success,
             "foreign session token never commits");
     }
@@ -442,10 +509,12 @@ class org.flashNight.arki.ui.GymTrainingPanelServiceTest {
         _root.__gymSaveSucceeds = false;
         GymTrainingPanelService._setNowForTests(160000);
         var pendingRun:Object = start(open("dummy"), "dummy.0");
+        _root._saveExt = org.flashNight.gesh.object.PersistedSnapshot.cloneData(_root._saveExt);
         GymTrainingPanelService._setNowForTests(170000);
         var pending:Object = invoke("finish", pendingRun.sessionToken);
         check(pending.phase == "save_pending" && actor.空手攻击力 == beforeAttack + 3
             && _root.__gymBuffSync == 5, "failed durable save does not project an unconfirmed live reward");
+        _root._saveExt = org.flashNight.gesh.object.PersistedSnapshot.cloneData(_root._saveExt);
         coordinator.invalidate(2,"skills",coordinator.contextToken());
         check(coordinator.flush("cross_domain_pending").reason=="gym_save_pending"
             && actor.空手攻击力==beforeAttack+3 && _root.__gymBuffSync==5,
@@ -472,6 +541,7 @@ class org.flashNight.arki.ui.GymTrainingPanelServiceTest {
         check(projectionFailed.saved && projectionFailed.phase=="applied" && projectionFailed.projection.status=="failed"
             && _root.__gymFlush==savedFlushes+1 && _root.__gymFeed==savedFeeds+1,
             "durable paid result keeps domain success and exposes actual native projection failure separately");
+        _root._saveExt = org.flashNight.gesh.object.PersistedSnapshot.cloneData(_root._saveExt);
         var shieldAttempts:Number=_root.__gymShieldSync;
         var queried:Object=invoke("query",projectionRun.sessionToken);invoke("finish",projectionRun.sessionToken);
         check(queried.projection.status=="failed" && _root.__gymShieldSync==shieldAttempts && _root.__gymFlush==savedFlushes+1,
@@ -501,17 +571,17 @@ class org.flashNight.arki.ui.GymTrainingPanelServiceTest {
             "currency notification failure still reaches training save");
         invoke("finish",running.sessionToken);
         check(_root.__gymFlush == 1 && _root.__gymFeed == 1,"duplicate after notification failure cannot repeat business");
-        _root.存档系统 = {markDirty:function():Void {},flushDurableNow:function():Boolean {return true;}};
+        _root.存档系统 = {markDirty:function():Void {}};
         check(invoke("query",running.sessionToken).error == "context_changed","same slot replacement owner rejects old training receipt");
         setup();running = start(open("dummy"),"dummy.0");GymTrainingPanelService._setNowForTests(11000);
-        _root.存档系统.flushDurableNow = function():Boolean { _root.__gymFlush++;throw new Error("owned save failure");return false; };
+        fixture.reject = true;
         done = invoke("finish",running.sessionToken);
         check(done.phase == "save_pending" && _root.金钱 == 4940000 && _root.全局健身空攻加成 == 3,
-            "training save exception keeps applied authority");
-        _root.存档系统.flushDurableNow = function():Boolean { _root.__gymFlush++;return true; };
+            "training admission refusal keeps applied authority");
+        fixture.reject = false;
         done = invoke("retrySave",running.sessionToken);
         check(done.saved && _root.__gymFlush == 2 && _root.__gymFeed == 1 && _root.金钱 == 4940000
-            && _root.全局健身空攻加成 == 3,"exception retry never reapplies paid training");
+            && _root.全局健身空攻加成 == 3,"admission retry never reapplies paid training");
         setup();
         _root.根据等级得升级所需经验 = function(level):Number {return level == 50 ? 10100 : 1000000000000;};
         running = start(open("dummy"),"dummy.0");GymTrainingPanelService._setNowForTests(11000);
@@ -535,6 +605,7 @@ class org.flashNight.arki.ui.GymTrainingPanelServiceTest {
 
     private static function capture():Object {
         return {
+            extPresent:_root.hasOwnProperty("_saveExt"), ext:_root._saveExt,
             gameworld:_root.gameworld, actorKey:_root.控制目标, savePath:_root.savePath,
             mapFrame:_root.关卡地图帧值,
             canSave:_root.允许存档, progress:_root.主线任务进度,
@@ -553,6 +624,8 @@ class org.flashNight.arki.ui.GymTrainingPanelServiceTest {
         };
     }
     private static function restore(s:Object):Void {
+        if (s.extPresent) _root._saveExt = s.ext;
+        else delete _root._saveExt;
         _root.gameworld=s.gameworld; _root.控制目标=s.actorKey;
         _root.savePath=s.savePath; _root.关卡地图帧值=s.mapFrame;
         _root.允许存档=s.canSave;

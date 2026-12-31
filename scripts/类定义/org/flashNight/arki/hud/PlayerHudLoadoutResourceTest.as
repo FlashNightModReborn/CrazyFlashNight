@@ -41,6 +41,7 @@ class org.flashNight.arki.hud.PlayerHudLoadoutResourceTest {
         skillRoot.动态更新技能冷却领域 = function():Boolean { return true; };
         for (var i:Number = 1; i < 13; i++) { skillRoot["快捷技能栏"+i] = "能量盾"; skillRoot["快捷技能栏键"+i] = 48+i; }
         SkillLoadoutService.testOnlyUseRoot(skillRoot);
+        _root.存档系统 = skillRoot.存档系统;
         var rows:Array = [];
         for (i = 0; i < 8; i++) rows.push({name:i == 0 ? "能量电池" : "药剂"+i,value:i+1});
         rootInventory = {背包:inventory([{name:"能量电池",value:1}]), 药剂栏:inventory(rows), 装备栏:inventory([])};
@@ -234,6 +235,8 @@ class org.flashNight.arki.hud.PlayerHudLoadoutResourceTest {
     }
     public static function runAllTests():Void {
         passed=failed=checksum=0;codec=new LiteJSON();api=org.flashNight.arki.hud.PlayerHudService;oldApi=org.flashNight.arki.hud.PlayerHudSnapshotLegacyFixture;
+        var hadSaveOwner:Boolean = Object.prototype.hasOwnProperty.call(_root, "存档系统");
+        var savedOwner:Object = _root.存档系统;
         var keys:Array=["物品栏","收集品栏","控制目标","暂停","主动战技函数","keyshow","快捷物品栏键1","快捷物品栏键2","快捷物品栏键3","快捷物品栏键4","药剂组切换键","gameworld"];
         var fields:Array=["rawGroups","drugRevision","drugSignature","drugItems","drugCounts","drugNames","loadout","lastFrameSkills","lastDrugSource","lastDrugVersion"];
         var saved:Object={},savedApi:Object={},savedData:Object=ItemUtil.itemDataDict,i:Number;
@@ -246,6 +249,8 @@ class org.flashNight.arki.hud.PlayerHudLoadoutResourceTest {
             actor.mp=100;rootInventory.背包.rows[0].value=2;currentLoadout=api.readLoadout();
             bench("loadout",false);bench("loadout",true);bench("resources",false);bench("resources",true);
         }finally{
+            if (hadSaveOwner) _root.存档系统 = savedOwner;
+            else delete _root.存档系统;
             world.removeMovieClip();for(i=0;i<keys.length;i++)_root[keys[i]]=saved[keys[i]];
             for(i=0;i<fields.length;i++)api[fields[i]]=savedApi[fields[i]];
             ItemUtil.itemDataDict=savedData;drugApi.activeBank=savedBank;SkillLoadoutService.testOnlyReset();

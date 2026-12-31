@@ -1,10 +1,13 @@
 ﻿import org.flashNight.arki.ui.SleepPanelService;
+import org.flashNight.neur.Server.test.CheckpointFixture;
+import org.flashNight.neur.Server.SaveManager;
 import org.flashNight.arki.weather.WeatherSystem;
 import org.flashNight.neur.Event.EventBus;
 
 class org.flashNight.arki.ui.SleepPanelServiceTest {
     private static var passed:Number;
     private static var failed:Number;
+    private static var _checkpoint:Object;
     private static function check(value:Boolean, message:String):Void {
         if (value) passed++; else { failed++; trace("[FAIL] Sleep: " + message); }
     }
@@ -23,7 +26,8 @@ class org.flashNight.arki.ui.SleepPanelServiceTest {
         weather.currentTime = 9.5; weather.currentFrame = 100; weather.hourFrames = 1125;
         weather.getNightVisionManager().clear();
         _root._saveExt = {}; _root.主线任务进度 = 10;
-        _root.存档系统 = undefined; _root.允许存档 = undefined;
+        _root.角色名 = "睡眠测试"; _root.等级 = 1;
+        _root.存档系统 = {dirtyMark:false}; _root.允许存档 = true;
         _root.__sleepNotices = [];
         _root.最上层发布文字提示 = function(text:String):Void { _root.__sleepNotices.push(text); };
     }
@@ -131,6 +135,14 @@ class org.flashNight.arki.ui.SleepPanelServiceTest {
         setup(); token = open();
         check(SleepPanelService.execute("commit", {v:1, token:token, targetMinutes:1260, mode:"night"}).error == "invalid_payload", "invalid mode rejected");
         state = SleepPanelService.execute("commit", {v:1, token:token, targetMinutes:1260, mode:"frozen"});
+        check(state == null && _checkpoint.pending.kind == "settings" && _checkpoint.pending.operationId == token
+            && _checkpoint.pending.patch == '{"mode":"frozen","targetMinutes":1260}', "mode persists exact intent and original clock in one archive");
+        check(SleepPanelService.execute("query", {v:1, token:token}).error == "save_pending"
+            && SleepPanelService.execute("commit", {v:1, token:token, targetMinutes:1260, mode:"frozen"}).error == "save_pending"
+            && !SleepPanelService.openPanel() && _checkpoint.count == 1, "delayed receipt cannot replay the time change or replace the session");
+        CheckpointFixture.complete(_checkpoint,"confirmed",true);
+        state = invoke("query",token);
+        check(state.modeSaved && state.phase == "applied", "only resolved mode exposes durable=true");
         check(state.phase == "applied" && state.mode == "frozen" && state.modeChanged === true
             && weather.pauseDayNightCycle === true && _root._saveExt.dayNight.frozenMinutes == 1260, "bed commit switches to frozen and sets time");
         check(SleepPanelService.execute("commit", {v:1, token:token, targetMinutes:1260, mode:"frozen"}).phase == "applied"
@@ -138,10 +150,15 @@ class org.flashNight.arki.ui.SleepPanelServiceTest {
             "mode replay is idempotent and rejects conflicting mode");
         token = open();
         state = SleepPanelService.execute("commit", {v:1, token:token, targetMinutes:420, mode:"always_day"});
+        CheckpointFixture.complete(_checkpoint,"not_committed",true);
+        state = invoke("query",token);
+        check(!state.modeSaved && state.modeChanged && _root.存档系统.dirtyMark, "unsaved runtime mode stays dirty");
         check(weather.enableDayNightCycle === false && weather.pauseDayNightCycle === false && state.mode == "always_day",
             "switching to always_day clears pause preference");
         token = open();
         state = SleepPanelService.execute("commit", {v:1, token:token, targetMinutes:390, mode:"flowing"});
+        CheckpointFixture.complete(_checkpoint,"confirmed",false);
+        check(invoke("query",token).modeSaved && _checkpoint.count == 3, "lost panel reply can query the settled original token");
         check(weather.enableDayNightCycle === true && weather.pauseDayNightCycle === false && near(weather.currentTime, 6.5),
             "switching out of always_day enables cycle and applies target time");
         setup(); _root.存档系统 = {}; _root.允许存档 = false; token = open();
@@ -162,6 +179,15 @@ class org.flashNight.arki.ui.SleepPanelServiceTest {
         return SleepPanelService.execute(command, params);
     }
     public static function runAllTests():Void {
+        var fixture:Object = org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
+        _checkpoint = CheckpointFixture.begin();
+        var sm:Object = SaveManager.getInstance();
+        sm.canBeginSettingsWrite = function():Boolean { return this.canBeginCheckpoint(); };
+        sm.getSettingsAuthority = function():Object {
+            return {isUnknown:function(){return false;},hasHostHold:function(){return false;},
+                hasPreview:function(){return false;},requiresSave:function(){return false;}};
+        };
+        try {
         passed = 0; failed = 0;
         SleepPanelService.install(); setup();
         var token:String = open();
@@ -220,7 +246,24 @@ class org.flashNight.arki.ui.SleepPanelServiceTest {
         SleepPanelService.handle("snapshot", {v:1,token:open(),callId:42});
         var wire:Object = new LiteJSON().parse(_root.__sleepWire);
         check(wire.task == "sleep_response" && wire.callId == 42, "wire correlation preserved");
+        setup(); token = open(); _root.存档系统 = undefined;
+        check(invoke("commit", token, 123).error == "settings_unavailable" && WeatherSystem.getInstance().currentTime == 9.5,
+            "same mode without owner rejected before touching clock");
+        setup(); token = open(); state = invoke("commit", token, 123);
+        check(state.phase == "applied" && _root.存档系统.dirtyMark === true
+            && invoke("snapshot", open()).currentMinutes == 123, "02:03 survives commit and reopening");
+        var exact:Boolean = true;
+        for (var minute:Number = 0; minute < 1440; minute++) {
+            if (WeatherSystem.minuteOfDay(minute / 60) !== minute) exact = false;
+        }
+        check(exact, "all 1440 minute boundaries survive serialization");
         runClockTests();
+        } finally {
+            delete sm.getSettingsAuthority;
+            delete sm.canBeginSettingsWrite;
+            CheckpointFixture.end(_checkpoint);
+            org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(fixture);
+        }
         trace("SleepPanelServiceTest Tests Passed: " + passed);
         trace("SleepPanelServiceTest Tests Failed: " + failed);
     }

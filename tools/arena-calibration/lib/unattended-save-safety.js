@@ -3,6 +3,7 @@
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
+const { assertAgentSlot, slotsRoot } = require("../../cf7-agent/lib/harness-save-files");
 const { sha256OfValue } = require("./arena-calibration-core");
 
 const MAIN_SWF = "CRAZYFLASHER7MercenaryEmpire.swf";
@@ -90,15 +91,47 @@ function fileFingerprint(root, filePath, slot, kind) {
   };
 }
 
-// DurableFileWriter retains only these same-directory files for an exact target JSON.
-// Unknown suffixes, other slots and another root remain protected.
-function isTargetDurableArtifact(filePath, targetJsonPath) {
-  const full = path.resolve(filePath).toLowerCase(), target = path.resolve(targetJsonPath).toLowerCase();
-  return full.startsWith(target + ".") && /^\.(?:previous|tmp)-[a-f0-9]{32}$/.test(full.slice(target.length));
+// Only the new role can change. Protect both the input and every SOL,
+// including those with the same name as a dedicated target.
+function targetPaths(root, slot) {
+  assertAgentSlot(slot);
+  const directory = slotsRoot(root);
+  const savesDir = path.dirname(directory);
+  const current = directory.toLowerCase();
+  return { slot, current, savesDir, primary: path.join(current, slot.toLowerCase() + ".json"),
+    writer: path.join(current, ".writer.lock"),
+    handoff: path.join(savesDir.toLowerCase(), ".runtime-handoff", slot.toLowerCase(), "writer.lock") };
+}
+
+function isTargetDurableArtifact(full, target) {
+  const file = path.resolve(full).toLowerCase();
+  if (file === target.handoff) return fs.lstatSync(full).size === 0;
+  if (file.startsWith(target.primary + ".")
+      && /^\.(?:previous|tmp)-[a-f0-9]{32}$/.test(file.slice(target.primary.length))) return true;
+  const parts = path.relative(target.current, file).split(path.sep);
+  if (parts.length !== 3 || parts[1] !== target.slot.toLowerCase()) return false;
+  const [folder, , name] = parts;
+  return (folder === ".history" && /^[a-f0-9]{32}\.[1-9][0-9]*\.json$/.test(name))
+    || (folder === ".legacy-originals" && /^[a-f0-9]{64}\.(?:json|bak)$/.test(name));
+}
+
+function recordFile(root, full, kind, allowed, files, targetArtifacts) {
+  const key = path.resolve(full).toLowerCase();
+  if (kind !== "flash_sol") {
+    if (allowed.some(target => key === target.writer || key === target.primary)) return;
+    const owner = allowed.find(target => isTargetDurableArtifact(full, target));
+    if (owner) {
+      targetArtifacts.push(fileFingerprint(root, full, owner.slot, "target_durable_artifact"));
+      return;
+    }
+  }
+  const slot = kind === "save_file" ? path.basename(full).split(".json")[0] : path.basename(full);
+  files.push(fileFingerprint(root, full, slot, kind));
 }
 
 function captureProtectedSaveSnapshot(root, targetSlot, options = {}) {
-  const savesDir = path.join(root, "saves");
+  const allowed = [targetPaths(root, targetSlot)];
+  const { savesDir } = allowed[0];
   const files = [];
   const targetArtifacts = [];
   // Walk save payloads and backups independently of the live JSON index. This
@@ -110,21 +143,15 @@ function captureProtectedSaveSnapshot(root, targetSlot, options = {}) {
       const full = path.join(directory, entry.name);
       if (entry.isSymbolicLink()) throw new Error(`unsupported save reparse entry: ${full}`);
       if (entry.isDirectory()) {
-        if (entry.name !== targetSlot) walk(full);
-      } else if (entry.isFile() && /\.json(?:\..*)?$/i.test(entry.name)
-          && !entry.name.startsWith(".") && entry.name !== `${targetSlot}.json`) {
-        const slot = entry.name.split(".json")[0];
-        if (isTargetDurableArtifact(full, path.join(savesDir, `${targetSlot}.json`)))
-          targetArtifacts.push(fileFingerprint(root, full, targetSlot, "target_durable_artifact"));
-        else files.push(fileFingerprint(root, full, slot, "shadow_json"));
+        walk(full);
+      } else if (entry.isFile()) {
+        recordFile(root, full, "save_file", allowed, files, targetArtifacts);
       }
     }
   };
   walk(savesDir);
   for (const entry of listSolFilesForOrigin(root, options)) {
-    if (entry.slot.toLowerCase() !== targetSlot.toLowerCase()) {
-      files.push(fileFingerprint(root, entry.filePath, entry.slot, "flash_sol"));
-    }
+    files.push(fileFingerprint(root, entry.filePath, entry.slot, "flash_sol"));
   }
   files.sort((a, b) => a.key.localeCompare(b.key));
   return {
@@ -134,7 +161,7 @@ function captureProtectedSaveSnapshot(root, targetSlot, options = {}) {
 }
 
 // The coordinator owns this wider boundary. Workers cannot exempt each other
-// by a prefix: every writable SOL is one explicitly listed full origin + slot.
+// by a prefix. Protect every input and its enclosing archive across both Workers.
 function captureGlobalProtectionSnapshot(options) {
   if (!options || !Array.isArray(options.saveRoots) || !Array.isArray(options.allowedTargets)
       || !path.isAbsolute(options.sharedObjectsRoot || "")) throw new Error("explicit global save protection roots are required");
@@ -146,9 +173,11 @@ function captureGlobalProtectionSnapshot(options) {
     const parent = fs.realpathSync(path.dirname(target.swfOrigin));
     const swfOrigin = path.join(parent, path.basename(target.swfOrigin));
     if (path.basename(swfOrigin).toLowerCase() !== MAIN_SWF.toLowerCase()) throw new Error("invalid allowed SWF origin");
-    return { swfOrigin, slot: target.slot,
-      jsonPath: path.join(parent, "saves", `${target.slot}.json`).toLowerCase(),
-      suffixes: originSuffixes(swfOrigin).map((parts) => [...parts, `${target.slot}.sol`].join("/").toLowerCase()) };
+    const paths = targetPaths(parent, target.slot);
+    if (!options.saveRoots.some(root => path.resolve(root).toLowerCase() === paths.savesDir.toLowerCase())) {
+      throw new Error("Global protection requires the whole saves directory for each Worker");
+    }
+    return { swfOrigin, ...paths };
   });
   const files = [];
   const targetArtifacts = [];
@@ -162,17 +191,10 @@ function captureGlobalProtectionSnapshot(options) {
       if (entry.isDirectory()) walk(full, kind);
       else if (entry.isFile()) {
         if (kind === "flash_sol" && !/\.sol$/i.test(entry.name)) continue;
-        const relative = path.relative(sharedRoot, full).split(path.sep).slice(1).join("/").toLowerCase();
-        const durableTarget = kind === "shadow_file" && allowed.find((target) => isTargetDurableArtifact(full, target.jsonPath));
-        if (durableTarget) {
-          targetArtifacts.push(fileFingerprint(directory, full, durableTarget.slot, "target_durable_artifact"));
-          continue;
-        }
-        if (allowed.some((target) => kind === "flash_sol" ? target.suffixes.includes(relative) : target.jsonPath === full.toLowerCase())) continue;
         const key = full.toLowerCase();
         if (seen.has(key)) continue;
         seen.add(key);
-        files.push(fileFingerprint(directory, full, path.basename(full), kind));
+        recordFile(directory, full, kind, allowed, files, targetArtifacts);
       }
     }
   };

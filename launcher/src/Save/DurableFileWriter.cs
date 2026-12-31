@@ -19,19 +19,31 @@ namespace CF7Launcher.Save
             WriteAllBytes(path, encoding.GetBytes(text), commitForTests);
         }
 
-        internal static void WriteAllBytes(string path, byte[] bytes, Action<string, string> commitForTests = null)
+        internal static void WriteAllBytes(string path, byte[] bytes, Action<string, string> commitForTests = null,
+            byte[] expectedCurrent = null, string retainedBackup = null, Action beforePublish = null)
         {
+            if ((expectedCurrent == null) != (retainedBackup == null))
+                throw new ArgumentException("A conditional replacement needs both baseline and backup");
             path = Path.GetFullPath(path);
             string suffix = Guid.NewGuid().ToString("N");
             string temporary = path + ".tmp-" + suffix;
-            string previous = path + ".previous-" + suffix;
+            string previous = retainedBackup ?? path + ".previous-" + suffix;
             bool committed = false;
             bool hasPrevious = false;
             bool commitAttempted = false;
             try
             {
                 WriteNew(temporary, bytes);
-                if (File.Exists(path))
+                if (expectedCurrent != null)
+                {
+                    // The caller owns the writer lease. Flush its verified baseline
+                    // once. A prior failed attempt may already have preserved it.
+                    if (!TryCreateNewBytes(previous, expectedCurrent)
+                            && ReadMatch(previous, expectedCurrent) != MatchResult.Match)
+                        throw new IOException("Prior backup conflicts with baseline");
+                    hasPrevious = true;
+                }
+                else if (File.Exists(path))
                 {
                     // 独立副本先于 Replace：包括其部分失败状态，旧数据仍有恢复来源。
                     using (var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
@@ -42,16 +54,14 @@ namespace CF7Launcher.Save
                         output.Flush(true);
                     }
                     hasPrevious = true;
-                    commitAttempted = true;
-                    if (commitForTests != null) commitForTests(temporary, path);
-                    else File.Replace(temporary, path, null, true);
                 }
-                else
-                {
-                    commitAttempted = true;
-                    if (commitForTests != null) commitForTests(temporary, path);
-                    else File.Move(temporary, path);
-                }
+                string source = PublicationSource(temporary, bytes, null, beforePublish);
+                if (expectedCurrent != null && ReadMatch(path, expectedCurrent) != MatchResult.Match)
+                    throw new IOException("Replacement baseline changed");
+                commitAttempted = true;
+                if (commitForTests != null) commitForTests(source, path);
+                else if (hasPrevious) File.Replace(source, path, null, true);
+                else File.Move(source, path);
                 if (ReadMatch(path, bytes) != MatchResult.Match)
                     throw new IOException("Committed file readback not confirmed: " + path);
                 committed = true;
@@ -67,9 +77,13 @@ namespace CF7Launcher.Save
                     if (commitAttempted && observed == MatchResult.Unreadable)
                         throw new FileCommitUnconfirmedException("File commit unconfirmed: " + path
                             + (hasPrevious ? "; recovery copy=" + previous : ""), error);
-                    if (hasPrevious && observed == MatchResult.Missing)
+                    if (commitAttempted && hasPrevious && observed == MatchResult.Missing)
                     {
-                        try { File.Move(previous, path); hasPrevious = false; }
+                        try
+                        {
+                            if (expectedCurrent != null) TryCreateNewBytes(path, expectedCurrent);
+                            else { File.Move(previous, path); hasPrevious = false; }
+                        }
                         catch (Exception restoreError)
                         {
                             LogManager.Log("[DurableFileWriter] recovery retained: " + previous
@@ -83,13 +97,14 @@ namespace CF7Launcher.Save
             finally
             {
                 DeleteOwned(temporary);
-                if (committed || !hasPrevious) DeleteOwned(previous);
+                if (retainedBackup == null && (committed || !hasPrevious)) DeleteOwned(previous);
             }
         }
 
         // Immutable first-write records have a single winner even for byte-identical retries.
         // Existing files must be validated by the caller. They are never backed up or replaced here.
-        internal static bool TryCreateNewBytes(string path, byte[] bytes)
+        internal static bool TryCreateNewBytes(string path, byte[] bytes, Action beforePublish = null,
+            Action<string, string> moveForTests = null, Func<string, string> reserveSource = null)
         {
             path = Path.GetFullPath(path);
             string temporary = path + ".tmp-" + Guid.NewGuid().ToString("N");
@@ -103,8 +118,17 @@ namespace CF7Launcher.Save
                     stream.Write(bytes, 0, bytes.Length);
                     stream.Flush(true);
                 }
-                try { File.Move(temporary, path); }
-                catch (IOException) when (File.Exists(temporary) && File.Exists(path)) { return false; }
+                string source = PublicationSource(temporary, bytes, reserveSource, beforePublish);
+                try
+                {
+                    if (moveForTests != null) moveForTests(source, path);
+                    else File.Move(source, path);
+                }
+                catch (IOException) when (File.Exists(source) && File.Exists(path)) { return false; }
+                catch (Exception ex) when (ReadMatch(source, bytes) != MatchResult.Match)
+                {
+                    throw new FileCommitUnconfirmedException("First move may have published: " + path, ex);
+                }
                 moved = true;
                 if (ReadMatch(path, bytes) != MatchResult.Match)
                     throw new FileCommitUnconfirmedException("New file readback not confirmed: " + path, null);
@@ -114,6 +138,18 @@ namespace CF7Launcher.Save
             {
                 if (!moved) DeleteOwned(temporary);
             }
+        }
+
+        // A reservation transfers ownership of the flushed source. Only the
+        // original temporary name can be cleaned up unconditionally on failure.
+        private static string PublicationSource(string temporary, byte[] bytes, Func<string, string> reserve,
+            Action beforePublish)
+        {
+            string source = reserve == null ? temporary : reserve(temporary);
+            beforePublish?.Invoke();
+            if (reserve != null && ReadMatch(source, bytes) != MatchResult.Match)
+                throw new IOException("Reserved source changed");
+            return source;
         }
 
         private static void WriteNew(string path, byte[] bytes)

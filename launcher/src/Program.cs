@@ -1002,9 +1002,6 @@ class Program
                     .Embedding
             || state
                 == CF7Launcher.Guardian.GameLaunchFlow.State
-                    .RepairPending
-            || state
-                == CF7Launcher.Guardian.GameLaunchFlow.State
                     .WaitingGameReady
             || state
                 == CF7Launcher.Guardian.GameLaunchFlow.State
@@ -2268,8 +2265,7 @@ class Program
             LogManager.Log("[NativeHud] enabled (Phase 5.7: native notch + right context parity)");
             PerfTrace.Mark("native_hud.enabled");
         }
-        // 必须在 authority 实例化后注入：router SAFEEXIT click → Arm → Saving；
-        // sv:2 才赋予一次 EXIT_CONFIRM，send false/throw 则立即进入 Failed。
+        commandRouter.PresentSafeExit = final => safeExitPanel.AcceptReceipt(final);
         commandRouter.OnSafeExitArm =
             delegate { safeExitPanel.Arm(); };
         commandRouter.OnSafeExitSendFailed =
@@ -2740,10 +2736,8 @@ class Program
                 _ => null
             };
         });
-        CF7Launcher.Save.RuntimeHandoff playHandoff = null;
         bookshelfTask.SetPermanentSlotApplied(delegate(string slotKey)
         {
-            playHandoff?.MarkPlayed(slotKey);
             if (userPrefs == null || harnessPolicy != null || userPrefs.LastPlayedSlot == slotKey) return;
             userPrefs.LastPlayedSlot = slotKey;
             userPrefs.Save();
@@ -3129,17 +3123,24 @@ class Program
         socketServer.OnClientDisconnected += npcItemExchangeTask.HandleTransportDisconnected;
         // 黑市鉴定（匿名影子测试）：AS2 权威注释通道，仅 tooltip 一跳
         BlackMarketTask blackMarketTask = new BlackMarketTask(socketServer);
+        // Renderer preferences and legacy SOL discovery still have per-backend profiles.
+        // A role, its book chapters, and checkpoints have one physical directory.
         ArchiveTask archiveTask;
+        CF7Launcher.Save.JsonSaveStore roleStore;
         using (PerfTrace.Scope("task.archive_init"))
         {
-            archiveTask = new ArchiveTask(stateRoot);
+            roleStore = new CF7Launcher.Save.JsonSaveStore(CF7Launcher.Save.SaveResolutionContext.SavesPath(projectRoot));
+            archiveTask = new ArchiveTask(roleStore);
+            if (DevSwfBackend.TrialActive) archiveTask.TrialSlot = DevSwfBackend.TrialSlot;
+            archiveTask.JsonGenerationReady = generation => generation > 0
+                && socketServer.TryGetReadyGeneration(out int live) && live == generation;
+            socketServer.OnClientDisconnectedForGeneration += archiveTask.RevokeJsonGeneration;
         }
         object transitionProgressLock = new object();
         string lastTransitionProgressSlot = null;
         socketServer.OnClientDisconnected += () =>
         {
             lootFeedTask.ClearLiveDefeatedUnits();
-            archiveTask.ClearLastActiveSlot();
             lock (transitionProgressLock)
                 lastTransitionProgressSlot = null;
         };
@@ -3172,81 +3173,24 @@ class Program
         CF7Launcher.Save.SolFileLocator solLocator = DevSwfBackend.Enabled
             ? new CF7Launcher.Save.SolFileLocator(Path.Combine(stateRoot, "SharedObjects"))
             : new CF7Launcher.Save.SolFileLocator();
-        CF7Launcher.Save.SettingsWriteJournal settingsJournal = null;
-        string settingsMetadataError = null;
-        try {
-            settingsJournal = new CF7Launcher.Save.SettingsWriteJournal(DevSwfBackend.Enabled
-                ? Path.Combine(stateRoot, "SettingsWriteJournal")
-                : Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CF7FlashNight", "SettingsWriteJournal",
-                CF7Launcher.Save.SettingsCanonical.Digest(Path.GetFullPath(stateRoot).ToUpperInvariant())));
-        } catch (Exception ex) {
-            settingsMetadataError = "settings_metadata_unavailable";
-            LogManager.Log("[SettingsRecovery] metadata admission blocked: " + ex.GetType().Name);
-        }
-        var settingsRecovery = new CF7Launcher.Save.SettingsRecoveryGate(settingsJournal,
-            new CF7Launcher.Save.SettingsRawSolReader(solLocator,new CF7Launcher.Save.NativeSolParser(),DevSwfBackend.Enabled
-                ? Path.Combine(stateRoot, "SettingsWriteJournalRaw")
-                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CF7FlashNight","SettingsWriteJournalRaw")),
-            projectRoot,config.SwfPath,settingsMetadataError);
-        archiveTask.SettingsWriteAdmission = settingsRecovery.MayWrite;
-        CF7Launcher.Save.SolResolver solResolver = new CF7Launcher.Save.SolResolver(
-            solLocator, archiveTask, new CF7Launcher.Save.NativeSolParser(), archiveTask);
+        var settingsRecovery = new CF7Launcher.Save.SettingsRecoveryGate(roleStore, projectRoot, config.SwfPath);
+        archiveTask.SettingsWriteAdmission = slot => settingsRecovery.MayWrite(slot) && settingsTask.MayChangeSlot(slot);
+        archiveTask.JsonWriteAdmission = request => settingsRecovery.MayWrite(request.Slot)
+            && settingsTask.AdmitArchive(request, sleepTask);
+        archiveTask.JsonSettled = settingsTask.ArchiveSettled;
+        commandRouter.IsCurrentExitCommit = archiveTask.IsCurrentExitCommit;
         CF7Launcher.Save.SaveResolutionContext saveCtx = new CF7Launcher.Save.SaveResolutionContext(
-            solLocator, solResolver, archiveTask, config.SwfPath, projectRoot);
+            solLocator, archiveTask, config.SwfPath, projectRoot);
         saveCtx.SettingsRecovery=settingsRecovery;
-        if (DevSwfBackend.CanChoose)
-        {
-            playHandoff = archiveTask.Handoff = new CF7Launcher.Save.RuntimeHandoff(saveCtx, DevSwfBackend.Enabled, DevSwfBackend.TrialSlot);
-            if (DevSwfBackend.TrialActive) saveCtx.LegacySeeder.SettingsWriteAdmission = archiveTask.CanMutateSlot;
-            var last = archiveTask.Handoff.LastSlot();
-            if (last != null && userPrefs != null && acceptanceSlot == null) userPrefs.LastPlayedSlot = last;
-        }
+        archiveTask.LegacyImporter = new CF7Launcher.Save.LegacySaveImporter(saveCtx,
+            new CF7Launcher.Save.SolFileLocator(), new CF7Launcher.Save.NativeSolParser(),
+            new CF7Launcher.Save.SolFileLocator(Path.Combine(projectRoot, "tmp", "swf2es-dev", "profile", "SharedObjects")));
 
-        // Keep the journal owned until both settings and archive work have drained.
-
-        // INV-2: 旧版反污染 gate. 检测玩家是否曾在 launcher 修复版之前用过本机.
-        // 命中提示后立刻写回 marker, 让二次启动沉默. 不阻塞启动 (gate 失败仅丢日志).
-        CF7Launcher.Save.LauncherVersionGate.GateResult versionGate = null;
-        try
+        if (workerPolicy == null && harnessPolicy == null && !DevSwfBackend.TrialActive)
         {
-            versionGate = (workerPolicy == null && harnessPolicy == null)
-                ? CF7Launcher.Save.LauncherVersionGate.Check(archiveTask.SavesDir)
-                : new CF7Launcher.Save.LauncherVersionGate.GateResult { Reason = workerPolicy != null ? "arena_worker_no_marker_write" : "agent_harness_no_marker_write" };
-            if (workerPolicy == null && harnessPolicy == null && !DevSwfBackend.TrialActive) CF7Launcher.Save.LauncherVersionGate.WriteMarker(archiveTask.SavesDir);
-            if (versionGate.ShouldShowToast)
-            {
-                LogManager.Log("[VersionGate] WARN reason=" + versionGate.Reason
-                    + " prev=" + versionGate.PreviousVersion
-                    + " current=" + CF7Launcher.Save.LauncherVersionGate.CurrentSchemaVersion
-                    + " — 若曾用过老版本 launcher, 建议跑 tools/cf7-save-repair 检查存档");
-            }
-            else
-            {
-                LogManager.Log("[VersionGate] OK reason=" + versionGate.Reason);
-            }
-        }
-        catch (Exception ex)
-        {
-            LogManager.Log("[VersionGate] check/write failed: " + ex.Message);
-        }
-
-        // C2-α: 启动期 silent 自动修复. 扫描 saves/{slot}.json，对高置信度命中
-        // (self_ref / dict_unique) 自动应用 fix_value/rename_key/clear/drop，备份
-        // 原档到 .repair-backups/，bump lastSaved（INV-1）。
-        // L0 / L1 多候选 / L1 装备槽位 key / L1 0 候选不动，留给 C2-β 卡片。
-        // 失败不阻塞启动。
-        try
-        {
-            using (PerfTrace.Scope("save.auto_repair"))
-            {
-                if (!DevSwfBackend.TrialActive)
-                    CF7Launcher.Save.SaveAutoRepairService.RunAll(projectRoot, archiveTask);
-            }
-        }
-        catch (Exception ex)
-        {
-            LogManager.Log("[AutoRepair] top-level exception: " + ex.Message);
+            try { archiveTask.LegacyImporter.ImportDisplayNames(archiveTask.SlotCatalog); }
+            catch (Exception ex) { LogManager.Log("[Archive] display names unavailable: " + ex.Message); }
+            roleStore.ResumeRetiredBookRuns();
         }
 
         BenchTask benchTask = new BenchTask(socketServer);
@@ -3304,7 +3248,7 @@ class Program
                 else action(); // 内存命中与当前句一起采用，不再排一次消息后闪出人物。
             },
             () => nativeHud != null && !nativeHud.IsSuspended && !panelHost.IsPanelOpen);
-        // 任务插话上下文（P4）：只用任务目录 + 当前影子存档；任何一步读不到就返回 null，
+        // 任务插话上下文（P4）：只读取任务目录与当前角色快照；任何一步读不到就返回 null，
         // 控制器按 fail-closed 处理（任务组不显示输入框）。
         nativeDialogueTask.TaskContextProvider = (taskId, kind) =>
         {
@@ -3312,8 +3256,8 @@ class Program
             string slot = CF7Launcher.RagTerminal.AgentSaveContext.CurrentSlotKey;
             if (content == null || string.IsNullOrEmpty(slot)) return null;
             Newtonsoft.Json.Linq.JObject save;
-            string error;
-            if (!archiveTask.TryLoadShadowSync(slot, out save, out error)) return null;
+            try { save = roleStore.Read(slot).BusinessData(); }
+            catch (Exception e) { LogManager.Log("[Dialogue] save unavailable: " + e.GetType().Name); return null; }
             // 任务前插话的临时新增奖励落在按存档覆盖层：每组装一次上下文就从磁盘重读任务目录，
             // 避免进程内 Catalog 缓存沿用旧 rewards，与 AS2 TaskRewardCommit 实时读到的覆盖层同源。
             // 只用重读出来的 Catalog 做上下文，不替换 mapDomainTask.Content，不换投影会话。
@@ -3561,6 +3505,11 @@ class Program
 
         using (PerfTrace.Scope("task.registry_register_all"))
         {
+            router.RegisterAsyncForGeneration("safe_exit_response", (message, generation, respond) => {
+                if (!form.IsDisposed && form.IsHandleCreated)
+                    form.BeginInvoke(new Action(() => commandRouter.AcceptSafeExitResponse(message, generation)));
+                respond?.Invoke(null);
+            });
             TaskRegistry.RegisterAll(router, gomokuTask, toastTask, frameTask, stageOutcomeTask, warlordStageTask, warlordBattleTask, dataQueryTask, audioTask, dollBakeTask, shopTask, inventoryTask, lootTask, lootFeedTask, lootPanelCoordinator, npcShopTask, craftingTask, materialShopAccessTask, hairdresserTask, plasticSurgeryTask, garagePurchaseTask, subwaySelectTask, eggStageSelectTask, sleepTask, modifierTask, bookshelfTask, gymTrainingTask, settingsTask, equipmentTuningTask, characterBuildTask, itemUseTask, skillTask, mapTask, stageSelectTask, arenaTask, arenaCalibrationTask, agentControlTask, petTask, mercTask, taskTask, intelligenceTask, blackMarketTask, archiveTask, benchTask, fontPackTask, webOverlay, commandRouter, mapDomainTask, nativeInteractionTask, nativeDialogueTask, worldLightingTask, lutLabTask, nativeGuidanceTask, sceneTransition.Task, bookComicTask, tabletTask, meridiansTask, npcItemExchangeTask, stageAdmissionTask);
         }
         StartupDiagnostics.Mark("task.registry_register_all_ok");
@@ -3767,8 +3716,7 @@ class Program
             craftingTask.Dispose();
             hairdresserTask.Dispose(); plasticSurgeryTask.Dispose(); garagePurchaseTask.Dispose(); subwaySelectTask.Dispose(); eggStageSelectTask.Dispose(); sleepTask.Dispose(); modifierOverlay.Dispose(); modifierTask.Dispose(); bookComicTask.Dispose();
             bookshelfTask.Dispose(); gymTrainingTask.Dispose();
-            // OnShutdownEarly precedes the final projector writes. Keep settings
-            // responses and the journal available through the exit handoff.
+            // Settings must still be able to confirm the final projector checkpoint.
             stageOutcomeTask.Dispose();
             petTask.Dispose();
             mercTask.Dispose();
@@ -3851,8 +3799,8 @@ class Program
             try { craftingTask.Dispose(); } catch { }
             try { hairdresserTask.Dispose(); plasticSurgeryTask.Dispose(); garagePurchaseTask.Dispose(); subwaySelectTask.Dispose(); eggStageSelectTask.Dispose(); sleepTask.Dispose(); modifierOverlay.Dispose(); modifierTask.Dispose();
             bookshelfTask.Dispose(); gymTrainingTask.Dispose(); } catch { }
-            try { settingsTask.Dispose(); } catch { }
-            try { settingsJournal?.Dispose(); } catch { }
+            try { StopSaveServices(); }
+            catch (Exception ex) { try { LogManager.Log("[Guardian] StopSaveServices failed: " + ex.Message); } catch { } }
             try { stageOutcomeTask.Dispose(); } catch { }
             try { petTask.Dispose(); } catch { }
             try { mercTask.Dispose(); } catch { }
@@ -3900,11 +3848,6 @@ class Program
             DevSwfBackend.Enabled
                 ? psi => DevSwfBackend.Prepare(psi, projectRoot, socketPort, httpPort)
                 : workerPolicy == null ? null : workerPolicy.ConfigureFlashStart);
-        if (playHandoff != null)
-        {
-            playHandoff.ExitForSlot = processManager.ExitFor;
-            playHandoff.InGameDispatch = slot => processManager.MarkSaveDispatch(processManager.FlashProcess, slot);
-        }
         if (workerPolicy != null)
             arenaCalibrationTask.TransportPoisoned += _ => ThreadPool.QueueUserWorkItem(__ => processManager.KillFlash());
 
@@ -3945,15 +3888,11 @@ class Program
         // ArchiveTask 已在 TaskRegistry.RegisterAll 中注册 (line 401-402)
         // Phase A: BootstrapPanel 已在 GuardianForm ctor 内嵌入，不再单独构造 BootstrapForm
 
-        // Phase C: 存档决议依赖链。SolFileLocator 缓存 hash 子目录 + variant；SolResolver
-        // 通过 ArchiveTask 的 sync API 读 tombstone / shadow。SaveResolutionContext 只是 DI 聚合。
-
-        settingsTask.ConfigureAuthority(settingsJournal,settingsRecovery,archiveTask);
-
         bookshelfTask.SetSaveContext(saveCtx);
-        if (DevSwfBackend.TrialActive) bookshelfTask.SetAutomationSlotAdmission(archiveTask.Handoff.Allowed);
+        if (DevSwfBackend.TrialActive) bookshelfTask.SetAutomationSlotAdmission(
+            slot => string.Equals(slot, DevSwfBackend.TrialSlot, StringComparison.Ordinal));
 
-        // 注入诊断打包依赖：HttpApiServer 的 /diagnostic 端点需要 SOL 解析器复制原件
+        // 注入诊断打包依赖：HttpApiServer 的 /diagnostic 端点通过 SOL 定位器找到要复制的原件
         httpServer.SetDiagnosticDeps(config.SwfPath, solLocator);
 
         // Phase A 两段式初始化：GuardianForm 已建（line 97），BootstrapPanel 已作为其子控件构造。
@@ -4033,7 +3972,6 @@ class Program
                 .FLASH_REVEAL_WATCHDOG_DEFAULT_MS,
             /* persistLastPlayedSlot */ delegate(string slotKey)
             {
-                playHandoff?.MarkPlayed(slotKey);
                 if (userPrefs == null || workerPolicy != null || harnessPolicy != null) return;
                 userPrefs.RecordPlayed(slotKey);
                 userPrefs.Save();
@@ -4042,10 +3980,18 @@ class Program
 
         // Phase A Step A2: wire launchFlow 到 GuardianForm（OnFormClosing 状态分流 + 热键 state-aware guard）
 
-        launchFlow.SettingsSourceBound+=(admission,supported)=> {
-            if(admission!=null)settingsTask.BindAuthoritySource(admission,supported);
+        // 角色快照和设置共享同一次提交，启动及书架切换均以已获准的角色身份绑定。
+        launchFlow.SettingsSourceBound += (admission, supported) =>
+        {
+            if (admission == null) return;
+            settingsTask.BindAuthoritySource(admission, supported);
+            shopTask.BindSaveAuthority(admission.Context?.Slot, admission.Owner);
         };
-        bookshelfTask.SetSettingsSourceApplied(admission=>settingsTask.BindAuthoritySource(admission,launchFlow.SettingsBackendV2));
+        bookshelfTask.SetSettingsSourceApplied(admission =>
+        {
+            settingsTask.BindAuthoritySource(admission, launchFlow.SettingsBackendV2);
+            shopTask.BindSaveAuthority(admission?.Context?.Slot, admission?.Owner);
+        });
         var bookshelfContextTimer = new System.Windows.Forms.Timer { Interval = 500 };
         bookshelfContextTimer.Tick += (_, _) => bookshelfTask.ObservePendingContext();
         bookshelfContextTimer.Start();
@@ -4748,6 +4694,8 @@ class Program
                 nativeDialogueTask.CaptureKeyboardAction,
                 stageHubWidget != null ? (Func<bool>)stageHubWidget.TryClickVictoryReturnForAgent : rightContext.TryClickVictoryReturnForAgent);
 
+            harnessController.IsCurrentManualCommit = archiveTask.IsCurrentManualCommit;
+            harnessController.IsActiveBookRun = archiveTask.IsActiveBookRun;
             harnessController.ObservePause = ObservePause;
             harnessController.RequestPause = () => commandRouter.Dispatch("PAUSE");
             harnessController.GrabWorldFrame = (composite, buffer) => composite
@@ -4933,21 +4881,23 @@ class Program
         try { intelligenceTask.Dispose(); } catch { }
         try { meridiansTask.Dispose(); } catch { }
         try { blackMarketTask.Dispose(); } catch { }
+        void StopSaveServices()
+        {
+            // No panel can acknowledge a write after the archive is closed.
+            try
+            {
+                if (!archiveTask.CloseJsonStore(10000))
+                    throw new InvalidOperationException("archive_drain_timeout");
+            }
+            finally
+            {
+                try { settingsTask.Dispose(); } catch { }
+            }
+        }
+        try { StopSaveServices(); }
+        catch (Exception ex) { try { LogManager.Log("[Guardian] StopSaveServices failed: " + ex.Message); } catch { } }
         try { socketServer.Dispose(); } catch { }
         try { httpServer.Dispose(); } catch { }
-        bool settingsSettled = false;
-        try { settingsSettled = settingsTask.SealAndDrainAuthority(2000); }
-        catch (Exception ex) { LogManager.Log("[SettingsRecovery] exit drain failed: " + ex.GetType().Name); }
-        try { settingsTask.Dispose(); } catch { }
-        try
-        {
-            if (!settingsSettled) LogManager.Log("[SettingsRecovery] pending writes at exit");
-            // No second unbounded drain on timeout. Keep the lease until process teardown.
-            else if (archiveTask.Handoff?.Finish(processManager.ExitConfirmed, processManager.ForcedFpStop) == false)
-                LogManager.Log("event=runtime_handoff phase=recovery_required reason=exit_not_committed");
-        }
-        catch (Exception ex) { LogManager.Log("event=runtime_handoff phase=blocked reason=" + ex.Message); }
-        finally { settingsJournal?.Dispose(); }
         try { if (panelHost != null) panelHost.Dispose(); } catch { }
         if (playerHudRuntime != null) playerHudRuntime.Dispose();
         else playerHudController?.Dispose();

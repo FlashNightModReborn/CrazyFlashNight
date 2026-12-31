@@ -44,12 +44,13 @@ node tools/test-scene-transition-stage-entry.js
 node tools/test-external-scene-entry.js
 node tools/test-bookshelf-runtime.js
 node tools/stage-intro-live-e2e/test-save-protection.js
+node --test tools/stage-intro-live-e2e/bookrun-guard.test.js
 powershell -NoProfile -File tools/run-focus-sol-recheck.ps1 -Phase integration -Canonical
 ```
 
 原生 aggregate 钉值为 StageIntro 22、SceneTransition 119、BookComic 48，必须同时有本轮 Compiler 0/0、唯一 runId 行为闭环、SWF 刷新和函数体门。`-OwnedReadOnlyHost` 另要求两项既有计划任务都直接执行同一 CS6；旧 cmd 文件关联任务不满足资格时不绕过检查。新 suite 已在只读清理封闭名单内，不涉及真实 SharedObject 或存档写入。
 
-真实旅程使用 `tools/stage-intro-live-e2e/run-candidate.js` 的专用克隆，通过原书架 UI 选择此书。必须在交互式控制台运行；自动化调用分配 PTY，封闭标准输入在准备克隆前拒绝。工具固定克隆槽、核验候选身份及 fresh asLoader 摘要，只开放只读观察和正常关闭。允许原生产流程新建的 exact 附属 bookrun 槽；所有原有 JSON/SOL 的内容及集合必须保持。不得以控制台直接完成剧情或写战斗状态充当验收。
+真实旅程使用 `tools/stage-intro-live-e2e/run-candidate.js` 的专用克隆，通过原书架 UI 选择此书。必须在交互式控制台运行；自动化调用分配 PTY，封闭标准输入在准备克隆前拒绝。每轮创建独立克隆，核验候选身份及新发布的 asLoader 摘要。分别检查 `saves/slots-v1/` 的母档与书中档，工具只开放只读观察和正常关闭。允许原生产流程新建的 exact 附属 bookrun 槽；所有原有 JSON/SOL 的内容及集合必须保持。不得以控制台直接完成剧情或写战斗状态充当验收。
 
 验收应记录漫画前没有 Start / 波次，漫画继续或跳过后原对话完成、surface_ready、execution_granted、Start、波次依次发生，重复回执不重开。另查慢解码、页面失效及重试、Alt+Tab、不透明接力和返回。浏览器夹具、Host 模型、真实窗口合成夹具与实际 Flash 旅程分别记账，感官或人工未完成项保留待验。
 

@@ -317,6 +317,6 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntime {
     }
 
     private static function markDirty(isHero:Boolean):Void {
-        if (isHero && _root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
+        if (isHero && _root.存档系统 != undefined) org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
     }
 }

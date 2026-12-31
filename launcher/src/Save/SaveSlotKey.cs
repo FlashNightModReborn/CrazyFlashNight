@@ -12,11 +12,14 @@ namespace CF7Launcher.Save
         public const int MaxLength = 32;
         public const int ExistingMaxLength = 128;
         private static readonly Regex NewKeyPattern = new Regex(
-            "^[A-Za-z0-9_-]{1,32}$",
+            @"\A[A-Za-z0-9_-]{1,32}\z",
             RegexOptions.Compiled | RegexOptions.CultureInvariant);
         private static readonly Regex ExistingKeyPattern = new Regex(
-            "^[A-Za-z0-9_-]{1,128}$",
+            @"\A[A-Za-z0-9_-]{1,128}\z",
             RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+        internal static bool IsRunSlot(string slot) =>
+            Regex.IsMatch(slot ?? "", @"\Abookrun_[0-9a-f]{24}\z", RegexOptions.CultureInvariant);
 
         public static bool TryValidate(string value, out string slotKey)
         {

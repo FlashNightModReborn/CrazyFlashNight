@@ -40,6 +40,19 @@ class org.flashNight.arki.item.drug.DrugProhibitionTest {
     }
 
     public static function runAllTests():Void {
+        var hadSaveOwner:Boolean = Object.prototype.hasOwnProperty.call(_root, "存档系统");
+        var savedOwner:Object = _root.存档系统;
+        var admission:Object = org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
+        try {
+            runIsolatedTests();
+        } finally {
+            if (hadSaveOwner) _root.存档系统 = savedOwner;
+            else delete _root.存档系统;
+            org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(admission);
+        }
+    }
+
+    private static function runIsolatedTests():Void {
         passed = 0; failed = 0;
         oldGetItemData = _root.getItemData;
         oldRestriction = _root.限制系统;
@@ -90,6 +103,7 @@ class org.flashNight.arki.item.drug.DrugProhibitionTest {
         };
         root.使用药剂 = function(itemName:String):Void { this.effectCalls++; };
         root.发布消息 = function(message:String):Void { this.messages.push(message); };
+        _root.存档系统 = root.存档系统;
         return root;
     }
 

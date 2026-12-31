@@ -140,7 +140,8 @@ class org.flashNight.arki.merc.MercHybridizer {
             sample[14] = sample[13];
         }
         sample[11] = teamInfo.战队项链;
-        sample[19].是否杂交 = true;
+        // 深拷贝数组把具名字段拷成空数组。杂交体有独立身份，不继承基底的库记录和锁定标记。
+        sample[19] = {是否杂交:true};
         return sample;
     }
 }

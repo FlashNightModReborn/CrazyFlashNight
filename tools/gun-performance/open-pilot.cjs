@@ -7,7 +7,8 @@ const {randomBytes,createHash}=require('node:crypto');
 const {fixture,loadouts,select}=require('./kit.cjs');
 function open(root,group,spec,checkOnly=false,setting=1,custom=null){
   const load=p=>require(path.join(root,'tools',p));
-  const read=p=>JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''));
+  const { readSlot, publishClone, assertVacantClone }=load('cf7-agent/lib/harness-save-files');
+  const { prepareSeed }=load('cf7-agent/save-manager');
   const sha=p=>createHash('sha256').update(fs.readFileSync(p)).digest('hex');
   const G=load('workbench-live-e2e/kshop/generic-opener');
   const R=load('workbench-live-e2e/lib/runtime-guard');
@@ -21,16 +22,15 @@ function open(root,group,spec,checkOnly=false,setting=1,custom=null){
     assert.equal(sha(path.join(root,name)),hash,name+' 已变化，请重新核对试玩版本');
   }
   execFileSync(bin.bootstrapExe,[bin.verifyFlag],{cwd:bin.deploymentRoot,windowsHide:true,timeout:30000,stdio:'ignore'});
-  const saves=path.join(root,'saves');
-  assert(!fs.lstatSync(saves).isSymbolicLink());
   assertAgentSlot(spec.seed);
-  const seed=path.join(saves,spec.seed+'.json');
-  assert(fs.lstatSync(seed).isFile()&&sha(seed)===spec.seedHash,'测试模板变化');
   const slot='cf7_agent_cfn520_normal_'+randomBytes(4).toString('hex');
   assertAgentSlot(slot);assert.equal(slot.length,32);
-  const role=custom ? require('./trial.cjs').fixture(read(seed),custom) : fixture(read(seed),group,setting);
+  const source=readSlot(root,spec.seed);
+  assert.equal(createHash('sha256').update(source.bytes).digest('hex'),spec.seedHash);
+  prepareSeed(source.data);
+  const role=custom ? require('./trial.cjs').fixture(source.data,custom) : fixture(source.data,group,setting);
   role[0][0]=custom ? '试枪'+custom.code : spec.batch===32 ? (group>5 ? '试枪32组'+(group-5) : (group===4?'试枪双格洛克':'试枪混合双持')) : '试枪R2组'+group;
-  role.lastSaved=G.formatLocalSaveTimestamp();
+  prepareSeed(role);
   assert(G.isValidSaveData(role)&&!role.ext?.bookRun?.active);
   const display=spec.batch===32 ? (group>5 ? group-5 : (group===4 ? 9 : 0)) : group;
   if(custom)console.log('试枪 '+custom.code+'　'+custom.display);
@@ -45,8 +45,8 @@ function open(root,group,spec,checkOnly=false,setting=1,custom=null){
       assert.equal(id.coreSha256.toUpperCase(),spec.coreSha256.toUpperCase());
       assert.equal(id.buildIdentity.toUpperCase(),spec.buildIdentity.toUpperCase());
       assert.equal(id.payloadClosure.toUpperCase(),spec.payloadClosure.toUpperCase());
-      assert(!fs.readdirSync(saves).some(f=>f.startsWith(slot)));
-      fs.writeFileSync(path.join(saves,slot+'.json'),JSON.stringify(role),{flag:'wx'});
+      assertVacantClone(root,slot);
+      publishClone(root,slot,role);
       return {slot};
     }
   });

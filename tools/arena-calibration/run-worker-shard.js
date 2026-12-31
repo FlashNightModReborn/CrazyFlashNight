@@ -5,6 +5,7 @@ const childProcess = require("child_process");
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
+const { verifyCloneSeed } = require("../cf7-agent/lib/harness-save-files");
 const { assertRuntimeIdentity } = require("../lib/runtime-process-identity");
 const { sha256OfValue } = require("./lib/arena-calibration-core");
 const { validateResultRowsAgainstManifest } = require("./lib/campaign-supervisor");
@@ -161,7 +162,7 @@ async function runWorkerShard(options, dependencies = {}) {
   for (const file of ["owner.json", "control-credential.json"]) {
     if (fs.existsSync(path.join(launch.stateRoot, file))) throw new Error("Worker stateRoot already has an owner; use a fresh session");
   }
-  if (!fs.existsSync(path.join(launch.saveRoot, `${launch.slot}.json`))) throw new Error("Worker dedicated seed shadow is missing");
+  verifyCloneSeed(launch.projectRoot, launch.slot);
   fs.mkdirSync(runDir, { recursive: true });
   const manifestPath = path.join(runDir, "manifest.json");
   writeImmutableBytes(manifestPath, manifestBytes);

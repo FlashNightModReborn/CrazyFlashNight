@@ -43,7 +43,9 @@ def reachable_symbols(xfl):
         if files[name] in imported:
             continue
         queue.extend(e.get('libraryItemName') for e in symbols[name].iter() if e.get('libraryItemName'))
-    return {files[name] for name in visited if files[name] not in imported}, imported
+    reachable = {files[name] for name in visited if files[name] not in imported}
+    reachable.add((xfl / 'DOMDocument.xml').resolve())
+    return reachable, imported
 
 
 def main():
@@ -55,7 +57,8 @@ def main():
     records = [c for c in manifest['callsites'] if c['expectedSwf'] == swf and c['layer'] != 'scripts']
     if not records:
         raise SystemExit('No XFL callsites registered for ' + swf)
-    xfl = ROOT / records[0]['sourcePath'].split('/LIBRARY/')[0]
+    source = records[0]['sourcePath'].split('/LIBRARY/')[0]
+    xfl = ROOT / source.removesuffix('/DOMDocument.xml')
     reachable, imported = reachable_symbols(xfl)
     expected = Counter()
     compiled, source_only = [], []
@@ -71,7 +74,7 @@ def main():
         api = record['targetApi']
         if api == 'markDirty+requestSave':
             api = 'requestSave'
-        reason = '' if api == 'markDirty' else record['reasonId'][0]
+        reason = '' if api in ('markDirty', '标记玩家物资存档脏') else record['reasonId'][0]
         expected[(api, reason)] += 1
         compiled.append(record['physicalId'])
     files = list(export.rglob('*.as'))
@@ -80,12 +83,20 @@ def main():
     observed = Counter()
     legacy = []
     cart_calls = 0
-    pattern = re.compile(r'_root\.存档系统\.(markDirty|requestSave|flushDurableNow|flushBeforeTransition)\s*\(\s*(?:"([^"]*)")?\s*\)')
+    pattern = re.compile(r'_root\.存档系统\.(markDirty|requestSave|flushDurableNow|flushBeforeTransition|checkpoint)\s*\(([^)]*)\)')
+    arguments = re.compile(r'\s*(?:"([^"]*)"\s*(?:,\s*(true)\s*)?)?')
     for file in files:
         source = file.read_text(encoding='utf-8-sig')
         cart_calls += len(re.findall(r'_root\.保存购物车\s*\(\s*\)', source))
+        for match in re.finditer(r'_root\.标记玩家物资存档脏\s*\(([^)]*)\)', source):
+            observed[('标记玩家物资存档脏', match[1].strip())] += 1
         for match in pattern.finditer(source):
-            observed[(match[1], match[2] or '')] += 1
+            args = arguments.fullmatch(match[2])
+            if not args:
+                observed[(match[1], match[2])] += 1
+                continue
+            api = 'requestSaveImmediate' if match[1] == 'requestSave' and args[2] else match[1]
+            observed[(api, args[1] or '')] += 1
         if re.search(r'_root\.(?:强制存盘|自动存盘|本地存盘)\s*\(', source):
             legacy.append(str(file.relative_to(export)))
     errors = []

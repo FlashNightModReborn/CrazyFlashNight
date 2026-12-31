@@ -6,6 +6,7 @@ const path = require("path");
 const Evidence = require("../lib/evidence-artifact");
 const Common = require("./common");
 const Scope = require("./scope-manifest");
+const { verifiedCloneFiles } = require("../../cf7-agent/lib/harness-save-files");
 const WorktreePathBudget = require("./worktree-path-budget");
 
 const RECEIPT_SCHEMA = "workbench-live-e2e.material-shop.materialization.v2";
@@ -14,7 +15,7 @@ const PRODUCTION_MODE = "head_worktree_scope_overlay";
 const FIXTURE_MODE = "fixture_scope_copy";
 const LEGACY_IGNORED_OUTPUT_SCHEMA =
   "workbench-live-e2e.material-shop.ignored-output-inventory.v2";
-const IGNORED_OUTPUT_SCHEMA = "workbench-live-e2e.material-shop.ignored-output-inventory.v3";
+const IGNORED_OUTPUT_SCHEMA = "workbench-live-e2e.material-shop.ignored-output-inventory.v4";
 const A5_RUNTIME_LOG_RELATIVE_PATHS = Object.freeze([
   "logs/bootstrap.log",
   "logs/launcher.log",
@@ -24,8 +25,6 @@ const A5_WEBVIEW2_USERDATA_RELATIVE_PREFIXES = Object.freeze([
   "launcher/webview2_overlay_userdata/",
   "launcher/webview2_userdata/",
 ]);
-const A5_LAUNCHER_VERSION_MARKER_RELATIVE_PATH =
-  "saves/.launcher-version-marker.json";
 const SUPPLEMENTAL_GENERATED_OUTPUT_PREFIX =
   "tmp/workbench-live-e2e/offline-recovery-receipts/";
 const MAXIMUM_SUPPLEMENTAL_GENERATED_OUTPUTS = 8;
@@ -1433,10 +1432,8 @@ function ignoredOutputPolicy(destinationValue, options) {
   return {
     runId: identity.runId,
     candidateRelativeRoot: identity.candidateRelativeRoot,
-    seedRelativePath: "saves/" + slots.seedSlot + ".json",
-    targetRelativePath: "saves/" + slots.targetSlot + ".json",
-    recoveryRelativePath: "saves/" + slots.recoverySlot + ".json",
-    launcherVersionMarkerRelativePath: A5_LAUNCHER_VERSION_MARKER_RELATIVE_PATH,
+    slots,
+    writerLockRelativePath: "saves/slots-v1/.writer.lock",
     runtimeLogRelativePaths: A5_RUNTIME_LOG_RELATIVE_PATHS.slice(),
     webView2UserDataRelativePrefixes: A5_WEBVIEW2_USERDATA_RELATIVE_PREFIXES.slice(),
     supplementalGeneratedOutputs: normalizeSupplementalGeneratedOutputs(identity.settings),
@@ -1444,6 +1441,46 @@ function ignoredOutputPolicy(destinationValue, options) {
     pointerRelativePath: "tmp/runtime-dev/active.v1.json",
     protectedScopeSha256: identity.scope.scopeSha256,
   };
+}
+
+// Offline replay can classify only the three dedicated slots. At capture and
+// before release, require the exact registered files and their complete history.
+function cloneOutputSlot(relativePath, slots) {
+  if (!slots) return null;
+  for (const slot of Object.values(slots)) {
+    if (relativePath === "saves/" + slot + ".json"
+        || relativePath === "tmp/agent-harness/clones/" + slot + ".jsonl") return slot;
+  }
+  const target = slots.targetSlot;
+  const current = "saves/slots-v1/";
+  if (relativePath === current + target + ".json"
+      || relativePath === "saves/.runtime-handoff/" + target + "/writer.lock") return target;
+  const history = current + ".history/" + target + "/";
+  const originals = current + ".legacy-originals/" + target + "/";
+  if (relativePath.startsWith(history)
+      && /^[a-f0-9]{32}\.[1-9]\d*\.json$/.test(relativePath.slice(history.length))) return target;
+  if (relativePath.startsWith(originals)
+      && /^[A-F0-9]{64}\.(bak|json)$/.test(relativePath.slice(originals.length))) return target;
+  return null;
+}
+
+function verifyCloneOutputs(destination, policy, files) {
+  if (!policy.slots) return;
+  const claimed = files.filter((file) => file.kind === "generated_output"
+    && cloneOutputSlot(file.relativePath, policy.slots)).map((file) => file.relativePath);
+  if (!claimed.length) return; // Build-only inventory, before clone preparation.
+  let owned;
+  try {
+    owned = Object.values(policy.slots).flatMap((slot) => verifiedCloneFiles(destination, slot))
+      .map((file) => Common.normalizeRelative(path.relative(destination, file))).sort(compareOrdinal);
+  } catch (error) {
+    Common.fail("material_shop_ignored_output_foreign", "materialize_verify",
+      "dedicated clone inventory cannot be verified", { reason: error.message });
+  }
+  if (Evidence.canonicalJson(owned) !== Evidence.canonicalJson(claimed)) {
+    Common.fail("material_shop_ignored_output_foreign", "materialize_verify",
+      "ignored save outputs differ from the registered clone inventory");
+  }
 }
 
 function classifyIgnoredOutputPath(relativePathValue, policy, scopeValue) {
@@ -1458,8 +1495,7 @@ function classifyIgnoredOutputPath(relativePathValue, policy, scopeValue) {
     return { relativePath, kind: "protected_scope_input", protectedEntry };
   }
   const exactGeneratedPaths = [policy.pointerRelativePath, policy.seedRelativePath,
-    policy.targetRelativePath, policy.recoveryRelativePath,
-    policy.launcherVersionMarkerRelativePath].filter(Boolean);
+    policy.writerLockRelativePath].filter(Boolean);
   const runtimeLogRelativePaths = Array.isArray(policy.runtimeLogRelativePaths)
     ? policy.runtimeLogRelativePaths : [];
   const webView2UserDataRelativePrefixes =
@@ -1469,6 +1505,7 @@ function classifyIgnoredOutputPath(relativePathValue, policy, scopeValue) {
     ? policy.supplementalGeneratedOutputs.find(
       (entry) => entry.relativePath === relativePath) : null;
   if (exactGeneratedPaths.includes(relativePath)
+      || cloneOutputSlot(relativePath, policy.slots)
       || runtimeLogRelativePaths.includes(relativePath)
       || webView2UserDataRelativePrefixes.some((prefix) => relativePath.startsWith(prefix))
       || supplementalEntry
@@ -1508,6 +1545,10 @@ function captureIgnoredOutputInventoryForSchema(destinationValue, options, schem
         ? Math.max(512 * 1024 * 1024, classification.protectedEntry.bytes)
         : 512 * 1024 * 1024,
       allowEmpty: !classification.protectedEntry });
+    if (relativePath === policy.writerLockRelativePath && file.length !== 0) {
+      Common.fail("material_shop_ignored_output_foreign", "materialize_verify",
+        "the writer lock must be an empty file", { relativePath });
+    }
     if (classification.protectedEntry
         && (file.length !== classification.protectedEntry.bytes
           || file.sha256 !== classification.protectedEntry.sha256)) {
@@ -1530,6 +1571,7 @@ function captureIgnoredOutputInventoryForSchema(destinationValue, options, schem
     return { relativePath, kind: classification.kind,
       bytes: file.length, sha256: file.sha256 };
   });
+  verifyCloneOutputs(destination, policy, files);
   const supplemental = Array.isArray(policy.supplementalGeneratedOutputs)
     ? policy.supplementalGeneratedOutputs : [];
   if (supplemental.some((descriptor) => !files.some((entry) =>
@@ -1589,6 +1631,7 @@ function validateIgnoredOutputInventory(value, destination, options) {
     const classification = classifyIgnoredOutputPath(
       entry.relativePath, policy, options && options.scope);
     if (entry.kind !== classification.kind
+        || entry.relativePath === policy.writerLockRelativePath && entry.bytes !== 0
         || classification.protectedEntry
         && (entry.bytes !== classification.protectedEntry.bytes
           || entry.sha256 !== classification.protectedEntry.sha256)

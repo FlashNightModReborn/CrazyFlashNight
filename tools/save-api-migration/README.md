@@ -1,114 +1,59 @@
-# save-api-migration — SaveManager API 分层 R1 调用点基线与回归门
+# SaveManager 存档调用点检查
 
-R1 路线（[原始裁决存档](../../docs/裁决存档/SaveManager-API分层路线-2026-09-04.md) §3.1/§3.2）的调用点清单与验证工具。当前覆盖步骤 6–14 的源码迁移；发布范围按现役入口与编译闭包核定，不能由历史源码标签推导。最后核对代码基线：commit `4ae00a176265b7d00ea38364d545d29cbe601efa` 加本轮 R1 工作树。
+这组工具复核生产 AS2 和 XFL 中的存档入口。基线从 `3e09d372c0` 开始，已按异步检查点和当前调用方更新。[原分层裁决](../../docs/裁决存档/SaveManager-API分层路线-2026-09-04.md)与[原收尾记录](../../docs/R1存盘API迁移收尾-2026-09-05.md)保留历史迁移依据。
 
-| 文件 | 作用 |
-|---|---|
-| `callsites.v1.json` | 机器可读调用点 manifest：精确数量取 `counts/callsites`；U4 健身和 U13 购车均登记 markDirty 与 flushDurableNow+ canonical `存档系统.markDirty()` + C6 关联子层 flush 基线 + 当前发布 SWF hash 基线 |
-| `check-callsites.js` | 回归门扫描器：全库独立扫描，精确数量断言（`==` 非 `<=`），扫描命中与 manifest 一一对应，任何漂移非零退出 |
-| `test-callsites.js` | 迁移合同负例与生产 SceneChanged 顺序回归 |
-| `check-published-scripts.py` | 按本地时间轴/linkage 可达图核对 FFDec 帧脚本，单列未引用和共享导入的源码副本 |
+## 运行
 
-## 用法
+在仓库根目录执行以下命令。
 
 ```bash
 node tools/save-api-migration/check-callsites.js
-node tools/save-api-migration/check-callsites.js --json               # 机器可读汇总
-node tools/save-api-migration/check-callsites.js --verify-swf-hashes  # 额外校验 baseline SWF SHA-256
+node tools/save-api-migration/test-callsites.js
+node tools/save-api-migration/check-callsites.js --json
 ```
 
-- 默认每次必过的是**数量断言 + 一一对应 + paired parity**；SWF hash 是 Slice 0 快照证据（asLoader/UI SWF 会被其他切片正常重发布），只在发布前后对照时用 `--verify-swf-hashes` 显式校验，漂移后同步 manifest `baseline.swf`。
-- 输出末尾的"逐调用点 targetApi / reasonId 汇总"供逐切片迁移时审阅。
+第一条命令读取生产源码和 `callsites.v1.json`，按函数或时间轴、调用表达式、结果消费、保护条件与出现次数双向核对。任一缺失、额外调用或合同变化都会非零退出。第二条覆盖错误 reason、重复调用、异步派单、配对副本、间接入口、场景清理的执行顺序等正反例。第三条输出机器可读报告。
 
-## 口径
+## 扫描范围
 
-### 什么算一个调用点
+- 扫描 `scripts/**/*.as`，跳过 `scripts/unused/`。测试目录、`*Test.as`、`*Tests.as` 与临时 `TestLoader.as` 仅检查 `getLocal`。定义和委托宿主 `SaveManager.as`、`通信_lsy_原版存档系统.as` 单独处理，两处宿主同样禁止旧同步保存、直接删档、商城单字段读写。退役调用即使被写进清单也会拒绝。A1 的测试还会核对 SaveManager 内两个退出检查点的参数。
+- 扫描 `CRAZYFLASHER7MercenaryEmpire/**/*.xml` 和整个 `flashswf/**/*.xml`，包括 DOMDocument、LIBRARY、UI、地图和道具。可用时调用 `rg` 预筛文件，禁用 ignore 与用户配置。缺少 `rg` 时递归读取，读取失败会中断检查。
+- XML 仅分析脚本 CDATA。注释和普通字符串不能顶替调用。扫描器支持跨行表达式、同一行多次调用和字面量方括号访问。运行时拼装的方法名、任意别名或反射仍需人工追踪。
+- 单独检查 `dirtyMark` 赋真、恢复赋值和删除，核对 `markDirty`、`markDirtyForOwner`、`markDirtyRequired`（含 `_root.标记玩家物资存档脏()`）、`requestStrongSave` 及剩余 `packGameState` 的来源。`flushStrongSaveNow`、`flushDurableNow`、`flushBeforeTransition` 和原同步存盘入口在生产调用方均应为零。
+- `getLocal` 和 `_root.savePath` 写入同时检查两个宿主。玩家槽只允许在启动握手和 `SaveManager.replacePlayerContext` 成功绑定存储后赋值。独立战斗夹具 `Cf6TurretNativeTargetProbe.initialize` 仅允许固定的 `cf6.field.combat.fixture`。本地读取仅允许 `ProjectileLightBenchmark`、`DynamicLightProfilesTest` 的光照回执，以及 `DogFormStorageProbeTest` 和 `FlashStorageProbeTest` 对 `cf7_env_probe_` 前缀及长度校验后的测试槽。所有位置沿用 `supportingCalls` 核对文件、函数和实参。
 
-- **逻辑调用点**：一个语义归属单位，实际数量取 manifest 的 `strictLogicalTotal/debounceLogicalTotal`；U4 健身和 U13 购车各占一个 strict 逻辑点。
-- **物理调用点**：源码中一处实际的存盘 API 调用文本。当前数量取 manifest；U4 健身与 U13 购车均登记 `markDirty()` 和本域 `flushDurableNow()` 两条物理点。精确分类与归属以 manifest `counts` 和 `callsites` 为准，R1 阶段的 38/32 仍见历史收尾记录。
-- manifest 每条记录 = 一个物理点，`callsiteId` 指向逻辑点，`physicalId` 全局唯一。
+### 退役存档显示脚本
 
-### 旧入口 family（扫描口径）
+`3e09d372c0` 中以下三处显示块含 4 次本地读取和 3 次直接写槽。现仅保留美术，XFL 中两类调用均须为零。
 
-| family | pattern | 范围 | 精确数 |
-|---|---|---|---|
-| `forceSave` | `_root.强制存盘(` | scripts 生产 + XFL XML | **scripts 0 / XFL 0**（步骤 10/13–14 后归零） |
-| `directFlushNow` | `flushNow(` | scripts 生产，排除 `SaveManager.as`（定义宿主）与 `通信_lsy_原版存档系统.as`（shim 委托） | **0**（步骤 11 后归零） |
-| `autoSave` | `_root.自动存盘(` | scripts 生产 + XFL XML | scripts 0 / XFL 0 |
-| `localSave` | `_root.本地存盘(` | scripts 生产 + XFL XML | 0 / 0（死委托） |
-| `saveShopCart` | `_root.保存购物车(` | XFL XML | 2（C6 关联，不纳入四层） |
+- `CRAZYFLASHER7MercenaryEmpire/LIBRARY/UI重构/存档显示块.xml`
+- `CRAZYFLASHER7MercenaryEmpire/LIBRARY/存档显示块.xml`
+- `flashswf/UI/存档显示/LIBRARY/存档显示块.xml`
 
-### 四层 API family（扫描口径，步骤 6 起）
+## 如何读清单
 
-| family | pattern | 范围 | 精确数 |
-|---|---|---|---|
-| `apiMarkDirty` | `存档系统.markDirty(` | scripts 生产 + XFL XML，排除两个定义宿主 | scripts 4 / XFL 1 |
-| `apiRequestSave` | `requestSave(` | 同上 | scripts 2 / XFL 13 |
-| `apiFlushDurableNow` | `flushDurableNow(` | 同上 | **scripts 8 / XFL 10**（含 A2/B1 与 C1–C6） |
-| `apiFlushBeforeTransition` | `flushBeforeTransition(` | 同上 | scripts 3 / XFL 0 |
+`callsites` 记录主调用，`physicalId` 标识代码中的一处调用，`callsiteId` 关联同一业务入口。`line` 仅供定位，检查器输出本次的真实行号。`supportingCalls` 按来源文件和函数登记共用提交点、标脏等辅助调用。重复调用保留相同次数。`counts` 中未列出的扫描类别预期为零。
 
-- 四层 family 同时匹配 shim 形态（`_root.存档系统.x(...)`）与类内直调形态（`sm.x(...)`）；`SaveManager.as`（定义宿主）与 `通信_lsy_原版存档系统.as`（shim 委托）经 `SAVE_API_DEF_HOSTS` 排除。
-- `apiMarkDirty` 的 scripts 精确数 4 = `canonicalMarkDirty` 区段 3 处（Slice 1 已由 `installSaveApiShims()` 接通的 SkillLoadoutService:839 / StageRunSession:1345 / ProcurementPlanService:711）+ D2.markDirty（步骤 6）。
-- 迁移状态（2026-09-04，**步骤 6→11 完成**）：D1/D2 迁 `requestSave`/`markDirty+requestSave`；B3/B4/B5、A4/A5/A3 迁 `flushDurableNow`；A1/A6/B2 迁 `flushBeforeTransition`；**步骤 10 A2 Reward（`flushSave(cutName)` wrapper 内核）与步骤 11 B1 SceneChanged 迁 `flushDurableNow`**。**scripts 侧旧入口（forceSave / directFlushNow / autoSave / localSave）至此全部归零**，legacy shim 继续保留；裁决 §7.2 的完整发布周期从正式发布起算，当前源码迁移完成不等于可以降级或删除 shim。wrapper 内部迁移（A4 `flushSave` / A5 `flushSaveVerified(reason)` / A3 `performStrongSave` / A2 `flushSave(cutName)`）只换内核目标，wrapper 形状与失败语义不变；受影响测试套件（LootContainerServiceTest / KShopCheckoutServiceTest / NpcShopPanelServiceTest / StageRunSessionTest）的 `_root.强制存盘` double 已按同函数镜像补挂 `_root.存档系统.flushDurableNow/flushBeforeTransition`，计数与失败注入零漂移。
-- **A2 的领域计数不得退化**（裁决 Slice 6）：Reward 存盘次数门的两层计数——`__lootSaveCalls`（领域层 `_root.强制存盘` double 镜像到 `flushDurableNow` 后的调用数）与 `_rewardSaveImageCaptures`（物理层 save-image 成像数）——必须仍各等于 N+1，cut 序列精确相等；不得因内部不再调用 `_root.强制存盘` 就只测 SaveManager 物理桶。打桩点见 `LootContainerServiceTest.installRewardPersistedSaveHarness`（:4381 镜像行）。
+| 处理方式 | 调用合同 |
+| --- | --- |
+| strict | 消费异步确认，或用专属回包传回结果。只有 `pending` 表明检查点已受理。|
+| immediate | `requestSave(reason,true)` 请求立即处理，当前业务无需等待回执。|
+| debounce | `requestSave(reason)` 合并排队，适用于可延迟的普通写入。|
 
-- **扫描范围**：`scripts/**/*.as` 生产文件（排除 `test/` 目录、`*Test.as` / `*Tests.as`、gitignored 的 `TestLoader.as` scratch runner）+ `CRAZYFLASHER7MercenaryEmpire/**/*.xml`（含 DOMDocument.xml 与 LIBRARY）+ `flashswf/UI/**/*.xml`。
-- **注释判定**：逐文件 `/* */` 块注释状态机 + 行内 `//`；XML 只扫描 `<script><![CDATA[...]]></script>` 内的代码，保留原始行号并排除 `<!-- -->`。XFL 中 3 处已注释的 `//_root.自动存盘();`（宠物进阶页.xml:185、进阶方案详情页.xml:447/:841）据此不计入。
-- **字符串字面量不排除**：当前目标命中区域无字符串内含 pattern 的形态；若未来引入会产生多计——这是安全方向的误报，报警后人工复核并更新本口径，不得静默放宽。
+`returnConsumed` 表示调用者是否读取返回值。A1 通过 `safeExit(params)` 派单，由专用回包携带证明。商城三个入口独立登记 reason，共用一个传入原资产事务的 `checkpoint`。A2 的六类奖励步骤和 A5 的三类拾取步骤分别按原操作续行。A6 的 `commitRewardCandidate` 由暂存区统一调用，`end` 的来源逐项登记。背包开包、自选两步、迁移、取出这五类 Web 操作必须传入面板回执标志。书架报名费基线在场景边界按需刷新，退款经暂存区统一提交。关卡返回通过原操作的完成通知收敛，等待状态来自 `hasPendingCompletion`。
 
-### paired 副本规则（duplicateGroup / pairRole）
+`reasonId` 须在 SaveManager 注册。动态 reason 需要核对每个上游分支。修改函数、参数、结果处理、调用次数或目标产物前，先确认业务需要的确认方式，再更新相关记录和测试。禁止用扫描结果自动刷新期望值。单纯插入空行或注释无需改清单。
 
-- C1/C2/C3/C5 各是一个 `duplicateGroup`，含恰好 `live`（`flashswf/UI/...` 独立资源源码）与 `mainCopy`（主 XFL 库源码）两个物理点。这两个值只标识历史副本位置：不保证主库副本被编译，也不保证独立 SWF 有现役 UI 入口。主库的 runtime shared import 不携带本地脚本；实际编译归属由 FFDec 门单列。
-- parity 门（裁决 §5.5）：同组两条记录 `targetApi` / `reasonId` 必须一致，且 CDATA 实际 API/reason/dirty guard/裸语句必须与各自记录一致、`expectedSwf` 必须不同；Slice 9 迁移时双份同改，改一漏一即语义分叉（裁决否决项 20）。
-- C4（主 XFL 副本内无对应第二按钮）与 C6（商城主mc 无主 XFL 副本）无 pair，`pairRole: "sole"`。E 组全部无 pair。
+## XFL 与产物
 
-### liveState 取信规则
+C3 的主库与独立 UI 必须保持相同 API、reason、dirty 守卫和返回消费方式。C1、C2、C5 已移除的主库副本在 `retiredMainCopies` 保留来源和移除记录，一旦文件恢复就必须重新核对。C4、C6 各有一个来源。旧商城改购物车只请求 `shop.cart_edit`，关窗请求 `shop_legacy.close`，禁止恢复单字段写入和读档。
 
-| 取值 | 含义 | 取信依据 |
-|---|---|---|
-| `live` | 已定位现役调用或实例入口 | scripts A/B/D；main 淡出 E1；医务室整形 E6；TABLET → toggleTablet 的 E7；main 仍导入的 C3/C4 兼容共享库。此字段不代签正式入口业务验收 |
-| `unproven` | 尚无足以决定退役的业务证据 | E2/E4/E5 仍保留源码与无条件 request；编译未引用不自动授权删除 |
-| `suspect_legacy` | 历史兼容源码或正式入口已被接管 | E3、E8–E13、C6、C1/C2/C5 两份源码及 C3.main；具体生产路由与本轮产物处置见 `baseline.swf.r1Reason/r1Disposition` |
-| `dead` | 已证实无生产调用 | 本基线无调用点级 dead；`_root.本地存盘` 与 `_root.存盘商城已购买物品` 为入口级死委托，记入 manifest `legacyApiRegistry` |
+`liveState` 区分已定位入口、证据不足、疑似旧入口与已证实退役。`live` 和 `mainCopy` 作为副本角色只说明源码位置。判定实际业务可达性仍须检查现役入口与编译依赖。历史产物快照保留在 `baseline.swf`，可用 `node tools/save-api-migration/check-callsites.js --verify-swf-hashes` 显式对照。源码扫描通过不能证明现有二进制已更新。
 
-- `suspect_legacy` 的删除条件（裁决 §3.1/Slice 8）：**静态不可达证据 + 运行覆盖证据**双证据齐全才允许删；"运行没打到一次"不足以证明 dead。E3/E11/E12 live 则无条件 `requestSave`。
-- C6 仍保留 `suspect_legacy`：正式 SHOP 入口已指向 Web kshop，本轮不刷新旧 UI SWF；保留源码、shim 与“购物车 partial flush + full strict flush”双行为，不把路由复核扩张成删除兼容资产的许可。
-- 主 XFL paired 副本的 `suspect_legacy` **不影响 parity 门**：无论 liveState 结论如何，Slice 9 必须双份同改。
+发布验证使用对应 SWF 的真实 FFDec 帧脚本导出目录。
 
-### reasonId 冻结性质
+```bash
+python -B -X utf8 tools/save-api-migration/check-published-scripts.py <swf> <export-dir>
+```
 
-`reasonId` 是 Slice 0 冻结的**注册表提案**：裁决已给定字符串的按裁决（`safe_exit`、`asset_tx.commit`、`item_use.open_commit`、`stage.return_base`、`scene.changed_safety_net`、`character_creation.start_tutorial`、`settings.apply`/`settings.save`、`character_build.finalize`、`manual_save`、`shop.panel_close`、`shop.cart_edit`、`reward.<cutName>` 八 cut）；裁决只给定 API 未给定字符串的（A5 loot 三类、C1-C4、C6、E1-E13）为本 manifest 拟定的低基数值，Slice 1 建立 reason 注册表时以此为准，改动必须同轮更新本 manifest 并说明理由。C1/C2 两按钮同一语义，共用一个 reason（`reward_ui.task_panel_close`）以保持低基数。
-
-### returnConsumed
-
-调用者是否读取旧入口返回值。`true`：A2-A6、B2-B5（`=== true` 判定或经桥读取）；`false`：A1/B1（裸语句）、C1-C6（XFL 裸语句）、D/E 组（debounce 无返回消费）。Slice 4 迁移 A1 时注意：AS2 当前忽略 Boolean，Host 必须依赖本轮 `sv` 门控（裁决 §5.6）。
-
-## 基线字段（baseline）
-
-- `headCommit`：manifest 行号的代码基线。行号漂移（如合入新提交）后，更新受影响记录的 `line` 并在该字段写明新基线；callsites.md 封包基线（`776db2ae26`）与本基线的已知漂移已记录在 `lineNumberNote`。
-- `swf`：当前工作树的 SHA-256/体积快照，asLoader 同时记录函数数/最大函数体。`r1Disposition=published` 表示本轮保留的 5 个发布更新；`retained_previous_binary` 表示恢复接手时原字节的 6 个旧产物。它是本轮处置，不是永久构建白名单。
-- XFL 帧脚本依据是 manifest 指向的版本化 CDATA；原始临时封包无需存在也能运行扫描。FFDec 导出可重建，保留在 `tmp/`；当前生产路由、编译闭包与人工旅程范围见 [R1 收尾记录](../../docs/R1存盘API迁移收尾-2026-09-05.md)。
-
-## 漂移处理流程
-
-1. **行号漂移**（其他提交合入导致 `line` 失效）：scanner 报"无有效代码 / 不含 legacyApi / 未命中"→ 重新定位行号，更新对应记录 `line` 与 `baseline.headCommit`，并在最终提交信息中注明漂移原因。数量不变。
-2. **新增 / 删除调用点**（scanner 报"扫描命中不在 manifest"或数量断言失败）：不得直接改 manifest 压平警报——先确认该改动已经过裁决分类（§3.1 语义归属），再更新 manifest、counts 与本 README，并在提交信息中写明分类依据。
-3. **SWF 重发布**：用 `--verify-swf-hashes` 检出 hash 漂移后，将新 hash 写入 `baseline.swf`（asLoader 同时刷新 `functions` / `maxFunctionBytes`）。
-4. **迁移施工**（Slice 2+ 改旧入口文本）：该切片提交必须同轮把受影响记录的 `legacyEntry` / `legacyApi` 改记为新 API 文本与 family（或移入已迁移区段），否则 scanner 会以"未命中 / 数量不足"拒绝——这正是本门的存在意义。
-
-## R1 步骤 10–14 收尾（2026-09-05）
-
-- C1–C6 固定 `flushDurableNow`；普通奖励关窗与 `manual_save` 不在 transition allowlist。C1/C2 共用 `reward_ui.task_panel_close`，C3/C4 分别使用注册的 item close/claim-all reason，E13 使用 `ui.player_info_inventory_close`。
-- E1/E9/E10 保留原 dirty guard；E6 canonical markDirty + request；其余 E 组保持无条件 request。E3/E11/E12 保留源码并在 `_root.__saveApiReasonProbeEnabled === true` 时输出 `[SaveApiReason] callsiteId|requestSave|reasonId`。`suspect_legacy` 不因迁移或未命中而改为 dead。
-- C6 两处 `_root.保存购物车()` 与关闭时 partial→full 顺序保持；没有合并失败窗口。legacy API 委托仍兼容旧 SWF。
-- `xflStrictPhysical=10` / `xflDebouncePhysical=13` 是分类数；新增 `xflForceSavePhysical=0` / `xflAutoSavePhysical=0` 单独表达旧入口扫描数，不能把两种计数混用。
-- 运行 `node tools/save-api-migration/test-callsites.js`：错误 API/reason、dirty 守卫、返回消费、CDATA 外伪命中、重复调用、注册表、C6、legacy probe 与生产 SceneChanged 回调顺序。随后运行 `check-callsites.js`（当前 40 物理点 / 33 逻辑点）。
-- 先沿正式入口与编译闭包选定实际需要刷新的目标，再经 CS6 publish 与 fresh Compiler `0/0`。对保留的新 SWF 运行 `python -X utf8 tools/save-api-migration/check-published-scripts.py <swf> <export-dir>`（导出必须来自该份实际 SWF）。该门按 XFL 时间轴引用及 linkage export 根求可达符号，精确核对实际生成的 API/reason 多重集合、C6 两处 partial 调用并拒绝旧入口。编译未引用或 `linkageImportForRS` 副本记录为 `sourceOnlyCallsites`，继续通过源码 parity。该工具不判断生产路由，也不要求为已由 Web 接管的旧 UI 人为恢复按钮再验收。
-- 2026-09-05 批次实际试编 11 项后收窄为 5 项交付：asLoader、main、平板、基地特殊 UI、奖励物品。其余 6 项保留旧 SWF 与新源码，旧 shim 因此仍必要；不得把源码扫描旧入口为 0 外推为全部历史 SWF 无旧入口。
-- `run-map-loot-tests.ps1` 保留原 675 项并增加真实 N=50 边界，现为 **676/676**；`run-character-build-tests.ps1` 中 SaveManager 增加 **18** 项，现为 **352/352**（七套合计 **824/824**），证明领域 wrapper 真委托后的 N+1 pack/doSaveAll/SOL flush 与 SceneChanged clean/pending 物理行为。PAT 的 open/openMany 分别检查首次写前的 canonical dirty，direct-authority 清单 **23**，原行为套件 **117/117**。
-- 机器验证、SWF 发布与人工旅程分开记录；当前交付证据和人工剩余项见 [R1 收尾记录](../../docs/R1存盘API迁移收尾-2026-09-05.md)。
-
-
-## 统一奖励暂存候选入口（2026-09-11）
-
-A6 的 `stage.return_base` 收束到 `RewardStashService.end → SaveManager.commitRewardCandidate`；同一入口承接任务、地图箱、礼包、迁移和取出。扫描器同时检查 `apiCommitRewardCandidate`，不能遗漏候选 full save。当前普通 `flushBeforeTransition` 是 scripts 2 处，候选提交 1 处；严格逻辑门总数不因共用提交入口而减少。原 `stage.return_base` 继续按 transition origin 计数。当前精确数量与行号以 `callsites.v1.json` 为准，上文 R1 阶段计数为历史记录。
+脚本按时间轴引用与 linkage 导出根计算本地可达符号，对照实际 API、reason、立即请求参数和出现次数。未引用与运行时共享导入分别列在 `sourceOnlyDetails`。编译、产物核对、真实 Host 联调和人工体验各自记录证据。

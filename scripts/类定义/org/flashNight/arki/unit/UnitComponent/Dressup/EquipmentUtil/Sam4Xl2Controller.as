@@ -92,7 +92,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Contro
         endRay(ref, true);
         Sam4DeathRayVisual.retireSource(ref.gunBinding);
         ref.item.value.xl2DeathRayMode = !deathRayActive(ref);
-        if (_root.存档系统 != null) _root.存档系统.dirtyMark = true;
+        if (_root.存档系统 != null) org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
         WeaponFormIntent.commit(ref, deathRayActive(ref) ? "ray" : "pulse");
         resetPulse(ref);
     }

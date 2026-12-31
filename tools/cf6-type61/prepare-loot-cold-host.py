@@ -21,7 +21,7 @@ outputs[target/'PublishSettings.xml']=settings.encode('utf8')
 for path,raw in outputs.items():
     path.parent.mkdir(parents=True,exist_ok=True)
     if not path.is_file() or path.read_bytes()!=raw:path.write_bytes(raw)
-manifest={'schema':'cf6-loot-cold-host.v1','scope':'Disposable loopback test host; SharedObject only, no local file reads or global trust edits',
+manifest={'schema':'cf6-loot-cold-host.v1','scope':'Disposable loopback test host. Synthetic JSON over loopback, no player saves or global trust edits',
     'files':[{'path':str(p.relative_to(ROOT)).replace('\\','/'),'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest()} for p,b in outputs.items()]}
 out=ROOT/'tmp/cf6-soldier-enhancement/loot-cold-host.json';out.parent.mkdir(parents=True,exist_ok=True)
 out.write_text(json.dumps(manifest,indent=2),encoding='utf8')

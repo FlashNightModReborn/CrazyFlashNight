@@ -23,7 +23,6 @@ namespace CF7Launcher.Bus
     ///   POST /task            — 统一 task 提交（仅 TaskRegistry 标记的 httpCallable task）
     ///   POST /shutdown        — 优雅关闭 launcher（CLI 调用）
     ///   GET  /crossdomain.xml — Flash 跨域策略
-    ///   POST /save-push       — 从 saves/{slot}.json 读取并推送给 AS2（调试/恢复辅助路径）
     ///   GET  /logs            — tail 读 launcher.log
     ///   POST /diagnostic      — 打包诊断 zip
     /// </summary>
@@ -633,49 +632,11 @@ namespace CF7Launcher.Bus
             }
         }
 
-        private void HandleSavePush(HttpListenerContext ctx)
+        private static void HandleSavePush(HttpListenerContext ctx)
         {
-            ctx.Response.ContentType = "application/json";
-            try
-            {
-                string body;
-                using (var reader = new System.IO.StreamReader(ctx.Request.InputStream, ctx.Request.ContentEncoding))
-                    body = reader.ReadToEnd();
-
-                var req = Newtonsoft.Json.Linq.JObject.Parse(body);
-                string slot = req.Value<string>("slot");
-                if (string.IsNullOrEmpty(slot))
-                {
-                    ctx.Response.StatusCode = 400;
-                    WriteResponse(ctx, "{\"ok\":false,\"error\":\"missing slot\"}");
-                    return;
-                }
-
-                // 对齐 ArchiveTask.SanitizeSlotName：非法字符替换为 _ 而非删除
-                string safeName = System.Text.RegularExpressions.Regex.Replace(slot, @"[^a-zA-Z0-9_\-]", "_");
-                string filePath = Path.Combine(CF7Launcher.Config.DevSwfBackend.StateRoot(_projectRoot), "saves", safeName + ".json");
-                if (!File.Exists(filePath))
-                {
-                    ctx.Response.StatusCode = 404;
-                    WriteResponse(ctx, "{\"ok\":false,\"error\":\"file not found\"}");
-                    return;
-                }
-
-                string data = File.ReadAllText(filePath, new System.Text.UTF8Encoding(false));
-                var msg = new Newtonsoft.Json.Linq.JObject();
-                msg["task"] = "save_push";
-                msg["slot"] = safeName;
-                msg["data"] = data;
-                bool sent = _socketServer.TrySend(msg.ToString(Newtonsoft.Json.Formatting.None) + "\0");
-
-                WriteResponse(ctx, "{\"ok\":" + (sent ? "true" : "false") + "}");
-                LogManager.Log("[HTTP] /save-push slot=" + safeName + " sent=" + sent);
-            }
-            catch (Exception ex)
-            {
-                ctx.Response.StatusCode = 500;
-                WriteResponse(ctx, "{\"ok\":false,\"error\":\"" + ex.Message.Replace("\"", "'") + "\"}");
-            }
+            // A caller cannot replace a negotiated role with a raw file or inject a stale snapshot.
+            ctx.Response.StatusCode = 410;
+            WriteResponse(ctx, "{\"ok\":false,\"error\":\"snapshot_binding_required\"}");
         }
 
         private void HandleStatus(HttpListenerContext ctx)

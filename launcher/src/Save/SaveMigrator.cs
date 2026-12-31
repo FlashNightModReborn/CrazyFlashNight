@@ -1,17 +1,16 @@
-// CF7:ME save-data migration + validation (C# port of SaveManager.as migration
-// and validation logic). C# 5 syntax; targets .NET Framework 4.6.2.
+// CF7:ME save-data migration + validation.
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 
 namespace CF7Launcher.Save
 {
     /// <summary>
-    /// Static helpers that mirror the AS2 SaveManager.as migration + validation
-    /// functions. The goal is structural parity: given the same soData, the
-    /// launcher and AS2 must converge on the same normalizedMydata.
+    /// Pure snapshot checks and the one-way conversion of historical Flash saves.
+    /// Current JSON commits never merge fields from a SharedObject.
     /// </summary>
     public static class SaveMigrator
     {
@@ -150,6 +149,52 @@ namespace CF7Launcher.Save
                     shop["商城购物车"] = NormalizeListArray(shop["商城购物车"]);
             }
 
+            NormalizeKnownEmptyArrays(mydata);
+        }
+
+        // These fields are indexed by name at runtime. An old empty ECMA array
+        // can represent a dictionary, but we cannot infer keys from a list.
+        // Keep the ownership and version rules identical on import and on write.
+        internal static IEnumerable<JToken> NamedMaps(JObject data)
+        {
+            yield return data["others"];
+            var other = data["others"] as JObject;
+            yield return other?["击杀统计"];
+            var stats = other?["击杀统计"] as JObject;
+            yield return stats?["byType"];
+            yield return stats?["dropPRD"];
+            if (data["4"] is JArray { Count: > 0 } group && group[0] is JArray roster)
+            {
+                foreach (var merc in roster.OfType<JArray>())
+                {
+                    if (merc.Count <= 19) continue;
+                    // Older hybrid records can carry [] here. Their library identity is unknown.
+                    yield return merc[19];
+                    if (merc[19] is JObject meta && meta["装备托管"] is JObject custody
+                        && HasExactVersion(custody, 1, "version"))
+                        yield return custody["slots"];
+                }
+            }
+            if (data["ext"] is not JObject ext) yield break;
+            yield return ext["stageAdmissionPending"];
+            yield return ext["一次性领取"];
+            yield return ext["宠物购买次数"];
+            yield return ext["成就"];
+            if (ext["成就"] is JObject awards && (IsAbsent(awards["v"]) || HasExactVersion(awards, 1)))
+            {
+                yield return awards["base"];
+                yield return awards["cnt"];
+                yield return awards["unl"];
+                yield return awards["claimed"];
+            }
+            if (ext["stageHistory"] is JObject stages && HasExactVersion(stages, 1, "version"))
+                yield return stages["stages"];
+            if (ext["meridians"] is JObject meridians && HasExactVersion(meridians, 1))
+                yield return meridians["nodes"];
+        }
+
+        internal static void NormalizeKnownEmptyArrays(JObject mydata)
+        {
             NormalizeStageSettlementEmptyArrays(mydata);
             NormalizeRewardStashEmptyArrays(mydata);
         }
@@ -207,54 +252,82 @@ namespace CF7Launcher.Save
                 owner[fieldName] = new JArray();
         }
 
-        private static bool HasExactVersion(JObject value, int expected)
+        private static bool HasExactVersion(JObject value, int expected, string field = "v")
         {
-            if (value == null) return false;
-
-            JToken version = value["v"];
-            if (version == null) return false;
-            if (version.Type == JTokenType.Integer)
-                return version.Value<long>() == expected;
-            if (version.Type == JTokenType.Float)
-            {
-                double number = version.Value<double>();
-                return !double.IsNaN(number) && !double.IsInfinity(number)
-                    && number == expected;
-            }
-            return false;
+            JToken version = value?[field];
+            return version?.Type is JTokenType.Integer or JTokenType.Float && (double)version == expected;
         }
 
-        /// <summary>
-        /// 28-item structural validation mirroring AS2 validateMydata
-        /// (SaveManager.as:703-740). Returns true when mydata is a complete
-        /// 3.0 snapshot safe to feed into loadFromMydata(snap).
-        /// </summary>
+        // RewardInboxService.normalizeFeature accepts a legacy inbox, or a v2
+        // stash with an empty, inactive compatibility lane. Do not downgrade
+        // unknown versions or silently discard unclaimed v1 batches.
+        private static bool SupportedInbox(JToken token)
+        {
+            if (IsAbsent(token)) return true;
+            if (token is not JObject inbox) return false;
+            bool stash = HasExactVersion(inbox, 2);
+            static bool Whole(JToken n) => SettingsCanonical.Integer(n, 0, SettingsCanonical.MaxSafeInteger, true, out _);
+            static bool List(JToken rows) => rows is JArray or JObject { Count: 0 };
+            if (stash)
+            {
+                if (inbox["storeId"] is not JValue { Value: string { Length: > 0 } }
+                    || !Whole(inbox["commitRevision"]) || !Whole(inbox["sequence"]) || !List(inbox["entries"]))
+                    return false;
+                if (inbox["choiceOffers"] != null
+                    && (inbox["choiceOffers"] is not JObject offers || !HasExactVersion(offers, 1)
+                        || !Whole(offers["sequence"]) || !List(offers["offers"]))) return false;
+                inbox = inbox["legacy"] as JObject;
+                if (!HasExactVersion(inbox, 1) || !IsAbsent(inbox["activeClaimRoot"])
+                    || inbox["batches"] is JArray { Count: > 0 }) return false;
+            }
+            else if (!SavedInteger(inbox["v"], 1, 1)) return false;
+            return new[] { "batches", "receipts", "migrations", "supplyKeys" }
+                .All(key => IsAbsent(inbox[key]) || List(inbox[key]));
+        }
+
+        // SaveSnapshotSchema.savedGrowthNumber: AMF0 numbers are doubles. Legacy
+        // numeric strings are accepted, but bool, blanks and grouped digits are not.
+        // Worth can exceed the safe-integer bound after multiplication by base worth.
+        private static bool SavedInteger(JToken value, int minimum, double maximum = 9007199254740991d)
+        {
+            double n;
+            if (value?.Type == JTokenType.String)
+            {
+                string text = (string)value;
+                if (text.Contains('\0') || !double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out n))
+                    return false;
+            }
+            else if (value?.Type is JTokenType.Integer or JTokenType.Float) n = (double)value;
+            else return false;
+            return double.IsFinite(n) && n >= minimum && n <= maximum && n == Math.Truncate(n);
+        }
+
+        /// <summary>Validate a normalized 3.0 snapshot without mutating its data.</summary>
         public static bool ValidateResolvedSnapshot(JObject mydata)
         {
             if (mydata == null) return false;
 
             // version / lastSaved
-            string ver = mydata.Value<string>("version");
-            if (ver != "3.0") return false;
-            if (IsAbsent(mydata["lastSaved"])) return false;
+            if (mydata["version"] is not JValue { Value: "3.0" }) return false;
+            if (IsAbsent(mydata["lastSaved"]) || mydata["lastSaved"] is JContainer) return false;
+            if (!IsAbsent(mydata["ext"]) && mydata["ext"] is not JObject) return false;
+            if (NamedMaps(mydata).Any(value => !IsAbsent(value) && value is not JObject)) return false;
+            // SaveManager rejects newer drug schemas before loading either
+            // the role or the rest of its inventory. Preserve the source as-is.
+            var drugVersion = ((mydata["ext"] as JObject)?["drugLoadout"] as JObject)?["version"];
+            if (!IsAbsent(drugVersion) && !SavedInteger(drugVersion, 0, 3)) return false;
+            if (!SupportedInbox((mydata["ext"] as JObject)?["rewardInbox"])) return false;
 
             // mydata[0..7] character arrays
             JArray a0 = mydata["0"] as JArray;
             if (a0 == null || a0.Count < 14) return false;
-            if (IsAbsent(a0[0]) || string.IsNullOrEmpty(a0[0].Value<string>())) return false;
-            if (IsAbsent(a0[3])) return false;
-            try
-            {
-                double level = a0[3].Value<double>();
-                if (double.IsNaN(level)) return false;
-            }
-            catch
-            {
-                return false;
-            }
+            if (a0[0] is not JValue name || string.IsNullOrEmpty(name.ToString())) return false;
+            if (!SavedInteger(a0[2], 0) || !SavedInteger(a0[9], 0)
+                || !SavedInteger(a0[3], 1) || !SavedInteger(a0[4], 0)
+                || !SavedInteger(a0[6], 0) || !SavedInteger(a0[8], 0, double.MaxValue)) return false;
             JArray a1 = mydata["1"] as JArray;
             if (a1 == null || a1.Count < 28) return false;
-            if (IsAbsent(mydata["3"])) return false;
+            if (!SavedInteger(mydata["3"], 0)) return false;
             JArray a4 = mydata["4"] as JArray;
             if (a4 == null || a4.Count < 2) return false;
             if (!(mydata["5"] is JArray)) return false;
@@ -263,18 +336,20 @@ namespace CF7Launcher.Save
 
             // inventory
             JObject inv = mydata["inventory"] as JObject;
-            if (inv == null) return false;
-            string[] invKeys = new string[] { "背包", "装备栏", "药剂栏", "仓库", "战备箱" };
+            if (inv == null || inv["装备栏"] is not JObject) return false;
+            string[] invKeys = new string[] { "背包", "药剂栏", "仓库", "战备箱" };
             for (int i = 0; i < invKeys.Length; i++)
             {
-                if (IsAbsent(inv[invKeys[i]])) return false;
+                // Modern ItemCollection.toObject emits key maps, old snapshots
+                // also use arrays for indexed collections.
+                if (inv[invKeys[i]] is not (JObject or JArray)) return false;
             }
 
             // collection / infrastructure
             JObject col = mydata["collection"] as JObject;
             if (col == null) return false;
-            if (IsAbsent(col["材料"]) || IsAbsent(col["情报"])) return false;
-            if (IsAbsent(mydata["infrastructure"])) return false;
+            if (col["材料"] is not JObject || col["情报"] is not JObject) return false;
+            if (mydata["infrastructure"] is not JObject) return false;
 
             // tasks
             JObject tasks = mydata["tasks"] as JObject;
@@ -290,9 +365,9 @@ namespace CF7Launcher.Save
             if (petInfo == null || petInfo.Count < 5) return false;
             for (int i = 0; i < petInfo.Count; i++)
             {
-                if (!(petInfo[i] is JArray)) return false;
+                if (petInfo[i] is not JArray pet || pet.Count > 5 && pet[5] is JArray) return false;
             }
-            if (IsAbsent(pets["宠物领养限制"])) return false;
+            if (!SavedInteger(pets["宠物领养限制"], 0)) return false;
 
             // shop
             JObject shop = mydata["shop"] as JObject;
@@ -303,59 +378,171 @@ namespace CF7Launcher.Save
             return true;
         }
 
-        /// <summary>
-        /// Early-exposure tripwire on raw sol_parser output. SaveManager.saveAll
-        /// dual-writes the same object instance both as a top-level SOL key and
-        /// nested under mydata.{tasks,pets,shop}; Flash encodes the second
-        /// occurrence as an AMF0 Reference, so a correct parse resolves both to
-        /// deep-equal values. Divergence means sol_parser misresolved a
-        /// reference — the snapshot is structurally shifted and unsafe to trust.
-        ///
-        /// This is a parser-correctness check, NOT a data-integrity check: it
-        /// does not fire on saves merely written while their in-memory data was
-        /// corrupted (saveAll dual-writes consistently regardless), only on
-        /// read-side reference misresolution. Pure — the caller logs `mismatches`.
-        /// </summary>
+        private static readonly (string Top, string Group, string Field)[] Mirrors =
+        {
+            ("tasks_to_do", "tasks", "tasks_to_do"),
+            ("tasks_finished", "tasks", "tasks_finished"),
+            ("task_chains_progress", "tasks", "task_chains_progress"),
+            ("战宠", "pets", "宠物信息"),
+            ("宠物领养限制", "pets", "宠物领养限制"),
+            ("商城已购买物品", "shop", "商城已购买物品"),
+            ("商城购物车", "shop", "商城购物车")
+        };
+
+        // Dictionary assigns negative numeric ids to containers. The Flash
+        // serializer can expose them even when the JSON writer skips them.
+        // Visit only known containers; item payloads and extensions are opaque.
+        internal static void CleanLegacyContainers(JObject data, JObject so)
+        {
+            static void Strip(JToken token)
+            {
+                if (token is JObject map && map["__dictUID"] is JValue id
+                    && id.Type is JTokenType.Integer or JTokenType.Float && SavedInteger(id, int.MinValue, -1))
+                    map.Remove("__dictUID");
+            }
+            static void Prepare(string key, JToken value)
+            {
+                Strip(value);
+                if (key == "tasks_finished" && value is JObject counts)
+                {
+                    // Corrected quests used undefined, encoded as null by the SOL reader.
+                    foreach (var p in counts.Properties().Where(p => IsNonNegativeIntegerKey(p.Name) && IsAbsent(p.Value)).ToArray())
+                        p.Remove();
+                }
+                if (key is not ("战宠" or "tasks_to_do")) return;
+                void Entry(JToken item)
+                {
+                    if (key == "战宠")
+                    {
+                        Strip(item);
+                        // Apply to both mirrors before comparing them. Numeric legacy
+                        // XP in slot 5 is distinct from the modern attribute dictionary.
+                        if (item is JArray { Count: > 5 } pet && pet[5] is JArray { Count: 0 })
+                            pet[5] = new JObject();
+                        else if (item is JObject indexed && indexed["5"] is JArray { Count: 0 })
+                            indexed["5"] = new JObject();
+                    }
+                    else if (item is JObject task)
+                    {
+                        Strip(task["stages"]);
+                        Strip((task["requirements"] as JObject)?["stages"]);
+                    }
+                }
+                if (value is JArray list) foreach (var item in list) Entry(item);
+                if (value is JObject map)
+                {
+                    if (key == "tasks_to_do" && map["id"] != null) Entry(map);
+                    else foreach (var p in map.Properties()) Entry(p.Value);
+                }
+            }
+            foreach (var (top, group, field) in Mirrors)
+            {
+                Prepare(top, (data[group] as JObject)?[field]);
+                if (so != null) Prepare(top, so[top]);
+            }
+            if (data["inventory"] is JObject inventory)
+                foreach (string field in new[] { "装备栏", "背包", "药剂栏", "仓库", "战备箱" }) Strip(inventory[field]);
+            if (data["collection"] is JObject collection)
+            {
+                Strip(collection["材料"]);
+                Strip(collection["情报"]);
+            }
+        }
+
+        // AMF references used by the old writer must resolve to equal copies.
         public static bool ValidateDualWriteConsistency(JObject soData, out List<string> mismatches)
         {
             mismatches = new List<string>();
-            if (soData == null) return true;
-            JObject test = soData["test"] as JObject;
-            if (test == null) return true; // not a v3.0-shaped snapshot — nothing to check
-
-            // (top-level SOL key, nested bundle under `test`, key within bundle).
-            // Only complex (reference-carrying) dual-write values; scalars like
-            // 宠物领养限制 are inline-encoded both times and cannot misresolve.
-            string[][] pairs = new string[][]
+            if (soData?["test"] is not JObject test) return true;
+            foreach (var (top, group, field) in Mirrors)
             {
-                new string[] { "tasks_to_do", "tasks", "tasks_to_do" },
-                new string[] { "tasks_finished", "tasks", "tasks_finished" },
-                new string[] { "task_chains_progress", "tasks", "task_chains_progress" },
-                new string[] { "战宠", "pets", "宠物信息" },
-                new string[] { "商城已购买物品", "shop", "商城已购买物品" },
-                new string[] { "商城购物车", "shop", "商城购物车" },
-            };
-
-            foreach (string[] p in pairs)
-            {
-                JToken top = soData[p[0]];
-                JObject bundle = test[p[1]] as JObject;
-                JToken nested = bundle != null ? bundle[p[2]] : null;
-                // One side genuinely absent (old-format / partial save) — not a
-                // dual-write pair to compare.
-                if (top == null || nested == null) continue;
-                if (!JToken.DeepEquals(top, nested))
-                {
-                    mismatches.Add(string.Format(
-                        "顶层 `{0}` != `test.{1}.{2}`(sol_parser 引用解析错位)",
-                        p[0], p[1], p[2]));
-                }
+                var nested = (test[group] as JObject)?[field];
+                if (soData[top] != null && nested != null && !JsonSaveSnapshot.SameValue(soData[top], nested))
+                    mismatches.Add($"顶层 {top} != test.{group}.{field}");
             }
             return mismatches.Count == 0;
         }
 
-        // ───────── helpers ─────────
+        // A 2.7 role can omit fields. Both writers must agree on fields they
+        // did supply. Check shapes before normalization can discard data.
+        internal static bool TryNormalizeFlushed(JObject so)
+        {
+            if (so?["test"] is not JObject data || data["version"] is not JValue { Value: "2.7" or "3.0" }
+                || !ValidateDualWriteConsistency(so, out _)) return false;
+            bool legacy = (string)data["version"] == "2.7";
+            foreach (var (top, group, field) in Mirrors)
+            {
+                if (!IsAbsent(data[group]) && data[group] is not JObject) return false;
+                var bundle = data[group] as JObject;
+                var value = bundle?[field] ?? so[top];
+                if (legacy && IsAbsent(value)) continue;
+                if (!SupportedMirror(top, value)) return false;
+                if (legacy) continue;
+                if (bundle == null) data[group] = bundle = new JObject();
+                if (bundle[field] == null) bundle[field] = value.DeepClone();
+            }
+            if (legacy)
+            {
+                var bundles = new[] { "tasks", "pets", "shop" }.ToDictionary(key => key, key => data[key] as JObject);
+                Migrate_2_7_to_3_0(data, so);
+                MergeTopLevelKeys(data, so);
+                foreach (var (key, original) in bundles)
+                    if (original != null && data[key] is JObject normalized)
+                        foreach (var field in original.Properties())
+                            if (normalized.Property(field.Name) == null) normalized[field.Name] = field.Value.DeepClone();
+            }
+            else NormalizeResolvedSnapshot(data);
+            return ValidateResolvedSnapshot(data);
+        }
 
+        private static bool SupportedMirror(string top, JToken value)
+        {
+            // Indexed objects are another AMF representation of an array.
+            // Reject holes and aliases instead of compacting a pet into a different slot.
+            static bool ListShape(JToken v, Func<JToken, bool> accept = null)
+            {
+                if (v is JArray list) return accept == null || list.All(accept);
+                if (v is not JObject map) return false;
+                for (int i = 0; i < map.Count; i++)
+                {
+                    var item = map[i.ToString(CultureInfo.InvariantCulture)];
+                    if (item == null || (accept != null && !accept(item))) return false;
+                }
+                return true;
+            }
+            static bool TaskEntry(JToken entry)
+            {
+                if (entry is not JObject task || IsAbsent(task["id"])) return false;
+                var requirements = task["requirements"];
+                if (!IsAbsent(requirements) && requirements is not JObject && requirements is not JArray { Count: 0 })
+                    return false;
+                var stages = (requirements as JObject)?["stages"];
+                var flat = task["stages"];
+                if (!IsAbsent(stages) && !IsAbsent(flat) && !JsonSaveSnapshot.SameValue(stages, flat)) return false;
+                return (IsAbsent(stages) && IsAbsent(flat)) || ListShape(IsAbsent(stages) ? flat : stages);
+            }
+            static bool Counter(JToken v) => TryGetIntegralValue(v, out _)
+                && (v.Type == JTokenType.Boolean || SavedInteger(v, int.MinValue, int.MaxValue));
+            switch (top)
+            {
+                case "tasks_to_do": return TaskEntry(value) || ListShape(value, TaskEntry);
+                case "tasks_finished":
+                case "task_chains_progress":
+                    if (value is JArray counts) return counts.All(v => IsAbsent(v) || Counter(v));
+                    if (value is not JObject entries) return false;
+                    return entries.Properties().All(p => top == "tasks_finished"
+                        ? IsNonNegativeIntegerKey(p.Name) && Counter(p.Value)
+                        : IsTaskProgressMetaKey(p.Name) ? IsAbsent(p.Value) || p.Value is JContainer { HasValues: false }
+                        : Counter(p.Value));
+                case "战宠": return ListShape(value, v => IsAbsent(v) || ListShape(v));
+                case "宠物领养限制": return SavedInteger(value, 0);
+                case "商城已购买物品":
+                case "商城购物车": return ListShape(value);
+                default: return false;
+            }
+        }
+
+        // ────────────── Normalization helpers ──────────────
         private static JToken CloneToken(JToken token)
         {
             if (token == null) return null;
@@ -420,8 +607,8 @@ namespace CF7Launcher.Save
         private static bool IsNonNegativeIntegerKey(string key)
         {
             if (string.IsNullOrEmpty(key)) return false;
-            int index;
-            return int.TryParse(key, out index) && index >= 0;
+            return long.TryParse(key, NumberStyles.None, CultureInfo.InvariantCulture, out var index)
+                && index >= 0 && index <= 9007199254740991L;
         }
 
         private static bool TryGetIntegralValue(JToken token, out int value)
@@ -529,8 +716,15 @@ namespace CF7Launcher.Save
 
             // Normalization maps many broken legacy shapes to the same [] as a completed
             // stage objective. Keep the original uncertainty across saves and reloads.
-            if ((obj["id"].Type == JTokenType.Integer || obj["id"].Type == JTokenType.String)
-                && obj["id"].ToString() == "54" && !CredibleBassObjective(obj["requirements"], stagesSource))
+            // Native AMF0 numbers arrive as doubles even for integral task IDs.
+            var id = obj["id"];
+            bool bass = id.Type switch
+            {
+                JTokenType.Integer or JTokenType.String => id.ToString() == "54",
+                JTokenType.Float => (double)id == 54d,
+                _ => false
+            };
+            if (bass && !CredibleBassObjective(obj["requirements"], stagesSource))
                 result["admissionStageObjectivesUnknown"] = true;
             requirements["stages"] = NormalizeListArray(stagesSource);
             result.Remove("stages");
@@ -613,10 +807,14 @@ namespace CF7Launcher.Save
                 }
             }
 
-            int legacyMain;
-            if (result["主线"] == null && TryGetLegacyMainProgress(legacyMainToken, out legacyMain))
-                result["主线"] = legacyMain;
+            FillMissingMainProgress(result, legacyMainToken);
             return result;
+        }
+
+        internal static void FillMissingMainProgress(JObject progress, JToken legacyMainToken)
+        {
+            if (progress.Property("主线") == null && TryGetLegacyMainProgress(legacyMainToken, out int legacyMain))
+                progress["主线"] = legacyMain;
         }
 
         private static bool TryGetLegacyMainProgress(JToken token, out int progress)

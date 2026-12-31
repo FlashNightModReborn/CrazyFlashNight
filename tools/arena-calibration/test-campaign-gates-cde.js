@@ -251,6 +251,22 @@ function main() {
   };
   response.responseHash = sha256OfValue(Object.fromEntries(Object.entries(response).filter(([key]) => key !== "responseHash")));
   assert.strictEqual(validatePveResponse(pve.packet, response), true);
+  const published = JSON.parse(JSON.stringify(response));
+  const resign = value => {
+    value.responseHash = sha256OfValue(Object.fromEntries(Object.entries(value).filter(([key]) => key !== "responseHash")));
+    return value;
+  };
+  published.cleanup.retainedDedicatedSnapshots = [{ slot:"cf7_agent_pve_a", saveId:"a".repeat(32),
+    rev:2, digest:"B".repeat(64), sha256:HASH("json") }];
+  assert.throws(() => validatePveResponse(pve.packet, resign(published)), /oneOf|exactly one/);
+  delete published.cleanup.activeDedicatedSlotArtifacts;
+  delete published.cleanup.quarantinedDedicatedArtifactHashes;
+  assert.strictEqual(validatePveResponse(pve.packet, resign(published)), true);
+  published.cleanup.retainedDedicatedSnapshots.push({ slot:"cf7_agent_pve_a_2", saveId:"b".repeat(32),
+    rev:1, digest:"C".repeat(64), sha256:HASH("second_json") });
+  assert.strictEqual(validatePveResponse(pve.packet, resign(published)), true);
+  published.cleanup.retainedDedicatedSnapshots[1].slot = "crazyflasher7_saves";
+  assert.throws(() => validatePveResponse(pve.packet, resign(published)), /pattern/);
   const incomplete = JSON.parse(JSON.stringify(response));
   incomplete.labels.pop();
   incomplete.responseHash = sha256OfValue(Object.fromEntries(Object.entries(incomplete).filter(([key]) => key !== "responseHash")));

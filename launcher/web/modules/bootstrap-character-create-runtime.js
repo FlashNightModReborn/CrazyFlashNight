@@ -11,7 +11,7 @@
     var GENDERS = ['male', 'female'];
     var PHASES = {
         starting:true, submitting:true, durable:true, scene_ready:true,
-        rejected:true, unknown:true, durable_scene_error:true
+        rejected:true, unknown:true, interrupted:true, durable_scene_error:true
     };
     var graphemeSegmenter = null;
     try {
@@ -401,6 +401,9 @@
             attemptId:attemptId,
             slotKey:slotKey,
             phase:message.phase,
+            submissionId:text(message.submissionId,1,128,false),
+            unpublished:message.unpublished === true,
+            retryable:message.retryable === true,
             detail:detail
         };
     }

@@ -7,6 +7,7 @@ const { randomUUID, createHash } = require('node:crypto');
 const { HarnessOrchestrator, resolveRuntimeExecutable } = require('../harness-orchestrator');
 const { assertAgentSlot, findFlashSharedObjectDirs, snapshotPlayerSaves,
     verifyPlayerSavesUnchanged } = require('../player-save-guard');
+const { readSlot, assertVacantClone } = require('../lib/harness-save-files');
 const { cloneSave, deleteAgentSave } = require('../save-manager');
 const Runtime = require('../../workbench-live-e2e/lib/runtime-guard');
 const { captureSlotArtifactSet, findOwnedSolFiles } = require('../../workbench-live-e2e/lib/clone-save-guard');
@@ -33,24 +34,21 @@ function parse(args) {
     return {seed, candidate:target.split('=')[1], rate:Number(value)};
 }
 
-function assertSolOwner(bytes, slot) {
+function assertSavedClone(result, saved, slot, balance) {
     assertAgentSlot(slot);
-    assert(bytes.length >= 18 && bytes.toString('ascii',6,10) === 'TCSO'
-        && bytes.toString('utf8',18,18 + bytes.readUInt16BE(16)) === slot, 'unexpected SOL owner');
+    assert(result.ok && result.exitedCleanly && result.slot === slot, 'save/exit unconfirmed');
+    assert(result.saveAndExitResult.commitConfirmed && result.saveSummary.slot === slot
+        && saved.slot === slot && saved.artifacts.length === 1 && saved.artifacts[0].kind === 'json',
+        'expected only the confirmed JSON clone before restart');
+    assert.equal(result.saveSummary.gold, balance);
 }
 
 function cleanupSlot(slot) {
     assert(/^cf7_agent_npc_[a-f0-9]{16}$/.test(slot), 'not an NPC regression clone');
-    // save-manager only checks flat localhost SOLs. The actual SWF path is nested.
-    assert(!findFlashSharedObjectDirs().some(d => fs.existsSync(path.join(d,slot+'.sol'))),
-        'unexpected flat SOL, preserving the clone');
-    const paths = findOwnedSolFiles({root, slot});
-    assert(paths.length > 0, 'missing owned SOL');
-    for (const file of paths) assertSolOwner(fs.readFileSync(file),slot);
-    for (const file of paths) fs.unlinkSync(file);
+    assert.equal(findOwnedSolFiles({root,slot}).length, 0, 'unexpected SOL, preserving the clone');
     assert(deleteAgentSave({projectRoot:root,slot}).ok);
     assert.equal(captureSlotArtifactSet({root,slot,requireJson:false}).artifacts.length,0);
-    assert(!fs.readdirSync(path.join(root,'saves')).some(f => f.startsWith(slot)));
+    assertVacantClone(root,slot);
 }
 
 function validateSeed(data) {
@@ -114,15 +112,11 @@ async function run(options, journey) {
     if (candidate) assert.equal(bin.deploymentRoot, path.join(root,'tmp/runtime-candidates/v2',candidate),
         'requested candidate must be the candidate selected by the project harness');
     assertAgentSlot(seed);
-    const seedPath = path.join(root,'saves',seed + '.json');
-    assert(fs.lstatSync(seedPath).isFile() && fs.realpathSync.native(seedPath) === seedPath);
     const seedDigest = captureSlotArtifactSet({root,slot:seed}).setSha256;
-    const bytes = fs.readFileSync(seedPath);
-    const template = JSON.parse(bytes.toString('utf8'));
+    const {data:template} = readSlot(root,seed);
     validateSeed(template);
     // Allow the inventory-full case to reach AS2 even with an almost empty seed.
     const gold = Object.keys(template.inventory.背包 || {}).length < 8 ? 650000 : 500000;
-    // Long SharedObject names can become ##.../00000001.sol, outside exact slot cleanup.
     const slot = 'cf7_agent_npc_' + randomUUID().replaceAll('-', '').slice(0,16);
     const out = path.join(root,'tmp','npcshop',slot);
     const H = new HarnessOrchestrator(root);
@@ -191,10 +185,8 @@ async function run(options, journey) {
     async function restart(balance) {
         await detach();
         const result = await H.saveAndExit({timeoutMs:65000});
-        assert(result.ok && result.exitedCleanly && result.slot === slot, 'save/exit unconfirmed');
-        assert.equal(result.saveSummary.gold, balance);
         const saved = captureSlotArtifactSet({root,slot});
-        assert(saved.artifacts.some(f => f.kind === 'sol'), 'missing SOL before restart');
+        assertSavedClone(result, saved, slot, balance);
         report.saved = saved.artifacts.map(({kind,bytes,sha256}) => ({kind,bytes,sha256}));
         verifyFiles();
         return boot();
@@ -204,11 +196,11 @@ async function run(options, journey) {
     fs.mkdirSync(out, {recursive:true});
     console.log('NPC shop evidence:', out);
     try {
-        assert(!fs.readdirSync(path.join(root,'saves')).some(f => f.startsWith(slot)));
+        assertVacantClone(root,slot);
         assert.equal(findOwnedSolFiles({root,slot}).length, 0);
         assert(!findFlashSharedObjectDirs().some(d => fs.existsSync(path.join(d,slot+'.sol'))));
         const clone = cloneSave({projectRoot:root, fromSlot:seed, toSlot:slot, patches:{gold,addItems:items}});
-        assert(clone.ok && clone.removedSolCount === 0);
+        assert(clone.ok && clone.summary.saveId === null);
         created = true;
         await journey({H, boot, restart, report, out});
         report.readback = true;
@@ -221,7 +213,10 @@ async function run(options, journey) {
         try {
             try { await detach(); }
             finally {
-                if (H.activeSession) assert((await H.shutdownSession({forceOnTimeout:false})).ok);
+                if (H.activeSession) {
+                    const close = report.readback ? await H.saveAndExit({timeoutMs:65000}) : await H.shutdownSession();
+                    assert(close.ok, 'closing the current isolated session was not confirmed');
+                }
                 verifyFiles();
             }
             if (report.readback) {
@@ -240,4 +235,4 @@ async function run(options, journey) {
         'protected files', report.protectedFiles);
 }
 
-module.exports = { run, parse, verifyScripts, validateSeed, assertSolOwner, observe };
+module.exports = { run, parse, verifyScripts, validateSeed, assertSavedClone, observe };

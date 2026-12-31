@@ -1,4 +1,5 @@
-﻿import org.flashNight.naki.DataStructures.Dictionary;
+﻿import org.flashNight.gesh.number.NumberUtil;
+import org.flashNight.naki.DataStructures.Dictionary;
 import org.flashNight.naki.Sort.InsertionSort;
 
 class FastJSON implements IJSON {
@@ -64,7 +65,7 @@ class FastJSON implements IJSON {
         if (type === "string" || type === "boolean") {
             return String(arg);
         } else if (type === "number") {
-            return "num_" + arg;
+            return "num_" + NumberUtil.jsonNumber(arg);
         } else if (type === "object") {
             if (arg === null) {
                 return "null";
@@ -258,7 +259,7 @@ class FastJSON implements IJSON {
                     escStr += "\"";
                     resultStr += escStr;
                 } else if (typeof data === "number") {
-                    resultStr += isFinite(data) ? String(data) : "null";
+                    resultStr += NumberUtil.jsonNumber(Number(data));
                 } else if (typeof data === "boolean") {
                     resultStr += String(data);
                 } else {

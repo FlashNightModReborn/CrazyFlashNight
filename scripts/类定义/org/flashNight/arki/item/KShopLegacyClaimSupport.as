@@ -1,7 +1,7 @@
 ﻿/**
  * K 店 legacy 待领取批收尾支撑（存盘风暴止血第三轮裁决 A②/A③）。
  *
- * 本类只服务 legacy 存量待领取行的原子收尾，不是长期通用批处理框架：
+ * 只处理 K 店的回执格式和旧购买行的原子领取。
  * - canonical 五元组 (id,item,type,price,qty) 字节框架：固定字段序、类型标签、
  *   UTF-16 code-unit 长度前缀，不使用裸分隔符拼接。
  * - 双 FNV-1a 32-bit lane（lane A/B 分别以 "A\0"/"B\0" 预喂），每个 UTF-16
@@ -196,6 +196,22 @@ class org.flashNight.arki.item.KShopLegacyClaimSupport {
 
     public static function isValidPurchasedToken(value):Boolean {
         return isTokenText(value, MAX_TOKEN_LENGTH);
+    }
+
+    // 导入或恢复会换 slot / saveId，原存档的合法回执可以保留，不能据此确认当前操作。
+    public static function isValidLastReceipt(last:Object):Boolean {
+        if (last == null || typeof last != "object" || last.v !== 1 || countOwnKeys(last) != 2) return false;
+        var op:Object = last.operation;
+        if (op == null || typeof op != "object" || countOwnKeys(op) != 4
+                || (op.kind !== "claim" && op.kind !== "checkout") || !isValidBatchOperationId(op.id)
+                || !isTokenText(op.slot, 128) || String(op.slot).indexOf(".") >= 0
+                || typeof op.saveId != "string" || op.saveId.length != 32
+                || op.saveId == "00000000000000000000000000000000") return false;
+        for (var i:Number = 0; i < 32; i++) {
+            var c:Number = op.saveId.charCodeAt(i);
+            if (!((c >= 48 && c <= 57) || (c >= 97 && c <= 102))) return false;
+        }
+        return true;
     }
 
     // ==================== batch receipt lane ====================

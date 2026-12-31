@@ -1,4 +1,6 @@
 ﻿import org.flashNight.arki.unit.UnitComponent.Initializer.DisplayNameInitializer;
+import org.flashNight.neur.Server.test.ArchiveFixture;
+import org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture;
 import org.flashNight.gesh.string.Cf6NameRandomizer;
 import org.flashNight.arki.scene.*;
 import org.flashNight.arki.item.*;
@@ -69,12 +71,10 @@ class org.flashNight.arki.scene.Cf6Type61ServiceTest {
         var recovery:Object=LevelUpRecovery,oldCapture:Function=recovery.captureIntentOwner;
         var service:Object=Cf6Type61Service,oldRoom:Object=service.room,oldWatch:Object=service.watchClip,oldPending:Object=service.pendingClear;
         var slot:String="cf7_env_type61_"+new Date().getTime()+"_"+Math.floor(Math.random()*1000000000);
-        var so:SharedObject=SharedObject.getLocal(slot);
-        var ownedFixture:Boolean=false;
+        var archive:Object;
+        var admission:Object=LegacySettingsAdmissionFixture.begin();
         var sm:SaveManager=SaveManager.getInstance();
         try {
-            for (var occupied:String in so.data) throw new Error("owned_fixture_collision");
-            ownedFixture=true;
             trace("[CF6_TYPE61_FIXTURE] slot="+slot);
             _root.savePath=slot;_root.允许存档=true;_root.角色名="Type61Fixture";
             _root.等级=35;_root.经验值=17372868;_root.技能点数=1050;_root.基础身价值=1000;_root.身价=35000;
@@ -107,10 +107,10 @@ class org.flashNight.arki.scene.Cf6Type61ServiceTest {
                 spawns.push({name:name,count:count,x:x,y:y,id:params.一次性领取ID});
             }};
             PauseManager.install();PauseManager.set(false,"type61_fixture");RewardInboxService.resetForTests();
-            sm._configureSaveFlowForTest({saveInFlight:false,flushResult:true,beforeLocalCommit:null});
+            archive=ArchiveFixture.begin();
             testDefinition(config);
             testActorPreparation(sm);
-            testGrants(sm,config);
+            testGrants(archive,config);
             testAccess();
             testDifficulty();
             testField();
@@ -119,20 +119,17 @@ class org.flashNight.arki.scene.Cf6Type61ServiceTest {
             testCf6Identities();
         } catch (error) {check(false,"fixture exception: "+error);}
         finally {
-            if (RewardStashService.pendingOperationId() != "") {
-                sm._configureSaveFlowForTest({flushResult:true,beforeLocalCommit:null});RewardStashService.resume(RewardStashService.pendingOperationId());
-            }
             service.release(service.room);
             if (service.watchClip != null && service.watchClip !== oldWatch) service.watchClip.removeMovieClip();
             service.room=oldRoom;service.watchClip=oldWatch;service.pendingClear=oldPending;
-            sm._configureSaveFlowForTest({flushResult:undefined,saveInFlight:false,beforeLocalCommit:null});
             if (world != null) world.removeMovieClip();
             definition._type61=oldDefinition;stageType.instance=oldManager;recovery.captureIntentOwner=oldCapture;
             ItemUtil.itemDataDict=itemData;ItemUtil.equipmentDict=equipmentData;ItemUtil.materialDict=materialData;ItemUtil.informationMaxValueDict=infoData;
             RewardInboxService.resetForTests();
             for (var k:Number=0;k<keys.length;k++) {if(present[keys[k]]) _root[keys[k]]=before[keys[k]];else delete _root[keys[k]];}
             // This generated nonce was proved empty before this test and is never a player slot.
-            if (ownedFixture && RewardStashService.pendingOperationId()=="") so.clear();
+            try { if (archive != null) ArchiveFixture.end(archive); }
+            finally { LegacySettingsAdmissionFixture.end(admission); }
         }
         trace("Cf6Type61ServiceTest Tests Passed: "+passed);
         trace("Cf6Type61ServiceTest Tests Failed: "+failed);
@@ -151,8 +148,11 @@ class org.flashNight.arki.scene.Cf6Type61ServiceTest {
         bad=PersistedSnapshot.clone(config);bad.learnableSkills.push("铁匠");
         check(!Cf6Type61Service.validDefinition({type61:bad}),"forbidden teacher entry rejected");
     }
-    private static function testGrants(sm:SaveManager,config:Object):Void {
+    private static function testGrants(archive:Object,config:Object):Void {
         scene("TUTORIAL");Cf6Type61Service.tick();
+        check(RewardStashService.pendingOperationId()!="" && projected==0 && archive.count==1
+            && _root.暂停===true,"tutorial waits for its own receipt before projection");
+        if (!ArchiveFixture.complete(archive,"confirmed")) throw new Error("tutorial_unsettled");
         check(_root._saveExt.bookRun.type61Claims.TUTORIAL === true && RewardStashService.pendingOperationId()=="","initial delivery has a durable once marker");
         check(_root.金钱==30000 && _root.技能点数==1050,"initial supply does not repay preset SP or starting cash");
         check(amount("61计划初始主枪自选箱")==1 && amount("战术鱼骨零件")==1 && amount("复活币")==1,"initial main choice, fishbone and revive granted once");
@@ -167,6 +167,14 @@ class org.flashNight.arki.scene.Cf6Type61ServiceTest {
         scene("A01");check(Cf6Type61Service.interceptClear(manager,world),"clear is held before checkpoint commit");
         check(_root.暂停===true,"checkpoint owns a pause before an automatic exit can run");
         Cf6Type61Service.tick();
+        var priorProjection:Number=projected;
+        check(RewardStashService.pendingOperationId()!="" && manager.clears==0
+            && ArchiveFixture.complete(archive,"not_committed") && RewardStashService.pendingOperationId()==""
+            && projected==priorProjection && _root.金钱==30000 && _root.等级==35 && _root.技能点数==1050
+            && _root._saveExt.bookRun.type61Claims.A01!==true && _root.暂停===false,
+            "negative result restores staged progress without announcing or clearing the room");
+        scene("A01");Cf6Type61Service.interceptClear(manager,world);Cf6Type61Service.tick();
+        if (!ArchiveFixture.complete(archive,"confirmed")) throw new Error("a01_unsettled");
         check(_root.金钱==65000 && _root.等级==36 && _root.技能点数==1110,"A01 exact cash and XP gap cause one natural 60-SP upgrade");
         check(amount("强化石")==18 && amount("61计划普通星座箱")==0,"A01 stones arrive without repaying the initial constellation");
         check(manager.clears==0 && _root.暂停===true,"committed receipt keeps pause until clear resumes");
@@ -174,17 +182,19 @@ class org.flashNight.arki.scene.Cf6Type61ServiceTest {
         var money:Number=_root.金钱,points:Number=_root.技能点数;
         check(!Cf6Type61Service.interceptClear(manager,world),"claimed map no longer intercepts");
         Cf6Type61Service.tick();check(_root.金钱==money && _root.技能点数==points,"duplicate clear cannot repay currency or natural SP");
-        scene("A02");sm._configureSaveFlowForTest({flushResult:"pending"});
+        scene("A02");
         Cf6Type61Service.interceptClear(manager,world);Cf6Type61Service.tick();
-        var operation:String=RewardStashService.pendingOperationId(),packed:Number=sm._getSavePhysicalStatsForTest().packGameState;
+        ArchiveFixture.loseReply(archive);
+        var operation:String=RewardStashService.pendingOperationId(),packed:Number=archive.packs;
         var oldProjection:Number=projected;
         check(operation!="" && _root.暂停===true && manager.clears==1,"unknown save holds exit and gameplay");
         check(RewardStashService.committedKPoints()==0 && _root.虚拟币==3000,"unknown after-image K is not published as committed balance");
         Cf6Type61Service.interceptClear(manager,world);
         for(var i:Number=0;i<61;i++) Cf6Type61Service.tick();
-        check(RewardStashService.pendingOperationId()===operation && sm._getSavePhysicalStatsForTest().packGameState==packed,"unknown queries preserve operation and never repack rewards");
+        check(RewardStashService.pendingOperationId()===operation && archive.packs==packed,"unknown queries preserve operation and never repack rewards");
         check(projected==oldProjection,"unknown save cannot project level recovery");
-        sm._configureSaveFlowForTest({flushResult:true});RewardStashService.resume(operation);
+        check(ArchiveFixture.complete(archive,"confirmed") && archive.queries==1 && archive.packs==packed,
+            "only the original checkpoint is queried after losing the reply");
         check(_root.金钱==115000 && _root.虚拟币==3000 && _root.等级==37 && _root.技能点数==1170,"same after image settles exactly A02 quota");
         check(_root.暂停===true && manager.clears==1,"resolved unknown keeps automatic handoff behind clear");
         Cf6Type61Service.tick();check(manager.clears==2 && _root.暂停===false,"resolved checkpoint resumes one clear");

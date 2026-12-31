@@ -57,7 +57,7 @@ class org.flashNight.arki.unit.Action.PickUp.PickUpManager {
         if (Number(ledger[key]) > 0) return true;
         ledger[key] = 1;
         var saveOwner:Object = source == null ? _root.存档系统 : source.saveOwner;
-        if (saveOwner != undefined) saveOwner.dirtyMark = true;
+        if (saveOwner != undefined) org.flashNight.neur.Server.SaveManager.markDirtyForOwner(saveOwner);
         return source == null || samePickupAssets(source);
     }
 
@@ -449,7 +449,7 @@ class org.flashNight.arki.unit.Action.PickUp.PickUpManager {
 
     /** 只投影已经完成的装备变化；失败后的恢复绝不再移动物品。 */
     private static function projectCommittedEquipment(mode:String):Void {
-        if(_root.存档系统!=undefined) _root.存档系统.dirtyMark=true;
+        if(_root.存档系统!=undefined) org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
         var c:org.flashNight.arki.unit.PlayerStatRefreshCoordinator=org.flashNight.arki.unit.PlayerStatRefreshCoordinator.production();
         var target:Object=_root.gameworld[_root.控制目标];
         var receipt:Object={context:c.contextToken(),world:org.flashNight.arki.scene.StageReturnFlow.worldIdentity(_root.gameworld),actor:target,mode:mode};

@@ -160,13 +160,6 @@ function validSave(data) {
     && !!data.tasks.task_chains_progress && !!data.pets && !!data.shop;
 }
 
-function formatLocalTimestamp(value) {
-  const now = value || new Date();
-  const part = (number) => String(number).padStart(2, "0");
-  return now.getFullYear() + "-" + part(now.getMonth() + 1) + "-" + part(now.getDate())
-    + " " + part(now.getHours()) + ":" + part(now.getMinutes()) + ":" + part(now.getSeconds());
-}
-
 function noRuntime() {
   LauncherObservation.assertExclusiveLauncherProcess(
     LauncherObservation.queryLauncherCoreProcesses(), null);
@@ -316,7 +309,7 @@ async function startLifecycle(args, preparation, expectedIdentity) {
     slot: preparation.targetSlot, timeoutMs: args.readyTimeoutMs,
     pollMs: args.pollMs, startBoundary, startResponse,
   });
-  return { identity, attemptId: ready.expectedAttemptId, session,
+  return { identity, attemptId: ready.expectedAttemptId, ready, session,
     sessionEvidence: session.evidence, processContract, cdpBinding, startBoundary };
 }
 
@@ -473,8 +466,6 @@ async function execute(args, lifecycle) {
             root: ROOT, appData, runDir, ownedBaseRelative: OWNED_BASE_RELATIVE,
             seedSlot: args.seedSlot, targetSlot: args.targetSlot, lock,
             validateSeed: validSave,
-            transformJson(data) { data.lastSaved = formatLocalTimestamp(); return data; },
-            transformId: "crafting-clone-lastSaved-v3",
             validateTarget: validSave,
           });
           return { preparationSha256: preparation.preparationSha256, candidateBeforeClone };
@@ -604,10 +595,12 @@ async function execute(args, lifecycle) {
     await waitForExactCloseCompletion(first, firstCloseOwner, args, "first_close");
     captureSourcePhase(ROOT, sourceRecords, sourceBaseline, "after_commit");
 
+    const safeBoundary = LauncherObservation.createTerminalLogBoundary(
+      await first.session.readTerminalLogSnapshot(2000));
     await controlStep(state, "safe_exit", {
       instructions: "Click Launcher native SAFEEXIT once and wait for save state Done. Do not confirm exit yet.",
       selectors: ["native SAFEEXIT"],
-      expectedIndependentEvidence: ["sv:1", "sv:2", "one exact archive"],
+      expectedIndependentEvidence: ["Current JSON transition", "SAFEEXIT accepted phase=save"],
       requiresCaptureSha256: true,
     });
     safeExitStarted = true;
@@ -622,9 +615,8 @@ async function execute(args, lifecycle) {
           root: ROOT, slot: args.targetSlot,
         });
         archiveEvidence = LauncherObservation.verifyArchiveSaveEvidence({
-          root: ROOT, slot: args.targetSlot, boundary: first.startBoundary,
+          root: ROOT, slot: args.targetSlot, boundary: safeBoundary,
           snapshot: firstFinalLog, diskEvidence: firstDisk,
-          requiredOrder: ["sv1", "sv2", "archive"],
         });
       } catch (_error) { archiveEvidence = null; }
       if (!archiveEvidence) {
@@ -633,7 +625,7 @@ async function execute(args, lifecycle) {
     }
     if (!archiveEvidence) {
       fail("archive_evidence_timeout", "safe_exit",
-        "SAFEEXIT did not produce one exact sv1/sv2/archive/disk closure");
+        "SAFEEXIT did not bind one Host transition and Router acceptance to the current disk revision");
     }
     const afterCommitStable = await stableTarget(appData, args);
     const firstDetach = await state.observer.detach(
@@ -651,6 +643,8 @@ async function execute(args, lifecycle) {
       requiresCaptureSha256: true,
     });
     const afterSafeExitResidue = await waitForNoRuntime(first, args);
+    const closedExit = LauncherObservation.captureClosedExit({ root: ROOT,
+      archive: archiveEvidence, firstSnapshot: firstFinalLog, sessionEvidence: first.sessionEvidence });
     lifecycle.checkpoint("first_captured");
 
     noRuntime();
@@ -661,6 +655,7 @@ async function execute(args, lifecycle) {
       firstAttemptId: first.attemptId, restartAttemptId: restart.attemptId,
       firstSession: first.sessionEvidence, restartSession: restart.sessionEvidence,
     });
+    LauncherObservation.assertRestartAdmission(closedExit, restart.startBoundary, restart.ready);
     state.observer = await attachPassiveObserver({
       root: ROOT, runDir, observerId: "crafting-restart",
       cdpBinding: restart.cdpBinding, runtimeIdentity: restart.identity,
@@ -718,14 +713,16 @@ async function execute(args, lifecycle) {
         "the exact owner-bound restart Crafting close was not observable before Host completion");
     }
     await waitForExactCloseCompletion(restart, restartCloseOwner, args, "restart_close");
-    const restartFinalLog = await restart.session.readTerminalLogSnapshot(2000);
+    const restartStable = await stableTarget(appData, args);
     const diskAfterRestart = LauncherObservation.captureDiskSaveEvidence({
       root: ROOT, slot: args.targetSlot,
     });
-    const restartStable = await stableTarget(appData, args);
+    const restartFinalLog = await restart.session.readTerminalLogSnapshot(2000);
+    LauncherObservation.verifyExitReadback({ archive: archiveEvidence, firstSnapshot: firstFinalLog,
+      closed: closedExit, restartBoundary: restart.startBoundary, restartReady: restart.ready,
+      restartSnapshot: restartFinalLog,
+      restartDisk: diskAfterRestart });
     captureSourcePhase(ROOT, sourceRecords, sourceBaseline, "after_readback");
-    CloneGuard.assertArtifactSetInvariant(afterCommitStable.set,
-      restartStable.set, "restart_artifact_set_changed");
     const restartDetach = await state.observer.detach(
       sourceBaseline, sourceBinding, "restart", path.basename(runDir));
     const restartTranscriptClosed = restartDetach.transcript;
@@ -769,6 +766,7 @@ async function execute(args, lifecycle) {
       diskAfterCommit: firstDisk,
       diskAfterRestart,
       archiveEvidence,
+      closedExit,
       release,
     };
     const runtime = {
@@ -786,7 +784,7 @@ async function execute(args, lifecycle) {
         finalLogSnapshot: firstFinalLog, loadedProduction: firstLoadedProduction,
       },
       restart: {
-        identity: restart.identity, attemptId: restart.attemptId,
+        identity: restart.identity, attemptId: restart.attemptId, ready: restart.ready,
         sessionEvidence: restart.sessionEvidence, processContract: restart.processContract,
         cdpBinding: restart.cdpBinding, startBoundary: restart.startBoundary,
         finalLogSnapshot: restartFinalLog, loadedProduction: restartLoadedProduction,

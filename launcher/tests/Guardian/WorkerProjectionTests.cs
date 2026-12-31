@@ -18,7 +18,7 @@ public class WorkerProjectionTests
             consumers[name] = none && name != "sceneLighting" && name != "equipmentLighting" ? "none" : "full";
         return new JObject { ["schema"] = "arena-worker.launch.v2", ["workerId"] = "w01", ["sessionEpoch"] = "s01",
             ["projectRoot"] = root, ["stateRoot"] = Path.Combine(root, "tmp", "arena-worker", "s01"),
-            ["saveRoot"] = Path.Combine(root, "saves"), ["outputRoot"] = Path.Combine(root, "tmp", "arena-calibration"),
+            ["saveRoot"] = CF7Launcher.Save.SaveResolutionContext.SavesPath(root), ["outputRoot"] = Path.Combine(root, "tmp", "arena-calibration"),
             ["swfOrigin"] = Path.Combine(root, "CRAZYFLASHER7MercenaryEmpire.swf"), ["slot"] = "cf7_agent_fixture",
             ["presentationPolicy"] = "full", ["projectionConsumers"] = consumers, ["controlFrameFormat"] = "f-visual-v1",
             ["visualSeedRevision"] = WorkerProjectionPolicy.VisualRevision,

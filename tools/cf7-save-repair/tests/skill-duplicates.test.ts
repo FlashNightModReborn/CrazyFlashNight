@@ -41,12 +41,12 @@ describe('duplicate skill row repair', () => {
     expect(() => planDuplicateSkillRepair(snapshot, [2, 2, 1])).toThrow(/duplicate_keep_row/);
   });
 
-  it('clears only rejected duplicate rows in place and bumps lastSaved', () => {
+  it('clears only rejected duplicate rows in place and preserves lastSaved', () => {
     const snapshot = fixture();
     const table = snapshot['5'];
     const rootSlotsBefore = JSON.stringify(snapshot['4']);
     const plan = planDuplicateSkillRepair(snapshot, [2, 1]);
-    const result = applyDuplicateSkillRepair(snapshot, plan, new Date(2026, 6, 16, 12, 34, 56));
+    const result = applyDuplicateSkillRepair(snapshot, plan);
 
     expect(snapshot['5']).toBe(table);
     expect(snapshot['5']).toHaveLength(5);
@@ -55,12 +55,19 @@ describe('duplicate skill row repair', () => {
     expect(snapshot['5'][1]).toEqual(['空翻踢', 3, true, '武术', true]);
     expect(snapshot['5'][4]).toEqual([...EMPTY_SKILL_ROW]);
     expect(JSON.stringify(snapshot['4'])).toBe(rootSlotsBefore);
-    expect(snapshot.lastSaved).toBe('2026-07-16 12:34:56');
+    expect(snapshot.lastSaved).toBe('2026-07-15 01:02:03');
     expect(result).toEqual({
       clearedRows: 2,
       keptRows: [1, 2],
-      bumpedLastSaved: '2026-07-16 12:34:56',
     });
+  });
+
+  it('rejects mutation of a bound snapshot', () => {
+    const s = fixture();
+    const plan = planDuplicateSkillRepair(s, [2, 1]);
+    const before = JSON.stringify(s);
+    expect(() => applyDuplicateSkillRepair({ ...s, _store: null }, plan)).toThrow(/bound_snapshot/);
+    expect(JSON.stringify(s)).toEqual(before);
   });
 
   it('rejects an apply plan after any bound row changes', () => {

@@ -29,8 +29,9 @@ function fixture(temp, name) {
   const root = path.join(temp, name);
   const sourceRoot = path.join(root, "coordinator");
   fs.mkdirSync(sourceRoot, { recursive: true });
-  const seedPath = path.join(root, "player", "saves", "original.json");
-  write(seedPath, validSeed());
+  const seedPath = path.join(root, "player", "saves", "slots-v1", "original.json");
+  const { raw } = require("../workbench-live-e2e/lib/json-checkpoint-fixture")("original", validSeed());
+  write(seedPath, raw.toString("utf8"));
   const appData = path.join(root, "appdata");
   const workers = ["w01", "w02"].map((workerId) => {
     const projectRoot = path.join(root, workerId, "resources");
@@ -46,7 +47,7 @@ function fixture(temp, name) {
   write(manifestPath, createPilotManifest({ batchId: "experiment-fixture", repeat: 1 }));
   const plan = { schema: "arena-worker.experiment-plan.v1", experimentId: name,
     workers, sharedObjectsRoot: path.join(appData, "Macromedia", "Flash Player", "#SharedObjects"),
-    saveRoots: [path.dirname(seedPath), ...workers.map((entry) => path.join(entry.projectRoot, "saves"))],
+    saveRoots: [path.dirname(path.dirname(seedPath)), ...workers.map((entry) => path.join(entry.projectRoot, "saves"))],
     groups: [{ groupId: "parallel", mode: "parallel", visibility: "unknown", jobs: [
       { workerId: "w01", manifestPath }, { workerId: "w02", manifestPath }] },
     { groupId: "later", mode: "serial", jobs: [{ workerId: "w01", manifestPath }] }], comparisons: [] };
@@ -130,7 +131,13 @@ async function main() {
     assert.strictEqual(new Set(jobs.map((job) => job.launch.slot)).size, jobs.length);
     assert.strictEqual(new Set(jobs.map((job) => job.sessionEpoch)).size, jobs.length);
     for (const job of jobs) {
-      assert.deepStrictEqual(fs.readFileSync(job.seedTargetPath), originalSeed);
+      assert.strictEqual(job.launch.saveRoot, path.join(job.launch.projectRoot, "saves", "slots-v1"));
+      assert.strictEqual(job.seedTargetPath, path.join(job.launch.projectRoot, "saves", job.launch.slot + ".json"));
+      assert(!fs.existsSync(path.join(job.launch.saveRoot, job.launch.slot + ".json")));
+      const prepared = fs.readFileSync(job.seedTargetPath);
+      assert.deepStrictEqual(JSON.parse(prepared), validSeed());
+      assert.notDeepStrictEqual(prepared, originalSeed);
+      assert.strictEqual(sha256Bytes(prepared), job.seedTargetSha256);
       assert.strictEqual(fs.existsSync(job.expectedReceiptPath), false);
       assert.strictEqual(sha256Bytes(fs.readFileSync(job.launchPath)), job.launchSha256);
       assert.deepStrictEqual(job.launch.performance, { preset: "performance", mode: "fixed", maxRenderHeight: 180 });

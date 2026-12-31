@@ -11,13 +11,50 @@ import org.flashNight.arki.ui.PanelRequestEnvelope;
 import org.flashNight.gesh.number.NumberUtil;
 import org.flashNight.neur.Event.EventBus;
 import org.flashNight.neur.Event.LifecycleEventDispatcher;
+import org.flashNight.neur.Server.SaveManager;
+import org.flashNight.neur.Server.test.ArchiveFixture;
 
 class org.flashNight.arki.item.NpcShopPanelServiceTest {
     private static var passed:Number = 0;
     private static var failed:Number = 0;
+    private static var _driveArchive:Boolean;
+    private static var TRADE_SLOT:String = "cf7_agent_npc_trade_fixture";
 
     public static function runAllTests():Void {
-        org.flashNight.arki.item.NpcShopAccessFixture.install();
+        var admission:Object = org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
+        var manager:Object=SaveManager.getInstance();
+        var request:Function=manager.requestSave;
+        var ownRequest:Boolean=manager.hasOwnProperty("requestSave");
+        var flags:Object={dirty:manager._dirtyMark,generation:manager._dirtyGeneration};
+        var priorOwner:Object=_root.存档系统;
+        var priorSlot=_root.savePath;
+        var hadOwner:Boolean=Object.prototype.hasOwnProperty.call(_root,"存档系统");
+        var hadSlot:Boolean=Object.prototype.hasOwnProperty.call(_root,"savePath");
+        _driveArchive=false;
+        manager.requestSave=function(reason:String,immediate:Boolean):Void {
+            if (reason!=="asset_tx.commit" || immediate!==true || _root.存档系统.dirtyMark!==true) {
+                _root.testNpcShopSaveCount=-1000;return;
+            }
+            _root.testNpcShopSaveCount++;
+            if (NpcShopPanelServiceTest._driveArchive) request.call(manager,reason,immediate);
+        };
+        try {
+            // The first shop snapshot binds the slot and owner for every later preview.
+            _root.savePath=TRADE_SLOT;
+            org.flashNight.arki.item.NpcShopAccessFixture.install();
+            runIsolatedTests();
+        } finally {
+            _driveArchive=false;
+            org.flashNight.arki.item.NpcShopAccessFixture.restore();
+            if (ownRequest) manager.requestSave=request; else delete manager.requestSave;
+            manager._dirtyMark=flags.dirty;manager._dirtyGeneration=flags.generation;
+            if (hadOwner) _root.存档系统=priorOwner; else delete _root.存档系统;
+            if (hadSlot) _root.savePath=priorSlot; else delete _root.savePath;
+            org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(admission);
+        }
+    }
+
+    private static function runIsolatedTests():Void {
         setup();
         testPermillePricingContract();
         testExactEconomicNumberContract();
@@ -61,7 +98,6 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         testBookShopIsolation();
         testRemoteAccessAndContext();
         testVehicleOwnershipValues();
-        org.flashNight.arki.item.NpcShopAccessFixture.restore();
         trace("NpcShopPanelServiceTest Tests Passed: " + passed);
         trace("NpcShopPanelServiceTest Tests Failed: " + failed);
     }
@@ -254,9 +290,6 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         _root.主角被动技能.口才 = {启用:false,等级:0};
         _root.存档系统 = {dirtyMark:false};
         _root.testNpcShopSaveCount = 0;
-        _root.强制存盘 = function():Void { _root.testNpcShopSaveCount++; };
-        // R1 步骤 9：A3 已迁 flushDurableNow，double 镜像到新 shim 入口
-        _root.存档系统.flushDurableNow = _root.强制存盘;
         _root.soundEffectManager = {};
         _root.soundEffectManager.playSound = function():Void {};
         _root.Web物品注释HTML = function(name:String):Object { return {displayname:name,descHTML:"desc",introHTML:"intro"}; };
@@ -734,10 +767,11 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
             bag.setDispatcher(null);
             check(preview.success && fault == "npc_post_skill_item_fault" && observedSkill == 22
                     && _root.技能点数 === 20 && _root.金钱 === 5000 && bag.getItem("0") == null
-                    && _root.存档系统.dirtyMark === false && _root.testNpcShopSaveCount == 0
+                    && _root.存档系统.dirtyMark === true && _root.testNpcShopSaveCount == 0
                     && receipts.length == 0 && PlayerAssetTransaction.current() == null,
-                "book-style mixed trade compensates skill points already granted before a later inventory listener fails");
+                "book-style mixed trade compensates skill points already granted and stays dirty after an inventory listener fails");
 
+        _root.存档系统.dirtyMark = false;
             var wallet:Number = 5000;
             var debitSkill:Number = -1;
             delete _root.金钱;
@@ -750,9 +784,9 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
             try { service().execute("buy", {shopId:"测试商店",catalogIndex:94,quantity:3}); }
             catch (singleError) { fault = singleError; }
             check(walletProperty && fault == "npc_post_skill_debit_fault" && debitSkill == 23
-                    && _root.技能点数 === 20 && _root.金钱 === 5000 && _root.存档系统.dirtyMark === false
+                    && _root.技能点数 === 20 && _root.金钱 === 5000 && _root.存档系统.dirtyMark === true
                     && _root.testNpcShopSaveCount == 0 && receipts.length == 0 && PlayerAssetTransaction.current() == null,
-                "legacy skill purchase restores both the applied skill grant and the already-mutated wallet on debit failure");
+                "legacy skill purchase restores both the applied skill grant and the already-mutated wallet and stays dirty on debit failure");
             delete _root.金钱; walletProperty = false; _root.金钱 = 5000;
             preview = service().execute("tradePreview", request);
             var committed:Object = service().execute("tradeCommit", {shopId:"测试商店",expectedTradeToken:preview.tradeToken});
@@ -939,26 +973,40 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
     }
 
     private static function testTradeStrongSaveFailureFinality():Void {
-        var previousFlush:Function = _root.存档系统.flushDurableNow;
-        for (var mode:Number=0; mode<2; mode++) {
-            resetOwned();
-            _root.存档系统.flushDurableNow = function():Boolean {
-                _root.testNpcShopSaveCount++;
-                if (mode == 1) throw "test_trade_save_fault";
-                return false;
-            };
-            var quoted:Object = service().execute("tradePreview", {shopId:"测试商店",
-                purchases:[{catalogIndex:1,quantity:1}], sales:[]});
-            var command:Object = {shopId:"测试商店",expectedTradeToken:quoted.tradeToken};
-            var committed:Object = service().execute("tradeCommit",command);
-            var replay:Object = service().execute("tradeCommit",command);
-            check(quoted.canCommit && committed.success && replay.error == "stale_state"
-                    && _root.金钱 == 5000-quoted.buyTotal && _root.收集品栏.材料.getValue("强化石") == 1
-                    && _root.存档系统.dirtyMark === true && _root.testNpcShopSaveCount == 1,
-                mode == 0 ? "NPC strong-save false keeps committed money, item, dirty and consumed token"
-                    : "NPC strong-save throw keeps committed money, item, dirty and consumed token");
+        var old:Object={owner:_root.存档系统,allowed:_root.允许存档,role:_root.角色名,level:_root.等级,baseValue:_root.基础身价值,data:_root.mydata};
+        var archive:Object;
+        try {
+            _root.允许存档=true;_root.角色名="NpcTrade";_root.等级=1;_root.基础身价值=1000;
+            archive=ArchiveFixture.begin();
+            _driveArchive=true;
+            for (var mode:Number=0;mode<2;mode++) {
+                resetOwned();
+                if (old.owner==null || _root.存档系统!==old.owner || _root.savePath!==TRADE_SLOT
+                        || archive.sm.saveStatus().slot!==TRADE_SLOT
+                        || !NpcShopAccessService.isContextCurrent(service().accessContext))
+                    throw new Error("npc_trade_fixture_context_changed");
+                archive.failCapture=mode==1;
+                var quoted:Object = service().execute("tradePreview", {shopId:"测试商店",
+                    purchases:[{catalogIndex:1,quantity:1}], sales:[]});
+                var command:Object = {shopId:"测试商店",expectedTradeToken:quoted.tradeToken};
+                var committed:Object = service().execute("tradeCommit",command);
+                var awaiting:Boolean=archive.sm.saveStatus().phase!="idle" && _root.存档系统.dirtyMark===true;
+                if (mode==0) ArchiveFixture.loseReply(archive);
+                if (!ArchiveFixture.complete(archive,"not_committed")) throw new Error("npc_trade_unsettled");
+                var replay:Object = service().execute("tradeCommit",command);
+                check(awaiting && _root.存档系统===old.owner && _root.savePath===TRADE_SLOT
+                    && archive.count===1 && archive.queries===1 && quoted.canCommit && committed.success && replay.error == "stale_state"
+                        && _root.金钱 == 5000-quoted.buyTotal && _root.收集品栏.材料.getValue("强化石") == 1
+                        && _root.存档系统.dirtyMark === true && _root.testNpcShopSaveCount == 1,
+                    mode==0 ? "NPC trade survives definitive rejection after loss with the same consumed token"
+                        : "NPC capture failure keeps committed money, item and dirty flag without a second send");
+            }
+        } finally {
+            _driveArchive=false;
+            _root.允许存档=old.allowed;_root.角色名=old.role;
+            _root.等级=old.level;_root.基础身价值=old.baseValue;_root.mydata=old.data;
+            if (archive!=null) ArchiveFixture.end(archive);
         }
-        _root.存档系统.flushDurableNow = previousFlush;
         resetOwned();
     }
 
@@ -1020,11 +1068,11 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         var inner:Object = {}; inner[key] = "中文" + chars;
         var outer:Object = {}; outer[key] = [inner,inner,null,true,false,NaN,Infinity];
         outer.nul = String.fromCharCode(0); outer.ignored = function():Void {}; outer.absent = undefined;
-        var first:String = json.stringifySafePreview(outer);
+        var first:String = json.stringifySafeCached(outer);
         check(first === json.stringifySafe(outer) && first.indexOf("\\t") >= 0 && first.indexOf("\\u001f") >= 0,
             "bulk wire preserves original code-unit/control escaping in keys, spans and nested arrays");
         inner[key] = "新\"值"; outer.next = {};
-        check(json.stringifySafePreview(outer) === json.stringifySafe(outer) && json.stringifySafePreview(outer) !== first,
+        check(json.stringifySafeCached(outer) === json.stringifySafe(outer) && json.stringifySafeCached(outer) !== first,
             "a later preview observes mutable values without reusing a prior response image");
         var owner:Object = service(), oldExecute:Function = owner.execute;
         var oldK:Object = _root.UI系统.商城WebView, oldServer:Object = _root.server;
@@ -1033,7 +1081,7 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
             _root.server = {sendSocketMessage:function(payload:String):Boolean { return true; }};
             var codec:Object = {};
             codec.stringifySafe = function(value:Object):String { calls.push("default"); return "{}"; };
-            codec.stringifySafePreview = function(value:Object):String { calls.push("bulk"); return "{}"; };
+            codec.stringifySafeCached = function(value:Object):String { calls.push("bulk"); return "{}"; };
             _root.UI系统.商城WebView = {json:codec};
             owner.execute = function(command:String, params:Object):Object { return params.reply; };
             var big:Array = new Array(40), small:Array = [{}];
@@ -1041,7 +1089,7 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
             owner.handle("tradePreview",{callId:2,reply:{success:true,purchaseLines:small,saleLines:[]}});
             owner.handle("snapshot",{callId:3,reply:{success:true,purchaseLines:big,saleLines:[]}});
             owner.handle("tradePreview",{callId:4,reply:{success:false,error:"invalid_payload"}});
-            delete codec.stringifySafePreview;
+            delete codec.stringifySafeCached;
             owner.handle("tradePreview",{callId:5,reply:{success:true,purchaseLines:big,saleLines:[]}});
             check(calls.join(",") == "bulk,default,default,default,default",
                 "only a sizeable valid trade preview opts in, with the standard serializer for older codecs");
@@ -1556,11 +1604,11 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
                 && bag.getItem("0") != null && bag.getItem("0").value == 2
                 && indexes.length == 1 && indexes[0] == 0
                 && _root.金钱 == 5000
-                && _root.存档系统.dirtyMark === false
+                && _root.存档系统.dirtyMark === true
                 && PlayerAssetTransaction.current() == null
                 && Number(EventBus.getInstance()["_dispatchDepth"]) == 0
                 && service().busy === false,
-            "batch sell listener fault restores item/money/dirty and repairs PAT/EventBus/busy state");
+            "batch sell listener fault restores item/money, stays dirty and repairs PAT/EventBus/busy state");
         check(receipts.length == 0,
             "exactly restored batch sale discards the partial loss receipt");
 
@@ -1608,11 +1656,11 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
         }
         check(fault == "npc_buy_added_listener_failed"
                 && bag.getItem("0") == null && _root.金钱 == 5000
-                && _root.存档系统.dirtyMark === false
+                && _root.存档系统.dirtyMark === true
                 && receipts.length == 0
                 && PlayerAssetTransaction.current() == null
                 && Number(EventBus.getInstance()["_dispatchDepth"]) == 0,
-            "NPC buy listener fault restores delivery/payment/dirty and discards receipt");
+            "NPC buy listener fault restores delivery/payment, stays dirty and discards receipt");
 
         bag.setDispatcher(null);
         var recovered:Object = service().execute("buy", {
@@ -1683,7 +1731,7 @@ class org.flashNight.arki.item.NpcShopPanelServiceTest {
             bag.remove = oldRemove; bag.addValue = oldAddValue; materials.addValue = oldMaterialAdd;
             check(preview.success && rejected && bag.getItem("0").value === 4 && bag.getItem("1").value === 3
                     && materials.getValue("强化石") === 5 && _root.金钱 === 5000
-                    && _root.存档系统.dirtyMark === false && !service().busy
+                    && _root.存档系统.dirtyMark === true && !service().busy
                     && receipts.length == 0 && PlayerAssetTransaction.current() == null,
                 "exact sale rejects and restores controlled mutation " + scenario);
             PlayerAssetTransaction.resetForTests();

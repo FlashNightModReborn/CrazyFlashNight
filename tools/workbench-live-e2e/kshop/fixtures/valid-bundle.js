@@ -1,4 +1,5 @@
 "use strict";
+const checkpointFixture = require("../../lib/json-checkpoint-fixture");
 
 const childProcess = require("child_process");
 const fs = require("fs");
@@ -80,7 +81,7 @@ function produceModuleAdmission() {
 }
 
 fs.mkdirSync(RUN_DIR, { recursive: true });
-fs.mkdirSync(path.join(ROOT, "saves"), { recursive: true });
+fs.mkdirSync(path.join(ROOT, "saves", "slots-v1"), { recursive: true });
 fs.mkdirSync(APP_DATA, { recursive: true });
 let moduleAdmissionCache = null;
 
@@ -125,8 +126,18 @@ const finalSaveText = JSON.stringify({ version: "3.0", lastSaved: "2026-08-03 00
     { name: FIXTURE_ITEM.itemName, displayName: FIXTURE_ITEM.displayName,
       icon: FIXTURE_ITEM.icon, quantity: 1 },
   ] });
-fs.writeFileSync(path.join(ROOT, "saves", SLOT + ".json"), finalSaveText, "utf8");
-writeOwnedSol(SLOT, Buffer.from("fixture-target-safe-sol-v2", "utf8"));
+const preparedJson = Buffer.from('{"version":"3.0","prepared":true}', "utf8");
+const imported = checkpointFixture.imported(SLOT, preparedJson, JSON.parse(preparedJson), {
+  rev: 1, baseRev: 0, kind: "import", commitId: "import." + "f".repeat(32),
+  operationId: "legacy." + "f".repeat(32), baseDigest: "",
+});
+const savedFixture = checkpointFixture.imported(SLOT, preparedJson, JSON.parse(finalSaveText),
+  { baseDigest: imported.binding.digest });
+const originals = path.join(ROOT, "saves", "slots-v1", ".legacy-originals", SLOT);
+fs.mkdirSync(originals, { recursive: true });
+for (const [name, bytes] of savedFixture.originals) fs.writeFileSync(path.join(originals, name), bytes);
+fs.writeFileSync(path.join(ROOT, "saves", SLOT + ".json"), preparedJson);
+fs.writeFileSync(path.join(ROOT, "saves", "slots-v1", SLOT + ".json"), savedFixture.raw);
 
 function catalog(maxQuantity) {
   return FIXTURE_CATALOG_ITEMS.map((item) => ({ idx: item.catalogIndex, id: "fixture." + item.catalogIndex,
@@ -325,7 +336,7 @@ function dispatchBindingSummary(request, domain, action, fid) {
 }
 
 function session(pid, port, ticks, lifecycle, marker) {
-  const value = { schema: LauncherObservation.SESSION_SCHEMA, apiVersion: "FROZEN-v1",
+  const value = { schema: LauncherObservation.SESSION_SCHEMA, apiVersion: LauncherObservation.RUNTIME_API_VERSION,
     openedAt: FIXED_TIME, pid, httpPort: port, socketPort: port + 100,
     portsFile: "tmp/ports-" + marker + ".json",
     portsFileSha256: marker.repeat(64).slice(0, 64), portsFileBytes: 64,
@@ -393,7 +404,7 @@ function prepareFixtureCandidate(closure) {
 
 function processContract(identityValue, sessionValue, marker) {
   const value = { schema: "workbench-live-e2e.launcher-process-contract.v1",
-    apiVersion: "FROZEN-v1", observedAt: FIXED_TIME, pid: identityValue.pid,
+    apiVersion: LauncherObservation.RUNTIME_API_VERSION, observedAt: FIXED_TIME, pid: identityValue.pid,
     processPath: path.resolve(identityValue.processPath),
     processStartUtcTicks: sessionValue.processStartUtcTicks,
     commandLineSha256: marker.repeat(64), argvSha256: (marker === "f" ? "8" : "9").repeat(64),
@@ -549,40 +560,20 @@ function cloneLifecycleEvidence() {
     slot: SEED_SLOT, requireJson: true, capturedAt: FIXED_TIME });
   const targetSafe = CloneSaveGuard.captureSlotArtifactSet({ root: ROOT, appData: APP_DATA,
     slot: SLOT, requireJson: true, capturedAt: "2026-08-03T00:15:00.000Z" });
-  const oldJson = Buffer.from('{"version":"3.0","oldTarget":true}', "utf8");
-  const oldSol = Buffer.from("fixture-old-target-sol", "utf8");
-  const targetBefore = artifactSet(SLOT, [
-    artifact("json", "root:saves/" + SLOT + ".json", oldJson),
-    artifact("sol", "appdata:" + path.relative(APP_DATA, ownedSolPath(SLOT)).replace(/\\/g, "/"), oldSol),
-  ], FIXED_TIME);
-  const backupDir = path.join(RUN_DIR, "backups", SLOT);
-  fs.mkdirSync(backupDir, { recursive: true });
-  const backupBytes = [oldJson, oldSol];
-  const backups = targetBefore.artifacts.map((source, index) => {
-    const extension = source.kind === "json" ? ".json" : ".sol";
-    const relative = "backups/" + SLOT + "/" + String(index + 1).padStart(3, "0")
-      + "-" + source.kind + extension;
-    const bytes = source.kind === "json" ? oldJson : oldSol;
-    fs.writeFileSync(path.join(RUN_DIR, relative.replace(/\//g, path.sep)), bytes, { flag: "w" });
-    return { source: clone(source), backupRelativePath: relative,
-      sha256: source.sha256, bytes: source.bytes };
-  });
-  void backupBytes;
-  const preparedJson = Buffer.from('{"version":"3.0","prepared":true}', "utf8");
+  const targetBefore = artifactSet(SLOT, [], FIXED_TIME);
+  const backups = [];
   const targetPrepared = artifactSet(SLOT,
     [artifact("json", "root:saves/" + SLOT + ".json", preparedJson)],
     "2026-08-03T00:01:00.000Z");
-  const baselineSol = Buffer.from("fixture-runtime-baseline-sol", "utf8");
   const runtimeBaseline = artifactSet(SLOT, [
-    artifact("json", "root:saves/" + SLOT + ".json", preparedJson),
-    artifact("sol", "appdata:" + path.relative(APP_DATA, ownedSolPath(SLOT)).replace(/\\/g, "/"), baselineSol),
+    artifact("json", "root:saves/slots-v1/" + SLOT + ".json", imported.raw),
   ], "2026-08-03T00:02:00.000Z");
   const preparationContextSha256 = sha256Text(canonicalJson({ root: ROOT, runDir: RUN_DIR,
-    seedSlot: SEED_SLOT, targetSlot: SLOT, transformId: "kshop-clone-lastSaved-v1",
+    seedSlot: SEED_SLOT, targetSlot: SLOT, transformId: "business-snapshot-v1",
     seedBegin, seedAfterPrepare: seedBegin, targetBefore, targetPrepared, backups }));
   const preparation = { schema: CloneSaveGuard.PREPARATION_SCHEMA, apiVersion: "FROZEN-v1",
     preparedAt: "2026-08-03T00:01:00.000Z", root: ROOT, runDir: RUN_DIR,
-    seedSlot: SEED_SLOT, targetSlot: SLOT, transformId: "kshop-clone-lastSaved-v1",
+    seedSlot: SEED_SLOT, targetSlot: SLOT, transformId: "business-snapshot-v1",
     lock: { schema: CloneSaveGuard.LOCK_SCHEMA, slot: SLOT, ownerPid: 12345,
       ownerProcessStartUtcTicks: "638898000000000000", recoveryMode: false,
       recoveryRecordSha256: null, recordSha256: "1".repeat(64) },
@@ -613,7 +604,7 @@ function cloneLifecycleEvidence() {
 }
 
 function residue(identityValue, sessionValue, cdpPort, method, observedAt) {
-  const value = { schema: LauncherObservation.RESIDUE_SCHEMA, apiVersion: "FROZEN-v1",
+  const value = { schema: LauncherObservation.RESIDUE_SCHEMA, apiVersion: LauncherObservation.RUNTIME_API_VERSION,
     observedAt, expectedPid: identityValue.pid,
     expectedProcessPath: path.resolve(identityValue.processPath), pidAbsent: true,
     candidateProcessAbsent: true, observedLauncherPids: [],
@@ -868,10 +859,9 @@ function buildValidBundle(options) {
 
   begin("close_kshop"); close(PANEL_ONE); end("close_kshop");
   begin("safe_exit");
-  host("[Frame:UI] sample q:1|sv:1|q:1|sv:2|q:1");
   const diskEvidence = LauncherObservation.captureDiskSaveEvidence({ root: ROOT, slot: SLOT });
-  host("[ArchiveTask] Shadow saved: " + SLOT + " (" + diskEvidence.textCharacters
-    + " chars) path=" + diskEvidence.path);
+  host(savedFixture.line);
+  host(checkpointFixture.accepted("save", savedFixture.binding.rev));
   end("safe_exit");
   emit({ kind: "observer_detached" });
   const firstSnapshotCapturedAt = advance(50);
@@ -912,8 +902,7 @@ function buildValidBundle(options) {
   const firstSnapshot = logSnapshot(firstSession, hostFirst, firstSnapshotCapturedAt);
   const restartSnapshot = logSnapshot(restartSession, hostRestart, restartSnapshotCapturedAt);
   const safeExitEvidence = LauncherObservation.verifyArchiveSaveEvidence({ root: ROOT, slot: SLOT,
-    boundary: firstBoundary, snapshot: firstSnapshot, diskEvidence,
-    requiredOrder: ["sv1", "sv2", "archive"] });
+    boundary: firstBoundary, snapshot: firstSnapshot, diskEvidence });
 
   const controlActions = {
     open_kshop: ["open_kshop", ["bulkQuery", "snapshot"]],
@@ -1096,12 +1085,13 @@ function buildValidBundle(options) {
       loadedProduction: loadedProduction(productionClosure, productionBinding, firstIdentity,
         "first", settings.battleAccessibleCapacity) },
     restart: { identity: restartIdentity, identityVerified: true,
-      ready: { expectedAttemptId: "attempt_fixture_restart" }, cdpBinding: restartCdp,
+      ready: checkpointFixture.restartReady(safeExitEvidence.disk.binding, restartSession), cdpBinding: restartCdp,
       trustedCdpExpectations, sessionEvidence: restartSession, processContract: restartContract,
       loadedProduction: loadedProduction(productionClosure, productionBinding, restartIdentity,
         "restart", settings.battleAccessibleCapacity),
       shutdownEvidence: null } },
-    cloneLifecycle, safeExitEvidence,
+    cloneLifecycle, safeExitEvidence, restartDisk: { ...diskEvidence },
+    closedExit: checkpointFixture.closedExit(firstSession, firstSnapshot, safeExitEvidence),
     residue: { afterSafeExit: residue(firstIdentity, firstSession, firstCdp.port,
       "SAFEEXIT_UI", afterSafeExitResidueAt),
       final: residue(restartIdentity, restartSession, restartCdp.port,

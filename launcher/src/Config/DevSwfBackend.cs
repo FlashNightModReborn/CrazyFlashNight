@@ -43,7 +43,7 @@ namespace CF7Launcher.Config
         // Validate one-shot requests first. A deployed Git checkout ignores all
         // developer overrides and accepts only a known welcome-page restart.
         internal static string Resolve(bool candidate, bool eligible, string restart, string requested,
-            string source, string visual)
+            string source, string visual, bool trial = false)
         {
             if (!candidate)
             {
@@ -51,6 +51,8 @@ namespace CF7Launcher.Config
                 if (eligible && restart is "fp20" or Mode or VisualMode) return restart;
                 throw new InvalidOperationException("Invalid Git player restart.");
             }
+            if (trial && !eligible)
+                throw new InvalidOperationException("A comparison slot requires an interactive Git checkout.");
             if (string.IsNullOrEmpty(requested) || requested == "fp20") return "fp20";
             if (!eligible || requested != Mode)
                 throw new InvalidOperationException("swf2es requires an interactive Git checkout.");
@@ -73,11 +75,11 @@ namespace CF7Launcher.Config
             string remember = Consume(RememberKey);
             bool safe = Consume(SafeKey) == "1";
             string requested = Environment.GetEnvironmentVariable("CF7_DEV_MAIN_BACKEND");
+            bool trial = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("CF7_DEV_TRIAL_SLOT"));
             string selected = Resolve(candidate, CanChoose, next, requested,
                 Environment.GetEnvironmentVariable("CF7_DEV_MAIN_SOURCE"),
-                Environment.GetEnvironmentVariable("CF7_DEV_VISUAL"));
+                Environment.GetEnvironmentVariable("CF7_DEV_VISUAL"), trial);
             bool oneShot = !string.IsNullOrEmpty(candidate ? requested : next);
-            bool trial = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("CF7_DEV_TRIAL_SLOT"));
             if (CanChoose && !trial && !safe && (!oneShot || remember == selected))
             {
                 Preference = new DevBackendPreference(root,
@@ -130,7 +132,8 @@ namespace CF7Launcher.Config
             string slot = Environment.GetEnvironmentVariable("CF7_DEV_TRIAL_SLOT");
             if (string.IsNullOrEmpty(slot)) return null;
             if (!System.Text.RegularExpressions.Regex.IsMatch(slot, @"\Acf7_agent_r4_[fgw][0-9]{1,3}_[a-f0-9]{6}\z")
-                || (!File.Exists(Path.Combine(root, "saves", slot + ".json"))
+                || (!File.Exists(Path.Combine(CF7Launcher.Save.SaveResolutionContext.SavesPath(root), slot + ".json"))
+                    && !File.Exists(Path.Combine(CF7Launcher.Save.SaveResolutionContext.LegacyPath(root), slot + ".json"))
                     && !File.Exists(Path.Combine(root, "tmp", "swf2es-dev", "profile", "saves", slot + ".json"))))
                 throw new InvalidOperationException("Invalid comparison slot.");
             var path = root;

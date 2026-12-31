@@ -531,127 +531,125 @@ _root.获取关卡状态 = function():String{
 
 _root.返回基地 = function(returnPlan:Object){
 	if (!org.flashNight.arki.scene.StageRunSession.beginReturnAttempt(returnPlan)) return false;
-	// 先冻结本轮战报和唯一奖励对象；冻结失败时不得继续销毁 gameworld，
-	// 否则玩家会回到基地却永远失去这一轮奖励。
-	var 返回准备完成:Boolean = false;
+	// 只把后继交给已受理的结算，同一世界的奖励提交确认后才切图。
+	var 返回后继:Function = function():Boolean {
+		// 书中角色不进入任何基地地图。先打开受限返回流程，再由同一书架权威换回原档。
+	    if (org.flashNight.arki.scene.BookRunService.isBookStageContext()) {
+	        if (org.flashNight.arki.scene.BookRunService.requestReturn()) return true;
+	        return org.flashNight.arki.scene.StageRunSession.failReturnAttempt("return_base_failed");
+	    }
+		// 以下都是可选投影：任何一个 UI/限制/BGM 对象缺失或抛错，
+		// 都不得阻塞其他清理与本次转场。
+		try {
+			if (_root.玩家信息界面 != undefined
+					&& typeof _root.玩家信息界面.刷新hp显示 == "function") {
+				_root.玩家信息界面.刷新hp显示();
+			}
+		} catch (refreshHpError) {
+			trace("[ReturnBase] HP projection failed: " + refreshHpError);
+		}
+		try {
+			if (_root.玩家信息界面 != undefined
+					&& typeof _root.玩家信息界面.刷新mp显示 == "function") {
+				_root.玩家信息界面.刷新mp显示();
+			}
+		} catch (refreshMpError) {
+			trace("[ReturnBase] MP projection failed: " + refreshMpError);
+		}
+		try {
+			if (_root.关卡结束界面 != undefined) {
+				_root.关卡结束界面._visible = false;
+				_root.关卡结束界面.关卡是否结束 = false;
+			}
+		} catch (settlementUiError) {
+			trace("[ReturnBase] settlement UI projection failed: " + settlementUiError);
+		}
+		try {
+			if (_root.限制系统 != undefined
+					&& typeof _root.限制系统.clearEntries == "function") {
+				_root.限制系统.clearEntries();
+			}
+		} catch (restrictionClearError) {
+			trace("[ReturnBase] restriction cleanup failed: " + restrictionClearError);
+		}
+		try {
+			if (_root.soundEffectManager != undefined
+					&& typeof _root.soundEffectManager.stopBGMForTransition == "function") {
+				_root.soundEffectManager.stopBGMForTransition();
+			}
+		} catch (bgmStopError) {
+			trace("[ReturnBase] BGM transition projection failed: " + bgmStopError);
+		}
+
+		var 返回前主角:MovieClip;
+		try {
+			返回前主角 = org.flashNight.arki.unit.UnitComponent.Targetcache.TargetCacheManager.findHero();
+		} catch (findHeroError) {
+			返回前主角 = undefined;
+			trace("[ReturnBase] hero lookup failed: " + findHeroError);
+		}
+		// 死亡伤害可以把 hp 压到负数；主角已被回收时也应允许从医务室恢复，
+		// 不能让转场入口因一次空引用把玩家永久留在结算态。
+		// 健康角色必须原样传递既有 frame label/number，不在这里改型或猜测默认帧。
+		var 返回目标帧 = org.flashNight.arki.scene.StageReturnFlow.destination(_root.关卡地图帧值);
+		var 返回前生命值:Number = 返回前主角 == undefined
+			? NaN : Number(返回前主角.hp);
+		if (返回前主角 == undefined || isNaN(返回前生命值) || 返回前生命值 <= 0) {
+			返回目标帧 = "医务室";
+		}
+		返回目标帧 = org.flashNight.arki.scene.BookRunService.returnFrame(返回目标帧);
+
+		var 返回前关卡管理器:org.flashNight.arki.scene.StageManager =
+			org.flashNight.arki.scene.StageManager.instance;
+		var 原新出生标志 = _root.新出生;
+		var 原场景进入位置名 = _root.场景进入位置名;
+		var 原关卡类型 = _root.关卡类型;
+		var 返回令牌:String = org.flashNight.arki.scene.StageReturnFlow.prepareTransition(返回目标帧);
+		_root.新出生 = true;
+		_root.场景进入位置名 = "出生地";
+		_root.关卡类型 = "";
+		try {
+			if (typeof _root.淡出动画.淡出跳转帧 != "function") {
+				throw new Error("return fade unavailable");
+			}
+			if (_root.淡出动画.淡出跳转帧(返回目标帧, 返回令牌) !== true) {
+				throw new Error("return fade rejected");
+			}
+			org.flashNight.arki.scene.StageReturnFlow.acceptTransition(返回令牌);
+		} catch (fadeError) {
+			// onReturnBaseStarted 已是幂等冻结；不 clear，让玩家第二次点击可重试同一转场。
+			_root.新出生 = 原新出生标志;
+			_root.场景进入位置名 = 原场景进入位置名;
+			_root.关卡类型 = 原关卡类型;
+			org.flashNight.arki.scene.StageReturnFlow.cancelTransition(返回令牌);
+			trace("[ReturnBase] fade transition failed: " + fadeError);
+			return org.flashNight.arki.scene.StageRunSession.failReturnAttempt("transition_failed");
+		}
+		org.flashNight.arki.scene.StageRunSession.completeReturnAttempt();
+
+		// fade 已接受后立即提交权威 manager 清理；后续投影不得将其阻断。
+		try {
+			if (返回前关卡管理器 != null) 返回前关卡管理器.clear();
+		} catch (stageClearError) {
+			trace("[ReturnBase] StageManager.clear failed: " + stageClearError);
+		}
+		// 即使 manager 的附属清理抛错，对外战斗态也必须最终收口。
+		_root.当前为战斗地图 = false;
+		try {
+			if (返回前关卡管理器 != null) 返回前关卡管理器.isActive = false;
+		} catch (stageInactiveError) {
+			trace("[ReturnBase] StageManager inactive projection failed: " + stageInactiveError);
+		}
+		return true;
+	};
 	try {
-		返回准备完成 = org.flashNight.arki.scene.StageRunSession.onReturnBaseStarted();
+		if (org.flashNight.arki.scene.StageRunSession.onReturnBaseStarted(返回后继)) return true;
 	} catch (prepareError) {
 		org.flashNight.arki.scene.StageRunSession.failReturnAttempt("settlement_prepare_failed");
 		trace("[ReturnBase] settlement preparation failed: " + prepareError);
 	}
-	if (!返回准备完成) {
-		_root.发布消息(_root.获得翻译("关卡结算尚未准备完成，请稍后重试返回基地。"));
-		return false;
-	}
-	// 书中角色不进入任何基地地图。先打开受限返回流程，再由同一书架权威换回原档。
-    if (org.flashNight.arki.scene.BookRunService.isBookStageContext()) {
-        if (org.flashNight.arki.scene.BookRunService.requestReturn()) return true;
-        return org.flashNight.arki.scene.StageRunSession.failReturnAttempt("return_base_failed");
-    }
-	// 以下都是可选投影：任何一个 UI/限制/BGM 对象缺失或抛错，
-	// 都不得阻塞其他清理与本次转场。
-	try {
-		if (_root.玩家信息界面 != undefined
-				&& typeof _root.玩家信息界面.刷新hp显示 == "function") {
-			_root.玩家信息界面.刷新hp显示();
-		}
-	} catch (refreshHpError) {
-		trace("[ReturnBase] HP projection failed: " + refreshHpError);
-	}
-	try {
-		if (_root.玩家信息界面 != undefined
-				&& typeof _root.玩家信息界面.刷新mp显示 == "function") {
-			_root.玩家信息界面.刷新mp显示();
-		}
-	} catch (refreshMpError) {
-		trace("[ReturnBase] MP projection failed: " + refreshMpError);
-	}
-	try {
-		if (_root.关卡结束界面 != undefined) {
-			_root.关卡结束界面._visible = false;
-			_root.关卡结束界面.关卡是否结束 = false;
-		}
-	} catch (settlementUiError) {
-		trace("[ReturnBase] settlement UI projection failed: " + settlementUiError);
-	}
-	try {
-		if (_root.限制系统 != undefined
-				&& typeof _root.限制系统.clearEntries == "function") {
-			_root.限制系统.clearEntries();
-		}
-	} catch (restrictionClearError) {
-		trace("[ReturnBase] restriction cleanup failed: " + restrictionClearError);
-	}
-	try {
-		if (_root.soundEffectManager != undefined
-				&& typeof _root.soundEffectManager.stopBGMForTransition == "function") {
-			_root.soundEffectManager.stopBGMForTransition();
-		}
-	} catch (bgmStopError) {
-		trace("[ReturnBase] BGM transition projection failed: " + bgmStopError);
-	}
-
-	var 返回前主角:MovieClip;
-	try {
-		返回前主角 = TargetCacheManager.findHero();
-	} catch (findHeroError) {
-		返回前主角 = undefined;
-		trace("[ReturnBase] hero lookup failed: " + findHeroError);
-	}
-	// 死亡伤害可以把 hp 压到负数；主角已被回收时也应允许从医务室恢复，
-	// 不能让转场入口因一次空引用把玩家永久留在结算态。
-	// 健康角色必须原样传递既有 frame label/number，不在这里改型或猜测默认帧。
-	var 返回目标帧 = org.flashNight.arki.scene.StageReturnFlow.destination(_root.关卡地图帧值);
-	var 返回前生命值:Number = 返回前主角 == undefined
-		? NaN : Number(返回前主角.hp);
-	if (返回前主角 == undefined || isNaN(返回前生命值) || 返回前生命值 <= 0) {
-		返回目标帧 = "医务室";
-	}
-	返回目标帧 = org.flashNight.arki.scene.BookRunService.returnFrame(返回目标帧);
-
-	var 返回前关卡管理器:org.flashNight.arki.scene.StageManager =
-		org.flashNight.arki.scene.StageManager.instance;
-	var 原新出生标志 = _root.新出生;
-	var 原场景进入位置名 = _root.场景进入位置名;
-	var 原关卡类型 = _root.关卡类型;
-	var 返回令牌:String = org.flashNight.arki.scene.StageReturnFlow.prepareTransition(返回目标帧);
-	_root.新出生 = true;
-	_root.场景进入位置名 = "出生地";
-	_root.关卡类型 = "";
-	try {
-		if (typeof _root.淡出动画.淡出跳转帧 != "function") {
-			throw new Error("return fade unavailable");
-		}
-		if (_root.淡出动画.淡出跳转帧(返回目标帧, 返回令牌) !== true) {
-			throw new Error("return fade rejected");
-		}
-		org.flashNight.arki.scene.StageReturnFlow.acceptTransition(返回令牌);
-	} catch (fadeError) {
-		// onReturnBaseStarted 已是幂等冻结；不 clear，让玩家第二次点击可重试同一转场。
-		_root.新出生 = 原新出生标志;
-		_root.场景进入位置名 = 原场景进入位置名;
-		_root.关卡类型 = 原关卡类型;
-		org.flashNight.arki.scene.StageReturnFlow.cancelTransition(返回令牌);
-		trace("[ReturnBase] fade transition failed: " + fadeError);
-		return org.flashNight.arki.scene.StageRunSession.failReturnAttempt("transition_failed");
-	}
-	org.flashNight.arki.scene.StageRunSession.completeReturnAttempt();
-
-	// fade 已接受后立即提交权威 manager 清理；后续投影不得将其阻断。
-	try {
-		if (返回前关卡管理器 != null) 返回前关卡管理器.clear();
-	} catch (stageClearError) {
-		trace("[ReturnBase] StageManager.clear failed: " + stageClearError);
-	}
-	// 即使 manager 的附属清理抛错，对外战斗态也必须最终收口。
-	_root.当前为战斗地图 = false;
-	try {
-		if (返回前关卡管理器 != null) 返回前关卡管理器.isActive = false;
-	} catch (stageInactiveError) {
-		trace("[ReturnBase] StageManager inactive projection failed: " + stageInactiveError);
-	}
-	return true;
+	_root.发布消息(_root.获得翻译("关卡结算尚未准备完成，请稍后重试返回基地。"));
+	return false;
 }
 
 
@@ -786,13 +784,15 @@ _root.跳转地图 = function(跳转帧, 返回令牌:String){
 	if (!org.flashNight.arki.scene.StageReturnFlow.beginSceneLoad(返回令牌, 跳转帧)) return;
     org.flashNight.arki.scene.SceneTransitionGuard.beginNavigation(_root);
     org.flashNight.arki.ui.SceneTransitionService.applyDoorArrival(_root.淡出动画,跳转帧);
-    if (!org.flashNight.arki.ui.BookshelfPanelService.applyAtSceneBoundary(跳转帧)) {
-        // 保留这次真实目的地，加载失败页的重试不能沿用旧房间标志。
+    org.flashNight.arki.ui.BookshelfPanelService.loadBoundary(跳转帧, _root.完成地图跳转);
+}
+
+_root.完成地图跳转 = function(跳转帧, 已就绪:Boolean){
+    if (!已就绪) {
         _root.关卡标志 = 跳转帧;
         _root.淡出动画.gotoAndStop("加载失败");
         return;
     }
-    跳转帧 = org.flashNight.arki.ui.BookshelfPanelService.takeBoundaryFrame(跳转帧);
 	_root.关卡标志 = 跳转帧;
 	_root.当前为战斗地图 = false;
 	_root.soundEffectManager.notifyLeaveBattle();

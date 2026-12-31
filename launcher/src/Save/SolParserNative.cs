@@ -4,7 +4,6 @@
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
-using System.Text;
 using CF7Launcher.Guardian;
 using Newtonsoft.Json.Linq;
 
@@ -31,7 +30,7 @@ namespace CF7Launcher.Save
 
     /// <summary>
     /// Thin P/Invoke wrapper around sol_parser.dll. Callers get a
-    /// <see cref="SolParseResult"/>; SolResolver interprets the return code.
+    /// <see cref="SolParseResult"/>; LegacySaveImporter checks the return code before conversion.
     /// </summary>
     internal static class SolParserNative
     {
@@ -108,20 +107,18 @@ namespace CF7Launcher.Save
                     return result;
                 }
 
-                byte[] jsonBytes = new byte[outLen];
-                Marshal.Copy(outPtr, jsonBytes, 0, (int)outLen);
-                sol_free(outPtr, outLen);
-
-                string jsonText = Encoding.UTF8.GetString(jsonBytes);
                 try
                 {
-                    result.Data = JObject.Parse(jsonText);
+                    byte[] jsonBytes = new byte[outLen];
+                    Marshal.Copy(outPtr, jsonBytes, 0, checked((int)outLen));
+                    result.Data = JsonSaveSnapshot.ParseBusinessBytes(jsonBytes);
                 }
                 catch (Exception ex)
                 {
                     result.ReturnCode = RC_SERIALIZE_ERROR;
-                    result.Error = "JObject.Parse failed: " + ex.Message;
+                    result.Error = "Invalid SOL JSON: " + ex.Message;
                 }
+                finally { sol_free(outPtr, outLen); }
                 return result;
             }
             finally

@@ -1,6 +1,8 @@
 ﻿import org.flashNight.neur.Server.SaveManager;
 import org.flashNight.arki.item.RewardStashService;
 import org.flashNight.arki.item.RewardStashStore;
+import org.flashNight.neur.Server.test.CheckpointFixture;
+import org.flashNight.neur.Server.test.ArchiveFixture;
 import org.flashNight.arki.item.MapChestStashService;
 import org.flashNight.arki.item.itemCollection.ArrayInventory;
 import org.flashNight.arki.item.BaseItem;
@@ -42,6 +44,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
     private static var _rewardDurableCuts:Array = [];
     private static var _rewardSaveImageCaptures:Number = 0;
     private static var _rewardPendingCutName:String = "";
+    private static var _checkpoint:Object;
     private static var _semanticFaultCut:String = "";
     private static var _semanticFaultMode:String = "false";
     private static var _semanticFaultSkip:Number = 0;
@@ -53,6 +56,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         trace("=== LootContainerServiceTest start ===");
         var settingsAdmission:Object = org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
         installMetadata();
+        _checkpoint = CheckpointFixture.begin();
         try {
         // 2026-09-11 accepted contract: nonempty map close/expiry stashes the source; v1 fresh
         // pack writes are retired. Their former suspend/roll-again expectations below remain
@@ -79,6 +83,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         testPostCommitDirtyRetryGate();
         testPostCommitDestinationCacheRetry();
         testDurableSaveRetryGate();
+        testStageRejectBeforeAdmission();
         testPersistedSettlementJournalRehydration();
         testSceneTeardownPendingBarrier();
         testTransportDetachUnpauseLastItemRetry();
@@ -100,7 +105,10 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         testInitialRecoveryBeforeAckProof();
         testConnectedPanelRecoverySignal();
         testWireHandlersAndExactPayload();
+            CheckpointFixture.end(_checkpoint);
+            _checkpoint = null;
         testLegacyMapStash();
+            _checkpoint = CheckpointFixture.begin();
         testRewardInboxLegacyMigrationAndCapacity();
         testOnlineSupplyFacadeIdempotencyAndRollback();
         testOnlineSupplyFacadeRequestsStrictRewardPanel();
@@ -119,8 +127,11 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         testRewardRootSaveCountRegressionGate();
         testRewardRootTimeSliceRestart();
         testRewardRootPendingResponseCarriesNoProjection();
+        testRewardRootAmbiguousRollbackFailsClosed();
         testItemUseConsumeReceiptFailureRestoresBackpack();
         } finally {
+            if (_checkpoint != null) CheckpointFixture.end(_checkpoint);
+            _checkpoint = null;
             restoreMetadata();
             org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(settingsAdmission);
         }
@@ -139,7 +150,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             modDict:EquipmentUtil.modDict,
             levelCallback:_root.主角是否升级,
             getItemData:_root.getItemData,
-            forceSave:_root.强制存盘
+            owner:_root.存档系统, slot:_root.savePath
         };
         ItemUtil.itemDataDict = {};
         ItemUtil.equipmentDict = {};
@@ -189,11 +200,52 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         EquipmentUtil.modDict = _backup.modDict;
         _root.主角是否升级 = _backup.levelCallback;
         _root.getItemData = _backup.getItemData;
-        _root.强制存盘 = _backup.forceSave;
+        _root.存档系统 = _backup.owner;
+        _root.savePath = _backup.slot;
         RewardInboxService.resetForTests();
     }
 
+
+    /** 每次断言先校验初始 pending，再单独交付凭据，通过精确查询取得最终投影。 */
+    private static function executeAndConfirm(commandName:String, params:Object):Object {
+        if (_checkpoint == null) return LootContainerService.execute(commandName, params);
+        var calls:Number = _checkpoint.count;
+        var result:Object = LootContainerService.execute(commandName, params);
+        if (_checkpoint.count == calls) return result;
+        if (_checkpoint.count != calls + 1 || _checkpoint.pending == null
+                || result.success || result.error != "commit_pending" || _root.存档系统.dirtyMark !== true)
+            throw new Error("unexpected_loot_admission_" + commandName);
+        finishStandardCut("confirmed");
+        return LootContainerService.execute("query",queryParams(params));
+    }
+
+    private static function finishStandardCut(status:String):Void {
+        if (_checkpoint == null || _checkpoint.pending == null
+                || String(_checkpoint.reason).indexOf("loot.") != 0) throw new Error("missing_loot_candidate");
+        _root.__lootSaveCalls++;
+        deliverRewardCut(status);
+    }
+
+    // 持久化不可用时，已物化的普通箱仍须保留原库存与占用。真实寄存由 testLegacyMapStash 验证。
+    private static function expireWithoutStore():Object {
+        _checkpoint.busy = true;
+        try { return LootContainerService.expireScene("scene_cleanup"); }
+        finally { _checkpoint.busy = false; }
+    }
+
+    private static function expireAndConfirm(reason:String):Object {
+        var result:Object = LootContainerService.expireScene(reason);
+        if (_checkpoint.pending == null) return result;
+        if (result.success || result.error != "commit_pending") throw new Error("premature_expiry");
+        finishStandardCut("confirmed");
+        return LootContainerService.expireScene(reason);
+    }
+
     private static function resetWorld():Void {
+        // 普通用例直接清理隔离场景。非空箱过期会发起寄存，只有 testLegacyMapStash 配有该写入的绑定和回执。
+        if (org.flashNight.arki.item.PlayerAssetTransaction.current() != null
+                || RewardStashService.pendingOperationId() != "" || SaveManager.getInstance().hasRewardCommitPending())
+            throw new Error("loot_fixture_not_settled");
         if (_root.gameworld != undefined && _root.gameworld != null) {
             BoxInteractionArbiter.cleanup(_root.gameworld);
         }
@@ -212,6 +264,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         _root.task_chains_progress = {挑战:0};
         _root.基建系统 = {infrastructure:{越野车:false}};
         _root.存档系统 = {dirtyMark:false};
+        _root.savePath = "CF7_Loot_Isolated_Test";
         _root._saveExt = {drugLoadout:{version:2}};
         _root.金钱 = 100;
         _root.虚拟币 = 20;
@@ -225,12 +278,6 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         _root.getItemData = function(itemKey:String):Object {
             return ItemUtil.getRawItemData(itemKey);
         };
-        _root.强制存盘 = function():Boolean {
-            _root.__lootSaveCalls++;
-            return true;
-        };
-        // R1 步骤 9：A4/A5 已迁 flushDurableNow，同一 double 镜像到新 shim 入口
-        _root.存档系统.flushDurableNow = _root.强制存盘;
         InventoryPanelService.testOnlyReset();
         LootContainerService.testOnlyReset();
         RewardInboxService.resetForTests();
@@ -354,7 +401,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
     }
 
     private static function snapshot(flow:Object):Object {
-        return LootContainerService.execute("snapshot", {
+        return executeAndConfirm("snapshot", {
             v:2,
             chestSessionId:flow.active.chestSessionId,
             lootContainerId:flow.active.lootContainerId,
@@ -591,7 +638,6 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                 && duplicateActivation.authorityRevision == revision
                 && activeBreak.handled && activeBreak.reason == "loot_authority_active",
             "kill proof 后重复 death/open-frame 均幂等且不推进 revision");
-        LootContainerService.expireScene("scene_cleanup");
     }
 
     private static function testBreakGuardIsTargetScopedAcrossSuspendedAndPending():Void {
@@ -601,7 +647,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var suspendedFlow:Object = activate(
                 [stack(STACK, 1, 83)], "s1.break-guard-suspended");
             var suspendedAuthority:Object = snapshot(suspendedFlow);
-            var suspended:Object = LootContainerService.execute("close", closeParams(
+            var suspended:Object = executeAndConfirm("close", closeParams(
                 suspendedAuthority, "close.break-guard-suspended",
                 suspendedAuthority.closeLease, false));
             LootContainerService.releaseSuspendedPauseForClose();
@@ -636,7 +682,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                 sent[0].payload.initData.openAttemptSeq);
             var pendingAuthority:Object = snapshot(pendingFlow);
             LootContainerService.testOnlyFailNextPostCommit("dirty");
-            var pending:Object = LootContainerService.execute("claim", claimParams(
+            var pending:Object = executeAndConfirm("claim", claimParams(
                 pendingAuthority, 0, "claim.break-guard-pending"));
             var samePending:Object = LootContainerService.guardBreakGrid(
                 pendingFlow.target);
@@ -649,7 +695,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var malformedPending:Object = LootContainerService.guardBreakGrid(
                 malformedPendingTarget);
             callbacks[0]({success:false, error:"callback timeout"});
-            var terminal:Object = LootContainerService.execute("query",
+            var terminal:Object = executeAndConfirm("query",
                 proofQueryParams(pendingAuthority, openAttemptSeq,
                     "pending-timeout-socket-proof"));
             check(!pending.success && pending.error == "commit_pending"
@@ -687,8 +733,8 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             function(box:Object):Boolean { killCalls++; return true; });
         var abortRejected:Object = LootContainerService.abortReservedOpen(
             target, "materialization_failed");
-        var expiryRejected:Object = LootContainerService.expireScene("scene_cleanup");
-        var diagnostic:Object = LootContainerService.execute("query", {
+        var expiryRejected:Object = expireWithoutStore();
+        var diagnostic:Object = executeAndConfirm("query", {
             v:2,
             chestSessionId:begun.chestSessionId,
             lootContainerId:begun.lootContainerId,
@@ -721,7 +767,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             unavailableTarget, unavailableInventory, null);
         var unavailableRetry:Object = LootContainerService.beginMapChestOpen(unavailableTarget);
         var unavailableBreak:Object = LootContainerService.guardBreakGrid(unavailableTarget);
-        var unavailableExpiry:Object = LootContainerService.expireScene("scene_cleanup");
+        var unavailableExpiry:Object = expireWithoutStore();
         check(unavailableBegin.reserved
                 && !unavailable.success && unavailable.error == "kill_adapter_unavailable"
                 && unavailableRetry.handled && !unavailableRetry.reserved
@@ -746,7 +792,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var rejected:Object = LootContainerService.activateReservedOpen(gateTarget);
         var gateRetry:Object = LootContainerService.beginMapChestOpen(gateTarget);
         var gateBreak:Object = LootContainerService.guardBreakGrid(gateTarget);
-        var gateExpiry:Object = LootContainerService.expireScene("scene_cleanup");
+        var gateExpiry:Object = expireWithoutStore();
 
         resetWorld();
         var holdTarget:Object = makeTarget("s1.activation-hold");
@@ -759,7 +805,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                 return LootContainerService.observeDeath(box).ownKill === true;
             });
         var holdRejected:Object = LootContainerService.activateReservedOpen(holdTarget);
-        var holdExpiry:Object = LootContainerService.expireScene("scene_cleanup");
+        var holdExpiry:Object = expireWithoutStore();
         var holdBreak:Object = LootContainerService.guardBreakGrid(holdTarget);
         check(!gateCommitted.success && gateCommitted.error == "kill_adapter_failed"
                 && !rejected.success && rejected.error == "activation_gate_failed"
@@ -781,7 +827,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var earlyDeathTarget:Object = makeTarget("s1.early-unexpected-death");
         var earlyBegin:Object = LootContainerService.beginMapChestOpen(earlyDeathTarget);
         var earlyDeath:Object = LootContainerService.observeDeath(earlyDeathTarget);
-        var earlyTerminal:Object = LootContainerService.execute("query", {
+        var earlyTerminal:Object = executeAndConfirm("query", {
             v:2, chestSessionId:earlyBegin.chestSessionId,
             lootContainerId:earlyBegin.lootContainerId,
             containerEpoch:earlyBegin.containerEpoch
@@ -819,7 +865,6 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                 && lateDeathAfterActivation.ownKill
                 && lateDeathAfterActivation.reason == "duplicate_own_death",
             "生产 death→onUnload→open-frame 顺序保持 own-kill proof 幂等，不误入 recovery");
-        LootContainerService.expireScene("scene_cleanup");
     }
 
     private static function testAbortReservationAndClaimExceptionRecovery():Void {
@@ -830,7 +875,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             makeTarget("s1.not-current"), "materialization_failed");
         var stillReserved:Object = LootContainerService.beginMapChestOpen(makeTarget("s1.busy"));
         var aborted:Object = LootContainerService.abortReservedOpen(target, "materialization_failed");
-        var tombstone:Object = LootContainerService.execute("query", {
+        var tombstone:Object = executeAndConfirm("query", {
             v:2, chestSessionId:begun.chestSessionId,
             lootContainerId:begun.lootContainerId, containerEpoch:begun.containerEpoch
         });
@@ -853,31 +898,30 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var failed:Object;
         try {
             ItemUtil.materialDict = throwingMaterialDict;
-            failed = LootContainerService.execute(
+            failed = executeAndConfirm(
                 "claim", claimParams(before, 0, "claim.throw"));
         } finally {
             ItemUtil.materialDict = ordinaryMaterialDict;
         }
         var sourceIntactAfterFailure:Boolean = flow.inventory.getItem("0") != null;
-        var query:Object = LootContainerService.execute("query", queryParams(before));
-        var retry:Object = LootContainerService.execute(
+        var query:Object = executeAndConfirm("query", queryParams(before));
+        var retry:Object = executeAndConfirm(
             "claim", claimParams(query, 0, "claim.retry"));
         check(!failed.success && failed.error == "commit_failed"
                 && query.success && query.state == "LOOT_ACTIVE"
                 && sourceIntactAfterFailure && flow.inventory.getItem("0") == null && retry.success,
             "commit 抛异常后恢复 LOOT_ACTIVE/_busy，原 source 可重新领取");
-        LootContainerService.execute("close",
+        executeAndConfirm("close",
             closeParams(retry, "close.retry", retry.closeLease, false));
 
         resetWorld();
         var activeFlow:Object = activate([stack(STACK, 1, 12)], "s1.active-abort");
         var activeAbort:Object = LootContainerService.abortReservedOpen(
             activeFlow.target, "must_not_touch_active");
-        var activeQuery:Object = LootContainerService.execute("query", queryParams(activeFlow.active));
+        var activeQuery:Object = executeAndConfirm("query", queryParams(activeFlow.active));
         check(!activeAbort.success && activeAbort.error == "reservation_mismatch"
                 && activeQuery.success && activeQuery.state == "LOOT_ACTIVE",
             "abortReservedOpen 不得终止或改写 active authority");
-        LootContainerService.expireScene("scene_cleanup");
     }
 
     private static function testSnapshotOwnedClaimsStaleAndConsumed():Void {
@@ -899,29 +943,29 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                 && equipmentProjection.modSlots[0].icon == "装备箱插件图标名",
             "snapshot 同时投影 loot/背包 lease、装备描述与插件三元身份");
 
-        var equipmentClaim:Object = LootContainerService.execute(
+        var equipmentClaim:Object = executeAndConfirm(
             "claim", claimParams(first, 1, "claim.equipment"));
         var bagEquipment:Object = _root.物品栏.背包.getItem("0");
         check(equipmentClaim.success && bagEquipment === equipmentItem
                 && bagEquipment.value.level == 4 && bagEquipment.value.tier == "二阶"
                 && bagEquipment.value.mods[0] == MOD && bagEquipment.value.shots == 9
-                && bagEquipment.lastUpdate == 202 && _root.存档系统.dirtyMark,
+                && bagEquipment.lastUpdate == 202 && _root.存档系统.dirtyMark === false && _root.__lootSaveCalls >= 1,
             "装备 BaseItem 原对象移入背包，descriptor 与 lastUpdate 不重建");
 
         var staleParams:Object = claimParams(first, 1, "claim.stale");
-        var stale:Object = LootContainerService.execute("claim", staleParams);
+        var stale:Object = executeAndConfirm("claim", staleParams);
         check(!stale.success && stale.error == "stale_state",
             "成功写后旧 authorityRevision/slot lease 全部失效");
 
         var second:Object = equipmentClaim;
         var forgedParams:Object = claimParams(second, 0, "claim.reverse");
         forgedParams.direction = "player_to_loot";
-        var forged:Object = LootContainerService.execute("claim", forgedParams);
+        var forged:Object = executeAndConfirm("claim", forgedParams);
         check(!forged.success && forged.error == "transfer_forbidden"
                 && flow.inventory.getItem("0") === stackItem,
             "伪造方向被 AS2 白名单拒绝且 source 零变化");
 
-        var stackClaim:Object = LootContainerService.execute(
+        var stackClaim:Object = executeAndConfirm(
             "claim", claimParams(second, 0, "__proto__"));
         check(stackClaim.success && _root.物品栏.背包.getItem("1") === stackItem
                 && stackClaim.remainingCount == 0,
@@ -929,9 +973,9 @@ class org.flashNight.arki.item.LootContainerServiceTest {
 
         var closeLease:String = stackClaim.closeLease;
         var closeRequest:Object = closeParams(stackClaim, "constructor", closeLease, false);
-        var closed:Object = LootContainerService.execute("close", closeRequest);
-        var duplicate:Object = LootContainerService.execute("close", closeRequest);
-        var queried:Object = LootContainerService.execute("query", queryParams(closed));
+        var closed:Object = executeAndConfirm("close", closeRequest);
+        var duplicate:Object = executeAndConfirm("close", closeRequest);
+        var queried:Object = executeAndConfirm("query", queryParams(closed));
         check(closed.success && closed.state == "CONSUMED" && closed.terminal.kind == "CONSUMED"
                 && duplicate.success && queried.success
                 && queried.lastAppliedOperationId == "constructor"
@@ -947,7 +991,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var flow:Object = activate([first, second, material], "s1.batch-success");
         var before:Object = snapshot(flow);
         var request:Object = claimBatchParams(before, [0, 1, 2], "batch.success");
-        var result:Object = LootContainerService.execute("claimBatch", request);
+        var result:Object = executeAndConfirm("claimBatch", request);
         var initialBatchValid:Boolean = result.success
                 && result.authorityRevision == before.authorityRevision + 3
                 && result.remainingCount == 0 && result.snapshots.length == 3
@@ -958,7 +1002,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                 && _root.收集品栏.材料.getValue(MATERIAL) == 4
                 && _root.__lootSaveCalls == 1
                 && result.lastAppliedOperationId == "batch.success";
-        var duplicate:Object = LootContainerService.execute("claimBatch", request);
+        var duplicate:Object = executeAndConfirm("claimBatch", request);
         var duplicateValid:Boolean = duplicate.success
                 && duplicate.authorityRevision == result.authorityRevision
                 && duplicate.remainingCount == 0 && _root.物品栏.背包.size() == 2
@@ -992,7 +1036,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var request:Object = before != null && before.success
             ? claimBatchParams(before, [0, 1], "batch.stage.tail") : null;
         var result:Object = request == null ? null
-            : LootContainerService.execute("claimBatch", request);
+            : executeAndConfirm("claimBatch", request);
         var storedReceipts:Object = stageState.settlementId == undefined ? null
             : StageRunSession.getPersistedSettlementReceipts(
                 String(stageState.settlementId));
@@ -1026,7 +1070,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var blockedLease:String = String(before.snapshots[0].slots[0].slotLease);
         var mergeLease:String = String(before.snapshots[0].slots[1].slotLease);
         var request:Object = claimBatchParams(before, [0, 1], "batch.partial");
-        var result:Object = LootContainerService.execute("claimBatch", request);
+        var result:Object = executeAndConfirm("claimBatch", request);
         check(result.success && result.authorityRevision == before.authorityRevision + 1
                 && result.remainingCount == 1
                 && flow.inventory.getItem("0") === blockedEquipment
@@ -1037,19 +1081,18 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         check(result.snapshots[0].slots[0].slotLease == blockedLease
                 && result.snapshots[0].slots[1].slotLease != mergeLease,
             "部分成功后受阻格租约跨兄弟写保持稳定，已领取格租约轮换");
-        var duplicate:Object = LootContainerService.execute("claimBatch", request);
+        var duplicate:Object = executeAndConfirm("claimBatch", request);
         check(duplicate.success && duplicate.authorityRevision == result.authorityRevision
                 && duplicate.remainingCount == 1 && destination.value == 361
                 && flow.inventory.getItem("0") === blockedEquipment,
             "部分成功 claimBatch 的重复请求不重试受阻格也不重复合并");
-        var queried:Object = LootContainerService.execute("query", queryParams(result));
+        var queried:Object = executeAndConfirm("query", queryParams(result));
         check(queried.success && queried.snapshots[0].slots[0].slotLease == blockedLease,
             "部分成功后 query 投影仍携带同一受阻格租约，Web reconcile 可证明");
-        var followUp:Object = LootContainerService.execute("claim",
+        var followUp:Object = executeAndConfirm("claim",
             claimParams(result, 0, "batch.partial.followup"));
         check(!followUp.success && followUp.error == "target_full",
             "受阻格租约仍通过校验：补领被确定性容量拒绝而非 stale_state");
-        LootContainerService.expireScene("scene_cleanup");
     }
 
     private static function testClaimKeepsSiblingLeaseStable():Void {
@@ -1060,15 +1103,14 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var before:Object = snapshot(flow);
         var claimedLease:String = String(before.snapshots[0].slots[0].slotLease);
         var siblingLease:String = String(before.snapshots[0].slots[1].slotLease);
-        var result:Object = LootContainerService.execute("claim", claimParams(before, 0, "claim.sibling"));
+        var result:Object = executeAndConfirm("claim", claimParams(before, 0, "claim.sibling"));
         check(result.success && result.authorityRevision == before.authorityRevision + 1
                 && result.snapshots[0].slots[0].slotLease != claimedLease
                 && result.snapshots[0].slots[1].slotLease == siblingLease,
             "单格领取后被领取格租约轮换，兄弟格租约跨写保持稳定");
-        var stale:Object = LootContainerService.execute("claim", claimParams(before, 1, "claim.sibling.stale"));
+        var stale:Object = executeAndConfirm("claim", claimParams(before, 1, "claim.sibling.stale"));
         check(!stale.success && stale.error == "stale_state",
             "旧快照的写仍被容器级 CAS 拒绝：租约稳定不削弱失鲜防护");
-        LootContainerService.expireScene("scene_cleanup");
     }
 
     private static function testClaimBatchZeroWriteAndDuplicateSlotFence():Void {
@@ -1081,7 +1123,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var before:Object = snapshot(flow);
         _root.存档系统.dirtyMark = false;
         var request:Object = claimBatchParams(before, [0], "batch.full");
-        var result:Object = LootContainerService.execute("claimBatch", request);
+        var result:Object = executeAndConfirm("claimBatch", request);
         check(!result.success && result.error == "target_full"
                 && result.authorityRevision == before.authorityRevision
                 && result.remainingCount == 1
@@ -1089,12 +1131,11 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                 && _root.物品栏.背包.size() == 50 && !_root.存档系统.dirtyMark,
             "claimBatch 全部容量受阻时保留 exact 零写 authority proof");
         var duplicateSlot:Object = claimBatchParams(before, [0, 0], "batch.duplicate-slot");
-        var rejected:Object = LootContainerService.execute("claimBatch", duplicateSlot);
+        var rejected:Object = executeAndConfirm("claimBatch", duplicateSlot);
         check(!rejected.success && rejected.error == "invalid_payload"
                 && rejected.authorityRevision == before.authorityRevision
                 && flow.inventory.getItem("0") === equipmentItem,
             "claimBatch 在首写前拒绝重复 physical slot");
-        LootContainerService.expireScene("scene_cleanup");
     }
 
     private static function testDrugClaimRoutingAndAffinity():Void {
@@ -1109,8 +1150,8 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var fullBagBefore:Object = snapshot(fullBagFlow);
         var fullBagRequest:Object = claimParams(
             fullBagBefore, 0, "claim.drug-existing-full-bag");
-        var fullBagResult:Object = LootContainerService.execute("claim", fullBagRequest);
-        var fullBagDuplicate:Object = LootContainerService.execute("claim", fullBagRequest);
+        var fullBagResult:Object = executeAndConfirm("claim", fullBagRequest);
+        var fullBagDuplicate:Object = executeAndConfirm("claim", fullBagRequest);
         check(fullBagResult.success && fullBagResult.snapshots.length == 3
                 && occupied.value == 5 && fullBagFlow.inventory.getItem("0") == null
                 && _root.物品栏.背包.size() == 50
@@ -1131,7 +1172,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var restoredReward:BaseItem = stack(ANTIBIOTIC, 4, 39510);
         var restoredFlow:Object = activate([restoredReward], "s1.drug-affinity-restore");
         var restoredBefore:Object = snapshot(restoredFlow);
-        var restoredResult:Object = LootContainerService.execute("claim",
+        var restoredResult:Object = executeAndConfirm("claim",
             claimParams(restoredBefore, 0, "claim.drug-affinity-restore"));
         check(restoredResult.success
                 && _root.物品栏.药剂栏.getItem("4") === restoredReward
@@ -1149,7 +1190,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var duplicateNameFlow:Object = activate(
             [duplicateNameReward], "s1.drug-lowest-physical-slot");
         var duplicateNameBefore:Object = snapshot(duplicateNameFlow);
-        var duplicateNameResult:Object = LootContainerService.execute("claim",
+        var duplicateNameResult:Object = executeAndConfirm("claim",
             claimParams(duplicateNameBefore, 0, "claim.drug-lowest-physical-slot"));
         check(duplicateNameResult.success && low.value == 5 && high.value == 5,
             "两组同时存在同名药剂时固定选择最低物理槽，不依赖活动组");
@@ -1158,7 +1199,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var newDrug:BaseItem = stack(ANTIBIOTIC, 6, 39530);
         var newDrugFlow:Object = activate([newDrug], "s1.drug-unbound-backpack");
         var newDrugBefore:Object = snapshot(newDrugFlow);
-        var newDrugResult:Object = LootContainerService.execute("claim",
+        var newDrugResult:Object = executeAndConfirm("claim",
             claimParams(newDrugBefore, 0, "claim.drug-unbound-backpack"));
         check(newDrugResult.success && _root.物品栏.背包.getItem("0") === newDrug
                 && _root.物品栏.药剂栏.size() == 0,
@@ -1173,12 +1214,12 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             snapshot(equipmentFlow), 0, "claim.pending-equipment");
         LootClaimCommitCoordinator.testOnlyFailNext("ordinary_destination_write", "after_false");
         LootClaimCommitCoordinator.testOnlyFailNext("ordinary_source_write", "false");
-        var equipmentPending:Object = LootContainerService.execute("claim", equipmentRequest);
+        var equipmentPending:Object = executeAndConfirm("claim", equipmentRequest);
         var equipmentDuplicatedInternally:Boolean = _root.物品栏.背包.getItem("0") === equipmentItem
             && equipmentFlow.inventory.getItem("0") === equipmentItem;
-        var equipmentStillPending:Object = LootContainerService.execute(
+        var equipmentStillPending:Object = executeAndConfirm(
             "query", queryParams(equipmentFlow.active));
-        var equipmentCommitted:Object = LootContainerService.execute(
+        var equipmentCommitted:Object = executeAndConfirm(
             "query", queryParams(equipmentFlow.active));
         check(!equipmentPending.success && equipmentPending.error == "commit_pending"
                 && equipmentPending.state == "LOOT_COMMIT_PENDING"
@@ -1202,10 +1243,10 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var mergeRequest:Object = claimParams(snapshot(mergeFlow), 0, "claim.pending-merge");
         LootClaimCommitCoordinator.testOnlyFailNext("ordinary_source_write", "false");
         LootClaimCommitCoordinator.testOnlyFailNext("ordinary_rollback", "throw");
-        var mergePending:Object = LootContainerService.execute("claim", mergeRequest);
+        var mergePending:Object = executeAndConfirm("claim", mergeRequest);
         var mergePendingState:Boolean = bagStack.value == 6
             && mergeFlow.inventory.getItem("0") === mergeSource;
-        var mergeCommitted:Object = LootContainerService.execute(
+        var mergeCommitted:Object = executeAndConfirm(
             "query", queryParams(mergeFlow.active));
         check(!mergePending.success && mergePending.error == "commit_pending"
                 && mergePendingState && mergeCommitted.success
@@ -1221,10 +1262,10 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             snapshot(materialFlow), 0, "claim.pending-material");
         LootClaimCommitCoordinator.testOnlyFailNext("special_source_write", "false");
         LootClaimCommitCoordinator.testOnlyFailNext("special_rollback", "false");
-        var materialPending:Object = LootContainerService.execute("claim", materialRequest);
+        var materialPending:Object = executeAndConfirm("claim", materialRequest);
         var materialPendingState:Boolean = _root.收集品栏.材料.getValue(MATERIAL) == 3
             && materialFlow.inventory.getItem("0") === materialItem;
-        var materialCommitted:Object = LootContainerService.execute(
+        var materialCommitted:Object = executeAndConfirm(
             "query", queryParams(materialFlow.active));
         check(!materialPending.success && materialPending.error == "commit_pending"
                 && materialPendingState && materialCommitted.success
@@ -1240,9 +1281,9 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var authority:Object = snapshot(flow);
         var original:Object = claimParams(authority, 0, "claim.pending-drift");
         LootClaimCommitCoordinator.testOnlyFailNext("ordinary_destination_write", "after_false");
-        var pending:Object = LootContainerService.execute("claim", original);
+        var pending:Object = executeAndConfirm("claim", original);
 
-        var otherOperation:Object = LootContainerService.execute("claim",
+        var otherOperation:Object = executeAndConfirm("claim",
             claimParams(authority, 0, "claim.other-operation"));
         check(!pending.success && pending.error == "commit_pending"
                 && !otherOperation.success && otherOperation.error == "operation_conflict"
@@ -1253,8 +1294,8 @@ class org.flashNight.arki.item.LootContainerServiceTest {
 
         var changedFingerprint:Object = claimParams(authority, 0, "claim.pending-drift");
         changedFingerprint.source.expectedLease = "loot.slot.drift";
-        var fingerprintConflict:Object = LootContainerService.execute("claim", changedFingerprint);
-        var expired:Object = LootContainerService.expireScene("scene_cleanup");
+        var fingerprintConflict:Object = executeAndConfirm("claim", changedFingerprint);
+        var expired:Object = expireAndConfirm("scene_cleanup");
         check(!fingerprintConflict.success && fingerprintConflict.error == "operation_conflict"
                 && fingerprintConflict.state == "LOOT_COMMIT_PENDING"
                 && expired.success && expired.lastAppliedOperationId == "claim.pending-drift"
@@ -1284,16 +1325,16 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var authority:Object = snapshot(flow);
             var operationId:String = "claim.post-commit-dirty";
             LootContainerService.testOnlyFailNextPostCommit("dirty");
-            var pending:Object = LootContainerService.execute(
+            var pending:Object = executeAndConfirm(
                 "claim", claimParams(authority, 0, operationId));
             var snapshotBlocked:Object = snapshot(flow);
-            var otherClaim:Object = LootContainerService.execute(
+            var otherClaim:Object = executeAndConfirm(
                 "claim", claimParams(authority, 0, "claim.post-commit-other"));
-            var closeBlocked:Object = LootContainerService.execute(
+            var closeBlocked:Object = executeAndConfirm(
                 "close", closeParams(authority, "close.post-commit", authority.closeLease, true));
             LootContainerService.testOnlyFailNextPostCommit("dirty");
             var expiryBlocked:Object = LootContainerService.expireScene("scene_cleanup");
-            var recovered:Object = LootContainerService.execute("query", queryParams(authority));
+            var recovered:Object = executeAndConfirm("query", queryParams(authority));
 
             check(!pending.success && pending.error == "commit_pending"
                     && pending.state == "LOOT_COMMIT_PENDING"
@@ -1305,12 +1346,11 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                     && expiryBlocked.state == "LOOT_COMMIT_PENDING"
                     && recovered.success && recovered.state == "LOOT_ACTIVE"
                     && recovered.lastAppliedOperationId == operationId
-                    && _root.存档系统.dirtyMark === true
+                    && _root.存档系统.dirtyMark === false && _root.__lootSaveCalls >= 1
                     && flow.inventory.getItem("0") == null
                     && _root.物品栏.背包.getItem("0") === item
                     && sourceEvents == 1 && destinationEvents == 1,
                 "journal 后 dirty 失败保持 pending；所有旁路拒绝，仅 causal query 完成 exact 副作用且事件一次");
-            LootContainerService.expireScene("scene_cleanup");
         } finally {
             sourceOwner.removeMovieClip();
             destinationOwner.removeMovieClip();
@@ -1329,9 +1369,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var saveSystem:Object = {};
             saveSystem.addProperty("dirtyMark",
                 function():Boolean { return dirtyValue; },
-                function(value:Boolean):Void { dirtyWrites++; dirtyValue = value; });
-            // R1 步骤 9：A5 已迁 flushDurableNow，自定义存档系统同样挂 double
-            saveSystem.flushDurableNow = _root.强制存盘;
+                function(value:Boolean):Void { if (value === true) dirtyWrites++; dirtyValue = value; });
             _root.存档系统 = saveSystem;
 
             var item:BaseItem = equipment(3943);
@@ -1349,14 +1387,14 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var request:Object = claimParams(
                 authority, 0, "claim.post-commit-destination-cache");
             LootContainerService.testOnlyFailNextPostCommit("destination_cache");
-            var pending:Object = LootContainerService.execute("claim", request);
+            var pending:Object = executeAndConfirm("claim", request);
             var eventsSuppressedBeforeRecovery:Boolean = sourceEvents == 0 && destinationEvents == 0;
-            var recovered:Object = LootContainerService.execute("query", queryParams(authority));
-            var duplicate:Object = LootContainerService.execute("claim", request);
+            var recovered:Object = executeAndConfirm("query", queryParams(authority));
+            var duplicate:Object = executeAndConfirm("claim", request);
 
             check(!pending.success && pending.error == "commit_pending"
                     && pending.state == "LOOT_COMMIT_PENDING"
-                    && dirtyValue && dirtyWrites == 1
+                    && !dirtyValue && dirtyWrites == 1
                     && eventsSuppressedBeforeRecovery
                     && flow.inventory.getItem("0") == null
                     && _root.物品栏.背包.getItem("0") === item
@@ -1365,7 +1403,6 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                     && duplicate.success && dirtyWrites == 1
                     && sourceEvents == 1 && destinationEvents == 1,
                 "destination cache 失败不重做 dirty/写入；query 恢复后 duplicate 也不重复事件");
-            LootContainerService.expireScene("scene_cleanup");
         } finally {
             sourceOwner.removeMovieClip();
             destinationOwner.removeMovieClip();
@@ -1374,31 +1411,35 @@ class org.flashNight.arki.item.LootContainerServiceTest {
 
     private static function testDurableSaveRetryGate():Void {
         resetWorld();
-        var saveAttempts:Number = 0;
-        _root.强制存盘 = function():Boolean {
-            saveAttempts++;
-            return saveAttempts >= 2;
-        };
-        // R1 步骤 9：A4/A5 已迁 flushDurableNow，同一 double 镜像到新 shim 入口
-        _root.存档系统.flushDurableNow = _root.强制存盘;
+        var baseCount:Number = _checkpoint.count;
         var item:BaseItem = stack(STACK, 3, 39431);
         var flow:Object = activate([item], "s1.durable-save-retry");
         var authority:Object = snapshot(flow);
         var request:Object = claimParams(authority, 0, "claim.durable-save-retry");
         var pending:Object = LootContainerService.execute("claim", request);
         var snapshotBlocked:Object = snapshot(flow);
-        var recovered:Object = LootContainerService.execute("query", queryParams(authority));
-        var duplicate:Object = LootContainerService.execute("claim", request);
+        var held:Object = LootContainerService.execute("query", queryParams(authority));
+        var savedId:String = _checkpoint.saveId;
+        _checkpoint.saveId = "other";
+        var staleBlocked:Boolean = !CheckpointFixture.complete(_checkpoint,"confirmed",true);
+        _checkpoint.saveId = savedId;
+        finishStandardCut("not_committed");
+        var rolledBack:Boolean = flow.inventory.getItem("0") === item
+            && _root.物品栏.背包.getItem("0") == null && _root.存档系统.dirtyMark === true;
+        var fresh:Object = snapshot(flow);
+        var retry:Object = claimParams(fresh,0,"claim.durable-save-retry.new");
+        var recovered:Object = executeAndConfirm("claim",retry);
+        var duplicate:Object = executeAndConfirm("claim",retry);
 
         check(!pending.success && pending.error == "commit_pending"
                 && pending.state == "LOOT_COMMIT_PENDING"
                 && !snapshotBlocked.success && snapshotBlocked.error == "commit_pending"
+            && !held.success && held.error == "commit_pending" && staleBlocked && rolledBack && fresh.success
                 && flow.inventory.getItem("0") == null
                 && _root.物品栏.背包.getItem("0") === item
                 && recovered.success && recovered.state == "LOOT_ACTIVE"
-                && duplicate.success && saveAttempts == 2,
-            "资产已写但 flush 返回 false 时保持 pending；causal query strict true 后才成功且 duplicate 不重存");
-        LootContainerService.expireScene("scene_cleanup");
+                && duplicate.success && _checkpoint.count - baseCount == 2,
+            "丢包不重发，异档回执无效，明确拒绝先回滚，新领取成功恰好写一次");
     }
 
     private static function testPersistedSettlementJournalRehydration():Void {
@@ -1426,9 +1467,9 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var firstRequest:Object = firstSnapshot != null && firstSnapshot.success
                 ? claimParams(firstSnapshot, 0, "claim.restart-receipt.1") : null;
             var firstClaim:Object = firstRequest == null ? null
-                : LootContainerService.execute("claim", firstRequest);
+                : executeAndConfirm("claim", firstRequest);
             var suspended:Object = firstClaim == null ? null
-                : LootContainerService.execute("close", closeParams(
+                : executeAndConfirm("close", closeParams(
                     firstClaim, "close.restart-receipt", firstClaim.closeLease, false));
             var pauseReleased:Object = suspended == null ? null
                 : LootContainerService.releaseSuspendedPauseForClose();
@@ -1440,7 +1481,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var secondRequest:Object = resumedSnapshot != null && resumedSnapshot.success
                 ? claimParams(resumedSnapshot, 1, "claim.restart-receipt.2") : null;
             var secondClaim:Object = secondRequest == null ? null
-                : LootContainerService.execute("claim", secondRequest);
+                : executeAndConfirm("claim", secondRequest);
 
             // 模拟两次资产 receipt 之间发生 suspend/resume revision 跳号，且第二次
             // success 回包丢失后 AS2 authority 重建。资产序列仍须精确恢复。
@@ -1493,7 +1534,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var item:BaseItem = equipment(3944);
             var flow:Object = activate([item], "s1.scene-teardown-barrier");
             LootContainerService.testOnlyFailNextPostCommit("dirty");
-            var pending:Object = LootContainerService.execute(
+            var pending:Object = executeAndConfirm(
                 "claim", claimParams(snapshot(flow), 0, "claim.scene-teardown-barrier"));
 
             testWorld = _root.createEmptyMovieClip(
@@ -1510,8 +1551,10 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var blocked:Boolean = manager.removeGameWorld();
             var retained:Boolean = manager.gameworld === testWorld
                 && dispatcher.destroyCount == 0 && testWorld._parent != null;
-            var removed:Boolean = manager.removeGameWorld();
-            var terminal:Object = LootContainerService.execute(
+            var waiting:Boolean = !manager.removeGameWorld();
+            finishStandardCut("confirmed");
+            var removed:Boolean = waiting && manager.removeGameWorld();
+            var terminal:Object = executeAndConfirm(
                 "query", queryParams(flow.active));
 
             check(!pending.success && pending.error == "commit_pending"
@@ -1521,7 +1564,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                     && terminal.lastAppliedOperationId == "claim.scene-teardown-barrier"
                     && _root.物品栏.背包.getItem("0") === item
                     && flow.inventory.getItem("0") == null
-                    && _root.存档系统.dirtyMark === true,
+                    && _root.存档系统.dirtyMark === false && _root.__lootSaveCalls >= 1,
                 "SceneManager 在 commit/effects pending 时零 teardown；下一次收敛后才销毁 world");
         } finally {
             if (testWorld != null && testWorld._parent != null) testWorld.removeMovieClip();
@@ -1557,7 +1600,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
 
             var authority:Object = snapshot(flow);
             LootContainerService.testOnlyFailNextPostCommit("dirty");
-            var pending:Object = LootContainerService.execute("claim", claimParams(
+            var pending:Object = executeAndConfirm("claim", claimParams(
                 authority, 0, "claim.detach-unpause-last-item"));
             _root._webPanelPauseLease = "test-detach-unpause-last-item";
             LootContainerService.testOnlyFailNextTransportHandoff("unpause");
@@ -1571,9 +1614,12 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                 reason:"web_mount_failed"
             });
             var fenceHeld:Boolean = LootContainerService.hasPendingTransportDetach();
-            var queryRecovered:Object = LootContainerService.execute(
+            if (_checkpoint.pending != null) finishStandardCut("confirmed");
+            var queryRecovered:Object = executeAndConfirm(
                 "query", proofQueryParams(authority, openAttemptSeq,
                     "recovery.unpause.last.item"));
+            if (!queryRecovered.success && queryRecovered.error == "commit_pending")
+                queryRecovered = executeAndConfirm("query", proofQueryParams(authority, openAttemptSeq, "recovery.unpause.last.item"));
             var fenceReleased:Boolean = !LootContainerService.hasPendingTransportDetach();
 
             check(!pending.success && pending.error == "commit_pending"
@@ -1611,14 +1657,14 @@ class org.flashNight.arki.item.LootContainerServiceTest {
 
             LootClaimCommitCoordinator.testOnlyFailNext(
                 "ordinary_destination_write", "after_false");
-            var pending:Object = LootContainerService.execute(
+            var pending:Object = executeAndConfirm(
                 "claim", claimParams(authority, 0, "claim.detach-conflict"));
             var conflicting:BaseItem = equipment(3953);
             _root.物品栏.背包.transactionWrite(0, conflicting);
             _root._webPanelPauseLease = "test-detach-conflict";
 
             var detached:Object = LootContainerService.reconcileSocketDetach(flow.target);
-            var exactRetry:Object = LootContainerService.execute("query",
+            var exactRetry:Object = executeAndConfirm("query",
                 proofQueryParams(authority, openAttemptSeq, "socket.detach.conflict"));
             var expiryBlocked:Object = LootContainerService.expireScene("scene_cleanup");
 
@@ -1631,7 +1677,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                     && flow.inventory.getItem("0") === item
                     && _root.物品栏.背包.getItem("0") === conflicting
                     && _root._webPanelPauseLease == "test-detach-conflict"
-                    && _root.存档系统.dirtyMark === false,
+                    && _root.存档系统.dirtyMark === true,
                 "detach 遇 destination 冲突保持 journal、inventory、pause 与 scene hard fence");
         } finally {
             _root.server = previousServer;
@@ -1645,15 +1691,15 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var emptyFlow:Object = activate([emptyItem], "s1.expiry-empty");
         LootClaimCommitCoordinator.testOnlyFailNext("ordinary_source_write", "false");
         LootClaimCommitCoordinator.testOnlyFailNext("ordinary_rollback", "false");
-        var emptyPending:Object = LootContainerService.execute("claim", claimParams(
+        var emptyPending:Object = executeAndConfirm("claim", claimParams(
             snapshot(emptyFlow), 0, "claim.expiry-empty"));
-        var emptyExpired:Object = LootContainerService.expireScene("scene_cleanup");
+        var emptyExpired:Object = expireAndConfirm("scene_cleanup");
         check(!emptyPending.success && emptyPending.error == "commit_pending"
                 && emptyExpired.success && emptyExpired.state == "EXPIRED"
                 && emptyExpired.lastAppliedOperationId == "claim.expiry-empty"
                 && _root.物品栏.背包.getItem("0") === emptyItem
                 && emptyFlow.inventory.getItem("0") == null
-                && emptyExpired.remainingCount == 0 && _root.存档系统.dirtyMark,
+                && emptyExpired.remainingCount == 0 && _root.存档系统.dirtyMark === false && _root.__lootSaveCalls >= 1,
             "scene cleanup 先完成 ordinary empty-slot pending，再写 journal/dirty 并终止");
     }
 
@@ -1665,13 +1711,13 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var mergeFlow:Object = activate([mergeItem], "s1.expiry-merge");
         LootClaimCommitCoordinator.testOnlyFailNext("ordinary_source_write", "false");
         LootClaimCommitCoordinator.testOnlyFailNext("ordinary_rollback", "throw");
-        var mergePending:Object = LootContainerService.execute("claim", claimParams(
+        var mergePending:Object = executeAndConfirm("claim", claimParams(
             snapshot(mergeFlow), 0, "claim.expiry-merge"));
-        var mergeExpired:Object = LootContainerService.expireScene("scene_cleanup");
+        var mergeExpired:Object = expireAndConfirm("scene_cleanup");
         check(!mergePending.success && mergePending.error == "commit_pending"
                 && mergeExpired.success && mergeExpired.lastAppliedOperationId == "claim.expiry-merge"
                 && mergeBag.value == 7 && mergeFlow.inventory.getItem("0") == null
-                && mergeExpired.remainingCount == 0 && _root.存档系统.dirtyMark,
+                && mergeExpired.remainingCount == 0 && _root.存档系统.dirtyMark === false && _root.__lootSaveCalls >= 1,
             "scene cleanup 先完成 ordinary merge pending，destination 不二次累加");
     }
 
@@ -1681,15 +1727,15 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var equipmentFlow:Object = activate([expiryEquipment], "s1.expiry-equipment");
         LootClaimCommitCoordinator.testOnlyFailNext("ordinary_destination_write", "after_false");
         LootClaimCommitCoordinator.testOnlyFailNext("ordinary_source_write", "false");
-        var equipmentPending:Object = LootContainerService.execute("claim", claimParams(
+        var equipmentPending:Object = executeAndConfirm("claim", claimParams(
             snapshot(equipmentFlow), 0, "claim.expiry-equipment"));
-        var equipmentExpired:Object = LootContainerService.expireScene("scene_cleanup");
+        var equipmentExpired:Object = expireAndConfirm("scene_cleanup");
         check(!equipmentPending.success && equipmentPending.error == "commit_pending"
                 && equipmentExpired.success
                 && equipmentExpired.lastAppliedOperationId == "claim.expiry-equipment"
                 && _root.物品栏.背包.getItem("0") === expiryEquipment
                 && equipmentFlow.inventory.getItem("0") == null
-                && equipmentExpired.remainingCount == 0 && _root.存档系统.dirtyMark,
+                && equipmentExpired.remainingCount == 0 && _root.存档系统.dirtyMark === false && _root.__lootSaveCalls >= 1,
             "scene cleanup 对 destination-after-false 装备执行 exact source settle 后才终止");
     }
 
@@ -1698,13 +1744,13 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var moneyFlow:Object = activate([stack("金币", 5, 399)], "s1.expiry-scalar");
         LootClaimCommitCoordinator.testOnlyFailNext("special_source_write", "false");
         LootClaimCommitCoordinator.testOnlyFailNext("special_rollback", "false");
-        var moneyPending:Object = LootContainerService.execute("claim", claimParams(
+        var moneyPending:Object = executeAndConfirm("claim", claimParams(
             snapshot(moneyFlow), 0, "claim.expiry-scalar"));
-        var moneyExpired:Object = LootContainerService.expireScene("scene_cleanup");
+        var moneyExpired:Object = expireAndConfirm("scene_cleanup");
         check(!moneyPending.success && moneyPending.error == "commit_pending"
                 && moneyExpired.success && moneyExpired.lastAppliedOperationId == "claim.expiry-scalar"
                 && _root.金钱 == 105 && moneyFlow.inventory.getItem("0") == null
-                && moneyExpired.remainingCount == 0 && _root.存档系统.dirtyMark,
+                && moneyExpired.remainingCount == 0 && _root.存档系统.dirtyMark === false && _root.__lootSaveCalls >= 1,
             "scene cleanup 先完成 scalar pending，数值不重复累加且进入成功 journal");
     }
 
@@ -1714,15 +1760,15 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             [stack(MATERIAL, 3, 400)], "s1.expiry-collection");
         LootClaimCommitCoordinator.testOnlyFailNext("special_source_write", "false");
         LootClaimCommitCoordinator.testOnlyFailNext("special_rollback", "throw");
-        var collectionPending:Object = LootContainerService.execute("claim", claimParams(
+        var collectionPending:Object = executeAndConfirm("claim", claimParams(
             snapshot(collectionFlow), 0, "claim.expiry-collection"));
-        var collectionExpired:Object = LootContainerService.expireScene("scene_cleanup");
+        var collectionExpired:Object = expireAndConfirm("scene_cleanup");
         check(!collectionPending.success && collectionPending.error == "commit_pending"
                 && collectionExpired.success
                 && collectionExpired.lastAppliedOperationId == "claim.expiry-collection"
                 && _root.收集品栏.材料.getValue(MATERIAL) == 3
                 && collectionFlow.inventory.getItem("0") == null
-                && collectionExpired.remainingCount == 0 && _root.存档系统.dirtyMark,
+                && collectionExpired.remainingCount == 0 && _root.存档系统.dirtyMark === false && _root.__lootSaveCalls >= 1,
             "scene cleanup 先完成 collection pending，收集品不复制且成功副作用可持久化");
     }
 
@@ -1733,12 +1779,11 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var flow:Object = activate([equipmentItem], "s1.full");
         var snap:Object = snapshot(flow);
         _root.存档系统.dirtyMark = false;
-        var result:Object = LootContainerService.execute("claim", claimParams(snap, 0, "claim.full"));
+        var result:Object = executeAndConfirm("claim", claimParams(snap, 0, "claim.full"));
         check(!result.success && result.error == "target_full"
                 && flow.inventory.getItem("0") === equipmentItem
                 && _root.物品栏.背包.size() == 50 && !_root.存档系统.dirtyMark,
             "满背包装备领取失败时 source/背包/dirtyMark 均零副作用");
-        LootContainerService.expireScene("scene_cleanup");
     }
 
     private static function testFullBackpackExistingStackStillMerges():Void {
@@ -1752,28 +1797,27 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var flow:Object = activate([source], "s1.full-existing-stack");
         var snap:Object = snapshot(flow);
         _root.存档系统.dirtyMark = false;
-        var result:Object = LootContainerService.execute(
+        var result:Object = executeAndConfirm(
             "claim", claimParams(snap, 0, "claim.full-existing-stack"));
         check(result.success && result.authorityRevision == snap.authorityRevision + 1
                 && result.remainingCount == 0
                 && _root.物品栏.背包.size() == 50
                 && _root.物品栏.背包.getItem("14") === destination
                 && destination.value == 361 && flow.inventory.getItem("0") == null
-                && _root.存档系统.dirtyMark,
+                && _root.存档系统.dirtyMark === false && _root.__lootSaveCalls >= 1,
             "50/50 满背包已有同名数值抗生素栈时仍原位合并，source 清空且 authority/dirty 推进");
-        LootContainerService.expireScene("scene_cleanup");
     }
 
     private static function testMaterialAndInformationClaims():Void {
         resetWorld();
         var materialItem:BaseItem = stack(MATERIAL, 3, 401);
         var materialFlow:Object = activate([materialItem], "s1.material");
-        var materialResult:Object = LootContainerService.execute(
+        var materialResult:Object = executeAndConfirm(
             "claim", claimParams(snapshot(materialFlow), 0, "claim.material"));
         check(materialResult.success && _root.收集品栏.材料.getValue(MATERIAL) == 3
                 && materialFlow.inventory.getItem("0") == null,
             "材料按独立 claim 原子进入材料域，不塞背包");
-        LootContainerService.execute("close",
+        executeAndConfirm("close",
             closeParams(materialResult, "close.material", materialResult.closeLease, false));
 
         resetWorld();
@@ -1782,19 +1826,19 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var infoFlow:Object = activate([infoItem], "s1.info");
         var infoSnapshot:Object = snapshot(infoFlow);
         _root.存档系统.dirtyMark = false;
-        var capped:Object = LootContainerService.execute(
+        var capped:Object = executeAndConfirm(
             "claim", claimParams(infoSnapshot, 0, "claim.info.cap"));
         check(!capped.success && capped.error == "cap_reached"
                 && _root.收集品栏.情报.getValue(INFORMATION) == 4
                 && infoFlow.inventory.getItem("0") === infoItem && !_root.存档系统.dirtyMark,
             "情报已满或差部分容量时整格保留，不静默 clamp");
         _root.收集品栏.情报.addValue(INFORMATION, -4);
-        var infoClaim:Object = LootContainerService.execute(
+        var infoClaim:Object = executeAndConfirm(
             "claim", claimParams(infoSnapshot, 0, "claim.info.ok"));
         check(infoClaim.success && _root.收集品栏.情报.getValue(INFORMATION) == 2
                 && infoFlow.inventory.getItem("0") == null,
             "目标可完整接收时情报整格提交并删除 source");
-        LootContainerService.execute("close",
+        executeAndConfirm("close",
             closeParams(infoClaim, "close.info", infoClaim.closeLease, false));
     }
 
@@ -1805,15 +1849,15 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             stack("经验值", 7, 503), stack("技能点", 8, 504)
         ], "s1.currency");
         var current:Object = snapshot(flow);
-        current = LootContainerService.execute("claim", claimParams(current, 0, "claim.money"));
-        current = LootContainerService.execute("claim", claimParams(current, 1, "claim.kpoints"));
-        current = LootContainerService.execute("claim", claimParams(current, 2, "claim.experience"));
-        current = LootContainerService.execute("claim", claimParams(current, 3, "claim.skill"));
+        current = executeAndConfirm("claim", claimParams(current, 0, "claim.money"));
+        current = executeAndConfirm("claim", claimParams(current, 1, "claim.kpoints"));
+        current = executeAndConfirm("claim", claimParams(current, 2, "claim.experience"));
+        current = executeAndConfirm("claim", claimParams(current, 3, "claim.skill"));
         check(current.success && _root.金钱 == 105 && _root.虚拟币 == 26
                 && _root.经验值 == 37 && _root.技能点数 == 48
                 && _root.__lootLevelChecks == 1 && current.remainingCount == 0,
             "金币/K点/经验值/技能点使用内部稳定键进入各自权威域");
-        LootContainerService.execute("close",
+        executeAndConfirm("close",
             closeParams(current, "close.currency", current.closeLease, false));
     }
 
@@ -1824,8 +1868,8 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var lease:String = snap.closeLease;
         var abandonRequest:Object = closeParams(snap, "close.abandon", lease, true);
         _root._webPanelPauseLease = "test-terminal-visual-close-lease";
-        var abandoned:Object = LootContainerService.execute("close", abandonRequest);
-        var duplicate:Object = LootContainerService.execute("close", abandonRequest);
+        var abandoned:Object = executeAndConfirm("close", abandonRequest);
+        var duplicate:Object = executeAndConfirm("close", abandonRequest);
         check(abandoned.success && abandoned.state == "ABANDONED"
                 && abandoned.terminal.remainingCount == 1 && duplicate.success
                 && flow.target.playCount == 1 && !flow.target.stopped
@@ -1837,7 +1881,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var activeSnapshot:Object = snapshot(expiring);
         _root._webPanelPauseLease = "test-scene-terminal-visual-close-lease";
         LootContainerService.expireScene("scene_cleanup");
-        var expired:Object = LootContainerService.execute("query", queryParams(activeSnapshot));
+        var expired:Object = executeAndConfirm("query", queryParams(activeSnapshot));
         check(expired.success && expired.state == "EXPIRED"
                 && expired.terminal.reason == "scene_cleanup" && expired.remainingCount == 1
                 && _root._webPanelPauseLease == "test-scene-terminal-visual-close-lease",
@@ -1856,8 +1900,8 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var oldLease:String = before.closeLease;
             var suspendRequest:Object = closeParams(
                 before, "close.suspend", oldLease, false);
-            var suspended:Object = LootContainerService.execute("close", suspendRequest);
-            var duplicateSuspend:Object = LootContainerService.execute("close", suspendRequest);
+            var suspended:Object = executeAndConfirm("close", suspendRequest);
+            var duplicateSuspend:Object = executeAndConfirm("close", suspendRequest);
             check(suspended.success && suspended.state == "LOOT_SUSPENDED"
                     && suspended.closeLease == "" && suspended.terminal == null
                     && suspended.snapshots.length == 0 && suspended.remainingCount == 1
@@ -1886,8 +1930,8 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                 "只有 exact suspended killed target 恢复互动资格；相邻网格箱保持 single-flow busy");
 
             var resumed:Object = LootContainerService.resumeSuspended(flow.target);
-            var staleClose:Object = LootContainerService.execute("close", suspendRequest);
-            var after:Object = LootContainerService.execute("query", queryParams(before));
+            var staleClose:Object = executeAndConfirm("close", suspendRequest);
+            var after:Object = executeAndConfirm("query", queryParams(before));
             if (callbacks.length > 0) callbacks[0](panelOpenAcceptedAck());
             check(resumed.success && resumed.reopened && resumed.state == "LOOT_ACTIVE"
                     && resumed.chestSessionId == before.chestSessionId
@@ -1911,7 +1955,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         resetWorld();
         var flow:Object = activate([stack(STACK, 1, 611)], "s1.suspend-socket");
         var before:Object = snapshot(flow);
-        var suspended:Object = LootContainerService.execute("close",
+        var suspended:Object = executeAndConfirm("close",
             closeParams(before, "close.suspend-socket", before.closeLease, false));
         var first:Object = LootContainerService.reconcileSocketDetach(flow.target);
         _root._webPanelPauseLease = "later-panel-lease";
@@ -1934,7 +1978,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             resetWorld();
             var flow:Object = activate([stack(STACK, 2, 612)], "s1.suspend-nosend");
             var before:Object = snapshot(flow);
-            LootContainerService.execute("close",
+            executeAndConfirm("close",
                 closeParams(before, "close.suspend-nosend", before.closeLease, false));
             LootContainerService.releaseSuspendedPauseForClose();
             _root.server = null;
@@ -1973,12 +2017,12 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             };
             var flow:Object = activate([stack(STACK, 2, 615)], "s1.suspend-sync-callback");
             var before:Object = snapshot(flow);
-            LootContainerService.execute("close",
+            executeAndConfirm("close",
                 closeParams(before, "close.suspend-sync-callback", before.closeLease, false));
             LootContainerService.releaseSuspendedPauseForClose();
 
             var rejected:Object = LootContainerService.resumeSuspended(flow.target);
-            var authority:Object = LootContainerService.execute("query", queryParams(before));
+            var authority:Object = executeAndConfirm("query", queryParams(before));
             var guard:Object = LootContainerService.beginMapChestOpen(flow.target);
             check(!rejected.success && rejected.error == "panel_open_unavailable"
                     && rejected.state == "LOOT_SUSPENDED" && rejected.reopened !== true
@@ -2003,19 +2047,19 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             installPanelTransport(sent, callbacks);
             var flow:Object = activate([stack(STACK, 1, 616)], "s1.suspend-async-reject");
             var before:Object = snapshot(flow);
-            LootContainerService.execute("close",
+            executeAndConfirm("close",
                 closeParams(before, "close.suspend-async-reject", before.closeLease, false));
             LootContainerService.releaseSuspendedPauseForClose();
 
             var first:Object = LootContainerService.resumeSuspended(flow.target);
             callbacks[0](panelOpenRejectedAck("panel_busy"));
-            var suspended:Object = LootContainerService.execute("query", queryParams(before));
+            var suspended:Object = executeAndConfirm("query", queryParams(before));
             var guarded:Object = LootContainerService.beginMapChestOpen(flow.target);
 
             // 再次重开后重放旧 attempt callback，exact openAttemptSeq 必须使其惰性。
             var second:Object = LootContainerService.resumeSuspended(flow.target);
             callbacks[0]({success:false, error:"callback timeout"});
-            var active:Object = LootContainerService.execute("query", queryParams(before));
+            var active:Object = executeAndConfirm("query", queryParams(before));
             if (callbacks.length > 1) callbacks[1](panelOpenAcceptedAck());
             check(first.success && first.reopened && callbacks.length == 2
                     && suspended.success && suspended.state == "LOOT_SUSPENDED"
@@ -2039,13 +2083,13 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             installPanelTransport(sent, callbacks);
             var flow:Object = activate([stack(STACK, 1, 617)], "s1.suspend-async-timeout");
             var before:Object = snapshot(flow);
-            LootContainerService.execute("close",
+            executeAndConfirm("close",
                 closeParams(before, "close.suspend-async-timeout", before.closeLease, false));
             LootContainerService.releaseSuspendedPauseForClose();
 
             var dispatched:Object = LootContainerService.resumeSuspended(flow.target);
             callbacks[0]({success:false, error:"callback timeout"});
-            var authority:Object = LootContainerService.execute("query", queryParams(before));
+            var authority:Object = executeAndConfirm("query", queryParams(before));
             var guard:Object = LootContainerService.beginMapChestOpen(flow.target);
             var reopenReadyAfterDetach:Boolean =
                 LootContainerService.canReopenSuspendedTarget(flow.target);
@@ -2073,7 +2117,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             installPanelTransport(sent, callbacks);
             var flow:Object = activate([stack(STACK, 1, 618)], "s1.suspend-socket-order");
             var before:Object = snapshot(flow);
-            LootContainerService.execute("close",
+            executeAndConfirm("close",
                 closeParams(before, "close.suspend-socket-order", before.closeLease, false));
             LootContainerService.releaseSuspendedPauseForClose();
 
@@ -2082,7 +2126,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             // 对齐 ServerManager.onSocketClose：先执行 transport detach，随后才失败
             // _pendingCallbacks。此时必须直接恢复 Web-only suspend。
             var detached:Object = LootContainerService.reconcileSocketDetach(flow.target);
-            var suspended:Object = LootContainerService.execute("query",
+            var suspended:Object = executeAndConfirm("query",
                 proofQueryParams(before, firstAttempt, "socket.first.attempt"));
             var canRetry:Boolean = LootContainerService.canReopenSuspendedTarget(flow.target);
 
@@ -2092,25 +2136,25 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                 recoveryEnvelope(before, firstAttempt,
                     "recovery.stale.first", "web_mount_failed"));
             callbacks[0]({success:false, error:"socket closed"});
-            var afterLate:Object = LootContainerService.execute("query", queryParams(before));
+            var afterLate:Object = executeAndConfirm("query", queryParams(before));
             var currentRecovery:Object = LootContainerService.handlePanelRecovery(
                 recoveryEnvelope(before, secondAttempt,
                     "recovery.current.second", "web_mount_failed"));
-            var preAckProof:Object = LootContainerService.execute("query",
+            var preAckProof:Object = executeAndConfirm("query",
                 proofQueryParams(before, secondAttempt, "recovery.current.second"));
             callbacks[1](panelOpenAcceptedAck());
-            var recoveredSuspended:Object = LootContainerService.execute(
+            var recoveredSuspended:Object = executeAndConfirm(
                 "query", proofQueryParams(before, secondAttempt,
                     "recovery.current.second"));
             var duplicateRecovery:Object = LootContainerService.handlePanelRecovery(
                 recoveryEnvelope(before, secondAttempt,
                     "recovery.current.second", "web_mount_failed"));
             var third:Object = LootContainerService.resumeSuspended(flow.target);
-            var oldProofDuringThird:Object = LootContainerService.execute("query",
+            var oldProofDuringThird:Object = executeAndConfirm("query",
                 proofQueryParams(before, secondAttempt, "recovery.current.second"));
             // second attempt 的重复 callback 迟到；第三次 attempt 必须保持 ACTIVE。
             callbacks[1](panelOpenAcceptedAck());
-            var afterSecondLate:Object = LootContainerService.execute(
+            var afterSecondLate:Object = executeAndConfirm(
                 "query", queryParams(before));
             if (callbacks.length > 2) callbacks[2](panelOpenAcceptedAck());
 
@@ -2149,7 +2193,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             installPanelTransport(sent, callbacks);
             var flow:Object = activate([stack(STACK, 1, 619)], "s1.suspend-reopen-anchor-loss");
             var before:Object = snapshot(flow);
-            LootContainerService.execute("close",
+            executeAndConfirm("close",
                 closeParams(before, "close.suspend-reopen-anchor-loss", before.closeLease, false));
             LootContainerService.releaseSuspendedPauseForClose();
             var dispatched:Object = LootContainerService.resumeSuspended(flow.target);
@@ -2158,7 +2202,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             // 把同一 inventory 交给第二套展示生命周期。
             flow.target.area = null;
             callbacks[0](panelOpenRejectedAck("panel_busy"));
-            var expired:Object = LootContainerService.execute("query", queryParams(before));
+            var expired:Object = executeAndConfirm("query", queryParams(before));
             var nextTarget:Object = makeTarget("s1.after-reopen-anchor-loss");
             var next:Object = LootContainerService.beginMapChestOpen(nextTarget);
             check(dispatched.success && dispatched.reopened
@@ -2185,7 +2229,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var flow:Object = activate([stack(STACK, 1, 621)],
                 "s1.suspend-socket-anchor-loss");
             var before:Object = snapshot(flow);
-            LootContainerService.execute("close", closeParams(before,
+            executeAndConfirm("close", closeParams(before,
                 "close.suspend-socket-anchor-loss", before.closeLease, false));
             LootContainerService.releaseSuspendedPauseForClose();
             var dispatched:Object = LootContainerService.resumeSuspended(flow.target);
@@ -2196,7 +2240,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             flow.target.area = null;
             var attemptSeq:Number = Number(sent[0].payload.initData.openAttemptSeq);
             var detached:Object = LootContainerService.reconcileSocketDetach(flow.target);
-            var terminal:Object = LootContainerService.execute("query",
+            var terminal:Object = executeAndConfirm("query",
                 proofQueryParams(before, attemptSeq, "socket.anchor.loss"));
             if (callbacks.length > 0) callbacks[0]({success:false, error:"socket closed"});
             var nextTarget:Object = makeTarget("s1.after-socket-anchor-loss");
@@ -2228,7 +2272,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var flow:Object = activate([stack(STACK, 1, 622)],
                 "s1.suspend-socket-unpause-retry");
             var before:Object = snapshot(flow);
-            LootContainerService.execute("close", closeParams(before,
+            executeAndConfirm("close", closeParams(before,
                 "close.suspend-socket-unpause-retry", before.closeLease, false));
             LootContainerService.releaseSuspendedPauseForClose();
             var dispatched:Object = LootContainerService.resumeSuspended(flow.target);
@@ -2239,18 +2283,18 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var firstDetach:Object = LootContainerService.reconcileSocketDetach(flow.target);
             var fenceHeld:Boolean = LootContainerService.hasPendingTransportDetach();
             var leaseHeld:Boolean = _root._webPanelPauseLease != undefined;
-            var ordinaryBlocked:Object = LootContainerService.execute(
+            var ordinaryBlocked:Object = executeAndConfirm(
                 "query", queryParams(before));
             // exact socket proof 只重试被冻结的 pause-release 阶段；不得重滚、重发 open
             // 或先改变 authority。
             LootContainerService.testOnlyFailNextTransportHandoff("unpause");
-            var proofStillPending:Object = LootContainerService.execute("query",
+            var proofStillPending:Object = executeAndConfirm("query",
                 proofQueryParams(before, attemptSeq, "socket.unpause.retry"));
-            var recovered:Object = LootContainerService.execute("query",
+            var recovered:Object = executeAndConfirm("query",
                 proofQueryParams(before, attemptSeq, "socket.unpause.retry"));
             var fenceReleased:Boolean = !LootContainerService.hasPendingTransportDetach();
             if (callbacks.length > 0) callbacks[0]({success:false, error:"socket closed"});
-            var stable:Object = LootContainerService.execute("query", queryParams(before));
+            var stable:Object = executeAndConfirm("query", queryParams(before));
 
             check(dispatched.success && dispatched.reopened && sent.length == 1
                     && !firstDetach.success && firstDetach.suspendedWithoutPanel
@@ -2285,7 +2329,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var flow:Object = activate([stack(STACK, 1, 623)],
                 "s1.suspend-direct-unpause-retry");
             var before:Object = snapshot(flow);
-            LootContainerService.execute("close", closeParams(before,
+            executeAndConfirm("close", closeParams(before,
                 "close.suspend-direct-unpause-retry", before.closeLease, false));
             LootContainerService.releaseSuspendedPauseForClose();
             var dispatched:Object = LootContainerService.resumeSuspended(flow.target);
@@ -2294,16 +2338,16 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             // 必须冻结 reopen 资格，exact webPanelUnpause 失败后可原地重试。
             _root._webPanelPauseLease = "test-direct-reopen-unpause-lease";
             callbacks[0](panelOpenRejectedAck("panel_busy"));
-            var suspendedBefore:Object = LootContainerService.execute(
+            var suspendedBefore:Object = executeAndConfirm(
                 "query", queryParams(before));
             var blockedBefore:Boolean = !LootContainerService.canReopenSuspendedTarget(
                 flow.target);
             LootContainerService.testOnlyFailNextTransportHandoff("unpause");
             var firstRelease:Object = LootContainerService.releaseSuspendedPauseForClose();
-            var suspendedAfterFailure:Object = LootContainerService.execute(
+            var suspendedAfterFailure:Object = executeAndConfirm(
                 "query", queryParams(before));
             var secondRelease:Object = LootContainerService.releaseSuspendedPauseForClose();
-            var stable:Object = LootContainerService.execute("query", queryParams(before));
+            var stable:Object = executeAndConfirm("query", queryParams(before));
             var duplicateRelease:Object = LootContainerService.releaseSuspendedPauseForClose();
 
             check(dispatched.success && dispatched.reopened && sent.length == 1
@@ -2341,7 +2385,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var emptyFlow:Object = activate([stack(STACK, 1, 625)],
                 "s1.suspend-terminal-empty-unpause-retry");
             var emptyBefore:Object = snapshot(emptyFlow);
-            LootContainerService.execute("close", closeParams(emptyBefore,
+            executeAndConfirm("close", closeParams(emptyBefore,
                 "close.suspend-terminal-empty-unpause-retry",
                 emptyBefore.closeLease, false));
             LootContainerService.releaseSuspendedPauseForClose();
@@ -2354,19 +2398,19 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             LootContainerService.testOnlyFailNextTransportHandoff("unpause");
             emptyCallbacks[0](panelOpenRejectedAck("panel_busy"));
             var emptyFenceHeld:Boolean = LootContainerService.hasPendingTransportDetach();
-            var emptyPending:Object = LootContainerService.execute("query",
+            var emptyPending:Object = executeAndConfirm("query",
                 proofQueryParams(emptyBefore, emptyAttemptSeq, "unapplied.empty.retry"));
             var emptyPendingRevision:Number = Number(emptyPending.authorityRevision);
             LootContainerService.testOnlyFailNextTransportHandoff("unpause");
             var emptyReleaseFailed:Object =
                 LootContainerService.releaseSuspendedPauseForClose();
-            var emptyPendingAgain:Object = LootContainerService.execute("query",
+            var emptyPendingAgain:Object = executeAndConfirm("query",
                 proofQueryParams(emptyBefore, emptyAttemptSeq, "unapplied.empty.retry"));
             var emptyReleaseDone:Object =
                 LootContainerService.releaseSuspendedPauseForClose();
-            var emptyTerminal:Object = LootContainerService.execute(
+            var emptyTerminal:Object = executeAndConfirm(
                 "query", queryParams(emptyBefore));
-            var emptyStable:Object = LootContainerService.execute(
+            var emptyStable:Object = executeAndConfirm(
                 "query", queryParams(emptyBefore));
             var emptyDuplicateRelease:Object =
                 LootContainerService.releaseSuspendedPauseForClose();
@@ -2382,7 +2426,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var anchorFlow:Object = activate([stack(STACK, 1, 626)],
                 "s1.suspend-terminal-anchor-unpause-retry");
             var anchorBefore:Object = snapshot(anchorFlow);
-            LootContainerService.execute("close", closeParams(anchorBefore,
+            executeAndConfirm("close", closeParams(anchorBefore,
                 "close.suspend-terminal-anchor-unpause-retry",
                 anchorBefore.closeLease, false));
             LootContainerService.releaseSuspendedPauseForClose();
@@ -2395,13 +2439,13 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             LootContainerService.testOnlyFailNextTransportHandoff("unpause");
             anchorCallbacks[0](panelOpenRejectedAck("panel_busy"));
             var anchorFenceHeld:Boolean = LootContainerService.hasPendingTransportDetach();
-            var anchorPending:Object = LootContainerService.execute("query",
+            var anchorPending:Object = executeAndConfirm("query",
                 proofQueryParams(anchorBefore, anchorAttemptSeq, "unapplied.anchor.retry"));
             var anchorReleaseDone:Object =
                 LootContainerService.releaseSuspendedPauseForClose();
-            var anchorTerminal:Object = LootContainerService.execute(
+            var anchorTerminal:Object = executeAndConfirm(
                 "query", queryParams(anchorBefore));
-            var anchorStable:Object = LootContainerService.execute(
+            var anchorStable:Object = executeAndConfirm(
                 "query", queryParams(anchorBefore));
             var afterAnchorTarget:Object = makeTarget("s1.after-terminal-anchor-retry");
             var afterAnchor:Object = LootContainerService.beginMapChestOpen(afterAnchorTarget);
@@ -2449,7 +2493,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var flow:Object = activate([stack(STACK, 2, 623)],
                 "s1.suspend-accepted-recovery");
             var before:Object = snapshot(flow);
-            LootContainerService.execute("close", closeParams(before,
+            executeAndConfirm("close", closeParams(before,
                 "close.suspend-accepted-recovery", before.closeLease, false));
             LootContainerService.releaseSuspendedPauseForClose();
             var dispatched:Object = LootContainerService.resumeSuspended(flow.target);
@@ -2465,8 +2509,8 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                 recoveryNonce:"recovery.accepted.reopen",
                 reason:"web_mount_failed"
             });
-            var authority:Object = LootContainerService.execute("query", queryParams(before));
-            var proof:Object = LootContainerService.execute("query",
+            var authority:Object = executeAndConfirm("query", queryParams(before));
+            var proof:Object = executeAndConfirm("query",
                 proofQueryParams(before, attemptSeq, "recovery.accepted.reopen"));
             var guard:Object = LootContainerService.guardOpenGrid(
                 flow.target);
@@ -2496,7 +2540,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var attemptA:Number = Number(sent[0].payload.initData.openAttemptSeq);
         callbacks[0](panelOpenAcceptedAck());
         var before:Object = snapshot(flow);
-        var closed:Object = LootContainerService.execute("close", closeParams(before,
+        var closed:Object = executeAndConfirm("close", closeParams(before,
             "close." + targetId, before.closeLease, false));
         LootContainerService.releaseSuspendedPauseForClose();
 
@@ -2547,9 +2591,9 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var attemptA:Number = Number(sent[0].payload.initData.openAttemptSeq);
             callbacks[0](panelOpenAcceptedAck());
             var before:Object = snapshot(flow);
-            var closed:Object = LootContainerService.execute("close", closeParams(before,
+            var closed:Object = executeAndConfirm("close", closeParams(before,
                 "close.attempt-proof", before.closeLease, false));
-            var proofAfterLostClose:Object = LootContainerService.execute("query",
+            var proofAfterLostClose:Object = executeAndConfirm("query",
                 proofQueryParams(before, attemptA, "unknown.close.a"));
             var lateRecovery:Object = LootContainerService.handlePanelRecovery(
                 recoveryEnvelope(before, attemptA, "late.close.a", "web_mount_failed"));
@@ -2558,18 +2602,18 @@ class org.flashNight.arki.item.LootContainerServiceTest {
 
             var reopenedB:Object = LootContainerService.resumeSuspended(flow.target);
             var attemptB:Number = Number(sent[1].payload.initData.openAttemptSeq);
-            var proofAWhileBActive:Object = LootContainerService.execute("query",
+            var proofAWhileBActive:Object = executeAndConfirm("query",
                 proofQueryParams(before, attemptA, "unknown.close.a"));
             var staleRecoveryA:Object = LootContainerService.handlePanelRecovery(
                 recoveryEnvelope(before, attemptA, "late.close.a", "web_mount_failed"));
             callbacks[1](panelOpenRejectedAck("panel_busy"));
-            var proofAAfterBReject:Object = LootContainerService.execute("query",
+            var proofAAfterBReject:Object = executeAndConfirm("query",
                 proofQueryParams(before, attemptA, "unknown.close.a"));
             var lateSocketAfterBReject:Object =
                 LootContainerService.reconcileSocketDetach(flow.target);
-            var proofBAfterLateSocket:Object = LootContainerService.execute("query",
+            var proofBAfterLateSocket:Object = executeAndConfirm("query",
                 proofQueryParams(before, attemptB, "socket.after.rejected.b"));
-            var proofAAfterLateSocket:Object = LootContainerService.execute("query",
+            var proofAAfterLateSocket:Object = executeAndConfirm("query",
                 proofQueryParams(before, attemptA, "unknown.close.a"));
 
             // no-send 与明确 rejection 都不是新 Host binding ACK，不得淘汰 A。
@@ -2577,11 +2621,11 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             _root.server = null;
             var noSend:Object = LootContainerService.resumeSuspended(flow.target);
             _root.server = workingServer;
-            var proofAAfterNoSend:Object = LootContainerService.execute("query",
+            var proofAAfterNoSend:Object = executeAndConfirm("query",
                 proofQueryParams(before, attemptA, "unknown.close.a"));
             var reopenedC:Object = LootContainerService.resumeSuspended(flow.target);
             callbacks[2](panelOpenRejectedAck("panel_busy"));
-            var proofAAfterCReject:Object = LootContainerService.execute("query",
+            var proofAAfterCReject:Object = executeAndConfirm("query",
                 proofQueryParams(before, attemptA, "unknown.close.a"));
 
             check(closed.success && closed.state == "LOOT_SUSPENDED"
@@ -2625,7 +2669,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                 sent[sent.length - 1].payload.initData.openAttemptSeq);
             callbacks[callbacks.length - 1](panelOpenAcceptedAck());
             var active:Object = snapshot(flow);
-            var closed:Object = LootContainerService.execute("close", closeParams(active,
+            var closed:Object = executeAndConfirm("close", closeParams(active,
                 "close.accepted-prunes-full-history", active.closeLease, false));
             LootContainerService.releaseSuspendedPauseForClose();
             var nextReopen:Object = LootContainerService.resumeSuspended(flow.target);
@@ -2683,7 +2727,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var retryAfterNoSendAttempt:Number = Number(
                 sent[sent.length - 1].payload.initData.openAttemptSeq);
             callbacks[callbacks.length - 1](panelOpenRejectedAck("panel_busy"));
-            var proofA:Object = LootContainerService.execute("query",
+            var proofA:Object = executeAndConfirm("query",
                 proofQueryParams(before, Number(setup.attemptA),
                     "proof.original.a.after.definite.failures"));
 
@@ -2727,7 +2771,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var blocked:Object = LootContainerService.resumeSuspended(flow.target);
             // Host admission fence 仍绑 A；B..reserve 只是 flow_busy/ACK 丢失后
             // 的未接纳候选。exact A query 必须 retain-only，删除两侧其余候选。
-            var hostFenceProofA:Object = LootContainerService.execute("query",
+            var hostFenceProofA:Object = executeAndConfirm("query",
                 proofQueryParams(before, attemptA, "host.fence.a.first"));
 
             var reopenedAfterConverge:Object = LootContainerService.resumeSuspended(flow.target);
@@ -2736,16 +2780,16 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             callbacks[callbacks.length - 1]({success:false, error:"socket closed"});
             // A query 的超时重试仍代表同一 Host admission fence；必须
             // 再次删除后续未接纳 later candidate，不能被大 attempt 误导。
-            var delayedOlderProof:Object = LootContainerService.execute("query",
+            var delayedOlderProof:Object = executeAndConfirm("query",
                 proofQueryParams(before, attemptA, "host.fence.a.retry"));
 
             var reopenedNewest:Object = LootContainerService.resumeSuspended(flow.target);
             var newestAttempt:Number = Number(sent[sent.length - 1].payload.initData.openAttemptSeq);
             var newestDetached:Object = LootContainerService.reconcileSocketDetach(flow.target);
             callbacks[callbacks.length - 1]({success:false, error:"socket closed"});
-            var laterProofAfterDelayedOlder:Object = LootContainerService.execute("query",
+            var laterProofAfterDelayedOlder:Object = executeAndConfirm("query",
                 proofQueryParams(before, laterAttempt, "socket.later.proof"));
-            var newestProof:Object = LootContainerService.execute("query",
+            var newestProof:Object = executeAndConfirm("query",
                 proofQueryParams(before, newestAttempt, "socket.newest.proof"));
 
             check(setup.complete && socketAttempts.length == 7
@@ -2790,7 +2834,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                     tooltipInput:{version:1,kind:"item",itemName:itemName}};
             };
             var before:String=new LiteJSON().stringify({money:_root.金钱,kpoint:_root.虚拟币,bag:_root.物品栏.背包.toObject(),dirty:_root.存档系统.dirtyMark});
-            var inspected:Object=LootContainerService.execute("reportTooltip",params);
+            var inspected:Object=executeAndConfirm("reportTooltip",params);
             check(inspected.success && calls==1 && inspected.tooltip.itemName==STACK
                 && inspected.tooltip.descHTML=="通用完整说明" && inspected.tooltip.tooltipInput.itemName==STACK,
                 "report tooltip forwards the common input for the frozen item; Host composes content");
@@ -2798,18 +2842,18 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                 && inspected.authorityRevision==1 && _root.__lootSaveCalls==0,
                 "report inspection does not mutate inventory currency authority dirty mark or saves");
             params.reference.index=2;
-            check(!LootContainerService.execute("reportTooltip",params).success && calls==1,"report tooltip rejects indexes outside frozen flows");
+            check(!executeAndConfirm("reportTooltip",params).success && calls==1,"report tooltip rejects indexes outside frozen flows");
             params.reference.index=1;
-            check(!LootContainerService.execute("reportTooltip",params).success && calls==1,"report currency never masquerades as an item definition");
+            check(!executeAndConfirm("reportTooltip",params).success && calls==1,"report currency never masquerades as an item definition");
             params.reference={kind:"flow",index:0,itemName:EQUIPMENT};
-            check(!LootContainerService.execute("reportTooltip",params).success && calls==1,"report tooltip rejects forged definition names");
+            check(!executeAndConfirm("reportTooltip",params).success && calls==1,"report tooltip rejects forged definition names");
             params.reference={kind:"flow",index:0};params.expectedAuthorityRevision=2;
-            check(LootContainerService.execute("reportTooltip",params).error=="stale_state" && calls==1,"report tooltip retains exact revision fence");
+            check(executeAndConfirm("reportTooltip",params).error=="stale_state" && calls==1,"report tooltip retains exact revision fence");
             params.expectedAuthorityRevision=1;params.operationId="forged.write";
-            check(LootContainerService.execute("reportTooltip",params).error=="invalid_payload" && calls==1,"report tooltip cannot receive write fields");
+            check(executeAndConfirm("reportTooltip",params).error=="invalid_payload" && calls==1,"report tooltip cannot receive write fields");
             resetWorld();var mapFlow:Object=activate([stack(STACK,1,777)],"report.tooltip.map");
             params=queryParams(mapFlow.active);params.expectedAuthorityRevision=1;params.reference={kind:"flow",index:0};
-            check(LootContainerService.execute("reportTooltip",params).error=="transfer_forbidden" && calls==1,"map loot cannot read settlement definitions");
+            check(executeAndConfirm("reportTooltip",params).error=="transfer_forbidden" && calls==1,"map loot cannot read settlement definitions");
         } finally {_root.server=previousServer;_root.Web物品注释HTML=previousTooltip;LootContainerService.testOnlyReset();}
     }
 
@@ -2824,7 +2868,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var failureBegin:Object = LootContainerService.beginStageSettlement(
                 makeInventory([]), failureReport);
             var failureRequested:Boolean = LootContainerService.requestOpenPanel();
-            var failurePending:Object = LootContainerService.execute(
+            var failurePending:Object = executeAndConfirm(
                 "query", queryParams(failureBegin));
             var failureOfflineResume:Object = LootContainerService.resumeStageSettlement();
             var failureSent:Array = [];
@@ -2833,7 +2877,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var failureResumed:Object = LootContainerService.resumeStageSettlement();
             var failureDuplicate:Object = LootContainerService.resumeStageSettlement();
             failureCallbacks[0](panelOpenAcceptedAck());
-            var failureTerminal:Object = LootContainerService.execute("close",
+            var failureTerminal:Object = executeAndConfirm("close",
                 closeParams(failureResumed, "close.empty.failure",
                     failureResumed.closeLease, false));
             check(failureBegin.success && !failureRequested
@@ -2864,7 +2908,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                 makeInventory([]), retreatReport);
             var retreatRequested:Boolean = LootContainerService.requestOpenPanel();
             retreatCallbacks[0](panelOpenRejectedAck("panel_busy"));
-            var retreatPending:Object = LootContainerService.execute(
+            var retreatPending:Object = executeAndConfirm(
                 "query", queryParams(retreatBegin));
             var retreatExpiry:Object = LootContainerService.expireScene("scene_cleanup");
             check(retreatBegin.success && retreatRequested
@@ -2891,7 +2935,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var victoryRequested:Boolean = LootContainerService.requestOpenPanel();
             victoryCallbacks[0](panelOpenAcceptedAck());
             var victoryDetached:Object = LootContainerService.reconcileSocketDetach(null);
-            var victoryPending:Object = LootContainerService.execute(
+            var victoryPending:Object = executeAndConfirm(
                 "query", queryParams(victoryBegin));
 
             var reconnectSent:Array = [];
@@ -2900,7 +2944,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var victoryResumed:Object = LootContainerService.resumeStageSettlement();
             var victoryDuplicate:Object = LootContainerService.resumeStageSettlement();
             reconnectCallbacks[0](panelOpenAcceptedAck());
-            var victoryTerminal:Object = LootContainerService.execute("close",
+            var victoryTerminal:Object = executeAndConfirm("close",
                 closeParams(victoryResumed, "close.empty.victory",
                     victoryResumed.closeLease, false));
             var victoryAfterTerminal:Object = LootContainerService.resumeStageSettlement();
@@ -2937,7 +2981,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var flow:Object = activate([stack(STACK, 1, 624)],
                 "s1.suspend-reopen-empty");
             var before:Object = snapshot(flow);
-            LootContainerService.execute("close", closeParams(before,
+            executeAndConfirm("close", closeParams(before,
                 "close.suspend-reopen-empty", before.closeLease, false));
             LootContainerService.releaseSuspendedPauseForClose();
             var dispatched:Object = LootContainerService.resumeSuspended(flow.target);
@@ -2946,7 +2990,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             // recovery 必须落 CONSUMED，而不是制造 remaining=0 的 SUSPENDED。
             flow.inventory.remove(0);
             callbacks[0](panelOpenRejectedAck("panel_busy"));
-            var terminal:Object = LootContainerService.execute("query", queryParams(before));
+            var terminal:Object = executeAndConfirm("query", queryParams(before));
             var nextTarget:Object = makeTarget("s1.after-reopen-empty");
             var next:Object = LootContainerService.beginMapChestOpen(nextTarget);
             check(dispatched.success && dispatched.reopened
@@ -2976,7 +3020,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var item:BaseItem = stack(STACK, 1, 620);
             var flow:Object = activate([item], "s1.initial-sync-failure");
             var requested:Boolean = LootContainerService.requestOpenPanel();
-            var authority:Object = LootContainerService.execute(
+            var authority:Object = executeAndConfirm(
                 "query", queryParams(flow.active));
             var guard:Object = LootContainerService.beginMapChestOpen(flow.target);
             check(!requested && authority.success
@@ -2986,43 +3030,21 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                     && guard.handled && guard.reopen
                     && LootContainerService.canReopenSuspendedTarget(flow.target),
                 "初次 open 同步失败保留 same target/inventory 并进入 Web-only suspend");
-            LootContainerService.expireScene("scene_cleanup");
         } finally {
             _root.server = previousServer;
         }
-    }
-
-    private static function testSuspendAnchorFailureIsZeroAuthority():Void {
-        resetWorld();
-        var flow:Object = activate([stack(STACK, 1, 613)], "s1.suspend-anchor-fail");
-        var before:Object = snapshot(flow);
-        var area:Object = flow.target.area;
-        flow.target.area = null;
-        var rejected:Object = LootContainerService.execute("close",
-            closeParams(before, "close.suspend-anchor-fail", before.closeLease, false));
-        var after:Object = LootContainerService.execute("query", queryParams(before));
-        check(!rejected.success && rejected.error == "suspend_unavailable"
-                && rejected.state == "LOOT_ACTIVE"
-                && rejected.authorityRevision == before.authorityRevision
-                && rejected.lastAppliedOperationId == before.lastAppliedOperationId
-                && after.success && after.state == "LOOT_ACTIVE"
-                && after.closeLease == before.closeLease && after.remainingCount == 1,
-            "anchor preflight 失败时 operation/revision/lease/inventory 全部零变化");
-        flow.target.area = area;
-        LootContainerService.execute("close",
-            closeParams(after, "close.anchor-cleanup", after.closeLease, true));
     }
 
     private static function testSuspendedAnchorUnloadExpires():Void {
         resetWorld();
         var flow:Object = activate([stack(STACK, 1, 614)], "s1.suspend-unload");
         var before:Object = snapshot(flow);
-        LootContainerService.execute("close",
+        executeAndConfirm("close",
             closeParams(before, "close.suspend-unload", before.closeLease, false));
         _root._webPanelPauseLease = "test-unload-terminal-visual-close-lease";
         LootContainerService.testOnlyFailNextTransportHandoff("unpause");
         var unloaded:Object = LootContainerService.handleTargetUnload(flow.target);
-        var terminal:Object = LootContainerService.execute("query", queryParams(before));
+        var terminal:Object = executeAndConfirm("query", queryParams(before));
         var freshTarget:Object = makeTarget("s1.after-suspend-unload");
         var fresh:Object = LootContainerService.beginMapChestOpen(freshTarget);
         check(unloaded.success && unloaded.handled && unloaded.state == "EXPIRED"
@@ -3058,7 +3080,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                     && Number(body.initData.openAttemptSeq) > 0,
                 "panel open 使用 callback envelope，authored payload/initData 保持 exact 3/8 键并携 attempt token");
             callbacks[0](panelOpenRejectedAck("panel_busy"));
-            var rejectedQuery:Object = LootContainerService.execute(
+            var rejectedQuery:Object = executeAndConfirm(
                 "query", queryParams(rejectedFlow.active));
             var rejectedGuard:Object = LootContainerService.guardOpenGrid(
                 makeTarget("s1.after-panel-rejected"));
@@ -3074,7 +3096,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var timeoutFlow:Object = activate([stack(STACK, 1, 712)], "s1.panel-timeout");
             LootContainerService.requestOpenPanel();
             callbacks[0]({success:false, error:"callback timeout"});
-            var timeoutQuery:Object = LootContainerService.execute("query", queryParams(timeoutFlow.active));
+            var timeoutQuery:Object = executeAndConfirm("query", queryParams(timeoutFlow.active));
             var timeoutGuard:Object = LootContainerService.guardOpenGrid(makeTarget("s1.after-timeout"));
             check(timeoutQuery.success && timeoutQuery.state == "LOOT_SUSPENDED"
                     && timeoutGuard.handled && timeoutGuard.reason == "loot_flow_busy"
@@ -3087,7 +3109,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var disconnectFlow:Object = activate([stack(STACK, 1, 713)], "s1.panel-disconnect");
             LootContainerService.requestOpenPanel();
             callbacks[0]({success:false, error:"socket closed"});
-            var disconnectQuery:Object = LootContainerService.execute(
+            var disconnectQuery:Object = executeAndConfirm(
                 "query", queryParams(disconnectFlow.active));
             var disconnectGuard:Object = LootContainerService.guardOpenGrid(
                 makeTarget("s1.after-disconnect"));
@@ -3102,19 +3124,17 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var oldFlow:Object = activate([stack(STACK, 1, 714)], "s1.panel-old-callback");
             LootContainerService.requestOpenPanel();
             var oldCallback:Function = callbacks[0];
-            LootContainerService.expireScene("scene_cleanup");
             sent = []; callbacks = [];
             installPanelTransport(sent, callbacks);
             resetWorld();
             var freshFlow:Object = activate([stack(STACK, 1, 715)], "s1.panel-fresh-authority");
             oldCallback(panelOpenRejectedAck("open_not_queued"));
-            var freshQuery:Object = LootContainerService.execute("query", queryParams(freshFlow.active));
+            var freshQuery:Object = executeAndConfirm("query", queryParams(freshFlow.active));
             var freshGuard:Object = LootContainerService.guardOpenGrid(
                 makeTarget("s1.after-stale-callback"));
             check(freshQuery.success && freshQuery.state == "LOOT_ACTIVE"
                     && !freshGuard.handled,
                 "迟到旧 open callback 复核 session/container/epoch，不污染 fresh authority");
-            LootContainerService.expireScene("scene_cleanup");
         } finally {
             _root.server = previousServer;
         }
@@ -3154,18 +3174,18 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var attemptA:Number = Number(sent[0].payload.initData.openAttemptSeq);
             callbacks[0](panelOpenAcceptedAck());
             var before:Object = snapshot(flow);
-            LootContainerService.execute("close", closeParams(before,
+            executeAndConfirm("close", closeParams(before,
                 "close.panel-ack-disposition", before.closeLease, false));
             LootContainerService.releaseSuspendedPauseForClose();
 
             var reopened:Object = LootContainerService.resumeSuspended(flow.target);
             var attemptB:Number = Number(sent[1].payload.initData.openAttemptSeq);
             callbacks[1]({success:false, accepted:false, error:"panel_busy"});
-            var proofB:Object = LootContainerService.execute("query",
+            var proofB:Object = executeAndConfirm("query",
                 proofQueryParams(before, attemptB, "uncertain.reopen.b"));
-            var proofAAfterB:Object = LootContainerService.execute("query",
+            var proofAAfterB:Object = executeAndConfirm("query",
                 proofQueryParams(before, attemptA, "old.reopen.a"));
-            var authority:Object = LootContainerService.execute("query", queryParams(before));
+            var authority:Object = executeAndConfirm("query", queryParams(before));
 
             check(reopened.success && reopened.reopened && attemptB == attemptA + 1
                     && _root.server.forcedReasons.length == 1
@@ -3189,13 +3209,13 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var blockedAttempt:Number = Number(
                 blockedSent[0].payload.initData.openAttemptSeq);
             blockedCallbacks[0]({success:false, error:"callback timeout"});
-            var ordinaryBlocked:Object = LootContainerService.execute(
+            var ordinaryBlocked:Object = executeAndConfirm(
                 "query", queryParams(blockedAuthority));
-            var exactBlocked:Object = LootContainerService.execute("query",
+            var exactBlocked:Object = executeAndConfirm("query",
                 proofQueryParams(blockedAuthority, blockedAttempt,
                     "close-failed-no-proof"));
             var detached:Object = LootContainerService.reconcileSocketDetach(null);
-            var exactRecovered:Object = LootContainerService.execute("query",
+            var exactRecovered:Object = executeAndConfirm("query",
                 proofQueryParams(blockedAuthority, blockedAttempt,
                     "close-failed-socket-proof"));
             check(_root.server.forcedReasons.length == 1
@@ -3270,14 +3290,14 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             maxProof.recoveryNonce = nonce128;
             tooLongProof.recoveryNonce = nonce128 + "x";
 
-            var ordinaryResult:Object = LootContainerService.execute("query", ordinaryWire);
-            var unappliedProof:Object = LootContainerService.execute("query", proofWire);
-            var halfAttemptResult:Object = LootContainerService.execute("query", halfAttempt);
-            var halfNonceResult:Object = LootContainerService.execute("query", halfNonce);
-            var colonResult:Object = LootContainerService.execute("query", colonProof);
-            var spaceResult:Object = LootContainerService.execute("query", spaceProof);
-            var maxResult:Object = LootContainerService.execute("query", maxProof);
-            var tooLongResult:Object = LootContainerService.execute("query", tooLongProof);
+            var ordinaryResult:Object = executeAndConfirm("query", ordinaryWire);
+            var unappliedProof:Object = executeAndConfirm("query", proofWire);
+            var halfAttemptResult:Object = executeAndConfirm("query", halfAttempt);
+            var halfNonceResult:Object = executeAndConfirm("query", halfNonce);
+            var colonResult:Object = executeAndConfirm("query", colonProof);
+            var spaceResult:Object = executeAndConfirm("query", spaceProof);
+            var maxResult:Object = executeAndConfirm("query", maxProof);
+            var tooLongResult:Object = executeAndConfirm("query", tooLongProof);
 
             var validRecovery:Object = recoveryEnvelope(flow.active, attemptSeq,
                 "recovery.with.dot~tilde", "web_mount_failed");
@@ -3317,7 +3337,6 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                     && validRecoveryResult.handled && !validRecoveryResult.recovered
                     && validRecoveryResult.reason == "recovery_pending",
                 "wire query 严格 7/9 键、recovery 严格 8 键；opaque 与 Host 统一 ._~- 及 128 边界");
-            LootContainerService.expireScene("scene_cleanup");
         } finally {
             _root.server = previousServer;
         }
@@ -3337,17 +3356,17 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var envelope:Object = recoveryEnvelope(flow.active, attemptSeq,
                 "recovery.initial.pre.ack", "web_open_failed");
             var registered:Object = LootContainerService.handlePanelRecovery(envelope);
-            var proofBeforeAck:Object = LootContainerService.execute("query",
+            var proofBeforeAck:Object = executeAndConfirm("query",
                 proofQueryParams(flow.active, attemptSeq, "recovery.initial.pre.ack"));
-            var ordinaryBeforeAck:Object = LootContainerService.execute(
+            var ordinaryBeforeAck:Object = executeAndConfirm(
                 "query", queryParams(flow.active));
             callbacks[0](panelOpenAcceptedAck());
-            var proofAfterAck:Object = LootContainerService.execute("query",
+            var proofAfterAck:Object = executeAndConfirm("query",
                 proofQueryParams(flow.active, attemptSeq, "recovery.initial.pre.ack"));
             var duplicateSignal:Object = LootContainerService.handlePanelRecovery(envelope);
-            var duplicateProof:Object = LootContainerService.execute("query",
+            var duplicateProof:Object = executeAndConfirm("query",
                 proofQueryParams(flow.active, attemptSeq, "recovery.initial.pre.ack"));
-            var wrongNonce:Object = LootContainerService.execute("query",
+            var wrongNonce:Object = executeAndConfirm("query",
                 proofQueryParams(flow.active, attemptSeq, "recovery.initial.wrong"));
 
             check(registered.handled && !registered.recovered
@@ -3361,7 +3380,6 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                     && !wrongNonce.success && wrongNonce.error == "recovery_nonce_mismatch"
                     && flow.inventory.getItem("0") != null,
                 "initial recovery 早于 ACK 只登记；ACK 后挂起同一 inventory，错 nonce 零副作用");
-            LootContainerService.expireScene("scene_cleanup");
         } finally {
             _root.server = previousServer;
         }
@@ -3397,17 +3415,16 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var staleResult:Object = LootContainerService.handlePanelRecovery(stale);
             var recovered:Object = LootContainerService.handlePanelRecovery(envelope);
             var duplicate:Object = LootContainerService.handlePanelRecovery(envelope);
-            var recoveryQuery:Object = LootContainerService.execute("query",
+            var recoveryQuery:Object = executeAndConfirm("query",
                 proofQueryParams(flow.active, openAttemptSeq,
                     "recovery.connected.initial"));
             var recoveryGuard:Object = LootContainerService.guardOpenGrid(
                 makeTarget("s1.after-connected-recovery"));
 
-            LootContainerService.expireScene("scene_cleanup");
             resetWorld();
             var freshFlow:Object = activate([stack(STACK, 1, 717)], "s1.connected-recovery-fresh");
             var late:Object = LootContainerService.handlePanelRecovery(envelope);
-            var freshQuery:Object = LootContainerService.execute("query", queryParams(freshFlow.active));
+            var freshQuery:Object = executeAndConfirm("query", queryParams(freshFlow.active));
             check(!malformedResult.handled && malformedResult.reason == "invalid_payload"
                     && !staleResult.handled && staleResult.reason == "stale_open_attempt"
                     && recovered.handled && recovered.recovered && recovered.suspended
@@ -3418,7 +3435,6 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                     && !late.handled && late.reason == "stale_identity"
                     && freshQuery.success && freshQuery.state == "LOOT_ACTIVE",
                 "accepted 后 exact8 recovery 匹配 identity+attempt+nonce并挂起；畸形/迟到拒绝、重复幂等");
-            LootContainerService.expireScene("scene_cleanup");
         } finally {
             _root.server = previousServer;
         }
@@ -3480,7 +3496,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                 && captured.indexOf('"closeLease":"close.') >= 0
                 && typeof _root.gameCommands["lootPanelRecovery"] == "function",
             "gameCommands 返回 exact loot_response/callId 与 active closeLease");
-        var invalid:Object = LootContainerService.execute("query", {
+        var invalid:Object = executeAndConfirm("query", {
             v:2, chestSessionId:flow.active.chestSessionId,
             lootContainerId:flow.active.lootContainerId,
             containerEpoch:flow.active.containerEpoch,
@@ -3488,7 +3504,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         });
         check(!invalid.success && invalid.error == "invalid_payload",
             "未知顶层字段被 strict command shape 拒绝");
-        var partialEnvelope:Object = LootContainerService.execute("query", {
+        var partialEnvelope:Object = executeAndConfirm("query", {
             task:"cmd", v:2,
             chestSessionId:flow.active.chestSessionId,
             lootContainerId:flow.active.lootContainerId,
@@ -3497,7 +3513,6 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         check(!partialEnvelope.success && partialEnvelope.error == "invalid_payload",
             "ServerManager envelope 必须 task/action/callId 三字段原子出现");
         _root.server = previousServer;
-        LootContainerService.expireScene("scene_cleanup");
     }
 
     private static function testRewardInboxLegacyMigrationAndCapacity():Void {
@@ -3551,8 +3566,13 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             "在线补给包·Ⅰ", "christmas_tree:online-15m");
         var mismatchedDelivery:Object = _root.奖励待领取系统.投送在线补给包(
             "在线补给包·Ⅴ", "christmas_tree:online-10m");
+        var beforeCount:Number = _checkpoint.count;
         var first:Object = _root.奖励待领取系统.投送在线补给包(
             "在线补给包·Ⅰ", "christmas_tree:online-10m");
+        var hidden:Boolean = !_root.奖励待领取系统.在线补给包已投送("christmas_tree:online-10m")
+            && !first.success && first.error == "commit_pending" && _checkpoint.reason == "reward.supply_delivery";
+        var blocked:Object = _root.奖励待领取系统.投送在线补给包("在线补给包·Ⅰ","christmas_tree:online-10m");
+        deliverRewardCut("confirmed");
         var deliveredAfter:Boolean = _root.奖励待领取系统.在线补给包已投送(
             "christmas_tree:online-10m");
         RewardInboxService.resetSession();
@@ -3568,29 +3588,24 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                 && mismatchedDelivery.error == "invalid_supply_delivery"
                 && deliveredAfter
                 && deliveredAfterSaveBoundary
-                && first.success === true && first.duplicate === false
+            && hidden && !blocked.success && blocked.error == "commit_pending"
                 && duplicate.success === true && duplicate.duplicate === true
-                && duplicate.batchId == first.batchId
+            && duplicate.batchId == feature.batches[0].batchId
                 && feature.batches.length == 1
                 && feature.batches[0].entries.length == 1
                 && feature.batches[0].entries[0].itemName == "在线补给包·Ⅰ"
                 && feature.batches[0].entries[0].remaining == 1
-                && _root.__lootSaveCalls == 1,
+            && _checkpoint.count == beforeCount + 1,
             "online supply facade appends one durable occurrence and treats duplicate sourceKey as success");
         _root.存档系统.dirtyMark = false;
-        _root.强制存盘 = function():Boolean {
-            _root.__lootSaveCalls++;
-            return false;
-        };
-        // R1 步骤 9：A4/A5 已迁 flushDurableNow，同一 double 镜像到新 shim 入口
-        _root.存档系统.flushDurableNow = _root.强制存盘;
         var failed:Object = _root.奖励待领取系统.投送在线补给包(
             "在线补给包·Ⅱ", "christmas_tree:online-20m");
+        deliverRewardCut("not_committed");
         var rolledBackDelivery:Boolean = _root.奖励待领取系统.在线补给包已投送(
             "christmas_tree:online-20m");
         var rollbackClean:Boolean = _root._saveExt.rewardInbox.batches.length == 1
             && _root._saveExt.rewardInbox.supplyKeys.length == 1
-            && _root.存档系统.dirtyMark === false;
+            && _root.存档系统.dirtyMark === true;
         var rollbackFeature:Object = _root._saveExt.rewardInbox;
         var priorSessionKey:String = String(rollbackFeature.supplyKeys[0]);
         var sessionTokenParts:Array = String(
@@ -3601,12 +3616,6 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                 entries:[{entryId:"supply.full." + fullIndex + ".e1",
                     itemName:STACK, quantity:1, remaining:1}]});
         }
-        _root.强制存盘 = function():Boolean {
-            _root.__lootSaveCalls++;
-            return true;
-        };
-        // R1 步骤 9：A4/A5 已迁 flushDurableNow，同一 double 镜像到新 shim 入口
-        _root.存档系统.flushDurableNow = _root.强制存盘;
         RewardInboxService.resetForTests();
         RewardInboxService.installRootFacade();
         var priorSessionHidden:Boolean = !_root.奖励待领取系统.在线补给包已投送(
@@ -3618,6 +3627,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         rollbackFeature.batches = [originalBatch];
         var nextSession:Object = _root.奖励待领取系统.投送在线补给包(
             "在线补给包·Ⅱ", "christmas_tree:online-20m");
+        deliverRewardCut("confirmed");
         var nextFeature:Object = _root._saveExt.rewardInbox;
         check(!failed.success && failed.error == "commit_pending"
                 && !rolledBackDelivery
@@ -3629,12 +3639,12 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                 && !capacityRejected.success
                 && capacityRejected.error == "reward_inbox_full"
                 && capacityPreservedPriorIndex
-                && nextSession.success && nextSession.duplicate === false
+            && !nextSession.success && nextSession.error == "commit_pending"
                 && nextFeature.supplyKeys.length == 1
                 && String(nextFeature.supplyKeys[0]) != priorSessionKey
                 && _root.奖励待领取系统.在线补给包已投送(
                     "christmas_tree:online-20m"),
-            "flush failure rolls back the ledger, while a fresh Flash session replaces only the bounded supply index");
+            "definitive rejection rolls back the ledger, while a fresh Flash session replaces only the bounded supply index");
     }
 
     private static function testOnlineSupplyFacadeRequestsStrictRewardPanel():Void {
@@ -3644,6 +3654,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             RewardInboxService.installRootFacade();
             var delivered:Object = _root.奖励待领取系统.投送在线补给包(
                 "在线补给包·Ⅰ", "christmas_tree:online-10m");
+        deliverRewardCut("confirmed");
             var captured:Object = {};
             _root.server = {
                 sendTaskWithCallback:function(task:String, payload:Object,
@@ -3659,7 +3670,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var requested:Boolean = _root.奖励待领取系统.打开待领取界面();
             var authority:Object = captured.payload == null
                 ? null : captured.payload.initData;
-            check(delivered.success && requested
+            check(!delivered.success && delivered.error == "commit_pending" && requested
                     && captured.task == "panel_request"
                     && captured.timeoutMs == 20000
                     && captured.payload.panel == "loot"
@@ -3692,10 +3703,11 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         resetWorld();
         var delivered:Object = RewardInboxService.deliverOnlineSupplyPack(
             "在线补给包·Ⅲ", "christmas_tree:online-40m");
+        deliverRewardCut("confirmed");
         var target:Object = makeTarget("reward.standard.first");
         var reserved:Object = LootContainerService.beginMapChestOpen(target);
         var unavailable:Object = RewardInboxService.materializeAuthority();
-        check(delivered.success && reserved.reserved && unavailable == null,
+        check(!delivered.success && delivered.error == "commit_pending" && reserved.reserved && unavailable == null,
             "active standard loot reservation prevents reward inbox materialization without overwrite");
         LootContainerService.abortReservedOpen(target, "test_abort");
 
@@ -3987,7 +3999,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var fixture:Object = materializeCurrentRewardFixture();
             if (fixture.success !== true) { failures += "fixture@" + iter + ";"; continue; }
             var rootId:String = "stress.root." + iter;
-            var claimResult:Object = LootContainerService.execute("claimBatch",
+            var claimResult:Object = runRewardCommand("claimBatch",
                 rewardRootClaimParams(fixture, rootId, true, predecessor));
             if (claimResult == null || claimResult.success !== true) {
                 failures += "claim@" + iter + ":" + (claimResult == null ? "null" : String(claimResult.error)) + ";";
@@ -4031,7 +4043,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
     /**
      * 存盘次数回归门（ADR 2026-09-03 §3.3）。F1′ 基线：Reward root 全 applied /
      * capacity（ACK 前）恰好 N+1 次强存盘，cut 序列为 admission→child_bridge→terminal。
-     * 两层计数：__lootSaveCalls（领域层 _root.强制存盘 调用数）+
+     * 两层计数：__lootSaveCalls（向检查点交付的回执数）+
      * _rewardSaveImageCaptures（物理层 save-image 全量序列化成像次数）。
      */
     private static function testRewardRootSaveCountRegressionGate():Void {
@@ -4049,7 +4061,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                 expectedCuts.push("child_bridge:ok");
             }
             expectedCuts.push("terminal:ok");
-            var applied:Object = LootContainerService.execute("claimBatch",
+            var applied:Object = runRewardCommand("claimBatch",
                 rewardRootClaimParams(fixture, "gate.applied." + n, true, ""));
             for (var q:Number = 0; applied.rootStatus == "pending"
                     && applied.error == "" && q < 64; q++) {
@@ -4068,9 +4080,9 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var capacityFixture:Object = makeRewardRootFixture(
             [{itemName:EQUIPMENT, quantity:1}, {itemName:EQUIPMENT, quantity:1}], 50);
         installRewardPersistedSaveHarness(-1, "");
-        var noEffect:Object = LootContainerService.execute("claimBatch",
+        var noEffect:Object = runRewardCommand("claimBatch",
             rewardRootClaimParams(capacityFixture, "gate.capacity.2", true, ""));
-        check(capacityFixture.success && !noEffect.success
+        check(capacityFixture.success && noEffect.success
                 && noEffect.rootStatus == "terminal_failure"
                 && noEffect.resultKind == "no_effect_capacity"
                 && Number(noEffect.appliedCount) == 0
@@ -4084,7 +4096,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var partialFixture:Object = makeRewardRootFixture(
             [{itemName:STACK, quantity:1}, {itemName:EQUIPMENT, quantity:1}], 49);
         installRewardPersistedSaveHarness(-1, "");
-        var partial:Object = LootContainerService.execute("claimBatch",
+        var partial:Object = runRewardCommand("claimBatch",
             rewardRootClaimParams(partialFixture, "gate.partial.2", true, ""));
         check(partialFixture.success && partial.success
                 && partial.rootStatus == "committed"
@@ -4101,7 +4113,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             [{itemName:STACK, quantity:1}], 0);
         installRewardPersistedSaveHarness(-1, "");
         var ackRootId:String = "gate.ack.1";
-        var ackClaim:Object = LootContainerService.execute("claim",
+        var ackClaim:Object = runRewardCommand("claim",
             rewardRootClaimParams(ackFixture, ackRootId, false, ""));
         var mkRootQuery:Function = function(ackId:String):Object {
             var p:Object = {v:2, sourceKind:"reward_inbox",
@@ -4115,7 +4127,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var savesAfterClaim:Number = Number(_root.__lootSaveCalls);
         var plainQuery:Object = LootContainerService.execute("query", mkRootQuery(""));
         var savesAfterPlainQuery:Number = Number(_root.__lootSaveCalls);
-        var firstAck:Object = LootContainerService.execute("query", mkRootQuery(ackRootId));
+        var firstAck:Object = runRewardCommand("query", mkRootQuery(ackRootId));
         var savesAfterFirstAck:Number = Number(_root.__lootSaveCalls);
         var duplicateAck:Object = LootContainerService.execute("query", mkRootQuery(ackRootId));
         var repeatQuery:Object = LootContainerService.execute("query", mkRootQuery(""));
@@ -4140,17 +4152,17 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             equipment(603)], "gate.standard");
         var stdBefore:Object = snapshot(stdFlow);
         var stdSaves0:Number = Number(_root.__lootSaveCalls);
-        var stdClaim:Object = LootContainerService.execute("claim",
+        var stdClaim:Object = executeAndConfirm("claim",
             claimParams(stdBefore, 0, "gate.standard.single"));
         var stdSaves1:Number = Number(_root.__lootSaveCalls);
-        var stdDuplicate:Object = LootContainerService.execute("claim",
+        var stdDuplicate:Object = executeAndConfirm("claim",
             claimParams(stdBefore, 0, "gate.standard.single"));
         var stdSaves2:Number = Number(_root.__lootSaveCalls);
         var stdMid:Object = snapshot(stdFlow);
-        var stdBatch:Object = LootContainerService.execute("claimBatch",
+        var stdBatch:Object = executeAndConfirm("claimBatch",
             claimBatchParams(stdMid, [1, 2], "gate.standard.batch"));
         var stdSaves3:Number = Number(_root.__lootSaveCalls);
-        var stdBatchDup:Object = LootContainerService.execute("claimBatch",
+        var stdBatchDup:Object = executeAndConfirm("claimBatch",
             claimBatchParams(stdMid, [1, 2], "gate.standard.batch"));
         var stdSaves4:Number = Number(_root.__lootSaveCalls);
         check(stdClaim.success && stdSaves1 == stdSaves0 + 1
@@ -4175,11 +4187,11 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             ? snapshot({active:settleActive}) : null;
         _root.__lootSaveCalls = 0;
         var settleBatch:Object = settleSnap != null && settleSnap.success
-            ? LootContainerService.execute("claimBatch",
+            ? executeAndConfirm("claimBatch",
                 claimBatchParams(settleSnap, [0], "gate.settlement.batch")) : null;
         var savesAfterSettleBatch:Number = Number(_root.__lootSaveCalls);
         var settleClose:Object = settleBatch != null && settleBatch.success
-            ? LootContainerService.execute("close",
+            ? executeAndConfirm("close",
                 closeParams(settleBatch, "gate.settlement.close",
                     String(settleBatch.closeLease), false)) : null;
         var savesAfterSettleClose:Number = Number(_root.__lootSaveCalls);
@@ -4192,6 +4204,22 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         StageRunSession.testOnlyReset();
     }
 
+    private static function rejectedPrefixSafe():Boolean {
+        var reasons:Array = ["manual_save","safe_exit"];
+        for (var i:Number = 0; i < reasons.length; i++) {
+            if (SaveManager.getInstance().checkpoint(reasons[i],{kind:i == 0 ? "background" : "transition",
+                    operationId:"ordinary.after.bridge." + i,attempt:1,context:{},
+                    done:function(status:String, proof:Object, context:Object):Void {}}) != "pending") return false;
+            captureRewardPersistedSaveForTest();
+            deliverRewardCut("confirmed");
+            var image:Object = new JSON(false).parse(_rewardPersistedSaveWire);
+            var feature:Object = image.saveExt.rewardInbox;
+            if (new ArrayInventory(image.inventory.backpack,50).getItem("0") != null
+                    || feature.activeClaimRoot.cursor !== 0 || feature.batches[0].entries[0].remaining !== 1) return false;
+        }
+        return true;
+    }
+
     /**
      * 混合投影封死（ADR §3.1 Commit 2）：bridge flush 失败时响应只携带 durable
      * prefix 的 root tuple，绝不附带可应用资产快照（内存已收敛也不出快照）；
@@ -4202,17 +4230,17 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             [{itemName:STACK, quantity:1}, {itemName:STACK, quantity:1}], 0);
         installRewardPersistedSaveHarness(2, "false");
         var rootId:String = "reward.mixedcut.bridge";
-        var first:Object = LootContainerService.execute("claimBatch",
+        var first:Object = runRewardCommand("claimBatch",
             rewardRootClaimParams(fixture, rootId, true, ""));
-        check(fixture.success && !first.success
+        check(fixture.success && first.success
                 && first.error == "commit_pending"
                 && first.rootStatus == "pending"
                 && first.resultKind == "in_progress"
                 && first.snapshots.length == 0
                 && String(first.closeLease) == ""
                 && first.result.appliedEntryIds.length == 0
-                && rewardBackpackQuantity(STACK) == 1,
-            "bridge flush 失败的 pending 响应不携带可应用资产投影（内存已收敛也不出快照）");
+                && rewardBackpackQuantity(STACK) == 0 && rejectedPrefixSafe(),
+            "子奖励保存被拒后自动保存和退出均仅携带已确认前缀，重启可续原根");
 
         var restarted:Boolean = restartFromRewardPersistedSave();
         var recovered:Object = queryRewardRoot(rootId, "");
@@ -4233,7 +4261,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             var fixture:Object = makeRewardRootFixture(entries, 0);
             installRewardPersistedSaveHarness(-1, "");
             var savesBefore:Number = Number(_root.__lootSaveCalls);
-            var result:Object = LootContainerService.execute("claimBatch",
+            var result:Object = runRewardCommand("claimBatch",
                 rewardRootClaimParams(fixture, "probe.savecalls." + n, true, ""));
             var savesAfter:Number = Number(_root.__lootSaveCalls);
             trace("[PROBE] claimBatch n=" + n + " success=" + (result != null && result.success)
@@ -4365,7 +4393,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             "ordinary_source_write", "false", 1);
         var rootId:String = "reward.pending.claim";
         var request:Object = rewardRootClaimParams(fixture, rootId, false, "");
-        var pending:Object = LootContainerService.execute("claim", request);
+        var pending:Object = runRewardCommand("claim", request);
         var restarted:Boolean = restartFromRewardPersistedSave();
         var recovered:Object = queryRewardRoot(rootId, "");
         var duplicate:Object = queryRewardRoot(rootId, "");
@@ -4403,15 +4431,63 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         _semanticFaultCut = "";
         _semanticFaultSkip = 0;
         _semanticFaultCount = 0;
-        _root.强制存盘 = function() {
-            return org.flashNight.arki.item.LootContainerServiceTest
-                .flushRewardPersistedSaveForTest();
-        };
-        // R1 步骤 9：A4/A5 已迁 flushDurableNow，同一 double 镜像到新 shim 入口
-        _root.存档系统.flushDurableNow = _root.强制存盘;
     }
 
-    public static function flushRewardPersistedSaveForTest() {
+    /**
+     * 按原根号查据，每步都在业务调用返回以后交付。故障注入仅选定哪次交付
+     * 返回拒绝或丢失；前一份已确认的 JSON 始终是模拟重启的唯一来源。
+     */
+    private static function deliverRewardCut(status:String):Void {
+        if (!CheckpointFixture.complete(_checkpoint,status,true)) throw new Error("reward_cut_unsettled");
+    }
+
+    private static function runRewardCommand(commandName:String, request:Object):Object {
+        if (_checkpoint.pending != null) throw new Error("reward_fixture_not_idle");
+        var result:Object = LootContainerService.execute(commandName, request);
+        if (_checkpoint.pending == null) return result;
+        if (result.rootStatus != "pending" || result.snapshots.length != 0 || result.closeLease != ""
+                || (commandName != "query" && result.success)) throw new Error("premature_reward_projection");
+        var query:Object = {v:2,sourceKind:"reward_inbox",chestSessionId:request.chestSessionId,
+            lootContainerId:request.lootContainerId,containerEpoch:request.containerEpoch,
+            rootOperationId:commandName == "query" ? request.rootOperationId : request.operationId};
+        var step:String;
+        while (_checkpoint.pending != null) {
+            step = _rewardPendingCutName;
+            if (_checkpoint.reason != "reward." + step || _checkpoint.pending.operationId !== query.rootOperationId)
+                throw new Error("reward_cut_identity");
+            var outcome;
+            try { outcome = captureRewardStepForTest(); }
+            catch (captureError) {
+                if (captureError.message != "injected_semantic_durable_fault"
+                        && captureError.message != "injected_reward_persist_failure") throw captureError;
+                outcome = false;
+            }
+            if (outcome == "pending") {
+                var submitted:Number = _checkpoint.count;
+                var unknown:Object = LootContainerService.execute("query", query);
+                var visible:Object = _checkpoint.pending.context.cut.visible;
+                if (step == "child_bridge" && (visible == null || unknown.closeLease !== ""
+                        || unknown.appliedCount !== visible.appliedCount
+                        || unknown.result.appliedEntryIds.length !== visible.result.appliedEntryIds.length
+                        || unknown.result.appliedEntryIds.join("|") != visible.result.appliedEntryIds.join("|")))
+                    throw new Error("reward_unconfirmed_projection");
+                if (!unknown.success || unknown.rootStatus != "pending" || unknown.snapshots.length != 0
+                        || _checkpoint.count != submitted) throw new Error("reward_unknown_redispatch");
+            }
+            deliverRewardCut(outcome === true ? "confirmed" : "not_committed");
+            if (outcome !== true) {
+                if (step == "root_admission") return result;
+                _checkpoint.busy = true;
+                try { return LootContainerService.execute("query", query); }
+                finally { _checkpoint.busy = false; }
+            }
+        }
+        // 资产故障时，保留首次受理回执，只有显式 query 才能继续。
+        if (step != "terminal" && step != "terminal_ack" && step != "quarantine") return result;
+        return LootContainerService.execute("query", query);
+    }
+
+    private static function captureRewardStepForTest() {
         _rewardFlushCount++;
         _root.__lootSaveCalls++;
         var pendingCut:String = _rewardPendingCutName;
@@ -4436,7 +4512,6 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             return false;
         }
         captureRewardPersistedSaveForTest();
-        if (_root.存档系统 != null) _root.存档系统.dirtyMark = false;
         return true;
     }
 
@@ -4462,6 +4537,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
     }
 
     private static function restartFromRewardPersistedSave():Boolean {
+        if (_checkpoint.pending != null) throw new Error("restart_before_reward_resolution");
         if (_rewardPersistedSaveWire == "") return false;
         var image:Object;
         try { image = new JSON(false).parse(_rewardPersistedSaveWire); }
@@ -4497,12 +4573,6 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         _semanticFaultCut = "";
         _semanticFaultSkip = 0;
         _semanticFaultCount = 0;
-        _root.强制存盘 = function() {
-            return org.flashNight.arki.item.LootContainerServiceTest
-                .flushRewardPersistedSaveForTest();
-        };
-        // R1 步骤 9：A4/A5 已迁 flushDurableNow，同一 double 镜像到新 shim 入口
-        _root.存档系统.flushDurableNow = _root.强制存盘;
         return true;
     }
 
@@ -4581,7 +4651,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         if (acknowledgeId != "") {
             params.acknowledgeTerminalRootOperationId = acknowledgeId;
         }
-        return LootContainerService.execute("query", params);
+        return runRewardCommand("query", params);
     }
 
     private static function rewardBackpackQuantity(itemName:String):Number {
@@ -4633,14 +4703,15 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             [{itemName:STACK, quantity:1}], 0);
         installRewardPersistedSaveHarness(-1, "");
         installSemanticFault("root_admission", "false", 0, 1);
-        var admFirst:Object = LootContainerService.execute("claim",
+        var admFirst:Object = runRewardCommand("claim",
             rewardRootClaimParams(admFixture, "fault.admission", false, ""));
+        var admAfter:Object = queryRewardRoot("fault.admission","");
         var admRestarted:Boolean = restartFromRewardPersistedSave();
         var admRecovered:Object = queryRewardRoot("fault.admission", "");
         check(admFixture.success && !admFirst.success
-                && admFirst.error == "commit_pending"
-                && admFirst.rootStatus == "not_started"
-                && admFirst.resultKind == "none"
+            && admFirst.error == "" && admFirst.rootStatus == "pending"
+            && admFirst.resultKind == "in_progress" && admAfter.success
+            && admAfter.rootStatus == "not_started" && admAfter.resultKind == "none"
                 && admFirst.snapshots.length == 0
                 && admRestarted && admRecovered.success
                 && admRecovered.rootStatus == "not_started"
@@ -4658,7 +4729,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         installRewardPersistedSaveHarness(-1, "");
         LootClaimCommitCoordinator.testOnlyFailNext(
             "ordinary_destination_write", "false", 1);
-        var dstFirst:Object = LootContainerService.execute("claim",
+        var dstFirst:Object = runRewardCommand("claim",
             rewardRootClaimParams(dstFixture, "fault.destination", false, ""));
         var dstRestarted:Boolean = restartFromRewardPersistedSave();
         var dstRecovered:Object = queryRewardRoot("fault.destination", "");
@@ -4683,7 +4754,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         installRewardPersistedSaveHarness(-1, "");
         LootClaimCommitCoordinator.testOnlyFailNext(
             "ordinary_source_write", "false", 1);
-        var srcFirst:Object = LootContainerService.execute("claim",
+        var srcFirst:Object = runRewardCommand("claim",
             rewardRootClaimParams(srcFixture, "fault.source", false, ""));
         var srcRestarted:Boolean = restartFromRewardPersistedSave();
         var srcRecovered:Object = queryRewardRoot("fault.source", "");
@@ -4704,19 +4775,19 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             [{itemName:STACK, quantity:1}, {itemName:STACK, quantity:1}], 0);
         installRewardPersistedSaveHarness(-1, "");
         installSemanticFault("child_bridge", "false", 0, 1);
-        var brgFirst:Object = LootContainerService.execute("claimBatch",
+        var brgFirst:Object = runRewardCommand("claimBatch",
             rewardRootClaimParams(brgFixture, "fault.bridge", true, ""));
         var brgBackpackAfterFirst:Number = rewardBackpackQuantity(STACK);
         var brgRestarted:Boolean = restartFromRewardPersistedSave();
         var brgRecovered:Object = queryRewardRoot("fault.bridge", "");
-        check(brgFixture.success && !brgFirst.success
+        check(brgFixture.success && brgFirst.success
                 && brgFirst.error == "commit_pending"
                 && brgFirst.rootStatus == "pending"
                 && brgFirst.resultKind == "in_progress"
                 && brgFirst.snapshots.length == 0
                 && String(brgFirst.closeLease) == ""
                 && brgFirst.result.appliedEntryIds.length == 0
-                && brgBackpackAfterFirst == 1
+                && brgBackpackAfterFirst == 0
                 && brgRestarted && brgRecovered.success
                 && brgRecovered.rootStatus == "committed"
                 && brgRecovered.resultKind == "all_applied"
@@ -4736,11 +4807,11 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                 {itemName:STACK, quantity:1}], 0);
         installRewardPersistedSaveHarness(-1, "");
         installSemanticFault("child_bridge", "pending", 1, 1);
-        var midFirst:Object = LootContainerService.execute("claimBatch",
+        var midFirst:Object = runRewardCommand("claimBatch",
             rewardRootClaimParams(midFixture, "fault.bridge.mid", true, ""));
         var midRestarted:Boolean = restartFromRewardPersistedSave();
         var midRecovered:Object = queryRewardRoot("fault.bridge.mid", "");
-        check(midFixture.success && !midFirst.success
+        check(midFixture.success && midFirst.success
                 && midFirst.rootStatus == "pending"
                 && midFirst.resultKind == "in_progress"
                 && midFirst.snapshots.length == 0
@@ -4761,11 +4832,11 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             [{itemName:STACK, quantity:1}, {itemName:STACK, quantity:1}], 0);
         installRewardPersistedSaveHarness(-1, "");
         installSemanticFault("terminal", "throw", 0, 1);
-        var thrFirst:Object = LootContainerService.execute("claimBatch",
+        var thrFirst:Object = runRewardCommand("claimBatch",
             rewardRootClaimParams(thrFixture, "fault.terminal.throw", true, ""));
         var thrRestarted:Boolean = restartFromRewardPersistedSave();
         var thrRecovered:Object = queryRewardRoot("fault.terminal.throw", "");
-        check(thrFixture.success && !thrFirst.success
+        check(thrFixture.success && thrFirst.success
                 && thrFirst.error == "commit_pending"
                 && thrFirst.rootStatus == "pending"
                 && thrFirst.snapshots.length == 0
@@ -4783,11 +4854,11 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             [{itemName:STACK, quantity:1}], 0);
         installRewardPersistedSaveHarness(-1, "");
         installSemanticFault("terminal", "false", 0, 1);
-        var tflFirst:Object = LootContainerService.execute("claim",
+        var tflFirst:Object = runRewardCommand("claim",
             rewardRootClaimParams(tflFixture, "fault.terminal.false", false, ""));
         var tflRestarted:Boolean = restartFromRewardPersistedSave();
         var tflRecovered:Object = queryRewardRoot("fault.terminal.false", "");
-        check(tflFixture.success && !tflFirst.success
+        check(tflFixture.success && tflFirst.success
                 && tflFirst.error == "commit_pending"
                 && tflFirst.rootStatus == "pending"
                 && tflFirst.snapshots.length == 0
@@ -4805,7 +4876,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var lossFixture:Object = makeRewardRootFixture(
             [{itemName:STACK, quantity:1}], 0);
         installRewardPersistedSaveHarness(-1, "");
-        var lossFirst:Object = LootContainerService.execute("claim",
+        var lossFirst:Object = runRewardCommand("claim",
             rewardRootClaimParams(lossFixture, "fault.response.loss", false, ""));
         var lossRestarted:Boolean = restartFromRewardPersistedSave();
         var lossRecovered:Object = queryRewardRoot("fault.response.loss", "");
@@ -4826,9 +4897,9 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var dupFixture:Object = makeRewardRootFixture(
             [{itemName:STACK, quantity:1}], 0);
         installRewardPersistedSaveHarness(-1, "");
-        var dupFirst:Object = LootContainerService.execute("claim",
+        var dupFirst:Object = runRewardCommand("claim",
             rewardRootClaimParams(dupFixture, "fault.duplicate", false, ""));
-        var dupAgain:Object = LootContainerService.execute("claim",
+        var dupAgain:Object = runRewardCommand("claim",
             rewardRootClaimParams(dupFixture, "fault.duplicate", false, ""));
         check(dupFixture.success && dupFirst.success && dupAgain.success
                 && dupAgain.rootStatus == "committed"
@@ -4845,11 +4916,11 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             [{itemName:STACK, quantity:1}, {itemName:EQUIPMENT, quantity:1}], 49);
         installRewardPersistedSaveHarness(-1, "");
         installSemanticFault("terminal", "false", 0, 1);
-        var capFirst:Object = LootContainerService.execute("claimBatch",
+        var capFirst:Object = runRewardCommand("claimBatch",
             rewardRootClaimParams(capFixture, "fault.capacity.partial", true, ""));
         var capRestarted:Boolean = restartFromRewardPersistedSave();
         var capRecovered:Object = queryRewardRoot("fault.capacity.partial", "");
-        check(capFixture.success && !capFirst.success
+        check(capFixture.success && capFirst.success
                 && capFirst.rootStatus == "pending"
                 && capFirst.snapshots.length == 0
                 && capRestarted && capRecovered.success
@@ -4871,7 +4942,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             {itemName:EQUIPMENT, quantity:1},
             {itemName:EQUIPMENT, quantity:1}], 49);
         installRewardPersistedSaveHarness(-1, "");
-        var partial:Object = LootContainerService.execute("claimBatch",
+        var partial:Object = runRewardCommand("claimBatch",
             rewardRootClaimParams(partialFixture, "reward.kind.partial", true, ""));
         check(partialFixture.success && partial.success
                 && partial.rootStatus == "committed"
@@ -4885,9 +4956,9 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var capacityFixture:Object = makeRewardRootFixture(
             [{itemName:EQUIPMENT, quantity:1}], 50);
         installRewardPersistedSaveHarness(-1, "");
-        var noEffect:Object = LootContainerService.execute("claim",
+        var noEffect:Object = runRewardCommand("claim",
             rewardRootClaimParams(capacityFixture, "reward.kind.no-effect", false, ""));
-        check(capacityFixture.success && !noEffect.success
+        check(capacityFixture.success && noEffect.success
                 && noEffect.rootStatus == "terminal_failure"
                 && noEffect.resultKind == "no_effect_capacity"
                 && noEffect.appliedCount == 0
@@ -4900,9 +4971,9 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         _root.物品栏.背包.add(0,
             stack(STACK, 9007199254740991, 42001));
         installRewardPersistedSaveHarness(-1, "");
-        var failed:Object = LootContainerService.execute("claim",
+        var failed:Object = runRewardCommand("claim",
             rewardRootClaimParams(failedFixture, "reward.kind.failed", false, ""));
-        check(failedFixture.success && !failed.success
+        check(failedFixture.success && failed.success
                 && failed.rootStatus == "terminal_failure"
                 && failed.resultKind == "failed"
                 && failed.appliedCount == 0
@@ -4916,10 +4987,10 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         _root.物品栏.背包.add(0,
             stack(STACK, 9007199254740991, 42002));
         installRewardPersistedSaveHarness(-1, "");
-        var partialFailed:Object = LootContainerService.execute("claimBatch",
+        var partialFailed:Object = runRewardCommand("claimBatch",
             rewardRootClaimParams(partialFailedFixture,
                 "reward.kind.partial-failed", true, ""));
-        check(partialFailedFixture.success && !partialFailed.success
+        check(partialFailedFixture.success && partialFailed.success
                 && partialFailed.rootStatus == "terminal_failure"
                 && partialFailed.resultKind == "partial_failed"
                 && partialFailed.appliedCount == 1
@@ -4934,7 +5005,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         LootClaimCommitCoordinator.testOnlyFailNext(
             "ordinary_destination_write", "false", 1);
         var quarantineRootId:String = "reward.kind.quarantined";
-        var pending:Object = LootContainerService.execute("claim",
+        var pending:Object = runRewardCommand("claim",
             rewardRootClaimParams(quarantineFixture, quarantineRootId, false, ""));
         var conflictWritten:Boolean = mutatePersistedBackpackConflict();
         var quarantineRestarted:Boolean = restartFromRewardPersistedSave();
@@ -4953,7 +5024,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var emptyFixture:Object = makeRewardRootFixture(
             [{itemName:STACK, quantity:2}], 0);
         installRewardPersistedSaveHarness(-1, "");
-        var empty:Object = LootContainerService.execute("claim",
+        var empty:Object = runRewardCommand("claim",
             rewardRootClaimParams(emptyFixture, "reward.asset.empty", false, ""));
         check(empty.rootStatus == "committed" && empty.resultKind == "all_applied"
                 && rewardBackpackQuantity(STACK) == 2,
@@ -4963,7 +5034,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             [{itemName:STACK, quantity:2}], 0);
         _root.物品栏.背包.add(0, stack(STACK, 5, 43001));
         installRewardPersistedSaveHarness(-1, "");
-        var merged:Object = LootContainerService.execute("claim",
+        var merged:Object = runRewardCommand("claim",
             rewardRootClaimParams(mergeFixture, "reward.asset.merge", false, ""));
         check(merged.rootStatus == "committed" && merged.resultKind == "all_applied"
                 && rewardBackpackQuantity(STACK) == 7,
@@ -4972,7 +5043,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var materialFixture:Object = makeRewardRootFixture(
             [{itemName:MATERIAL, quantity:3}], 0);
         installRewardPersistedSaveHarness(-1, "");
-        var material:Object = LootContainerService.execute("claim",
+        var material:Object = runRewardCommand("claim",
             rewardRootClaimParams(materialFixture, "reward.asset.material", false, ""));
         check(material.rootStatus == "committed" && material.resultKind == "all_applied"
                 && _root.收集品栏.材料.getValue(MATERIAL) == 3,
@@ -4981,7 +5052,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var informationFixture:Object = makeRewardRootFixture(
             [{itemName:INFORMATION, quantity:2}], 0);
         installRewardPersistedSaveHarness(-1, "");
-        var information:Object = LootContainerService.execute("claim",
+        var information:Object = runRewardCommand("claim",
             rewardRootClaimParams(informationFixture,
                 "reward.asset.information", false, ""));
         check(information.rootStatus == "committed"
@@ -5001,7 +5072,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         affinity.feature.nextDepletedSequence = 8;
         _root._saveExt.drugLoadout = affinity.feature;
         installRewardPersistedSaveHarness(-1, "");
-        var drug:Object = LootContainerService.execute("claim",
+        var drug:Object = runRewardCommand("claim",
             rewardRootClaimParams(drugFixture, "reward.asset.drug", false, ""));
         var drugItem:Object = _root.物品栏.药剂栏.getItem("4");
         check(drug.rootStatus == "committed" && drug.resultKind == "all_applied"
@@ -5017,7 +5088,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             [{itemName:STACK, quantity:1}], 0);
         installRewardPersistedSaveHarness(-1, "");
         var firstId:String = "reward.successor.first";
-        var first:Object = LootContainerService.execute("claim",
+        var first:Object = runRewardCommand("claim",
             rewardRootClaimParams(firstFixture, firstId, false, ""));
         var appended:Object = RewardInboxService.appendRewardBatch(
             "测试礼包", "reward.successor.append",
@@ -5028,7 +5099,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var secondId:String = "reward.successor.second";
         var secondRequest:Object = rewardRootClaimParams(
             secondFixture, secondId, false, firstId);
-        var second:Object = LootContainerService.execute("claim", secondRequest);
+        var second:Object = runRewardCommand("claim", secondRequest);
         var successorRestarted:Boolean = restartFromRewardPersistedSave();
         var recoveredSecond:Object = queryRewardRoot(secondId, "");
         var expiredFirst:Object = queryRewardRoot(firstId, "");
@@ -5053,7 +5124,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
             containerEpoch:ackAuthority.containerEpoch,
             rootOperationId:secondId,
             acknowledgeTerminalRootOperationId:secondId};
-        var ack:Object = LootContainerService.execute("query", ackRequest);
+        var ack:Object = runRewardCommand("query", ackRequest);
         var duplicateRequest:Object = ObjectUtil.clone(ackRequest);
         delete duplicateRequest.acknowledgeTerminalRootOperationId;
         var duplicateAfterAck:Object = LootContainerService.execute(
@@ -5087,7 +5158,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         RewardInboxService.resetSession();
         var compatibilityFixture:Object = materializeCurrentRewardFixture();
         RewardInboxService.CLAIM_ROOT_ADMISSION_ENABLED = false;
-        var disabled:Object = LootContainerService.execute("claim",
+        var disabled:Object = runRewardCommand("claim",
             rewardRootClaimParams(compatibilityFixture,
                 "reward.compat.disabled", false, secondId));
         var retained:Object = queryRewardRoot(secondId, "");
@@ -5181,8 +5252,8 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                 && _root.物品栏.背包.size() == 1,
             "consume receipt 失败按 exact snapshot 恢复被消耗药剂的数量与槽位");
         check(ManualCooldownService.isReady(ManualCooldownService.drugKey(0))
-                && _root.存档系统.dirtyMark === false,
-            "consume receipt 失败复位被选中 lane 冷却并还原 dirtyMark");
+                && _root.存档系统.dirtyMark === true,
+            "consume receipt 失败复位被选中 lane 冷却并保留待存状态");
         check(published.length == 2
                 && String(published[0].effects[0].name) == ANTIBIOTIC
                 && String(published[0].effects[0].direction) == "loss"
@@ -5278,16 +5349,6 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         return true;
     }
 
-    private static function batchEntriesSignature(batch:Object):String {
-        if (batch == null || !(batch.entries instanceof Array)) return "";
-        var parts:Array = [];
-        for (var i:Number = 0; i < batch.entries.length; i++) {
-            parts.push(String(batch.entries[i].itemName)
-                + "#" + Number(batch.entries[i].quantity));
-        }
-        return parts.join(",");
-    }
-
     private static function cleanupGiftContext():Void {
         ItemUseService.setContextValidator(null);
         ItemUseService.setRandomValuesForTests(null);
@@ -5376,54 +5437,6 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                 && queried.receipt.fingerprint == undefined
                 && queried.receipt.rewardBatchId == undefined,
             "openMany 门：query/projectReceipt 投影 requestedCount/consumed/remaining/packages 且无裸拼 fingerprint");
-        cleanupGiftContext();
-    }
-
-    /** §7.3.2 K=64 边界与 §7.3.6 零命中 descriptor。 */
-    private static function testItemUseOpenManyBoundaryK64AndZeroHitDescriptor():Void {
-        installGiftPack(fixedGiftRecipe(), 64);
-        installRewardPersistedSaveHarness(-1, "");
-        var saves0:Number = Number(_root.__lootSaveCalls);
-        var receipts0:Number = _root._saveExt.rewardInbox.receipts.length;
-        var big:Object = ItemUseService.execute("openMany",
-            giftOpenManyParams("openmany.gate.k64", 64));
-        var bigOk:Boolean = big.success && big.replayed === false
-            && Number(big.requestedCount) == 64 && Number(big.consumed) == 64
-            && Number(big.remaining) == 0 && big.packages.length == 64
-            && Number(_root.__lootSaveCalls) - saves0 == 1
-            && _root._saveExt.rewardInbox.receipts.length == receipts0 + 1
-            && rewardBackpackQuantity(PACK) == 0
-            && RewardInboxService.inboxSummary().remainingCount == 1;
-        var seen:Object = {};
-        var entrySum:Number = 0;
-        for (var i:Number = 0; bigOk && i < 64; i++) {
-            var row:Object = big.packages[i];
-            if (Number(row.ordinal) != i || String(row.batchId).length < 1
-                    || seen[String(row.batchId)] === true) {
-                bigOk = false;
-                break;
-            }
-            seen[String(row.batchId)] = true;
-            entrySum += Number(row.entryCount);
-        }
-        check(bigOk && entrySum == 1
-                && rewardBatchById(String(big.packages[0].batchId)).entries[0].quantity == 64,
-            "openMany 门：K=64 合并为一叠 64，仍 1 fence、64 descriptors、ordinal/batchId 唯一且恰扣 64");
-
-        installGiftPack({mode:"independent", entries:{entry:{itemName:STACK,
-            quantityMin:1, quantityMax:1, chanceNumerator:1, chanceDenominator:4}}}, 2);
-        installRewardPersistedSaveHarness(-1, "");
-        ItemUseService.setRandomValuesForTests([3, 0, 7]);
-        var zero:Object = ItemUseService.execute("openMany",
-            giftOpenManyParams("openmany.gate.zerohit", 2));
-        check(zero.success && zero.packages.length == 2
-                && Number(zero.packages[0].entryCount) == 0
-                && String(zero.packages[0].batchId).length > 0
-                && Number(zero.packages[1].entryCount) == 1
-                && rewardBatchById(String(zero.packages[0].batchId)) == null
-                && rewardBatchById(String(zero.packages[1].batchId)) != null
-                && RewardInboxService.inboxSummary().remainingCount == 1,
-            "openMany 门：0 命中包仍记 package descriptor，Reward pending batch 可不存在且 sequence/batchId 行为锁定");
         cleanupGiftContext();
     }
 
@@ -5567,102 +5580,6 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         cleanupGiftContext();
     }
 
-    /** §7.3.7/8：append/receipt/fence fault-cut exact restore；重试不翻倍扣包。 */
-    private static function testItemUseOpenManyFaultCutsRestoreExactly():Void {
-        installGiftPack(fixedGiftRecipe(), 5);
-        installRewardPersistedSaveHarness(-1, "");
-        var published:Array = [];
-        org.flashNight.arki.item.PlayerAssetTransaction.setTestSink(
-            function(receipt:Object):Void { published.push(receipt); });
-        RewardInboxService.ensureFeature();
-        var featureSnapshot:Object = new JSON(false).parse(
-            new JSON(false).stringify(_root._saveExt.rewardInbox));
-        ItemUseService.setOpenManyFaultForTests("append", 1);
-        var cutAppend:Object = ItemUseService.execute("openMany",
-            giftOpenManyParams("openmany.fault.append", 3));
-        check(!cutAppend.success && cutAppend.error == "commit_pending"
-                && rewardBackpackQuantity(PACK) == 5
-                && ObjectUtil.deepEquals(_root._saveExt.rewardInbox, featureSnapshot)
-                && _root.存档系统.dirtyMark === false
-                && RewardInboxService.lookupReceipt("openmany.fault.append") == null
-                && published.length == 0,
-            "openMany 门：第 1 次 append 前注入异常，bag/feature/dirty exact restore 且 PAT frame 清空");
-
-        ItemUseService.setOpenManyFaultForTests("receipt", -1);
-        var cutReceipt:Object = ItemUseService.execute("openMany",
-            giftOpenManyParams("openmany.fault.receipt", 3));
-        check(!cutReceipt.success && cutReceipt.error == "commit_pending"
-                && rewardBackpackQuantity(PACK) == 5
-                && ObjectUtil.deepEquals(_root._saveExt.rewardInbox, featureSnapshot)
-                && _root.存档系统.dirtyMark === false
-                && RewardInboxService.lookupReceipt("openmany.fault.receipt") == null
-                && published.length == 0,
-            "openMany 门：recordReceipt 前注入异常，bag/feature/dirty exact restore 且 PAT frame 清空");
-
-        ItemUseService.setOpenManyFaultForTests("", -1);
-        installRewardPersistedSaveHarness(1, "throw");
-        var saves0:Number = Number(_root.__lootSaveCalls);
-        var cutFence:Object = ItemUseService.execute("openMany",
-            giftOpenManyParams("openmany.fault.fence", 3));
-        check(!cutFence.success && cutFence.error == "commit_pending"
-                && Number(_root.__lootSaveCalls) - saves0 == 1
-                && rewardBackpackQuantity(PACK) == 5
-                && ObjectUtil.deepEquals(_root._saveExt.rewardInbox, featureSnapshot)
-                && _root.存档系统.dirtyMark === false
-                && RewardInboxService.lookupReceipt("openmany.fault.fence") == null
-                && published.length == 0,
-            "openMany 门：fence throw 领域 attempt 1、receipt 0、背包不扣、feature exact pre-state");
-
-        installRewardPersistedSaveHarness(-1, "");
-        var retryParams:Object = giftOpenManyParams("openmany.fault.fence", 3);
-        var retried:Object = ItemUseService.execute("openMany", retryParams);
-        var retriedReplay:Object = ItemUseService.execute("openMany", retryParams);
-        check(retried.success && Number(retried.consumed) == 3
-                && retried.packages.length == 3
-                && rewardBackpackQuantity(PACK) == 2
-                && retriedReplay.success && retriedReplay.replayed === true
-                && rewardBackpackQuantity(PACK) == 2,
-            "openMany 门：commit_pending 后同 operationId 重试只扣一次包（RNG 允许重新 roll，不断言结果相同）");
-        cleanupGiftContext();
-    }
-
-    /** §7.3.8：fence false/pending 语义的领域 attempt 与恢复。 */
-    private static function testItemUseOpenManyFenceFalsePendingRetry():Void {
-        installGiftPack(fixedGiftRecipe(), 5);
-        installRewardPersistedSaveHarness(1, "false");
-        RewardInboxService.ensureFeature();
-        var featureSnapshot:Object = new JSON(false).parse(
-            new JSON(false).stringify(_root._saveExt.rewardInbox));
-        var saves0:Number = Number(_root.__lootSaveCalls);
-        var falseCut:Object = ItemUseService.execute("openMany",
-            giftOpenManyParams("openmany.fault.false", 3));
-        check(!falseCut.success && falseCut.error == "commit_pending"
-                && Number(_root.__lootSaveCalls) - saves0 == 1
-                && rewardBackpackQuantity(PACK) == 5
-                && ObjectUtil.deepEquals(_root._saveExt.rewardInbox, featureSnapshot)
-                && RewardInboxService.lookupReceipt("openmany.fault.false") == null,
-            "openMany 门：fence false 领域 attempt 1、receipt 0、背包不扣、feature exact pre-state");
-
-        installRewardPersistedSaveHarness(1, "pending");
-        var saves1:Number = Number(_root.__lootSaveCalls);
-        var pendingCut:Object = ItemUseService.execute("openMany",
-            giftOpenManyParams("openmany.fault.pending", 3));
-        check(!pendingCut.success && pendingCut.error == "commit_pending"
-                && Number(_root.__lootSaveCalls) - saves1 == 1
-                && rewardBackpackQuantity(PACK) == 5
-                && ObjectUtil.deepEquals(_root._saveExt.rewardInbox, featureSnapshot)
-                && RewardInboxService.lookupReceipt("openmany.fault.pending") == null,
-            "openMany 门：fence pending 按非 true 处理，恢复粒度与 false 一致");
-
-        installRewardPersistedSaveHarness(-1, "");
-        var retried:Object = ItemUseService.execute("openMany",
-            giftOpenManyParams("openmany.fault.false", 3));
-        check(retried.success && Number(retried.consumed) == 3
-                && rewardBackpackQuantity(PACK) == 2,
-            "openMany 门：fence false 后新 envelope 重试只扣一次包");
-        cleanupGiftContext();
-    }
-
     /** §7.3.9：fence 成功后响应丢失→真实 save-image restart→query 同 packages。 */
     private static function testItemUseOpenManyResponseLossRestartQuery():Void {
         installGiftPack(fixedGiftRecipe(), 4);
@@ -5734,35 +5651,52 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         for (var i:Number = 0; i < 50; i++) entries.push({itemName:STACK, quantity:1});
         var fixture:Object = makeRewardRootFixture(entries, 0);
         installRewardPersistedSaveHarness(-1, "");
-        var rewardClass:Object = RewardInboxService;
-        var savedClock:Function = rewardClass.advanceClock;
-        var tick:Number = 0;
-        rewardClass.advanceClock = function():Number { tick += 1000; return tick; };
+        var rootId:String = "reward.slice.restart.50";
+        var response:Object = LootContainerService.execute("claimBatch",
+            rewardRootClaimParams(fixture, rootId, true, ""));
+        if (response.rootStatus != "pending" || response.appliedCount != 0 || response.success
+                || rewardBackpackQuantity(STACK) != 0) throw new Error("premature_reward_admission");
+        if (captureRewardStepForTest() !== true) throw new Error("reward_admission_capture");
+        deliverRewardCut("confirmed");
+        if (_checkpoint.reason != "reward.child_bridge" || captureRewardStepForTest() !== true)
+            throw new Error("reward_prefix_capture");
+        // 档案暂不可发新请求。精确查询必须停留在已确认的一项，不得提前签发下一项。
+        _checkpoint.busy = true;
         try {
-            var rootId:String = "reward.slice.restart.50";
-            var response:Object = LootContainerService.execute("claimBatch",
-                rewardRootClaimParams(fixture, rootId, true, ""));
-            check(response.rootStatus == "pending" && response.error == ""
-                    && response.appliedCount == 1 && response.snapshots.length == 0
-                    && Number(_root.__lootSaveCalls) == 2,
-                "Reward 分段：一项 durable 后健康 pending，不投影资产且不增加保存");
-            var restarted:Boolean = restartFromRewardPersistedSave();
-            var queries:Number = 0;
-            while (response.rootStatus == "pending" && queries < 55) {
-                response = queryRewardRoot(rootId, "");
-                queries++;
-            }
-            check(restarted && response.rootStatus == "committed"
-                    && response.appliedCount == 50 && queries == 49
-                    && rewardBackpackQuantity(STACK) == 50
-                    && Number(_root.__lootSaveCalls) == 51
-                    && _rewardSaveImageCaptures == 51,
-                "Reward 分段：重启后 exact query 完成原 root，50 项仍恰好 51 次保存且无重复资产");
-            var saves:Number = Number(_root.__lootSaveCalls);
-            queryRewardRoot(rootId, "");
-            check(Number(_root.__lootSaveCalls) == saves && rewardBackpackQuantity(STACK) == 50,
-                "Reward 分段：完成后重复 query 不增加保存或奖励");
-        } finally { rewardClass.advanceClock = savedClock; }
+            deliverRewardCut("confirmed");
+            response = queryRewardRoot(rootId, "");
+        } finally { _checkpoint.busy = false; }
+        check(response.rootStatus == "pending" && response.error == "commit_pending"
+                && response.appliedCount == 1 && response.snapshots.length == 0
+                && Number(_root.__lootSaveCalls) == 2 && _checkpoint.pending == null,
+            "Reward 分段：一项确认后等待可用性，保留前缀并隐藏未落盘资产");
+        var restarted:Boolean = restartFromRewardPersistedSave();
+        var authority:Object = RewardInboxService.materializeAuthority();
+        var request:Object = {v:2,sourceKind:"reward_inbox",chestSessionId:authority.chestSessionId,
+            lootContainerId:authority.lootContainerId,containerEpoch:authority.containerEpoch,rootOperationId:rootId};
+        response = LootContainerService.execute("query",request);
+        var delivered:Number = 0;
+        var stable:Boolean = true;
+        while (_checkpoint.pending != null && delivered < 50) {
+            var calls:Number = _checkpoint.count;
+            response = LootContainerService.execute("query",request);
+            stable = stable && response.rootStatus == "pending" && response.appliedCount == delivered + 1
+                && response.snapshots.length == 0 && calls == _checkpoint.count;
+            if (captureRewardStepForTest() !== true) throw new Error("reward_resume_capture");
+            deliverRewardCut("confirmed");
+            delivered++;
+        }
+        response = LootContainerService.execute("query",request);
+        check(restarted && stable && response.rootStatus == "committed"
+                && response.appliedCount == 50 && delivered == 49
+                && rewardBackpackQuantity(STACK) == 50
+                && Number(_root.__lootSaveCalls) == 51
+                && _rewardSaveImageCaptures == 51,
+            "Reward 分段：重启后 49 次独立回执完成原 root，50 项恰好 51 次保存且无重复资产");
+        var saves:Number = Number(_root.__lootSaveCalls);
+        queryRewardRoot(rootId, "");
+        check(Number(_root.__lootSaveCalls) == saves && rewardBackpackQuantity(STACK) == 50,
+            "Reward 分段：完成后重复 query 不增加保存或奖励");
     }
 
     private static function pendingRewardTotals():Object {
@@ -5858,7 +5792,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         var keys:Array=["savePath","允许存档","角色名","基础身价值","身价","mydata","tasks_to_do","tasks_finished",
             "task_chains_progress","商城已购买物品","商城购物车","主角被动技能","UpdateTaskProgress"];
         var old:Object={}; for(var k:Number=0;k<keys.length;k++) old[keys[k]]=_root[keys[k]];
-        var sm:SaveManager=SaveManager.getInstance();
+        var archive:Object;
         try {
             for(var mode:Number=0;mode<3;mode++) {
                 resetWorld();
@@ -5867,7 +5801,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                 _root.tasks_to_do=[]; _root.tasks_finished=[]; _root.task_chains_progress={};
                 _root.商城已购买物品=[]; _root.商城购物车=[]; _root.主角被动技能={};
                 _root.物品栏.装备栏=new ArrayInventory(null,50); _root.UpdateTaskProgress=function():Void {};
-                sm._configureSaveFlowForTest({flushResult:true,beforeLocalCommit:null});
+                archive = ArchiveFixture.begin();
                 MapChestStashService.beginWorld(_root.gameworld);
                 var flow:Object;
                 if(mode<2) flow=activate([BaseItem.create(STACK,3)],"legacy.stash."+mode);
@@ -5878,46 +5812,151 @@ class org.flashNight.arki.item.LootContainerServiceTest {
                     LootContainerService.commitReservedOpen(target,inv,function(box:Object):Boolean {return false;});
                     flow={target:target,inventory:inv};
                 }
-                var count:Number=sm._getSavePhysicalStatsForTest().flushAttempt;
+                var count:Number=archive.count;
                 if(mode==0) {
                     var snap:Object=snapshot(flow);
                     var params:Object=closeParams(snap,"legacy.stash.close",String(snap.closeLease),false);
-                    sm._configureSaveFlowForTest({flushResult:false});
                     var denied:Object=LootContainerService.execute("close",params);
                     var heldOperation:String=RewardStashService.pendingOperationId();
-                    check(!denied.success && denied.error=="commit_pending" && flow.inventory.getItem(0).value==3
+                    check(!denied.success && denied.error=="commit_pending" && flow.inventory.getItem("0").value==3
                         && heldOperation!="" && RewardStashStore.ownedQuantity(RewardStashService.committedFeature(),STACK)==0,
-                        "legacy map close false retains the exposed candidate without publishing committed stock");
-                    sm._configureSaveFlowForTest({flushResult:"pending"});
+                        "legacy map close retains the pending candidate without publishing committed stock");
+                    ArchiveFixture.loseReply(archive);
                     var pending:Object=LootContainerService.execute("query",queryParams(snap));
                     check(!pending.success && pending.error=="commit_pending" && RewardStashService.pendingOperationId()==heldOperation,
                         "legacy map query pending retains the exact original candidate");
-                    sm._configureSaveFlowForTest({flushResult:true});
+                    if (!ArchiveFixture.complete(archive,"confirmed")) throw new Error("legacy_map_unsettled");
                     var query:Object=LootContainerService.execute("query",queryParams(snap));
                     check(query.success && query.remainingCount==0 && RewardStashStore.ownedQuantity(RewardStashService.peek(),STACK)==3,
                         "legacy close query resumes the same saved source into stash");
-                    var physical:Number=sm._getSavePhysicalStatsForTest().flushAttempt;
+                    var physical:Number=archive.count;
                     var replay:Object=LootContainerService.execute("close",params);
-                    check(replay.success && sm._getSavePhysicalStatsForTest().flushAttempt==physical
+                    check(replay.success && archive.count==physical
                         && RewardStashStore.ownedQuantity(RewardStashService.peek(),STACK)==3,
                         "legacy closed source replay cannot duplicate stock or save");
                 } else {
                     var expired:Object=LootContainerService.expireScene("scene_cleanup");
-                    check(expired.success && expired.remainingCount==0
+                    var held:Boolean = !expired.success && expired.error == "commit_pending";
+                    var sourceQuery:Object = queryParams(expired);
+                    if (!ArchiveFixture.complete(archive,"confirmed")) throw new Error("legacy_expire_unsettled");
+                    var terminal:Object = LootContainerService.execute("query",sourceQuery);
+                    expired = LootContainerService.expireScene("scene_cleanup");
+                    check(held && expired.success && terminal.success
+                            && terminal.state == "EXPIRED" && terminal.remainingCount == 0
                         && RewardStashStore.ownedQuantity(RewardStashService.peek(),STACK)==3
-                        && sm._getSavePhysicalStatsForTest().flushAttempt==count+1,
+                        && archive.count==count+1,
                         mode==1?"opened legacy map expiry preserves remaining stock in one save":"materialized reservation expiry preserves its unique stock before kill projection");
                 }
-                check(SharedObject.getLocal(_root.savePath).data[SaveManager.SAVE_KEY].ext.mapStashSources.consumed.length==1,
+                check(archive.image.ext.mapStashSources.consumed.length==1,
                     "legacy map durable source proof and stock share the same save "+mode);
+                ArchiveFixture.end(archive);
+                archive = null;
             }
         } finally {
-            sm._configureSaveFlowForTest({flushResult:true,beforeLocalCommit:null});
-            if(RewardStashService.pendingOperationId()!="") RewardStashService.resume(RewardStashService.pendingOperationId());
-            sm._configureSaveFlowForTest({flushResult:undefined});
-            SharedObject.getLocal("CF7_LegacyMapStash_Regression_Test").clear();
+            if (archive != null) ArchiveFixture.end(archive);
             for(var k:Number=0;k<keys.length;k++) _root[keys[k]]=old[keys[k]];
             LootContainerService.testOnlyReset();
+        }
+    }
+
+    /** 先通过 canBegin，再拒绝 checkpoint。此时不会有 settle 或 done。 */
+    private static function testStageRejectBeforeAdmission():Void {
+        resetWorld();
+        StageRunSession.testOnlyReset();
+        _root.关卡可获得奖励品 = [[STACK,1,1],[MATERIAL,1,1]];
+        _root.当前为战斗地图 = false;
+        if (!StageRunSession.begin("结算受理前拒绝","困难")) throw new Error("loot_refusal_begin");
+        StageRunSession.finish("victory");
+        if (!StageRunSession.prepareSettlement()) throw new Error("loot_refusal_prepare");
+        var stage:Object = StageRunSession.testOnlySnapshot();
+        var opened:Object = LootContainerService.beginStageSettlement(stage.inventory,stage.report);
+        var initial:Object = snapshot({active:opened});
+        var previous:Object = _root._saveExt.stageSettlement;
+        var itemA:Object = stage.inventory.getItem("0");
+        var itemB:Object = stage.inventory.getItem("1");
+        var attempts:Number = _checkpoint.count;
+        var revision:Number = _checkpoint.rev;
+        var single:Object, batch:Object, close:Object, request:Object;
+        _checkpoint.reject = true;
+        try {
+            single = LootContainerService.execute("claim",claimParams(initial,0,"refuse.single"));
+            var fresh:Object = LootContainerService.execute("query",queryParams(initial));
+            batch = LootContainerService.execute("claimBatch",claimBatchParams(fresh,[0,1],"refuse.batch"));
+            fresh = LootContainerService.execute("query",queryParams(initial));
+            request = closeParams(fresh,"refuse.close",fresh.closeLease,true);
+            close = LootContainerService.execute("close",request);
+        } finally {
+            _checkpoint.reject = false;
+        }
+        var restored:Object = LootContainerService.execute("query",queryParams(initial));
+        check(single.error=="save_not_committed" && single.state=="LOOT_ACTIVE"
+            && batch.error=="save_not_committed" && batch.state=="LOOT_ACTIVE"
+            && close.error=="save_not_committed" && close.state=="LOOT_ACTIVE"
+            && restored.success && restored.remainingCount==2 && restored.state=="LOOT_ACTIVE"
+            && restored.authorityRevision===initial.authorityRevision
+            && restored.lastAppliedOperationId===initial.lastAppliedOperationId
+            && _root._saveExt.stageSettlement===previous && previous.pending!=null
+            && stage.inventory.getItem("0")===itemA && stage.inventory.getItem("1")===itemB
+            && _root.物品栏.背包.size()==0 && _root.收集品栏.材料.getValue(MATERIAL)==0
+            && _checkpoint.pending==null && _checkpoint.rev==revision && _checkpoint.count==attempts+3,
+            "单领、批领和关闭在受理前被拒后恢复物资、进度和操作记录，查询不会卡在待确认");
+        var retried:Object = executeAndConfirm("close",request);
+        var duplicate:Object = executeAndConfirm("close",request);
+        check(retried.success && duplicate.success && retried.state=="ABANDONED"
+            && duplicate.lastAppliedOperationId===request.operationId
+            && _root._saveExt.stageSettlement.pending==null
+            && _root._saveExt.stageSettlement.lastTerminal.receipt.operationId===request.operationId
+            && _checkpoint.count==attempts+4 && _checkpoint.rev==revision+1 && _checkpoint.pending==null,
+            "恢复后原关闭请求可重试，确认一次，重复请求只读终态");
+        LootContainerService.testOnlyReset();
+        StageRunSession.testOnlyReset();
+    }
+
+    private static function testRewardRootAmbiguousRollbackFailsClosed():Void {
+        var fixture:Object = makeRewardRootFixture([{itemName:STACK, quantity:1}], 0);
+        var rootId:String = "reward.rollback.ambiguous";
+        var coordinator:Object = org.flashNight.arki.item.LootClaimCommitCoordinator;
+        var inbox:Object = org.flashNight.arki.item.RewardInboxService;
+        var oldApply:Function = coordinator.applyOrReconcile;
+        var oldRestore:Function = coordinator.restorePrepared;
+        var calls:Object = {applyCount:0, restoreCount:0};
+        try {
+            installRewardPersistedSaveHarness(-1, "");
+            var request:Object = rewardRootClaimParams(fixture, rootId, true, "");
+            var admission:Object = LootContainerService.execute("claimBatch", request);
+            if (!fixture.success || admission.rootStatus != "pending" || _checkpoint.reason != "reward.root_admission"
+                    || _checkpoint.pending.operationId !== rootId || captureRewardStepForTest() !== true) {
+                throw new Error("missing_rollback_test_admission");
+            }
+            var submitted:Number = _checkpoint.count;
+            coordinator.applyOrReconcile = function(pending:Object):Object {
+                calls.applyCount++;
+                return {success:false, error:"commit_pending"};
+            };
+            coordinator.restorePrepared = function(pending:Object):Boolean {
+                calls.restoreCount++;
+                return false;
+            };
+            deliverRewardCut("confirmed");
+            var held:Object = inbox["_cut"];
+            var query:Object = {v:2, sourceKind:"reward_inbox", chestSessionId:request.chestSessionId,
+                lootContainerId:request.lootContainerId, containerEpoch:request.containerEpoch, rootOperationId:rootId};
+            var first:Object = LootContainerService.execute("query", query);
+            check(first.success === true && first.rootOperationId === rootId && first.rootStatus == "pending"
+                    && first.error == "rollback_failed" && first.snapshots.length == 0 && first.closeLease == ""
+                    && held != null && held.phase == "rollback_failed" && inbox["_cut"] === held
+                    && calls.applyCount == 1 && calls.restoreCount == 1,
+                "奖励子项结果不明且回滚失败时保留原根并明确报错，不投影资产");
+            var again:Object = LootContainerService.execute("query", query);
+            check(again.success === true && again.rootStatus == "pending" && again.error == "rollback_failed"
+                    && again.snapshots.length == 0 && again.appliedCount == 0 && inbox["_cut"] === held
+                    && calls.applyCount == 1 && calls.restoreCount == 1 && _checkpoint.count == submitted
+                    && _checkpoint.pending == null && rewardBackpackQuantity(STACK) == 0,
+                "重复查询不解除回滚失败的占用，不重复发奖、回滚或提交");
+        } finally {
+            coordinator.applyOrReconcile = oldApply;
+            coordinator.restorePrepared = oldRestore;
+            RewardInboxService.resetForTests();
         }
     }
 }

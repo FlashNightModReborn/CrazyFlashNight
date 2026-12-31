@@ -2,7 +2,8 @@
 param(
     [ValidateRange(1, 3600)]
     [int]$TimeoutSeconds = 240,
-    [switch]$SkipCompile
+    [switch]$SkipCompile,
+    [switch]$RunScale
 )
 
 $ErrorActionPreference = 'Stop'
@@ -20,6 +21,7 @@ $equipmentTuningPath = Join-Path $projectRoot `
 $questPath = Join-Path $projectRoot 'scripts\通信\通信_鸡蛋_任务系统.as'
 $taskRewardPath = Join-Path $projectRoot 'scripts\类定义\org\flashNight\arki\task\TaskRewardCommit.as'
 $rewardStashPath = Join-Path $projectRoot 'scripts\类定义\org\flashNight\arki\item\RewardStashService.as'
+$choiceRewardPath = Join-Path $projectRoot 'scripts\类定义\org\flashNight\arki\item\ChoiceRewardService.as'
 $npcExchangePath = Join-Path $projectRoot 'scripts\类定义\org\flashNight\arki\item\NpcItemExchangeService.as'
 $taskPanelPath = Join-Path $projectRoot `
     'scripts\类定义\org\flashNight\arki\task\TaskPanelService.as'
@@ -93,11 +95,17 @@ $playerAssetTransactionSource = Get-Content -LiteralPath `
 foreach ($dirtyContractToken in @(
         'public static function markDirtyRequired(saveOwner:Object):Void',
         'if (saveOwner == undefined || saveOwner == null)',
-        'saveOwner.dirtyMark = true;',
-        'if (saveOwner.dirtyMark !== true)')) {
+        'if (!org.flashNight.neur.Server.SaveManager.markDirtyForOwner(saveOwner))')) {
     if (-not $playerAssetTransactionSource.Contains($dirtyContractToken)) {
         throw "PlayerAssetTransaction 强制 dirty 合同缺失: $dirtyContractToken"
     }
+}
+
+$saveManagerPath = Join-Path $PSScriptRoot '类定义\org\flashNight\neur\Server\SaveManager.as'
+$saveManagerSource = Get-Content -LiteralPath $saveManagerPath -Raw -Encoding UTF8
+if ($saveManagerSource -notmatch 'function markDirtyForOwner\(owner:Object\):Boolean \{\s*if \(owner == null \|\| owner !== _root\.存档系统\) return false;[\s\S]{0,150}manager\.markDirty\(\);\s*return owner\.dirtyMark === true && owner === _root\.存档系统;' -or
+    $saveManagerSource -notmatch 'function markDirty\(\):Void \{[\s\S]{0,240}_dirtyGeneration\+\+;[\s\S]{0,170}_root\.存档系统\.dirtyMark = true;') {
+    throw "SaveManager 首写前必须核对同一 owner、推进变更号并读回标志"
 }
 
 $testLoaderTemplateSource = Get-Content -LiteralPath `
@@ -188,7 +196,7 @@ $productionBeginContracts = @(
     @{ Name = 'reward-stash'; Path = $rewardStashPath; ExpectedBeginCount = 1; RequiredTokens = @(
         'SaveManager.getInstance().beginRewardCommit(', 'PlayerAssetTransaction.begin(context)',
         'ItemUtil.capturePlayerAssetSnapshot()', 'ItemUtil.restorePlayerAssetSnapshot(',
-        'PlayerAssetTransaction.markDirtyRequired(', 'PlayerAssetTransaction.parkForDurable(',
+        'PlayerAssetTransaction.markDirtyRequired(', 'SaveManager.getInstance().commitRewardCandidate(operationId, reason, p.transaction, completed, p)',
         'PlayerAssetTransaction.finishDurable(p.transaction, true)',
         'PlayerAssetTransaction.finishDurable(p.transaction, false)',
         'finally { _pending = null; }') },
@@ -206,14 +214,12 @@ $productionBeginContracts = @(
         'catch (tradeInvalidateError)', 'buildPostCommitState = function(',
         'catch (postCommitStateError)', 'refreshDeferred:true',
         'capturePlayerAssetSnapshot()', 'restorePlayerAssetSnapshot(') },
-    @{ Name = 'kshop'; Path = $kshopPath; ExpectedBeginCount = 3; RequiredTokens = @(
+    @{ Name = 'kshop'; Path = $kshopPath; ExpectedBeginCount = 1; RequiredTokens = @(
         'catch (checkoutAssetError)', 'catch (claimAssetError)',
-        'catch (batchAssetError)', 'batchAttemptToken =',
-        'settleAfterException(', 'catch (checkoutMetricError)',
-        'catch (claimMetricError)', 'catch (checkoutSoundError)',
-        'catch (checkoutCatalogError)', 'catch (claimProjectionError)',
-        'claimAttemptToken =', 'refreshDeferred = true',
-        'capturePlayerAssetSnapshot()', 'restorePlayerAssetSnapshot(') },
+        'catch (batchAssetError)', 'ctx.transaction = org.flashNight.arki.item.PlayerAssetTransaction.begin(assetContext)',
+        'capturePlayerAssetSnapshot()', 'restorePlayerAssetSnapshot(ctx.assets)',
+        'PlayerAssetTransaction.settleAfterException(ctx.transaction, false)',
+        'PlayerAssetTransaction.finishDurable(ctx.transaction, committed)') },
     @{ Name = 'achievement'; Path = $achievementPath; ExpectedBeginCount = 1; RequiredTokens = @(
         'var rewardItems:Array = rewardsArr.length > 0',
         'var rewardPreflight:Object = ItemUtil.planRewardAcquire(rewardItems);',
@@ -235,11 +241,8 @@ $productionBeginContracts = @(
         '_root._saveExt.procurementPlans = ObjectUtil.clone(backup.procurementPlans);',
         'delete _root._saveExt.procurementPlans;',
         'private static function failAndRestore(', 'restoreState(backup);',
-        'backup.saveOwner.dirtyMark = true;', 'if (complete) return fail(errorCode);',
+        'SaveManager.markDirtyForOwner(backup.saveOwner);', 'if (complete) return fail(errorCode);',
         'PlayerAssetTransaction.settleAfterException(transaction, false);', 'return fail("commit_failed");') },
-    @{ Name = 'item-use'; Path = $itemUsePath; ExpectedBeginCount = 2; RequiredTokens = @(
-        'catch (openError)', 'PlayerAssetTransaction.settleAfterException(',
-        'restoreOpenState(', 'commit_pending') },
     @{ Name = 'item-util'; Path = $itemUtilPath; ExpectedBeginCount = 2; RequiredTokens = @(
         'catch (acquireError)', 'recoverAcquireDispatch();',
         'PlayerAssetTransaction.markDirtyRequired(',
@@ -331,8 +334,9 @@ foreach ($contract in $productionBeginContracts) {
         }
     }
 }
-if ($auditedProductionBeginCount -ne 32) {
-    throw "生产 PlayerAssetTransaction.begin 审计总数漂移: $auditedProductionBeginCount/32"
+# K 商城三条路径共享 shopContext，普通与自选开包委托 RewardStashService.begin。下方逐入口核对。
+if ($auditedProductionBeginCount -ne 28) {
+    throw "生产 PlayerAssetTransaction.begin 审计总数漂移: $auditedProductionBeginCount/28"
 }
 $expectedProductionBeginPaths = @($productionBeginContracts | ForEach-Object {
     [System.IO.Path]::GetFullPath($_.Path).Substring($projectRoot.Length + 1).Replace('\', '/')
@@ -354,7 +358,7 @@ if ($productionBeginPathDrift.Count -gt 0) {
         (($productionBeginPathDrift | Out-String).Trim()))
 }
 
-# 25 个直接持有领域 authority 的显式 caller 必须在首写前 fail-fast 标脏；
+# 25 个写入入口均须在首写前标脏。其中 23 个直接标脏，2 个通过 RewardStashService.begin。
 # preserve=true catch 的 receipt 已由逐写 finally 固化，因此异常清理必须先 settle，
 # 不能再让 dirty/receipt/索引修复异常把 frame 留给下一事务。装备调制仅投影已提交
 # receipt，不在本清单；制作拥有 exact snapshot，保留 restore -> finally settle(false)。
@@ -375,6 +379,16 @@ function Get-PlayerAssetRegion {
     return $source.Substring($start, $end - $start)
 }
 
+function Assert-PlayerAssetOrder {
+    param([string]$Region, [string]$Owner, [string[]]$Steps)
+    $code = $Region -replace '(?s)/\*.*?\*/|//[^\r\n]*', '' -replace '\s+', ' '
+    $previous = -1
+    foreach ($step in $Steps) {
+        $position = $code.IndexOf($step, [StringComparison]::Ordinal)
+        if ($position -le $previous) { throw "$Owner 顺序漂移或步骤缺失: $step" }
+        $previous = $position
+    }
+}
 $rawDirectDirtyPattern = '(?:_root|root)\.存档系统\.dirtyMark\s*=\s*true\s*;'
 $itemUtilTransactionRegion = Get-PlayerAssetRegion -Path $itemUtilPath `
     -StartToken 'public static function acquire(' `
@@ -404,12 +418,14 @@ $directAuthorityContracts = @(
     @{ Name='crafting'; Path=$craftingPath; Start='private static function executeCommit';
         End='private static function restoreState'; Dirty='PlayerAssetTransaction.markDirtyRequired(';
         FirstWrite='submitCraftingRequirements('; Catch=$null; DirtyExact=1 },
-    @{ Name='item-use-open'; Path=$itemUsePath; Start='private static function executeOpen';
-        End='private static function executeOpenMany'; Dirty='PlayerAssetTransaction.markDirtyRequired(';
-        FirstWrite='bag.addValue(String(source.slot), -1);'; Catch=$null; DirtyExact=1 },
-    @{ Name='item-use-open-many'; Path=$itemUsePath; Start='private static function executeOpenMany';
-        End='private static function executeConsume'; Dirty='PlayerAssetTransaction.markDirtyRequired(';
-        FirstWrite='bag.addValue(String(source.slot), -count);'; Catch=$null; DirtyExact=1 },
+    @{ Name='item-use-open'; Path=$itemUsePath; Start='private static function executeStashOpen(';
+        End='private static function replayOpen('; Dirty='if (!RewardStashService.begin(';
+        FirstWrite='source.inventory.addValue(String(source.slot), -count);'; DirtyExact=1;
+        StashReason='item_use.open_commit'; StashCatch='openError' },
+    @{ Name='choice-open'; Path=$choiceRewardPath; Start='public static function open(';
+        End='public static function choose('; Dirty='if (!RewardStashService.begin(';
+        FirstWrite='ChoiceRewardStore.ensure(store)'; DirtyExact=1;
+        StashReason='item_use.choice_open'; StashCatch='choiceError' },
     @{ Name='drug-slot'; Path=$drugPath; Start='public static function updateSlot';
         End='public static function selectDirectUseLane'; Dirty='PlayerAssetTransaction.markDirtyRequired(';
         FirstWrite='applyDrugEffect(root, itemName, physicalSlot);'; Catch='useError'; DirtyExact=1 },
@@ -427,13 +443,13 @@ $directAuthorityContracts = @(
         FirstWrite='this.applyTradeSales(plan.sales, saleContext);'; Catch='tradeAssetError'; DirtyExact=1 },
     @{ Name='kshop-checkout'; Path=$kshopPath; Start='商城WebView.finalizeCheckout = function';
         End='_root.gameCommands["shopCheckoutPreview"]'; Dirty='PlayerAssetTransaction.markDirtyRequired(';
-        FirstWrite='ItemUtil.acquire('; Catch='checkoutAssetError'; DirtyExact=1 },
+        FirstWrite='ItemUtil.acquire('; Catch='checkoutAssetError'; DirtyExact=1; ShopReason='shop.checkout' },
     @{ Name='kshop-claim'; Path=$kshopPath; Start='_root.gameCommands["shopClaim"]';
         End='_root.gameCommands["shopSaveCart"]'; Dirty='PlayerAssetTransaction.markDirtyRequired(';
-        FirstWrite='ItemUtil.singleAcquire('; Catch='claimAssetError'; DirtyExact=1 },
+        FirstWrite='ItemUtil.singleAcquire('; Catch='claimAssetError'; DirtyExact=1; ShopReason='shop.claim' },
     @{ Name='kshop-claim-batch'; Path=$kshopPath; Start='_root.gameCommands["shopClaimBatch"]';
         End='_root.gameCommands["shopTooltip"]'; Dirty='PlayerAssetTransaction.markDirtyRequired(';
-        FirstWrite='ItemUtil.acquire('; Catch='batchAssetError'; DirtyExact=1 },
+        FirstWrite='ItemUtil.acquire('; Catch='batchAssetError'; DirtyExact=1; ShopReason='shop.claim_batch' },
     @{ Name='pet-adopt'; Path=$petPath; Start='public static function handleAdopt';
         End='public static function handleDeploy'; Dirty='PlayerAssetTransaction.markDirtyRequired(';
         FirstWrite='_root.金钱 -= price;'; Catch='adoptError'; DirtyExact=1 },
@@ -468,6 +484,7 @@ $directAuthorityContracts = @(
         Catch='poisonCommitError'; DirtyExact=1 }
 )
 $auditedDirectDirtyCount = 0
+$auditedStashBeginCount = 0
 foreach ($contract in $directAuthorityContracts) {
     $region = Get-PlayerAssetRegion -Path $contract.Path `
         -StartToken $contract.Start -EndToken $contract.End
@@ -475,7 +492,8 @@ foreach ($contract in $directAuthorityContracts) {
     $firstWriteIndex = $region.IndexOf($contract.FirstWrite)
     $dirtyCount = ([regex]::Matches(
         $region, [regex]::Escape([string]$contract.Dirty))).Count
-    $auditedDirectDirtyCount += $dirtyCount
+    if ($contract.StashReason) { $auditedStashBeginCount += $dirtyCount }
+    else { $auditedDirectDirtyCount += $dirtyCount }
     if ($dirtyIndex -lt 0 -or $firstWriteIndex -lt 0 -or $dirtyIndex -gt $firstWriteIndex `
             -or $dirtyCount -ne [int]$contract.DirtyExact) {
         throw ("direct-authority dirty-before-write 合同缺失: {0}, dirty={1}, write={2}, count={3}/{4}" -f
@@ -483,6 +501,19 @@ foreach ($contract in $directAuthorityContracts) {
     }
     if ($region -match $rawDirectDirtyPattern) {
         throw "direct-authority 禁止 raw dirty owner 赋值: $($contract.Name)"
+    }
+    if ($contract.StashReason) {
+        Assert-PlayerAssetOrder $region $contract.Name @(
+            'if (!RewardStashService.begin(String(params.operationId), context, null, null)) return',
+            $contract.FirstWrite, 'PlayerAssetTransaction.recordItems("loss",',
+            ('catch (' + $contract.StashCatch + ') { return RewardStashService.cancel("invalid_reward_pack");'),
+            'return RewardStashService.end(fingerprint,', ('"' + $contract.StashReason + '", true)'))
+    }
+    if ($contract.ShopReason) {
+        $steps = @('.shopContext(resp,', 'if (ctx == null)', $contract.Dirty)
+        if ($contract.ShopReason -ne 'shop.checkout') { $steps += '.rotatePurchasedToken()' }
+        $steps += @($contract.FirstWrite, ('.submitShop(ctx, "' + $contract.ShopReason + '")'))
+        Assert-PlayerAssetOrder $region $contract.Name $steps
     }
     if ($contract.Catch -ne $null) {
         $catchToken = 'catch (' + [string]$contract.Catch + ')'
@@ -492,7 +523,9 @@ foreach ($contract in $directAuthorityContracts) {
             throw "无法定位 direct-authority catch: $($contract.Name)"
         }
         $catchBody = $region.Substring($catchIndex, $throwIndex - $catchIndex)
-        $settleIndex = $catchBody.IndexOf('settleAfterException(')
+        # K 商城异常统一委托 rejectShop。下方核对其恢复与结算次序。
+        $settle = if ($contract.ShopReason) { '.rejectShop(ctx, "not_committed");' } else { 'settleAfterException(' }
+        $settleIndex = $catchBody.IndexOf($settle)
         if ($settleIndex -lt 0) {
             throw "direct-authority catch 未结算 frame: $($contract.Name)"
         }
@@ -507,8 +540,8 @@ foreach ($contract in $directAuthorityContracts) {
 if ($directAuthorityContracts.Count -ne 25) {
     throw "direct-authority caller 审计清单漂移: $($directAuthorityContracts.Count)/25"
 }
-if ($auditedDirectDirtyCount -ne 25) {
-    throw "direct-authority central dirty 调用清单漂移: $auditedDirectDirtyCount/25"
+if ($auditedDirectDirtyCount -ne 23 -or $auditedStashBeginCount -ne 2) {
+    throw "首写前标脏调用漂移: direct=$auditedDirectDirtyCount/23, reward=$auditedStashBeginCount/2"
 }
 $drugSource = Get-Content -LiteralPath $drugPath -Raw -Encoding UTF8
 $drugEffectHelper = Get-PlayerAssetRegion -Path $drugPath `
@@ -540,15 +573,40 @@ foreach ($token in $questOrder) {
 }
 $stashBegin = Get-PlayerAssetRegion -Path $rewardStashPath `
     -StartToken 'public static function begin(' -EndToken 'public static function end('
-# Root 上的候选投影可回滚；真实提交的 owner 是 SaveManager reward candidate。
-$stashOrder = @('assets:ItemUtil.capturePlayerAssetSnapshot()',
-    'SaveManager.getInstance().beginRewardCommit(', 'PlayerAssetTransaction.begin(context)',
-    '_root._saveExt = candidateExt;', 'PlayerAssetTransaction.markDirtyRequired(')
-$stashPrevious = -1
-foreach ($token in $stashOrder) {
-    $position = $stashBegin.IndexOf($token)
-    if ($position -le $stashPrevious) { throw "Reward candidate owner/snapshot 顺序漂移: $token" }
-    $stashPrevious = $position
+# 领域保存原事务，只有 SaveManager 在锁定原槽位后、冻结快照前将它挂起。
+Assert-PlayerAssetOrder $stashBegin 'RewardStashService.begin' @(
+    'assets:ItemUtil.capturePlayerAssetSnapshot()',
+    'SaveManager.getInstance().beginRewardCommit(operationId, resolveDomain, null)',
+    '_pending.transaction = PlayerAssetTransaction.begin(context)',
+    'PlayerAssetTransaction.markDirtyRequired(snapshot.assets.save)', '_root._saveExt = candidateExt;')
+$stashEnd = Get-PlayerAssetRegion -Path $rewardStashPath `
+    -StartToken 'public static function end(' -EndToken 'private static function completed('
+Assert-PlayerAssetOrder $stashEnd 'RewardStashService.end' @(
+    'if (_pending.submitted)', 'var p:Object = _pending;', 'p.submitted=true;',
+    'RewardStashStore.recordCommit(', 'SaveManager.getInstance().commitRewardCandidate(operationId, reason, p.transaction, completed, p)')
+$rewardCommit = Get-PlayerAssetRegion -Path $saveManagerPath `
+    -StartToken 'public function commitRewardCandidate(' -EndToken 'public function cancelRewardCommit('
+Assert-PlayerAssetOrder $rewardCommit 'SaveManager.commitRewardCandidate' @(
+    'var c:Object = _rewardCandidate;', 'c.operationId !== operationId || !sameBinding(c)',
+    'beginCheckpoint(reason, {kind:kind, operationId:operationId, transaction:transaction, done:done, context:context}, c)')
+$checkpoint = Get-PlayerAssetRegion -Path $saveManagerPath `
+    -StartToken 'private function beginCheckpoint(' -EndToken 'private function freezeAttempt('
+Assert-PlayerAssetOrder $checkpoint 'SaveManager.beginCheckpoint' @(
+    '!PlayerAssetTransaction.canCapture(options.transaction)', 'transaction:options.transaction',
+    '_active = a;', '_pending = null;',
+    'if (a.transaction != null && !PlayerAssetTransaction.parkForDurable(a.transaction)) { _active = null; _pending = a.batch; return "busy"; }',
+    'freezeAttempt(a);', 'sendExchange(a, false);')
+$stashResolve = Get-PlayerAssetRegion -Path $rewardStashPath `
+    -StartToken 'private static function resolveDomain(' -EndToken 'private static function captureProgress('
+Assert-PlayerAssetOrder $stashResolve 'RewardStashService.resolveDomain' @(
+    'if (!committed)', 'if (_root.存档系统 !== p.before.assets.save) return false;',
+    'if (!ItemUtil.restorePlayerAssetSnapshot(p.before.assets, p.candidateExt)) return false;',
+    'restoreProgress(p.before.progress);', 'if (committed)', 'PlayerAssetTransaction.finishDurable(p.transaction, true)',
+    'if (!committed) PlayerAssetTransaction.finishDurable(p.transaction, false)', 'finally { _pending = null; }')
+$parkPattern = 'PlayerAssetTransaction\s*\.\s*parkForDurable\s*\('
+if ((Get-Content -LiteralPath $rewardStashPath -Raw -Encoding UTF8) -match $parkPattern -or
+        ([regex]::Matches($saveManagerSource, $parkPattern)).Count -ne 1) {
+    throw 'RewardStashService 不得自行挂起事务，SaveManager 必须独占一次 parkForDurable'
 }
 
 # 战宠升级阈值函数属于可扩展旧 UI 回调，必须在 begin/dirty/扣石之前完成。
@@ -563,18 +621,46 @@ if ($petLevelBeginIndex -lt 0 -or $petLevelThresholdIndex -lt 0 `
     throw '战宠升级下一阈值计算未前置到玩家物资 frame/扣石之前'
 }
 
-# checkout/claim durability 必须在显式 frame 内、commit 之前用显式 durable fence
-# 确认落盘（存盘风暴止血专项 A①）；flush 失败必须 exact restore 并以
-# commit_pending 交 Web bulkQuery 对账，不得回到 receipt 先行、存盘后补的旧窗口。
+# v1 只读旧回执，单开和多开都经 v2 统一候选。自选包在同一准入下独立扣单件。
+$itemUseSource = Get-Content -LiteralPath $itemUsePath -Raw -Encoding UTF8
+Assert-PlayerAssetOrder $itemUseSource 'ItemUseService' @(
+    'if (commandName == "open") return replayOpen(params);',
+    'if (commandName == "openMany") return replayOpenMany(params);',
+    'else result = executeStashOpen(commandName, params);',
+    'if (commandName != "stashOpen" && commandName != "stashOpenMany") return false;',
+    'var count:Number = commandName == "stashOpenMany" ? Number(params.count) : 1;',
+    'return ChoiceRewardService.open(params, source, recipe.pool, fingerprint);',
+    'source.inventory.addValue(String(source.slot), -count);', 'RewardStashService.admit(items, true, true, context)')
+$choiceOpen = Get-PlayerAssetRegion -Path $choiceRewardPath `
+    -StartToken 'public static function open(' -EndToken 'public static function choose('
+Assert-PlayerAssetOrder $choiceOpen 'ChoiceRewardService.open' @(
+    'RewardStashService.begin(', 'saved.sequence++;', 'source.inventory.addValue(String(source.slot), -1);',
+    'PlayerAssetTransaction.recordItems("loss",')
+
+# K 商城三种命令共用冻结、完成入口；在收到同一笔提交凭证之前不得释放回执。
 $kshopSource = Get-Content -LiteralPath $kshopPath -Raw -Encoding UTF8
+$shopLifecycle = Get-PlayerAssetRegion -Path $kshopPath `
+    -StartToken '商城WebView.shopContext = function' -EndToken '_root.gameCommands["shopPanelOpen"]'
+Assert-PlayerAssetOrder $shopLifecycle 'KShop' @(
+    'canBeginCheckpoint()', 'ItemUtil.capturePlayerAssetSnapshot()', 'PlayerAssetTransaction.begin(assetContext)',
+    '商城WebView.restoreShop = function', 'this.purchasedToken = ctx.token;', 'ItemUtil.restorePlayerAssetSnapshot(ctx.assets)',
+    '商城WebView.rejectShop = function', 'ctx.accepted === true || ctx.transaction.state == "durable_pending" || !this.restoreShop(ctx)',
+    'PlayerAssetTransaction.settleAfterException(ctx.transaction, false)', 'if (ctx.transaction.state != "rolled_back") return resp;',
+    '商城WebView.submitShop = function', 'kind:"asset", operationId:ctx.operation.id, attempt:1, transaction:ctx.transaction',
+    'context:ctx, settle:this.settleShop, done:this.finishShop', 'ctx.accepted = result === "pending";',
+    '商城WebView.settleShop = function', 'if (!view.restoreShop(ctx)) return false;',
+    'PlayerAssetTransaction.finishDurable(ctx.transaction, committed)', 'ctx.settled = status;',
+    '商城WebView.finishShop = function', 'proof.operationId !== ctx.operation.id', 'proof.saveId !== ctx.operation.saveId',
+    'view.pendingShop = null;', 'if (status == "confirmed") { view.projectShop(ctx); }',
+    '商城WebView.projectShop = function', 'catch (projectionError)', 'resp.refreshDeferred = true;',
+    'catch (soundError)', 'catch (metricError)')
 $npcShopSource = Get-Content -LiteralPath $npcShopPath -Raw -Encoding UTF8
-if (([regex]::Matches($kshopSource,
-            'PlayerAssetTransaction\.flushStrongSaveNow\s*\(')).Count -ne 3 -or
-        ([regex]::Matches($kshopSource,
-            'PlayerAssetTransaction\.requestStrongSave\s*\(')).Count -ne 0 -or
-        ([regex]::Matches($kshopSource, 'error\s*=\s*"commit_pending"')).Count -ne 3 -or
-        $kshopSource -match '_root\.强制存盘\s*\(') {
-    throw 'KShop checkout/claim 缺少 commit 前显式 durable fence 或 commit_pending 恢复出口'
+if (([regex]::Matches($kshopSource, '\.submitShop\(ctx,\s*"shop\.(checkout|claim|claim_batch)"')).Count -ne 3 -or
+    ([regex]::Matches($kshopSource, '\.checkpoint\(reason,\s*\{')).Count -ne 1 -or
+    $kshopSource -notmatch 'PlayerAssetTransaction\.finishDurable\(ctx\.transaction,\s*committed\)' -or
+    $kshopSource -notmatch 'error\s*=\s*"commit_pending"' -or
+    $kshopSource -match '(PlayerAssetTransaction\.(flushStrongSaveNow|requestStrongSave)|_root\.强制存盘)\s*\(') {
+    throw 'KShop 必须将三种命令交给同一检查点，在确认后结束原事务并提供未决查询'
 }
 if (([regex]::Matches($npcShopSource,
             'PlayerAssetTransaction\.requestStrongSave\s*\(')).Count -ne 1 -or
@@ -722,12 +808,12 @@ $focusedRun = @{
         'scripts\通信\通信_鸡蛋_任务系统.as'
     )
     ExpectedTracePatterns = @(
-        '(?m)^PlayerAssetTransactionTest Tests Passed: 115\r?$'
+        '(?m)^PlayerAssetTransactionTest Tests Passed: 119\r?$'
         '(?m)^PlayerAssetTransactionTest Tests Failed: 0\r?$'
         '(?m)^ItemUtilSnapshotTest Tests Passed: 12\r?$'
         '(?m)^ItemUtilSnapshotTest Tests Failed: 0\r?$'
     )
-    SuccessSummary = 'PlayerAssetTransaction core 115/115; exact asset snapshots 12/12; Quest durable finality follows in RewardStash 198/198'
+    SuccessSummary = 'PlayerAssetTransaction core 119/119; exact asset snapshots 12/12; Quest durable finality follows in RewardStash 209/209'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }
@@ -735,7 +821,9 @@ $focusedRun = @{
 
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 if (-not $SkipCompile) {
-    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'run-reward-stash-tests.ps1') -TimeoutSeconds $TimeoutSeconds
+    $rewardArgs = @('-TimeoutSeconds', [string]$TimeoutSeconds)
+    if ($RunScale) { $rewardArgs += '-RunScale' }
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'run-reward-stash-tests.ps1') @rewardArgs
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'run-npc-item-exchange-tests.ps1') -TimeoutSeconds $TimeoutSeconds
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

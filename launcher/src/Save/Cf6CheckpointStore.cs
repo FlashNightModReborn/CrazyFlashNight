@@ -15,21 +15,20 @@ namespace CF7Launcher.Save
     // Each map owns its first durable entry. Replaying a map never replaces that entry.
     internal sealed class Cf6CheckpointStore
     {
-        private static readonly Regex RunSlot = new(@"\Abookrun_[0-9a-f]{24}\z", RegexOptions.CultureInvariant);
         private static readonly string[] Maps = new[] { "TUTORIAL" }.Concat(Enumerable.Range(1, 20)
             .Select(i => "A" + i.ToString("00", CultureInfo.InvariantCulture))).ToArray();
         private static readonly UTF8Encoding Utf8 = new(false, true);
         private const int MaxBytes = 8 * 1024 * 1024;
         private readonly string _directory;
 
-        internal Cf6CheckpointStore(string projectRoot)
+        internal Cf6CheckpointStore(string savesDir)
         {
-            _directory = Path.Combine(CF7Launcher.Config.DevSwfBackend.StateRoot(projectRoot), "saves", "book-checkpoints");
+            _directory = Path.Combine(savesDir, "book-checkpoints");
         }
 
         internal static bool IsMap(string id) => Array.IndexOf(Maps, id) >= 0;
         private static string Str(JToken t) => t?.Type == JTokenType.String ? (string)t : null;
-        // AMF0 represents every Number as a double, JSON shadow may encode the same number as an integer.
+        // AMF0 represents every Number as a double, JSON may encode the same number as an integer.
         private static bool Integer(JToken t, long min, long max)
         {
             if (t?.Type != JTokenType.Integer && t?.Type != JTokenType.Float) return false;
@@ -42,7 +41,7 @@ namespace CF7Launcher.Save
 
         private static bool Enrollment(JObject active) => active != null && Str(active["bookId"]) == "cf6-sting"
             && (Str(active["routeId"]) == "historical" || Str(active["routeId"]) == "type61")
-            && RunSlot.IsMatch(Str(active["slot"]) ?? "") && BookshelfTask.IsPermanentSlot(Str(active["originSlot"]))
+            && SaveSlotKey.IsRunSlot(Str(active["slot"])) && BookshelfTask.IsPermanentSlot(Str(active["originSlot"]))
             && Integer(active["seed"], 1, 2147483646) && Integer(active["startedAt"], 1, 9007199254740991L);
 
         private static bool Valid(JObject active, string map, JObject body)
@@ -146,15 +145,23 @@ namespace CF7Launcher.Save
         }
 
         // Called only after the archive has verified the permanent settlement and tombstoned this run.
-        internal static void Retire(string savesDirectory, string slot)
+        internal static void Retire(string savesDirectory, JObject owner)
         {
-            if (!RunSlot.IsMatch(slot ?? "")) return;
-            string parent = Path.Combine(savesDirectory, "book-checkpoints");
-            string directory = Path.Combine(parent, slot);
-            if (!Directory.Exists(directory) || (File.GetAttributes(parent) & FileAttributes.ReparsePoint) != 0
-                || (File.GetAttributes(directory) & FileAttributes.ReparsePoint) != 0) return;
-            foreach (string map in Maps) File.Delete(Path.Combine(directory, map + ".ckpt"));
-            if (!Directory.EnumerateFileSystemEntries(directory).Any()) Directory.Delete(directory);
+            string slot = Str(owner?["slot"]);
+            if (!SaveSlotKey.IsRunSlot(slot)) throw new InvalidDataException("Invalid checkpoint run");
+            var store = new Cf6CheckpointStore(savesDirectory);
+            string directory = Path.Combine(store._directory, slot);
+            if (!LegacySaveImporter.CheckBackupPath(directory)) return;
+            if (!Enrollment(owner)) throw new InvalidDataException("Unexpected checkpoint owner");
+            foreach (string path in Directory.EnumerateFileSystemEntries(directory))
+            {
+                string map = Path.GetFileNameWithoutExtension(path);
+                if (!IsMap(map) || path != store.MapFile(owner, map) || !LegacySaveImporter.CheckBackupPath(path))
+                    throw new InvalidDataException("Unexpected checkpoint path");
+                store.Read(owner, map);
+                File.Delete(path);
+            }
+            Directory.Delete(directory);
         }
     }
 }

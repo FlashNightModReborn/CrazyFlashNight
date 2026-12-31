@@ -169,7 +169,7 @@ AS2 必须证明目标只扫描一次、来源/目标各一次 revision 与 inde
 
 - `ArrayInventoryIndexTest` 31/31（All/Shared，机器钉死；同步通知、可变视图隔离、callback 快照与 rollback）。
 - `EquipmentInventoryTest` 28/28（机器钉死）。
-- `InventoryPanelServiceTest` 198/198。
+- `InventoryPanelServiceTest` 199/199。
 - `CraftingPanelServiceTest` 235/235 + `SynthesisIndexTest` 18/18。
 - `NpcShopPanelServiceTest` 163/163。独立 Npc 和 All 入口没有 Bootstrap 协商，测试模板仅在夹具期间启用 `LegacySettingsAdmissionFixture` 并在 `finally` 还原。游戏实机使用真实设置准入。
 
@@ -279,13 +279,13 @@ C# 侧对应 `launcher/tests/Tasks/StageSelectTaskTests.cs`（exact instance 绑
 
 **Stage Select 进入/关闭传输合同**：进入回包须跨淡出保持 exact `callId`，关闭须先同步投递再销毁，transport false/throw 时保留面板、busy/pending 与重试权。
 
-**主时间轴 82–125 启动前门迁移门**：Host 必跑 `launcher/tests/run_tests.ps1`，角色创建/槽位定向至少覆盖 `GameLaunchFlowCharacterCreateTests|ArchiveCommandHandlerRenameTests|SaveSlotCatalogTests|RebuildBackupStoreTests`；
+**主时间轴 82–125 启动前门迁移门**：Host 必跑 `launcher/tests/run_tests.ps1`，角色创建/槽位定向至少覆盖 `GameLaunchFlowCharacterCreateTests|ArchiveCommandHandlerRenameTests|SaveSlotCatalogTests|JsonSaveStoreTests|ArchiveTaskJsonTests|LegacySaveImporterTests`；
 timer 用例必须证明 title 与 scene 分相、草稿编辑无 deadline、durable-before-Ready、普通读档 entry 后 fail-closed、exact SceneReady/reset/error 后迟到 callback 无效。
 Web 必跑 `node tools/run-bootstrap-character-create-harness.js --browser edge`、`node tools/run-bootstrap-harness.js --browser edge`、`node tools/run-hairdresser-harness.js --browser edge` 与 `node tools/test-agent-entry-contract.js`；
 建角矩阵至少覆盖 1920×1080、1600×900、1366×768、1024×576、`uiFontScale=1.35/1.75/1.9`、DOM 全屏往返与 reduced-motion，并守住固定居中 `1024×576` 逻辑画布、全屏不重排/纸娃娃不拉伸、三步零页面滚屏、准备期完整遮罩/inert/零焦点、既有 PM19 V2 背景建角全程暂停调度且保留棋盘、不另叠加加载图形、snapshot + renderer 严格元数据 + canvas 至少 501 个非透明像素 + 双 rAF 才开放、显式失败/12 秒期限只降级展示且不触发 Flash/scene timeout、
 cancel/reopen 迟到回调不揭页、显示名跟随/覆盖/恢复、标题右侧三步指示、角色名主标题、左侧唯一身高、隐藏但贯穿 exact wire 的脸型、三个装备槽 + 当前槽共享候选池、紧凑/完整密度持久化且零业务 RPC、完整卡片放大且名称/选中态不冲突、装备真实 icon alias/富注释/零 hover RPC、发型单槽 + 两种密度全量 77 项/完整模式候选池内部滚动/重复项与绝对 source index 保留/可辨识短名且 raw 名仅留 ARIA/注释、难度统一有界 `PanelTooltip` 与 Esc 先关注释、确认页难度/摘要双列且默认显示名不重复。
 AS2 必跑 `scripts/run-character-creation-tests.ps1`（机器钉死 40/40）、`scripts/run-character-build-tests.ps1`，触及建角服务时 fresh publish `-Target publish`；触及主 XFL 时另 fresh publish `-Target main`，并跑 XFL audit / rename dry-run / fix-includes dry-run、linkage scanner 与 FFDec frame script 复核。
-自动协议、布局、TestLoader 与 publish artifact 都不代签真实 WebView2→Flash 场景、显示观感、IME 手感、滑块/图标触感、长注释遮挡、普通读档、新建 durable 后重启读回、重建备份/旧 SOL 保护或重复显示名辨识。人类验收前状态只能到 exact isolated `candidate_built/candidate_executed`；验收通过前不得请求云端共识、promotion、部署或二进制推送。
+自动协议、布局、TestLoader 与 publish artifact 都不代签真实 WebView2→Flash 场景、显示观感、IME 手感、滑块/图标触感、长注释遮挡、普通读档、新建 durable 后重启读回、重建历史/旧档原件保护或重复显示名辨识。人类验收前状态只能到 exact isolated `candidate_built/candidate_executed`；验收通过前不得请求云端共识、promotion、部署或二进制推送。
 
 **大学/车库选关返回**：地图/结算 runner 的 StageRunSessionTest 覆盖大学共享车库选关页、snapshot/子页保留根场景、同场景关闭与显式车库跳转（现役机器钉死总项见 [持久写与恢复](#save) 的 map-loot 段）。Web 使用既有 `node tools/run-stage-select-harness.js --viewport 1024x576`，专项可加 `--case runtime-college-return`。测试与编译最终结果只读 [问题登记](../docs/已知问题登记-2026-09-09.md)，未完成的正式入口旅程不由 fixture 代签。
 
@@ -312,8 +312,8 @@ Settings 必须是 36 行、`keySchemaVersion=2`，保留历史占用 `6` 的动
 
 Settings 写锁存/迟到 snapshot 的持久写合同见 [持久写与恢复](#save)。
 
-**Settings authority v2 增量门**（最后核对代码基线：commit `80ec29beda236eb26de37885383e7c2e837cf8d8` 加本批未提交修复）：运行 `scripts/run-settings-authority-model-tests.ps1`、`scripts/run-settings-components-tests.ps1` 与 `scripts/run-settings-storage-boundary-tests.ps1`。存储入口依次使用独立 SaveManager、reward 与 native SOL TestLoader 闭包，按各 runner 的精确 suite 断言取证；不能把循环引用导致的组合闭包继承失败当成生产库存结论，也不能减断言绕过。独立自有 editor 由入口记录身份并通过既有编译协议关闭；原始失败 SWF、Compiler、Output/trace 和 SOL 不覆盖。
-Host 另覆盖 `SettingsAuthorityTaskTests`、`SettingsColdRecoveryTests`，检查 journal 先落盘再发业务、仅保存重试、晚到 exact 终态清理原回调且不触碰新 owner。真实 raw SOL 冷读与新旧候选矩阵使用 [settings recovery smoke](../tools/settings-recovery-smoke/README.md) 的自有槽；未来 schema/非整数等反例必须阻断，不合格旧版不得成为业务回滚候选。浏览器、冷读与候选启动分别记证，不代签真实 Bridge 的重开/重启或收费奖励旅程。
+**Settings authority v2 增量门** 必跑 `scripts/run-settings-authority-model-tests.ps1`、`scripts/run-settings-components-tests.ps1` 与 `scripts/run-settings-storage-boundary-tests.ps1`。存储入口依次运行独立 SaveManager 与 reward TestLoader 闭包，按各 runner 的精确断言取证。SaveManagerTest 内的 ArchiveBootstrapTest 另核对 17 项启动包与弹药快照断言。保留独立宿主身份、原始失败 SWF、编译日志与 trace，只通过既有协议关闭自有 editor。
+Host 以 `SettingsAuthorityTaskTests` 检查写入身份、晚到终态与新 owner 隔离，以 `SettingsRecoveryGateTests` 验证 JSON 当前设置投影，以 `LegacySaveImporterTests` 验证旧 SOL 只读导入。使用 [候选冷读探针](../tools/settings-recovery-smoke/README.md) 在隔离槽内写入并跨进程核对真实 JSON 文件。未来及非整数回执版本均须阻断。不合格旧版不得成为业务回滚候选。浏览器、Flash、候选冷读与真实 Bridge 的重开、重启和付费奖励旅程分别记证。
 
 新增或修改公开 Web 可写设置字段时，字段权威与白名单边界归 [运行时配置节](../launcher/README.md#运行时配置) 的用户偏好注册表：公开 Web 写入必须经 `config_set` 白名单，Host-only 字段不得因前端同名而获得写权限；注册表与面板注册的精确集合由文档巡检机器门核对，新增字段须同步登记。
 
@@ -321,9 +321,9 @@ Host 另覆盖 `SettingsAuthorityTaskTests`、`SettingsColdRecoveryTests`，检�
 ### 角色构筑与装备调制（Web/Host/AS2）
 
 **focused 入口**：`powershell -ExecutionPolicy Bypass -File scripts/run-character-build-tests.ps1 -TimeoutSeconds 360`（视 runner 当前参数）。
-tracked template 顺序执行 `SaveManagerTest`、`EquipmentInventoryTest`、`InventoryPanelServiceTest`、`CharacterBuildTransactionSpikeTest`、`CharacterBuildServiceTest` 与 `PlayerInfoProviderTest`（当前另含 `RuntimeEquipmentProjectionTest`，以 runner 脚本为准），守 SaveManager 的 dirty/成功标志/异常复位与 `sv:1→sv:2|sv:3`、
+现役模板运行 `SaveManagerTest`、`EquipmentInventoryTest`、`InventoryPanelServiceTest`、`CharacterBuildTransactionSpikeTest`、`RuntimeEquipmentProjectionTest`、`CharacterBuildServiceTest`、`PlayerInfoProviderTest` 和 `PlayerStatLifecycleTest`。覆盖 SaveManager 的变更序号、确认、拒绝及未知结果查询，
 EquipmentInventory 的 11 槽白名单/原始 mutation revision/无事件事务、背包 lease/candidate projection、跨容器事务反例、角色构筑 session generation/state/live 签名/药剂 revision/finalize 反例，以及旧 `populatePlayerInfo` 的 40+ 字段面和现役 snapshot 的 **9 组 47 行 exact rows**、稳定顺序、极端/缺 hero fail-closed、legacy renderer parity 和称号受限 spans/恶意畸形标签降级。
-六套汇总只要求动态的非零通过项与 `0 failed`（SaveManager 另要求 `passed/total` 相等）；该 runner 的 ExpectedTracePatterns 只钉非零通过，不钉具体数，文本中的合计计数均为各轮历史证据。`-SkipCompile` 仅验证 tracked suite/template/附加 AS2 源、UTF-8 BOM、精确 start/complete marker 与 scratch 恢复事务，不是 Flash 行为或编译通过证据。
+各套汇总只要求动态的非零通过项与 `0 failed`（SaveManager 另要求 `passed/total` 相等）；该 runner 的 ExpectedTracePatterns 只钉非零通过，不钉具体数，文本中的合计计数均为各轮历史证据。`-SkipCompile` 仅验证 tracked suite/template/附加 AS2 源、UTF-8 BOM、精确 start/complete marker 与 scratch 恢复事务，不是 Flash 行为或编译通过证据。
 
 **Web 领域必跑**：
 
@@ -341,7 +341,7 @@ EquipmentInventory 的 11 槽白名单/原始 mutation revision/无事件事务�
 - `node tools/test-equipment-tuning-model.js`
 - `node tools/test-inventory-runtime.js`
 - `node tools/test-inventory-workbench-modules.js`
-- `node tools/test-safe-exit-web.js`
+- `launcher/tests/run_tests.ps1 -Filter 'FullyQualifiedName~LauncherCommandRouterTests|FullyQualifiedName~SafeExitPanelWidgetTests'`
 - Equipment Tuning opener/preview/commit Gate 合同：`node tools/equipment-tuning/run-checks.js`（含 `PG-TUNE-PREVIEW` 与 `PG-TUNE-E2E` 纯离线正负例）。
 - 共享生命周期/相机：`node tools/test-workbench-lifecycle.js`、`node tools/test-workbench-focus.js`、`node tools/test-workbench-focus-integration.js`、`node tools/test-workbench-components.js`、`node tools/test-workbench-inspection-viewport.js`。
 - 视觉/组合：`node tools/check-workbench-css-bundle.js`、`node tools/audit-workbench-ui.js --strict-warnings`、`node tools/run-equipment-tuning-harness.js`、`node tools/run-character-build-harness.js`、`node tools/run-character-build-workbench-harness.js`、`node tools/run-character-build-dressup-harness.js`、
@@ -382,7 +382,7 @@ entry/session/panel/target/scope/request generation fence 必须阻止迟到复�
 最终 initData 不含 `trainerSession/canReturnTrainer`，不创建或恢复教师 session，只管理自身技能；pending/active manage 都不能被教师请求抢占，迟到教师须拒绝并 cleanup。stale/foreign/duplicate、close/retire/navigation/recovery 失败不得越过 Character fence，Host 禁止直调 `OpenPanel("skills")`。
 反向 Skills → Character Build 固定覆盖 Character 来源 exact manage 才显示显式返回、与 trainer return 互斥、strict `navigate_character_build`、ordinary `×`/Esc/backdrop 不返回、visual-idle 与 Skill coordinator-settled 两门乱序恰好消费一次、write/reconcile/cleanup 非 idle 禁止返回、workbench exact tuple 与完整 baseline；
 前向 admission/Host rejection 只允许一次 rollback 或一次 toast，旧 timeout 在 lifecycle epoch 或更新 intent 后必须静默失效。`PreparationNavigationV1` 默认 `true` 时 Native HUD 显示「游戏 / 整备 / 辅助 / 系统」四行，整备六项目标与 Character 菜单同源；显式 `false` 或非法配置必须成套恢复旧导航 presentation/header/focus，同时继续证明所有生产 UI 入口 Web-only fail-closed，绝不恢复已退役 AS2 全屏 UI。
-Web 材料直达 `crafting view=materials` 且无旧页 fallback、SafeExit `sv:1/2/3`/one-shot 继续覆盖（见 [持久写与恢复](#save)）。browser case 以同一源码树完整输出为准。
+Web 材料直达 `crafting view=materials` 且无旧页 fallback、SafeExit 同一请求的保存与退出前复核 继续覆盖（见 [持久写与恢复](#save)）。browser case 以同一源码树完整输出为准。
 
 **冻结树 UX 加固固定覆盖**：Character-origin Materials/Intelligence exact instance 才获 Host one-shot，展示 hint 不授权，Web exact 五键返回、Native HUD/普通 close 负例、child retire→fresh workbench nonce/new session 与 lifecycle cancellation；
 `PendingInstanceBind` 不是可转让预约，forward child 尚未 exact 绑定时到来的 ordinary crafting/intelligence same-name open 必须在 admission/initData enrichment 前原子撤销它，丢失、取消或迟到的 forward 不能授权后来普通实例。Intelligence 只在 authoritative `state / bundle / snapshot / glossary_snapshot` 在途时阻断返回，tooltip 与后台 glossary catalog 不阻断，settle 后恢复。
@@ -550,7 +550,7 @@ direct 有现成夹具时顺带目视，存盘/重启回读与数值对账尽量
 - `node --check` 语法门（精确文件清单，模块目录增删文件时同步本清单）：`node --check launcher/web/modules/arena-panel.js launcher/web/modules/arena/arena-core.js launcher/web/modules/arena/arena-shell.js launcher/web/modules/arena/arena-challenge-browser.js launcher/web/modules/arena/arena-preview-authority.js launcher/web/modules/arena/arena-custom-editor.js launcher/web/modules/arena/arena-result.js launcher/web/modules/arena-custom-parameters.js launcher/web/modules/arena-custom-undo.js launcher/web/modules/arena-custom-polling.js launcher/web/modules/arena-custom-param-editor.js launcher/web/modules/arena-custom-result-view.js launcher/web/modules/arena-custom-match-code.js launcher/web/modules/arena-custom-presets.js launcher/web/modules/arena-unit-catalog.js launcher/web/modules/arena-unit-param-presets.js launcher/web/modules/arena/dev/qa-suite.js tools/derive-arena-meta-teams.js tools/derive-arena-factions.js tools/derive-arena-unit-catalog.js tools/derive-arena-unit-param-presets.js tools/derive-arena-custom-presets.js`
 
 视改动追加：触及标准竞技场卡片行为时追加 `--case panel-open`、`--case grid-batch-preview`、`--case calibrated-roster-authority`、`--case keyboard-commit`、`--case reroll-all`、`--case hidden-mixed-enter`、`--case standard-mixed-card`、`--case no-merc-meta-dressup`、`--case no-merc-synthetic-dressup`；
-改 C# `ArenaTask` / `ArenaAuthorityCatalog` / `ArenaAutomaticRosterPlanner` / `ArenaCalibrationTask` 时先跑 authority focused tests，再跑 `launcher/tests/run_tests.ps1`（含 Web 冻结计划前置门）；改 AS2 `arenaSnapshot/arenaEnter` 或经济公式时运行 `scripts/run-arena-authority-tests.ps1 -TimeoutSeconds 240`，机器钉死值以 runner 为准：现役 `ArenaPanelAuthorityTest` 36 项，`ArenaRuntimePlanTest` 75 项。取得 fresh trace/output/compiler/32K 证据后，独立精确 publish asLoader 三包；云端未运行过的原生断言不能写为已通过。
+改 C# `ArenaTask` / `ArenaAuthorityCatalog` / `ArenaAutomaticRosterPlanner` / `ArenaCalibrationTask` 时先跑 authority focused tests，再跑 `launcher/tests/run_tests.ps1`（含 Web 冻结计划前置门）；改 AS2 `arenaSnapshot/arenaEnter` 或经济公式时运行 `scripts/run-arena-authority-tests.ps1 -TimeoutSeconds 240`，机器钉死值以 runner 为准：现役 `ArenaPanelAuthorityTest` 36 项，`ArenaRuntimePlanTest` 81 项，含预载后丢失写入资格和回调重入。取得 fresh trace/output/compiler/32K 证据后，独立精确 publish asLoader 三包；云端未运行过的原生断言不能写为已通过。
 真实验收先跑 `node tools/workbench-live-e2e/arena-live-e2e.self-test.js`，再运行 `node tools/workbench-live-e2e/arena-live-e2e.js --candidate-root <candidate> --allow-read-only-live-seed`：必须从真实 WebView2 以 `isTrusted=true` 的 candidate-page 输入选择/确认，Web payload 无经济字段，Host 注入与 AS2 接受值一致，关闭重开后旧 session cardId 在到达 Flash 前被拒绝；
 标准页 DOM 按当前存档 `bloodWins` 呈现已解锁标准卡与隐藏挑战卡；实跑器只以已解锁标准卡的顺序/身份对齐标准权威子集，满 20 胜时为 10 张标准卡，不能把合法隐藏卡误判为超额或把锁档缺卡误判为丢失。`--scenario merc|monster|mixed|calibrated|uncalibrated|hidden` 按实际成功冻结计划选卡，`--rank` / `--expected-total` 限定目标，不通过反复随机点击碰运气。该输入不冒充物理鼠标，报告固定 `physicalInputAttestation=false`。Arena P5 权威真机门的完整合同见 [持久写与恢复](#save) 的受控进档段。#520 的云端实跑、基线门禁阻塞和唯一原生接手清单见 [CFN-520 原生交接](../docs/reports/CFN-520/NATIVE_HANDOFF.md)。
 
@@ -685,17 +685,15 @@ AS2 覆盖三模式礼包、stale/满容量零写、回执查询、64-occurrence
 
 **书中返回与终战增援**：`scripts/run-bookshelf-tests.ps1` 覆盖旧世界销毁后换档、临时结算保存门、原角色 SP 单次回流、新编辑令牌、死亡升级/拾取保护及有限援军的间隔、上限、暂停、死亡取消和晚到加载；`scripts/run-map-loot-tests.ps1` 调用生产返回函数，区分书中直接换回原角色与普通关卡医务室路线。`node tools/run-bookshelf-flow-harness.js` 在三个视口验证核对后无需关窗重开、新快照失败重读、未知写仅查询与自动返回；与 `BookshelfTaskTests` 配合检查跨层回执。模拟存储和浏览器不代替实机完整旅程、保存重启或真人难度验收。
 
-**统一奖励暂存回归**：共享收纳工作树定向 Web/DOM/Host/AS2 入口与证据层级见 [本轮回归矩阵](../docs/暂存物资并入共享收纳工作台-调研与施工方案-2026-09-12.md#103-定向回归与证据)。奖励回归：`scripts/run-reward-stash-tests.ps1`（计数以 runner 为准；覆盖历史情报暂存部分领取及确认清理），加 `-RunScale` 测隔离 SOL 的 0/64/256/1024/4096 条与实际字节/P95/P99/pack/flush/保存分段耗时；旧 root N+1/terminal ACK 和关卡继续跑 `scripts/run-map-loot-tests.ps1`。曝光后 false/pending/throw 保留同一候选；before/candidate/曝光副本须保留可序列化未知字段并切断别名；finalizer throw/重入不得再次 flush 或把已确认候选回滚。
+**统一奖励暂存回归**。在 `scripts/run-reward-stash-tests.ps1` 验证历史情报暂存的部分领取、确认清理及旧版迁移。追加 `-RunScale` 后，`ArchiveFixture` 分别对 0、64、256、1024、4096 条记录各测 20 次，报告 JSON 字符数、分页与提交耗时、组包、提交和查询次数。该夹具只测 AS2 端，磁盘写入与重启读回另验。旧版领取的多阶段检查点、终态回执和关卡继续跑 `scripts/run-map-loot-tests.ps1`。定向 Web/DOM/Host/AS2 入口与证据层级见[历史回归矩阵](../docs/暂存物资并入共享收纳工作台-调研与施工方案-2026-09-12.md#103-定向回归与证据)。
 Web/Host 入口、已替换的旧产品合同、20 样本的观测边界与候选验收状态见 [暂存 ADR](../docs/统一奖励暂存与非阻塞领取-ADR-2026-09-11.md)。
 
-保存故障夹具须明确曝光边界：验证 `not_committed` / HUD 原操作可重试时，在组包等曝光前步骤注入确定失败；
-`flush=false`、`pending` 或曝光后的异常则应断言旧 committed 投影、同一 operationId 和写锁仍在，随后经 query/resume 确认冻结映像。
-重试应只增加物理 flush 次数，不能重新组包、重抽奖励或再发资产播报。独立用例结束前通过原权威收敛自己的候选，
-不得靠下一用例换 root / 清状态掩盖未决写，也不得为适配旧夹具把生产合同改回 false 即回滚。
+保存故障夹具分别验证组包前拒绝、Host 明确未提交和已发送但结果未知。前两者恢复已确认状态，后者保留旧投影、原 `operationId` 和写锁，通过原单查询等待结论。
+检查快照是否保留可序列化未知字段并断开引用。查询不重新组包、抽奖或播报，收尾异常和重入不重发写入，也不回滚已确认结果。各例结束前必须结清自己的候选，不能靠下一例换根或清状态隐藏未决写。
 
-**Reward H-A 隔离测试档门**：人工跨重启验收只允许使用 `cf7_agent_reward_root_acceptance_v1` 等专用 `cf7_agent_*` 槽，玩家现役 `crazyflasher7_saves*` 只能作只读 seed。
-运行 `node tools/prepare-loot-target-full-save.js --seed-slot crazyflasher7_saves --slot cf7_agent_reward_root_acceptance_v1 --fixture reward-root-partial-v1` 后，再以相同 `--slot/--fixture` 加 `--verify-only`；
-生成器必须证明 seed 逐字节不变、target 旧 JSON/tombstone/SOL 已先备份、背包 0–49 全满、49 槽恰有一个固定配方「感恩节礼包」、`ext.rewardInbox` 为 canonical empty v1。进入 target 后开包会腾出一格并建立 11 项确定性 Reward；H-A 仍必须真人确认一次容量受限 partial 的中文结果与实际资产一致、正常退出和同 candidate/slot 重启后不重不丢、腾位后 remaining 可继续领取且无永久 loading。
+**Reward H-A 隔离测试档门**。只在游戏和 Launcher 都关闭时创建新的 `cf7_agent_*` 专用槽。既有角色只能作为只读种子。示例名称已存在时应改用新名称，并在本轮复验中保持同一槽位。
+运行 `node tools/prepare-loot-target-full-save.js --seed-slot crazyflasher7_saves --slot cf7_agent_reward_root_acceptance_v1 --fixture reward-root-partial-v1` 后，以相同 `--slot` 与 `--fixture` 加 `--verify-only` 校验尚未导入的种子和创建记录。首次入档由 Host 分配身份，之后 `--verify-content-only` 仅检查当前 JSON 绑定和物品内容。
+生成器校验源档逐字节不变，遇到已有目标 JSON、历史目录、删除标记或旧 SOL 则拒绝创建。样本要求背包 0–49 全满、49 槽恰有一个固定配方「感恩节礼包」、`ext.rewardInbox` 为 canonical empty v1。进入 target 后开包会腾出一格并建立 11 项确定性 Reward；H-A 仍必须真人确认一次容量受限 partial 的中文结果与实际资产一致、正常退出和同 candidate/slot 重启后不重不丢、腾位后 remaining 可继续领取且无永久 loading。
 修复门要求 capacity root 的 blocked/remaining exact-set 相等且只含容量错误，并允许 Reward 重投影轮换 retained lease；Web 必须保留 exact 容量原因和 organizer CTA。生成器单测入口为 `node tools/test-prepare-loot-target-full-save.js`；fixture/自动门不代签真人感知，也不得在 H-A/H-S 裁决前触发提交或部署。
 
 Reward 未知写查询、O1 观测与存档闭包合同见 [持久写与恢复](#save)。
@@ -736,7 +734,9 @@ Reward 未知写查询、O1 观测与存档闭包合同见 [持久写与恢复](
 <a id="suite-loot"></a>
 ### Loot / 关卡结算 runner
 
-**`scripts/run-map-loot-tests.ps1 -TimeoutSeconds 360`** 从脚本读取 Loot 两套断言预期，`StageRunSessionTest` 与 `scripts/run-scene-revive-tests.ps1` 共享 [关卡断言预期](../scripts/test-runners/scene-revive/expected-counts.psd1)。复活专项可在无现存 CS6 时使用 `-OwnedSceneReviveHost`，独占新宿主，核对本轮完整 trace 后再退出。该测试只使用专用的 `CF7_StageStash_Regression_Test` 测试槽。U12 保留 v1 交接并覆盖并行报告：三种 outcome、durable 报告早于目标就绪、covered 后内部开窗意图、提前/就绪关闭不重开、同一会话重试、终结不复活、未知开窗锁和奖励不重放；接通与关闭新增跨加载/提示显示 revision 的迟到交付回归。此前 638/713/734/738/763 均为历史口径。durable 奖励回执、明确失败/未知不提前增记及重试不重复有 25 项断言，书中/普通关卡、死亡/存活与错误槽位的生产返回目标另有 4 项断言。当前 Web 自动发送原内部意图，不新增按钮，自动一次/共用页面另由 Host/Web 夹具证明。U8 自动教程优先级保持：待呈现报告/遮罩未释放继续等待；关闭只消费报告呈现，奖励权威不变。`hasUnpresentedSettlementReport()` 只读，不改变场景出口或奖励权威。
+**`scripts/run-map-loot-tests.ps1 -TimeoutSeconds 1200`** 与相机专测共用[掉落断言预期](../scripts/test-runners/map-loot/expectations.ps1)。默认编译完整的 `TestLoader.swf`。CS6 受 32 位地址空间限制时，先在同一工作树发布与当前源码匹配的三部加载模块，再加 `-UseSharedModules`。该模式在 `scripts/CombatLoadNativeHost.swf` 中预载 resident 和 shared 两部模块。第二帧从生成的 boot 清单引用其余类，补齐共享库的间接依赖，跳过游戏入口。四组测试仍在同一进程按原顺序执行。保留本次模块回执、两部库的摘要和完整测试日志。两种模式均要求本轮唯一完整的 `FocusedTestRunId map-loot` 记录，逐组核对断言数和失败标记，另核对总行数及交互箱断言。
+
+`StageRunSessionTest` 与 `scripts/run-scene-revive-tests.ps1` 共享 [关卡断言预期](../scripts/test-runners/scene-revive/expected-counts.psd1)。复活专项可在无现存 CS6 时使用 `-OwnedSceneReviveHost`，独占新宿主，核对本轮完整 trace 后再退出。该测试只使用专用的 `CF7_StageStash_Regression_Test` 测试槽。U12 保留 v1 交接并覆盖并行报告：三种 outcome、durable 报告早于目标就绪、covered 后内部开窗意图、提前/就绪关闭不重开、同一会话重试、终结不复活、未知开窗锁和奖励不重放；接通与关闭新增跨加载/提示显示 revision 的迟到交付回归。此前 638/713/734/738/763 均为历史口径。durable 奖励回执、明确失败/未知不提前增记及重试不重复有 25 项断言，书中/普通关卡、死亡/存活与错误槽位的生产返回目标另有 4 项断言。当前 Web 自动发送原内部意图，不新增按钮，自动一次/共用页面另由 Host/Web 夹具证明。U8 自动教程优先级保持：待呈现报告/遮罩未释放继续等待；关闭只消费报告呈现，奖励权威不变。`hasUnpresentedSettlementReport()` 只读，不改变场景出口或奖励权威。
 文本中的旧计数（267+12+419=698、165+9+372=546、205+9+382=596、676/684/824 等合计口径）均为各轮历史证据，见归档。该 runner 的 tracked TestLoader 直接 include 生产 `关卡系统_lsy_场景转换.as`，真实执行 `_root.返回基地/_root.关卡结束`，不得以测试 stub 代签转场异常与 exactly-once 合同。
 StageRunSession 覆盖大学/车库选关返回、真实胜利记录、撤退后迟到波次/判胜不能修改真实任务条件与正常胜利恰好一次回归、准备/保存/转场失败、v1/v2 失败投影握手、同结算重试与重复请求拒绝（配套 Host StageOutcome/RightContext、地图 AS2/Web 回归，见 [返回失败恢复](../docs/关卡结果与基地结算-CSharp-Web-ADR-2026-08-27.md#0d-2026-09-08-返回失败后的原生重试入口)）。
 
@@ -896,15 +896,17 @@ cycle 必须从 AS2 源精确派生并收到 14 个 summary 与各自 raw sample
 <a id="save"></a>
 ## 持久写与恢复
 
-修改 `ArchiveShadowWire` 时，可运行[存档信封原生回归](../scripts/run-archive-shadow-wire-tests.ps1)。它用现役 `FastJSON` 对照整条 `archive/shadow` 报文，覆盖引号、反斜线、控制字符、合法代理对和孤立代理码元。
+修改 `ArchiveCommitWire` 时，运行[存档信封原生回归](../scripts/run-archive-commit-wire-tests.ps1)。检查引号、反斜线、控制字符、合法代理对和孤立代理码元。对 `LiteJSON`、`JSON` 和 `FastJSON` 分别核对安全整数的十进制原文，特别是相邻的 9007199254740990 和 9007199254740991。仅比较转换后的字符串可能漏掉舍入错误。
 
-**环境与文件提交可靠性**：改 `FlashStorageEnvironment`、`DurableFileWriter` 或其存档/偏好调用方时，先运行对应 Host focused tests，覆盖旧启动者 TEMP/TMP、临时目录拒写、同目录替换失败、部分替换与提交后异常对账，再跑 canonical Launcher 全量 runner。真实 Flash 的隔离槽写出、新进程读回和驱动命令见[存盘探针说明](../tools/save-storage/README.md)；盘符别名与真实跨卷分别报告，负例没有复现就保留未验证边界。AS2 墓碑/删除结果变更运行 `scripts/run-save-storage-tests.ps1`，要求唯一新鲜 suite block、零失败与 Compiler `0/0`；其当前进程内 SharedObject 字段断言不代签重启落盘。发布逻辑注入另以 `-Target publish` 核对新鲜 asLoader 产物。
+**存档与恢复**。修改存储协议时运行 `scripts/run-save-storage-tests.ps1`，核对 `ArchiveBootstrapTest`、`ArchiveCommitTest`、本轮唯一的完整 suite 结果、零失败与 Compiler `0/0`。Host 用 `JsonSaveStoreTests`、`ArchiveTaskJsonTests` 和 `LegacySaveImporterTests` 验证身份、修订、错误与未知结果、历史恢复和旧源保护。设置冷读另见[候选冷读探针](../tools/settings-recovery-smoke/README.md)。发布逻辑注入用 `-Target publish` 核对本轮 asLoader 产物。
+
+**环境与文件提交可靠性**。改 `FlashStorageEnvironment`、`DurableFileWriter` 或其调用方时，先运行对应 Host 定向测试，覆盖旧启动者 TEMP/TMP、临时目录拒写、同目录替换失败、部分替换与提交后异常对账，再跑 Launcher 全量测试。旧 SOL 后端的隔离写入和跨进程读回见[存盘探针说明](../tools/save-storage/README.md)。盘符别名与真实跨卷分别报告。此探针无法证明当前 JSON 存档已提交。
 
 **触发**：SaveManager/R1、SafeExit、库存/共享收纳/暂存领取、交易、奖励或可能触达真实用户槽位的 E2E。未知写只走该域允许的 exact query/reconcile，不自动重试写；实写必须有明确测试范围，使用规定隔离/克隆槽，保护既有差异及原始字节，不反向覆盖玩家已有存档。
 
 ### Host/Web 权威与生命周期门
 
-Settings 必跑 `node tools/run-settings-panel-harness.js`、`SettingsTaskTests` 与 `SettingsAuthorityTaskTests`，固定覆盖持久化 apply/save 派发后的 timeout、DeliveryUnknown、malformed success 均进入 reconcile，且 `ambiguous → close/rebind → 写仍拒绝 → exact operation/owner/epoch/attempt 对账才可收束`。snapshot/reconcile 只读失败不得创建持久化 unknown；preview/cancel 只使用既有 audio lease。authority v2 的普通 snapshot、关窗或换会话均不得解除未知写锁；旧兼容协议的 snapshot 测试不能代签 v2。Prepared/Dispatching 必须先可靠落 journal，普通设置快照不构成 durable receipt；apply 已执行但保存未确认时仅保存同一目标，不重做 apply。锁存前发出的迟到 snapshot 不得解锁，cancel 半恢复保留基线与可见重试，不得自动重放或显示确定未执行；启动冷读缺记录/坏记录/未来 schema 均保守禁写。#499 的源级协议/反例入口见 `tools/cfn499/run-cloud.py`、原生整套验收入口见 `tools/cfn499/run-native.ps1`；源级脚本不能代签真实 CS6/FP20、WebView2 或重启落盘。
+Settings 必跑 `node tools/run-settings-panel-harness.js`、`SettingsTaskTests` 与 `SettingsAuthorityTaskTests`。持久化请求派发后的 timeout、DeliveryUnknown 和 malformed success 均须对账。普通 snapshot、关窗、换会话和迟到读回均不得解除未知写锁。只有原 operation、owner、epoch、attempt 和确切存档结果相符才可结清。已应用但未确认保存时只保存同一目标，禁止重做 apply。只读失败不得制造未知写入。preview/cancel 沿用 audio lease，半恢复保留基线和可见重试。JSON 冷读只证明当前设置值，禁止认领旧操作。空槽允许启动，损坏文件与未来回执版本禁止写入。#499 的源码入口见 `tools/cfn499/run-cloud.py`，原生入口见 `tools/cfn499/run-native.ps1`。真实 CS6/FP20、WebView2 和重启落盘须单独验证。
 Team/Pet/Merc 必跑 `node tools/run-team-harness.js`、`node tools/test-panel-runtime.js`、`PetTaskTests`、`MercTaskTests` 与 `WebOverlayFormPanelCloseTests`；两域请求须携 active Team instance，回包须同时匹配 instance、pending callId 与 cmd，foreign/inactive/stale/错命令均拒绝，replacement 清旧 pending，迟到回包不可写新文档。
 Pet/Merc 的 exact mutation 在 `client_timeout / timeout / delivery_unknown` 后必须锁存同一因果 epoch、跨 close/rebind 拒绝继续写并自动读取 fresh snapshot；未知写之前的 snapshot、旧 instance 回包或失败 snapshot 均不得解锁，`not_sent / panel_instance_expired` 与普通业务失败则不得误锁或自动重放。Team/blackmarket/warlord close 等 Host exact acknowledgment；
 确认丢失 3 秒后只恢复重试，不本地关闭，迟到 A 不关闭 B；旧 `panel:pets|mercs/cmd:close` 必须 fail-closed。blackmarket 另跑 browser harness、`run-minigame-qa --game blackmarket` 与 panel-close tests，exact close 不改变 `shadowOnly`；
@@ -912,8 +914,8 @@ warlord 另跑包内 Node/Edge harness、`run-minigame-qa --game warlord` 与 pa
 
 ### 玩家物资异常安全门
 
-`scripts/run-player-asset-transaction-tests.ps1` 依次验证事务核心 **108/108**、现役奖励暂存/任务 durable candidate **137/137** 和 NPC 物资交互 **67/67**，各 suite 取得 fresh trace/output/errors、Compiler **0/0**、32K retry **0**；`-SkipCompile` 只证明静态合同。
-旧 124 项中的 16 项 Quest 断言使用已退役的同步 throw/rollback 完成链，现由 `RewardStashServiceTest` 覆盖任务候选、pending、实例栅栏与 durable 后可选投影；任务面板提交后投影失败的两项断言保留并携带现役 instanceToken。静态门冻结 29 个 production begin、25 个直接 dirty owner，并单独验证 reward candidate 的 snapshot/owner/完成顺序。
+`scripts/run-player-asset-transaction-tests.ps1` 依次验证事务核心 **119/119**、资产快照 **12/12**、奖励暂存与任务候选 **209/209** 和 NPC 物资交互 **67/67**。各 suite 取得本轮 trace/output/errors、Compiler **0/0**、32K retry **0**。`-RunScale` 传给奖励暂存脚本，`-SkipCompile` 只验证静态合同。
+旧 124 项中的 16 项 Quest 断言使用已退役的同步 throw/rollback 完成链，现由 `RewardStashServiceTest` 覆盖任务候选、pending、实例栅栏与 durable 后可选投影；任务面板提交后投影失败的两项断言保留并携带现役 instanceToken。静态门按脚本清单核对生产 begin 及 25 个直接标脏的 owner，并单独验证 reward candidate 的 snapshot/owner/完成顺序。
 runner 静态禁止 XFL 直连事务类，校验 asLoader 提供十个 `_root` 玩家物资门面（含异常结算、强制 dirty 与通用资产 snapshot/restore），冻结 production begin 精确集合，其中区分 direct-authority caller 与 XFL facade begin。AVM1 对 undefined owner 的成员赋值可能静默，已枚举 authority 首写必须经 `PlayerAssetTransaction.markDirtyRequired(saveOwner)` 显式验证、写入并读回 dirty；
 focused TestLoader 必须真实 `#include` 任务系统脚本，不能把 AdditionalAs 的 BOM 检查冒充 Quest 动态执行。`ItemUtil.acquire/submit` 必须以 raw before/after 判定请求是否完整兑现，receipt 才按请求 ownership budget 截断；同步监听器造成少发、错槽、over-acquire/over-remove 时返回 false，由现役复合领域 exact snapshot 恢复，不能用 capped receipt 反证成功。
 Quest façade 只委托 `TaskRewardCommit`：reward candidate begin→submit 交付物→规划/暂存奖励→经 `require` 校验的 XP/SP 与必然成长→任务完成→durable end→guarded 可选投影。确定未提交的候选恢复快照；已暴露但结果未确认的 pending 保持同 operation 与任务实例，重试不能重复 grant。`TaskPanelService` 在 `FinishTask=true` 后只把任务列表当可降级投影；构建异常仍回 `success:true + refreshDeferred:true`，下一 snapshot 独立恢复，禁止把已提交奖励变成永久 busy/未知重放。
@@ -930,19 +932,14 @@ recovery ledger 的确定性回归固定验证：8 条稳定 proof 仍允许一�
 
 ### SaveManager API 分层（R1）门
 
-**调用点扫描门**：改 SaveManager 存盘入口（`_root.强制存盘` / `_root.自动存盘` / `_root.本地存盘` / 直调 `flushNow()` / XFL 帧脚本对应调用）时必跑 `node tools/save-api-migration/check-callsites.js`；R1 步骤 10–14 起另有 `node tools/save-api-migration/test-callsites.js`（文本记录 17/17，待核：阈值来源为历史文本，未找到当前机器真源）。
-manifest 为 `tools/save-api-migration/callsites.v1.json`（精确数量取 manifest 的 counts/callsites；U4 健身与 U13 购车各登记一个 strict 逻辑点及 markDirty/flushDurableNow 两个物理点；scripts 旧入口 forceSave/directFlushNow/autoSave/localSave 已全部归零，XFL 旧入口亦归零；文本中「36 物理点 / 17 strict + 15 debounce」「37 物理点 / 32 逻辑点」「38 物理点 / 32 逻辑点」与「步骤 10/11/12/13 另轮施工」为历史口径，见归档）。发布前后对照追加 `--verify-swf-hashes`；
-口径、paired 副本与 liveState 取信规则见 [tools/save-api-migration/README.md](../tools/save-api-migration/README.md)；Slice 2+ 迁移改旧入口文本必须同轮更新 manifest，否则本门以未命中/数量不足拒绝。所选 XFL 经 CS6 fresh publish 后以 `python -X utf8 tools/save-api-migration/check-published-scripts.py <swf> <export-dir>` 对 FFDec 输出核对可达 API/reason。
+**调用点扫描**。修改 AS2 或 XFL 帧脚本中的存盘入口时，运行 `node tools/save-api-migration/check-callsites.js` 和 `node tools/save-api-migration/test-callsites.js`。按真实业务逐项复核 `callsites.v1.json` 中的来源、调用方式、reason 和结果消费，不通过扫描结果自动刷新预期。涉及 `SaveManager.as`、`通信_lsy_原版存档系统.as` 或 `SaveManagerTest.as` 时还需运行存储与角色构筑测试。
 
-**四层语义合同（Slice 1–4 起，未迁调用点部分仍有效）**：改 `SaveManager.as` / `通信_lsy_原版存档系统.as` / `SaveManagerTest.as` 后必跑 `scripts/run-character-build-tests.ps1` 与 `node tools/save-api-migration/check-callsites.js`。
-canonical dirty：`SaveManager.markDirty()` 为唯一置位入口并双镜像 `_root.存档系统.dirtyMark`，`hasPendingChanges()` 已补 `_settingsMigrationPending` 与 `KeyManager.hasPendingKeySettingsMigration()`，三处悬空 `存档系统.markDirty()` 由 `installSaveApiShims()` 接通为真 API。
-四层 API：`_root.存档系统.markDirty / requestSave / flushDurableNow / flushBeforeTransition`；`requestSave` 返回 Void、全局单 300ms trailing timer、reason 只接受与 `callsites.v1.json` 同源的注册 ID（transition allowlist 为 `safe_exit / stage.return_base / character_creation.start_tutorial / bookshelf.switch`，越表 fail-closed；书架在入场及旧世界销毁后的换档边界均消费保存结果）；
-`flushNow / flushDurableNow / flushBeforeTransition` 分别进入同一私有内核 `_strictFlushCore`，静态门禁止 public 级联（防 ingress 双计数）；`true` 仍仅代表本地 `SharedObject.flush()===true`，无 dirty 早退、无 strict 合并；成功 strict fence 才吸收 pending request，timer 遇 `_saveInFlight` 重挂不丢弃，wheel 边界守卫吞异常（sv:3 + 诊断保留 dirty，不 rethrow）。
-语义桶 `_saveApiStats`：6 ingress / 6 request disposition / 5 full origin / 3 家族×5 strict outcome / 5 flush lane×4（lane 合计恒等于物理 flushAttempt）/ 固定 reason 桶 + reasonUnregistered + 测试有界 trace，物理八分桶名称与含义不变。
+发布前后对照追加 `--verify-swf-hashes`。XFL 经 CS6 重新发布后，执行 `python -B -X utf8 tools/save-api-migration/check-published-scripts.py <swf> <export-dir>`，核对 FFDec 输出中的可达 API、reason 和立即请求参数。来源、成对副本和证据范围见[调用点检查说明](../tools/save-api-migration/README.md)。
 
-**步骤 6→9 调用点迁移合同**：D1/D2（商城系统_WebView）迁 `requestSave("shop.panel_close")` 与 canonical `markDirty()` + `requestSave("shop.cart_edit")`；B3/B4/B5（GameSettingsPanelService executeApply/executeSave、CharacterBuildService invokeBoolean 桥 fallback）迁 `flushDurableNow`；A1/A6/B2（safeExit、返回基地、建角）迁 `flushBeforeTransition`；
-A4/A5/A3 三 wrapper（ItemUse `flushSave`、Loot `flushSaveVerified(reason)`、PAT `performStrongSave`）内部改调 `flushDurableNow`，wrapper 形状/失败语义不变。扫描器扩展四层 API family（apiMarkDirty/apiRequestSave/apiFlushDurableNow/apiFlushBeforeTransition，shim 与类内直调双形态匹配 + 定义宿主排除），`danglingMarkDirty` 区段更名 `canonicalMarkDirty`。
-受影响测试 double 同函数镜像（Loot/KShop/Npc/StageRunSession 四套）。
+- 首次资产写入前核对当前存档 owner，按领域调用 `markDirtyForOwner` 或 `PlayerAssetTransaction.markDirtyRequired`。普通变更通过 `markDirty()` 推进变更序号。确认旧快照不能清掉后续变更。
+- 可延迟写调用 `requestSave(reason)`。无需等待结果的立即请求使用 `requestSave(reason,true)`，繁忙时仍保留立即处理要求。两者只能使用注册过的 reason。
+- 依赖确认的业务在首写前检查准入，提交 `checkpoint` 时仅 `pending` 表示已接手。受理前拒绝不会回调，由调用方恢复现场。已受理的未知结果只查同一笔原文，禁止重新执行扣费、发放或写入。
+- 最终结果为 `confirmed` 或 `not_committed`。需要结清资产时，在持锁的 `settle` 中按结果完成或恢复，未能安全收尾则返回 false 保留锁。释放后才执行 `done`，旧连接回包须核对 `proof.replyLive`。安全退出由 Host 核对当次保存及退出前复核证明，`sv` 仅供显示。
 
 ### 测试反馈修复专项合同（2026-08-30 起现役）
 
@@ -952,11 +949,11 @@ A4/A5/A3 三 wrapper（ItemUse `flushSave`、Loot `flushSaveVerified(reason)`、
 
 ### 装备调制 live Gate（PG-TUNE-PREVIEW / PG-TUNE-E2E）
 
-触及 Equipment Tuning Host/Web/AS2 的 opener、preview/commit/reconcile、诊断、运行身份或持久化合同，或声称相关玩家反馈已关闭时，除自动门外必须先以不带 `--shutdown` 的 exact `node tools/equipment-tuning/run-unattended.js --seed-slot <显式源槽> [--candidate-root <exact candidate>]` 取得 `snapshot_gate_reached` 报告；
-seed-time SHA 不得被启动写回覆盖，只有同 attempt 严格 `start < handoff < title-frame < Archive <= snapshot` 且 `startup_normalization.v1` 窄语义、角色/等级、BigInt 文件身份与稳定窗全部闭合，才可建立 post-snapshot baseline；旧 report 一律作废。
+涉及装备调制的打开、预览、提交、对账、诊断、运行身份或持久化时，先按[装备调制验收](../tools/equipment-tuning/README.md)选显式只读源和独立空槽，执行 `run-unattended.js`。后续交互需要不带 `--shutdown` 的 `snapshot_gate_reached` 报告。
+不得覆盖播种时的摘要。`startup_normalization.v2` 要求同一 attempt 的 start、handoff、真实标题帧和 snapshot 顺序成立，核验角色、等级、文件身份与稳定窗口。纯导入核对首版和原件备份。发生启动写时另验匹配的当前 JSON 提交。
 `PG-TUNE-PREVIEW` 用 `node tools/equipment-tuning/verify-journey.js --open-report <report>`，只在 fresh interaction watermark 之后真实 safe-mode 点击且完整 runtime identity 前后复验后输出 `preview_verified`，不得外推 commit；
-`PG-TUNE-E2E` 用 `node tools/equipment-tuning/verify-commit-journey.js --open-report <report>`，只接受 opener 产出的 `cf7_agent_equipment_tuning` clone，要求 computer-use 分离候选/提交两动作、完整 runtime identity 前后复验、全程句柄绑定 clone guard、同 tuple Web/Host transaction + new-lease refresh、
-最终 Archive char count/exact clone receipt 与 clone item/`lastSaved` 实变、旧 PID 退出、重启前零 Core 且新身份/ready/readback 三阶段仅允许同一新 PID、同 runtime 无 reseed fresh 重启及同槽 `stateRef` 读回，最终 receipt 必须为 `e2e_verified`；
+`PG-TUNE-E2E` 用 `node tools/equipment-tuning/verify-commit-journey.js --open-report <report>`，只接受 opener 的 `cf7_agent_equipment_tuning` 或允许后缀的克隆。候选与提交分两次实际点击。核对运行身份、克隆文件句柄、Web 与 Host 的同笔操作及刷新后的租约。
+核对 `_store`、提交回执、原始字节重算的摘要、克隆物品和 `lastSaved` 实变。旧 PID 退出且无 Core 残留后启动同版新进程，禁止重新播种。以同一新 PID 完成就绪与同槽 `stateRef` 读回，最终回执必须为 `e2e_verified`。
 进程退出后只允许从 canonical/non-reparse 的同一 `launcher.log` 水位补采 archive 行以避免 HTTP 先停造成漏证；该 Gate 不绑定 SAFEEXIT arm/done/`EXIT_CONFIRM`，固定 `safeExitUiJourneyVerified=false`，不得冒写为 SAFEEXIT UI 旅程已验收。verifier 不发送业务/存盘命令、在读取前拒绝 canonical opener report 目录外路径、不读写玩家档。正常成功只签 `reconcileDisposition=not_required`；
 未知写入的真实 reconcile 故障旅程仍由 A2 单独注入验收，缺失时不得写成已覆盖。无人值守 opener、纯离线 `--check`、半程/failed receipt 或 isolated candidate 均不能替代上述 live Gate、promotion、标准入口或 GUI 验收；本地 JSON 无 Host 签名/MAC，不能宣称抵御恶意同用户进程。
 
@@ -977,7 +974,7 @@ seed-time SHA 不得被启动写回覆盖，只有同 attempt 严格 `start < ha
 
 ### A5 材料商店旅程与存档闭包
 
-**A5 存档闭包（文本现役 277/277，取代旧 251/251、266/266 与 274/274 数量，含 archive/restart 字节等值；待核：阈值来源为历史文本，未找到当前机器真源）**：baseline/archive/restart 各自保留原始字节与 SHA，target 逐字节绑定 restart；跨重启只忽略根 `lastSaved` 并排序四个登记为集合的来源缓存数组，其他漂移仍拒绝。
+**A5 存档闭包**　baseline、archive、restart 各自保留原始字节与 SHA。先验证 Host 实际准入的版本和提交前代链。跨重启比较业务字段时排除根 `_store`、`lastSaved`，按集合排序四个已登记的来源缓存数组，拒绝其他漂移。目标文件须与 restart 字节相同。
 ignored-output v3 只增加 preparation 绑定的 seed/target/recovery 三槽、exact marker、三份 exact log 与两棵 exact WebView2 userdata 根；generated 0B 仍封存 SHA，near prefix、额外 log、foreign save 与 offline recovery receipt 继续拒绝，v2 历史收据仍按原 schema 验证。
 static gate 在 release ignored-output inventory 验证后，仅按 sealed browser-module inventory 将 canonical Playwright 文件同步投影到 materialized Worktree，并只临时替换 inventory-bound crafting dev harness fixture；candidate 产品 modules/assets 不替换。
 成功、browser failure 或 callback exception 都须在返回前恢复 fixture、移除 Playwright 投影，pre-existing destination、copy drift 与 cleanup residue 一律 fail closed。
@@ -998,7 +995,7 @@ t1903 v4 release 另绑定旧 current-program closure，程序漂移后不声称
 **材料→NPCShop A5 候选旅程门**：离线先跑 `node tools/workbench-live-e2e/material-shop/self-test.js`（文本现役计数见上，待核；含 Agent Runtime v3 正负例、seed-audit 特殊清理恢复与 pre-control failure discard 临时 Worktree 事务）与 `node tools/workbench-live-e2e/material-shop/verify-run.js --check`。
 新运行只走 [material-shop/README.md](../tools/workbench-live-e2e/material-shop/README.md) 的 `prepare.js --agent-runtime-jsonl --authorize-quantity-one-purchase` → materialize/BuildOnly → 项目 trusted JSONL/WGC + guarded input → raw verify → 独立可见 PNG review/accept → exact worktree release；
 structured opener 固定 `panel.open materials`，首段 EOF trusted shutdown 后封存 archive，再以 fresh trusted runner 重启读回，末段 close 后 EOF final shutdown。review 绑定两段 completion/transcript/ledger hash 与 Agent capture receipts；
-release 必须同时验证 `trusted_runner_persistence_shutdown`、`restart_candidate/readback/close`、`trusted_runner_final_shutdown`、两段 clean completion 及 archive/restart 字节等值，不以 admission、SAFEEXIT、exit-confirm、supported-shutdown、CDP 或 passive Playwright/Host log 代签。
+release 须验证 `trusted_runner_persistence_shutdown`、`restart_candidate/readback/close`、`trusted_runner_final_shutdown`、两段 clean completion 以及上述 A5 存档闭包。admission、SAFEEXIT、exit-confirm、supported-shutdown、CDP 或被动日志均不能代签。
 v2 Computer Use 路径仅用于已有证据 `legacy replay` 与登记恢复，不再作为新 live admission。BuildOnly 仍固定 `resources/automation/dev.ps1 -ForceBuild -BuildOnly -CandidateLeaf a5`；clone/lock/recovery、canonical fixture authority binding、operation lease、commit 后 recovery blocker 与 exact worktree removal 边界不变。current-data applicability 必须机器重抓；
 文本记录当时为 224 材料、35 店、104 occurrence/101 unique、4 seed×104=416 且 locked/max 均 `not_applicable_current_data`（待核：以机器重抓为准），只允许 unlocked quantity-one purchase 作为必跑 live 路由。self-test 与 `verify-run --check` 都是离线门，不产生 `candidate_built`、`CANDIDATE_CAPTURED`、`e2e_verified` 或部署声明；只有独立 acceptance 才能产 `e2e_verified / NOT_DEPLOYED`。
 
@@ -1410,7 +1407,7 @@ Worker D1/D2 与流式成本增量按 `38f24d4bc9d6d7a63941425639409cd4a3643df2`
 
 **工作簿与 roster 绑定**：工作簿摄取必须绑定 `workbookSha256 + sheetName + cell + cellValueHash`，hash-bound override 只改派生产物，原 `.xlsx` 保持只读；roster `parameters/sourceId/hpPermille`、case `authorityContext`、显式 timeout、阵型与间距必须进入 manifest/case hash 并由 rerun 原样保留。
 真机必须验证从冷启动/已启动 launcher 通过 `agent_control` 进入专用标定存档，并在启动、恢复、重启各阶段硬核验 `runtimeMode/processPath/coreSha256/buildIdentity/payloadClosure` 与预选 formal/candidate 身份一致；受控进档顺序按 [持久写与恢复](#save) 的「受控进档」段执行。随后从普通场景自动跳关进入 StageManager 专用竞技场标定分支：不刷主角/同伴，覆盖跑完、timeout、abort、JSONL 写入、run-unattended 有限次数自动重启补跑与 `run-report.*` 失败清单；
-同时覆盖安全阀负例：runner 默认拒绝 `crazyflasher7_saves*` 正式槽和 `--fresh`，坏档通过直接 `agent_control start` 也必须停在 `save_decision_unsafe` / `runtime_save_not_loaded`，正向 ready 必须包含同一 `attemptId/savePath` 的 `saveRuntime.loaded=true`。每个真实 shard 还必须在跑前/收尾对专用目标槽以外的全部 live shadow JSON 与对应 SOL 做 hash 快照，任一差异即失败。
+同时覆盖安全阀负例：runner 默认拒绝 `crazyflasher7_saves*` 正式槽和 `--fresh`，坏档通过直接 `agent_control start` 也必须停在 `save_decision_unsafe` / `runtime_save_not_loaded`，正向 ready 必须包含同一 `attemptId/savePath` 的 `saveRuntime.loaded=true`。每个真实 shard 还必须在跑前/收尾对专用目标槽以外的全部 现行 JSON 与受保护的旧 SOL 做 hash 快照，任一差异即失败。
 普通 `gameworld` smoke 只证明通信链路，不作为数值样本；AS2 runner 禁止直接替换带主角的普通 `gameworld`；StageInfo/跳转入口不可用时应返回 `stage_failed`。
 
 **生产 JSONL 与完成门**：改战场参数 / 阵型 / 多阶段接管 / 污染清扫时，生产 JSONL 原始行（不得先 normalization 丢字段）必须包含 `spawnDistance`（Host synthetic timeout 可缺省）、`blueFormation`、`redFormation`、`formationSpacing`、`blueSpawnPositions` / `redSpawnPositions` / `formationAudit`、`authorityContext`、`phaseSpawnCount` / `spawnedUnits`、

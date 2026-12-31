@@ -20,10 +20,10 @@ $taskFocusedRun = @{
         'scripts/类定义/JSON.as'
     )
     ExpectedTracePatterns = @(
-        '(?m)^TaskPanelServiceTest Tests Passed: 34\r?$'
+        '(?m)^TaskPanelServiceTest Tests Passed: 40\r?$'
         '(?m)^TaskPanelServiceTest Tests Failed: 0\r?$'
     )
-    SuccessSummary = 'TaskPanelServiceTest 34/34'
+    SuccessSummary = 'TaskPanelServiceTest 40/40'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }

@@ -1,4 +1,4 @@
-// Read-only artifact admission for the existing settings contract. No target code
+// Read-only artifact admission for the save handshake and settings contract. No target code
 // is loaded/executed: MetadataReader reads literal constants from the actual Core.
 // Usage: dotnet run tools/assert-settings-compat.cs -- <source-root> <core-root> <swf-root> [frozen-commit]
 // SWF capabilities come only from the canonical publisher's portable CS6 receipt.
@@ -57,6 +57,13 @@ try
         if (matches.Count != 1 || matches[0].Groups[1].Value != value || !core.TryGetValue(field, out var actual) || actual != value)
             throw new InvalidDataException("protocol_mismatch: actual Core, compiled SWF evidence and frozen source disagree on " + field);
     }
+    // Settings capabilities alone cannot distinguish a SOL writer from a
+    // JSON writer. The boot source below is already bound to CS6 by textSha256.
+    var frozenHandshake = SourceText("launcher/src/Guardian/GameLaunchFlow.SettingsRecovery.cs");
+    var hostProtocol = Regex.Matches(frozenHandshake, @"(?m)^\s*internal\s+const\s+int\s+SaveStoreProtocol\s*=\s*([1-9]\d*)\s*;");
+    if (hostProtocol.Count != 1 || !core.TryGetValue("SaveStoreProtocol", out var storeProtocol)
+        || hostProtocol[0].Groups[1].Value != storeProtocol)
+        throw new InvalidDataException("protocol_mismatch: actual Core does not implement the frozen save store protocol.");
     var modules = evidence.GetProperty("modules");
     Unique(modules);
     var files = new Dictionary<string, string> { ["resident"] = "asLoader.swf", ["shared"] = "asLoaderShared.swf", ["boot"] = "asLoaderLogic.swf" };
@@ -93,6 +100,15 @@ try
         var sourcePath = role == "schema" ? "scripts/类定义/org/flashNight/neur/Server/SettingsCanonicalSchema.as" : suffix;
         if (Hash(input.GetProperty("textSha256").GetString()) != Sha(TextBytes(Source(sourcePath))))
             throw new InvalidDataException("Compiled settings input differs from frozen source: " + sourcePath);
+        if (role == "bootstrap")
+        {
+            var boot = Regex.Replace(SourceText(sourcePath), @"(?s)/\*.*?\*/|//[^\r\n]*", "");
+            var handshake = Regex.Matches(boot, @"\bsendTaskWithCallback\s*\(\s*""bootstrap_handshake""\s*,\s*\{([^{}]*)\}");
+            var field = handshake.Count == 1
+                ? Regex.Matches(handshake[0].Groups[1].Value, @"(?:^|,)\s*saveStoreProtocol\s*:\s*([1-9]\d*)\s*(?=,|$)") : null;
+            if (field?.Count != 1 || field[0].Groups[1].Value != storeProtocol)
+                throw new InvalidDataException("protocol_mismatch: compiled bootstrap and actual Core disagree on saveStoreProtocol.");
+        }
     }
     // Web is loose content. Derive the read/write consumers from the current
     // entry pages and lazy registry; ordinary coherent Web edits need no Core rebuild.
@@ -114,7 +130,7 @@ try
         if (!TextBytesEqual(Source("launcher/web/" + relative), File.ReadAllBytes(Path.Combine(swfRoot, "launcher/web", relative))))
             throw new InvalidDataException("Actual settings Web consumer differs from frozen source: " + relative);
     }
-    Console.WriteLine("[SettingsCompatibility] OK actual Core + three SWFs + frozen publisher provenance receipt + Web consumers=" + webFiles.Count + "; coreSha256=" + Sha(coreBytes) + " evidenceSha256=" + Sha(evidenceBytes));
+    Console.WriteLine("[SettingsCompatibility] OK actual Core + three SWFs + frozen publisher provenance receipt + Web consumers=" + webFiles.Count + "; saveStoreProtocol=" + storeProtocol + "; coreSha256=" + Sha(coreBytes) + " evidenceSha256=" + Sha(evidenceBytes));
     return 0;
 }
 catch (Exception ex)
@@ -133,10 +149,13 @@ static Dictionary<string, string> ReadConstants(byte[] bytes)
     foreach (var handle in reader.TypeDefinitions)
     {
         var type = reader.GetTypeDefinition(handle);
-        if (reader.GetString(type.Namespace) != "CF7Launcher.Save" || reader.GetString(type.Name) != "SettingsCanonicalSchema") continue;
+        var owner = reader.GetString(type.Namespace) + "." + reader.GetString(type.Name);
+        bool handshake = owner == "CF7Launcher.Guardian.GameLaunchFlow";
+        if (!handshake && owner != "CF7Launcher.Save.SettingsCanonicalSchema") continue;
         foreach (var fieldHandle in type.GetFields())
         {
             var field = reader.GetFieldDefinition(fieldHandle);
+            if (handshake != (reader.GetString(field.Name) == "SaveStoreProtocol")) continue;
             if ((field.Attributes & FieldAttributes.Literal) == 0 || field.GetDefaultValue().IsNil) continue;
             var constant = reader.GetConstant(field.GetDefaultValue());
             var blob = reader.GetBlobReader(constant.Value);

@@ -2,6 +2,12 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+// On NTFS a rotated file can inherit the previous creation time. File IDs
+// often exceed Number.MAX_SAFE_INTEGER and must not be rounded to Number.
+function fileIdentity(stat) {
+  return stat.dev + ':' + stat.ino + ':' + stat.birthtimeNs;
+}
+
 // Keep the old descriptor across rotation, so unread receipts cannot disappear
 // when launcher.log becomes launcher.log.1. Carry incomplete UTF-8 lines verbatim.
 class LogTracker {
@@ -15,9 +21,9 @@ class LogTracker {
   open(file, watermark = false) {
     if (!fs.existsSync(file.path)) return;
     file.fd = fs.openSync(file.path, 'r');
-    const stat = fs.fstatSync(file.fd);
-    file.identity = stat.dev + ':' + stat.ino + ':' + stat.birthtimeMs;
-    file.offset = watermark ? stat.size : 0;
+    const stat = fs.fstatSync(file.fd, { bigint: true });
+    file.identity = fileIdentity(stat);
+    file.offset = watermark ? Number(stat.size) : 0;
     file.carry = Buffer.alloc(0);
   }
   read(file, records) {
@@ -44,8 +50,8 @@ class LogTracker {
       if (file.fd === null) continue;
       this.read(file, records);
       if (fs.existsSync(file.path)) {
-        const stat = fs.statSync(file.path);
-        if (file.identity !== stat.dev + ':' + stat.ino + ':' + stat.birthtimeMs) {
+        const stat = fs.statSync(file.path, { bigint: true });
+        if (file.identity !== fileIdentity(stat)) {
           this.read(file, records);
           fs.closeSync(file.fd); file.fd = null;
           this.open(file); this.read(file, records);

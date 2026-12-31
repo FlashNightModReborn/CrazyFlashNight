@@ -360,7 +360,7 @@ class org.flashNight.arki.unit.Action.Shoot.ReloadManager {
                 WeaponAmmoRuntime.setNormal(value, state.capacity, state.capacity);
                 state.paidNormal = 0;
             }
-            if (_root.存档系统) _root.存档系统.dirtyMark = true;
+            if (_root.存档系统) org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
             return true;
         }
         var success:Boolean;

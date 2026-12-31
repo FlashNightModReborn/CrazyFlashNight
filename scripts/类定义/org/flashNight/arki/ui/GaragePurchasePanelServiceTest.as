@@ -1,10 +1,12 @@
 ﻿import org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture;
+import org.flashNight.neur.Server.test.CheckpointFixture;
 import org.flashNight.arki.ui.GaragePurchasePanelService;
 
 /** 真实 MovieClip + 受控保存替身；只在独立 TestLoader 中验证购车。 */
 class org.flashNight.arki.ui.GaragePurchasePanelServiceTest {
     private static var passed:Number;
     private static var failed:Number;
+    private static var fixture:Object;
     private static function check(value:Boolean, message:String):Void {
         if (value) passed++; else { failed++; trace("[FAIL] GaragePurchase: " + message); }
     }
@@ -22,12 +24,7 @@ class org.flashNight.arki.ui.GaragePurchasePanelServiceTest {
             摩托车:{Level:[{id:0,Price:35000,Description:"摩托车出行",Skill:[{Name:"驾驶",Level:1}]},{id:1,Description:"地图出行：覆盖近途和中途\n材料导航：前往合成"}]},
             越野车:{Level:[{id:0,Price:500000,Description:"跨区域出行\n追加战备箱",Skill:[{Name:"驾驶",Level:2}]},{id:1,Description:"后勤扩容：战备箱开放后增加一页（40格）"}]}}};
         _root.__garageSaves = 0; _root.__garageFeeds = 0; _root.__garageSaveOK = true;
-        _root.存档系统 = {dirtyMark:false,markDirty:function():Void { this.dirtyMark = true; },
-            flushDurableNow:function(reason):Boolean {
-                _root.__garageSaves++; _root.__garageSaveReason = reason;
-                if (_root.__garageSaveOK) this.dirtyMark = false;
-                return _root.__garageSaveOK;
-            }};
+        _root.存档系统 = {dirtyMark:false,markDirty:function():Void { this.dirtyMark = true; }};
         _root.记录玩家货币变化 = function(money, points, context):Void {
             _root.__garageFeeds++; _root.__garageDelta = money; _root.__garageFeedToken = context.operationId;
         };
@@ -38,7 +35,16 @@ class org.flashNight.arki.ui.GaragePurchasePanelServiceTest {
         return GaragePurchasePanelService.execute("snapshot",{v:1,vehicleId:id});
     }
     private static function commit(initial:Object, id:String):Object {
-        return GaragePurchasePanelService.execute("commit",{v:1,token:initial.token,draft:{vehicleId:id}});
+        var count:Number = fixture.count;
+        var previous:Object = fixture.pending;
+        var result:Object = GaragePurchasePanelService.execute("commit",{v:1,token:initial.token,draft:{vehicleId:id}});
+        _root.__garageSaves += fixture.count-count;
+        _root.__garageSaveReason = fixture.reason;
+        if (previous == null && fixture.pending != null) {
+            if (!CheckpointFixture.complete(fixture,_root.__garageSaveOK ? "confirmed" : "not_committed",true)) throw new Error("garage_pending");
+            return query(initial);
+        }
+        return result;
     }
     private static function query(initial:Object):Object {
         return GaragePurchasePanelService.execute("query",{v:1,token:initial.token});
@@ -64,6 +70,7 @@ class org.flashNight.arki.ui.GaragePurchasePanelServiceTest {
     public static function runAllTests():Void {
         passed = 0; failed = 0;
         var admissionFixture:Object = LegacySettingsAdmissionFixture.begin();
+        fixture = CheckpointFixture.begin();
         try {
             threeVehicles();
             setup(); _root.基建系统.dict.自行车.Level.pop();
@@ -126,15 +133,15 @@ class org.flashNight.arki.ui.GaragePurchasePanelServiceTest {
             commit(initial,"bicycle");
             check(_root.__garageFeeds == 1 && _root.__garageSaves == 1,"notification failure never repeats business");
             setup(); initial = snapshot("bicycle");
-            _root.存档系统.flushDurableNow = function():Boolean { _root.__garageSaves++;throw new Error("owned save failure");return false; };
+            fixture.reject = true;
             result = commit(initial,"bicycle");
             check(result.phase == "save_pending" && _root.金钱 == 592000 && _root.__garageFeeds == 1,
-                "save exception preserves applied purchase");
-            _root.存档系统.flushDurableNow = function():Boolean { _root.__garageSaves++;return true; };
+                "admission refusal preserves applied purchase");
+            fixture.reject = false;
             result = commit(initial,"bicycle");
             check(result.saved && _root.__garageSaves == 2 && _root.__garageFeeds == 1 && _root.金钱 == 592000,
-                "exception retry saves without charging");
-            _root.存档系统 = {markDirty:function():Void {},flushDurableNow:function():Boolean {return true;}};
+                "admission retry saves without charging");
+            _root.存档系统 = {markDirty:function():Void {}};
             check(query(initial).error == "context_changed","same slot replacement owner cannot borrow receipt");
             setup(); initial = snapshot("bicycle");
             _root.基建系统.infrastructure.addProperty("自行车",function():Number {return 0;},
@@ -144,8 +151,36 @@ class org.flashNight.arki.ui.GaragePurchasePanelServiceTest {
                 "partial purchase never pretends applied or refundable");
             commit(initial,"bicycle");
             check(_root.金钱 == 592000 && _root.__garageSaves == 0,"partial purchase never replays deduction");
+            setup(); initial = snapshot("bicycle");
+            fixture.busy = true;
+            check(commit(initial,"bicycle").error=="save_unavailable" && _root.金钱==600000 && !_root.存档系统.dirtyMark,
+                "busy garage refuses before the first write");
+            fixture.busy = false;
+            _root.__garageWire = null;
+            var before:Number = fixture.count;
+            GaragePurchasePanelService.handle("commit",{v:1,token:initial.token,draft:{vehicleId:"bicycle"},callId:927});
+            var pending:Object = fixture.pending;
+            check(_root.__garageWire == null && pending.operationId==initial.token && pending.attempt===1
+                && query(initial).phase=="save_pending" && _root.金钱==592000, "wire waits while applied purchase is unconfirmed");
+            check(commit(initial,"bicycle").phase=="save_pending" && fixture.count===before+1
+                && _root.__garageFeeds==1,"duplicate purchase cannot enqueue a second save");
+            var proof:Object = fixture.proof;
+            CheckpointFixture.complete(fixture,"not_committed",true);
+            var reply:Object = new LiteJSON().parse(String(_root.__garageWire));
+            check(reply.callId===927 && !reply.success && reply.phase=="save_pending", "terminal negative responds to original call");
+            _root.__garageWire = null;
+            GaragePurchasePanelService.handle("commit",{v:1,token:initial.token,draft:{vehicleId:"bicycle"},callId:928});
+            pending.done("confirmed",proof,pending.context);
+            check(fixture.pending.attempt===2 && _root.__garageWire == null && query(initial).phase=="save_pending",
+                "old attempt cannot complete the retry");
+            CheckpointFixture.complete(fixture,"confirmed",false);
+            check(_root.__garageWire == null && query(initial).saved && _root.金钱==592000 && _root.__garageFeeds==1,
+                "disconnected completion remains queryable without another charge");
+            fixture.saveId="ffffffffffffffffffffffffffffffff";
+            check(query(initial).error=="context_changed","a replaced save in the same slot cannot borrow a vehicle receipt");
         } finally {
             LegacySettingsAdmissionFixture.end(admissionFixture);
+            CheckpointFixture.end(fixture); fixture = null;
         }
         trace("GaragePurchasePanelServiceTest Tests Passed: " + passed);
         trace("GaragePurchasePanelServiceTest Tests Failed: " + failed);

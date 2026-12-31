@@ -5,13 +5,9 @@ const path = require('path');
 const {
   assertAgentSlot,
   assertSafeSlotReadName,
-  findFlashSharedObjectDirs,
   isValidAgentSlot
 } = require('./player-save-guard');
-
-function getSavesDir(projectRoot) {
-  return path.join(path.resolve(projectRoot), 'saves');
-}
+const { readSlot, slotsRoot, publishClone, removeClone, settledRecord } = require('./lib/harness-save-files');
 
 function summarizeSaveObject(slot, obj, filePath, stat) {
   const arr0 = Array.isArray(obj['0']) ? obj['0'] : [];
@@ -29,6 +25,8 @@ function summarizeSaveObject(slot, obj, filePath, stat) {
     mainProgress: obj['3'] !== undefined ? Number(obj['3']) : null,
     lastSaved: obj.lastSaved || null,
     version: obj.version || null,
+    saveId: obj._store?.saveId ?? null,
+    rev: obj._store?.rev ?? null,
     inventoryCounts: {
       backpack: countItems(inv['背包']),
       equipped: countItems(inv['装备栏']),
@@ -43,24 +41,25 @@ function summarizeSaveObject(slot, obj, filePath, stat) {
 }
 
 function listSaves({ projectRoot, includeBookruns = false }) {
-  const savesDir = getSavesDir(projectRoot);
-  if (!fs.existsSync(savesDir)) {
-    return { savesDir, slots: [] };
-  }
+  const savesDir = slotsRoot(projectRoot);
   const slots = [];
-  for (const name of fs.readdirSync(savesDir)) {
-    if (!name.endsWith('.json')) continue;
-    if (name.startsWith('.')) continue;
-    if (name === 'slot_catalog.json') continue;
-    const slot = name.slice(0, -5);
-    if (!includeBookruns && slot.startsWith('bookrun_')) continue;
-
-    const full = path.join(savesDir, name);
-    const stat = fs.statSync(full);
-    if (!stat.isFile()) continue;
+  const names = new Map();
+  for (const folder of [path.dirname(savesDir), savesDir]) {
+    if (!fs.existsSync(folder)) continue;
+    for (const name of fs.readdirSync(folder)) {
+      if (!name.endsWith('.json') || name.startsWith('.') || name === 'slot_catalog.json') continue;
+      const slot = name.slice(0, -5);
+      if (!includeBookruns && slot.startsWith('bookrun_')) continue;
+      names.set(process.platform === 'win32' ? slot.toLowerCase() : slot, { slot, full: path.join(folder, name) });
+    }
+  }
+  for (const { slot, full } of names.values()) {
     try {
-      const obj = JSON.parse(fs.readFileSync(full, 'utf8'));
-      slots.push(summarizeSaveObject(slot, obj, full, stat));
+      const { data, file, stat } = readSlot(projectRoot, slot);
+      const summary = summarizeSaveObject(slot, data, file, stat);
+      try { checkRole(data); summary.cloneable = true; }
+      catch (_) { summary.cloneable = false; }
+      slots.push(summary);
     } catch (err) {
       slots.push({
         slot,
@@ -75,100 +74,86 @@ function listSaves({ projectRoot, includeBookruns = false }) {
   return { savesDir, slots };
 }
 
-function removeSolForAgentSlot(slot) {
-  assertAgentSlot(slot);
-  const removed = [];
-  for (const dir of findFlashSharedObjectDirs()) {
-    const solPath = path.join(dir, slot + '.sol');
-    if (fs.existsSync(solPath)) {
-      fs.unlinkSync(solPath);
-      removed.push(solPath);
-    }
+// A completed book contributes durable rewards and history. lastRun alone
+// asks the Host to recover/delete its child, which belongs to the source role.
+function checkRole(data) {
+  if (data.version !== '3.0' || !Array.isArray(data[0]) || data[0].length < 14
+    || !data[0][0] || !data.inventory || !data.tasks || !data.pets || !data.shop) {
+    throw new Error('A complete version 3.0 character snapshot is required');
   }
-  return removed;
+  if (data.ext?.bookRun != null) throw new Error('A temporary book run cannot be used as a character');
+  const seen = new Set();
+  for (const state of [data.ext?.bookshelf, data.ext?.wastelandRecruit]) {
+    if (state == null) continue;
+    if (typeof state !== 'object' || Array.isArray(state) || state.active != null) {
+      throw new Error('An active or invalid book enrollment must be resolved on the source role');
+    }
+    const receipt = settledRecord(state);
+    if (receipt && seen.has(receipt.runId)) throw new Error('Duplicate book settlement; preserve the source role');
+    if (receipt) seen.add(receipt.runId);
+  }
 }
 
-function cloneSave({ projectRoot, fromSlot, toSlot, patches }) {
+function prepareSeed(data) {
+  checkRole(data);
+  for (const state of [data.ext?.bookshelf, data.ext?.wastelandRecruit]) {
+    if (state) delete state.lastRun;
+  }
+  if (data.ext) delete data.ext.settingsReceipt;
+  delete data._store;
+}
+
+function applyPatches(data, patches) {
+  const number = (value, min = 0) => {
+    const n = Number(value);
+    if (!Number.isSafeInteger(n) || n < min) throw new Error('Invalid numeric fixture value');
+    return n;
+  };
+  if (!patches) return;
+  const role = data[0];
+  if (patches.roleName !== undefined) {
+    if (typeof patches.roleName !== 'string' || !patches.roleName.trim()) throw new Error('Missing role name');
+    role[0] = patches.roleName;
+  }
+  if (patches.gold !== undefined) role[2] = number(patches.gold);
+  if (patches.money !== undefined) role[2] = number(patches.money);
+  if (patches.level !== undefined) {
+    role[3] = number(patches.level, 1);
+    role[8] = number(1000 * role[3]);
+  }
+  if (patches.skillPoints !== undefined) role[6] = number(patches.skillPoints);
+  if (patches.kpoints !== undefined) role[9] = number(patches.kpoints);
+  if (patches.mainProgress !== undefined) {
+    data[3] = number(patches.mainProgress);
+    data.tasks.task_chains_progress.主线 = data[3];
+  }
+  const limits = { 背包: 50, 仓库: 1200, 战备箱: 400, 药剂栏: 8 };
+  for (const spec of patches.addItems || []) {
+    const container = spec?.container || '背包';
+    if (!Object.hasOwn(limits, container) || typeof spec?.name !== 'string' || !spec.name.trim()) {
+      throw new Error('Invalid fixture item or container');
+    }
+    const bucket = data.inventory[container];
+    let next = 0;
+    while (next < limits[container] && bucket[next] != null) next++;
+    if (next === limits[container]) throw new Error('No free fixture slot in ' + container);
+    bucket[next] = { name: spec.name, value: spec.value ?? 1, lastUpdate: Date.now() };
+  }
+}
+
+function cloneSave({ projectRoot, sourceProjectRoot, fromSlot, toSlot, patches }) {
   assertSafeSlotReadName(fromSlot);
   assertAgentSlot(toSlot, 'toSlot');
-
-  const savesDir = getSavesDir(projectRoot);
-  const srcPath = path.join(savesDir, fromSlot + '.json');
-  if (!fs.existsSync(srcPath)) {
-    throw new Error(`Source save not found: ${srcPath}`);
-  }
-
-  const data = JSON.parse(fs.readFileSync(srcPath, 'utf8'));
-  if (!Array.isArray(data['0'])) {
-    throw new Error(`Source save "${fromSlot}" does not contain valid mydata[0] array`);
-  }
-
-  if (patches && typeof patches === 'object') {
-    if (patches.roleName !== undefined) data['0'][0] = String(patches.roleName);
-    if (patches.gold !== undefined) data['0'][2] = Number(patches.gold);
-    if (patches.money !== undefined) data['0'][2] = Number(patches.money);
-    if (patches.level !== undefined) {
-      const lvl = Number(patches.level);
-      data['0'][3] = lvl;
-      data['0'][8] = 1000 * lvl;
-    }
-    if (patches.skillPoints !== undefined) data['0'][6] = Number(patches.skillPoints);
-    if (patches.kpoints !== undefined) data['0'][9] = Number(patches.kpoints);
-    if (patches.mainProgress !== undefined) data['3'] = Number(patches.mainProgress);
-
-    if (Array.isArray(patches.addItems) && patches.addItems.length > 0) {
-      if (!data.inventory || typeof data.inventory !== 'object') data.inventory = {};
-      const nowMs = Date.now();
-      for (const spec of patches.addItems) {
-        if (!spec || !spec.name) continue;
-        const container = String(spec.container || '背包');
-        if (!data.inventory[container] || typeof data.inventory[container] !== 'object') {
-          data.inventory[container] = {};
-        }
-        const bucket = data.inventory[container];
-        let nextIdx = 0;
-        while (Object.prototype.hasOwnProperty.call(bucket, String(nextIdx)) && nextIdx < 200) {
-          nextIdx++;
-        }
-        bucket[String(nextIdx)] = {
-          name: String(spec.name),
-          value: spec.value !== undefined ? spec.value : 1,
-          lastUpdate: nowMs
-        };
-      }
-    }
-  }
-
-  fs.mkdirSync(savesDir, { recursive: true });
-  const dstPath = path.join(savesDir, toSlot + '.json');
-  const tmpPath = dstPath + '.tmp';
-  fs.writeFileSync(tmpPath, JSON.stringify(data), 'utf8');
-  fs.renameSync(tmpPath, dstPath);
-
-  for (const stale of [dstPath + '.deleted', path.join(savesDir, toSlot + '.tombstone')]) {
-    if (fs.existsSync(stale)) fs.unlinkSync(stale);
-  }
-  const removedSol = removeSolForAgentSlot(toSlot);
-
-  const stat = fs.statSync(dstPath);
-  return {
-    ok: true,
-    fromSlot,
-    toSlot,
-    removedSolCount: removedSol.length,
-    summary: summarizeSaveObject(toSlot, data, dstPath, stat)
-  };
+  if (/^bookrun_/i.test(fromSlot)) throw new Error('Cannot clone a temporary book run');
+  const { data } = readSlot(sourceProjectRoot || projectRoot, fromSlot);
+  prepareSeed(data);
+  applyPatches(data, patches);
+  const { file, stat } = publishClone(projectRoot, toSlot, data);
+  return { ok: true, fromSlot, toSlot, summary: summarizeSaveObject(toSlot, data, file, stat) };
 }
 
 function inspectSave({ projectRoot, slot }) {
-  assertSafeSlotReadName(slot);
-  const savesDir = getSavesDir(projectRoot);
-  const filePath = path.join(savesDir, slot + '.json');
-  if (!fs.existsSync(filePath)) {
-    throw new Error(`Save file not found: ${filePath}`);
-  }
-  const stat = fs.statSync(filePath);
-  const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  const { data, file: filePath, stat } = readSlot(projectRoot, slot);
   const inv = data.inventory || {};
   const listBucket = (name) => {
     const b = inv[name];
@@ -186,39 +171,21 @@ function inspectSave({ projectRoot, slot }) {
     backpack: listBucket('背包'),
     equipped: listBucket('装备栏'),
     drugs: listBucket('药剂栏'),
+    tasks: data.tasks || null,
     shop: data.shop || null,
     collection: data.collection || null,
     settings: data.others ? data.others['设置'] : null
   };
 }
 
-function deleteAgentSave({ projectRoot, slot }) {
-  assertAgentSlot(slot);
-  const savesDir = getSavesDir(projectRoot);
-  const removed = [];
-  if (fs.existsSync(savesDir)) {
-    for (const name of fs.readdirSync(savesDir)) {
-      if (
-        name === slot + '.json'
-        || name === slot + '.json.deleted'
-        || name === slot + '.tombstone'
-        || name.startsWith(slot + '.json.previous-')
-      ) {
-        const full = path.join(savesDir, name);
-        fs.unlinkSync(full);
-        removed.push(full);
-      }
-    }
-  }
-  for (const sol of removeSolForAgentSlot(slot)) {
-    removed.push(sol);
-  }
-  return { ok: true, slot, removed };
+function deleteAgentSave({ projectRoot, slot, expectedPristineSeed }) {
+  return { ok: true, slot, removed: removeClone(projectRoot, slot, checkRole, expectedPristineSeed) };
 }
 
 module.exports = {
   listSaves,
   cloneSave,
+  prepareSeed,
   inspectSave,
   deleteAgentSave
 };

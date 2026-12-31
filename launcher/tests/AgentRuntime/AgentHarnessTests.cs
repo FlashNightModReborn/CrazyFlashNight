@@ -38,6 +38,7 @@ namespace CF7Launcher.Tests.AgentRuntime
             Assert.False(AgentHarnessPolicy.IsValidAgentSlot("crazyflasher7_saves"));
             Assert.False(AgentHarnessPolicy.IsValidAgentSlot("cf7_agent_../evil"));
             Assert.False(AgentHarnessPolicy.IsValidAgentSlot("bookrun_01"));
+            Assert.False(AgentHarnessPolicy.IsValidAgentSlot("cf7_agent_slot\n"));
         }
 
         [Fact]
@@ -126,58 +127,36 @@ namespace CF7Launcher.Tests.AgentRuntime
             const string owner = "cf7_agent_own";
             const string run = "bookrun_0123456789abcdef01234567";
             const string other = "bookrun_0123456789abcdef01234568";
-            string root = Path.Combine(Path.GetTempPath(), "cf7_book_proof_" + Guid.NewGuid().ToString("N"));
-            string dir = Path.Combine(root, "saves");
-            Directory.CreateDirectory(dir);
-            try
-            {
-                string path = Path.Combine(dir, run + ".json");
-                var record = new JObject { ["slot"] = run, ["originSlot"] = owner, ["outcome"] = "active" };
-                void Save() => File.WriteAllText(path,
-                    new JObject { ["ext"] = new JObject { ["bookRun"] = record } }.ToString());
-                var live = new JObject {
-                    ["sessionEpoch"] = "session", ["ok"] = true, ["sub"] = "world_snapshot",
-                    ["data"] = new JObject { ["slot"] = run, ["dialogue"] = new JObject { ["active"] = true } }
-                };
-                bool Allowed() => AgentHarnessController.HasBookDialogueProof(root, owner, run, "session", live);
+            bool admitted = false;
+            bool Active(string parent, string child) => admitted && parent == owner && child == run;
+            var live = new JObject {
+                ["sessionEpoch"] = "session", ["ok"] = true, ["sub"] = "world_snapshot",
+                ["data"] = new JObject { ["slot"] = run, ["dialogue"] = new JObject { ["active"] = true } }
+            };
+            bool Allowed() => AgentHarnessController.HasBookDialogueProof(Active, owner, run, "session", live);
 
-                Assert.False(Allowed());
-                File.WriteAllText(path, "{");
-                Assert.False(Allowed());
-                Save();
-                Assert.True(Allowed());
-                Assert.False(AgentHarnessPolicy.IsValidAgentSlot(run));
-                Assert.False(AgentHarnessController.HasBookDialogueProof(root, "cf7_agent_own2", run, "session", live));
-                Assert.False(AgentHarnessController.HasBookDialogueProof(root, "player", run, "session", live));
-                Assert.False(AgentHarnessController.HasBookDialogueProof(root, owner, run, "old", live));
-                Assert.False(AgentHarnessController.HasBookDialogueProof(root, owner, run, "session", null));
-                foreach (string invalid in new[] { "bookrun_../x", other, run.ToUpperInvariant(), run + "\n", owner, "" })
-                    Assert.False(AgentHarnessController.HasBookDialogueProof(root, owner, invalid, "session", live));
-                foreach (var row in new (string field, JToken value)[] {
-                    ("ok", false), ("ok", "true"), ("sub", "world_act"), ("data.slot", other),
-                    ("data.dialogue.active", false), ("data.dialogue.active", "true"), ("data", JValue.CreateNull())
-                })
-                {
-                    var bad = (JObject)live.DeepClone();
-                    bad.SelectToken(row.field).Replace(row.value);
-                    Assert.False(AgentHarnessController.HasBookDialogueProof(root, owner, run, "session", bad));
-                }
-                record["slot"] = other;
-                Save();
-                Assert.False(Allowed());
-                record["slot"] = run;
-                record["originSlot"] = "cf7_agent_OWN";
-                Save();
-                Assert.False(Allowed());
-                record["originSlot"] = owner;
-                record["outcome"] = "settled";
-                Save();
-                Assert.False(Allowed());
-            }
-            finally
+            Assert.False(Allowed());
+            Assert.False(AgentHarnessController.HasBookDialogueProof(null, owner, run, "session", live));
+            admitted = true;
+            Assert.True(Allowed());
+            Assert.False(AgentHarnessPolicy.IsValidAgentSlot(run));
+            Assert.False(AgentHarnessController.HasBookDialogueProof(Active, "cf7_agent_own2", run, "session", live));
+            Assert.False(AgentHarnessController.HasBookDialogueProof(Active, "player", run, "session", live));
+            Assert.False(AgentHarnessController.HasBookDialogueProof(Active, owner, run, "old", live));
+            Assert.False(AgentHarnessController.HasBookDialogueProof(Active, owner, run, "session", null));
+            foreach (string invalid in new[] { "bookrun_../x", other, run.ToUpperInvariant(), run + "\n", owner, "" })
+                Assert.False(AgentHarnessController.HasBookDialogueProof(Active, owner, invalid, "session", live));
+            foreach (var row in new (string field, JToken value)[] {
+                ("ok", false), ("ok", "true"), ("sub", "world_act"), ("data.slot", other),
+                ("data.dialogue.active", false), ("data.dialogue.active", "true"), ("data", JValue.CreateNull())
+            })
             {
-                Directory.Delete(root, recursive: true);
+                var bad = (JObject)live.DeepClone();
+                bad.SelectToken(row.field).Replace(row.value);
+                Assert.False(AgentHarnessController.HasBookDialogueProof(Active, owner, run, "session", bad));
             }
+            admitted = false;
+            Assert.False(Allowed());
         }
 
         [Fact]
@@ -311,6 +290,56 @@ namespace CF7Launcher.Tests.AgentRuntime
         }
 
         [Fact]
+        public void ExitRequiresTheMatchingCurrentManualCommit()
+        {
+            const string slot = "cf7_agent_exit";
+            const string id = "11111111111111111111111111111111";
+            const string commit = id + ".2.123.42";
+            var data = new JObject
+            {
+                ["slot"] = slot, ["saveId"] = id, ["commitId"] = commit, ["digest"] = new string('B', 64),
+                ["status"] = "confirmed", ["covered"] = true, ["rev"] = 3L, ["receiptRev"] = 3L,
+                ["phase"] = "idle", ["dirty"] = false, ["pendingRequest"] = false
+            };
+            var reply = new JObject
+            {
+                ["sub"] = "flush_save", ["ok"] = true, ["requestId"] = "ah_42",
+                ["sessionEpoch"] = "session", ["data"] = data
+            };
+            bool Current(int gen, string owner, string key, string saveId, long rev, string digest) =>
+                gen == 7 && owner == slot && key == commit && saveId == id && rev == 3 && digest == new string('B', 64);
+            bool Check(JObject response) => AgentHarnessController.ConfirmsSave(response, "session", slot, 7, Current);
+            Assert.True(Check(reply));
+            Assert.False(AgentHarnessController.ConfirmsSave(reply, "session", slot, 8, Current));
+            Assert.False(AgentHarnessController.ConfirmsSave(reply, "session", slot, 7, null));
+            Assert.False(AgentHarnessController.ConfirmsSave(reply, "session", slot, 7, (_, _, _, _, _, _) => false));
+            Assert.False(Check(null));
+            foreach (var (field, wrong) in new (string, JToken)[]
+            {
+                ("sessionEpoch", "old"), ("sub", "world_snapshot"), ("ok", "true"), ("data", false)
+            })
+            {
+                var copy = (JObject)reply.DeepClone();
+                copy[field] = wrong;
+                Assert.False(Check(copy));
+            }
+            foreach (var (field, wrong) in new (string, JToken)[]
+            {
+                ("status", "unknown"), ("status", "not_committed"), ("slot", "cf7_agent_old"),
+                ("saveId", new string('2', 32)), ("operationId", "other"), ("commitId", "old"),
+                ("covered", false), ("covered", 1), ("rev", 4), ("receiptRev", 2),
+                ("phase", "unknown"), ("phase", JValue.CreateNull()), ("pendingRequest", true), ("dirty", true),
+                ("dirty", 0), ("pendingRequest", JValue.CreateNull()), ("digest", new string('A', 64)),
+                ("receiptRev", "3"), ("digest", ""), ("commitId", JValue.CreateNull())
+            })
+            {
+                var copy = (JObject)reply.DeepClone();
+                copy["data"][field] = wrong;
+                Assert.False(Check(copy));
+            }
+        }
+
+        [Fact]
         public async Task EventHubWatermarksWaitersLogTapAndAs2CorrelationWork()
         {
             using var hub = new AgentHarnessEventHub();
@@ -318,16 +347,18 @@ namespace CF7Launcher.Tests.AgentRuntime
 
             var waiter = hub.WaitForAsync(
                 seq0,
-                AgentHarnessEventHub.BuildFilter(new JObject { ["kind"] = "archive_shadow_saved", ["slot"] = "cf7_agent_u1" }),
+                AgentHarnessEventHub.BuildFilter(new JObject { ["kind"] = "scene_transition" }),
                 3000);
 
-            hub.HandleLogLine("[ArchiveTask] Shadow saved: cf7_agent_u1 (128 chars) path=saves/cf7_agent_u1.json");
+            hub.HandleLogLine("[ArchiveTask] checkpoint message is diagnostic only");
+            Assert.False(waiter.IsCompleted);
+            hub.HandleLogLine("event=scene_transition_finished");
             var res = await waiter;
             Assert.True(res.Matched);
-            Assert.Equal("archive_shadow_saved", res.Event.Kind);
+            Assert.Equal("scene_transition", res.Event.Kind);
             Assert.True(res.LastSeq > seq0);
 
-            JObject logs = hub.QueryLogs(0, 50, "Shadow saved", null);
+            JObject logs = hub.QueryLogs(0, 50, "diagnostic only", null);
             Assert.Equal(1, logs.Value<int>("count"));
 
             var as2Tcs = hub.RegisterAs2Waiter("req_42");

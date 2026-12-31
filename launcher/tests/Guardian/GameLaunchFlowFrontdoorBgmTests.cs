@@ -50,11 +50,11 @@ namespace CF7Launcher.Tests.Guardian
                     "slot-create",
                     false,
                     true,
-                    SolResolveResult.NewEmpty(),
                     true,
                     "create",
                     null,
-                    false);
+                    false,
+                    null);
 
                 Assert.Empty(create.Lease.Yields);
             }
@@ -250,6 +250,7 @@ namespace CF7Launcher.Tests.Guardian
         private sealed class Harness : IDisposable
         {
             private readonly string _root;
+            private readonly ArchiveTask _archive;
 
             internal Harness(bool withSaveContext = false)
             {
@@ -261,12 +262,8 @@ namespace CF7Launcher.Tests.Guardian
                         "cf7-frontdoor-bgm-flow-" +
                         Guid.NewGuid().ToString("N"));
                     Directory.CreateDirectory(_root);
-                    saveContext = new SaveResolutionContext(
-                        null,
-                        null,
-                        new ArchiveTask(_root),
-                        null,
-                        _root);
+                    _archive = new ArchiveTask(new JsonSaveStore(Path.Combine(_root, "saves")));
+                    saveContext = new SaveResolutionContext(null, _archive, null, _root);
                 }
                 Router = new MessageRouter();
                 Server = new XmlSocketServer(
@@ -383,6 +380,7 @@ namespace CF7Launcher.Tests.Guardian
                 if (definitive != null) definitive.Dispose();
                 ProcessManager.Dispose();
                 Server.Dispose();
+                _archive?.CloseJsonStore(10000);
                 if (!string.IsNullOrEmpty(_root))
                 {
                     try { Directory.Delete(_root, true); }

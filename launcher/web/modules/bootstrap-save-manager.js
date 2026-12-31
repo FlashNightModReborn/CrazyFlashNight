@@ -2,14 +2,12 @@
 (function () {
   'use strict';
 
-  var handoffNotice = '跨运行时存档受保护，暂不可删除、清理或原槽重建。';
-
   function isDeleted(slot) {
     return !!(slot.tombstoned || slot.inconsistent);
   }
 
   function needsAttention(slot) {
-    return isDeleted(slot) && !!(slot.inconsistent || slot.cleanupPending || slot.rebuildPending || slot.rebuildInProgress);
+    return !!slot.inconsistent || !!(slot.tombstoned && slot.saveToken && !slot.corrupt);
   }
 
   function localTime(stamp) {
@@ -145,15 +143,13 @@
     function catalogName(slot) {
       var name = actions.primaryName(slot);
       if (isDeleted(slot) && name === slot.slot && /^cf7_[0-9a-f]{16,}$/i.test(name))
-        return slot.rebuildInProgress || slot.rebuildPending ? '待确认的新角色' : '待清理的旧存档';
+        return slot.inconsistent ? '已删除槽位的残留副本' : '已删除的角色';
       return name;
     }
 
     function statusText(slot) {
-      if (slot.rebuildPending) return '新角色待确认';
-      if (slot.rebuildInProgress) return '建角未完成';
-      if (slot.cleanupPending || slot.inconsistent) return '副本待清理';
-      if (slot.tombstoned) return '已删除';
+      if (slot.inconsistent) return '残留副本，仅供导出';
+      if (slot.tombstoned) return slot.saveToken ? '已删除，可在此槽位重新建角' : '已删除';
       if (slot.corrupt) return '需要修复';
       return '可选择';
     }
@@ -174,8 +170,6 @@
       var meta = document.getElementById('save-character-meta');
       meta.textContent = !pieces.length && typeof hair === 'string' && !/^\d+$/.test(hair)
         ? hair.replace(/^发型-[男女]式-/, '') : '';
-      if (slot && slot.runtimeHandoffProtected === true)
-        meta.textContent = [handoffNotice, meta.textContent].filter(Boolean).join(' ');
       meta.hidden = !meta.textContent;
     }
 
@@ -228,16 +222,17 @@
       setText('save-key', slot.slot);
       setText('save-size', actions.formatBytes(slot.size) || '—');
       document.getElementById('save-title').title = character;
+      var writable = !protectedSlot && !!slot.saveToken && !slot.corrupt;
       var available = {
         start: !protectedSlot && !slot.corrupt,
-        recovery: !protectedSlot && slot.runtimeRecovery === true,
-        repair: !protectedSlot && slot.corrupt && (!slot.runtimeRecovery || !slot.runtimeHandoffProtected),
-        undo: !protectedSlot && !!slot.editUndoToken,
-        edit: !protectedSlot || slot.inconsistent,
+        recovery: !protectedSlot && slot.jsonHistory === true,
+        repair: !protectedSlot && !!slot.corrupt,
+        undo: writable && !!slot.editUndoToken,
+        edit: writable,
         export: !protectedSlot || slot.inconsistent,
         rename: !protectedSlot,
-        delete: !protectedSlot || ((slot.inconsistent || slot.cleanupPending) && !slot.rebuildPending && !slot.rebuildInProgress && actions.canCleanResidue()),
-        rebuild: protectedSlot && !!(slot.rebuildInProgress || slot.rebuildPending)
+        delete: writable,
+        rebuild: !!slot.saveToken && !slot.inconsistent && !slot.corrupt
       };
       Array.from(buttons.children).forEach(function (button) {
         var action = button.dataset.action;
@@ -246,12 +241,7 @@
           button.classList.toggle('front-primary', !!slot.corrupt);
           button.textContent = slot.corrupt ? '从可用版本恢复' : '版本与恢复';
         }
-        var destructive = action === 'delete' || action === 'rebuild' || action === 'reset';
-        var handoffLocked = destructive && slot.runtimeHandoffProtected === true;
-        button.disabled = busy || handoffLocked || (action === 'delete' && !!pendingDelete) || (action === 'rename' && !!pendingRename);
-        if (destructive) button.title = handoffLocked ? handoffNotice : '';
-        if (action === 'edit') button.textContent = protectedSlot ? '查看副本' : '编辑';
-        if (action === 'delete') button.textContent = protectedSlot ? '清理残留' : actions.canDeleteFiles() ? '删除' : '移出列表';
+        button.disabled = busy || (action === 'delete' && !!pendingDelete) || (action === 'rename' && !!pendingRename);
         if (action === 'rename') button.textContent = slot.slot === pendingRename ? '重命名中…' : '重命名';
       });
     }
@@ -415,7 +405,7 @@
       update: function (ordered) { slots = ordered; render(); },
       open: function (fromWelcome, preferredKey) {
         more.open = false;
-        if (fromWelcome) { deleted = false; selectedKey = preferredKey || ''; technical.open = false; }
+        if (fromWelcome) { deleted = false; search.value = ''; selectedKey = preferredKey || ''; technical.open = false; }
         render();
         var target = list.querySelector('.save-row[aria-pressed="true"]') || document.getElementById('btn-new');
         target.focus({preventScroll:true});
@@ -426,5 +416,5 @@
     };
   }
 
-  window.BootstrapSaveManager = { handoffNotice: handoffNotice, create: create, isDeleted: isDeleted, needsAttention:needsAttention, localTime:localTime, relativeTime:relativeTime, progressLabel:progressLabel, paintSignature:paintSignature };
+  window.BootstrapSaveManager = { create: create, isDeleted: isDeleted, needsAttention:needsAttention, localTime:localTime, relativeTime:relativeTime, progressLabel:progressLabel, paintSignature:paintSignature };
 })();

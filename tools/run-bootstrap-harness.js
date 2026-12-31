@@ -314,6 +314,31 @@ async function main() {
             return 'resize preserves the committed board; session pause stops scheduling and writes no config';
         });
 
+        await check('save-recovery-guidance', async () => {
+            const result = await page.evaluate(() => {
+                const alert = window.BootstrapAlert;
+                const rows = [];
+                try {
+                    window.BootstrapAlert = (text, options) => rows.push({ text, title:options.title });
+                    window.__bootstrapHarnessEmit({cmd:'state', state:'Idle'});
+                    const failure = {cmd:'state', state:'Error', msg:'save_recovery_required'};
+                    window.__bootstrapHarnessEmit(failure);
+                    window.__bootstrapHarnessEmit(failure);
+                    const feedback = document.querySelector('.launch-feedback');
+                    const current = feedback.querySelector('span');
+                    return {rows, hidden:feedback.hidden, text:current.textContent, title:current.title};
+                } finally {
+                    window.BootstrapAlert = alert;
+                    window.__bootstrapHarnessEmit({cmd:'state', state:'Idle'});
+                }
+            });
+            if (result.hidden || result.rows.length !== 1 || result.rows[0].title !== '存档需要核对'
+                || result.text !== result.rows[0].text || result.text !== result.title
+                || !result.text.includes('保留原件') || !result.text.includes('存档库'))
+                throw new Error('Missing recovery guidance ' + JSON.stringify(result));
+            return 'one preservation warning and the same guidance on the launch page';
+        });
+
         await check('frontdoor-stage-and-fullscreen-owner', async () => {
             const button = page.locator('#btn-fullscreen');
             const emit = msg => page.evaluate(value => window.__bootstrapHarnessEmit(value), msg);
@@ -344,6 +369,10 @@ async function main() {
                 }
                 const before = (await requests()).length;
                 await page.locator('#btn-display').click();
+                if (await page.locator('#welcome-storage-alert, #display-storage-section').count()
+                    || await page.evaluate(() => window.__bootstrapHarnessEvents.some(event =>
+                        event.direction === 'out' && /^flash_storage_/.test(event.cmd))))
+                    throw new Error('save startup must not request or modify Flash quotas');
                 await page.keyboard.press('Escape');
                 if ((await requests()).length !== before || await page.locator('#modal-content').isVisible()) {
                     throw new Error('Escape left fullscreen before dismissing settings');
@@ -440,7 +469,7 @@ async function main() {
             try {
                 await page.setViewportSize({ width:1066, height:600 });
                 await page.evaluate(() => {
-                    for (const [state, label] of [['Idle', '就绪'], ['RepairPending', '等待修复存档'], ['Ready', '正在准备场景']]) {
+                    for (const [state, label] of [['Idle', '就绪'], ['WaitingHandshake', '正在连接'], ['Embedding', '正在载入画面'], ['Ready', '正在准备场景']]) {
                         window.__bootstrapHarnessEmit({ cmd:'state', state, msg:'host-detail' });
                         const badge = document.getElementById('state-badge');
                         if (badge.textContent !== label || !badge.title.includes('host-detail')
@@ -1088,8 +1117,8 @@ async function main() {
         });
 
         await check('archive-delete-and-import', async () => {
-            const live = {slot:'Field_Beta', characterName:'乙'};
-            const old = {slot:'legacy_test', characterName:'旧角色'};
+            const live = {slot:'Field_Beta', characterName:'乙',saveToken:'live'};
+            const old = {slot:'legacy_test', characterName:'旧角色',saveToken:'old'};
             const list = slots => page.evaluate(rows => window.__bootstrapHarnessEmit({
                 cmd:'list_resp', lastPlayedSlot:'LEGACY_TEST', slots:rows
             }), slots);
@@ -1102,26 +1131,27 @@ async function main() {
             const oldRow = page.locator('.save-row[data-slot="legacy_test"]');
             await oldRow.click();
             const before = (await outgoing('delete')).length;
-            if (await page.locator('.btn-delete').innerText() !== '移出列表') throw new Error('legacy removal promised file deletion');
+            if (await page.locator('.btn-delete').innerText() !== '删除') throw new Error('delete label missing');
             await page.locator('.btn-delete').click();
-            if (!(await page.locator('#confirm-dialog-detail').innerText()).includes('更新启动器')) throw new Error('legacy confirmation omitted the Flash copy');
+            if (!(await page.locator('#confirm-dialog-detail').innerText()).includes('备份')) throw new Error('retention missing');
             await page.locator('#confirm-dialog-cancel').click();
             if ((await outgoing('delete')).length !== before) throw new Error('cancel sent a delete');
             await page.locator('.btn-delete').click();
             await page.locator('#confirm-dialog-ok').click();
-            if ((await outgoing('delete')).at(-1).slot !== old.slot) throw new Error('delete lost the selected physical key');
-            await emit({cmd:'delete_resp',ok:true,slot:live.slot});
+            const deletion = (await outgoing('delete')).at(-1);
+            if (deletion.slot !== old.slot || deletion.saveToken !== old.saveToken) throw new Error('delete lost the selected identity');
+            await emit({...deletion,cmd:'delete_resp',ok:true,slot:live.slot});
             if (!await oldRow.isVisible() || !await page.locator('.btn-delete').isDisabled()) throw new Error('wrong receipt applied to old row');
-            await emit({cmd:'delete_resp',ok:true,slot:old.slot});
+            await emit({...deletion,cmd:'delete_resp',ok:true});
             await page.waitForFunction(() => document.querySelectorAll('.save-row').length === 0);
-            await list([live,{...old,tombstoned:true}]);
+            await list([live,{...old,tombstoned:true,saveToken:null}]);
             if (await oldRow.count() || await page.locator('.save-row').count() !== 1
                     || await page.locator('#welcome-slot-name').textContent() !== '乙') throw new Error('deleted slot retained in list or welcome');
             if (await page.locator('#save-deleted').isVisible() || await oldRow.count())
-                throw new Error('a completed deletion retained a recyclable slot');
+                throw new Error('an unverified deletion retained a recyclable slot');
 
             const importTo = async key => {
-                await emit({cmd:'import_target',suggestedSlot:key,sourceData:'{}'});
+                await emit({cmd:'import_target',suggestedSlot:key,importTicket:'file'});
                 await page.locator('#confirm-dialog-ok').click();
             };
             const imports = (await outgoing('import_commit')).length;
@@ -1134,7 +1164,7 @@ async function main() {
             await page.locator('#confirm-dialog-ok').click();
             if ((await outgoing('import_commit')).at(-1).slot !== live.slot) throw new Error('overwrite lost the Host spelling');
             await importTo(live.slot);
-            await list([{...live,tombstoned:true},{...old,tombstoned:true}]);
+            await list([{...live,tombstoned:true,saveToken:null},{...old,tombstoned:true,saveToken:null}]);
             await page.locator('#confirm-dialog-ok').click();
             await page.locator('#confirm-dialog-message').filter({hasText:'该槽位已删除'}).waitFor();
             await page.locator('#confirm-dialog-ok').click();
@@ -1147,7 +1177,7 @@ async function main() {
 
         await check('editor-late-load-and-save', async () => {
             const emit = msg => page.evaluate(value => window.__bootstrapHarnessEmit(value), msg);
-            await emit({cmd:'list_resp', slots:[{slot:'slot-a',characterName:'甲'}, {slot:'slot-b',characterName:'乙'}]});
+            await emit({cmd:'list_resp', slots:[{slot:'slot-a',characterName:'甲',saveToken:'a'}, {slot:'slot-b',characterName:'乙',saveToken:'b'}]});
             await emit({cmd:'state',state:'Idle'});
             await page.locator('#btn-switch-slot').click();
             const open = async key => {
@@ -1159,10 +1189,11 @@ async function main() {
             await open('slot-a');
             await page.locator('#ed-cancel').click();
             await open('slot-b');
-            if (!await page.locator('#ed-save').isDisabled() || (await outgoing('load')).at(-1).slot !== 'slot-a') {
-                throw new Error('late A must drain before B is requested');
-            }
-            const read = (slot, source) => emit({cmd:'load_resp',ok:true,slot,data:JSON.stringify({source})});
+            const [a,b] = (await outgoing('load')).slice(-2);
+            if (!await page.locator('#ed-save').isDisabled() || a.slot !== 'slot-a' || b.slot !== 'slot-b'
+                || a.requestId === b.requestId) throw new Error('reads lack independent identities');
+            const read = (slot, source) => emit({cmd:'load_resp',ok:true,slot,data:JSON.stringify({source}),
+                requestId:slot === a.slot ? a.requestId : b.requestId,saveToken:slot});
             await read('slot-a','old A');
             if ((await outgoing('load')).at(-1).slot !== 'slot-b' || !await page.locator('#ed-save').isDisabled()) throw new Error('late A populated B');
             await read('slot-a','duplicate A');
@@ -1176,9 +1207,9 @@ async function main() {
             if (saved.length !== writes + 1 || saved.at(-1).slot !== 'slot-b' || JSON.parse(saved.at(-1).data).source !== 'current B') {
                 throw new Error('save must issue once for B with its own data');
             }
-            await emit({cmd:'save_resp',ok:true,slot:'slot-a'});
+            await emit({cmd:'save_resp',ok:true,slot:'slot-a',requestId:saved.at(-1).requestId});
             if (!await page.locator('#ed-cancel').isDisabled()) throw new Error('wrong save receipt unlocked B');
-            await emit({cmd:'save_resp',ok:true,slot:'slot-b'});
+            await emit({cmd:'save_resp',ok:true,slot:'slot-b',requestId:saved.at(-1).requestId});
             await page.locator('#modal-host').waitFor({state:'hidden'});
             await page.locator('#btn-back-welcome').click();
             return 'delayed and wrong-key reads cannot unlock or write B; duplicate clicks and wrong save replies are ignored';
@@ -1186,7 +1217,7 @@ async function main() {
 
         await check('save-fixed-canvas', async () => {
             const emit = msg => page.evaluate(value => window.__bootstrapHarnessEmit(value), msg);
-            await emit({cmd:'list_resp', uiFontScale:1.75, slots:[{slot:'layout-slot',characterName:'排版样本'}]});
+            await emit({cmd:'list_resp', uiFontScale:1.75, slots:[{slot:'layout-slot',characterName:'排版样本',saveToken:'layout'}]});
             await emit({cmd:'state',state:'Idle'});
             await page.locator('#btn-switch-slot').click();
             const checkSizes = async (selector, buttons) => {
@@ -1211,7 +1242,8 @@ async function main() {
             try {
                 await checkSizes('#save-shell',['#btn-new','#btn-import','#save-actions .btn-edit','#save-actions .btn-delete']);
                 await page.locator('#save-actions .btn-edit').click();
-                await emit({cmd:'load_resp',ok:true,slot:'layout-slot',data:'{"version":"3.0"}'});
+                const load = await page.evaluate(() => window.__bootstrapHarnessEvents.filter(e => e.direction === 'out' && e.cmd === 'load').at(-1).payload);
+                await emit({...load,cmd:'load_resp',ok:true,saveToken:'layout',data:'{"version":"3.0"}'});
                 await checkSizes('#modal-content',['#ed-save','#ed-cancel','#ed-close','#tab-tree']);
             } finally {
                 await page.setViewportSize(viewport);
@@ -1226,7 +1258,7 @@ async function main() {
             const slots = Array.from({length:20}, (_, i) => ({
                 slot:'layout_' + String(i).padStart(2,'0'), characterName:'角色' + i,
                 displayName:'归档' + i, mainProgress:'第 ' + i + ' 章', size:1200,
-                lastModified:'2026-08-29T10:00:00'
+                lastModified:'2026-08-29T10:00:00', saveToken:'layout'+i
             }));
             const key = 'old_' + 'a'.repeat(124);
             try {
@@ -1280,7 +1312,8 @@ async function main() {
                 await emit({cmd:'state',state:'Idle'});
                 await page.locator('#save-actions .btn-edit').focus();
                 await page.keyboard.press('Enter');
-                await emit({cmd:'load_resp',ok:true,slot:key,data:JSON.stringify({version:'3.0','0':['角色','男',500,8],'7':[0,0,0,0,0]})});
+                const load = await page.evaluate(() => window.__bootstrapHarnessEvents.filter(e => e.direction === 'out' && e.cmd === 'load').at(-1).payload);
+                await emit({...load,cmd:'load_resp',ok:true,slot:key,saveToken:'long',data:JSON.stringify({version:'3.0','0':['角色','男',500,8],'7':[0,0,0,0,0]})});
                 await emit({cmd:'list_resp',uiFontScale:1.35,slots:shortSlots});
                 const panel = page.locator('#ed-panel');
                 const visibleFields = await panel.evaluate(el => {
@@ -1309,8 +1342,8 @@ async function main() {
                 await level.fill('9');
                 await page.locator('#ed-save').click();
                 const write = await page.evaluate(() => window.__bootstrapHarnessEvents.filter(e => e.direction === 'out' && e.cmd === 'save').at(-1).payload);
-                if (write.slot !== key || write.data['0'][3] !== 9) throw new Error('form write lost original key or field');
-                await emit({cmd:'save_resp',ok:true,slot:key});
+                if (write.slot !== key || write.saveToken !== 'long' || JSON.parse(write.data)['0'][3] !== 9) throw new Error('form write lost original key or field');
+                await emit({...write,cmd:'save_resp',ok:true,slot:key});
                 await page.locator('#modal-host').waitFor({state:'hidden'});
                 return geometry.fullRows + ' complete directory rows and ' + visibleFields + ' editable controls at 800×450; long key, keyboard actions and labeled field write verified';
             } finally {
@@ -1343,11 +1376,11 @@ async function main() {
             const sent = cmd => page.evaluate(c => window.__bootstrapHarnessEvents.filter(e => e.direction === 'out' && e.cmd === c).map(e => e.payload), cmd);
             const fixture = [
                 {slot:'alpha-test', characterName:'甲', gender:'男', difficulty:'平衡模式', appearance:{face:'男脸',hair:'短发'},
-                 editUndoToken:'7a4b62551c9648779e4af94e8ee2b520', lastPlayed:'2026-10-04T09:00:00Z'},
+                    saveToken:'alpha',editUndoToken:'7a4b62551c9648779e4af94e8ee2b520', lastPlayed:'2026-10-04T09:00:00Z'},
                 {slot:'beta-test', characterName:'乙', lastPlayed:'2026-10-05T09:00:00Z'},
                 {slot:'broken-test', corrupt:true}
             ];
-            await emit({cmd:'list_resp', archiveRequestIds:true, slots:fixture});
+            await emit({cmd:'list_resp', slots:fixture});
             if (await page.locator('.save-row').first().getAttribute('data-slot') !== 'beta-test') throw new Error('recent play sort lost its latest slot');
             await page.locator('#save-search').fill('alpha');
             if (await page.locator('.save-row').count() !== 1 || !(await page.locator('#save-character-meta').innerText()).includes('短发'))
@@ -1812,15 +1845,25 @@ async function main() {
             return 'skipped the live even-tick cue (no scene stays active >8s); exchange-pair parity verified in controller source';
         });
 
-        await check('archive-correlated-replies', async () => {
+        // A portrait request may still be decoding when a short picker case ends.
+        // Finish it before navigation; an aborted asset remains a test failure.
+        const finishPortraits = () => page.evaluate(async () => {
+            if (window.MercPortraits) await window.MercPortraits.loadManifest();
+        });
+        async function reloadArchivePage() {
+            await finishPortraits();
             await page.reload();
+        }
+
+        await check('archive-correlated-replies', async () => {
+            await reloadArchivePage();
             const emit = message => page.evaluate(m => window.__bootstrapHarnessEmit(m), message);
             const last = cmd => page.evaluate(name => window.__bootstrapHarnessEvents
                 .filter(e => e.direction === 'out' && e.cmd === name).at(-1).payload, cmd);
             await page.waitForFunction(() => window.__bootstrapHarnessEvents.some(e => e.cmd === 'list_resp'));
             await emit({cmd:'state',state:'Idle'});
-            const slots = ['first','second'].map(slot => ({slot,characterName:'同名角色',displayName:slot}));
-            await emit({cmd:'list_resp',archiveRequestIds:true,slots});
+            const slots = ['first','second'].map(slot => ({slot,characterName:'同名角色',displayName:slot,saveToken:slot}));
+            await emit({cmd:'list_resp',slots});
             await page.locator('#btn-switch-slot').click();
             const open = async slot => {
                 await page.locator('.save-row[data-slot="' + slot + '"]').click();
@@ -1835,14 +1878,14 @@ async function main() {
             const ids = [first,middle,current].map(x => x.requestId);
             if (new Set(ids).size !== 3 || !ids.every(Number.isSafeInteger)) throw new Error('reads lack distinct IDs');
             const data = JSON.stringify({version:'3.0','0':['当前','男',1000,11]});
-            for (const old of [first,middle]) await emit({...old,cmd:'load_resp',ok:true,data});
+            for (const old of [first,middle]) await emit({...old,cmd:'load_resp',ok:true,data,saveToken:'old'});
             await emit({cmd:'load_resp',slot:'second',ok:false,error:'late failure'});
             if (!await page.locator('#ed-save').isDisabled()) throw new Error('an old read unlocked the editor');
-            await emit({...current,cmd:'load_resp',ok:true,data});
+            await emit({...current,cmd:'load_resp',ok:true,data,saveToken:'current'});
             await page.locator('#ed-panel').getByLabel('等级',{exact:true}).fill('12');
             await page.locator('#ed-save').click();
             const save = await last('save');
-            if (save.slot !== 'second' || save.data['0'][3] !== 12) throw new Error('wrong write');
+            if (save.slot !== 'second' || save.saveToken !== 'current' || JSON.parse(save.data)['0'][3] !== 12) throw new Error('wrong write');
             await emit({cmd:'save_resp',slot:save.slot,ok:true,requestId:first.requestId});
             if (!await page.locator('#ed-cancel').isDisabled()) throw new Error('old receipt released the write');
             await emit({cmd:'save_resp',slot:save.slot,ok:false,requestId:save.requestId,error:'slot_tombstoned'});
@@ -1854,23 +1897,68 @@ async function main() {
             return 'same-name, same-slot reopen, late messages, exact write rejection and failed directory refresh';
         });
 
-        await check('runtime-handoff-recovery-choice', async () => {
-            await page.reload();
+        await check('picker-refusal-releases-the-matching-request-only', async () => {
+            await reloadArchivePage();
+            await page.waitForFunction(() => window.__bootstrapHarnessEvents.some(e => e.cmd === 'list_resp'));
+            const emit = m => page.evaluate(data => window.__bootstrapHarnessEmit(data),m);
+            const starts = () => page.evaluate(() => window.__bootstrapHarnessEvents
+                .filter(e => e.direction === 'out' && e.cmd === 'start_game').map(e => e.payload));
+            const list = () => emit({cmd:'list_resp',introEnabled:false,slots:['first','second'].map(slot =>
+                ({slot,characterName:slot,saveToken:'review-'+slot}))});
+            await page.evaluate(() => {
+                window.__notices = [];
+                window.BootstrapAlert = message => window.__notices.push(message);
+            });
+            await emit({cmd:'state',state:'Idle'});
+            await list();
+            await page.locator('#btn-switch-slot').click();
+            const launch = async slot => {
+                await page.locator('.save-row[data-slot="'+slot+'"]').click();
+                await page.locator('#save-actions .btn-start').click();
+                const request = (await starts()).at(-1);
+                if (!Number.isInteger(request.requestId) || request.slot !== slot) throw new Error('unbound start');
+                return {cmd:'start_game_resp',slot,requestId:request.requestId,ok:false,error:'save_recovery_required'};
+            };
+            const busy = () => page.evaluate(() => document.body.classList.contains('launch-in-flight'));
+            const first = await launch('first');
+            await emit({...first,requestId:first.requestId+1});
+            if (!await busy()) throw new Error('late refusal unlocked picker');
+            await emit(first);
+            await page.waitForFunction(() => !document.getElementById('view-slots').hidden);
+            await page.waitForFunction(() => !document.querySelector('.save-row'));
+            if (await busy() || !await page.evaluate(() => window.__notices[0]?.includes('保留原件')))
+                throw new Error('blocked role trapped the picker');
+            await list();
+            const second = await launch('second');
+            await emit(first);
+            if (!await busy()) throw new Error('old refusal unlocked another role');
+            await emit({...second,error:'slot_not_found'});
+            if (await busy() || await page.locator('#intro-ov').evaluate(el => el.classList.contains('on')))
+                throw new Error('vanished role retained its overlay');
+            if ((await starts()).length !== 2) throw new Error('unexpected launch replay');
+            return 'correct request only, reselect another role and recover when it disappears';
+        });
+
+        await check('json-history-recovery-choice', async () => {
+            await reloadArchivePage();
             await page.waitForFunction(() => window.__bootstrapHarnessEvents.some(e => e.cmd === 'list_resp'));
             const emit = payload => page.evaluate(x => window.__bootstrapHarnessEmit(x), payload);
             const requests = () => page.evaluate(() => window.__bootstrapHarnessEvents
-                .filter(e => e.direction === 'out' && e.cmd === 'start_game').map(e => e.payload));
+                .filter(e => e.direction === 'out' && ['history_list','history_restore','start_game'].includes(e.cmd))
+                .map(e => e.payload));
             const slot = 'cf7_agent_isolated_recovery';
-            const versions = [{source:'175 · SOL',name:'<img src=x>',level:'12',saved:'2026-12-28 19:04:54',zoom:3},
+            const versions = [{source:'本机备份',name:'<img src=x>',level:'12',saved:'2026-12-28 19:04:54',zoom:3},
                 {source:'本机备份',name:'测试角色',level:'11',saved:'2026-12-28 18:00:00',zoom:1}];
             await emit({cmd:'state',state:'Idle'});
-            await emit({cmd:'list_resp',slots:[{slot,corrupt:true,runtimeRecovery:true,runtimeHandoffProtected:true}]});
+            const list = () => emit({cmd:'list_resp',slots:[{slot,saveToken:'displayed',jsonHistory:true}]});
+            await list();
             await page.locator('#btn-switch-slot').click();
             await page.locator('#cards [data-slot="'+slot+'"]').click();
-            if (await page.locator('.btn-repair').isVisible()) throw new Error('legacy repair offered on a protected corrupt slot');
+            if (await page.locator('.btn-repair').isVisible()) throw new Error('repair offered on a healthy slot');
             await page.locator('#save-actions .btn-recovery').click();
-            if (!(await requests()).at(-1).recoveryView) throw new Error('no inspection requested');
-            await emit({cmd:'save_recovery',reason:'versions',ticket:'once',slot,versions});
+            const preview = (await requests()).at(-1);
+            if (preview.cmd !== 'history_list' || !preview.requestId) throw new Error('no inspection requested');
+            await emit({cmd:'history_list_resp',requestId:preview.requestId,ok:true,ticket:'once',slot,versions});
             await emit({cmd:'state',state:'Idle'});
             const next = page.locator('#recovery-continue');
             if (!await next.isDisabled() || await page.locator('#recovery-list img').count())
@@ -1878,18 +1966,174 @@ async function main() {
             await page.locator('#recovery-list label').last().click();
             await next.click();
             const req = await requests();
-            if (req.length !== 2 || req[1].recoveryVersion !== 1 || req[1].recoveryTicket !== 'once'
-                    || req[1].slot !== slot || req[1].target || req[1].data) throw new Error('wrong selection protocol');
-            await emit({cmd:'save_recovery',reason:'copy',slot:'isolated-copy',applied:true});
-            if (await page.locator('#recovery-notice').isHidden()) throw new Error('recovery status missing');
+            if (req.length !== 2 || req[1].cmd !== 'history_restore' || req[1].version !== 1 || req[1].ticket !== 'once'
+                || !req[1].requestId || req[1].slot !== slot || req[1].target || req[1].data)
+                throw new Error('wrong selection protocol');
+            const done = {cmd:'history_restore_resp',requestId:req[1].requestId,slot,ok:true,saveToken:'after'};
             await emit({cmd:'state',state:'Idle'});
-            await emit({cmd:'save_recovery',reason:'history_only',ticket:'empty',slot,versions:[]});
+            await emit({...done,slot:'other'});
+            await emit({...done,requestId:preview.requestId});
+            await page.keyboard.press('Escape');
+            if ((await page.locator('#save-notice').innerText()).includes('已恢复')
+                    || !await page.locator('#save-recovery').isVisible() || !await page.locator('#view-slots').isVisible())
+                throw new Error('wrong recovery owner');
+            await emit(done);
+            await page.waitForFunction(() => !document.querySelector('.save-row'));
+            if (!(await page.locator('#save-notice').innerText()).includes('已恢复')) throw new Error('recovery status missing');
+            await list();
+            await emit({cmd:'state',state:'Idle'});
+            await page.locator('#save-actions .btn-recovery').click();
+            await emit({cmd:'history_list_resp',requestId:(await requests()).at(-1).requestId,ok:true,ticket:'empty',slot,versions:[]});
             if (!await next.isHidden()) throw new Error('unverified recovery offered');
             await page.locator('#recovery-cancel').click();
-            if ((await requests()).length !== 2) throw new Error('cancel replayed a write');
-            return 'protected slot, explicit choice, escaped preview, no candidate, cancel and copy confirmation';
+            if ((await requests()).length !== 3) throw new Error('cancel replayed a write');
+            return 'explicit choice, escaped preview, empty list, cancel and offline confirmation';
         });
 
+        await check('reviewed-deletion-recreation', async () => {
+            await reloadArchivePage();
+            await page.waitForFunction(() => window.__bootstrapHarnessEvents.some(e => e.cmd === 'list_resp'));
+            const emit = m => page.evaluate(message => window.__bootstrapHarnessEmit(message),m);
+            const requests = () => page.evaluate(() => window.__bootstrapHarnessEvents
+                .filter(e => e.direction === 'out' && e.cmd === 'character_create_open').map(e => e.payload));
+            const slot = 'cf7_agent_removed';
+            const list = token => emit({cmd:'list_resp', slots:[
+                {slot:'cf7_agent_live', characterName:'现有角色', saveToken:'valid'},
+                {slot, tombstoned:true, saveToken:token},
+                {slot:'legacy_marker',tombstoned:true}
+            ]});
+            await emit({cmd:'state',state:'Idle'});
+            await list('grave-A');
+            await page.locator('#btn-switch-slot').click();
+            if (await page.locator('#cards .save-row').count() !== 1) throw new Error('deleted role in live list');
+            await page.locator('#save-deleted').click();
+            if (await page.locator('#cards .save-row').count() !== 1
+                || await page.locator('#cards .save-row').getAttribute('data-slot') !== slot)
+                throw new Error('unverified tombstone reached the rebuilding flow');
+            const available = await page.locator('#save-actions [data-action]:visible')
+                .evaluateAll(buttons => buttons.map(b => b.dataset.action));
+            if (available.join() !== 'rebuild') throw new Error('unsafe grave actions: ' + available);
+            const rebuild = page.locator('#save-actions .btn-rebuild');
+            await rebuild.click();
+            if (!(await page.locator('#confirm-dialog-detail').innerText()).includes('删除状态'))
+                throw new Error('deleted state was not explained');
+            await page.locator('#confirm-dialog-cancel').click();
+            await rebuild.click();
+            await list('grave-B');
+            await page.locator('#confirm-dialog-ok').click();
+            if ((await requests()).length) throw new Error('stale or cancelled recreation reached Host');
+            await rebuild.click();
+            await page.locator('#confirm-dialog-ok').click();
+            const open = (await requests()).at(-1);
+            if (!open || open.mode !== 'rebuild' || open.slotKey !== slot || open.saveToken !== 'grave-B')
+                throw new Error('recreation omitted reviewed deletion identity');
+            return 'explicit new character only for the reviewed deleted revision';
+        });
+
+        await check('json-role-maintenance', async () => {
+            await reloadArchivePage();
+            await page.waitForFunction(() => window.__bootstrapHarnessEvents.some(e => e.cmd === 'list_resp'));
+            const emit = message => page.evaluate(m => window.__bootstrapHarnessEmit(m), message);
+            const sent = cmd => page.evaluate(name => window.__bootstrapHarnessEvents
+                .filter(e => e.direction === 'out' && e.cmd === name).map(e => e.payload), cmd);
+            const slot = 'cf7_agent_host_json';
+            const list = (token, extra = {}) => emit({cmd:'list_resp',
+                slots:[{slot, saveToken:token, characterName:'迁移角色', jsonHistory:true, ...extra}]});
+            const action = name => page.locator('#save-actions [data-action="' + name + '"]');
+            await emit({cmd:'state',state:'Idle'});
+            await list('first');
+            await page.locator('#btn-switch-slot').click();
+            await action('rebuild').click();
+            await list('changed');
+            await page.locator('#confirm-dialog-ok').click();
+            if ((await sent('character_create_open')).length) throw new Error('stale rebuild reached character creation');
+            await action('delete').click();
+            if (!(await page.locator('#confirm-dialog-detail').innerText()).includes('备份'))
+                throw new Error('deletion did not explain retained copies');
+            await list('second');
+            await page.locator('#confirm-dialog-ok').click();
+            if ((await sent('delete')).length) throw new Error('stale confirmation deleted a later revision');
+            await action('delete').click();
+            await page.locator('#confirm-dialog-ok').click();
+            const deletion = (await sent('delete')).at(-1);
+            if (deletion.saveToken !== 'second') throw new Error('delete missing displayed identity');
+            await emit({...deletion,cmd:'delete_resp',ok:false,error:'save_review_required'});
+            await page.waitForFunction(() => !document.querySelector('.save-row'));
+            // The harness's legacy automatic list callback also emits Ready.
+            await emit({cmd:'state',state:'Idle'});
+            await list('second');
+            await action('edit').click();
+            const load = (await sent('load')).at(-1);
+            const data = JSON.stringify({version:'3.0','0':['迁移角色','男',1000,11]});
+            await emit({...load,cmd:'load_resp',ok:true,data,saveToken:'read'});
+            await page.locator('#ed-panel').getByLabel('等级',{exact:true}).fill('12');
+            await page.locator('#ed-save').click();
+            const edit = (await sent('save')).at(-1);
+            if (edit.saveToken !== 'read' || JSON.parse(edit.data)['0'][3] !== 12)
+                throw new Error('editor did not bind its exact read');
+            await emit({...edit,cmd:'save_resp',ok:false,error:'save_review_required'});
+            page.once('dialog', dialog => dialog.accept());
+            await page.locator('#ed-cancel').click();
+            await emit({cmd:'import_target',suggestedSlot:slot,importTicket:'file-1'});
+            await page.locator('#confirm-dialog-ok').click();
+            await page.locator('#confirm-dialog-message').filter({hasText:'存档已存在'}).waitFor();
+            await page.locator('#confirm-dialog-ok').click();
+            const imported = (await sent('import_commit')).at(-1);
+            if (imported.importTicket !== 'file-1' || imported.saveToken !== 'second' || 'data' in imported)
+                throw new Error('import failed to bind file offer and destination');
+            await list(null, {corrupt:true,jsonHistory:false});
+            for (const name of ['delete','edit','start','recovery','rebuild'])
+                if (await action(name).isVisible()) throw new Error('unverified role exposed ' + name);
+            await action('repair').click();
+            if (await page.locator('#rc-edit').isVisible()) throw new Error('unsafe raw edit enabled');
+            await page.locator('#rc-back').click();
+            await list('repair', {corrupt:true,repairable:true,jsonHistory:false});
+            await action('repair').click();
+            const scan = (await sent('repair_detect')).at(-1);
+            await emit({cmd:'repair_detect_resp',slot,ok:true,requestId:scan.requestId-1,saveToken:'stale'});
+            if (await page.locator('#rc-apply').isEnabled()) throw new Error('stale scan unlocked repair');
+            await emit({...scan,cmd:'repair_detect_resp',slot,ok:true,saveToken:'plan',plan:{
+                decisions:[{path:['0','0'],spot:'value',layer:'L1',broken:'损�',action:'FixValue',autoNewValue:'修复'}]
+            }});
+            if (await page.locator('#rc-force').isVisible()) throw new Error('offline repair allowed a forced launch');
+            await page.locator('#rc-apply').click();
+            const repair = (await sent('repair_apply_manual')).at(-1);
+            if (repair.saveToken !== 'plan' || !repair.requestId)
+                throw new Error('repair was not bound to its scan');
+            await emit({...repair,cmd:'repair_apply_manual_resp',requestId:repair.requestId-1,ok:true,offline:true,applied:1});
+            if (!(await page.locator('#rc-apply').isVisible())) throw new Error('late result closed a later repair');
+            await emit({...repair,cmd:'repair_apply_manual_resp',slot,ok:true,offline:true,applied:1});
+            await page.locator('#modal-host').waitFor({state:'hidden'});
+            await page.waitForFunction(() => !document.querySelector('.save-row'));
+            await emit({cmd:'state',state:'Idle'});
+            await list('repaired');
+            await action('recovery').click();
+            await emit({cmd:'history_list_resp',requestId:(await sent('history_list')).at(-1).requestId,ok:true,ticket:'history',slot,
+                versions:[{name:'修复',level:12,source:'本地备份'}]});
+            if (!(await page.locator('#recovery-note').innerText()).includes('替换当前进度'))
+                throw new Error('history incorrectly promises a new slot');
+            await page.locator('#recovery-list label').click();
+            await page.locator('#recovery-continue').click();
+            const choice = (await sent('history_restore')).at(-1);
+            if (choice.version !== 0 || choice.ticket !== 'history')
+                throw new Error('restore lost its reviewed choice');
+            await emit({cmd:'history_restore_resp',slot,requestId:choice.requestId,ok:true,saveToken:'restored'});
+            if ((await sent('start_game')).length || (await sent('cancel_launch')).length)
+                throw new Error('offline maintenance launched or cancelled a game');
+            await page.waitForFunction(() => !document.querySelector('.save-row'));
+            await emit({cmd:'state',state:'Idle'});
+            await list('reviewed');
+            await action('rebuild').click();
+            if (!(await page.locator('#confirm-dialog-detail').innerText()).includes('备份'))
+                throw new Error('rebuild did not disclose retained history');
+            await page.locator('#confirm-dialog-ok').click();
+            const open = (await sent('character_create_open')).at(-1);
+            if (!open || open.mode !== 'rebuild' || open.slotKey !== slot || open.saveToken !== 'reviewed')
+                throw new Error('rebuild lost the displayed role version');
+            return 'reviewed edit, import, rebuild, delete, damaged roles, repair and offline history';
+        });
+
+        await finishPortraits();
         const brokenImages = await page.evaluate(() => Array.from(document.images)
             .filter(image => image.currentSrc && (!image.complete || image.naturalWidth === 0))
             .map(image => image.currentSrc));

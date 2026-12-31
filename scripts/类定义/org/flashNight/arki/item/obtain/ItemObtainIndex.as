@@ -1203,6 +1203,11 @@ class org.flashNight.arki.item.obtain.ItemObtainIndex {
             challengeList.push(challengeQuestId);
         }
 
+        // These four ID sets have no semantic order. Do not persist VM enumeration order.
+        stageList.sort();
+        enemyList.sort();
+        questList.sort();
+        challengeList.sort();
         return {
             version: CACHE_VERSION,
             discoveredStages: stageList,

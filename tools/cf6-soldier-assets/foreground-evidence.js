@@ -58,15 +58,6 @@ async function main() {
   assertRuntimeIdentity(before.evidence.runtimeIdentity,report.runtimeIdentity);
   const global=captureGlobalProtectionSnapshot(before.options);
   const differences=compareProtectedSaveSnapshots(before.global,global);
-  const markerPath=path.join(config.resourceRoot,"saves/.launcher-version-marker.json");
-  const markerKey="shadow_file:.launcher-version-marker.json:"+crypto.createHash("sha256").update(path.resolve(markerPath).toLowerCase(),"utf8").digest("hex").slice(0,16);
-  const metadataChanges=differences.filter(d=>d.key===markerKey);
-  if(metadataChanges.length) {
-    const marker=read(markerPath);
-    if(marker.version!==1||Object.keys(marker).sort().join(",")!=="version,writtenAt"
-      ||typeof marker.writtenAt!=="string"||!Number.isFinite(Date.parse(marker.writtenAt)))throw Error("Unexpected startup metadata shape");
-  }
-  const playerDifferences=differences.filter(d=>d.key!==markerKey);
   const resourcesUnchanged=before.evidence.resourceClosure.closureHash===after.resourceClosure.closureHash;
   const localDifferences=compareProtectedSaveSnapshots(before.evidence.protectedSave,after.protectedSave);
   const resultPath=report.resultPath?path.resolve(config.resourceRoot,report.resultPath):null;
@@ -85,19 +76,18 @@ async function main() {
     .filter(p=>typeof p.ExecutablePath==="string"&&path.resolve(p.ExecutablePath).toLowerCase().startsWith(ownedPrefix));
   const qualified=report.status==="completed"&&report.runtimeIdentity.verified===true
     &&report.postRunShutdown?.stopped===true&&report.saveProtection?.unchanged===true
-    &&resourcesUnchanged&&localDifferences.length===0&&playerDifferences.length===0
+    &&resourcesUnchanged&&localDifferences.length===0&&differences.length===0
     &&rowAcceptance&&remainingOwnedProcesses.length===0&&hash(config.manifestPath)===before.manifestSha256;
   const target=path.resolve(input).replace(/\.json$/,"-after.json");
   if(target===path.resolve(input))throw Error("Before evidence must use a .json suffix");
   write(target,{schema:"cf6-soldier.foreground-after.v1",beforePath:path.resolve(input),beforeSha256:hash(path.resolve(input)),
     runReportPath:path.resolve(output),runReportSha256:hash(path.resolve(output)),after,global,
     resultPath,resultSha256:resultPath?hash(resultPath):null,allNatural,allowNaturalTimeout,rowAcceptance,naturalTimeoutCount,remainingOwnedProcesses,
-    resourcesUnchanged,playerSaveFilesUnchanged:playerDifferences.length===0&&localDifferences.length===0,
-    allGlobalFilesUnchanged:differences.length===0,metadataChanges,
-    metadataAttribution:"Normal Launcher writes its own .launcher-version-marker.json at startup (Program.cs / LauncherVersionGate). Original all-file differences remain recorded.",
+    resourcesUnchanged,playerSaveFilesUnchanged:differences.length===0&&localDifferences.length===0,
+    allGlobalFilesUnchanged:differences.length===0,
     differences,localDifferences,qualified});
-  console.log(JSON.stringify({qualified,resourcesUnchanged,playerSaveFilesUnchanged:playerDifferences.length===0&&localDifferences.length===0,
-    allGlobalFilesUnchanged:differences.length===0,ownStartupMetadataChanges:metadataChanges.length,output:target}));
+  console.log(JSON.stringify({qualified,resourcesUnchanged,playerSaveFilesUnchanged:differences.length===0&&localDifferences.length===0,
+    allGlobalFilesUnchanged:differences.length===0,output:target}));
   if(!qualified)process.exitCode=1;
 }
 if(require.main===module)main().catch(error=>{console.error(error.stack||error.message);process.exitCode=1;});

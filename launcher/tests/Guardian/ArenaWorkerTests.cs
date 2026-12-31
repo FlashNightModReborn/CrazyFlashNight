@@ -26,8 +26,8 @@ namespace CF7Launcher.Tests.Guardian
             Assert.True(ArenaWorkerPolicy.RouteBootstrapMessage("{\"cmd\":\"ready\"}", forwarded.Add));
             Assert.Empty(forwarded);
             foreach (string command in new[] { "start_game", "character_create_open", "character_create_submit",
-                "list", "load", "load_raw", "save", "reset", "delete", "rename_slot", "import_start", "import_commit",
-                "retry", "cancel_launch", "repair_apply_manual", "repair_force_continue", "config_set", "fontpack_install" })
+                "list", "load", "load_raw", "history_list", "history_restore", "save", "reset", "delete", "rename_slot", "import_start", "import_commit",
+                "retry", "cancel_launch", "repair_detect", "repair_apply_manual", "config_set", "fontpack_install" })
                 Assert.False(ArenaWorkerPolicy.RouteBootstrapMessage(new JObject { ["cmd"] = command }.ToString(), forwarded.Add));
             Assert.Empty(forwarded);
             foreach (string command in new[] { "reveal_ok", "ping", "log" })
@@ -426,7 +426,7 @@ namespace CF7Launcher.Tests.Guardian
             Directory.CreateDirectory(root);
             return new JObject { ["schema"] = "arena-worker.launch.v1", ["workerId"] = "w01", ["sessionEpoch"] = "session01",
                 ["projectRoot"] = root, ["stateRoot"] = Path.Combine(root, "tmp", "arena-worker", "session01"),
-                ["saveRoot"] = Path.Combine(root, "saves"), ["outputRoot"] = Path.Combine(root, "tmp", "arena-calibration"),
+                ["saveRoot"] = CF7Launcher.Save.SaveResolutionContext.SavesPath(root), ["outputRoot"] = Path.Combine(root, "tmp", "arena-calibration"),
                 ["swfOrigin"] = Path.Combine(root, "CRAZYFLASHER7MercenaryEmpire.swf"), ["slot"] = "cf7_agent_worker" };
         }
         private static JObject Request(ArenaWorkerPolicy policy, string action) => new JObject {

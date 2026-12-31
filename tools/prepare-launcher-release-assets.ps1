@@ -5,8 +5,7 @@
 [CmdletBinding()]
 param(
     [string]$ProjectRoot,
-    [string]$ReleaseTreeOid = 'HEAD',
-    [string]$SaveSchemaSource
+    [string]$ReleaseTreeOid = 'HEAD'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -145,26 +144,6 @@ Invoke-Cf7PrepareCommand -Name 'restore locked save repair dictionary dependenci
 Invoke-Cf7PrepareCommand -Name 'derive save repair dictionary' -FilePath $npmPath `
     -Arguments @('run', 'build', '--silent') -WorkingDirectory $repairDictDir
 
-# save_schema.json is currently derived from a developer-selected healthy save and its
-# generator embeds generatedAt.  Never silently bind a release to whichever private save
-# happens to exist on a builder.  An explicit source keeps this exceptional/manual input
-# visible until the project gains a deterministic, tracked canonical source.
-if (-not [string]::IsNullOrWhiteSpace($SaveSchemaSource)) {
-    $saveSchemaSourcePath = [IO.Path]::GetFullPath($SaveSchemaSource)
-    if (-not (Test-Path -LiteralPath $saveSchemaSourcePath -PathType Leaf)) {
-        throw "Explicit save schema source missing: $saveSchemaSourcePath"
-    }
-    $extractSaveSchema = Join-Path $ProjectRoot 'tools\extract-save-schema.js'
-    if (-not (Test-Path -LiteralPath $extractSaveSchema -PathType Leaf)) {
-        throw "Save schema generator missing: $extractSaveSchema"
-    }
-    Invoke-Cf7PrepareCommand -Name 'derive save schema from explicit canonical source' `
-        -FilePath $nodePath -Arguments @($extractSaveSchema, '--source', $saveSchemaSourcePath) `
-        -WorkingDirectory $ProjectRoot
-} else {
-    Write-Host '[Prepare] save schema: preserved (pass -SaveSchemaSource to regenerate explicitly).' -ForegroundColor DarkYellow
-}
-
 $generatedOutputs = @(
     'data/dictionaries/material_dictionary.xml',
     'data/dictionaries/material_dictionary.generated.json',
@@ -189,7 +168,6 @@ $generatedOutputs = @(
     'launcher/web/modules/arena-unit-param-presets.js',
     'launcher/web/modules/arena-custom-presets.js',
     'launcher/data/save_repair_dict.json',
-    'launcher/data/save_schema.json',
     'launcher/web/generated/font-catalog.json',
     'launcher/web/generated/font-catalog.css',
     'launcher/web/generated/font-catalog.js',

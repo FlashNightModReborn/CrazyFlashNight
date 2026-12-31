@@ -1,0 +1,3 @@
+﻿trace("FocusedTestRunId archive-commit-wire Start: __FOCUSED_RUN_ID__");
+org.flashNight.neur.Server.test.ArchiveCommitWireTest.runAllTests();
+trace("FocusedTestRunId archive-commit-wire Complete: __FOCUSED_RUN_ID__");

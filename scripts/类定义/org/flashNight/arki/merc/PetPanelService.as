@@ -867,7 +867,7 @@ class org.flashNight.arki.merc.PetPanelService {
         if (petInfo == undefined || petInfo.length < 5) {
             return {success:false, error:"invalid_pet"};
         }
-        _root.存档系统.dirtyMark = true;
+        org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
         var attrs:Object = petInfo[5];
         if (attrs == undefined || typeof attrs != "object") {
             attrs = {};

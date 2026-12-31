@@ -78,6 +78,9 @@ const EXPECTED_RUNTIME_MODULE_LOCATORS = Object.freeze([
   "root:tools/workbench-live-e2e/kshop/png-contract.js",
   "root:tools/workbench-live-e2e/kshop/run-live-journey.js",
   "root:tools/workbench-live-e2e/kshop/verify-live-journey.js",
+  "root:tools/cf7-agent/lib/harness-save-files.js",
+  "root:tools/cf7-agent/player-save-guard.js",
+  "root:tools/cf7-agent/save-manager.js",
   "root:tools/workbench-live-e2e/lib/clone-save-guard.js",
   "root:tools/workbench-live-e2e/lib/control-contract.js",
   "root:tools/workbench-live-e2e/lib/evidence-artifact.js",
@@ -88,6 +91,7 @@ const EXPECTED_RUNTIME_MODULE_LOCATORS = Object.freeze([
 const EXPECTED_AUDIT_MODULE_LOCATORS = Object.freeze(EXPECTED_RUNTIME_MODULE_LOCATORS.concat([
   "root:launcher/web/modules/inventory-runtime.js",
   "root:launcher/web/modules/panel-runtime.js",
+  "root:tools/workbench-live-e2e/lib/json-checkpoint-fixture.js",
   "root:tools/workbench-live-e2e/kshop/fixtures/valid-bundle.js",
   "root:tools/workbench-live-e2e/kshop/self-test.js",
 ]).sort());
@@ -2471,12 +2475,12 @@ function jsonArtifact(set) {
   return set.artifacts.find((entry) => entry.kind === "json") || null;
 }
 
-function assertCompleteJsonSolSet(set, label) {
+function assertCurrentJsonSet(set, label) {
   const jsonCount = set.artifacts.filter((entry) => entry.kind === "json").length;
   const solCount = set.artifacts.filter((entry) => entry.kind === "sol").length;
-  if (jsonCount !== 1 || solCount < 1) {
-    fail("clone_json_sol_set_incomplete", "persistence",
-      label + " must bind one save JSON and the complete non-empty owned SOL set", {
+  if (!CloneSaveGuard.soleSlotJson(set, set.slot, "current")) {
+    fail("clone_json_set_invalid", "persistence",
+      label + " must bind one dedicated JSON and no legacy SOL", {
         jsonCount,
         solCount,
       });
@@ -2491,7 +2495,10 @@ function verifyCloneLifecycle(bundle) {
   const preparationPayload = Object.assign({}, preparation);
   delete preparationPayload.preparationSha256;
   if (preparation.schema !== CloneSaveGuard.PREPARATION_SCHEMA
-      || preparation.apiVersion !== "FROZEN-v1" || preparation.targetSlot !== bundle.slot
+      || preparation.apiVersion !== CloneSaveGuard.API_VERSION || preparation.targetSlot !== bundle.slot
+      || preparation.transformId !== "business-snapshot-v1"
+      || preparation.targetBefore?.artifacts?.length !== 0 || preparation.backups?.length !== 0
+      || !CloneSaveGuard.soleSlotJson(preparation.targetPrepared, bundle.slot, "input")
       || preparation.seedSlot !== bundle.seedSlot
       || preparation.root.toLowerCase() !== path.resolve(bundle.root).toLowerCase()
       || !SHA256_RE.test(String(preparation.preparationSha256 || ""))
@@ -2510,21 +2517,21 @@ function verifyCloneLifecycle(bundle) {
   const afterCommit = verifyStableArtifactPhase(phases.afterCommit, bundle.slot);
   const afterSafeExit = verifyStableArtifactPhase(phases.afterSafeExit, bundle.slot);
   const afterRestart = verifyStableArtifactPhase(phases.afterRestart, bundle.slot);
-  assertCompleteJsonSolSet(baseline.set, "runtime baseline");
-  assertCompleteJsonSolSet(afterCommit.set, "post-commit phase");
-  assertCompleteJsonSolSet(afterSafeExit.set, "SAFEEXIT phase");
-  assertCompleteJsonSolSet(afterRestart.set, "restart phase");
+  assertCurrentJsonSet(baseline.set, "runtime baseline");
+  assertCurrentJsonSet(afterCommit.set, "post-commit phase");
+  assertCurrentJsonSet(afterSafeExit.set, "SAFEEXIT phase");
+  assertCurrentJsonSet(afterRestart.set, "restart phase");
   if (baseline.set.setSha256 === afterCommit.set.setSha256) {
     fail("clone_not_mutated", "persistence", "commit did not change the complete target artifact set");
   }
   const safeJson = jsonArtifact(afterSafeExit.set);
   const restartJson = jsonArtifact(afterRestart.set);
-  if (!safeJson || !restartJson || safeJson.sha256 !== restartJson.sha256
-      || safeJson.bytes !== restartJson.bytes
-      || afterSafeExit.set.setSha256 !== afterRestart.set.setSha256
-      || canonicalJson(afterSafeExit.set.artifacts) !== canonicalJson(afterRestart.set.artifacts)) {
+  if (!safeJson || !restartJson || afterSafeExit.set.appDataRoot !== afterRestart.set.appDataRoot
+      || safeJson.sha256 !== bundle.safeExitEvidence?.disk?.sha256
+      || safeJson.bytes !== bundle.safeExitEvidence.disk.bytes
+      || restartJson.sha256 !== bundle.restartDisk?.sha256 || restartJson.bytes !== bundle.restartDisk.bytes) {
     fail("restart_disk_readback_mismatch", "persistence",
-      "restart target JSON/SOL set differs from exact SAFEEXIT artifacts");
+      "stable SAFEEXIT and restart artifacts must each bind their exact disk proof");
   }
   verifySaveUniverse(lifecycle.collateralBefore);
   verifySaveUniverse(lifecycle.collateralEnd);
@@ -2540,13 +2547,13 @@ function verifyCloneLifecycle(bundle) {
   }
   CloneSaveGuard.verifyArtifactSet(release.seedEnd);
   CloneSaveGuard.verifyArtifactSet(release.targetEnd);
-  assertCompleteJsonSolSet(release.targetEnd, "terminal released target");
+  assertCurrentJsonSet(release.targetEnd, "terminal released target");
   CloneSaveGuard.assertArtifactSetInvariant(preparation.seedBegin, release.seedEnd,
     "seed_artifact_set_changed");
   const finalJson = jsonArtifact(release.targetEnd);
-  if (!finalJson || finalJson.sha256 !== safeJson.sha256 || finalJson.bytes !== safeJson.bytes
-      || release.targetEnd.setSha256 !== afterSafeExit.set.setSha256
-      || canonicalJson(release.targetEnd.artifacts) !== canonicalJson(afterSafeExit.set.artifacts)
+  if (!finalJson || finalJson.sha256 !== restartJson.sha256 || finalJson.bytes !== restartJson.bytes
+      || release.targetEnd.setSha256 !== afterRestart.set.setSha256
+      || canonicalJson(release.targetEnd.artifacts) !== canonicalJson(afterRestart.set.artifacts)
       || !release.lockRelease || release.lockRelease.lockFileAbsent !== true
       || !release.recoveryClear || release.recoveryClear.recoveryFileAbsent !== true) {
     fail("clone_terminal_state_invalid", "persistence",
@@ -2724,27 +2731,20 @@ function verifyRuntimeAndPersistence(bundle, records, commitMapping) {
   const production = verifyProductionEvidence(bundle, first, restart, firstIdentity);
   const clone = verifyCloneLifecycle(bundle);
   const firstHost = bundle.hostLog.lifecycles[0];
-  const safeEvidence = LauncherObservation.verifyArchiveSaveEvidence({ root: bundle.root,
-    slot: bundle.slot, boundary: firstHost.boundary, snapshot: firstHost.terminalSnapshot,
-    diskEvidence: bundle.safeExitEvidence.disk, requiredOrder: ["sv1", "sv2", "archive"] });
-  const normalizedSafeEvidence = JSON.parse(JSON.stringify(safeEvidence));
-  normalizedSafeEvidence.disk.capturedAt = bundle.safeExitEvidence.disk.capturedAt;
-  delete normalizedSafeEvidence.evidenceSha256;
-  normalizedSafeEvidence.evidenceSha256 = sha256Text(canonicalJson(normalizedSafeEvidence));
+  const safeEvidence = bundle.safeExitEvidence;
+  LauncherObservation.verifyCapturedArchive({ root: bundle.root, slot: bundle.slot,
+    boundary: safeEvidence.boundary, snapshot: firstHost.terminalSnapshot,
+    diskEvidence: safeEvidence.disk }, safeEvidence);
+  const restartHost = bundle.hostLog.lifecycles[1];
+  LauncherObservation.verifyExitReadback({ archive: safeEvidence, firstSnapshot: firstHost.terminalSnapshot,
+    closed: bundle.closedExit, restartBoundary: restartHost.boundary, restartReady: restart.ready,
+    restartSnapshot: restartHost.terminalSnapshot, restartDisk: bundle.restartDisk });
   const hostClock = { lifecycle: "first",
     commitResponse: { lineNumber: commitMapping.flashResponseSourceLine, offset: 0 },
-    sv1: safeEvidence.positions.sv1,
-    sv2: safeEvidence.positions.sv2,
+    accepted: safeEvidence.positions.accepted,
     archive: safeEvidence.positions.archive };
-  function positionBefore(left, right) {
-    return left.lineNumber < right.lineNumber
-      || (left.lineNumber === right.lineNumber && left.offset < right.offset);
-  }
-  if (!deepEqual(normalizedSafeEvidence, bundle.safeExitEvidence)
-      || commitMapping.lifecycle !== "first"
-      || !positionBefore(hostClock.commitResponse, hostClock.sv1)
-      || !positionBefore(hostClock.sv1, hostClock.sv2)
-      || !positionBefore(hostClock.sv2, hostClock.archive)) {
+  if (commitMapping.lifecycle !== "first"
+      || hostClock.commitResponse.lineNumber >= hostClock.archive.lineNumber) {
     fail("safe_exit_boundary_invalid", "persistence",
       "SAFEEXIT evidence is detached from the commit and authenticated first lifecycle");
   }
@@ -2761,7 +2761,8 @@ function verifyRuntimeAndPersistence(bundle, records, commitMapping) {
     firstAttemptId: first.ready.expectedAttemptId,
     restartAttemptId: restart.ready.expectedAttemptId,
     archiveLine: safeEvidence.archive.lineNumber,
-    archivePath: safeEvidence.archive.path,
+    archivePath: safeEvidence.disk.path,
+    binding: safeEvidence.disk.binding,
     hostClock,
     shutdown: { requestedAt: shutdownEvidence.requestedAt,
       completedAt: shutdownEvidence.completedAt,
@@ -2806,16 +2807,12 @@ function verifyGlobalTimeline(bundle, records, mappings, exactCloseReceipts, con
   }
   const firstHost = bundle.hostLog.lifecycles[0];
   const positions = bundle.safeExitEvidence.positions;
-  const sv1Record = recordForSourcePosition(records, "first", positions.sv1, "sv1");
-  const sv2Record = recordForSourcePosition(records, "first", positions.sv2, "sv2");
   const archiveRecord = recordForSourcePosition(records, "first", positions.archive, "archive");
-  const positionBefore = (left, right) => left.lineNumber < right.lineNumber
-    || (left.lineNumber === right.lineNumber && left.offset < right.offset);
-  if (!positionBefore(positions.sv1, positions.sv2)
-      || !positionBefore(positions.sv2, positions.archive)
-      || positions.archive.lineNumber > firstHost.terminalSnapshot.total) {
+  const acceptedRecord = recordForSourcePosition(records, "first", positions.accepted, "accepted");
+  if (positions.archive.lineNumber >= positions.accepted.lineNumber
+      || positions.accepted.lineNumber > firstHost.terminalSnapshot.total) {
     fail("global_timeline_save_order_invalid", "timeline",
-      "sv1, sv2, and archive do not form one exact authenticated Host order");
+      "the current commit must precede SAFEEXIT acceptance on the authenticated Host");
   }
   const restartOpenRecords = records.filter((record) => record.lifecycle === "restart"
     && /^\[PanelHost\] opened: kshop rect=[1-9]\d*x[1-9]\d*$/.test(record.body));
@@ -2861,8 +2858,7 @@ function verifyGlobalTimeline(bundle, records, mappings, exactCloseReceipts, con
     safeRequest: Date.parse(safe.request.issuedAt),
     safeProviderStarted: Date.parse(safe.providerReceipt.startedAt),
     safeAction: Date.parse(safe.providerReceipt.operationEvents[1].occurredAt),
-    sv1: sv1Record.hostEpochMs,
-    sv2: sv2Record.hostEpochMs,
+    accepted: acceptedRecord.hostEpochMs,
     archive: archiveRecord.hostEpochMs,
     safeCapture: Date.parse(safe.providerReceipt.capture.capturedAt),
     safeProviderCompleted: Date.parse(safe.providerReceipt.completedAt),
@@ -2902,8 +2898,8 @@ function verifyGlobalTimeline(bundle, records, mappings, exactCloseReceipts, con
     ["firstCloseProviderCompleted", "safeRequest"],
     ["safeRequest", "safeProviderStarted"],
     ["safeProviderStarted", "safeAction"],
-    ["safeAction", "sv1"],
-    ["archive", "safeCapture"],
+    ["safeAction", "archive"],
+    ["accepted", "safeCapture"],
     ["safeCapture", "safeProviderCompleted"],
     ["safeProviderCompleted", "exitRequest"],
     ["exitRequest", "exitProviderStarted"],
@@ -2924,7 +2920,7 @@ function verifyGlobalTimeline(bundle, records, mappings, exactCloseReceipts, con
     ["restartCloseProviderCompleted", "shutdownRequested"],
   ];
   const violation = chain.find(([left, right]) => !(time[left] < time[right]));
-  if (violation || !(time.sv1 <= time.sv2 && time.sv2 <= time.archive)
+  if (violation || !(time.archive <= time.accepted)
       || !(time.shutdownRequested <= time.shutdownCompleted
         && time.shutdownCompleted < time.finalResidue)
       || safe.ack.completedAt !== safe.providerReceipt.completedAt
@@ -2959,7 +2955,7 @@ function verifyGlobalTimeline(bundle, records, mappings, exactCloseReceipts, con
       safeExitRequestAt: safe.request.issuedAt,
       safeExitProviderStartedAt: safe.providerReceipt.startedAt,
       safeExitActionAt: safe.providerReceipt.operationEvents[1].occurredAt,
-      sv1: positions.sv1, sv2: positions.sv2, archive: positions.archive,
+      archive: positions.archive, accepted: positions.accepted,
       safeExitCaptureAt: safe.providerReceipt.capture.capturedAt,
       safeExitProviderCompletedAt: safe.providerReceipt.completedAt,
       exitConfirmRequestAt: exit.request.issuedAt,
@@ -3443,17 +3439,18 @@ function verifyBundle(bundle, options) {
   const restartLifecycleRecords = records.filter((record) => record.lifecycle === "restart");
   const firstRelevant = firstLifecycleRecords.filter((record) => /^\[(?:Panel|PanelHost|ShopTask|InventoryTask|XmlSocket:JSON|ArchiveTask)\]/.test(record.body)
     || record.body.startsWith("event=panel_exact_close_completed")
-    || /(?:^|[\s|])sv:[12](?=$|[\s|])/.test(record.body));
+    || record.body.startsWith("[Router] SAFEEXIT"));
   const restartRelevant = restartLifecycleRecords.filter((record) =>
     /^\[(?:Panel|PanelHost|ShopTask|InventoryTask|XmlSocket:JSON|ArchiveTask)\]/.test(record.body)
       || record.body.startsWith("event=panel_exact_close_completed"));
-  if (firstRelevant.length < 1 || !firstRelevant.at(-1).body.startsWith("[ArchiveTask] Shadow saved:")
+  if (firstRelevant.length < 1
+      || !firstRelevant.at(-1).body.startsWith("[Router] SAFEEXIT accepted phase=save ")
       || exactCloseReceipts[0].completionLine >= firstRelevant.at(-1).lineNumber
       || restartRelevant.length < 1
       || !restartRelevant.at(-1).body.startsWith("event=panel_exact_close_completed")
       || parsePanelExactCloseCompleted(restartRelevant.at(-1)).panelInstanceId !== secondId) {
     fail("host_terminal_tail_invalid", "host_log",
-      "complete authenticated lifecycle tails do not terminate at archive/restart close");
+      "first and restart tails do not end at SAFEEXIT confirmation and exact close");
   }
   const control = verifyControl(bundle, events, mappings, requests);
   const persistence = verifyRuntimeAndPersistence(bundle, records, commitMapping);

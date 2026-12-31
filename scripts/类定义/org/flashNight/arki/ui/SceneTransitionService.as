@@ -452,6 +452,10 @@ class org.flashNight.arki.ui.SceneTransitionService {
     /** 只观察加载停滞；绝不越过清场/持久写屏障，也不自动重放跳图。 */
     private static function watchLoading(s:Object, now:Number):Void {
         if(s.phase!="loading") return;
+        if (org.flashNight.arki.ui.BookshelfPanelService.boundaryPending()) {
+            s.waitAt=now;
+            return;
+        }
         var frame:Number=s.fade._currentframe;
         var world:Object=_root.gameworld.__stageReturnWorldIdentity;
         if(s.waitFrame!==frame || s.waitRootFrame!==_root._currentframe || s.waitWorld!==world

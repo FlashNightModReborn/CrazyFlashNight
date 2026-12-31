@@ -176,7 +176,7 @@ namespace CF7Launcher.Tests.AgentRuntime.Integration
                 ulong attemptGeneration = 7,
                 string slot = Slot,
                 string canonicalSavePath =
-                    @"C:\game\saves\cf7_agent_equipment_tuning.json",
+                    @"C:\game\saves\slots-v1\cf7_agent_equipment_tuning.json",
                 string buildIdentity = null,
                 string payloadClosure = null,
                 uint runnerProcessId = 1234,

@@ -69,6 +69,13 @@ else
               <Actionscript>
                 <script><![CDATA[function 射击()
 {
+	if (_root.暂停) return;
+	if (_root.控制目标 == _parent._name)
+	{
+		if (typeof _root.标记玩家物资存档脏 != "function" || typeof _root.记录玩家物资变化 != "function") return;
+		try { _root.标记玩家物资存档脏(); }
+		catch (assetError) { return; }
+	}
 	_parent.手雷射击次数++;
 	var 手雷属性 = _parent.手雷属性;
 	var 子弹属性 = new Object();
@@ -130,7 +137,6 @@ function 换弹夹(胶囊使用)
 				"loss", _root.玩家物品是否装备(消耗手雷名) ? "equip" : "item",
 				String(消耗手雷名), 1,
 				{source:"weapon_cost", reason:"grenade_throw", mergeScope:"operation"});
-			if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
 			_root.玩家信息界面.玩家必要信息界面.弹夹数 = 剩余显示手雷数;
 			if (胶囊使用 != null) _root.物品UI函数.确认胶囊投掷(胶囊使用);
 		}
@@ -215,6 +221,13 @@ else
               <Actionscript>
                 <script><![CDATA[function 射击()
 {
+	if (_root.暂停) return;
+	if (_root.控制目标 == _parent._name)
+	{
+		if (typeof _root.标记玩家物资存档脏 != "function" || typeof _root.记录玩家物资变化 != "function") return;
+		try { _root.标记玩家物资存档脏(); }
+		catch (assetError) { return; }
+	}
 	_parent.手雷射击次数++;
 	var 手雷属性 = _parent.手雷属性;
 	var 子弹属性 = new Object();
@@ -276,7 +289,6 @@ function 换弹夹(胶囊使用)
 				"loss", _root.玩家物品是否装备(消耗手雷名) ? "equip" : "item",
 				String(消耗手雷名), 1,
 				{source:"weapon_cost", reason:"grenade_lob", mergeScope:"operation"});
-			if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
 			_root.玩家信息界面.玩家必要信息界面.弹夹数 = 剩余显示手雷数;
 			if (胶囊使用 != null) _root.物品UI函数.确认胶囊投掷(胶囊使用);
 		}
@@ -351,6 +363,13 @@ this.gotoAndPlay(跳转帧);]]></script>
               <Actionscript>
                 <script><![CDATA[function 射击()
 {
+	if (_root.暂停) return;
+	if (_root.控制目标 == _parent._name)
+	{
+		if (typeof _root.标记玩家物资存档脏 != "function" || typeof _root.记录玩家物资变化 != "function") return;
+		try { _root.标记玩家物资存档脏(); }
+		catch (assetError) { return; }
+	}
 	_parent.手雷射击次数++;
 	var 手雷属性 = _parent.手雷属性;
 	var 子弹属性 = new Object();
@@ -417,7 +436,6 @@ function 换弹夹(胶囊使用)
 				"loss", _root.玩家物品是否装备(消耗手雷名) ? "equip" : "item",
 				String(消耗手雷名), 1,
 				{source:"weapon_cost", reason:"throwing_weapon", mergeScope:"operation"});
-			if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
 			_root.玩家信息界面.玩家必要信息界面.弹夹数 = 剩余显示手雷数;
 			if (胶囊使用 != null) _root.物品UI函数.确认胶囊投掷(胶囊使用);
 		}
@@ -491,6 +509,13 @@ this.gotoAndPlay(跳转帧);]]></script>
               <Actionscript>
                 <script><![CDATA[function 射击()
 {
+	if (_root.暂停) return;
+	if (_root.控制目标 == _parent._name)
+	{
+		if (typeof _root.标记玩家物资存档脏 != "function" || typeof _root.记录玩家物资变化 != "function") return;
+		try { _root.标记玩家物资存档脏(); }
+		catch (assetError) { return; }
+	}
 	_parent.手雷射击次数++;
 	var 手雷属性 = _parent.手雷属性;
 	var 子弹属性 = new Object();
@@ -557,7 +582,6 @@ function 换弹夹(胶囊使用)
 				"loss", _root.玩家物品是否装备(消耗手雷名) ? "equip" : "item",
 				String(消耗手雷名), 1,
 				{source:"weapon_cost", reason:"throwing_weapon_lob", mergeScope:"operation"});
-			if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
 			_root.玩家信息界面.玩家必要信息界面.弹夹数 = 剩余显示手雷数;
 			if (胶囊使用 != null) _root.物品UI函数.确认胶囊投掷(胶囊使用);
 		}

@@ -106,7 +106,7 @@ function 刷新购物清单(arr)
 		_loc3_ += 1;
 	}
 	shopCart.获得页数();
-	_root.保存购物车();
+	_root.存档系统.requestSave("shop.cart_edit");
 }
 function 刷新已买显示(arr)
 {
@@ -415,17 +415,14 @@ this.shopCtg.makeCtg = function(arr)
 };
 
 function 关闭商城(){
-	_root.保存购物车();
 	_root.商城主mc = null;
 	_root.卸载全屏UI();
-	// Plan A: 商城关闭必达，绕过 debounce 立即同步落盘
-	_root.存档系统.flushDurableNow("shop_legacy.close");
+	_root.存档系统.requestSave("shop_legacy.close", true);
 }
 
 购物倍数 = 1;
 临时商品列表 = new Array();
 当前页面 = "常用物品";
-_root.获取购物车信息();
 _root.主体load状态(true);
 var temp = new Array();
 var arrSend = new Array();
@@ -446,7 +443,6 @@ _root.商城商品总数组 = arrSend;
 this.shopList.makeList(arrSend);
 _root.主体load状态(false);
 _root.获取虚拟币值();
-_root.读盘商城已购买物品();
 this.刷新购物清单(_root.商城购物车);
 
 _root.购物车总价 = _root.获取购物车总价();

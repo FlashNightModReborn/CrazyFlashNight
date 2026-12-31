@@ -134,7 +134,7 @@ namespace CF7Launcher.ArenaWorker
                 result.AllowFaultInjection = config.Value<bool>("allowFaultInjection");
             }
             if (!SamePath(result.ProjectRoot, explicitRoot)
-                || !SamePath(result.SaveRoot, Path.Combine(result.ProjectRoot, "saves"))
+                || !SamePath(result.SaveRoot, CF7Launcher.Save.SaveResolutionContext.SavesPath(result.ProjectRoot))
                 || !SamePath(result.OutputRoot, Path.Combine(result.ProjectRoot, "tmp", "arena-calibration"))
                 || !SamePath(result.SwfOrigin, Path.Combine(result.ProjectRoot, "CRAZYFLASHER7MercenaryEmpire.swf"))
                 || !IsUnder(result.StateRoot, Path.Combine(result.ProjectRoot, "tmp", "arena-worker"))

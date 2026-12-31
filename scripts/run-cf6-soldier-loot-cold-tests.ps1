@@ -10,7 +10,7 @@ if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
     -TemplateRelativePath 'scripts/test-runners/cf6-soldier-loot-cold/TestLoader.as.template' `
     -SuiteRelativePaths @('scripts/类定义/org/flashNight/arki/scene/Cf6SoldierLootColdProbeTest.as') `
     -SuiteFqns @('org.flashNight.arki.scene.Cf6SoldierLootColdProbeTest') `
-    -AdditionalAsRelativePaths @('scripts/类定义/org/flashNight/arki/scene/Cf6FixedActionsFixture.as','scripts/类定义/org/flashNight/arki/scene/Cf6SoldierLootFixture.as') `
+    -AdditionalAsRelativePaths @('scripts/类定义/org/flashNight/neur/Server/test/ArchiveFixture.as','scripts/类定义/org/flashNight/neur/Server/test/LegacySettingsAdmissionFixture.as','scripts/类定义/org/flashNight/arki/scene/Cf6FixedActionsFixture.as','scripts/类定义/org/flashNight/arki/scene/Cf6SoldierLootFixture.as') `
     -ExpectedTracePatterns @('(?m)^Cf6SoldierLootColdProbeTest ready\r?$') `
     -SuccessSummary 'Cold read probe compiled and ready; no persistence acceptance until independent-process driver completes' `
     -TimeoutSeconds $TimeoutSeconds -AsyncBehaviorTimeoutSeconds 60 -SkipCompile:$SkipCompile

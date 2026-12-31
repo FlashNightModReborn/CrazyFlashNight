@@ -2,7 +2,7 @@
 //!
 //! Consumed by the C# Launcher (SolParserNative.cs). Returns full soData
 //! (top-level keys intact — dual-write / backrefs resolved) as a UTF-8 JSON
-//! object, which the C# SolResolver then migrates + validates.
+//! object for one-way import by the C# LegacySaveImporter.
 
 use std::ffi::OsString;
 use std::fs;
@@ -46,13 +46,9 @@ pub fn parse_sol_bytes(bytes: &[u8]) -> Result<Json, i32> {
         ctx.index_value(&el.value);
     }
 
-    let mut root = JsonMap::new();
-    let mut visiting: Vec<u16> = Vec::new();
-    for el in &lso.body {
-        let j = ctx.to_json(&el.value, &mut visiting);
-        root.insert(el.name.clone(), j);
-    }
-    Ok(Json::Object(root))
+    ctx.elements_to_map(&lso.body, &mut Vec::new())
+        .map(Json::Object)
+        .ok_or(RC_PARSE_ERROR)
 }
 
 /// Debug helper: dump by_index snapshot. Returns a list of (index, tag,
@@ -230,55 +226,76 @@ impl Ctx {
         }
     }
 
-    fn to_json(&self, v: &Rc<Value>, visiting: &mut Vec<u16>) -> Json {
-        match v.as_ref() {
+    // Reject ambiguous keys during projection, before a JSON map can overwrite
+    // them. The importer cannot recover fields lost here by inspecting the JSON.
+    fn to_json(&self, v: &Rc<Value>, visiting: &mut Vec<u16>) -> Option<Json> {
+        Some(match v.as_ref() {
             Value::Number(n) => number_or_null(*n),
             Value::Bool(b) => Json::Bool(*b),
             Value::String(s) => Json::String(s.clone()),
             Value::Null | Value::Undefined | Value::Unsupported => Json::Null,
-            Value::Object(_, elems, _) => Json::Object(self.elements_to_map(elems, visiting)),
+            Value::Object(_, elems, _) => Json::Object(self.elements_to_map(elems, visiting)?),
             Value::ECMAArray(_, dense, assoc, len_attr) => {
                 // Preserve empty AS2 arrays (e.g. mods and pending stages) as [].
                 // A zero length with named entries is still a map. Plain AMF0
                 // objects use a different marker and never enter this branch.
                 if *len_attr > 0 || (dense.is_empty() && assoc.is_empty()) {
                     let len = *len_attr as usize;
-                    let mut arr: Vec<Json> = vec![Json::Null; len];
+                    // Even the shortest JSON elements cost two bytes per slot.
+                    // Do not allocate a sparse vector that exceeds the 16 MiB role limit.
+                    if len > 8 * 1024 * 1024 || dense.len() > len {
+                        return None;
+                    }
+                    let mut arr = vec![Json::Null; len];
+                    let mut seen = std::collections::HashSet::new();
+                    let mut seen_dict_uid = false;
                     for e in assoc {
-                        if let Ok(k) = e.name.parse::<usize>() {
-                            if k < len {
-                                arr[k] = self.to_json(&e.value, visiting);
-                                continue;
+                        // Historical AS2 Dictionary stamped one enumerable negative
+                        // int32 on arrays. No other named property can be projected.
+                        if e.name == "__dictUID" {
+                            let valid = match e.value.as_ref() {
+                                Value::Number(n) => {
+                                    n.is_finite()
+                                        && n.fract() == 0.0
+                                        && *n >= f64::from(i32::MIN)
+                                        && *n <= -1.0
+                                }
+                                Value::Integer(i) => *i < 0,
+                                _ => false,
+                            };
+                            if seen_dict_uid || !valid {
+                                return None;
                             }
+                            seen_dict_uid = true;
+                            continue;
                         }
-                        // Non-numeric / out-of-range assoc key on an
-                        // Array-shaped ECMAArray is unusual but possible
-                        // (AS2 Array with extra named properties). Silently
-                        // drop to preserve JArray-ness; the corresponding
-                        // data would have been lost in AS2 loadFromMydata
-                        // anyway.
+                        let k = e.name.parse::<usize>().ok()?;
+                        if k >= len || k < dense.len() || k.to_string() != e.name || !seen.insert(k) {
+                            return None;
+                        }
+                        arr[k] = self.to_json(&e.value, visiting)?;
                     }
                     for (i, item) in dense.iter().enumerate() {
-                        if i < len {
-                            arr[i] = self.to_json(item, visiting);
-                        }
+                        arr[i] = self.to_json(item, visiting)?;
                     }
                     Json::Array(arr)
                 } else {
-                    let mut map = self.elements_to_map(assoc, visiting);
+                    let mut map = self.elements_to_map(assoc, visiting)?;
                     for (i, item) in dense.iter().enumerate() {
-                        map.insert(i.to_string(), self.to_json(item, visiting));
+                        if map.insert(i.to_string(), self.to_json(item, visiting)?).is_some() {
+                            return None;
+                        }
                     }
                     Json::Object(map)
                 }
             }
             Value::StrictArray(_, items) => Json::Array(
-                items.iter().map(|v| self.to_json(v, visiting)).collect(),
+                items.iter().map(|v| self.to_json(v, visiting)).collect::<Option<_>>()?,
             ),
             Value::Date(ts, _) => number_or_null(*ts),
             Value::XML(s, _) => Json::String(s.clone()),
-            Value::Reference(r) => self.resolve_ref(r, visiting),
-            Value::AMF3(inner) => self.to_json(inner, visiting),
+            Value::Reference(r) => self.resolve_ref(r, visiting)?,
+            Value::AMF3(inner) => self.to_json(inner, visiting)?,
             Value::Integer(i) => Json::Number(JsonNum::from(*i)),
             Value::ByteArray(bytes) => Json::Array(
                 bytes
@@ -298,7 +315,7 @@ impl Ctx {
                 Json::Array(v.iter().map(|n| number_or_null(*n)).collect())
             }
             Value::VectorObject(_, items, _, _) => Json::Array(
-                items.iter().map(|v| self.to_json(v, visiting)).collect(),
+                items.iter().map(|v| self.to_json(v, visiting)).collect::<Option<_>>()?,
             ),
             Value::Dictionary(_, pairs, _) => {
                 let mut map = JsonMap::new();
@@ -307,33 +324,38 @@ impl Ctx {
                         Value::String(s) => s.clone(),
                         Value::Integer(i) => i.to_string(),
                         Value::Number(n) => n.to_string(),
-                        _ => continue,
+                        _ => return None,
                     };
-                    map.insert(key, self.to_json(vv, visiting));
+                    if map.insert(key, self.to_json(vv, visiting)?).is_some() {
+                        return None;
+                    }
                 }
                 Json::Object(map)
             }
             Value::Custom(custom_elems, regular_elems, _) => {
-                let mut map = self.elements_to_map(regular_elems, visiting);
+                let mut map = self.elements_to_map(regular_elems, visiting)?;
                 for e in custom_elems {
-                    map.entry(e.name.clone())
-                        .or_insert_with(|| self.to_json(&e.value, visiting));
+                    if map.insert(e.name.clone(), self.to_json(&e.value, visiting)?).is_some() {
+                        return None;
+                    }
                 }
                 Json::Object(map)
             }
             Value::Amf3ObjectReference(_) => Json::Null,
-        }
+        })
     }
 
-    fn elements_to_map(&self, elems: &[Element], visiting: &mut Vec<u16>) -> JsonMap<String, Json> {
+    fn elements_to_map(&self, elems: &[Element], visiting: &mut Vec<u16>) -> Option<JsonMap<String, Json>> {
         let mut map = JsonMap::with_capacity(elems.len());
         for e in elems {
-            map.insert(e.name.clone(), self.to_json(&e.value, visiting));
+            if map.insert(e.name.clone(), self.to_json(&e.value, visiting)?).is_some() {
+                return None;
+            }
         }
-        map
+        Some(map)
     }
 
-    fn resolve_ref(&self, r: &Reference, visiting: &mut Vec<u16>) -> Json {
+    fn resolve_ref(&self, r: &Reference, visiting: &mut Vec<u16>) -> Option<Json> {
         // AMF0 Reference resolution for real Flash Player-written SOL files.
         //
         // Empirically verified (tests/reference_semantics.rs, real SOL
@@ -353,15 +375,15 @@ impl Ctx {
         if raw == 0 {
             // Flash's implicit SharedObject root — never a body-level value
             // we hold; treat as unresolvable.
-            return Json::Null;
+            return Some(Json::Null);
         }
         let idx = raw - 1;
         if visiting.contains(&idx) {
-            return Json::Null;
+            return Some(Json::Null);
         }
         let target = match self.by_index.get(idx as usize) {
             Some(v) => v,
-            None => return Json::Null,
+            None => return Some(Json::Null),
         };
         visiting.push(idx);
         let j = self.to_json(target, visiting);

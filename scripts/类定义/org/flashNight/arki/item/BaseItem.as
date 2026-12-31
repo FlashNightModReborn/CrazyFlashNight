@@ -44,10 +44,17 @@ class org.flashNight.arki.item.BaseItem{
     }
 
     // 通过一个 initObject 创建物品对象。
+    /** 与实际构造共享判定。载入前先查整组，避免失败项成为可覆写的空槽。 */
+    public static function canRestore(raw:Object):Boolean {
+        return raw != null && typeof raw.name == "string" && raw.name.length > 0
+            && !!raw.value && ItemUtil.isItem(raw.name)
+            && (!(raw.value instanceof Array) || !ItemUtil.isEquipment(raw.name));
+    }
+
     public static function createFromObject(initObject:Object):BaseItem{
+        if (!canRestore(initObject)) return null;
         var __name = initObject.name;
         var __value = initObject.value;
-        if(!__value || !ItemUtil.isItem(__name)) return null;
         if(ItemUtil.isEquipment(__name) && !(__value.mods instanceof Array)){
             __value.mods = readInstalledMods(__value.mods, true);
         }

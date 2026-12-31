@@ -6,6 +6,7 @@ import org.flashNight.arki.item.LootContainerValidation;
 import org.flashNight.arki.item.LootClaimCommitCoordinator;
 import org.flashNight.arki.item.MaterialArchiveProjector;
 import org.flashNight.arki.item.RewardInboxService;
+import org.flashNight.neur.Server.SaveManager;
 
 /**
  * 地图网格箱的瞬态战利品权威。
@@ -47,6 +48,8 @@ class org.flashNight.arki.item.LootContainerService {
     private static var _active:Object = null;
     private static var _terminalBySession:Object = {};
     private static var _terminalOrder:Array = [];
+    private static var _awaiting:Object = null;
+    private static var _terminalSeq:Number = 0;
     private static var _lootLeaseIds:Array = [];
     private static var _lootLeaseRefs:Array = [];
     private static var _lootLeaseSignatures:Array = [];
@@ -93,13 +96,22 @@ class org.flashNight.arki.item.LootContainerService {
     }
 
     private static function handle(commandName:String, params:Object):Void {
+        var previous:Object = _awaiting;
         var response:Object = execute(commandName, params);
+        // 只有真正发起本次检查点的调用可以等异步结果；未知期间的查询不能接管回包。
+        if (_awaiting != null && _awaiting !== previous && response.error == "commit_pending"
+                && _awaiting.record.chestSessionId === params.chestSessionId
+                && (commandName == "query" || _awaiting.operationId === params.operationId)) {
+            _awaiting.callId = params.callId;
+            _awaiting.transport = _root.server;
+            return;
+        }
         response.task = "loot_response";
         response.callId = params == undefined ? undefined : params.callId;
         sendResponse(response);
     }
 
-    /** 同步测试入口；wire handler 只额外补 task/callId。 */
+    /** 领域入口。已受理的异步操作先返回 commit_pending。 */
     public static function execute(commandName:String, params:Object):Object {
         if (params == undefined || params.v !== 2) {
             return emptyFailure(params, "unsupported_version");
@@ -1288,7 +1300,7 @@ class org.flashNight.arki.item.LootContainerService {
             var settled:Object = null;
             _busy = true;
             try {
-                settled = LootClaimCommitCoordinator.settleForSceneExpiry(pending);
+                settled = resumeClaim(record,pending,true);
             } finally {
                 _busy = false;
             }
@@ -1610,7 +1622,7 @@ class org.flashNight.arki.item.LootContainerService {
             _busy = true;
             var settled:Object = null;
             try {
-                settled = LootClaimCommitCoordinator.settleForSceneExpiry(pending);
+                settled = resumeClaim(record,pending,true);
             } finally {
                 _busy = false;
             }
@@ -1627,7 +1639,7 @@ class org.flashNight.arki.item.LootContainerService {
         }
         if (record != null && record.postCommitEffects != null
                 && !retryPostCommitEffects(record)) {
-            return failureFor(record, "commit_pending");
+            return afterSubmissionFailure(record);
         }
         if (record != null) result = finishTerminal(record, STATE_EXPIRED, safeReason, "");
         else result = {success:true, state:STATE_EXPIRED, reason:safeReason};
@@ -1767,7 +1779,7 @@ class org.flashNight.arki.item.LootContainerService {
             _busy = true;
             var resumed:Object = null;
             try {
-                resumed = LootClaimCommitCoordinator.resume(pending);
+                resumed = resumeClaim(record,pending,false);
             } finally {
                 _busy = false;
             }
@@ -1790,6 +1802,7 @@ class org.flashNight.arki.item.LootContainerService {
         var source:Object = validateLootSource(record, params.source, true);
         if (!source.success) return failureFor(record, source.error);
 
+        if (!canWriteLoot(record)) return failureFor(record, "save_unavailable");
         _busy = true;
         record.state = STATE_PENDING;
         record.pendingCommit = {
@@ -1804,7 +1817,7 @@ class org.flashNight.arki.item.LootContainerService {
         try {
             var kind:String = classifyItem(source.item);
             record.pendingCommit.kind = kind;
-            committed = LootClaimCommitCoordinator.begin(record.pendingCommit, source, kind);
+            committed = applyClaim(record, record.pendingCommit, source, kind);
         } catch (caughtCommitError) {
             trace("[LootContainerService] claim commit exception: " + caughtCommitError);
             committed = LootClaimCommitCoordinator.reconcileUnexpectedFailure(
@@ -1865,12 +1878,15 @@ class org.flashNight.arki.item.LootContainerService {
         var sources:Object = validateClaimBatchSources(record, params.sources);
         if (!sources.success) return failureFor(record, String(sources.error));
 
+        if (!canWriteLoot(record)) return failureFor(record, "save_unavailable");
         record.pendingBatch = {
             operationId:operationId,
             fingerprint:fingerprint,
             sources:sources.sources,
             nextIndex:0,
             appliedCount:0,
+            publications:[],
+            beforeLast:record.lastAppliedOperationId,
             firstCapacityError:"",
             stopError:"",
             beforeAuthorityRevision:Number(record.authorityRevision),
@@ -1912,7 +1928,7 @@ class org.flashNight.arki.item.LootContainerService {
             var resumed:Object = null;
             _busy = true;
             try {
-                resumed = LootClaimCommitCoordinator.resume(resumedPending);
+                resumed = resumeClaim(record,resumedPending,false);
             } finally {
                 _busy = false;
             }
@@ -1964,7 +1980,7 @@ class org.flashNight.arki.item.LootContainerService {
             try {
                 var kind:String = classifyItem(source.item);
                 pending.kind = kind;
-                committed = LootClaimCommitCoordinator.begin(pending, source, kind);
+                committed = applyClaim(record, pending, source, kind);
             } catch (caughtCommitError) {
                 trace("[LootContainerService] batch claim exception: " + caughtCommitError);
                 committed = LootClaimCommitCoordinator.reconcileUnexpectedFailure(pending);
@@ -2036,6 +2052,7 @@ class org.flashNight.arki.item.LootContainerService {
             batch.rootJournalDone = true;
         }
         if (record.persistenceRequired === true && batch.stageProgressDone !== true) {
+            batch.stageBefore = _root._saveExt.stageSettlement;
             var stageProgress:Object = null;
             try {
                 var stageReceipt:Object = {
@@ -2054,17 +2071,18 @@ class org.flashNight.arki.item.LootContainerService {
                 record.state = STATE_PENDING;
                 return failureFor(record, "commit_pending");
             }
+            batch.stageAfter = _root._saveExt.stageSettlement;
+            batch.stageWritten = true;
             batch.stageProgressDone = true;
         }
         if (batch.saveDone !== true) {
-            if (!flushSaveVerified("loot.claim_batch")) {
-                record.state = STATE_PENDING;
-                return failureFor(record, "commit_pending");
-            }
-            batch.saveDone = true;
+            record.state = STATE_PENDING;
+            submitLoot("loot.claim_batch", record, batch);
+            return afterSubmissionFailure(record);
         }
         record.pendingBatch = null;
         record.state = STATE_ACTIVE;
+        for (var index:Number = 0; index < batch.publications.length; index++) publishLoot(batch.publications[index]);
         // 只有容量不足允许形成可解释的部分成功；若前缀已经提交后又遇到
         // stale/commit 等非容量故障，必须让 Host/Web 进入 query reconcile，
         // 不能把留下的格子误标成“背包已满”。root journal 先落盘，后续 query
@@ -2104,6 +2122,7 @@ class org.flashNight.arki.item.LootContainerService {
             item:pending.sourceItem
         };
         // 先把成功操作写入幂等 journal，再释放 busy；后续缓存/事件/投影均为可恢复副作用。
+        var beforeLast:String = record.lastAppliedOperationId;
         record.pendingCommit = null;
         record.state = STATE_PENDING;
         record.authorityRevision++;
@@ -2115,6 +2134,8 @@ class org.flashNight.arki.item.LootContainerService {
         };
         record.postCommitEffects = {
             operationId:operationId,
+            pending:pending,
+            beforeLast:beforeLast, beforeAuthorityRevision:record.authorityRevision - 1,
             fingerprint:fingerprint,
             committed:committed,
             source:source,
@@ -2130,7 +2151,7 @@ class org.flashNight.arki.item.LootContainerService {
             levelEventPublished:committed.postCommitKind != "experience"
         };
         var effectsCompleted:Boolean = retryPostCommitEffects(record);
-        if (!effectsCompleted) return failureFor(record, "commit_pending");
+        if (!effectsCompleted) return afterSubmissionFailure(record);
 
         var response:Object = recordResponse(record, true, "");
         if (!includeSnapshots) return response;
@@ -2147,7 +2168,7 @@ class org.flashNight.arki.item.LootContainerService {
     }
 
     /**
-     * operation journal 已写后的 mandatory effects 恢复门。dirty 最先执行；两层 cache
+     * operation journal 已写后的 mandatory effects 恢复门。先验证首写前的标脏；两层 cache
      * invalidation 分步幂等。全部成功前 record 保持 LOOT_COMMIT_PENDING，只有同 op 或
      * causal query 可调用本函数重试。事件按子事件先标记后派发，监听器抛错也不重放。
      */
@@ -2162,7 +2183,7 @@ class org.flashNight.arki.item.LootContainerService {
         if (!effects.dirtyDone) {
             try {
                 injectPostCommitFailure("dirty");
-                if (!markDirtyVerified()) return false;
+                if (!canWriteLoot(record) || (record.saveOwner.dirtyMark !== true && !dirtyForWrite(record))) return false;
                 effects.dirtyDone = true;
             } catch (dirtyError) {
                 trace("[LootContainerService] post-commit dirty pending");
@@ -2195,6 +2216,7 @@ class org.flashNight.arki.item.LootContainerService {
         }
 
         if (!effects.stageProgressDone) {
+            effects.stageBefore = _root._saveExt.stageSettlement;
             var progress:Object = null;
             try {
                 progress = org.flashNight.arki.scene.StageRunSession.recordSettlementProgress(
@@ -2210,19 +2232,19 @@ class org.flashNight.arki.item.LootContainerService {
                 trace("[LootContainerService] stage settlement progress pending");
                 return false;
             }
+            effects.stageAfter = _root._saveExt.stageSettlement;
+            effects.stageWritten = true;
             effects.stageProgressDone = true;
         }
         if (!effects.saveDone) {
-            if (!flushSaveVerified("loot.standalone_claim")) {
-                trace("[LootContainerService] durable save pending");
-                return false;
-            }
-            effects.saveDone = true;
+            submitLoot("loot.standalone_claim", record, effects);
+            return false;
         }
 
         record.postCommitEffects = null;
         record.state = record.transportDetachNeeded === true ? STATE_PENDING : STATE_ACTIVE;
-        publishPostCommitEvents(effects);
+        if (record.pendingBatch != null) record.pendingBatch.publications.push(effects);
+        else publishLoot(effects);
         return true;
     }
 
@@ -2299,17 +2321,12 @@ class org.flashNight.arki.item.LootContainerService {
             return suspended;
         }
 
+        if (record.persistenceRequired === true && !canWriteLoot(record)) return failureFor(record,"save_unavailable");
         var terminalState:String = remaining <= 0 ? STATE_CONSUMED : STATE_ABANDONED;
         record.operations[operationKey(operationId)] = {
             kind:"close", fingerprint:fingerprint, resultState:terminalState
         };
-        record.lastAppliedOperationId = operationId;
         var terminalReason:String = remaining <= 0 ? "empty_close" : "explicit_abandon";
-        record.terminalFromOpenAttemptSeq = closingAttemptSeq;
-        recordAuthorityClosedProof(record, closingAttemptSeq);
-        clearCurrentRecoveryProof(record);
-        record.reopenBaseSuspendedAttemptSeq = 0;
-        record.acceptedOpenAttemptSeq = 0;
         var response:Object = finishTerminal(record, terminalState, terminalReason, operationId);
         if (response == null || response.success !== true) {
             return response == null ? failureFor(record, "commit_pending") : response;
@@ -2356,7 +2373,7 @@ class org.flashNight.arki.item.LootContainerService {
             _busy = true;
             var resumed:Object = null;
             try {
-                resumed = LootClaimCommitCoordinator.resume(record.pendingCommit);
+                resumed = resumeClaim(record,record.pendingCommit,false);
             } finally {
                 _busy = false;
             }
@@ -2373,7 +2390,7 @@ class org.flashNight.arki.item.LootContainerService {
             record = _active;
         }
         if (record.postCommitEffects != null) {
-            if (!retryPostCommitEffects(record)) return failureFor(record, "commit_pending");
+            if (!retryPostCommitEffects(record)) return afterSubmissionFailure(record);
         }
         if (record.state == STATE_PENDING) return failureFor(record, "commit_pending");
         return buildQueryProjection(record);
@@ -2760,7 +2777,7 @@ class org.flashNight.arki.item.LootContainerService {
         if (record.postCommitEffects != null) {
             if (record.postCommitEffects.operationId !== record.lastAppliedOperationId
                     || !retryPostCommitEffects(record)) {
-                return failureFor(record, "commit_pending");
+                return afterSubmissionFailure(record);
             }
         }
         var response:Object = recordResponse(record, true, "");
@@ -2857,7 +2874,7 @@ class org.flashNight.arki.item.LootContainerService {
         var context:Object = {source:"map_chest", reason:"legacy_remaining_stash", operationId:sourceId};
         var domain:Object = {record:record, inventory:record.inventory, state:record.state,
             terminalState:terminalState, reason:reason, operationId:operationId, fingerprint:fingerprint, result:null};
-        if (!org.flashNight.arki.item.RewardStashService.begin(sourceId, context, resolveLegacyMapStash, domain))
+        if (!org.flashNight.arki.item.RewardStashService.begin(sourceId, context, resolveLegacyMapStash, domain, finishLegacyMapStash))
             return failureFor(record, org.flashNight.arki.item.RewardStashService.lastError);
         try {
             var items:Array = [];
@@ -2868,19 +2885,38 @@ class org.flashNight.arki.item.LootContainerService {
                 throw new Error("legacy_source_changed");
             record.inventory = new ArrayInventory({}, domain.inventory.capacity);
             record.stashPending = true; record.state = STATE_PENDING;
-            var result:Object = org.flashNight.arki.item.RewardStashService.end("legacy.map.v2|" + sourceId,
-                {success:true, kind:"legacy_map"}, "reward.map_stash");
-            return result.success === true ? domain.result : failureFor(record, result.error);
+
         } catch (error) {
             var cancelled:Object = org.flashNight.arki.item.RewardStashService.cancel("legacy_stash_failed");
             return failureFor(record, cancelled.error);
         }
+        var result:Object = org.flashNight.arki.item.RewardStashService.end("legacy.map.v2|" + sourceId,
+            {success:true, kind:"legacy_map"}, "reward.map_stash");
+        if (result.error == "commit_pending") _awaiting = domain;
+        return failureFor(record, result.error);
     }
 
     private static function resolveLegacyMapStash(committed:Boolean, domain:Object):Boolean {
         var record:Object = domain.record;
-        record.state = domain.state; record.stashPending = false;
-        if (!committed) { record.inventory = domain.inventory; return true; }
+        if (!committed) {
+            record.inventory = domain.inventory;
+            record.state = domain.state;
+            record.stashPending = false;
+            return record.inventory === domain.inventory;
+        }
+        return record.stashPending === true && remainingCount(record) == 0;
+    }
+
+    private static function finishLegacyMapStash(status:String, proof:Object, domain:Object):Void {
+        if (_awaiting !== domain) return;
+        _awaiting = null;
+        var record:Object = domain.record;
+        if (status != "confirmed") {
+            replyLoot(domain, proof, failureFor(record,"save_not_committed"));
+            return;
+        }
+        record.state = domain.state;
+        record.stashPending = false;
         if (record.target != null) record.target.__rewardStashCommitted = true;
         if (domain.operationId != "") {
             record.operations[operationKey(domain.operationId)] = {kind:"close", fingerprint:domain.fingerprint,
@@ -2888,7 +2924,7 @@ class org.flashNight.arki.item.LootContainerService {
             record.lastAppliedOperationId = domain.operationId;
         }
         domain.result = finishTerminal(record, domain.terminalState, domain.reason, domain.operationId);
-        return true;
+        replyLoot(domain, proof, domain.result);
     }
 
     private static function finishTerminal(record:Object, terminalState:String,
@@ -2906,8 +2942,10 @@ class org.flashNight.arki.item.LootContainerService {
             var terminalPersisted:Object = persistStageTerminal(
                 record, terminalState, reason, operationId);
             if (terminalPersisted == null || terminalPersisted.success !== true) {
-                record.state = STATE_PENDING;
-                return failureFor(record, "commit_pending");
+                // 受理前明确拒绝时，submitLoot 已经撤销终态与原操作记录。
+                // 只有仍持有待办的记录可保持待确认，否则查询必须看到恢复后的状态。
+                if (record.pendingTerminal != null) record.state = STATE_PENDING;
+                return afterSubmissionFailure(record);
             }
         }
         // 正常 terminal 只证明 AS2 权威已落盘，不能冒充 Web DOM 与 native
@@ -2972,7 +3010,7 @@ class org.flashNight.arki.item.LootContainerService {
 
     /**
      * 关卡结算终态先把 pending 清理、exact close receipt 与玩家资产放进同一次
-     * SharedObject flush；只有 strict true 后才释放内存 authority 和通知 StageRunSession。
+     * 同一档案写入。仅在确认后才释放内存 authority 和通知 StageRunSession。
      */
     private static function persistStageTerminal(record:Object, terminalState:String,
                                                    reason:String,
@@ -3000,6 +3038,7 @@ class org.flashNight.arki.item.LootContainerService {
             }
             pending = {
                 terminalState:terminalState,
+                beforeState:record.state,
                 terminalSettlementState:terminalSettlementState,
                 reason:reason,
                 operationId:operationId,
@@ -3016,6 +3055,8 @@ class org.flashNight.arki.item.LootContainerService {
         }
 
         if (pending.extCleared !== true) {
+            if (!dirtyForWrite(record)) return {success:false, error:"terminal_save_pending"};
+            pending.stageBefore = _root._saveExt.stageSettlement;
             var cleared:Object = null;
             try {
                 cleared = org.flashNight.arki.scene.StageRunSession.clearPersistedSettlement(
@@ -3026,13 +3067,13 @@ class org.flashNight.arki.item.LootContainerService {
             if (cleared == null || cleared.success !== true) {
                 return {success:false, error:"terminal_persistence_pending"};
             }
+            pending.stageAfter = _root._saveExt.stageSettlement;
+            pending.stageWritten = true;
             pending.extCleared = true;
         }
         if (pending.saveDone !== true) {
-            if (!flushSaveVerified("loot.settlement_terminal")) {
-                return {success:false, error:"terminal_save_pending"};
-            }
-            pending.saveDone = true;
+            submitLoot("loot.settlement_terminal", record, pending);
+            return {success:false, error:"terminal_save_pending"};
         }
         return {success:true, error:""};
     }
@@ -3330,21 +3371,155 @@ class org.flashNight.arki.item.LootContainerService {
         return isWhole(value) && Number(value) > 0 && Number(value) <= MAX_SAFE_INTEGER;
     }
 
-    private static function markDirtyVerified():Boolean {
-        if (_root.存档系统 == undefined || _root.存档系统 == null) return false;
-        _root.存档系统.dirtyMark = true;
-        return _root.存档系统.dirtyMark === true;
+    /** 当前拾取 journal 只能由原存档及原 authority 完成。 */
+    private static function sameLootOwner(record:Object):Boolean {
+        if (record == null || (record !== _active && record !== _reservation)) return false;
+        if (record.saveOwner == null) return true;
+        return record.saveOwner === _root.存档系统 && record.slot === _root.savePath
+            && record.saveId === SaveManager.getInstance().saveStatus().saveId;
     }
 
-    /** 所有玩家资产领取都以同步 strict-true flush 作为成功回包前的 durable fence。 */
-    private static function flushSaveVerified(reason:String):Boolean {
-        if (_root.存档系统 == null || typeof _root.存档系统.flushDurableNow != "function") return false;
-        try {
-            return _root.存档系统.flushDurableNow(reason) === true;
-        } catch (saveError) {
-            trace("[LootContainerService] durable save failed");
-            return false;
+    private static function canWriteLoot(record:Object):Boolean {
+        return _awaiting == null && sameLootOwner(record) && SaveManager.getInstance().canBeginCheckpoint();
+    }
+
+    private static function dirtyForWrite(record:Object):Boolean {
+        if (!canWriteLoot(record)) return false;
+        if (record.saveOwner == null) {
+            record.saveOwner = _root.存档系统;
+            record.slot = _root.savePath;
+            record.saveId = SaveManager.getInstance().saveStatus().saveId;
         }
+        return SaveManager.markDirtyForOwner(record.saveOwner) && canWriteLoot(record);
+    }
+
+    private static function applyClaim(record:Object, pending:Object, source:Object, kind:String):Object {
+        var prepared:Object = LootClaimCommitCoordinator.prepare(pending, source, kind);
+        if (prepared == null || prepared.success !== true) return prepared;
+        if (!dirtyForWrite(record)) return {success:false, error:"save_unavailable"};
+        pending.deferFeed = true;
+        return LootClaimCommitCoordinator.applyOrReconcile(pending);
+    }
+
+    private static function resumeClaim(record:Object, pending:Object, expire:Boolean):Object {
+        if (!canWriteLoot(record) || (record.saveOwner.dirtyMark !== true && !dirtyForWrite(record)))
+            return {success:false, error:"commit_pending", pending:true};
+        return expire ? LootClaimCommitCoordinator.settleForSceneExpiry(pending)
+            : LootClaimCommitCoordinator.resume(pending);
+    }
+
+    /**
+     * 资产、journal 和关卡剩余清单已经收敛，只能重试写同一笔进度。
+     * 受理后任何查询都不得另发请求。确认后才发布事件及最终投影。
+     */
+    /** 后台保存可以在明确拒绝之后立即运行，释放锁前必须完整撤回未确认的物资与关卡进度。 */
+    private static function revertLoot(a:Object):Boolean {
+        var t:Object = a.target;
+        var r:Object = a.record;
+        if (t.stageWritten === true) {
+            if (_root._saveExt.stageSettlement !== t.stageAfter && _root._saveExt.stageSettlement !== t.stageBefore)
+                return false;
+        }
+        var rows:Array = t.publications == null ? (t.pending != null ? [t] : []) : t.publications;
+        for (var i:Number = rows.length - 1; i >= 0; i--) {
+            var p:Object = rows[i].pending;
+            if (p.sourceInventory !== r.inventory || !LootClaimCommitCoordinator.restorePrepared(p)) return false;
+        }
+        if (t.stageWritten === true) {
+            _root._saveExt.stageSettlement = t.stageBefore;
+            if (_root._saveExt.stageSettlement !== t.stageBefore) return false;
+        }
+        return true;
+    }
+
+    private static function clearRejectedLoot(a:Object):Void {
+        var t:Object = a.target;
+        var r:Object = a.record;
+        if (t.publications != null) {
+            for (var i:Number = 0; i < t.publications.length; i++)
+                delete r.operations[operationKey(String(t.publications[i].operationId))];
+        }
+        if (t.operationId != "") delete r.operations[operationKey(String(t.operationId))];
+        if (t.beforeAuthorityRevision != null) {
+            r.authorityRevision = t.beforeAuthorityRevision;
+            r.lastAppliedOperationId = t.beforeLast;
+        }
+        if (t === r.pendingTerminal) r.pendingTerminal = null;
+        if (t === r.postCommitEffects) r.postCommitEffects = null;
+        if (t === r.pendingBatch) r.pendingBatch = null;
+        r.state = r.transportDetachNeeded === true ? STATE_PENDING :
+            (t.beforeState == null ? STATE_ACTIVE : t.beforeState);
+        invalidateLootLeases();
+    }
+
+    private static function afterSubmissionFailure(record:Object):Object {
+        return failureFor(record, record.state == STATE_PENDING ? "commit_pending" : "save_not_committed");
+    }
+
+    private static function submitLoot(reason:String, record:Object, target:Object):Void {
+        if (_awaiting != null) return;
+        if (target.checkpointId == null) target.checkpointId = target.operationId != ""
+            ? String(target.operationId) : "loot.terminal." + String(++_terminalSeq);
+        var a:Object = {record:record, target:target, operationId:target.checkpointId,
+            attempt:target.attempt == null ? 1 : target.attempt + 1};
+        target.attempt = a.attempt;
+        var ready:Boolean = canWriteLoot(record) && (record.saveOwner.dirtyMark === true || dirtyForWrite(record));
+        _awaiting = a;
+        if (!ready || SaveManager.getInstance().checkpoint(reason, {kind:"asset", operationId:a.operationId,
+                attempt:a.attempt, context:a, settle:settleLoot, done:finishLoot}) !== "pending") {
+            _awaiting = null;
+            if (sameLootOwner(record) && revertLoot(a)) clearRejectedLoot(a);
+        }
+    }
+
+    private static function settleLoot(status:String, a:Object):Boolean {
+        var r:Object = a.record;
+        if (a !== _awaiting || !sameLootOwner(r) || r.state !== STATE_PENDING
+                || (a.target !== r.postCommitEffects && a.target !== r.pendingBatch && a.target !== r.pendingTerminal)
+                || (status != "confirmed" && status != "not_committed")) return false;
+        if (a.status != null) return a.status === status;
+        if (status == "not_committed" && !revertLoot(a)) return false;
+        a.status = status;
+        return true;
+    }
+
+    private static function finishLoot(status:String, proof:Object, a:Object):Void {
+        var r:Object = a.record;
+        if (a !== _awaiting || !sameLootOwner(r) || a.status !== status || proof == null
+                || proof.attempt !== a.attempt || proof.operationId !== a.operationId
+                || proof.slot !== r.slot || proof.saveId !== r.saveId) return;
+        _awaiting = null;
+        var response:Object;
+        if (status == "confirmed") {
+            a.target.saveDone = true;
+            _busy = true;
+            try {
+                if (a.target === r.pendingTerminal) response = continuePendingTerminal(r);
+                else if (a.target === r.pendingBatch) response = finishClaimBatch(r);
+                else if (a.target === r.postCommitEffects && completePostCommitEffects(r))
+                    response = buildQueryProjection(r);
+            } finally { _busy = false; }
+        }
+        if (status == "not_committed") {
+            clearRejectedLoot(a);
+            response = failureFor(r,"save_not_committed");
+        }
+        replyLoot(a, proof, response == null ? failureFor(r,"commit_pending") : response);
+    }
+
+    private static function replyLoot(a:Object, proof:Object, response:Object):Void {
+        if (a.callId == null || proof.replyLive !== true || a.transport !== _root.server
+                || a.record.transportDetachNeeded === true) return;
+        response.task = "loot_response";
+        response.callId = a.callId;
+        a.callId = null;
+        sendResponse(response);
+    }
+
+    private static function publishLoot(effects:Object):Void {
+        publishPostCommitEvents(effects);
+        try { LootClaimCommitCoordinator.publishAfterDurable(effects.pending); }
+        catch (feedError) { trace("[LootContainerService] committed feed unavailable"); }
     }
 
     private static function injectPostCommitFailure(stage:String):Void {
@@ -3393,6 +3568,7 @@ class org.flashNight.arki.item.LootContainerService {
 
     /** TestLoader 专用：隔离静态 authority、lease、tombstone 与 recovery。 */
     public static function testOnlyReset():Void {
+        if (_awaiting != null) throw new Error("loot_checkpoint_not_resolved");
         RewardInboxService.setStandardLaneBusyProbe(function():Boolean {
             return org.flashNight.arki.item.LootContainerService.isStandardLaneBusy();
         });

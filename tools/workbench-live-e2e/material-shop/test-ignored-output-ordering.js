@@ -9,6 +9,9 @@ const path = require("path");
 const Evidence = require("../lib/evidence-artifact");
 const Materialize = require("./materialize");
 const Scope = require("./scope-manifest");
+const { SEED_AUDIT_SLOTS } = require("./applicability");
+const fixture = require("../lib/json-checkpoint-fixture");
+const { publishClone } = require("../../cf7-agent/lib/harness-save-files");
 
 let passed = 0;
 
@@ -141,6 +144,68 @@ test("ignored-output capture and validation share ordinal path ordering", () => 
     Materialize.validateIgnoredOutputInventory(legacy, root, legacyOptions);
   } finally {
     fs.rmSync(temporaryRoot, { recursive: true, force: true });
+  }
+});
+
+test("materialized save inventory binds current inputs and only the owned target lineage", () => {
+  const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "a5-save-scope-")));
+  try {
+    runGit(root, ["init", "--quiet"]);
+    fs.writeFileSync(path.join(root, ".gitignore"), "saves/\ntmp/\n");
+    const put = (relativePath, bytes) => {
+      const file = path.join(root, relativePath);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, bytes);
+      return file;
+    };
+    const current = "saves/slots-v1/";
+    const expectedInputs = SEED_AUDIT_SLOTS.map((slot, index) => {
+      const relativePath = (index ? "saves/" : current) + slot + ".json";
+      const bytes = index ? Buffer.from('{"input":1}') : fixture(slot).raw;
+      put(relativePath, bytes);
+      return { relativePath, bytes: bytes.length, sha256: Evidence.sha256Bytes(bytes) };
+    });
+    assert.deepStrictEqual(Scope.seedFixtureFiles(root),
+      expectedInputs.map((entry) => entry.relativePath));
+    const options = inventoryOptions(root, makeScope(root, expectedInputs));
+    const slot = options.targetSlot;
+    const data = { version: "3.0", money: 200 };
+    [options.seedSlot, slot, options.recoverySlot].forEach((name) => publishClone(root, name, data));
+    const capture = () => Materialize.captureIgnoredOutputInventory(root, options);
+    const reject = () => assert.throws(capture, { code: "material_shop_ignored_output_foreign" });
+    const unbound = capture();
+    assert.strictEqual(unbound.fileCount, 4 + 3 * 2 + 1);
+    const seed = Buffer.from(JSON.stringify(data));
+    const saveId = "f".repeat(32);
+    const imported = fixture.imported(slot, seed, data, { saveId, rev: 1, baseRev: 0,
+      baseDigest: "", kind: "import", commitId: "import." + saveId, operationId: "legacy." + saveId });
+    const committed = fixture.imported(slot, seed, { ...data, money: 100 },
+      { baseDigest: imported.binding.digest });
+    const head = put(current + slot + ".json", committed.raw);
+    const history = current + ".history/" + slot + "/";
+    const previous = put(history + saveId + ".1.json", imported.raw);
+    const originals = current + ".legacy-originals/" + slot + "/";
+    imported.originals.forEach(([name, bytes]) => put(originals + name, bytes));
+    put("saves/.runtime-handoff/" + slot + "/writer.lock", "");
+    const accepted = capture();
+    assert.strictEqual(accepted.fileCount, unbound.fileCount + 5);
+    Materialize.verifyIgnoredOutputInventory(accepted, root, options);
+    for (const foreign of ["saves/.launcher-version-marker.json",
+      current + ".launcher-version-marker.json", current + options.recoverySlot + ".json",
+      history + "b".repeat(32) + ".1.json", originals + "E".repeat(64) + ".bak",
+      "tmp/agent-harness/clones/cf7_agent_foreign.jsonl"]) {
+      const file = put(foreign, "foreign");
+      reject();
+      fs.unlinkSync(file);
+    }
+    fs.writeFileSync(previous, committed.raw);
+    reject();
+    fs.writeFileSync(previous, imported.raw);
+    fs.unlinkSync(head);
+    reject();
+    assert.deepStrictEqual(fs.readFileSync(path.join(root, "saves", slot + ".json")), seed);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
   }
 });
 

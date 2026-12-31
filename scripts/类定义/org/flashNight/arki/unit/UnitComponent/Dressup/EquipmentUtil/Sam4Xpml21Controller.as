@@ -327,7 +327,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Con
         var rounds:Number = Math.min(k, wanted);
         if (rounds > 0) {
             for (var i:Number = 0; i < rounds; i++) WeaponAmmoRuntime.consume(unit, "长枪");
-            if (hero && _root.存档系统 != null) _root.存档系统.dirtyMark = true;
+            if (hero && _root.存档系统 != null) org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
         }
         return rounds;
     }

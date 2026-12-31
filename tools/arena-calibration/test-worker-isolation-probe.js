@@ -17,7 +17,7 @@ function fixture() {
     const root = path.join(os.tmpdir(), "cf7-isolation-readonly-fixture", workerId, "resources");
     const launch = { schema: "arena-worker.launch.v1", workerId, sessionEpoch: `session-${workerId}`,
       projectRoot: root, stateRoot: path.join(root, "tmp", "arena-worker", `session-${workerId}`),
-      saveRoot: path.join(root, "saves"), outputRoot: path.join(root, "tmp", "arena-calibration"),
+      saveRoot: path.join(root, "saves", "slots-v1"), outputRoot: path.join(root, "tmp", "arena-calibration"),
       swfOrigin: path.join(root, "CRAZYFLASHER7MercenaryEmpire.swf"), slot: `cf7_agent_${workerId}`,
       performance: { preset: "balanced", mode: "auto", maxRenderHeight: 0 }, allowFaultInjection: index === 0 };
     const runtimeIdentity = { runtimeMode: "isolated_candidate", processPath: path.join(root, "candidate", "Core.exe"),

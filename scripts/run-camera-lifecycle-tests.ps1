@@ -25,18 +25,17 @@ if ($Suite -eq 'camera') {
 } else {
     $template=Join-Path $PSScriptRoot ('test-runners/'+$Suite+'/TestLoader.as.template')
     $source=[IO.File]::ReadAllText($template,[Text.Encoding]::UTF8)
-    $source=$source.Replace('__FOCUSED_RUN_ID__',$runId).Replace('__MAP_LOOT_RUN_ID__',$runId)
-    if ($Suite -eq 'map-loot') {
-        $start='MapLootTestRunId Start: '+$runId;$complete='MapLootTestRunId Complete: '+$runId
-    } else {
-        $start='FocusedTestRunId '+$Suite+' Start: '+$runId
-        $complete='FocusedTestRunId '+$Suite+' Complete: '+$runId
-    }
+    $source=$source.Replace('__FOCUSED_RUN_ID__',$runId)
+    $start='FocusedTestRunId '+$Suite+' Start: '+$runId
+    $complete='FocusedTestRunId '+$Suite+' Complete: '+$runId
     $required=switch ($Suite) {
         'scene-transition' { @('SceneTransitionServiceTest') }
         'stage-return' { @('StageReturnFlowTest') }
         'arena-worker-protocol' { @('ArenaWorkerProtocolTest') }
-        'map-loot' { @('LootContainerServiceTest','LootMaterializationPlannerTest','StageRunSessionTest') }
+        'map-loot' {
+            $mapLoot = & (Join-Path $PSScriptRoot 'test-runners/map-loot/expectations.ps1')
+            $mapLoot.Counts.Keys
+        }
         'lee-trial' { @('ControlledEnemyLifecycleTest','LeeTrialTelemetryTest','LeeAssaultRulesTest','SceneTransitionGuardHandoffTest') }
         'warlord-action-encounter' { @('ActionEncounterRunnerTest') }
         'bookshelf' { @('BookRunRulesTest','BookshelfPanelServiceTest','BookIterationTest','BookComicServiceTest') }
@@ -117,15 +116,15 @@ try {
         'scene-transition' { @{SceneTransitionServiceTest=107} }
         'stage-return' { @{StageReturnFlowTest=131} }
         'arena-worker-protocol' { @{ArenaWorkerProtocolTest=52} }
-        'map-loot' { @{LootContainerServiceTest=198;LootMaterializationPlannerTest=12;StageRunSessionTest=(Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'test-runners/scene-revive/expected-counts.psd1')).StageRunSessionTest} }
+        'map-loot' { $mapLoot.Counts }
         'lee-trial' { @{LeeAssaultRulesTest=39;LeeTrialTelemetryTest=5;SceneTransitionGuardHandoffTest=20} }
         'warlord-action-encounter' { @{ActionEncounterRunnerTest=97} }
-        'bookshelf' { @{BookRunRulesTest=224;BookshelfPanelServiceTest=128;BookIterationTest=22;BookComicServiceTest=48} }
+        'bookshelf' { @{BookRunRulesTest=224;BookshelfPanelServiceTest=186;BookIterationTest=22;BookComicServiceTest=48} }
     }
     foreach ($test in $counts.Keys) {
         if ([regex]::Matches($trace,('(?m)^'+$test+' Tests Passed: '+$counts[$test]+'\r?$')).Count -ne 1) { throw ('Native suite assertion count differs: '+$test) }
     }
-    if ($Suite -eq 'map-loot' -and $trace -notmatch '(?m)^BoxInteractionArbiterTest: 14/14 cases, 56 assertions passed\r?$') { throw 'Box interaction native checks missing.' }
+    if ($Suite -eq 'map-loot' -and $trace -notmatch $mapLoot.BoxPattern) { throw 'Box interaction native checks missing.' }
     if ($Suite -eq 'lee-trial' -and $trace -notmatch '(?m)^--- EnemyActionRuntimeTest: ([1-9][0-9]*)/\1 passed, 0 failed ---') { throw 'Enemy action runtime checks missing.' }
     if ([IO.File]::ReadAllText((Join-Path $evidence 'compile_output.txt'),[Text.Encoding]::UTF8) -match 'ASO 32K branch detected') { throw 'The native run required an unhealthy 32K retry.' }
     Copy-Item -LiteralPath $swf -Destination (Join-Path $evidence 'native-host.swf')

@@ -116,6 +116,58 @@ namespace CF7Launcher.Tests.Save
             Assert.True(Directory.Exists(Target));
         }
 
+        [Fact]
+        public void ConditionalReplacementKeepsExactPriorBytesAcrossDeniedPublicationAndRetry()
+        {
+            string backup = Target + ".history";
+            byte[] initial = Utf8.GetBytes("上一版");
+            byte[] next = Utf8.GetBytes("下一版");
+            File.WriteAllBytes(Target, initial);
+            Assert.Throws<IOException>(() => DurableFileWriter.WriteAllBytes(Target, next,
+                expectedCurrent: initial, retainedBackup: backup, beforePublish: () => throw new IOException("revoked")));
+            Assert.Equal(initial, File.ReadAllBytes(Target));
+            Assert.Equal(initial, File.ReadAllBytes(backup));
+            DurableFileWriter.WriteAllBytes(Target, next, expectedCurrent: initial, retainedBackup: backup);
+            Assert.Equal(next, File.ReadAllBytes(Target));
+            Assert.Equal(initial, File.ReadAllBytes(backup));
+            Assert.Empty(Directory.GetFiles(root, "*.tmp-*"));
+        }
+
+        [Theory]
+        [InlineData("changed", null)]
+        [InlineData(null, null)]
+        [InlineData("old", "other")]
+        public void ConditionalReplacementNeverOverwritesDivergentFiles(string current, string priorBackup)
+        {
+            string backup = Target + ".history";
+            if (current != null) File.WriteAllText(Target, current, Utf8);
+            if (priorBackup != null) File.WriteAllText(backup, priorBackup, Utf8);
+            Assert.Throws<IOException>(() => DurableFileWriter.WriteAllBytes(Target, Utf8.GetBytes("new"),
+                expectedCurrent: Utf8.GetBytes("old"), retainedBackup: backup));
+            Assert.Equal(current, File.Exists(Target) ? File.ReadAllText(Target) : null);
+            Assert.Equal(priorBackup ?? "old", File.ReadAllText(backup));
+        }
+
+        [Fact]
+        public void CreateDeniedImmediatelyBeforeMovePublishesNothing()
+        {
+            Assert.Throws<IOException>(() => DurableFileWriter.TryCreateNewBytes(Target, Utf8.GetBytes("new"),
+                () => throw new IOException("revoked")));
+            Assert.Empty(Directory.GetFiles(root));
+        }
+
+        [Fact]
+        public void FinalApprovalCannotHideAThirdPartyReplacement()
+        {
+            string backup = Target + ".history";
+            File.WriteAllText(Target, "first", Utf8);
+            Assert.Throws<IOException>(() => DurableFileWriter.WriteAllBytes(Target, Utf8.GetBytes("second"),
+                expectedCurrent: Utf8.GetBytes("first"), retainedBackup: backup,
+                beforePublish: () => File.WriteAllText(Target, "external", Utf8)));
+            Assert.Equal("first", File.ReadAllText(backup));
+            Assert.Equal("external", File.ReadAllText(Target));
+        }
+
         public void Dispose()
         {
             string resolved = Path.GetFullPath(root);

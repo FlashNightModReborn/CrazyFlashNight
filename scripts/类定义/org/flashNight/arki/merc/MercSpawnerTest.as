@@ -23,6 +23,7 @@ class org.flashNight.arki.merc.MercSpawnerTest {
         testWorldCopyOwnsItsMetadata();
         testWorldCopyFlowsBackWithRestoredIdentity();
         testHybridBaseLock();
+        testHybridSnapshot();
         testPeriodicScenePermission();
         trace("MercSpawnerTest Tests Passed: " + passed);
         trace("MercSpawnerTest Tests Failed: " + failed);
@@ -346,6 +347,42 @@ class org.flashNight.arki.merc.MercSpawnerTest {
                 "全部解雇后同伴数据压实");
         } finally {
             restoreRoot(s);
+        }
+    }
+
+    private static function testHybridSnapshot():Void {
+        var original:Object = saveRoot();
+        var deep:Function = _root.深拷贝数组;
+        var team:Function = _root.根据权重获取随机对象;
+        var rng:Object = org.flashNight.naki.RandomNumberEngine.LinearCongruentialEngine.instance;
+        var seed:Number = rng.captureState();
+        try {
+            var base:Array = [12];
+            base[19] = {是否杂交:false, 库记录id:"base", 隐藏:true};
+            _root.可雇佣兵 = [base];
+            _root.深拷贝数组 = function(record:Array):Array {
+                var copy:Array = record.concat();
+                copy[19] = [];
+                return copy;
+            };
+            _root.根据权重获取随机对象 = function():Object { return {战队项链:""}; };
+            var hybrid:Array = org.flashNight.arki.merc.MercHybridizer.hybridize(0,0,false);
+            check(!(hybrid[19] instanceof Array) && hybrid[19].是否杂交 === true
+                && hybrid[19].库记录id == undefined && hybrid[19].隐藏 == undefined
+                && base[19].是否杂交 === false, "杂交佣兵保存独立元数据，不冒充原始库记录");
+            hybrid[19].装备托管 = {version:1,loadoutRevision:0,slots:{}};
+            var encoded:String;
+            try { encoded = org.flashNight.neur.Server.ArchiveCommitWire.encodeSnapshot([[hybrid],1]); }
+            catch (error) { encoded = ""; }
+            check(encoded.indexOf("是否杂交") >= 0 && encoded.indexOf("装备托管") >= 0,
+                "含托管装备的杂交佣兵可写入完整快照");
+        } finally {
+            rng.restoreState(seed);
+            if (deep == undefined) delete _root.深拷贝数组;
+            else _root.深拷贝数组 = deep;
+            if (team == undefined) delete _root.根据权重获取随机对象;
+            else _root.根据权重获取随机对象 = team;
+            restoreRoot(original);
         }
     }
 

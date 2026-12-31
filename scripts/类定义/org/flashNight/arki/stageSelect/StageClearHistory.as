@@ -7,7 +7,7 @@ class org.flashNight.arki.stageSelect.StageClearHistory {
         if (_root._saveExt == null) _root._saveExt = {};
         if (_root._saveExt.stageAdmissionPending == null) _root._saveExt.stageAdmissionPending = {};
         _root._saveExt.stageAdmissionPending["stage:"+stageName] = runId;
-        if (_root.存档系统 != null) _root.存档系统.dirtyMark = true;
+        if (_root.存档系统 != null) org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
     }
 
     /** Called inside the reward transaction. Its full-save commit or rollback covers both records. */
@@ -40,7 +40,7 @@ class org.flashNight.arki.stageSelect.StageClearHistory {
         }
         if (entry.difficulties.length >= 4) return false;
         entry.difficulties.push(difficulty);
-        if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
+        if (_root.存档系统 != undefined) org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
         return true;
     }
 

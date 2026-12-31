@@ -465,13 +465,11 @@ class org.flashNight.arki.item.ItemUtil{
             kpoints:_root.虚拟币,
             hasSkillPoints:Object.prototype.hasOwnProperty.call(_root, "技能点数"),
             skillPoints:_root.技能点数,
-            save:_root.存档系统,
-            dirty:_root.存档系统 == undefined
-                ? undefined : _root.存档系统.dirtyMark
+            save:_root.存档系统
         };
     }
 
-    /** 只有受管 owner、持久化内容和药槽亲和均读回成功，才能复原旧 dirty。 */
+    /** 恢复只验证受管 owner、持久化内容和药槽亲和。整档后继修改仍须保存。 */
     public static function restorePlayerAssetSnapshot(snapshot:Object, candidateExt:Object):Boolean {
         if (snapshot == null) return false;
         try {
@@ -542,14 +540,10 @@ class org.flashNight.arki.item.ItemUtil{
                     || Object.prototype.hasOwnProperty.call(_root, "技能点数") != snapshot.hasSkillPoints
                     || !PersistedSnapshot.sameData(_root.技能点数, snapshot.skillPoints)
                     || _root.存档系统 !== snapshot.save) throw "asset_snapshot_readback";
-            if (snapshot.save != null) {
-                snapshot.save.dirtyMark = snapshot.dirty;
-                if (snapshot.save.dirtyMark !== snapshot.dirty) throw "asset_snapshot_dirty_readback";
-            }
             return true;
         } catch(snapshotRestoreError) {
             try {
-                if (snapshot.save != null && _root.存档系统 === snapshot.save) snapshot.save.dirtyMark = true;
+                if (snapshot.save != null && _root.存档系统 === snapshot.save) org.flashNight.neur.Server.SaveManager.markDirtyForOwner(snapshot.save);
             } catch (dirtyError) { trace("[ItemUtil] restore dirty flag: " + dirtyError); }
             trace("[ItemUtil] exact asset snapshot restore failed: " + snapshotRestoreError);
             return false;
@@ -614,7 +608,7 @@ class org.flashNight.arki.item.ItemUtil{
         }else{
             result = icon1.collection.swap(icon2.collection,icon1.index,icon2.index);
         }
-        _root.存档系统.dirtyMark = true;
+        org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
         return result;
     }
 
@@ -651,7 +645,7 @@ class org.flashNight.arki.item.ItemUtil{
         catch(soundError) {trace("[ItemUtil] committed equipment sound failed");}
         try {_root.发布消息("成功装备[" + use + "][" + itemData.displayname + "]");}
         catch(messageError) {trace("[ItemUtil] committed equipment display failed");}
-        _root.存档系统.dirtyMark = true;
+        org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
         return true;
     }
 
@@ -666,7 +660,7 @@ class org.flashNight.arki.item.ItemUtil{
         var sourceIndex:Number = Number(icon.index);
         var targetIndex:Number = Number(drugIcon.index);
         var result = ItemUtil.moveItemToInventory(icon,drugIcon);
-        _root.存档系统.dirtyMark = true;
+        org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
         if(result){
             var touchedSlots:Array = [targetIndex];
             if(sourceCollection === drugCollection) touchedSlots.push(sourceIndex);

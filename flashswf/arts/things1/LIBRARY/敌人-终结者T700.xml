@@ -109,7 +109,7 @@ org.flashNight.arki.merc.ManagedLongGunService.prepareUnit(this);
 if (手枪 && 手枪2 && !(是否为敌人 == false && Number(宠物属性.宠物库数组号) == 66)) {
     var isT800Gun = function(item) {
         var data = typeof item == "string"
-            ? org.flashNight.arki.item.ItemUtil.getRawItemData(item.split("#")[0])
+            ? _root.getItemData(item.split("#")[0])
             : item.getData();
         return data.use == "长枪" || data.use == "手枪";
     };

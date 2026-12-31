@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using CF7Launcher.Tooltips;
@@ -19,6 +20,7 @@ namespace CF7Launcher.Bus
         public delegate string TaskHandler(JObject message);
         public delegate string GenerationTaskHandler(JObject message, int connectionGeneration);
         public delegate void AsyncTaskHandler(JObject message, Action<string> respond);
+        public delegate void GenerationAsyncTaskHandler(JObject message, int connectionGeneration, Action<string> respond);
 
         private static readonly JsonLoadSettings StrictJsonSettings =
             new JsonLoadSettings
@@ -28,7 +30,7 @@ namespace CF7Launcher.Bus
             };
 
         private readonly Dictionary<string, TaskHandler> _syncHandlers;
-        private readonly Dictionary<string, AsyncTaskHandler> _asyncHandlers;
+        private readonly Dictionary<string, GenerationAsyncTaskHandler> _asyncHandlers;
         private readonly Dictionary<string, GenerationTaskHandler> _generationHandlers = new();
 
         public event Action<string> OnConsoleResult;
@@ -40,7 +42,7 @@ namespace CF7Launcher.Bus
         public MessageRouter()
         {
             _syncHandlers = new Dictionary<string, TaskHandler>();
-            _asyncHandlers = new Dictionary<string, AsyncTaskHandler>();
+            _asyncHandlers = new Dictionary<string, GenerationAsyncTaskHandler>();
         }
 
         public void RegisterSync(string taskType, TaskHandler handler)
@@ -49,6 +51,11 @@ namespace CF7Launcher.Bus
         }
 
         public void RegisterAsync(string taskType, AsyncTaskHandler handler)
+        {
+            RegisterAsyncForGeneration(taskType, (message, _, respond) => handler(message, respond));
+        }
+
+        public void RegisterAsyncForGeneration(string taskType, GenerationAsyncTaskHandler handler)
         {
             _asyncHandlers[taskType] = handler;
         }
@@ -70,7 +77,7 @@ namespace CF7Launcher.Bus
             JObject msg;
             try
             {
-                msg = JObject.Parse(json, StrictJsonSettings);
+                msg = ParseObject(json);
             }
             catch
             {
@@ -99,6 +106,16 @@ namespace CF7Launcher.Bus
             return DispatchMessage(msg, connectionGeneration, asyncRespond);
         }
 
+        // Protocol identifiers and unknown fields are opaque strings, including
+        // values that happen to look like a date with a time zone.
+        private static JObject ParseObject(string json)
+        {
+            using var reader = new JsonTextReader(new StringReader(json)) { DateParseHandling = DateParseHandling.None };
+            var obj = JObject.Load(reader, StrictJsonSettings);
+            if (reader.Read()) throw new JsonReaderException("Unexpected trailing value");
+            return obj;
+        }
+
         private string DispatchMessage(JObject msg, int connectionGeneration, Action<string> asyncRespond)
         {
             string taskType = msg.Value<string>("task");
@@ -116,10 +133,9 @@ namespace CF7Launcher.Bus
             }
 
             // 异步任务
-            AsyncTaskHandler asyncHandler;
-            if (_asyncHandlers.TryGetValue(taskType, out asyncHandler))
+            if (_asyncHandlers.TryGetValue(taskType, out var asyncHandler))
             {
-                asyncHandler(msg, delegate(string result)
+                asyncHandler(msg, connectionGeneration, delegate(string result)
                 {
                     string wrapped = WrapResponse(result, callIdToken);
                     if (asyncRespond != null)
@@ -141,7 +157,7 @@ namespace CF7Launcher.Bus
 
             try
             {
-                JObject obj = JObject.Parse(resultJson);
+                JObject obj = ParseObject(resultJson);
                 obj["callId"] = callId;
                 return obj.ToString(Formatting.None);
             }

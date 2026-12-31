@@ -9,7 +9,6 @@ import { pack } from "../src/packer.js";
 const CONFIG_PATH = path.resolve(import.meta.dirname, "../../../pack.config.yaml");
 const RUNTIME_DATA = [
   "launcher/data/save_repair_dict.json",
-  "launcher/data/save_schema.json",
   "launcher/data/guidance-catalog.json",
   "launcher/data/tutorial-journeys.json",
   "launcher/data/scene-transition/catalog.manifest.json"

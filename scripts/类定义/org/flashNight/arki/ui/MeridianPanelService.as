@@ -1,4 +1,5 @@
-﻿/**
+﻿import org.flashNight.neur.Server.SaveManager;
+/**
  * 经脉系统 AS2 权威服务。
  *
  * 数据真源：data/meridians/meridians_config.json（经 MeridianDataLoader 非阻塞加载）。
@@ -61,7 +62,6 @@ class org.flashNight.arki.ui.MeridianPanelService {
     }
 
     private static function ensureContext():Void {
-        if (_root._saveExt == undefined) _root._saveExt = {};
         var owner:Object = _root.存档系统;
         var slot:String = String(_root.savePath);
         var ext:Object = _root._saveExt;
@@ -263,19 +263,9 @@ class org.flashNight.arki.ui.MeridianPanelService {
 
     // ========== 点亮状态（存档 ext 透传） ==========
 
-    private static function getLitNodes():Object {
-        ensureContext();
-        var stored:Object = _root._saveExt.meridians;
-        if (stored == null || typeof stored != "object"
-                || stored.nodes == null || typeof stored.nodes != "object") {
-            stored = {v:1, nodes:{}};
-            _root._saveExt.meridians = stored;
-        }
-        return stored.nodes;
-    }
-
     private static function isLit(nodeId:String):Boolean {
-        var lit:Object = getLitNodes();
+        var lit:Object = peekLitNodes();
+        if (lit == null) return false;
         return lit[nodeId] === true || lit[nodeId] == "true";
     }
 
@@ -283,8 +273,8 @@ class org.flashNight.arki.ui.MeridianPanelService {
         var ext:Object = _root._saveExt;
         if (ext == null || typeof ext != "object") return null;
         var stored:Object = ext.meridians;
-        if (stored == null || typeof stored != "object"
-                || stored.nodes == null || typeof stored.nodes != "object") return null;
+        if (stored == null || stored.v !== 1 || stored instanceof Array
+                || stored.nodes == null || typeof stored.nodes != "object" || stored.nodes instanceof Array) return null;
         return stored.nodes;
     }
 
@@ -292,10 +282,7 @@ class org.flashNight.arki.ui.MeridianPanelService {
     public static function isNodeLit(nodeId:String):Boolean {
         if (_config == null || _nodeIndex == null || nodeId == undefined || nodeId == "") return false;
         var entry:Object = _nodeIndex[nodeId];
-        if (entry == null || entry.node == null) return false;
-        var lit:Object = peekLitNodes();
-        if (lit == null) return false;
-        return lit[nodeId] === true || lit[nodeId] == "true";
+        return entry != null && entry.node != null && isLit(nodeId);
     }
 
     /** 只统计现役配置中的节点；空 meridianId 表示全部经脉，存档里的孤立 ID 不计数。 */
@@ -320,8 +307,8 @@ class org.flashNight.arki.ui.MeridianPanelService {
     private static function recomputeBonuses():Void {
         var raw:Object = {innerPower:0, hp:0, mp:0, defense:0};
         var mods:Object = {};
-        if (_config != null) {
-            var lit:Object = getLitNodes();
+        var lit:Object = peekLitNodes();
+        if (_config != null && lit != null) {
             for (var i:Number = 0; i < _config.length; i++) {
                 var nodes:Array = _config[i].nodes;
                 for (var n:Number = 0; n < nodes.length; n++) {
@@ -431,10 +418,11 @@ class org.flashNight.arki.ui.MeridianPanelService {
         if (_config == null) {
             return {success:false, v:1, error:"config_unavailable"};
         }
+        var lit:Object = peekLitNodes();
         var result:Object = {
             success:true, v:1,
             meridians:publicConfig(),
-            lit:getLitNodes(),
+            lit:lit == null ? {} : lit,
             kpoint:Number(_root.虚拟币),
             infoValues:readInfoValues(),
             itemValues:readItemValues()
@@ -473,7 +461,15 @@ class org.flashNight.arki.ui.MeridianPanelService {
 
     public static function handleLight(params:Object):Void {
         var callId:Number = readCallId(params);
-        var result:Object = executeLight(params == null ? null : String(params.nodeId));
+        var nodeId:String = params == null ? null : String(params.nodeId);
+        var previous:Object = _lightResults[nodeId] == null ? null : _lightResults[nodeId].saving;
+        var result:Object = executeLight(nodeId);
+        var pending:Object = _lightResults[nodeId] == null ? null : _lightResults[nodeId].saving;
+        if (pending != null && pending !== previous) { pending.callId = callId; return; }
+        sendLight(result,callId);
+    }
+
+    private static function sendLight(result:Object, callId:Number):Void {
         result.task = "meridians_response";
         result.callId = callId;
         result.operation = "light";
@@ -569,6 +565,12 @@ class org.flashNight.arki.ui.MeridianPanelService {
     }
 
     private static function executeLight(nodeId:String):Object {
+        // 读状态不建档。未知版本和损坏的节点表原样保留，扣物前拒绝覆盖。
+        var ext:Object = _root._saveExt;
+        if (ext == null || typeof ext != "object" || ext instanceof Array) return failLight("save_unavailable");
+        var stored:Object = ext.meridians;
+        var lit:Object = peekLitNodes();
+        if (stored !== undefined && lit == null) return failLight("save_unavailable");
         ensureContext();
         var context:Object = _contextToken;
         if (nodeId == undefined || nodeId == "") return failLight("invalid_payload");
@@ -581,6 +583,7 @@ class org.flashNight.arki.ui.MeridianPanelService {
         var node:Object = entry.node;
         var cached:Object = _lightResults[nodeId];
         if (cached != null) {
+            if (cached.saveId !== SaveManager.getInstance().saveStatus().saveId) return failLight("context_changed");
             retryPendingSave(cached);
             ensureContext();
             if (_contextToken !== context) return failLight("context_changed");
@@ -628,9 +631,10 @@ class org.flashNight.arki.ui.MeridianPanelService {
         }
 
         var saveOwner:Object = _root.存档系统;
-        if (saveOwner == undefined || typeof saveOwner.flushDurableNow != "function") {
+        if (saveOwner == undefined || !SaveManager.getInstance().canBeginCheckpoint()) {
             return failLight("save_unavailable");
         }
+        var saveId:String = SaveManager.getInstance().saveStatus().saveId;
         var assetSnapshot:Object;
         var assetTransaction:Object;
         var assetContext:Object = {source:"meridian_light", reason:"node_lit",
@@ -641,6 +645,8 @@ class org.flashNight.arki.ui.MeridianPanelService {
         }
         try {
             assetSnapshot = org.flashNight.arki.item.ItemUtil.capturePlayerAssetSnapshot();
+            if (assetSnapshot.save !== saveOwner || saveOwner !== _root.存档系统 || saveId !== SaveManager.getInstance().saveStatus().saveId
+                    || !SaveManager.getInstance().canBeginCheckpoint()) return failLight("context_changed");
             assetTransaction = org.flashNight.arki.item.PlayerAssetTransaction.begin(assetContext);
             if (!org.flashNight.arki.item.ItemUtil.submit(submitItems, assetContext)) throw new Error("material_submit_inexact");
         } catch (assetError) {
@@ -654,7 +660,7 @@ class org.flashNight.arki.ui.MeridianPanelService {
             return failLight(restored ? "material_submit_failed" : "commit_failed");
         }
         ensureContext();
-        if (_contextToken !== context) {
+        if (_contextToken !== context || _root._saveExt !== ext || ext.meridians !== stored || peekLitNodes() !== lit) {
             var restoredAfterSwap:Boolean = false;
             try { restoredAfterSwap = org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(assetSnapshot); }
             catch (restoreSwapError) { restoredAfterSwap = false; }
@@ -663,7 +669,11 @@ class org.flashNight.arki.ui.MeridianPanelService {
             return failLight("context_changed");
         }
 
-        getLitNodes()[nodeId] = true;
+        if (lit == null) {
+            lit = {};
+            ext.meridians = {v:1, nodes:lit};
+        }
+        lit[nodeId] = true;
         _dirty = true;
         org.flashNight.arki.item.PlayerAssetTransaction.commit(assetTransaction);
 
@@ -676,43 +686,45 @@ class org.flashNight.arki.ui.MeridianPanelService {
             trace("[Meridian] task completion projection failed after authority write");
         }
 
-        var serial:Number = org.flashNight.neur.Server.SaveManager.getInstance().fullSaveSerial();
-        var saved:Boolean = false;
-        try {
-            saved = saveOwner.flushDurableNow("ui.meridian_paid") === true;
-        } catch (saveError) {
-            saved = org.flashNight.neur.Server.SaveManager.getInstance()
-                .fullSaveConfirmedAfter(serial, saveOwner, _contextSlot);
-        }
         ensureContext();
         if (_contextToken !== context) return failLight("context_changed");
         var result:Object = attachBonuses({
-            success:saved, v:1, applied:true, nodeId:nodeId,
+            success:false, v:1, applied:true, nodeId:nodeId,
             bonusType:node.bonusType, bonusAmount:node.bonusAmount,
-            kpoint:Number(_root.虚拟币), costItems:required, itemValues:readItemValues(), savePending:!saved
+            kpoint:Number(_root.虚拟币), costItems:required, itemValues:readItemValues(), savePending:true
         });
-        if (!saved) result.error = "save_pending";
+        result.error = "save_pending";
+        result.saveId = saveId;
         _lightResults[nodeId] = result;
+        retryPendingSave(result);
         return copyPending(result, node);
     }
 
     /** 同一操作的恢复仅重试保存；不重跑物资扣减、节点写入或数值投影。 */
     private static function retryPendingSave(result:Object):Void {
-        if (result.savePending !== true) return;
-        var context:Object = _contextToken;
-        var owner:Object = _contextOwner;
-        var slot:String = _contextSlot;
-        var manager = org.flashNight.neur.Server.SaveManager.getInstance();
-        if (!manager.settingsWriteAllowed() || typeof owner.flushDurableNow != "function") return;
-        var serial:Number = manager.fullSaveSerial();
-        var saved:Boolean = false;
-        try { saved = owner.flushDurableNow("ui.meridian_paid") === true; }
-        catch (saveError) { saved = manager.fullSaveConfirmedAfter(serial, owner, slot); }
+        if (result.saveId !== SaveManager.getInstance().saveStatus().saveId || result.savePending !== true || result.saving != null || !SaveManager.getInstance().canBeginCheckpoint()) return;
+        result.attempt = result.attempt == undefined ? 1 : result.attempt + 1;
+        var pending:Object = {owner:_contextToken,result:result};
+        result.saving = pending;
+        if (SaveManager.getInstance().checkpoint("ui.meridian_paid", {kind:"asset", operationId:"meridian." + result.nodeId,
+                attempt:result.attempt, context:pending, done:saveComplete}) != "pending") result.saving = null;
+    }
+
+    private static function saveComplete(status:String, proof:Object, pending:Object):Void {
         ensureContext();
-        if (_contextToken !== context || !saved) return;
-        result.success = true;
-        result.savePending = false;
-        result.error = null;
+        var result:Object = pending.result;
+        if (proof == null || (status !== "confirmed" && status !== "not_committed")
+                || proof.slot !== _root.savePath || proof.saveId !== result.saveId || result.saveId !== SaveManager.getInstance().saveStatus().saveId
+                || pending.owner !== _contextToken || result.saving !== pending || result !== _lightResults[result.nodeId]
+                || proof.operationId !== "meridian." + result.nodeId || proof.attempt !== result.attempt) return;
+        result.saving = null;
+        if (status === "confirmed") {
+            result.success = true;
+            result.savePending = false;
+            result.error = null;
+        }
+        if (pending.callId != undefined && proof.replyLive === true)
+            sendLight(copyPending(result, _nodeIndex[result.nodeId].node), pending.callId);
     }
 
     /** 幂等重放：只回传本穴身份与当前预算快照，不缓存过期的累加值。 */

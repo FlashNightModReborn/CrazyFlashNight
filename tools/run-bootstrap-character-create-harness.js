@@ -13,7 +13,7 @@ const itemListPath = path.join(projectRoot, 'data', 'items', 'list.xml');
 const iconManifestPath = path.join(webRoot, 'icons', 'manifest.json');
 const characterCreationServicePath = path.join(projectRoot, 'scripts', '类定义', 'org', 'flashNight',
     'neur', 'Server', 'CharacterCreationService.as');
-const playwrightModule = path.join(projectRoot, 'launcher', 'perf', 'node_modules', 'playwright');
+const playwrightModule = require.resolve('playwright', { paths:[path.join(projectRoot, 'launcher', 'perf')] });
 
 function expect(value, message) {
     if (!value) throw new Error(message);
@@ -358,18 +358,21 @@ async function setupPage(browser, url, viewport, reducedMotion, template, eviden
         const slots = [
             {
                 slot: 'crazyflasher7_saves', displayName: '远征档', characterName: '阿七',
-                mainProgress: '第 3 章', size: 1024, lastModified: '2026-08-29T08:01:02',
+                mainProgress: '第 3 章', saveToken:'qa-role-a', size: 1024, lastModified: '2026-08-29T08:01:02',
                 corrupt: false, tombstoned: false, inconsistent: false
             },
             {
                 slot: 'crazyflasher7_saves1', displayName: '远征档', characterName: '阿八',
-                mainProgress: '第 4 章', size: 2048, lastModified: '2026-08-28T07:01:02',
+                mainProgress: '第 4 章', saveToken:'qa-role-b', size: 2048, lastModified: '2026-08-28T07:01:02',
                 corrupt: false, tombstoned: false, inconsistent: false
             },
             {
                 slot: 'legacy-rebuild-key-123456', displayName: '旧角色', characterName: '旧佣兵',
                 mainProgress: '副本不一致', size: 4096, lastModified: '2026-08-20T07:01:02',
-                corrupt: false, tombstoned: true, inconsistent: true, rebuildInProgress: true
+                corrupt: false, tombstoned: true, inconsistent: true
+            },
+            {
+                slot:'deleted-only', tombstoned:true, inconsistent:false
             }
         ];
         const webview = {
@@ -410,6 +413,7 @@ async function setupPage(browser, url, viewport, reducedMotion, template, eviden
             events,
             emit,
             failNext: cmd => { failNextCommand = cmd; },
+            publishSlot: slot => slots.push({slot, characterName:'已保存的角色', saveToken:'new-revision'}),
             activeSnapshot: () => clone(activeSnapshot),
             snapshots: () => clone(snapshots),
             deliverSnapshot: index => {
@@ -1419,8 +1423,7 @@ async function run() {
         });
 
         await check('rebuild-card-open', async () => {
-            await page.locator('#save-deleted').click();
-            await page.locator('.save-row[data-slot="legacy-rebuild-key-123456"]').click();
+            await page.locator('.save-row[data-slot="crazyflasher7_saves1"]').click();
             await page.locator('#save-actions .btn-rebuild').click();
             // 重建确认已从原生 confirm() 迁到终端风 confirm-dialog modal：等框弹出并点「重建」。
             await page.waitForFunction(() => {
@@ -1432,7 +1435,7 @@ async function run() {
             await page.waitForFunction(() => window.BootstrapCharacterCreate.debugState().phase === 'editing'
                 && window.BootstrapCharacterCreate.debugState().expectedMode === 'rebuild');
             const open = (await page.evaluate(() => window.__ccHarness.outbound('character_create_open'))).at(-1);
-            expect(open.mode === 'rebuild' && open.slotKey === 'legacy-rebuild-key-123456'
+            expect(open.mode === 'rebuild' && open.slotKey === 'crazyflasher7_saves1' && open.saveToken === 'qa-role-b'
                 && /^cc-open-[a-z0-9-]+$/.test(open.openRequestId),
                 'rebuild open envelope is not exact');
             await page.locator('#cc-cancel').click();
@@ -2010,9 +2013,36 @@ async function run() {
             expect(JSON.stringify(submissions.at(-1)) === JSON.stringify(submissions.at(-2)),
                 'AS2 idempotent retry payload changed after pre-durable rejection');
             const retried = await page.evaluate(() => window.BootstrapCharacterCreate.debugState());
+            for (const phase of ['unknown','rejected']) {
+                await page.evaluate(({state,phase}) => window.__ccHarness.emit({
+                    cmd:'character_create_state',attemptId:state.attemptId,slotKey:state.slotKey,
+                    phase,submissionId:'qa-earlier',unpublished:phase==='rejected',retryable:true
+                }), {state:retried,phase});
+                const waiting = await page.evaluate(() => window.BootstrapCharacterCreate.debugState());
+                expect(waiting.phase === 'submitting' && waiting.submitSent,
+                    'an earlier call seized the next submission before its admission');
+            }
+            await page.evaluate(state => window.__ccHarness.emit({
+                cmd:'character_create_state', attemptId:state.attemptId,slotKey:state.slotKey,
+                phase:'submitting',submissionId:'qa-current'
+            }), retried);
+            for (const denied of [
+                {phase:'starting'},
+                {error:'submit_already_pending'},
+                {submissionId:'qa-current',retryable:true},
+                {submissionId:'qa-stale',unpublished:true,retryable:true}
+            ]) {
+                await page.evaluate(({state,denied}) => window.__ccHarness.emit({
+                    cmd:'character_create_state',attemptId:state.attemptId,slotKey:state.slotKey,
+                    phase:'rejected',...denied
+                }), {state:retried,denied});
+                const pending = await page.evaluate(() => window.BootstrapCharacterCreate.debugState());
+                expect(pending.phase === 'submitting' && pending.submitSent && !pending.retryOnly,
+                    'unproven rejection unlocked the active creation call');
+            }
             await page.evaluate(state => window.__ccHarness.emit({
                 cmd: 'character_create_state', attemptId: state.attemptId, slotKey: state.slotKey,
-                phase: 'unknown', message: '结果未知'
+                phase: 'unknown', submissionId:'qa-current', message: '结果未知'
             }), retried);
             const unknownCount = await page.evaluate(() => window.__ccHarness.outbound('character_create_submit').length);
             await page.locator('#cc-next').evaluate(button => button.click());
@@ -2025,7 +2055,40 @@ async function run() {
                 'unknown was not latched against replay/rejection');
             expect(await page.evaluate(() => window.__ccHarness.outbound('character_create_submit').length) === unknownCount,
                 'unknown state replayed submit');
+            for (const submissionId of ['qa-stale','qa-current']) {
+                await page.evaluate(({state,submissionId}) => window.__ccHarness.emit({
+                    cmd:'character_create_state',attemptId:state.attemptId,slotKey:state.slotKey,
+                    phase:'rejected',submissionId,retryable:true,unpublished:true,error:'save_failed'
+                }), {state:retried,submissionId});
+                const inspected = await page.evaluate(() => window.BootstrapCharacterCreate.debugState());
+                expect(submissionId === 'qa-stale' ? inspected.phase === 'unknown'
+                    : inspected.phase === 'rejected' && inspected.retryOnly && !inspected.submitSent,
+                    'only a current unpublished draft may leave unknown');
+            }
+            await page.evaluate(state => window.__ccHarness.emit({
+                cmd:'character_create_state',attemptId:state.attemptId,slotKey:state.slotKey,
+                phase:'submitting',submissionId:'qa-current'
+            }), retried);
+            expect((await page.evaluate(() => window.BootstrapCharacterCreate.debugState())).retryOnly,
+                'a delayed submitting event must not rearm a denied call');
+            await page.locator('#cc-next').click();
+            const resumed=await page.evaluate(() => window.__ccHarness.outbound('character_create_submit'));
+            expect(resumed.length === unknownCount+1 && JSON.stringify(resumed.at(-1)) === JSON.stringify(resumed.at(-2)),
+                'a denied draft must be retried unchanged');
 
+            await openCharacterCreate(page);
+            await fillDefaultDraft(page, '禁止重试档', '未启动');
+            await page.locator('#cc-next').click();
+            await page.evaluate(() => {
+                const state = window.BootstrapCharacterCreate.debugState();
+                const identity = {cmd:'character_create_state', attemptId:state.attemptId, slotKey:state.slotKey, submissionId:'qa-hard'};
+                for (const phase of ['submitting','unknown','rejected']) {
+                    window.__ccHarness.emit({...identity,phase,unpublished:phase==='rejected',retryable:false});
+                }
+            });
+            expect(await page.locator('#cc-next').isDisabled() && !(await page.locator('#cc-cancel').isDisabled()),
+                'a diagnosed, unpublished initialization failure must allow cancellation only');
+            await page.locator('#cc-cancel').click();
             await openCharacterCreate(page);
             await fillDefaultDraft(page, '取消重试档', '取消甲');
             const cancelIdentity = await page.evaluate(() => window.BootstrapCharacterCreate.debugState());
@@ -2049,6 +2112,39 @@ async function run() {
             expect(!(await page.locator('#cc-display-name').isDisabled()) && !(await page.locator('#cc-back').isDisabled()),
                 'local emit failure did not restore editable draft');
             return 'exact draft; delivered rejection exact-retry/cancel; local emit failure editable; foreign/unknown isolation verified';
+        });
+
+        await check('terminal-create-recovery', async () => {
+            for (const published of [false, true]) {
+                await openCharacterCreate(page);
+                await fillDefaultDraft(page, '中断核对档', '核对甲');
+                await page.locator('#cc-next').click();
+                const counts = await page.evaluate(published => {
+                    const s = window.BootstrapCharacterCreate.debugState();
+                    const emit = (phase,extra) => window.__ccHarness.emit({
+                        cmd:'character_create_state', attemptId:s.attemptId, slotKey:s.slotKey, phase, ...extra
+                    });
+                    emit('submitting',{submissionId:'qa-stop'});
+                    if (!published) emit('unknown',{submissionId:'qa-stop'});
+                    emit(published ? 'durable_scene_error' : 'interrupted',
+                        published ? {} : {submissionId:'qa-stop',retryable:false});
+                    emit('durable');
+                    emit('rejected',{submissionId:'qa-stop',unpublished:true,retryable:true});
+                    return ['list','character_create_submit','cancel_launch'].map(k => window.__ccHarness.outbound(k).length);
+                }, published);
+                const failed = await page.evaluate(() => window.BootstrapCharacterCreate.debugState());
+                expect(failed.phase === (published ? 'durable_scene_error' : 'interrupted')
+                    && failed.durable === published && !failed.retryOnly, 'late state erased terminal recovery');
+                expect(await page.locator('#cc-next').isDisabled() === !published
+                    && !(await page.locator('#cc-cancel').isDisabled()), 'terminal recovery controls are unsafe');
+                await page.locator('#cc-cancel').click();
+                await page.waitForFunction(n => window.__ccHarness.outbound('list').length > n, counts[0]);
+                const after = await page.evaluate(() => ['list','character_create_submit','cancel_launch']
+                    .map(k => window.__ccHarness.outbound(k).length));
+                expect(after[0] === counts[0]+1 && after[1] === counts[1] && after[2] === counts[2]+1,
+                    'return must request one list and must not replay create');
+            }
+            return 'before publication: list only; after publication: existing save recovery, even out of order';
         });
 
         await check('durable-scene-monotonicity', async () => {
@@ -2100,10 +2196,18 @@ async function run() {
             await page.evaluate(() => window.__ccHarness.emit({
                 cmd:'state', state:'Error', msg:'harness retry remained in Bootstrap'
             }));
+            const beforeList = await page.evaluate(slot => {
+                window.__ccHarness.publishSlot(slot);
+                return window.__ccHarness.outbound('list').length;
+            }, state.slotKey);
             await page.locator('#cc-cancel').click();
             expect(await page.evaluate(() => window.__ccHarness.outbound('cancel_launch').length) === cancels + 1,
                 'return-to-slots recovery did not cancel the failed launch exactly once');
             await page.waitForFunction(() => !document.getElementById('view-slots').hidden);
+            await page.waitForFunction(slot => document.querySelector('.save-row[aria-pressed="true"]')?.dataset.slot === slot,
+                state.slotKey, {timeout:5000});
+            expect(await page.evaluate(() => window.__ccHarness.outbound('list').length) === beforeList + 1,
+                'return-to-slots recovery did not request exactly one fresh listing');
 
             await openCharacterCreate(page);
             await fillDefaultDraft(page, '持久化成功场景', '场景乙');

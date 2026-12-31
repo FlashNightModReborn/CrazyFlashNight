@@ -16,21 +16,12 @@ class org.flashNight.arki.item.CharacterBuildExit {
             && o.actor != null && o.actor === r.gameworld[r.控制目标];
     }
 
-    private static function covered(sm:SaveManager, proof:Object):Boolean {
-        var a:Object=proof.attempt;
-        if (!sm.exitAttemptCurrent(a) || a.rawConfirmed !== true || proof.image == null
-                || a.owner !== _root.存档系统 || a.slot !== String(_root.savePath) || a.role !== String(_root.角色名)
-                || sm.hasPendingChanges() || proof.attemptedWrite === true) return false;
-        var current:Object = sm.packGameState();
-        var written:Object = proof.image[SaveManager.SAVE_KEY];
-        // Wall-clock time of the second pack is the only non-player field to exclude.
-        current.lastSaved = written.lastSaved;
-        return org.flashNight.gesh.object.PersistedSnapshot.sameData(written,current)
-            && org.flashNight.gesh.object.PersistedSnapshot.sameData(proof.image,proof.attempt.so.data);
+    private static function covered(sm:SaveManager, x:Object):Boolean {
+        return x.attemptedWrite !== true && sm.coversCurrent(x.proof) && x.attemptedWrite !== true;
     }
 
     private static function domainsReady(sm:SaveManager):Boolean {
-        return sm.settingsWriteAllowed() && !sm.hasRewardCommitPending()
+        return sm.settingsWriteAllowed() && !sm.hasProtectedCommit() && !sm.hasRewardCommitPending()
             && !org.flashNight.arki.ui.GymTrainingPanelService.hasUnconfirmedGrowth()
             && !org.flashNight.arki.item.LootContainerService.hasStageSettlementPending()
             && !org.flashNight.arki.item.LootContainerService.hasPendingTransportDetach();
@@ -103,11 +94,10 @@ class org.flashNight.arki.item.CharacterBuildExit {
             if (container != null && container.exitWriteSeal === x) container.exitWriteSeal = null;
         }
         if (r.__characterExitSeal === x) delete r.__characterExitSeal;
-        x.image=null;
-        x.attempt=null;
+        x.proof=null;
     }
 
-    private static function status(o:Object,r:Object,p:Object,eligible:Function):String {
+    private static function status(o:Object,r:Object,p:Object,eligible:Function,respond:Function):String {
         if (!current(o,r,p) || typeof p.operationId != "string" || p.operationId.length != 32
                 || p.v !== 1 || !(p.sequence > 0) || !(p.transportGeneration > 0)) return "blocked";
         var x:Object=o.ledger;
@@ -138,27 +128,41 @@ class org.flashNight.arki.item.CharacterBuildExit {
         }
         x.state="unconfirmed";
         r.__characterExitSeal=x;
+        var c:Object={owner:o,root:r,request:p,entry:x,eligible:eligible,respond:respond};
         try {
-            if (sealAmmo(r,x,o)) {
-                x.flushing=true;
-                try { sm.flushBeforeTransition("safe_exit"); } finally { x.flushing=false; }
-            }
-            if (current(o,r,p) && eligible(p) && domainsReady(sm) && covered(sm,x)) {
-                x.state="terminate";
-                x.serial=x.attempt.serial;
-                return x.state;
-            }
+            if (sealAmmo(r,x,o) && sm.checkpoint("safe_exit",{kind:"transition",operationId:p.operationId,
+                    attempt:1,context:c,done:committed}) == "pending") return null;
         } catch (error) { trace("[CharacterBuildExit] save proof failed: " + error); }
-        if (x.physicalStarted !== true || x.rawFailed === true || x.attempt.rawConfirmed === true) {
-            x.state="blocked";
-            release(r,x);
-        }
+        x.state="blocked";
+        release(r,x);
         return x.state;
     }
 
-    public static function handle(o:Object,r:Object,p:Object,eligible:Function):Object {
+    private static function committed(result:String, proof:Object, c:Object):Void {
+        var x:Object=c.entry;
+        var r:Object=c.root;
+        var sm:SaveManager=SaveManager.getInstance();
+        x.state="blocked";
+        x.proof=proof;
+        try {
+            if (result=="confirmed" && c.owner.ledger===x && r.__characterExitSeal===x
+                    && current(c.owner,r,c.request) && c.eligible(c.request) && domainsReady(sm) && covered(sm,x)) {
+                x.serial=proof.serial;
+                x.state="terminate";
+            }
+        } catch (error) { trace("[CharacterBuildExit] proof invalid: "+error); }
+        if (x.state!="terminate") release(r,x);
+        if (proof.replyLive && typeof c.respond=="function")
+            c.respond(response(c.owner,r,c.request,x.state));
+    }
+
+    public static function handle(o:Object,r:Object,p:Object,eligible:Function,respond:Function):Object {
         var state:String="unconfirmed";
-        try { state=status(o,r,p,eligible); } catch (error) { trace("[CharacterBuildExit] " + error); }
+        try { state=status(o,r,p,eligible,respond); } catch (error) { trace("[CharacterBuildExit] " + error); }
+        return state == null ? null : response(o,r,p,state);
+    }
+
+    private static function response(o:Object,r:Object,p:Object,state:String):Object {
         if (typeof r.server.sendServerMessage == "function") {
             try { r.server.sendServerMessage("event=character_build_persisted_exit phase="+p.phase+" state="+state
                 +" serial="+Number(o.ledger.serial || 0)+" session="+p.sessionGeneration); } catch (ignored) {}

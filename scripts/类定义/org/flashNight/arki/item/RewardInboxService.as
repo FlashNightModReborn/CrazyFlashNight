@@ -4,6 +4,7 @@ import org.flashNight.arki.item.InventoryPanelService;
 import org.flashNight.arki.item.ItemUtil;
 import org.flashNight.arki.item.LootClaimCommitCoordinator;
 import org.flashNight.gesh.object.ObjectUtil;
+import org.flashNight.neur.Server.SaveManager;
 
 /** 持久待领取批次与 reward_inbox Loot 适配器。 */
 class org.flashNight.arki.item.RewardInboxService {
@@ -21,11 +22,12 @@ class org.flashNight.arki.item.RewardInboxService {
     private static var _snapshotSeq:Number = 0;
     private static var _leaseSeq:Number = 0;
     private static var _standardLaneBusyProbe:Function = null;
+    private static var _failedAck:String = "";
     private static var _supplySessionToken:String = null;
     private static var _supplyTokenGeneration:Number = 0;
-    private static var _rootPersistPending:Boolean = false;
-    private static var _rootPersistPendingId:String = "";
-    private static var _rootPersistVisibleBefore:Object = null;
+    private static var _supplyEpoch:Number = 0;
+    private static var _cut:Object = null;
+    private static var _cutSeq:Number = 0;
     private static var _durableCutProbe:Function = null;
     private static var _durableCutAttemptProbe:Function = null;
     private static var _stashDelivery:Function = null;
@@ -40,28 +42,24 @@ class org.flashNight.arki.item.RewardInboxService {
         _standardLaneBusyProbe = probe;
     }
 
-    /** durable-cut 观测探针（存盘次数回归门专用）：每次 flushSave 尝试后以
-     * (cutName, ok) 回调；探针异常绝不影响存盘裁决，生产永远为 null。 */
+    /** 测试专用，只记录有结论的保存步骤。 */
     public static function setDurableCutProbe(probe:Function):Void {
         _durableCutProbe = probe;
     }
 
-    /** durable-cut attempt 预通知（语义故障注入专用）：flushSave 在真实调用
-     * _root.存档系统.flushDurableNow("reward." + cutName) 前以 cutName 回调，
-     * 使测试能在真实存盘边界按语义名注入失败；探针异常绝不影响存盘路径，
-     * 生产永远为 null。 */
+    /** 测试专用，按步骤在受理之前注入故障。 */
     public static function setDurableCutAttemptProbe(probe:Function):Void {
         _durableCutAttemptProbe = probe;
     }
 
     /** 换档/新档边界必须丢弃仅属于上一角色会话的 Loot authority。 */
     public static function resetSession():Void {
+        _supplyEpoch++;
         _authority = null;
+        _failedAck = "";
         _snapshotSeq = 0;
         _leaseSeq = 0;
-        _rootPersistPending = false;
-        _rootPersistPendingId = "";
-        _rootPersistVisibleBefore = null;
+        _cut = null;
     }
 
     /** 时间线只获得这个窄 facade，不允许自行拼待领取批次或存档事务。 */
@@ -74,11 +72,14 @@ class org.flashNight.arki.item.RewardInboxService {
         _root.奖励待领取系统.投送在线补给包 = function(packName:String,
                                                        sourceKey:String):Object {
             return org.flashNight.arki.item.RewardInboxService
-                .deliverOnlineSupplyPack(packName, sourceKey);
+                .requestSupply(packName, sourceKey);
         };
         _root.奖励待领取系统.在线补给包已投送 = function(sourceKey:String):Boolean {
             return org.flashNight.arki.item.RewardInboxService
                 .hasDeliveredOnlineSupplyPack(sourceKey);
+        };
+        _root.奖励待领取系统.在线补给投送状态 = function(ticket:Object):String {
+            return org.flashNight.arki.item.RewardInboxService.supplyStatus(ticket);
         };
         _root.奖励待领取系统.打开待领取界面 = function():Boolean {
             return org.flashNight.arki.item.RewardInboxService
@@ -86,11 +87,31 @@ class org.flashNight.arki.item.RewardInboxService {
         };
     }
 
+    /** 票据只交给当前场景。时间线轮询已存在的投送，不会再调用发货方。 */
+    public static function requestSupply(packName:String, sourceKey:String):Object {
+        var ticket:Object = {epoch:_supplyEpoch, sourceKey:sourceKey, owner:_root.存档系统,
+            world:_root.gameworld, slot:_root.savePath};
+        var result:Object = deliverOnlineSupplyPack(packName,sourceKey);
+        if (result.error == "commit_pending" && supplyStatus(ticket) == "pending") result.ticket = ticket;
+        return result;
+    }
+
+    public static function supplyStatus(ticket:Object):String {
+        if (ticket == null || ticket.epoch !== _supplyEpoch || ticket.owner !== _root.存档系统
+                || ticket.world !== _root.gameworld || ticket.slot !== _root.savePath
+                || !isOnlineSupplySourceKey(ticket.sourceKey)) return "stale";
+        var id:String = supplySessionPrefix() + ticket.sourceKey;
+        if ((_cut != null && _cut.operationId === id)
+                || org.flashNight.arki.item.RewardStashService.pendingOperationId() === id) return "pending";
+        return hasDeliveredOnlineSupplyPack(ticket.sourceKey) ? "confirmed" : "not_committed";
+    }
+
     /**
      * 世界投送点在批次已经持久化后，通过严格 reward authority 请求现役 Loot 面板。
      * 打开失败不回滚奖励；玩家仍可从角色构筑的“待领取”入口继续领取。
      */
     public static function requestOpenPanel():Boolean {
+        if (_cut != null) return false;
         // v2 投送通知由候选终结回调发布，旧时间线调用保持兼容。
         if (_root._saveExt.rewardInbox.v === 2) return true;
         var authority:Object = materializeAuthority();
@@ -99,6 +120,8 @@ class org.flashNight.arki.item.RewardInboxService {
                 || typeof transport.sendTaskWithCallback != "function") {
             return false;
         }
+        var epoch:Number = _supplyEpoch;
+        var world:Object = _root.gameworld;
         var callbackObserved:Boolean = false;
         var callbackAccepted:Boolean = false;
         try {
@@ -107,6 +130,7 @@ class org.flashNight.arki.item.RewardInboxService {
                 {panel:"loot", source:"reward_inbox", initData:authority},
                 null,
                 function(response:Object):Void {
+                    if (epoch !== _supplyEpoch || world !== _root.gameworld || transport !== _root.server) return;
                     callbackObserved = true;
                     callbackAccepted = response != null
                         && response.success === true
@@ -128,7 +152,7 @@ class org.flashNight.arki.item.RewardInboxService {
     /**
      * 圣诞树在线补给的唯一写入口。sourceKey 只接受固定五档窗口键，并在每次
      * Flash 运行 token 内幂等；每次成功只追加一个补给包物品 occurrence，
-     * 并在返回前完成 dirty + 强制存盘。
+     * 只在确认后对外呈现已投送。
      */
     public static function deliverOnlineSupplyPack(packName:String,
                                                     sourceKey:String):Object {
@@ -136,10 +160,17 @@ class org.flashNight.arki.item.RewardInboxService {
                 || !ItemUtil.isItem(packName)) {
             return {success:false, error:"invalid_supply_delivery"};
         }
+        if (_cut != null) return {success:false, error:"commit_pending"};
         if (_stashDelivery != null) {
             return _stashDelivery(packName, sourceKey, supplySessionPrefix());
         }
-        var feature:Object = ensureFeature();
+        if (!SaveManager.getInstance().canBeginCheckpoint()) return {success:false, error:"save_unavailable"};
+        var current:Object = _root._saveExt;
+        if (current == null || (current.rewardInbox != null && current.rewardInbox.v === 2)) return {success:false, error:"service_not_ready"};
+        var source:Object = current.rewardInbox;
+        var candidate:Object = normalizeFeature(ObjectUtil.clone(source));
+        var feature:Object = candidate.ok && current === _root._saveExt && source === current.rewardInbox
+            ? candidate.feature : null;
         if (feature == null) return {success:false, error:"service_not_ready"};
         if (inspectRootLane(feature).quarantined === true) {
             return {success:false, error:"reward_lane_quarantined"};
@@ -153,9 +184,8 @@ class org.flashNight.arki.item.RewardInboxService {
         if (remainingCount(feature) >= MAX_OCCURRENCES) {
             return {success:false, error:"reward_inbox_full"};
         }
-        var featureBefore:Object = ObjectUtil.clone(feature);
-        var dirtyBefore = _root.存档系统 == null
-            ? undefined : _root.存档系统.dirtyMark;
+        var c:Object = prepareCut(null, feature, deliveryKey);
+        if (c == null) return {success:false, error:"save_unavailable"};
         // 旧在线奖励是每次 Flash 运行重置的会话奖励。当前存档
         // 首次投送时只保留本进程 token 的索引，使 supplyKeys 永远最多 5 项。
         if (!containsPrefix(feature.supplyKeys, sessionPrefix)) feature.supplyKeys = [];
@@ -166,18 +196,13 @@ class org.flashNight.arki.item.RewardInboxService {
                 quantity:1, remaining:1}]});
         feature.supplyKeys.push(deliveryKey);
         feature.authorityRevision++;
-        if (!markDirty() || !flushSave("supply_delivery")) {
-            _root._saveExt.rewardInbox = featureBefore;
-            if (_root.存档系统 != null) {
-                _root.存档系统.dirtyMark = dirtyBefore;
-            }
-            return {success:false, error:"commit_pending"};
-        }
-        return {success:true, duplicate:false, batchId:batchId};
+        submitCut("supply_delivery", c);
+        return {success:false, error:"commit_pending"};
     }
 
     /** 时间线的只读幂等探针；严格 sourceKey 失配或存档形状异常时 fail-closed。 */
     public static function hasDeliveredOnlineSupplyPack(sourceKey:String):Boolean {
+        if (_cut != null && _cut.step == "supply_delivery" && _cut.operationId === supplySessionPrefix()+sourceKey) return false;
         if (!isOnlineSupplySourceKey(sourceKey) || _root == null
                 || _root._saveExt == null || typeof _root._saveExt != "object") {
             return false;
@@ -265,6 +290,7 @@ class org.flashNight.arki.item.RewardInboxService {
 
     /** 迁移预检只读旧数据副本。冻结 root 必须先按 v1 协议收敛。 */
     public static function exportForStash():Object {
+        if (_cut != null) return {success:false, error:"legacy_recovery_required"};
         var raw:Object = _root._saveExt == null ? null : _root._saveExt.rewardInbox;
         if (raw != null && (typeof raw != "object" || raw instanceof Array))
             return {success:false, error:"malformed_reward_inbox"};
@@ -274,7 +300,7 @@ class org.flashNight.arki.item.RewardInboxService {
         if (feature.v !== 1) return {success:false, error:"stale_stash"};
         var lane:Object = inspectRootLane(feature);
         if (lane.quarantined) return {success:false, error:"reward_lane_quarantined"};
-        if (feature.activeClaimRoot != null || _rootPersistPending
+        if (feature.activeClaimRoot != null || _cut != null
                 || (_authority != null && _authority.state == PENDING)) {
             return {success:false, error:"legacy_recovery_required"};
         }
@@ -356,6 +382,7 @@ class org.flashNight.arki.item.RewardInboxService {
     }
 
     public static function inboxSummary():Object {
+        if (_cut != null) return sameCut(_cut) ? ObjectUtil.clone(_cut.summary) : null;
         var raw:Object = org.flashNight.arki.item.RewardStashService.committedFeature();
         if (raw != null && raw.v === 2) {
             var legacyDiscovery:Object = rootDiscovery(raw.legacy);
@@ -380,6 +407,7 @@ class org.flashNight.arki.item.RewardInboxService {
     }
 
     public static function legacyInboxSummary():Object {
+        if (_cut != null) return sameCut(_cut) ? ObjectUtil.clone(_cut.legacySummary) : null;
         var raw:Object = _root._saveExt == null ? null : _root._saveExt.rewardInbox;
         var feature:Object = raw != null && raw.v === 2 ? raw.legacy : raw;
         var normalized:Object = normalizeFeature(ObjectUtil.clone(feature));
@@ -395,12 +423,13 @@ class org.flashNight.arki.item.RewardInboxService {
     public static function hasActiveAuthority():Boolean {
         var feature:Object = _root._saveExt == null ? null : _root._saveExt.rewardInbox;
         if (feature != null && feature.v === 2) feature = feature.legacy;
-        return _rootPersistPending || (feature != null && feature.activeClaimRoot != null)
+        return _cut != null || (feature != null && feature.activeClaimRoot != null)
             || (_authority != null && _authority.state == PENDING);
     }
 
     /** 只在现役 Loot lane 空闲时物化，永不覆盖 map/stage authority。 */
     public static function materializeAuthority():Object {
+        if (_cut != null) return sameCut(_cut) && _cut.record != null ? authorityProjection(_cut.record) : null;
         var feature:Object = ensureFeature();
         if (feature == null) return null;
         var discovery:Object = rootDiscovery(feature);
@@ -415,10 +444,6 @@ class org.flashNight.arki.item.RewardInboxService {
                     != Number(feature.authorityRevision)) {
             _authority = null;
         }
-        if (_authority != null && _authority.pendingCommit != null
-                && !continuePendingCommit(_authority)) return null;
-        if (_authority != null && _authority.pendingPersist != null
-                && !finishPendingPersist(_authority)) return null;
         if (remainingCount(feature) <= 0 && discovery.recoveryRequired !== true) return null;
         if (standardLaneBusy()) return null;
         if (_authority != null && _authority.state == ACTIVE) {
@@ -457,8 +482,7 @@ class org.flashNight.arki.item.RewardInboxService {
             featureRevision:Number(feature.authorityRevision), opened:false,
             lastAppliedOperationId:"", closeLease:"close.reward." + stem,
             state:ACTIVE, reason:"", inventory:new ArrayInventory(items, capacity),
-            mappings:mappings, operations:{}, pendingCommit:null,
-            pendingPersist:null,
+            mappings:mappings, operations:{},
             leases:[], leaseRefs:[], leaseVersions:[], leaseSignatures:[],
             recoveryOnly:slot <= 0};
         return authorityProjection(_authority);
@@ -472,20 +496,7 @@ class org.flashNight.arki.item.RewardInboxService {
         if (record == null) { materializeAuthority(); record = _authority; }
         if (record == null) return emptyFailure(params, "authority_unavailable");
         if (!sameIdentity(record, params)) return emptyFailure(params, "invalid_identity");
-        if (record.pendingCommit != null && !continuePendingCommit(record)) {
-            return commandName == "claim" || commandName == "claimBatch"
-                    || commandName == "query"
-                ? durableFailureFor(record, durableRequestRootId(commandName, params),
-                    "commit_pending")
-                : failureFor(record, "commit_pending");
-        }
-        if (record.pendingPersist != null && !finishPendingPersist(record)) {
-            return commandName == "claim" || commandName == "claimBatch"
-                    || commandName == "query"
-                ? durableFailureFor(record, durableRequestRootId(commandName, params),
-                    "commit_pending")
-                : failureFor(record, "commit_pending");
-        }
+        if (_cut != null) return whileSaving(commandName,record,params);
         if (commandName == "snapshot") return executeSnapshot(record, params);
         if (commandName == "tooltip") return executeTooltip(record, params);
         if (_root._saveExt.rewardInbox.v === 2 && (commandName == "claim" || commandName == "claimBatch")) return failureFor(record, "stale_state");
@@ -504,8 +515,7 @@ class org.flashNight.arki.item.RewardInboxService {
                 || Number(params.openAttemptSeq) != record.openAttemptSeq) {
             return {handled:false, recovered:false, reason:"stale_identity"};
         }
-        if (record.state == PENDING || record.pendingCommit != null
-                || record.pendingPersist != null) {
+        if (_cut != null || record.state == PENDING) {
             return {handled:true, recovered:false, suspended:false,
                 reason:"commit_pending"};
         }
@@ -582,15 +592,9 @@ class org.flashNight.arki.item.RewardInboxService {
                 return exactRootResponse(record, visibleActiveRoot(feature), false,
                     "operation_conflict", false);
             }
-            var duplicateAdvanced:Boolean = advanceActiveRoot(record, feature);
-            var duplicateCurrent:Object = feature.activeClaimRoot != null
-                ? visibleActiveRoot(feature) : feature.claimRootTerminal;
-            var duplicatePending:Boolean = duplicateCurrent != null
-                && duplicateCurrent.rootStatus == "pending";
-            return exactRootResponse(record, duplicateCurrent,
-                duplicateCurrent != null && duplicateCurrent.rootStatus == "committed",
-                _rootPersistPending || duplicatePending && !duplicateAdvanced
-                    ? "commit_pending" : "", false);
+            if (active.rootStatus == "quarantined") return exactRootResponse(record,active,false,String(active.error),false);
+            advanceActiveRoot(record,feature);
+            return pendingResponse(record, operationId, false);
         }
         if (terminal != null && String(terminal.rootOperationId) == operationId) {
             var terminalFingerprint:String = fingerprintExistingRequest(
@@ -650,28 +654,14 @@ class org.flashNight.arki.item.RewardInboxService {
                 "quarantined", "descriptor_unavailable");
         }
 
-        var dirtyBefore = _root.存档系统 == null
-            ? undefined : _root.存档系统.dirtyMark;
-        var priorActive:Object = feature.activeClaimRoot;
-        var priorTerminal:Object = feature.claimRootTerminal;
+        var c:Object = prepareCut(record, feature, operationId);
+        if (c == null) return durableFailureFor(record, operationId, "commit_pending");
+        c.visible = shallowRootCutSnapshot(root);
         feature.activeClaimRoot = root;
         feature.claimRootTerminal = null;
         feature.authorityRevision++;
-        if (!markDirty() || !flushSave("root_admission")) {
-            feature.activeClaimRoot = priorActive;
-            feature.claimRootTerminal = priorTerminal;
-            feature.authorityRevision--;
-            if (_root.存档系统 != null) _root.存档系统.dirtyMark = dirtyBefore;
-            return durableFailureFor(record, operationId, "commit_pending");
-        }
-        var advanced:Boolean = advanceActiveRoot(record, feature);
-        var current:Object = feature.activeClaimRoot != null
-            ? visibleActiveRoot(feature) : feature.claimRootTerminal;
-        var currentPending:Boolean = current != null && current.rootStatus == "pending";
-        return exactRootResponse(record, current,
-            current != null && current.rootStatus == "committed",
-            _rootPersistPending || currentPending && !advanced
-                ? "commit_pending" : String(current.error || ""), false);
+        submitCut("root_admission", c);
+        return pendingResponse(record, operationId, false);
     }
 
     /** Reward-only exact query；只 forward-complete 已 durable root。 */
@@ -700,26 +690,26 @@ class org.flashNight.arki.item.RewardInboxService {
         if (active != null && String(active.rootOperationId) == rootId) {
             if (hasAck) return exactRootResponse(record, visibleActiveRoot(feature), false,
                 "invalid_terminal_ack", true);
-            var advanced:Boolean = advanceActiveRoot(record, feature);
-            var current:Object = feature.activeClaimRoot != null
-                ? visibleActiveRoot(feature) : feature.claimRootTerminal;
-            return exactRootResponse(record, current, true,
-                _rootPersistPending || current != null
-                    && current.rootStatus == "pending" && !advanced
-                    ? "commit_pending" : "", true);
+            if (active.rootStatus == "quarantined") return exactRootResponse(record,active,false,String(active.error),true);
+            advanceActiveRoot(record,feature);
+            return pendingResponse(record, rootId, true);
         }
         var terminal:Object = feature.claimRootTerminal;
         if (terminal != null && String(terminal.rootOperationId) == rootId) {
+            // ACK 本身也是一次独立提交。相同 ACK 的自动查询不得重发已明确拒绝的写入。
+            // 只有普通的根结果查询再次确认终态后才能手动重新 ACK。
+            if (_failedAck === rootId) {
+                if (hasAck) return pendingResponse(record, rootId, true);
+                _failedAck = "";
+            }
             if (hasAck && terminal.discoveryAcknowledged !== true) {
-                var beforeTerminal:Object = ObjectUtil.clone(terminal);
-                terminal.discoveryAcknowledged = true;
+                var c:Object = prepareCut(record, feature, rootId);
+                if (c == null) return pendingResponse(record, rootId, true);
+                feature.claimRootTerminal = ObjectUtil.clone(terminal);
+                feature.claimRootTerminal.discoveryAcknowledged = true;
                 feature.authorityRevision++;
-                if (!markDirty() || !flushSave("terminal_ack")) {
-                    feature.claimRootTerminal = beforeTerminal;
-                    feature.authorityRevision--;
-                    return exactRootResponse(record, beforeTerminal, false,
-                        "commit_pending", true);
-                }
+                submitCut("terminal_ack", c);
+                return pendingResponse(record, rootId, true);
             }
             return exactRootResponse(record, feature.claimRootTerminal, true, "", true);
         }
@@ -731,118 +721,72 @@ class org.flashNight.arki.item.RewardInboxService {
         return notStartedRootResponse(record, rootId, "", true);
     }
 
-    /**
-     * bounded forward completion；任一 durable cut 失败即停止。
-     * F1′（存盘风暴止血 ADR 2026-09-03 §3.1）：post(child i) == pre(child i+1)，
-     * child i 的完成态与 child i+1 的纯 prepare 桥接进同一次落盘（child_bridge），
-     * 末 child 直接折叠进 terminal 一次落盘；bridge flush 返回 true 前严禁执行
-     * 下一 child。admission(A+P0) 与 quarantine 的独立强存盘不变，事件发布仍在
-     * durable save 之后。
-     */
-    private static function advanceClock():Number { return getTimer(); }
 
+    /**
+     * 每次处理一个已确认的 descriptor。完成本项与准备下一项共用一次保存，
+     * 最后一项直接提交终态。先前已确认的前缀不因后续失败回滚。
+     */
     private static function advanceActiveRoot(record:Object, feature:Object):Boolean {
-        // 单次总线请求按 750ms 预算在已 durable 的 child 边界让出；至少推进一项。
-        // true 也可表示健康让出，pending + 空 error 由 Web 沿同一 root 自动 query。
-        // 不增加保存，不中断 child，不把未落盘的投影提前回给客户端。
-        var startedAt:Number = advanceClock();
         var root:Object = feature.activeClaimRoot;
-        if (root == null) return true;
-        if (_rootPersistPending
-                && _rootPersistPendingId == String(root.rootOperationId)) {
-            if (!markDirty() || !flushSave("resume_pending")) return false;
-            clearRootPersistPending();
-        }
-        if (root.rootStatus == "quarantined") return true;
-        // F5（ADR §3.2）：entryId→ledger entry 索引每次 advance 建一次；
-        // 索引持有 entry 引用，pruneCompletedBatches 不使其失效（已 prune 的
-        // entry remaining 恒 0，复用只会 fail-closed 进 quarantine）。
-        var ledgerIndex:Object = buildLedgerIndex(feature);
-        var guard:Number = 0;
-        while (root != null && guard < 64) {
-            if (guard > 0 && advanceClock() - startedAt >= 750) return true;
-            guard++;
-            var cursor:Number = Number(root.cursor);
-            if (cursor >= root.orderedEntries.length) {
-                return finalizeActiveRoot(record, feature, root);
-            }
-            if (root.childDescriptor == null) {
-                // 纯 prepare 只在内存完成：恢复旧格式 durable prefix（cursor 已前进、
-                // descriptor 缺失）与崩溃重放都幂等，descriptor 随下一 cut 落盘。
-                prepareChildDescriptor(record, root, cursor);
-            }
-            var descriptor:Object = root.childDescriptor;
-            var decision:String = String(descriptor.decision || "");
-            var lastChild:Boolean = cursor + 1 >= root.orderedEntries.length;
-            if (decision != "") {
-                if (decision == "capacity") {
-                    var beforeBlocked:Object = shallowRootCutSnapshot(root);
-                    root.result.blockedEntries.push({entryId:String(descriptor.entryId),
-                        error:String(descriptor.error)});
-                    root.cursor = cursor + 1;
-                    root.childOrdinal = Number(root.cursor);
-                    root.childDescriptor = null;
-                    // F5：capacity 保留 remaining（增量维护），不重扫真账簿。
-                    if (lastChild) {
-                        return finalizeActiveRoot(record, feature, root);
-                    }
-                    prepareChildDescriptor(record, root, Number(root.cursor));
-                    if (!persistRootProgress(root, beforeBlocked, "child_bridge")) return false;
-                    continue;
-                }
-                if (decision == "failed") {
-                    root.error = String(descriptor.error);
-                    root.stopReason = "child_failed";
-                    // F5：failed 保留 remaining（增量维护），不重扫真账簿。
-                    return finalizeActiveRoot(record, feature, root);
-                }
-                return quarantineActiveRoot(feature, root, String(descriptor.error));
-            }
+        if (root == null || root.rootStatus == "quarantined") return true;
+        var c:Object = prepareCut(record, feature, String(root.rootOperationId));
+        if (c == null) return false;
+        var cursor:Number = Number(root.cursor);
+        if (cursor >= root.orderedEntries.length) return finalizeActiveRoot(record,feature,root);
+        if (root.childDescriptor == null) prepareChildDescriptor(record, root, cursor);
+        var descriptor:Object = root.childDescriptor;
+        var decision:String = String(descriptor.decision || "");
+        if (decision == "capacity") {
+            root.result.blockedEntries.push({entryId:String(descriptor.entryId),error:String(descriptor.error)});
+        } else if (decision == "failed") {
+            root.error = String(descriptor.error);
+            root.stopReason = "child_failed";
+            return finalizeActiveRoot(record, feature, root);
+        } else if (decision != "") {
+            return quarantineActiveRoot(feature, root, String(descriptor.error));
+        } else {
             var source:Object = findLiveSourceByEntryId(record, String(descriptor.entryId));
-            if (source == null) {
-                return quarantineActiveRoot(feature, root, "source_rebind_conflict");
-            }
-            var rebound:Object = LootClaimCommitCoordinator.rebindDurableDescriptor(
-                descriptor, source);
+            if (source == null) return quarantineActiveRoot(feature, root, "source_rebind_conflict");
+            var rebound:Object = LootClaimCommitCoordinator.rebindDurableDescriptor(descriptor, source);
             if (rebound == null || rebound.success !== true) {
                 return quarantineActiveRoot(feature, root, rebound == null
                     ? "descriptor_rebind_failed" : String(rebound.error));
             }
             var pending:Object = rebound.pending;
+            c.delivery = pending;
             var applied:Object = LootClaimCommitCoordinator.applyOrReconcile(pending);
             if (applied == null || applied.success !== true) {
                 if (applied != null && applied.quarantined === true) {
                     return quarantineActiveRoot(feature, root, String(applied.error));
                 }
+                // 原持久化 descriptor 完整保留，下一次仅按前后值对账。
+                if (_cut === c) {
+                    if (restorePrefix(c)) _cut = null;
+                    else c.phase = "rollback_failed";
+                }
                 return false;
             }
-            var beforeApplied:Object = shallowRootCutSnapshot(root);
-            if (!markLedgerEntryClaimed(feature, String(descriptor.entryId),
-                    ledgerIndex)) {
+            c.ledgerEntry = findLedgerEntry(feature, String(descriptor.entryId));
+            c.originalQuantity = c.ledgerEntry.remaining;
+            c.beforeBatches = feature.batches.slice();
+            if (!markLedgerEntryClaimed(feature, String(descriptor.entryId), buildLedgerIndex(feature))) {
                 return quarantineActiveRoot(feature, root, "source_ledger_conflict");
             }
             record.featureRevision = Number(feature.authorityRevision);
             root.result.appliedEntryIds.push(String(descriptor.entryId));
             removeRootRemainingId(root, String(descriptor.entryId));
             root.appliedCount = Number(root.appliedCount) + 1;
-            root.cursor = cursor + 1;
-            root.childOrdinal = Number(root.cursor);
-            root.childDescriptor = null;
             record.authorityRevision++;
             record.lastAppliedOperationId = String(root.rootOperationId);
             invalidateLeases(record);
-            if (lastChild) {
-                // 末 child 直接构造 terminal 并与完成态一次落盘，不先存 cursor=N。
-                if (!finalizeActiveRoot(record, feature, root)) return false;
-                publishCommitted(applied);
-                LootClaimCommitCoordinator.publishAfterDurable(pending);
-                return true;
-            }
-            prepareChildDescriptor(record, root, Number(root.cursor));
-            if (!persistRootProgress(root, beforeApplied, "child_bridge")) return false;
-            publishCommitted(applied);
-            LootClaimCommitCoordinator.publishAfterDurable(pending);
+            c.applied = applied;
         }
+        root.cursor = cursor + 1;
+        root.childOrdinal = Number(root.cursor);
+        root.childDescriptor = null;
+        if (root.cursor >= root.orderedEntries.length) return finalizeActiveRoot(record,feature,root);
+        prepareChildDescriptor(record, root, Number(root.cursor));
+        submitCut("child_bridge", c);
         return false;
     }
 
@@ -899,33 +843,8 @@ class org.flashNight.arki.item.RewardInboxService {
         feature.activeClaimRoot = null;
         feature.claimRootTerminal = terminal;
         feature.authorityRevision++;
-        if (!markDirty() || !flushSave("terminal")) {
-            feature.activeClaimRoot = root;
-            feature.claimRootTerminal = null;
-            feature.authorityRevision--;
-            return false;
-        }
-        clearRootPersistPending();
-        record.lastAppliedOperationId = String(root.rootOperationId);
-        return true;
-    }
-
-    private static function persistRootProgress(root:Object, before:Object,
-                                                cutName:String):Boolean {
-        if (markDirty() && flushSave(cutName)) {
-            clearRootPersistPending();
-            return true;
-        }
-        _rootPersistPending = true;
-        _rootPersistPendingId = String(root.rootOperationId);
-        _rootPersistVisibleBefore = before;
+        submitCut("terminal", _cut);
         return false;
-    }
-
-    private static function clearRootPersistPending():Void {
-        _rootPersistPending = false;
-        _rootPersistPendingId = "";
-        _rootPersistVisibleBefore = null;
     }
 
     private static function freezeRequestedEntries(record:Object, params:Object,
@@ -1129,8 +1048,8 @@ class org.flashNight.arki.item.RewardInboxService {
     /**
      * F5 窄 staged-root 拷贝：persist 失败时的 durable-prefix 只读视图。
      * orderedEntries 自 admission 冻结故共享引用；result 三数组 slice 防后续
-     * push/splice 污染视图；标量显式复制。只用于热路径 persistRootProgress
-     * 的 visible-before，quarantine 回滚仍用 ObjectUtil.clone 深拷贝。
+     * push/splice 污染视图。未确认时只展示此前可见的进度。
+     * 候选对象与查询结果不共享可变结果数组。
      */
     private static function shallowRootCutSnapshot(root:Object):Object {
         return {
@@ -1167,19 +1086,13 @@ class org.flashNight.arki.item.RewardInboxService {
 
     private static function quarantineActiveRoot(feature:Object, root:Object,
                                                  errorCode:String):Boolean {
-        var before:Object = ObjectUtil.clone(root);
         root.rootStatus = "quarantined";
         root.error = errorCode;
         root.stopReason = "invariant_conflict";
         root.result.remainingEntryIds = collectRootRemaining(feature, root);
         feature.authorityRevision++;
-        if (!markDirty() || !flushSave("quarantine")) {
-            feature.activeClaimRoot = before;
-            feature.authorityRevision--;
-            return false;
-        }
-        clearRootPersistPending();
-        return true;
+        submitCut("quarantine", _cut);
+        return false;
     }
 
     private static function exactRootResponse(record:Object, root:Object,
@@ -1265,11 +1178,7 @@ class org.flashNight.arki.item.RewardInboxService {
     }
 
     private static function visibleActiveRoot(feature:Object):Object {
-        if (_rootPersistPending && _rootPersistVisibleBefore != null
-                && feature.activeClaimRoot != null
-                && _rootPersistPendingId == String(feature.activeClaimRoot.rootOperationId)) {
-            return _rootPersistVisibleBefore;
-        }
+        if (_cut != null && _cut.feature === feature && _cut.visible != null) return _cut.visible;
         return feature.activeClaimRoot;
     }
 
@@ -1379,122 +1288,6 @@ class org.flashNight.arki.item.RewardInboxService {
         return value[key] != undefined;
     }
 
-    private static function executeClaim(record:Object, params:Object):Object {
-        var operationId:String = validOperationId(params.operationId)
-            ? String(params.operationId) : "";
-        if (operationId == "") return failureFor(record, "invalid_operation_id");
-        var fingerprint:String = claimFingerprint(params);
-        var prior:Object = record.operations["$" + operationId];
-        if (prior != null) {
-            return prior.kind == "claim" && prior.fingerprint == fingerprint
-                ? withSnapshots(record) : failureFor(record, "operation_conflict");
-        }
-        if (record.state != ACTIVE) return failureFor(record, "terminal_state");
-        if (!validExpectedRevision(record, params)) return failureFor(record, "stale_state");
-        if (params.direction !== "loot_to_player"
-                || params.targetContainerId !== "自动") {
-            return failureFor(record, "transfer_forbidden");
-        }
-        var source:Object = validateLootSource(record, params.source);
-        if (!source.success) return failureFor(record, source.error);
-        record.state = PENDING;
-        var pending:Object = {operationId:operationId, fingerprint:fingerprint,
-            sourceSlot:source.slot, sourceItem:source.item,
-            sourceVersion:source.inventory.getMutationRevision(),
-            feedSource:"reward_inbox", feedReason:"claim"};
-        var committed:Object = LootClaimCommitCoordinator.begin(
-            pending, source, classifyItem(source.item));
-        if (committed == null || committed.success !== true) {
-            if (committed != null && committed.pending === true) {
-                pending.persistKind = "claim";
-                record.pendingCommit = pending;
-                return failureFor(record, "commit_pending");
-            }
-            record.state = ACTIVE;
-            return failureFor(record, committed == null
-                ? "commit_pending" : String(committed.error));
-        }
-        record.pendingPersist = {kind:"claim", operationId:operationId,
-            fingerprint:fingerprint, committed:committed,
-            sourceSlot:Number(source.slot), sourceMarked:false};
-        if (!finishPendingPersist(record)) return failureFor(record, "commit_pending");
-        return withSnapshots(record);
-    }
-
-    private static function executeClaimBatch(record:Object, params:Object):Object {
-        var operationId:String = validOperationId(params.operationId)
-                && String(params.operationId).length <= 72
-            ? String(params.operationId) : "";
-        if (operationId == "") return failureFor(record, "invalid_operation_id");
-        var fingerprint:String = batchFingerprint(params);
-        var prior:Object = record.operations["$" + operationId];
-        if (prior != null) {
-            return prior.kind == "claim_batch" && prior.fingerprint == fingerprint
-                ? withSnapshots(record) : failureFor(record, "operation_conflict");
-        }
-        if (record.state != ACTIVE) return failureFor(record, "terminal_state");
-        if (!validExpectedRevision(record, params)) return failureFor(record, "stale_state");
-        if (params.direction !== "loot_to_player" || params.targetContainerId !== "自动"
-                || !(params.sources instanceof Array) || params.sources.length < 1
-                || params.sources.length > 50) return failureFor(record, "invalid_payload");
-        var sources:Array = [];
-        var seen:Object = {};
-        for (var i:Number = 0; i < params.sources.length; i++) {
-            var checked:Object = validateLootSource(record, params.sources[i]);
-            if (!checked.success) return failureFor(record, checked.error);
-            if (seen["$" + checked.slot] === true) return failureFor(record, "invalid_payload");
-            seen["$" + checked.slot] = true;
-            sources.push(checked);
-        }
-        record.state = PENDING;
-        var applied:Number = 0;
-        var capacityError:String = "";
-        var stoppedError:String = "";
-        for (i = 0; i < sources.length; i++) {
-            var source:Object = sources[i];
-            if (source.inventory.getItem(String(source.slot)) !== source.item) continue;
-            var pending:Object = {operationId:operationId + ".b" + i,
-                fingerprint:fingerprint + "|" + i, sourceSlot:source.slot,
-                sourceItem:source.item,
-                sourceVersion:source.inventory.getMutationRevision(),
-                feedSource:"reward_inbox", feedReason:"claim_batch"};
-            var committed:Object = LootClaimCommitCoordinator.begin(
-                pending, source, classifyItem(source.item));
-            if (committed == null || committed.success !== true) {
-                var errorCode:String = committed == null
-                    ? "commit_pending" : String(committed.error);
-                if (capacityFailure(errorCode)) { capacityError = errorCode; continue; }
-                if (committed != null && committed.pending === true) {
-                    pending.persistKind = "claim_batch_part";
-                    record.pendingCommit = pending;
-                    return failureFor(record, "commit_pending");
-                }
-                stoppedError = errorCode;
-                break;
-            }
-            record.pendingPersist = {kind:"claim_batch_part",
-                operationId:String(pending.operationId),
-                fingerprint:String(pending.fingerprint), committed:committed,
-                sourceSlot:Number(source.slot), sourceMarked:false};
-            if (!finishPendingPersist(record)) {
-                return failureFor(record, "commit_pending");
-            }
-            applied++;
-            record.state = PENDING;
-        }
-        if (applied <= 0) {
-            record.state = ACTIVE;
-            return failureFor(record, stoppedError != "" ? stoppedError
-                : capacityError == "" ? "target_full" : capacityError);
-        }
-        record.state = ACTIVE;
-        record.lastAppliedOperationId = operationId;
-        record.operations["$" + operationId] = {kind:"claim_batch",
-            fingerprint:fingerprint, appliedCount:applied,
-            authorityRevision:record.authorityRevision};
-        return withSnapshots(record);
-    }
-
     private static function executeClose(record:Object, params:Object):Object {
         if (!validOperationId(params.operationId)) return failureFor(record, "invalid_operation_id");
         if (params.abandon !== false) return failureFor(record, "abandon_forbidden");
@@ -1510,65 +1303,6 @@ class org.flashNight.arki.item.RewardInboxService {
         record.closeLease = "";
         invalidateLeases(record);
         return recordResponse(record, true, "");
-    }
-
-    private static function executeQuery(record:Object):Object {
-        return record.state == ACTIVE ? withSnapshots(record)
-            : recordResponse(record, true, "");
-    }
-
-    /** coordinator 的半提交 journal 留在当前 authority，query 只续跑不重放命令。 */
-    private static function continuePendingCommit(record:Object):Boolean {
-        var pending:Object = record.pendingCommit;
-        if (pending == null) return true;
-        var resumed:Object = LootClaimCommitCoordinator.resume(pending);
-        if (resumed != null && resumed.success === true) {
-            record.pendingCommit = null;
-            record.pendingPersist = {kind:String(pending.persistKind || "claim"),
-                operationId:String(pending.operationId),
-                fingerprint:String(pending.fingerprint), committed:resumed,
-                sourceSlot:Number(pending.sourceSlot), sourceMarked:false};
-            return finishPendingPersist(record);
-        }
-        if (resumed != null && resumed.rolledBack === true) {
-            record.pendingCommit = null;
-            record.state = ACTIVE;
-            return true;
-        }
-        record.state = PENDING;
-        return false;
-    }
-
-    private static function finishPendingPersist(record:Object):Boolean {
-        var pending:Object = record.pendingPersist;
-        if (pending == null) return true;
-        if (pending.sourceMarked !== true) {
-            if (!markClaimed(record, Number(pending.sourceSlot))) return false;
-            pending.sourceMarked = true;
-            record.authorityRevision++;
-            record.lastAppliedOperationId = String(pending.operationId);
-            record.operations["$" + String(pending.operationId)] = {
-                kind:String(pending.kind), fingerprint:String(pending.fingerprint),
-                authorityRevision:record.authorityRevision};
-        }
-        if (!markDirty() || !flushSave("pending_persist")) return false;
-        if (pending.committed != null) publishCommitted(pending.committed);
-        record.pendingPersist = null;
-        record.state = ACTIVE;
-        invalidateLeases(record);
-        return true;
-    }
-
-    private static function markClaimed(record:Object, slot:Number):Boolean {
-        var mapping:Object = record.mappings[slot];
-        if (mapping == null || mapping.entry == null) return false;
-        mapping.entry.remaining = 0;
-        var feature:Object = ensureFeature();
-        if (feature == null) return false;
-        pruneCompletedBatches(feature);
-        feature.authorityRevision++;
-        record.featureRevision = Number(feature.authorityRevision);
-        return true;
     }
 
     private static function publishCommitted(committed:Object):Void {
@@ -1706,7 +1440,7 @@ class org.flashNight.arki.item.RewardInboxService {
 
     private static function authorityProjection(record:Object):Object {
         if (record == null || record.state != ACTIVE) return null;
-        var feature:Object = ensureFeature();
+        var feature:Object = _cut != null ? _cut.feature : ensureFeature();
         var discovery:Object = rootDiscovery(feature);
         return {sourceKind:"reward_inbox",
             chestSessionId:String(record.chestSessionId),
@@ -1714,8 +1448,8 @@ class org.flashNight.arki.item.RewardInboxService {
             containerEpoch:Number(record.containerEpoch),
             openAttemptSeq:Number(record.openAttemptSeq),
             displayName:String(record.displayName),
-            authorityRevision:Number(record.authorityRevision), state:ACTIVE,
-            remainingCount:record.inventory.size(), capacity:Number(record.inventory.capacity),
+            authorityRevision:_cut != null ? _cut.authorityRevision : Number(record.authorityRevision), state:ACTIVE,
+            remainingCount:_cut != null ? _cut.remainingCount : record.inventory.size(), capacity:Number(record.inventory.capacity),
             columns:Math.min(8, Number(record.inventory.capacity)),
             recoverableRootOperationId:String(discovery.rootOperationId),
             recoverableRootStatus:String(discovery.rootStatus),
@@ -1878,7 +1612,7 @@ class org.flashNight.arki.item.RewardInboxService {
             || name == "大礼包" || name == "回馈大礼包" || name == "92套装盒子";
     }
 
-    private static function isLegacyTombstone(name:String):Boolean {
+    public static function isLegacyTombstone(name:String):Boolean {
         return name == "新手礼包" || name == "pig套装包"
             || name == "小礼包" || name == "2144新春礼包";
     }
@@ -2055,32 +1789,200 @@ class org.flashNight.arki.item.RewardInboxService {
         return true;
     }
 
-    private static function markDirty():Boolean {
-        if (_root.存档系统 == null) return false;
-        _root.存档系统.dirtyMark = true;
-        return _root.存档系统.dirtyMark === true;
+
+    /**
+     * 每次只允许一个持久化步骤。V1 奖励根跨若干已确认前缀，不把未确认
+     * 的 ledger/物资/回执暴露给查询。状态和恢复由原 owner、根号和尝试号绑定。
+     */
+    private static function prepareCut(record:Object, feature:Object, operationId:String):Object {
+        var manager:SaveManager = SaveManager.getInstance();
+        if (feature == null || _cut != null || !manager.canBeginCheckpoint()) return null;
+        var owner:Object = _root.存档系统;
+        var status:Object = manager.saveStatus();
+        var c:Object = {record:record, feature:feature, operationId:operationId,
+            owner:owner, slot:status.slot, saveId:status.saveId, revision:feature.authorityRevision,
+            active:feature.activeClaimRoot, terminal:feature.claimRootTerminal, phase:"preparing"};
+        if (record != null) {
+            c.featureRevision = record.featureRevision;
+            c.authorityRevision = record.authorityRevision;
+            c.lastApplied = record.lastAppliedOperationId;
+            c.remainingCount = record.inventory.size();
+            if (c.active != null) c.visible = shallowRootCutSnapshot(c.active);
+        }
+        if (record == null) {
+            c.ext = _root._saveExt;
+            c.before = c.ext.rewardInbox;
+        }
+        c.summary = inboxSummary();
+        c.legacySummary = c.summary != null && c.summary.v === 2 ? legacyInboxSummary() : c.summary;
+        _cut = c;
+        var marked:Boolean = false;
+        try { marked = sameCut(c) && SaveManager.markDirtyForOwner(owner); }
+        catch (dirtyError) { marked = false; }
+        if (!marked || !sameCut(c) || !manager.canBeginCheckpoint()) {
+            if (_cut === c) _cut = null;
+            return null;
+        }
+        if (record == null) {
+            c.ext.rewardInbox = c.feature;
+            if (c.ext.rewardInbox !== c.feature) { _cut = null; return null; }
+        }
+        return c;
     }
 
-    private static function flushSave(cutName:String):Boolean {
+    private static function sameCut(c:Object):Boolean {
+        if (c == null || c !== _cut || c.owner !== _root.存档系统 || c.slot !== _root.savePath
+                || c.saveId !== SaveManager.getInstance().saveStatus().saveId
+                || (c.record != null && c.record !== _authority)) return false;
+        var raw:Object = _root._saveExt.rewardInbox;
+        if (c.record == null) return _root._saveExt === c.ext
+            && (raw === c.feature || (raw === c.before && (c.phase == "preparing" || c.restored === true)));
+        return raw === c.feature || (raw != null && raw.v === 2 && raw.legacy === c.feature);
+    }
+
+    private static function submitCut(name:String, c:Object):Void {
+        if (!sameCut(c) || (c.phase != "preparing" && c.phase != "retry")) return;
+        if (c.step == null) c.step = name;
+        c.phase = "pending";
+        var attempt:Object = {cut:c, name:name, id:++_cutSeq};
+        c.attempt = attempt;
         if (_durableCutAttemptProbe != null) {
-            try { _durableCutAttemptProbe(cutName); }
-            catch (attemptProbeError) { }
+            try { _durableCutAttemptProbe(name); } catch (attemptProbeError) {}
         }
-        var ok:Boolean = false;
-        // R1 步骤 10：durable cut 内核换 flushDurableNow，只换调用目标。
-        // wrapper 形状全冻结：cutName 入参、attempt/result 探针、false/异常 →
-        // ok=false → 调用方 commit_pending 的失败语义一律不变。
-        // 守卫形态与 A4/A5 对齐：_root.存档系统 缺失或无该函数时 ok 保持 false，
-        // 与旧 `typeof _root.强制存盘 == "function"` 的失败路径一致。
-        if (_root.存档系统 != null && typeof _root.存档系统.flushDurableNow == "function") {
-            try { ok = _root.存档系统.flushDurableNow("reward." + cutName) === true; }
-            catch (saveError) { ok = false; }
+        if (SaveManager.getInstance().checkpoint("reward." + name, {kind:"asset",
+                operationId:c.operationId, attempt:attempt.id, context:attempt,
+                settle:settleCut, done:completeCut}) === "pending") return;
+        // 未受理时没有异步回调。不得把上一笔已接手的候选当作失败。
+        if (settleCut("not_committed", attempt)) releaseCut(false, attempt);
+    }
+
+    private static function settleCut(status:String, attempt:Object):Boolean {
+        var c:Object = attempt.cut;
+        if (!sameCut(c) || c.attempt !== attempt || c.phase != "pending"
+                || (status !== "confirmed" && status !== "not_committed")) return false;
+        if (attempt.settled != null) return attempt.settled === status;
+        // 拒绝后恢复已确认前缀。自动保存和退出必须观察到同一份前缀。
+        if (status == "not_committed") {
+            var feature:Object = c.feature;
+            if (c.step == "supply_delivery") {
+                c.restored = true;
+                if (c.before === undefined) delete c.ext.rewardInbox;
+                else c.ext.rewardInbox = c.before;
+                if (c.ext.rewardInbox !== c.before) return false;
+            } else if (c.step == "root_admission" || c.step == "terminal_ack") {
+                feature.activeClaimRoot = c.active;
+                feature.claimRootTerminal = c.terminal;
+                feature.authorityRevision = c.revision;
+                if (feature.activeClaimRoot !== c.active || feature.claimRootTerminal !== c.terminal
+                        || feature.authorityRevision !== c.revision) return false;
+            } else {
+                if (!restorePrefix(c)) return false;
+                attempt.retry = true;
+            }
         }
+        attempt.settled = status;
+        return true;
+    }
+
+    private static function restorePrefix(c:Object):Boolean {
+        if (c.delivery != null && !LootClaimCommitCoordinator.restorePrepared(c.delivery)) return false;
+        if (c.ledgerEntry != null) {
+            c.ledgerEntry.remaining = c.originalQuantity;
+            c.feature.batches = c.beforeBatches;
+            if (c.ledgerEntry.remaining !== c.originalQuantity || c.feature.batches !== c.beforeBatches) return false;
+        }
+        c.feature.activeClaimRoot = c.visible;
+        c.feature.claimRootTerminal = c.terminal;
+        c.feature.authorityRevision = c.revision;
+        c.record.featureRevision = c.featureRevision;
+        c.record.authorityRevision = c.authorityRevision;
+        c.record.lastAppliedOperationId = c.lastApplied;
+        invalidateLeases(c.record);
+        return c.feature.activeClaimRoot === c.visible && c.feature.claimRootTerminal === c.terminal
+            && c.feature.authorityRevision === c.revision && c.record.authorityRevision === c.authorityRevision;
+    }
+
+    private static function completeCut(status:String, proof:Object, attempt:Object):Void {
+        var c:Object = attempt.cut;
+        if (!sameCut(c) || c.attempt !== attempt || c.phase != "pending" || attempt.settled !== status
+                || proof == null || proof.attempt !== attempt.id || proof.operationId !== c.operationId
+                || proof.slot !== c.slot || proof.saveId !== c.saveId) return;
+        releaseCut(status == "confirmed", attempt);
+    }
+
+    private static function releaseCut(committed:Boolean, attempt:Object):Void {
+        var c:Object = attempt.cut;
+        var record:Object = c.record;
         if (_durableCutProbe != null) {
-            try { _durableCutProbe(cutName, ok); }
-            catch (probeError) { }
+            try { _durableCutProbe(attempt.name, committed); } catch (probeError) {}
         }
-        return ok;
+        if (!sameCut(c) || c.attempt !== attempt) return;
+        if (c.step == "terminal_ack") _failedAck = committed ? "" : c.operationId;
+        if (attempt.retry === true) {
+            c.phase = "retry";
+            return;
+        }
+        if (committed && record != null) {
+            if (c.step == "terminal") record.lastAppliedOperationId = c.operationId;
+            // 先登记发布中。重入查询不会发起下一步，迟到回调不会重复播报。
+            c.phase = "publishing";
+            if (c.applied != null) publishCommitted(c.applied);
+            if (c.delivery != null) {
+                try { LootClaimCommitCoordinator.publishAfterDurable(c.delivery); }
+                catch (publishError) { trace("[RewardInbox] committed feed unavailable"); }
+            }
+        }
+        if (!sameCut(c)) return;
+        _cut = null;
+        // 每次回调至多推进一个 child。在断线或其他写者先取得占用时由原 root 的查询续跑。
+        if (committed && (c.step == "root_admission" || c.step == "child_bridge")
+                && SaveManager.getInstance().canBeginCheckpoint()) advanceActiveRoot(record, c.feature);
+    }
+
+    private static function pendingResponse(record:Object, rootId:String, query:Boolean):Object {
+        var c:Object = _cut;
+        var root:Object = c == null || c.visible == null ? {rootOperationId:rootId,
+            rootStatus:"pending", appliedCount:0, result:emptyRootResult()} : c.visible;
+        if (c == null) {
+            var raw:Object = _root._saveExt.rewardInbox;
+            var active:Object = raw.v === 2 ? raw.legacy.activeClaimRoot : raw.activeClaimRoot;
+            if (active != null && active.rootOperationId === rootId) root = active;
+        }
+        var error:String = c == null || c.phase == "retry" ? "commit_pending"
+            : (c.phase == "rollback_failed" ? "rollback_failed"
+                : (c.phase == "preparing" ? "reconcile_required" : ""));
+        var response:Object = exactRootResponse(record, root, false, error, query);
+        if (c != null && c.record === record) {
+            response.authorityRevision = c.authorityRevision;
+            response.lastAppliedOperationId = c.lastApplied;
+            response.remainingCount = c.remainingCount;
+        }
+        return response;
+    }
+
+    private static function whileSaving(commandName:String, record:Object, params:Object):Object {
+        var c:Object = _cut;
+        var op:String = durableRequestRootId(commandName, params);
+        if (!sameCut(c) || c.record !== record || c.operationId !== op
+                || (commandName != "claim" && commandName != "claimBatch" && commandName != "query")) {
+            return failureFor(record, "commit_pending");
+        }
+        if (commandName != "query") {
+            var duplicate:Object = c.visible;
+            if (duplicate == null || duplicate.commandKind !== commandName
+                    || params.previousTerminalRootOperationId !== duplicate.previousTerminalRootOperationId
+                    || fingerprintExistingRequest(record,params,commandName == "claimBatch",duplicate) !== duplicate.requestFingerprint) {
+                return failureFor(record,"operation_conflict");
+            }
+        } else if (hasOwnField(params,"acknowledgeTerminalRootOperationId")
+                && (c.step != "terminal_ack" || params.acknowledgeTerminalRootOperationId !== op)) {
+            return failureFor(record, "invalid_terminal_ack");
+        }
+        if (commandName == "query" && c.phase == "retry" && SaveManager.getInstance().canBeginCheckpoint()) {
+            _cut = null;
+            advanceActiveRoot(record, c.feature);
+        }
+        return pendingResponse(record, op, commandName == "query");
     }
 
     private static function whole(value:Number):Boolean {

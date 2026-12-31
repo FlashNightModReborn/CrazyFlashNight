@@ -21,13 +21,15 @@ description: 核对 CrazyFlashNight 存档和玩家物资事务的权威、隔�
 | --- | --- |
 | SaveManager API / 存盘调用点 | `node tools/save-api-migration/check-callsites.js` |
 | 上述调用点检查器或清单 | 再跑 `node tools/save-api-migration/test-callsites.js` |
-| AS2 存档、墓碑、删除结果 | `powershell -NoProfile -InputFormat None -File scripts/run-save-storage-tests.ps1 -TimeoutSeconds 240` |
-| 玩家物资事务、奖励或 NPC 资产交互 | `powershell -NoProfile -InputFormat None -File scripts/run-player-asset-transaction-tests.ps1 -TimeoutSeconds 240` |
+| AS2 快照、原请求回执、断线对账及退出 | `powershell -NoProfile -InputFormat None -File scripts/run-save-storage-tests.ps1 -TimeoutSeconds 2600` |
+| AS2 存档报文、转义或数值往返 | `powershell -NoProfile -InputFormat None -File scripts/run-archive-commit-wire-tests.ps1 -TimeoutSeconds 2600` |
+| 玩家物资事务、奖励或 NPC 资产交互 | `powershell -NoProfile -InputFormat None -File scripts/run-player-asset-transaction-tests.ps1 -TimeoutSeconds 2600`。改动暂存容量、组包或写入开销时加 `-RunScale` |
+| Host 存档、删除、换槽和旧档迁移 | `powershell -NoProfile -InputFormat None -File launcher/tests/run_tests.ps1 -Filter "FullyQualifiedName~JsonSaveStoreTests\|FullyQualifiedName~ArchiveTaskJsonTests\|FullyQualifiedName~LegacySaveImporterTests\|FullyQualifiedName~RetiredBookRunTests"` |
 | C# 持久文件写入 | `powershell -NoProfile -InputFormat None -File launcher/tests/run_tests.ps1 -Filter "FullyQualifiedName~DurableFileWriterTests"` |
 
 其他 C# 改动以命中测试类替换 `-Filter`；面板事务追加对应域的 Host/Web/AS2 验证。调用点扫描需要清单涉及的 XFL 真源，稀疏工作区先补齐这些输入；缺失输入不等于业务回归。
 
-AS2 runner 的 `-SkipCompile` 仅证明静态部分。真实 Flash 写出和独立进程读回使用 [存盘探针](../../../tools/save-storage/README.md) 的既有入口；进程内 SharedObject 字段断言不能代签落盘。正式交付的全量要求按 [验证矩阵](../../../agentsDoc/testing-guide.md#save) 执行。
+AS2 runner 的 `-SkipCompile` 仅证明静态部分。现役落盘用同一个隔离槽核对 Host 确认、JSON 当前版本和新进程准入的身份、版本及摘要。[旧 Flash 环境探针](../../../tools/save-storage/README.md) 仅覆盖 SharedObject 组件。正式交付的全量要求按 [验证矩阵](../../../agentsDoc/testing-guide.md#save) 执行。
 
 ## 3. 收口
 

@@ -127,7 +127,8 @@ function run() {
       "Crafting commit must isolate rollback-capable writes from the final receipt commit");
     assert(craftingCommit.indexOf("return failAndRestore(backup, assetTransaction, \"commit_failed\")", rollbackCatch) >= 0
       && craftingFailAndRestore.indexOf("restoreState(backup)") >= 0
-      && craftingFailAndRestore.indexOf("backup.saveOwner.dirtyMark = true") >= 0
+      && /catch \(restoreError\)[\s\S]*?SaveManager\.markDirtyForOwner\(backup\.saveOwner\)[\s\S]*?finally\s*\{/.test(craftingFailAndRestore)
+      && !/backup\.saveOwner\.dirtyMark\s*=/.test(craftingFailAndRestore)
       && /PlayerAssetTransaction\.settleAfterException\(\s*transaction,\s*false\s*\)/
         .test(craftingFailAndRestore)
       && craftingCommit.indexOf(

@@ -38,7 +38,7 @@ async function run(root,seedSlot,group,spec){
   const {identity,preparation}=R.resolveCandidateIdentityBeforeMutation({root,candidateRoot,assertNoRuntime:G.assertNoLauncherBeforeMutation,prepareClone(){
     lock=C.acquireCloneLock({root,slot,runDir,ownedBaseRelative});
     try{
-      assert(!fs.readdirSync(path.join(root,'saves')).some(n=>n.startsWith(slot)));
+      load('cf7-agent/lib/harness-save-files').assertVacantClone(root,slot);
       collateralBefore=G.captureSaveUniverse(root,appData,slot);
       return C.prepareDedicatedClone({root,slot,appData,runDir,ownedBaseRelative,lock,seedSlot,targetSlot:slot,
         validateSeed:G.isValidSaveData,validateTarget:G.isValidSaveData,transformId:'gun-performance-'+group,
@@ -48,7 +48,7 @@ async function run(root,seedSlot,group,spec){
             assert(spec.machine && spec.ids.length===1 && spec.ids[0]==='枪-长枪-吉他喷火器');
             d.inventory.装备栏.刀={name:'消防斧',value:{level:1,mods:[]},lastUpdate:Date.now()};
           }
-          d.lastSaved=G.formatLocalSaveTimestamp();return d;
+          return d;
         }});
     } catch(e){C.releaseCloneLock(lock);throw e;}
   }});
@@ -679,16 +679,17 @@ async function run(root,seedSlot,group,spec){
       if(entered){
         await act('release_all').catch(()=>{report.releaseUnconfirmed=true;});
         const end=await call('session_save_and_exit',{timeoutMs:45000});
-        report.exit={clean:end.exitedCleanly,shadow:end.saveAndExitResult?.shadowConfirmed,protected:end.playerSaveIntegrity?.ok};
+        report.exit={clean:end.exitedCleanly,committed:end.saveAndExitResult?.commitConfirmed,protected:end.playerSaveIntegrity?.ok};
         assert(Object.values(report.exit).every(Boolean),'unverified exit');
-      }else if(client.orchestrator.activeSession)await client.orchestrator.shutdownSession({forceOnTimeout:false});
+      }else if(client.orchestrator.activeSession)await client.orchestrator.shutdownSession();
       G.assertNoLauncherBeforeMutation();
       const end=G.releaseGenericClone({preparation,collateralBefore,appData,lock});
       assert(end.release.backupsVerified&&end.release.targetEnd.slot===slot&&preparation.targetBefore.artifacts.length===0);
       if(passed){
         G.assertNoLauncherBeforeMutation();
         assert(load('cf7-agent/save-manager').deleteAgentSave({projectRoot:root,slot}).ok);
-        report.cloneDisposed=!fs.existsSync(path.join(root,'saves',slot+'.json'));
+        load('cf7-agent/lib/harness-save-files').assertVacantClone(root,slot);
+        report.cloneDisposed=true;
       }
       report.passed=passed&&report.cloneDisposed&&!report.releaseUnconfirmed;
     }finally{save();console.log('result',!!report.passed,report.exit);}

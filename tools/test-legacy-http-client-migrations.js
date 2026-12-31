@@ -52,6 +52,7 @@ assert.ok(bashCli.includes('read_legacy_auth_context'));
 assert.ok(bashCli.includes('-H "$AUTH_HEADER: $AUTH_TOKEN"'));
 assert.ok(bashCli.includes('refusing process-name fallback'));
 assert.ok(!bashCli.includes('PORTS=('));
+assert.doesNotMatch(bashCli, /task archive (?:list|load|delete|shadow)\b|archive 调试/);
 
 const runtimeIdentity = read('tools/lib/runtime-process-identity.js');
 assert.ok(runtimeIdentity.includes('"-EnableLegacyHttpAutomation"'));

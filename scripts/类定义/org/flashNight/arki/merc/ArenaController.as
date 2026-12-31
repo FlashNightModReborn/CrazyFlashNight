@@ -742,12 +742,14 @@ class org.flashNight.arki.merc.ArenaController {
         } else if (_root.出阵人员 == undefined || _root.出阵人员.length == 0) {
             return false;
         }
+        // 异步预载后重新核验。零押金的独立标定可以没有角色。
+        if (_root.押金 > 0 || _root.存档系统 != null) {
+            try { PlayerAssetTransaction.markDirtyRequired(_root.存档系统); }
+            catch (writeError) { return false; }
+        }
         var moneyBefore:Number = Number(_root.金钱);
-        var dirtyBefore = _root.存档系统 != undefined
-            ? _root.存档系统.dirtyMark : undefined;
         try {
             _root.金钱 -= _root.押金;
-            if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
             _root.当前通关的关卡 = "";
             _root.当前关卡名 = "DEATH MATCH角斗场";
             _root.场景进入位置名 = "出生地";
@@ -768,9 +770,6 @@ class org.flashNight.arki.merc.ArenaController {
             if (_root.淡出动画.淡出跳转帧("wuxianguotu_1") !== true) throw new Error("fade_rejected");
         } catch (transitionError) {
             _root.金钱 = moneyBefore;
-            if (_root.存档系统 != undefined) {
-                _root.存档系统.dirtyMark = dirtyBefore;
-            }
             throw transitionError;
         }
         try {

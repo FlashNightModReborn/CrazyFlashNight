@@ -1,4 +1,5 @@
-﻿import org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture;
+﻿import JSON;
+import org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture;
 import org.flashNight.arki.item.CharacterBuildService;
 import org.flashNight.arki.item.BaseItem;
 import org.flashNight.arki.item.ItemUtil;
@@ -31,12 +32,61 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
     // 仅在同步 focused 测试 helper 调用栈内设置，生产类不读取。
     private static var __activeMutationRoot:Object = null;
 
+    private static var pendingSave:Object;
+
+    private static function settleSave():Void {
+        if (pendingSave == null) throw new Error("expected_checkpoint");
+        var pending:Object = pendingSave;
+        pendingSave = null;
+        var ok:Boolean = pending.callback.state.saveResult === true;
+        if (ok) {
+            pending.callback.state.globalDirty = false;
+            pending.callback.state.globalResult = false;
+            if (pending.callback.state.owner != null) pending.callback.state.owner.dirtyMark = false;
+        }
+        var options:Object = pending.options;
+        options.done.call(options.context,ok ? "confirmed" : "not_committed",
+            {covered:ok,replyLive:true},options.context);
+    }
+
+    private static function finalizeAndResolve(generation:Number,revision:Number,recover:Boolean):Object {
+        var receipt:Object;
+        var result:Object = CharacterBuildService.finalize(generation,revision,recover,
+            function(reply:Object):Void { receipt = reply; });
+        if (result != null) return result;
+        settleSave();
+        return receipt;
+    }
+
     public static function runAllTests():Void {
         _passed = 0;
         _failed = 0;
         trace("=== CharacterBuildServiceTest start ===");
 
+        var hadSaveOwner:Boolean = Object.prototype.hasOwnProperty.call(_root, "存档系统");
+        var savedOwner:Object = _root.存档系统;
         var admissionFixture:Object = LegacySettingsAdmissionFixture.begin();
+        var sm:Object=org.flashNight.neur.Server.SaveManager.getInstance();
+        var realCheckpoint:Function=sm.checkpoint;
+        var realDirty:Function=sm.hasPendingChanges;
+        var hadCheckpoint:Boolean=sm.hasOwnProperty("checkpoint");
+        var hadDirty:Boolean=sm.hasOwnProperty("hasPendingChanges");
+        var api:Object=CharacterBuildService;
+        pendingSave=null;
+        sm.hasPendingChanges = function() {
+            var callback:Object=api._callbacks;
+            if (typeof callback.isGlobalDirty == "function") return callback.isGlobalDirty();
+            return realDirty.call(sm);
+        };
+        sm.checkpoint = function(reason:String,options:Object):String {
+            var callback:Object=api._callbacks;
+            if (pendingSave!=null || reason!="character_build.finalize" || options.kind!="asset"
+                    || typeof options.done!="function") return "busy";
+            callback.state.saveCalls++;
+            if (callback.state.throws) throw "fixture_checkpoint";
+            pendingSave = {options:options,callback:callback};
+            return "pending";
+        };
         try {
             testInstallAndWireIdentity();
             testReadinessProbeIsPure();
@@ -86,6 +136,12 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
 
             CharacterBuildService.testOnlyReset();
         } finally {
+            if (hadCheckpoint) sm.checkpoint=realCheckpoint;
+            else delete sm.checkpoint;
+            if (hadDirty) sm.hasPendingChanges=realDirty;
+            else delete sm.hasPendingChanges;
+            if (hadSaveOwner) _root.存档系统 = savedOwner;
+            else delete _root.存档系统;
             LegacySettingsAdmissionFixture.end(admissionFixture);
         }
         trace("CharacterBuildServiceTest Tests Passed: " + _passed);
@@ -349,6 +405,7 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
             _saveExt:{drugLoadout:{version:2}}
         };
         root.存档系统 = {dirtyMark:false};
+        _root.存档系统 = root.存档系统;
         root.keyshow = function(keyCode:Number):String {
             return "K" + keyCode;
         };
@@ -545,15 +602,6 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
             state.globalCalls++;
             return state.globalResult;
         };
-        value.flushNow = function() {
-            state.saveCalls++;
-            var result = state.saveResult;
-            if (result === true) {
-                state.globalDirty = false;
-                state.globalResult = false;
-            }
-            return result;
-        };
         return value;
     }
 
@@ -711,15 +759,7 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
             return root.存档系统 != null
                 && root.存档系统.dirtyMark === true;
         };
-        value.flushNow = function():Boolean {
-            value.state.saveCalls++;
-            if (root.存档系统 == null
-                    || root.存档系统.dirtyMark !== true) {
-                return false;
-            }
-            root.存档系统.dirtyMark = false;
-            return true;
-        };
+        value.state.owner = root.存档系统;
         return value;
     }
 
@@ -985,13 +1025,14 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
             var unknownCallback:Object=callbacks(true,undefined);
             CharacterBuildService.testOnlyUseCallbacks(unknownCallback);
             var pending:Object=CharacterBuildService.finalize(opened.sessionGeneration,opened.loadoutRevision);
-            check(!pending.success && pending.error=="needs_reconcile" && pending.active && unknownCallback.state.saveCalls==1,
+            check(pending==null && pendingSave!=null && CharacterBuildService.pauseDiagnostics().writePending && unknownCallback.state.saveCalls==1,
                 "CF6整备夹具取得一次持久化未知结果，不重发保存 error="+pending.error+" saveCalls="+unknownCallback.state.saveCalls);
             room.arrival.rules.actorReleased=false;
             var refused:Object=CharacterBuildService.open();
             check(!refused.success && refused.active && refused.sessionGeneration==opened.sessionGeneration
                     && unknownCallback.state.saveCalls==1,
                 "临时演出拒绝不能退休已有未知结果会话，也不能重放持久写 active="+refused.active+" saveCalls="+unknownCallback.state.saveCalls);
+            settleSave();
         } finally {managerClass.instance=previousManager;}
     }
 
@@ -2425,7 +2466,7 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
                 && root.存档系统.dirtyMark,
             "DrugInputService 成功耗尽真实 DrugInventory 后独立标记 dirty");
 
-        var finalized:Object = CharacterBuildService.finalize(
+        var finalized:Object = finalizeAndResolve(
             opened.sessionGeneration,
             opened.loadoutRevision);
         var reopened:Object = CharacterBuildService.execute(
@@ -2723,7 +2764,7 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
                 && root.存档系统.dirtyMark,
             "ItemUtil.submit 同次真实扣材料/背包/药剂栏后独立标记 dirty");
 
-        var finalized:Object = CharacterBuildService.finalize(
+        var finalized:Object = finalizeAndResolve(
             opened.sessionGeneration,
             opened.loadoutRevision);
         var reopened:Object = CharacterBuildService.execute(
@@ -2850,7 +2891,7 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
                     == opened.loadoutRevision + 1,
             "长枪 fallback 仅受控自机 direct decrement，并独立标记 dirty");
 
-        var finalized:Object = CharacterBuildService.finalize(
+        var finalized:Object = finalizeAndResolve(
             opened.sessionGeneration,
             synchronized.loadoutRevision);
         var reopened:Object = CharacterBuildService.execute(
@@ -2883,7 +2924,7 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
                 && removedState.success,
             "长枪 fallback 单件 remove 成功后标记 dirty 并保持现役刷新路径");
         var removalFinalized:Object =
-            CharacterBuildService.finalize(
+            finalizeAndResolve(
                 reopened.sessionGeneration,
                 removedState.loadoutRevision);
         var removalReopened:Object =
@@ -2976,7 +3017,7 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
             ItemUtil.singleAcquire(grenadeName, 4);
         var synchronized:Object = CharacterBuildService.synchronize(
             opened.sessionGeneration);
-        var finalized:Object = CharacterBuildService.finalize(
+        var finalized:Object = finalizeAndResolve(
             opened.sessionGeneration,
             synchronized.loadoutRevision);
         var reopened:Object = CharacterBuildService.execute(
@@ -3103,6 +3144,18 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
         var panel:String="workbench.equipment.loopback";
         var fixture:Object=mutationFixture(root,panel);
         var opened:Object=fixture.opened;
+        var manager:Object = org.flashNight.neur.Server.SaveManager;
+        var bootstrap:Object = manager._settingsBootstrap;
+        try {
+            manager._settingsBootstrap = {writeAdmission:"blocked_by_operation"};
+            var denied:Object = CharacterBuildService.execute("equipEquipment",
+                equipmentMutationParams("equipEquipment",panel,opened,"长枪",8));
+            check(!denied.success && denied.error == "write_busy" && root.存档系统.dirtyMark === false
+                && root.物品栏.装备栏.getItem("长枪") === original && root.物品栏.背包.getItem("8") === other,
+                "settings recovery blocks a live equipment swap before either slot changes");
+        } finally {
+            manager._settingsBootstrap = bootstrap;
+        }
         var first:Object=CharacterBuildService.execute("equipEquipment",
             equipmentMutationParams("equipEquipment",panel,opened,"长枪",8));
         var params:Object=equipmentMutationParams("equipEquipment",panel,first,"长枪",8);
@@ -3117,12 +3170,12 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
                 && (c.diagnostics().dirtyMask & 4)!=0 && c.equipmentTransition()==null,
             "aligned refs cannot erase an unconsumed equipment invalidation");
         var before:Number=root.refreshCalls;
-        var result:Object=CharacterBuildService.finalize(second.sessionGeneration,second.loadoutRevision,false);
+        var result:Object=finalizeAndResolve(second.sessionGeneration,second.loadoutRevision,false);
         check(result.success && result.liveChanged && result.liveRevision==2
                 && !result.liveRefreshDirty && c.diagnostics().dirtyMask==0
                 && root.refreshCalls==before+1,
             "A-B-A finalize prepares a ticket and completes one full refresh");
-        var replay:Object=CharacterBuildService.finalize(second.sessionGeneration,second.loadoutRevision,false);
+        var replay:Object=finalizeAndResolve(second.sessionGeneration,second.loadoutRevision,false);
         check(replay.success && root.refreshCalls==before+1,"A-B-A exact close replay never repeats the refresh");
         CharacterBuildService.testOnlyReset();
     }
@@ -4314,11 +4367,14 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
                 "workbench.pause.3",
                 "character-build.pause.retry"));
         var failed:Object = CharacterBuildService.reconcileSocketDetach();
+        settleSave();
         var leaseAfterFailure = root._webPanelPauseLease;
         callback.state.saveResult = true;
+        var waiting:Object = CharacterBuildService.reconcileSocketDetach();
+        settleSave();
         var retried:Object = CharacterBuildService.reconcileSocketDetach();
-        check(failed.handled && !failed.success
-                && failed.error == "flush_failed"
+        check(failed.handled && !failed.success && !waiting.success && waiting.pauseRetained
+                && failed.error == "write_busy"
                 && failed.pauseRetained
                 && leaseAfterFailure == "lease.character.retry"
                 && root._webPanelPauseLease
@@ -4354,17 +4410,23 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
     private static function testHostOnlyDetachRecovery():Void {
         var root:Object = fixtureRoot(1);
         root._webPanelPauseLease = "lease.character.host-recover";
-        var callback:Object = protocolCallbacks(root, false, true);
+        var callback:Object = protocolCallbacks(root, true, true);
         CharacterBuildService.testOnlyUseRoot(root);
         CharacterBuildService.testOnlyUseCallbacks(callback);
+        var wire:Object={};
+        root.server={sendSocketMessage:function(text:String) {wire.last=text;}};
         var opened:Object = CharacterBuildService.execute(
             "snapshot", wireParams("workbench.recover.1",
                 "character-build.recover.open"));
         var params:Object = wireParams("workbench.recover.1",
             "host.recover.1.1");
         params.knownGeneration = opened.sessionGeneration;
-        var recovered:Object = CharacterBuildService.recoverDetach(params);
-        check(recovered.success && recovered.command == "recoverDetach"
+        var deferred:Object = CharacterBuildService.recoverDetach(params);
+        var held:Boolean = root._webPanelPauseLease != undefined && callback.state.releaseCalls == 0;
+        settleSave();
+        var parser:JSON=new JSON(false);
+        var recovered:Object=parser.parse(wire.last);
+        check(deferred==null && held && recovered.success && recovered.command == "recoverDetach"
                 && recovered.recoveryState == "settled"
                 && recovered.closed && recovered.pauseReleased
                 && !recovered.active
@@ -4706,7 +4768,7 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
             opened.sessionGeneration);
         var callback:Object = callbacks(false, true);
         CharacterBuildService.testOnlyUseCallbacks(callback);
-        var closed:Object = CharacterBuildService.finalize(
+        var closed:Object = finalizeAndResolve(
             opened.sessionGeneration, timestampDrift.loadoutRevision);
         check(stackDrift.success && stackDrift.loadoutRevision == 1
                 && stackDrift.liveRevision == 1 && !stackDrift.liveRefreshDirty
@@ -4962,7 +5024,7 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
         var callback:Object = callbacks(false, true);
         CharacterBuildService.testOnlyUseCallbacks(callback);
 
-        var wrongGeneration:Object = CharacterBuildService.finalize(
+        var wrongGeneration:Object = finalizeAndResolve(
             opened.sessionGeneration + 1, 0);
         check(!wrongGeneration.success && wrongGeneration.error == "stale_session"
                 && wrongGeneration.active && !wrongGeneration.closed
@@ -4971,7 +5033,7 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
                 && callback.state.globalCalls == 0 && callback.state.saveCalls == 0,
             "finalize 缺失 exact generation 时零回调且 session 保持 active");
 
-        var wrongRevision:Object = CharacterBuildService.finalize(
+        var wrongRevision:Object = finalizeAndResolve(
             opened.sessionGeneration, 1);
         check(!wrongRevision.success && wrongRevision.error == "stale_state"
                 && wrongRevision.active && !wrongRevision.closed
@@ -4980,16 +5042,16 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
                 && callback.state.globalCalls == 0,
             "finalize expected loadout revision stale 时零副作用");
 
-        var closed:Object = CharacterBuildService.finalize(
+        var closed:Object = finalizeAndResolve(
             opened.sessionGeneration, 0);
         check(closed.success && closed.closed && !closed.active
                 && !closed.liveChanged && closed.persistence.success
                 && !closed.persistence.changed
                 && root.refreshCalls == 0 && callback.state.globalCalls == 1
                 && callback.state.saveCalls == 0,
-            "live/global 均 clean 的 close 零刷新、零 flushNow");
+            "live/global 均 clean 的 close 零刷新、零 checkpoint");
 
-        var cleanRetry:Object = CharacterBuildService.finalize(
+        var cleanRetry:Object = finalizeAndResolve(
             opened.sessionGeneration, 0);
         check(sameFinalizeProof(closed, cleanRetry)
                 && cleanRetry.closed && !cleanRetry.active
@@ -5011,13 +5073,13 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
         var dirty:Object = CharacterBuildService.synchronize(opened.sessionGeneration);
         var callback:Object = callbacks(false, true);
         CharacterBuildService.testOnlyUseCallbacks(callback);
-        var globalClean:Object = CharacterBuildService.finalize(
+        var globalClean:Object = finalizeAndResolve(
             opened.sessionGeneration, dirty.loadoutRevision);
         check(globalClean.success && globalClean.liveChanged
                 && globalClean.liveRevision == globalClean.loadoutRevision
                 && !globalClean.liveRefreshDirty && !globalClean.persistence.changed
                 && root.refreshCalls == 1 && callback.state.saveCalls == 0,
-            "dirty live 刷新成功且 global clean 时不调用 flushNow");
+            "dirty live 刷新成功且 global clean 时不调用 checkpoint");
 
         root = fixtureRoot(1);
         opened = openFixture(root);
@@ -5025,19 +5087,19 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
         dirty = CharacterBuildService.synchronize(opened.sessionGeneration);
         callback = callbacks(true, true);
         CharacterBuildService.testOnlyUseCallbacks(callback);
-        var globalDirty:Object = CharacterBuildService.finalize(
+        var globalDirty:Object = finalizeAndResolve(
             opened.sessionGeneration, dirty.loadoutRevision);
         check(globalDirty.success && globalDirty.liveChanged
                 && globalDirty.persistence.changed && !callback.state.globalDirty
                 && root.refreshCalls == 1 && callback.state.globalCalls == 1
                 && callback.state.saveCalls == 1,
-            "dirty live 成功后仅在 global dirty 时调用一次 flushNow");
+            "dirty live 成功后仅在 global dirty 时调用一次 checkpoint");
 
         root = fixtureRoot(1);
         opened = openFixture(root);
         callback = callbacks(true, true);
         CharacterBuildService.testOnlyUseCallbacks(callback);
-        var persistenceOnly:Object = CharacterBuildService.finalize(
+        var persistenceOnly:Object = finalizeAndResolve(
             opened.sessionGeneration, 0);
         check(persistenceOnly.success && !persistenceOnly.liveChanged
                 && persistenceOnly.persistence.changed
@@ -5055,12 +5117,12 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
         CharacterBuildService.testOnlyUseCallbacks(callback);
 
         // 模拟首次成功回包在跨层投递中丢失。
-        var first:Object = CharacterBuildService.finalize(
+        var first:Object = finalizeAndResolve(
             opened.sessionGeneration, dirty.loadoutRevision);
         var refreshAfterFirst:Number = root.refreshCalls;
         var globalAfterFirst:Number = callback.state.globalCalls;
         var saveAfterFirst:Number = callback.state.saveCalls;
-        var retry:Object = CharacterBuildService.finalize(
+        var retry:Object = finalizeAndResolve(
             opened.sessionGeneration, dirty.loadoutRevision);
         check(first.success && first.closed && !first.active
                 && first.liveChanged && first.persistence.success
@@ -5073,9 +5135,9 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
                 && saveAfterFirst == 1,
             "finalize 成功回包丢失后的 exact retry 复用完整 proof 且零副作用");
 
-        var staleGeneration:Object = CharacterBuildService.finalize(
+        var staleGeneration:Object = finalizeAndResolve(
             opened.sessionGeneration + 1, dirty.loadoutRevision);
-        var staleRevision:Object = CharacterBuildService.finalize(
+        var staleRevision:Object = finalizeAndResolve(
             opened.sessionGeneration, dirty.loadoutRevision + 1);
         check(!staleGeneration.success && !staleGeneration.closed
                 && !staleGeneration.active
@@ -5089,7 +5151,7 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
             "recent finalize receipt 只匹配 exact generation/revision");
 
         var reopened:Object = CharacterBuildService.open();
-        var oldRetry:Object = CharacterBuildService.finalize(
+        var oldRetry:Object = finalizeAndResolve(
             opened.sessionGeneration, dirty.loadoutRevision);
         var current:Object = CharacterBuildService.snapshot(
             reopened.sessionGeneration);
@@ -5114,7 +5176,7 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
         root.refreshMode = "throw";
         var callback:Object = callbacks(true, true);
         CharacterBuildService.testOnlyUseCallbacks(callback);
-        var liveFailed:Object = CharacterBuildService.finalize(
+        var liveFailed:Object = finalizeAndResolve(
             opened.sessionGeneration, dirty.loadoutRevision);
         check(!liveFailed.success && liveFailed.error == "flush_failed"
                 && liveFailed.active && !liveFailed.closed
@@ -5126,7 +5188,7 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
             "live flush 明确失败保留 live dirty 与 active session");
 
         root.refreshMode = "success";
-        var liveRetry:Object = CharacterBuildService.finalize(
+        var liveRetry:Object = finalizeAndResolve(
             opened.sessionGeneration, dirty.loadoutRevision);
         check(liveRetry.success && liveRetry.closed
                 && root.refreshCalls == 2 && callback.state.saveCalls == 1,
@@ -5138,7 +5200,7 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
         dirty = CharacterBuildService.synchronize(opened.sessionGeneration);
         callback = callbacks(true, false);
         CharacterBuildService.testOnlyUseCallbacks(callback);
-        var saveFailed:Object = CharacterBuildService.finalize(
+        var saveFailed:Object = finalizeAndResolve(
             opened.sessionGeneration, dirty.loadoutRevision);
         check(!saveFailed.success && saveFailed.error == "flush_failed"
                 && saveFailed.active && !saveFailed.closed
@@ -5148,10 +5210,10 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
                 && saveFailed.liveRevision == saveFailed.loadoutRevision
                 && callback.state.globalDirty && root.refreshCalls == 1
                 && callback.state.saveCalls == 1,
-            "flushNow 明确失败保留 global dirty/session，但不重复已成功 live flush");
+            "checkpoint 明确失败保留 global dirty/session，但不重复已成功 live flush");
 
         callback.state.saveResult = true;
-        var saveRetry:Object = CharacterBuildService.finalize(
+        var saveRetry:Object = finalizeAndResolve(
             opened.sessionGeneration, dirty.loadoutRevision);
         check(saveRetry.success && saveRetry.closed
                 && root.refreshCalls == 1 && callback.state.saveCalls == 2
@@ -5164,14 +5226,14 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
         dirty = CharacterBuildService.synchronize(opened.sessionGeneration);
         callback = callbacks(undefined, true);
         CharacterBuildService.testOnlyUseCallbacks(callback);
-        var unknownGlobal:Object = CharacterBuildService.finalize(
+        var unknownGlobal:Object = finalizeAndResolve(
             opened.sessionGeneration, dirty.loadoutRevision);
         check(!unknownGlobal.success && unknownGlobal.error == "needs_reconcile"
                 && unknownGlobal.active && !unknownGlobal.liveRefreshDirty
                 && root.refreshCalls == 1 && callback.state.saveCalls == 0,
             "global dirty 判定 unknown 时即使 live clean 也不关闭");
 
-        var unknownRetry:Object = CharacterBuildService.finalize(
+        var unknownRetry:Object = finalizeAndResolve(
             opened.sessionGeneration, dirty.loadoutRevision);
         check(!unknownRetry.success && unknownRetry.error == "needs_reconcile"
                 && unknownRetry.active && root.refreshCalls == 1,
@@ -5183,10 +5245,11 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
         CharacterBuildService.testOnlyUseCallbacks(callback);
         var unknownSave:Object = CharacterBuildService.finalize(
             opened.sessionGeneration, 0);
-        check(!unknownSave.success && unknownSave.error == "needs_reconcile"
-                && unknownSave.active && root.refreshCalls == 0
-                && callback.state.saveCalls == 1 && callback.state.globalDirty,
-            "flushNow 非 Boolean unknown 保留 active/global dirty");
+        var duplicate:Object=CharacterBuildService.finalize(opened.sessionGeneration,0);
+        check(unknownSave==null && duplicate.error=="write_busy" && pendingSave!=null
+            && callback.state.saveCalls == 1 && callback.state.globalDirty,
+            "待确认时阻挡同代重复关闭，保留会话与脏标记");
+        settleSave();
 
         root = fixtureRoot(1);
         opened = openFixture(root);
@@ -5195,7 +5258,7 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
         root.refreshMode = "throw";
         callback = callbacks(true, true);
         CharacterBuildService.testOnlyUseCallbacks(callback);
-        var thrownLive:Object = CharacterBuildService.finalize(
+        var thrownLive:Object = finalizeAndResolve(
             opened.sessionGeneration, dirty.loadoutRevision);
         check(!thrownLive.success && thrownLive.error == "flush_failed"
                 && thrownLive.active && thrownLive.liveRefreshDirty
@@ -5205,16 +5268,13 @@ class org.flashNight.arki.item.CharacterBuildServiceTest {
         root = fixtureRoot(1);
         opened = openFixture(root);
         callback = callbacks(true, true);
-        callback.flushNow = function() {
-            callback.state.saveCalls++;
-            throw "fixture_flushNow";
-        };
+        callback.state.throws = true;
         CharacterBuildService.testOnlyUseCallbacks(callback);
-        var thrownSave:Object = CharacterBuildService.finalize(
+        var thrownSave:Object = finalizeAndResolve(
             opened.sessionGeneration, 0);
         check(!thrownSave.success && thrownSave.error == "needs_reconcile"
                 && thrownSave.active && callback.state.globalDirty
                 && root.refreshCalls == 0 && callback.state.saveCalls == 1,
-            "flushNow 抛异常时保留 active/global dirty 并要求 reconcile");
+            "checkpoint 抛异常时保留 active/global dirty 并要求 reconcile");
     }
 }

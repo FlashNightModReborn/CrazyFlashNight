@@ -130,7 +130,10 @@ try{
     test('unchanged captures have deterministic digest',()=>assert(C.assertUnchanged(baseline,C.capture(root))));
     test('current shelf, cover, map and checkpoint inputs are pinned',()=>{
         const refs=['launcher/web/modules/bookshelf-viewmodel.js','launcher/web/modules/map-panel.js',
-            'launcher/web/assets/bookshelf/shelf/textures/disc-cf6.png','tools/cf6-live-e2e/checkpoint-journey.js'];
+            'launcher/web/assets/bookshelf/shelf/textures/disc-cf6.png','tools/cf6-live-e2e/checkpoint-journey.js',
+            'tools/cf6-live-e2e/retirement.js','tools/cf7-agent/lib/harness-save-files.js',
+            'launcher/src/Save/LegacySaveImporter.cs','launcher/src/Save/JsonSaveStore.cs',
+            'launcher/src/Save/RetiredBookRun.cs','launcher/src/Tasks/ArchiveTask.Json.cs'];
         for(const ref of refs) {
             assert(baseline.files.some(row=>row.relativePath===ref),ref);
             const prior=fs.readFileSync(path.join(root,ref));

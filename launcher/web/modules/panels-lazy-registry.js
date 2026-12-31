@@ -381,7 +381,7 @@
          'modules/minigames/gobang/gobang-panel.js'],
         noop);
 
-    // ── 游戏设置（AS2 权威游戏设置/35 键 + Host/Web 本机偏好）──
+    // ── 游戏设置（角色设置和键位由游戏应用、Host 存档，本机偏好由 Host/Web 管理）──
     Panels.registerLazy('settings',
         ['modules/panel-runtime.js',
          'modules/settings-preferences.js',

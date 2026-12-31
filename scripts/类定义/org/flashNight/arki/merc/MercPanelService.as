@@ -249,7 +249,7 @@ class org.flashNight.arki.merc.MercPanelService {
         var newState:Number = (currentState == 1) ? 0 : 1;
         _root.佣兵是否出战信息[mercIndex] = newState;
         // Plan A audit: handleDeploy 写 佣兵是否出战信息（save-relevant），必须标脏
-        _root.存档系统.dirtyMark = true;
+        org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
 
         notifyCompanionStats();
 
@@ -320,7 +320,7 @@ class org.flashNight.arki.merc.MercPanelService {
         }
 
         // Plan A audit 同口径：解雇写 同伴数据 / 同伴数 / 可雇佣兵 / 佣兵是否出战信息（全 save-relevant），必须标脏
-        _root.存档系统.dirtyMark = true;
+        org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
 
         sendResponse({
             task: "merc_response",
@@ -530,7 +530,7 @@ class org.flashNight.arki.merc.MercPanelService {
 
         _root.佣兵是否出战信息[mercIndex] = 0;
         // 写 佣兵是否出战信息 + 扣材料均 save-relevant，必须标脏
-        _root.存档系统.dirtyMark = true;
+        org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
 
         sendResponse({
             task: "merc_response",

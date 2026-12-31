@@ -83,7 +83,7 @@ async function httpWhileOtherShardSamples(sample, control) {
   const httpPort = server.address().port;
   const launch = { schema: "arena-worker.launch.v1", workerId: "http-neighbor", sessionEpoch: "http-session",
     projectRoot: control.projectRoot, stateRoot: path.join(control.projectRoot, "tmp", "arena-worker", "http-session"),
-    saveRoot: path.join(control.projectRoot, "saves"), outputRoot: path.join(control.projectRoot, "tmp", "arena-calibration"),
+    saveRoot: path.join(control.projectRoot, "saves", "slots-v1"), outputRoot: path.join(control.projectRoot, "tmp", "arena-calibration"),
     swfOrigin: path.join(control.projectRoot, "CRAZYFLASHER7MercenaryEmpire.swf"), slot: "cf7_agent_http",
     performance: normalizePerformance() };
   const owner = { ...launch, schema: "arena-worker.owner.v1", executionMode: "arena_worker", hostPid: process.pid,

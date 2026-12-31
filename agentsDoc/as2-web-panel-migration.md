@@ -182,32 +182,28 @@ Flash `toggleTablet`，医务室整形已保留 AS2 入口并部署独立 Web �
 | 层 | 当前权威 | 明确不拥有 |
 |---|---|---|
 | Web | 三步草稿、真实目录展示、纸娃娃预览、IME/键盘/ARIA 与必要说明 | 存档写入、目录推测、随机外观、价格或场景完成判断 |
-| C# Host | attempt、不可变 `slotKey`、玩家可改 `displayName` 元数据、Web open correlation、重建前单份轮换备份、消息 stale gate 与三重 reveal gate | 角色字段合法性、SOL 持久成功、游戏场景状态 |
-| AS2 | 理发店/服装/难度目录、exact draft 校验、角色初始化、`SharedObject.flush() === true` 的 durable、读盘与真实 `SceneReady` | 存档显示名、Web 草稿生命周期、Launcher 面板切换 |
+| C# Host | 启动 attempt、物理 `slotKey`、`displayName` 元数据、Web 打开请求关联、JSON 提交与历史恢复、过期消息拦截和入场展示 | 角色字段的业务合法性、游戏场景状态 |
+| AS2 | 理发店、服装和难度目录，草稿复核、角色初始化、业务快照、提交结果处理与真实 `SceneReady` | 存档文件写入、显示名、Web 草稿生命周期、Launcher 面板切换 |
 
 槽位身份与名称必须分离：新槽位由 Host 生成不碰撞的 ASCII key；已存在的安全 ASCII physical stem 原样保留，绝不重新 sanitize。`displayName` trim 后为 1–32 个 Unicode text element、拒绝控制字符并允许重名；列表以角色名、
 时间与短 key 辅助区分。`characterName` 仍进入 AS2 存档。建角提交必须显式携 `displayNameCustomized`：仅 `true` 写 catalog，`false` 不写或删除既有 override，使显示名长期跟随存档内角色名；已有槽位 rename
-传空串也恢复该跟随语义。Host 元数据损坏只降级为角色名/key，不阻断发现或读档。catalog 中通过 exact key 校验的条目同时是一次受限的发现来源：若 AS2 已 durable、但 Launcher shadow 投影尚未建立或在进程退出前丢失，列表与启动仍可用同一物理 key 回到
-SOL；畸形 catalog 不贡献任何身份，也不能用任意 rename 凭空创建槽位。
+传空串也恢复该跟随语义。名称元数据损坏时降级为角色名或 key。畸形 catalog 不贡献身份，rename 不能凭空创建槽位。
 
-前门删除应在 Flash 释放槽位后写入 tombstone，清理当前游戏的 JSON、SOL 与名称映射。只有残留或中断的建角进入“待处理”。玩家可用 `residueOnly: true` 重试物理清理，已在重建的槽位拒绝该操作。游戏内 AS2 的删除通知沿用原有保护顺序。原槽重建在匹配的建角落盘回执和新
-SOL 核验后才解除保护。
+Host 在前门核对 `saves/slots-v1/<slot>.json` 当前修订。既有旧档由 `LegacySaveImporter` 只读检查，完成迁移后用 JSON 打开角色。AS2 只消费本次绑定的业务快照，不再回读 SOL。
 
-重建在最终确认前不删除任何 SOL、shadow 或 tombstone。提交时先把 resolver 选中的规范化旧快照写成该槽位唯一一份轮换备份并读回校验；只有备份成立后才清旧 Launcher shadow/tombstone，旧 SOL 保留到 AS2 以当前 key 写入。
-tombstone-only 是可合法重建的已删除身份，不伪造空备份；tombstone 与有效 shadow 并存时先备份该规范化 shadow，畸形 shadow 则 fail closed。AS2 只有 `flush() === true` 才回 `durable`；durable
-后元数据写失败只告警和降级，禁止重放创建。目录或旧快照不可验证时 fail closed。该备份是人工恢复材料，不是第二权威、历史账本或本轮自动恢复状态机。
+删除由 Host 针对核验过的槽位追加删除修订。原槽重建在新角色首次发布时核对旧档身份，更换 `saveId`。旧修订由 `JsonSaveStore` 保存在 `saves/slots-v1/.history/<slot>/`。同一身份恢复追加新修订，跨身份恢复和导入生成新身份。创建已经确认时，名称投影或后续入场失败不得触发第二次创建。
 
-只有一个游戏启动 `attemptId`，不新增 AS2 operation/session/document ID、revision ledger 或 payload digest。Web 每次打开建角页另生成窄 `openRequestId`，只在 Web→Host→对应
+启动流程使用 `attemptId`，持久化另核对 `slot / saveId / baseRev` 及本次操作与提交身份。Web 每次打开建角页另生成 `openRequestId`，只在 Web→Host→对应
 snapshot/rejection/state 原样回传，用于拒绝 cancel 后立即 reopen 时 WebView2 队列中上一页的迟到消息；它不发往 AS2、不参与存档或游戏权威。Web→Host 只使用 `character_create_open`、
-`character_create_submit` 与既有 `cancel_launch`；Host→AS2 固定 `characterCreationSnapshot`、`characterCreate`、`frontdoorEnterResolvedSave`；AS2 回包固定 flat
-`character_create_response`。创建流程只区分 `snapshot / durable / rejected / scene_ready`，Web 的 durable 后入场故障统一为 `durable_scene_error`，具体原因放在 detail，不扩张成多套恢复状态机。
+`character_create_submit` 与既有 `cancel_launch`。Host→AS2 使用 `characterCreationSnapshot`、`characterCreate`、`characterCreateStatus`、`frontdoorEnterResolvedSave`。AS2 发送平面结构的
+`character_create_response`。Host 以 `OnCharacterPublished` 确认首版已发布，向 Web 报告 `durable`。AS2 收到同一槽、操作和尝试的首版提交回执后才进入教学。此后入场故障统一为 `durable_scene_error`，具体原因放在 detail。
 `character_create_submit` 在本地尚未投递时允许继续编辑；一旦 Host 已投递而 AS2 在 durable 前拒绝，Web 冻结 exact draft，只允许原样重试或取消，禁止修改 payload 后复用 attempt。durable 后任何失败都禁止重放创建，
-只能“载入已创建存档”经普通读档前门重新进入，或取消并返回槽位列表。长期把持久状态权威迁入本地服务器仍须按领域另立迁移列车，本轮不引入 StateCore 或双写权威。
+只能“载入已创建存档”经普通读档前门重新进入，或取消并返回槽位列表。
 
 标题、目录响应与场景 deadline 必须分相：`Ready` 后尚缺 `bootstrap_reveal_ready` 时只运行 title watchdog；标题 receipt 到达并派发 `characterCreationSnapshot` 后，改由独立 snapshot response
-deadline 约束 AS2 目录回包。目录采用后取消该 deadline，玩家编辑草稿期间不运行 title、snapshot 或 scene watchdog。普通读档只在 `frontdoorEnterResolvedSave` 已决定派发后、新建角色只在 Host 采信
-`success=true && localFlush=true` 的 durable 后，才从零开始 scene deadline。取消、reset、Error 与对应 exact 回执都撤销各自 timer，重复或迟到 callback 不得杀死新阶段；definitive create response
-超时仍保留 exact call fence，以便只采信一次迟到 durable 并阻止重提。真实 socket 断连继续由既有 zombie watchdog 处理，不能用玩家填写时间充当连接健康超时。冷启动采用 token-correlated 完整遮罩：当前 `openRequestId` 的 live
+deadline 约束 AS2 目录回包。采用目录后取消该计时器，编辑期间暂停场景计时。普通读档在决定派发 `frontdoorEnterResolvedSave` 后开始场景计时。
+新建角色由 Host 核对当前槽、建角操作和 `baseRev=0`，确认发布后开始场景计时。取消、reset、Error 与相应回执都撤销对应计时器。重复和迟到回调不得终止新阶段。
+提交超时后保留原请求标识，仅以同一 `callId` 查询 `characterCreateStatus`，不能重复提交。真实 socket 断连继续由既有 zombie watchdog 处理，不能用玩家填写时间充当连接健康超时。冷启动采用 token-correlated 完整遮罩：当前 `openRequestId` 的 live
 snapshot 与当前 renderer 的有效首帧必须汇合，renderer 元数据至少满足 `holders>0`、`drawnImages>0` 且 pending/failed/missing 全为零，同时 canvas 至少有 501 个非透明像素，再经双
 `requestAnimationFrame` 才移除 `inert` 并开放编辑；cancel/reopen 的迟到 snapshot、图像回调或定时器不得揭开新页面。准备遮罩不新增专用幻方或改变 PM19 图形规律；现役 PM19 背景在整个建角生命周期保持既有 ambient，退出后才恢复 Ready
 
@@ -546,10 +542,10 @@ K 点商城保留独立 `ShopTask` 和既有无 `domain` 的 `shop_response` 形
 `ItemUtil.getInformationRemaining` 的实时剩余容量取最小值；旧 Host 未下发该字段时 Web 才兼容回退 999。`purchaseLimit`/`maxQuantity` 是显式设计配额或动态容量，不得再用统一 100/999 常量冒充策划规则。购物车恢复与
 `saveCart` 同样按权威上限清理；首次 `bulkQuery` 清理出的变化必须继续写回恢复影子，不能只停留在本次 Web 内存。整单由 `ItemUtil.require` 做无副作用容量预检，情报重复项先聚合且超过剩余量必须整体拒绝，不能依赖 `InformationCollection` 的末端
 clamp。预览逐行返回 `maxAffordable/maxByCapacity/maxPurchasable`，整单返回余额、总价、预计余额、`canCommit/blockingError` 与单次 token；情报容量不足使用 `destination_full`。`checkoutCommit`
-不再信任 Web cart，只消费缓存 plan 并重新解析当前目录、余额与容量；复核成功后先由 `ItemUtil.acquire` 全量计划并交付，再扣 K 点、清空恢复影子并强制存盘。余额或容量不足零写，`balance == total` 合法。收到完整 `catalog` 后 Web
-按最新持有上限清理购物车，动态上限为 0 时呈现 `sold_out/已达持有上限`。未知/畸形/超时 commit 仍进入 `needs_reconcile`，只允许 `bulkQuery + inventory snapshot` 对账，绝不重放 token。`_root.商城已购买物品`
+只消费缓存计划，并复核当前身份、目录、余额与容量。结账在同一个资产事务中交付、扣 K 点并清空购物车，余额或容量不足时零写，`balance == total` 合法。收到完整 `catalog` 后 Web 按最新持有上限清理购物车，动态上限为 0 时呈现 `sold_out/已达持有上限`。
+结账、单领与批领分别提交 `shop.checkout`、`shop.claim`、`shop.claim_batch`。结果未知时进入 `needs_reconcile`，经 `shopBulkQuery` 核对原操作身份和回执。列表或背包刷新不能自行解锁，禁止重放 token。导入或跨角色恢复留下的旧回执只作历史记录。
 
-只保留既有存档的 `shopClaim` 兼容；legacy `shopCheckout` 也复用同一 `finalizeCheckout` 直接交付、不再产生新的待领取债务，并和新入口一样允许精确余额结账。新 Web 只展示并领取既有历史记录。
+`_root.商城已购买物品` 只保留既有档的 `shopClaim` 领取兼容。旧 `shopCheckout` 与新入口共用 `finalizeCheckout`，允许精确余额结账且直接交付。新 Web 只展示并领取既有历史记录。
 
 KShop 目录的普通单击或 `+` 直接把商品加购 1 件；拖到“拖拽加购”区域仍作为可选的精细交互保留，不能再把拖拽作为唯一主路径。购物车主页面只显示 `×N`、小计和整行移除，不提供 `− / +`；旧目录数量弹层与购物车数量编辑均已退役。唯一精确数量入口是“核对并结账”的二级页，它必须使用共享
 `SecondaryPage` 的 dialog/inert/focus/Esc/opener 闭环，并使用 `workbench-components.js` 的 `QuantityControl`。数量控件以目录/preview 的合法上限 `A` 提供数字输入、完整 range
@@ -769,7 +765,7 @@ AS2 从现役 `_root.发型库 / 发型名称库 / 发型价格` 三数组逐行
 malformed_response。发型选择只在 Web 内以既有 `DressupDollRenderer` 预览脸型/发型，使用 strict fields、非动画且光头项只渲染脸型；预览、取消、X、ESC、backdrop 和 close 都不写业务状态。
 
 commit 只接受 `{v:1,hairIdentifier}`，不接受价格、货币、backend preview、execution token 或任意 catalog 行对象。AS2 每次重新解析当前免费目录，并在写前一次性确认目标存在、root actor、live actor、
-存档对象与装扮刷新方法可用；全部前置条件通过后，顺序固定为 `_root.发型` → live actor `发型` → `gotoAndPlay("刷新装扮")` → `_root.存档系统.dirtyMark=true`。它保持现役免费语义，不扣 K 点/金币，也不新增自动存盘命令。Web 收到字段完整且
+存档对象与装扮刷新方法可用。依次修改 `_root.发型` 与 live actor 的 `发型`，调用 `LiveAppearanceUpdater.refresh`。刷新失败还原发型，成功后调用 `SaveManager.markDirtyForOwner(_root.存档系统)`。免费操作不扣款、不主动存盘。Web 收到字段完整且
 `currentHair` 精确等于本次选择的权威成功回包后，必须立即复用正常 `requestClose()`：当前 Web session 只关闭一次，Host 继续独占 pending 清理和游戏焦点恢复。确定失败保持面板可操作；未知结果仍在当前面板读取 fresh snapshot 并显示
 applied/not-applied，不用延时器猜成功，也不因普通重开 snapshot 自动关闭。
 
@@ -1065,7 +1061,7 @@ cache/隐藏现有 tooltip，迟到回包不得复活旧槽内容。
 计数关系、重复 id、控制字符和 `0..50` 边界任一畸形都拒绝整份响应。旧 AS2 省略字段时 Web 显示 unknown（`—`），已知 leaf 缺失则显示权威 `0`；`手枪2` 固定合并 `手枪2 + 手枪`，其他 10 个装备目标按 exact `use`，4 个药剂槽共用 `药剂` 计数。
 该投影只读、零额外业务请求，不替代选槽后的 `candidates` 权威查询，也不放宽任何写前复核。
 
-普通 close、ESC 与 backdrop 必须先经 exact CharacterBuild pre-close：排空写/对账，必要时一次 live flush，再由本地 `flushNow` 取得 terminal receipt；之后才能视觉关闭和释放 captured pause。
+普通关闭、ESC 与遮罩关闭都经过 CharacterBuild 的关闭前检查。先排空写入与对账，必要时执行一次 `flushLive` 刷新运行态。需要保存时等待 `checkpoint("character_build.finalize", …)` 的匹配确认，通过收尾校验后才能关闭画面和释放原暂停。
 NavigationStarting/socket detach 先立 recovery barrier，再按 exact generation 发送一次 `characterBuildRecoverDetach`；同一 ready generation 不自动重复发送，一个 recovery cycle
 最多自动 retire 一次，第二次失败进入可见 `fatal_blocked`。此后只有玩家再次明确关闭窗口、上次已确认 `flush_failed`、原 transport 仍 ready 且没有 pending/visual-retire 时，Host 才能以新的 recovery
 epoch/callId 重试同一 binding/generation 的收尾；不重放装备 mutation、不重置自动 retire 额度，也不释放未知写或暂停锁。未知、畸形、过期和换 transport 的失败不获得该许可；新回包仍须通过完整关闭、保存与暂停释放证明，旧回包不能放行。Host 的
@@ -1185,15 +1181,14 @@ fallback；失败或已有活动面板时可见 fail-closed，不能把旧 Flash
 **适用场景**：安全退出与保存确认。**当前权威**：AS2 保存事实与 Host one-shot capability。
 **最小验证**：状态、取消、失败及重复消费测试。**何时扩展**：实写或退出顺序改变时补重启读回与真实退出链。
 
-安全退出不是 `SAFEEXIT → ForceExit`。显式 `SAFEEXIT` 先 Arm UI，再尝试投递 AS2 `safeExit`；投递返回 false 或抛异常必须进入 Failed，并同步 Web fallback 的 `safe_exit_failed`，不能停在 Saving。AS2
-`SaveManager.flushNow()` 用 `sv:1` 表示本次尝试开始、`sv:2` 表示成功、`sv:3` 表示失败；禁存、已有 save in-flight、写入 false 或异常都必须得到失败终态，失败不得设置存盘成功标志，dirty 继续保留。重复重试仍要产生一组新的
-`sv:1 → sv:2|sv:3`，不能被旧状态去重。
+显式 `SAFEEXIT` 先让界面进入等待状态。Host 在当前连接上发出带 `operationId` 的 `safeExit`，先请求 `save`，收到有效证明后才允许确认退出。最终退出还要经过 `check`，如果期间又有变更，须先取得覆盖这些变更的新保存证明。
 
-`FrameBroadcaster` 会把一次同步保存的 `sv:1` 与 `sv:2|sv:3` 合在同一帧包中。SafeExit 必须按原始 `s/sv` 顺序消费，不能经终值字典覆盖或跨包相同值去重；NativeHud 主路与 fallback 共用同一有序消费入口，每包只通知一次显示变化。其他 HUD
-状态仍保留快照去重。确认退出继续要求显式 Arm 后看见 `sv:1 → sv:2`，不能靠放宽此门修复“存盘中”卡住；失败、反序与游戏未就绪事件仍阻止退出。合包、重复尝试和真实 NativeHud 分发回归在 `SafeExitPanelWidgetTests.BatchedPacket_*`。
+每次回包均核对连接代次、操作、阶段、时限和 `covered`。Host 通过 `IsCurrentExitCommit` 校验 `commitId / saveId / rev`。最后一次复核只能沿用同一提交及版本，或在同一身份推进一次修订。发送失败、超时或证明不匹配均不得放行。原始 `sv` 事件只用于界面显示，不能触发退出。
+
+对应测试见 `launcher/tests/run_tests.ps1 -Filter 'FullyQualifiedName~LauncherCommandRouterTests|FullyQualifiedName~SafeExitPanelWidgetTests'`。
 
 NativeHud 的 × 始终保留安全退出路由，仅在既有按钮内部投影保存事实：`sv:1` 静止琥珀提示，`sv:2` 绿色亮起/保持/淡出后于 1.2 秒清除，`sv:3` 静止未确认警示。`SaveFeedbackState` 同样消费原始有序事件，连续成功合并视觉但逐次计数；
-悬停显示最后成功时间及本次就绪阶段已观测的完整保存成功次数，`s:0` 清空。它不发保存命令、不授予退出权限，也不把 `sv:2` 外推为云备份或 shadow 镜像完成。无新窗口、合成范围或命中区；成功周期只在四个阶段申请重绘，空闲/未确认无动画 tick。Web 遮挡期间按单调时钟自然过期，恢复 HUD
+悬停显示最后成功时间及本次就绪阶段已观测的完整保存成功次数，`s:0` 清空。它不发保存命令、不授予退出权限，也不把 `sv:2` 外推为云端或独立备份完成。无新窗口、合成范围或命中区；成功周期只在四个阶段申请重绘，空闲/未确认无动画 tick。Web 遮挡期间按单调时钟自然过期，恢复 HUD
 后不补播旧成功；失败仍静止保留。状态/成本与真实 NativeHud 分发测试见 `SaveFeedbackStateTests`、`RightContextWidgetTests.NativeSaveFeedback_*`。
 
 ### 2.7 游戏设置 Web Panel 冻结边界（2026-08-21）
@@ -1216,9 +1211,9 @@ localhost `/console`。
 
 现役持久 owner 为 `SettingsAuthority v2`，完整状态、operation/attempt、context/owner 与未知结果准入保持原合同。字段源为 `launcher/contracts/settings-authority.v2.json`，`tools/generate-settings-authority-schema.js` 同步 AS2/C# 表。
 新 15 项投影编码为 `cf7.settings.payload.v2`，第 15 项 `s14=0|1`；冷读兼容原 14 项 `cf7.settings.payload.v1` **原字节**。receipt/digest schema 仍为 1，SHA-256 覆盖完整 canonical 前缀与字节。
-Host 对旧 Confirmed/Unknown receipt 只按旧 raw SOL 精确核对；AS2 为旧档补即时后投影已变，`installRecovery` 不继承旧 durable/operation，须一次正规保存才能确认新 15 项投影。未解锁的未知结果不能借迁移放行；旧 14 项仅保留历史 canonical/冷读兼容，live snapshot/apply 必须完整当前 15 项，Web 不给不支持的 runtime 虚构策略字段。
+Host 的 `SettingsRecoveryGate` 从当前 JSON 读取原始投影，返回 `cold_read_current` 或 `none`。冷读只确认当前设置值，不能认领旧操作。旧 14 项只用于精确冷读，AS2 补默认值后须通过正式保存确认新的 15 项投影。live snapshot/apply 必须提供完整的 15 项，Web 不为不支持的运行时伪造字段。
 
-Bootstrap 双向核对生成合同的 protocol/canonical/receipt/digest/key schema 与语义 fingerprint，缺失、未来版本或错配均在载入存档前拒绝。新 AS2 未取得匹配元数据时普通存档、迁移、删档与奖励重试也禁写；重握手只撤销准入，不丢弃历史 receipt/未决事务。
+Bootstrap 双向核对生成合同的 protocol/canonical/receipt/digest/key schema 与语义 fingerprint，缺失、未来版本或错配均在载入存档前拒绝。缺少匹配元数据时，AS2 拒绝存档写入和角色切换。重握手期间保留未决事务和已有回执。
 现役 Runtime v2 policy、promotion 与最终每日包共同验证实际 Core 常量、三包编译来源和部署 Web；源码领先正式 runtime 仍只是 `pending_promotion`，不要求每提交编译或晋升。详见 [#499 交付与原生门](../docs/reports/CFN-499/README.md)。
 
 “画面与战斗”中的策略控件显式区分保存偏好和 AS2 只读 `growthPolicy.effective`。普通战斗允许过图升级；基地/非战斗、健身、挑战和书中临时角色按领域规则即时成长，偏好保留。切回即时在下一次合法成长入口或成功过图结算。过图只提交等级、技能点和身价并合入新角色初始化，沿原转场继承 HP/MP 绝对值，不另补升级回满或升级特效。文案须提示即时重建会清场内 Buff、过图期间没有局内升级回血/回蓝，以及旧包读档可能裁剪合法溢出经验的回退风险。生产玩家 HUD 由 Native 绘制，XP 轨道和百分比仅显示钳制，累计经验/分子事实保留；不恢复已归档 Flash HUD 或设置 fallback。
@@ -1243,7 +1238,7 @@ Esc/F1–F12 且不自动交换。显示标签不是身份：AS2 遇到未就绪
  的订阅身份是逻辑键名，刷新只重建逻辑名到当前物理键的投影；KeyDown/Up、长按、双击、重复与组合键均须在改键后继续跟随，读档后必须调用刷新。性能等级协议只接受 `0|1`；历史 `2|3` 在 snapshot 时归一为 `1` 并置 migration latch，只有 durable save
 才清除。
 
-游戏设置和键位使用草稿、显式“应用并保存”。apply 除 `expectedRevision + keySchemaVersion:2` 外由 Host 绑定 owner/context、state token 与 operation/attempt 身份；AS2 重新校验 15 项设置与 36 键，经 authority mutation 应用运行态再 `flushDurableNow()`；应用成功但落盘失败返回 `applied=true/durable=false`
+游戏设置和键位使用草稿，显式“应用并保存”。apply 除 `expectedRevision + keySchemaVersion:2` 外由 Host 绑定 owner/context、state token 与 operation/attempt 身份。AS2 经 `canBeginSettingsWrite()` 检查准入，复核 15 项设置与 36 键。应用与仅保存分别等待 `settings.apply`、`settings.save` 的检查点回执。已应用但明确未提交时保留 `applied=true/durable=false`
 并只允许原目标重试保存。开始应用后的异常返回 `apply_ambiguous`，Web 经 exact reconcile 核对，普通 snapshot 不能解除未知写锁，也不重放写。音量滑条即时 preview，另有现役界面音效试听；恢复租约必须先于任一音量 setter 挂起，若第二个 setter
 或试听抛错则立即尝试双项回滚，回滚仍失败时保留首次基线并重挂 30 秒租约，供 timer、cancel 或 exact close 重试，不能留下无恢复机会的半应用音量。Host 偏好沿用 `UserPrefs` 并逐项即时保存/失败回滚；Web 偏好只聚合各消费者既有 localStorage key，
 不新造第二份配置，长驻模块在下一次 open 重读。点歌器的三项 Flash 权威规则与现有 Web 点歌器主题统一归入“本机与 Web”页；前者仍随底部 apply/save，后者仍沿用原 localStorage key。
@@ -1318,7 +1313,7 @@ bicycle、motorcycle、offroad；价格、驾驶门槛和说明从现役 `基建
 `--check`；后者实际再生并核对来源/工具、字节、尺寸、体积及精确文件集合。文本来源/工具按 UTF-8 LF 归一摘要，SWF/WebP/JAR 按原始字节绑定，避免 Git 换行策略造成假漂移。图片读取失败保留权益与购买操作。
 
 - AS2 snapshot 绑定车库根入口、稳定 world identity、存档 owner 与槽位。commit 在实际扣费前复验车辆身份、拥有状态、驾驶等级、余额和报价。已拥有返回 owned，无扣费或新增保存。
-- 一次扣费、车辆标志写入和货币播报后进入 save_pending；严格保存成功才返回 applied/saved。相同 token 重复提交返回回执，待保存重试只执行同槽保存。query 只读结果，未解决的购买在重开时继续恢复。
+- 首写前检查 `canBeginCheckpoint()` 并对同一存档 owner 标脏。一次扣费、车辆标志写入和货币播报后进入 `save_pending`。只有 `ui.garage_purchase_paid` 的操作、尝试与确认回执匹配才返回 applied/saved。确认未提交时只重试保存同一目标。结果未知只查原单，重开后继续恢复，旧连接不得向新面板回包。
 - Host/Web 沿用 `PanelPendingCallTracker` 与 `PanelRequestMux`；结果未知查询原 token，关闭不清除未解决事实。普通 snapshot 不得替换所选车辆，query 不得用另一辆车的回执解锁购买。
 - 车辆标志继续由现役地图、战备箱容量和材料商店/合成导航消费，不新增存档 schema 或另一套权益规则。
 

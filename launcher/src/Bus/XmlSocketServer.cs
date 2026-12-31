@@ -1124,7 +1124,12 @@ namespace CF7Launcher.Bus
         /// (原 connection 已被 AcceptLoop 替换). 返回 true 仅代表本地写入成功.
         /// </summary>
         public bool TrySendIfGen(string data, int expectedGen)
+            => TrySendIfGen(data, expectedGen, out _);
+
+        // Only a failure before Stream.Write proves this command was never sent.
+        internal bool TrySendIfGen(string data, int expectedGen, out bool writeStarted)
         {
+            writeStarted = false;
             lock (_clientLock)
             {
                 if (_generation != expectedGen) return false;
@@ -1132,6 +1137,7 @@ namespace CF7Launcher.Bus
                 try
                 {
                     byte[] bytes = Encoding.UTF8.GetBytes(data);
+                    writeStarted = true;
                     _stream.Write(bytes, 0, bytes.Length);
                     _stream.Flush();
                     return true;

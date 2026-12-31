@@ -109,7 +109,7 @@ function main(argv) {
     const observation = { schema: "cfn428.save-observation.v1", evidenceKind: "read_only_save_observation",
       slot: args.slot, artifacts,
       protectedSaves: Generic.captureSaveUniverse(root, process.env.APPDATA, args.slot),
-      save: readJson(path.join(root, "saves", args.slot + ".json")) };
+      save: CloneGuard.readExactSlot(root, args.slot).data };
     observation.owned = ownedAssets(observation.save);
     fs.mkdirSync(path.dirname(output), { recursive: true });
     fs.writeFileSync(output, JSON.stringify(observation, null, 2) + "\n", { flag: "wx" });

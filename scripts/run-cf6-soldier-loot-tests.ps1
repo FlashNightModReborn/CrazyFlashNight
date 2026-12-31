@@ -13,8 +13,8 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     -TemplateRelativePath 'scripts/test-runners/cf6-soldier-loot/TestLoader.as.template' `
     -SuiteRelativePaths @('scripts/类定义/org/flashNight/arki/scene/Cf6SoldierLootTest.as','scripts/类定义/org/flashNight/arki/item/RewardStashServiceTest.as') `
     -SuiteFqns @('org.flashNight.arki.scene.Cf6SoldierLootTest','org.flashNight.arki.item.RewardStashServiceTest') `
-    -AdditionalAsRelativePaths @('scripts/类定义/org/flashNight/arki/scene/Cf6SoldierLootFixture.as','scripts/类定义/org/flashNight/arki/scene/Cf6FixedActionsFixture.as') `
-    -ExpectedTracePatterns @('(?m)^Cf6SoldierLootTest: \d+ passed, 0 failed; isolated real save boundary\r?$','(?m)^RewardStashServiceTest Tests Passed: 198\r?$','(?m)^RewardStashServiceTest Tests Failed: 0\r?$') `
+    -AdditionalAsRelativePaths @('scripts/类定义/org/flashNight/neur/Server/test/ArchiveFixture.as','scripts/类定义/org/flashNight/neur/Server/test/LegacySettingsAdmissionFixture.as','scripts/类定义/org/flashNight/arki/scene/Cf6SoldierLootFixture.as','scripts/类定义/org/flashNight/arki/scene/Cf6FixedActionsFixture.as') `
+    -ExpectedTracePatterns @('(?m)^Cf6SoldierLootTest: \d+ passed, 0 failed; isolated archive transport\r?$','(?m)^RewardStashServiceTest Tests Passed: 209\r?$','(?m)^RewardStashServiceTest Tests Failed: 0\r?$') `
     -SuccessSummary 'Fixed soldier world pickup, legacy save faults and canonical reward stash regression' `
     -TimeoutSeconds $TimeoutSeconds -SkipCompile:$SkipCompile
 exit $LASTEXITCODE

@@ -2,7 +2,12 @@
 class org.flashNight.neur.Server.SaveSnapshotSchema {
     public static function validate(mydata:Object):Boolean {
         if (mydata == undefined) return false;
-        if (mydata.version != "3.0") return false;
+        if (mydata.version != "3.0" || mydata._store !== undefined) return false;
+        if (mydata.ext != null && !mapShape(mydata.ext)) return false;
+        if (mydata.others != null && !mapShape(mydata.others)) return false;
+        var stats:Object = mydata.others == null ? null : mydata.others.击杀统计;
+        if (stats != null && (!mapShape(stats) || (stats.byType != null && !mapShape(stats.byType))
+                || (stats.dropPRD != null && !mapShape(stats.dropPRD)))) return false;
         if (mydata.lastSaved == undefined) return false;
 
         // 数组槽位（unpackGameState 消费的最大索引+1）
@@ -10,34 +15,34 @@ class org.flashNight.neur.Server.SaveSnapshotSchema {
         if (mydata[0][0] == undefined || mydata[0][0] == null || String(mydata[0][0]).length == 0) return false;
         if (!validateGrowthData(mydata[0])) return false;
         if (!(mydata[1] instanceof Array) || mydata[1].length < 28) return false;
-        if (mydata[3] == undefined) return false;
+        if (!savedGrowthNumber(mydata[3], 0, true)) return false;
         if (!(mydata[4] instanceof Array) || mydata[4].length < 2) return false;
         if (!(mydata[5] instanceof Array)) return false;
         if (!(mydata[7] instanceof Array) || mydata[7].length < 5) return false;
 
         // 对象字段
-        if (mydata.inventory == undefined) return false;
-        if (mydata.inventory.背包 == undefined) return false;
-        if (mydata.inventory.装备栏 == undefined) return false;
-        if (mydata.inventory.药剂栏 == undefined) return false;
-        if (mydata.inventory.仓库 == undefined) return false;
-        if (mydata.inventory.战备箱 == undefined) return false;
-        if (mydata.collection == undefined) return false;
-        if (mydata.collection.材料 == undefined) return false;
-        if (mydata.collection.情报 == undefined) return false;
-        if (mydata.infrastructure == undefined) return false;
+        if (!container(mydata.inventory) || mydata.inventory instanceof Array) return false;
+        if (!container(mydata.inventory.背包)) return false;
+        if (!mapShape(mydata.inventory.装备栏)) return false;
+        if (!container(mydata.inventory.药剂栏)) return false;
+        if (!container(mydata.inventory.仓库)) return false;
+        if (!container(mydata.inventory.战备箱)) return false;
+        if (!container(mydata.collection) || mydata.collection instanceof Array) return false;
+        if (!mapShape(mydata.collection.材料)) return false;
+        if (!mapShape(mydata.collection.情报)) return false;
+        if (!mapShape(mydata.infrastructure)) return false;
 
         // 尾部字段校验 — 每个 loadFromMydata 消费的子字段都必须存在
-        if (mydata.tasks == undefined) return false;
-        if (mydata.tasks.tasks_to_do == undefined) return false;
-        if (mydata.tasks.tasks_finished == undefined) return false;
-        if (mydata.tasks.task_chains_progress == undefined) return false;
-        if (mydata.pets == undefined) return false;
-        if (mydata.pets.宠物信息 == undefined) return false;
-        if (mydata.pets.宠物领养限制 == undefined) return false;
-        if (mydata.shop == undefined) return false;
-        if (mydata.shop.商城已购买物品 == undefined) return false;
-        if (mydata.shop.商城购物车 == undefined) return false;
+        if (!container(mydata.tasks) || mydata.tasks instanceof Array) return false;
+        if (!container(mydata.tasks.tasks_to_do)) return false;
+        if (!mapShape(mydata.tasks.tasks_finished)) return false;
+        if (!mapShape(mydata.tasks.task_chains_progress)) return false;
+        if (!container(mydata.pets) || mydata.pets instanceof Array) return false;
+        if (!container(mydata.pets.宠物信息)) return false;
+        if (!savedGrowthNumber(mydata.pets.宠物领养限制, 0, true)) return false;
+        if (!container(mydata.shop) || mydata.shop instanceof Array) return false;
+        if (!container(mydata.shop.商城已购买物品)) return false;
+        if (!container(mydata.shop.商城购物车)) return false;
 
         return true;
     }
@@ -45,13 +50,44 @@ class org.flashNight.neur.Server.SaveSnapshotSchema {
     /**
      * 累计 XP 与已提交等级是独立事实。延迟成长允许 XP 超过多档阈值；
      * Lee/Cowboy 等固定角色也允许高等级、零 XP。校验不可据等级改写 XP。
-     * Lv/XP/SP 为安全整数；身价是既有 Base*Lv 派生量，仅要求有限非负整数。
+     * Lv/XP/SP、金钱及虚拟币为安全整数；身价是既有 Base*Lv 派生量，仅要求有限非负整数。
      * 兼容旧档数字字符串，不按等级推导 SP，也不强制存储身价与等级相等。
      */
     public static function validateGrowthData(character:Array):Boolean {
-        if (!(character instanceof Array) || character.length < 9) return false;
-        return savedGrowthNumber(character[3], 1, true) && savedGrowthNumber(character[4], 0, true)
+        if (!(character instanceof Array) || character.length < 10) return false;
+        return savedGrowthNumber(character[2], 0, true) && savedGrowthNumber(character[9], 0, true)
+            && savedGrowthNumber(character[3], 1, true) && savedGrowthNumber(character[4], 0, true)
             && savedGrowthNumber(character[6], 0, true) && savedGrowthNumber(character[8], 0, false);
+    }
+
+    // 旧 AMF 投影可能把空字典写成 []。非空数组不能猜成映射，也不能丢弃它的命名属性。
+    private static function mapShape(value:Object):Boolean {
+        return container(value) && (!(value instanceof Array) || (value.length == 0 && isEmptyOwnObject(value)));
+    }
+
+    public static function normalizeMaps(mydata:Object):Void {
+        if (mydata.ext == null || emptyMap(mydata.ext)) mydata.ext = {};
+        if (emptyMap(mydata.infrastructure)) mydata.infrastructure = {};
+        if (mydata.others == null || emptyMap(mydata.others)) mydata.others = {};
+        if (emptyMap(mydata.others.击杀统计)) mydata.others.击杀统计 = {};
+        var stats:Object = mydata.others.击杀统计;
+        if (stats != null) {
+            if (emptyMap(stats.byType)) stats.byType = {};
+            if (emptyMap(stats.dropPRD)) stats.dropPRD = {};
+        }
+        if (emptyMap(mydata.inventory.装备栏)) mydata.inventory.装备栏 = {};
+        if (emptyMap(mydata.collection.材料)) mydata.collection.材料 = {};
+        if (emptyMap(mydata.collection.情报)) mydata.collection.情报 = {};
+        if (emptyMap(mydata.tasks.tasks_finished)) mydata.tasks.tasks_finished = {};
+        if (emptyMap(mydata.tasks.task_chains_progress)) mydata.tasks.task_chains_progress = {};
+    }
+
+    private static function emptyMap(value:Object):Boolean {
+        return value instanceof Array && value.length == 0 && isEmptyOwnObject(value);
+    }
+
+    private static function container(value:Object):Boolean {
+        return value != null && typeof value == "object";
     }
 
     private static function savedGrowthNumber(value, minimum:Number, safeInteger:Boolean):Boolean {
@@ -88,14 +124,21 @@ class org.flashNight.neur.Server.SaveSnapshotSchema {
     }
 
     // 只处理传入数据的形状与扫描。候选、持久化、回滚和玩家上下文仍由 SaveManager 管理。
+    public static function drugCapacity(feature:Object):Number {
+        if (feature == null || feature.version == null) return 4;
+        var version:Number = Number(feature.version);
+        return !isNaN(version) && version >= 2 ? 8 : 4;
+    }
+
+    public static function drugSlot(key:String, maxExclusive:Number):Boolean {
+        var index:Number = Number(key);
+        return !isNaN(index) && Math.floor(index) == index && index >= 0
+            && index < maxExclusive && String(index) == key;
+    }
+
     public static function hasOnlyCanonicalDrugSlots(raw:Object, maxExclusive:Number):Boolean {
         for (var key:String in raw) {
-            var index:Number = Number(key);
-            if (isNaN(index) || Math.floor(index) != index
-                    || index < 0 || index >= maxExclusive
-                    || String(index) != key) {
-                return false;
-            }
+            if (!drugSlot(key, maxExclusive)) return false;
         }
         return true;
     }
@@ -106,12 +149,19 @@ class org.flashNight.neur.Server.SaveSnapshotSchema {
      * length==0 判空失效，空槽被当占用，买/领养报 slots_full。这里只把“空对象”
      * 修复为 []；带键非数组保持原样，交消费方按既有语义处理。字段集与 launcher
      * C# SaveMigrator.NormalizeTaskArray / NormalizePetSlot 的空槽修复对齐。
-     * SOL migrate 与 Protocol 2 _applyCore 共用；返回是否有变更。
+     * 读入时原地修复，返回是否有变更。
      */
     public static function normalizeTaskAndPetShapes(mydata:Object):Boolean {
         var changed:Boolean = false;
         var tasks:Object = mydata.tasks;
         if (tasks != undefined && tasks != null && typeof tasks == "object") {
+            // UpdateTaskProgress 会把缺失的主线置零，随后完整性修复会删除后续任务。
+            // 在任务系统接管前补齐旧槽；明确的 0 是有效进度。
+            if (tasks.task_chains_progress != null && tasks.task_chains_progress.主线 == null
+                    && savedGrowthNumber(mydata[3],0,true)) {
+                tasks.task_chains_progress.主线 = mydata[3];
+                changed = true;
+            }
             var repairedTasks:Object = repairEmptyArrayShape(tasks.tasks_to_do);
             if (repairedTasks.changed) {
                 tasks.tasks_to_do = repairedTasks.value;
@@ -166,65 +216,6 @@ class org.flashNight.neur.Server.SaveSnapshotSchema {
     private static function isEmptyOwnObject(value:Object):Boolean {
         for (var key:String in value) return false;
         return true;
-    }
-
-    private static function hasTaskEntries(value:Object):Boolean {
-        if (value == undefined) return false;
-        if (value.length != undefined) {
-            return value.length > 0;
-        }
-        for (var key:String in value) {
-            return true;
-        }
-        return false;
-    }
-
-    public static function preferTaskLayer(primary:Object, fallback:Object, defaultValue:Object):Object {
-        if (primary != undefined) {
-            if (hasTaskEntries(primary) || fallback == undefined || !hasTaskEntries(fallback)) {
-                return primary;
-            }
-        }
-        if (fallback != undefined) return fallback;
-        return defaultValue;
-    }
-
-    public static function hasListEntries(value:Object):Boolean {
-        return value != undefined && value.length != undefined && value.length > 0;
-    }
-
-    public static function preferListLayer(primary:Object, fallback:Object, defaultValue:Object):Object {
-        if (primary != undefined) {
-            if (hasListEntries(primary) || fallback == undefined || !hasListEntries(fallback)) {
-                return primary;
-            }
-        }
-        if (fallback != undefined) return fallback;
-        return defaultValue;
-    }
-
-    public static function hasPetEntries(value:Object):Boolean {
-        if (value == undefined || value.length == undefined) return false;
-        for (var i:Number = 0; i < value.length; i++) {
-            var pet:Object = value[i];
-            if (pet == undefined) continue;
-            if (pet.length != undefined) {
-                if (pet.length > 0) return true;
-            } else if (hasTaskEntries(pet)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public static function preferPetsInfoLayer(primary:Object, fallback:Object, defaultValue:Object):Object {
-        if (primary != undefined) {
-            if (hasPetEntries(primary) || fallback == undefined || !hasPetEntries(fallback)) {
-                return primary;
-            }
-        }
-        if (fallback != undefined) return fallback;
-        return defaultValue;
     }
 
     public static function defaultPetsInfo():Array {

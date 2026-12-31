@@ -1,11 +1,19 @@
-# Settings 候选冷恢复探针
+# Settings 候选冷读探针
 
-在独立进程加载指定候选的真实 Core 和 Rust SOL parser，读取本轮 `cf7_env_set_<20位nonce>` 原生测试槽并执行其 Settings recovery gate。只写传入的隔离 journal 副本和证据目录；不启动游戏，不发送 apply/save，不改原始 SOL，也不代表完整 UI 回滚或所有旧 writer 均受门控制。
+本工具只在新建的随机测试目录创建 JSON，启动候选的完整性校验入口，再按步骤用独立进程加载候选自己的 Core 和依赖。不会读取玩家目录或启动游戏。主入口见 [CFN-499 原生验收](../cfn499/run-native.ps1) 的 Candidate 阶段。
 
-先用候选自身入口验证完整 runtime，再用仓库锁定 SDK 构建本工具，传入 `-p:CandidateRoot=<绝对候选路径>`。运行参数依次是候选根、`prepare-settings-sol-fixture.js` 生成的 `fixture.json`、该 fixture 证据目录内的独立 journal 副本、尚不存在的输出目录。
+## 单独复核
 
-每个旧／新候选和状态组合使用新进程。报告记录实际 Core 路径、MVID、Core/parser SHA、候选 identity/closure、原始 SOL 前后 SHA、receipt、journal 状态和准入结果。`status=observed` 只说明观测完成；调用方必须按 unknown、exact proof、future schema 等具体合同判断 allowed/mayWrite，不把进程退出 0 当兼容通过。保留全部失败和不兼容报告。
+用仓库锁定的 SDK 构建 `dotnet build tools/settings-recovery-smoke/SettingsRecovery.Smoke.csproj -c Release`。输出目录须尚不存在，两个候选分别提供原始完整包。运行
 
-`node tools/settings-recovery-smoke/run-compatibility.js <锁定dotnet路径> <fixture.json> <新候选> <待核旧候选>` 运行五组新→旧→新原生冷恢复，并补充两组带原始未决 journal 直接进入旧候选的向量。每组仅改独立 journal 副本，原生 SOL 和原 fixture journal 不变。
+```powershell
+node tools/settings-recovery-smoke/run-compatibility.js $dotnet $newEvidencePath $currentCandidate $olderCandidate
+```
 
-第八组把真实 Rust 解析结果深复制后，在内存中派生“未来 receipt schema + 无法规范化的设置正文”，交给各候选的真实 raw reader/recovery gate。它明确标为 parser 边界注入，保留派生 JSON 与源 SHA，不改原 SOL、不冒充真实 flush。发现旧候选错误放行时矩阵返回 `incompatible`；该旧候选不可用于业务回滚。全部向量均不代签完整 UI 回滚。
+只有单个候选时可显式以 `--current-only` 替代最后一项，成功只标记 `current_passed`。完整矩阵按新、旧、新，再按旧、新顺序检查同一份不可改动的测试文件。缺少 JSON 能力或观测不符合约定的旧候选标记 `incompatible` 并非零退出。运行或完整性校验失败会保留 `failed` 报告。任一失败均不可作为业务回滚依据。
+
+## 证据范围
+
+- 以 [设置合同](../../launcher/contracts/settings-authority.v2.json) 的固定向量构造测试角色，由当前候选的 JsonSaveStore.Create 写盘。独立解析磁盘原始 JSON，对照 ArchiveBootstrapTest 的 TTI Benelli M4 合成弹药、过填与已支付余量，再核对整个角色快照。冷读只允许确认当前配置 `cold_read_current`，不得认领旧操作。非规范缩放值只允许 `none`。换角色时确认、身份和会话均须重置。
+- 未来或非整数回执版本先验证当前候选拒绝写入且无文件，再按 [Host 测试](../../launcher/tests/Save/SettingsRecoveryGateTests.cs) 的 SeedPriorVersion 写入隔离的既存文件，核对拒读原因。有效旧文件使用同一编码作为正对照。另测无文件与损坏文件。每个读进程启动前后核对 JSON 字节摘要，检查准入和缓存结果。
+- 汇总位于 `report.json`，每个测试子目录保存逐进程日志、路径、PID、Core MVID 与摘要、候选元数据和准入结果。单次 `observed` 只记录观测，须查看汇总判定。原始 SOL 的单向导入由 Host 的 LegacySaveImporterTests 独立验证。CS6、UI 重启、真实游戏旅程与线上回滚仍需各自取证。

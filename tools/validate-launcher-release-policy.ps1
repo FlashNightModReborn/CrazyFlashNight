@@ -456,7 +456,7 @@ function Get-Cf7ProductionChecks {
         -Arguments @((Join-Path $ProjectRoot 'tools\import-buff-icons.py'), '--check') -WorkingDirectory $ProjectRoot
     $checks += New-Cf7RequiredPathsCheck -Name 'required-launcher-data-assets' `
         -Root (Join-Path $ProjectRoot 'launcher\data') `
-        -Paths @('save_repair_dict.json', 'save_schema.json', 'guidance-catalog.json', 'tutorial-journeys.json', 'scene-transition\catalog.manifest.json')
+        -Paths @('save_repair_dict.json', 'guidance-catalog.json', 'tutorial-journeys.json', 'scene-transition\catalog.manifest.json')
     $checks += New-Cf7RequiredPathsCheck -Name 'required-font-runtime-assets' `
         -Root (Join-Path $ProjectRoot 'fonts') `
         -Paths @(

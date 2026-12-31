@@ -34,7 +34,7 @@ class org.flashNight.arki.unit.Action.Huofeng.HuofengEquipmentResetTest {
             if(!suite.check(current.success===true,"Huofeng ready actor opens real CharacterBuild session")) return;
             current=CharacterBuildService.execute("equipEquipment",fixture.equipmentMutationParams("equipEquipment",panel,current,"长枪",0));
             if(!suite.check(current.success===true,"Huofeng actor commits a normal longgun replacement")) return;
-            var result:Object=CharacterBuildService.finalize(current.sessionGeneration,current.loadoutRevision,false);
+            var result:Object=suite.finalizeAndResolve(current);
             if(!suite.check(result.success===true,"weapon replacement completes the entire player lifecycle")) return;
             suite.check(HuofengRunState.forUnit(hero)===state && state.tier==2 && state.equipmentEpoch==epoch,
                 "full weapon rebuild preserves Nirvana tier and armor eligibility");
@@ -50,7 +50,7 @@ class org.flashNight.arki.unit.Action.Huofeng.HuofengEquipmentResetTest {
             for(i=0;i<_root.物品栏.背包.capacity;i++) if(_root.物品栏.背包.items[String(i)]===chest) roundtripIndex=i;
             current=CharacterBuildService.execute("equipEquipment",fixture.equipmentMutationParams("equipEquipment",panel,current,"上装装备",roundtripIndex));
             if(!suite.check(current.success===true,"same panel can re-equip the identical armor before refresh")) return;
-            result=CharacterBuildService.finalize(current.sessionGeneration,current.loadoutRevision,false);
+            result=suite.finalizeAndResolve(current);
             suite.check(result.success===true && HuofengRules.hasFivePieces(hero) && state.tier==0,
                 "A-empty-A in a single panel cannot preserve a paid Nirvana tier");
             state.tier=2;state.pendingNirvanaTier=2;state.pendingReviveSequence=7;epoch=state.equipmentEpoch;
@@ -69,7 +69,7 @@ class org.flashNight.arki.unit.Action.Huofeng.HuofengEquipmentResetTest {
             current=CharacterBuildService.execute("snapshot",fixture.wireParams(panel,panel+".after-rollback"));
             current=CharacterBuildService.execute("unequipEquipment",fixture.equipmentMutationParams("unequipEquipment",panel,current,"上装装备",undefined));
             if(!suite.check(current.success===true,"one armor removal commits through the real inventory owner")) return;
-            result=CharacterBuildService.finalize(current.sessionGeneration,current.loadoutRevision,false);
+            result=suite.finalizeAndResolve(current);
             suite.diagnostic("huofeng_equipment_reset",result);
             if(!suite.check(result.success===true && hero.__playerStatFullReady===hero.__playerStatBody,
                 "armor removal completes canonical and numeric readiness")) return;
@@ -84,10 +84,10 @@ class org.flashNight.arki.unit.Action.Huofeng.HuofengEquipmentResetTest {
             current=CharacterBuildService.execute("snapshot",fixture.wireParams(panel,panel+".open"));
             current=CharacterBuildService.execute("equipEquipment",fixture.equipmentMutationParams("equipEquipment",panel,current,"上装装备",index));
             if(!suite.check(current.success===true,"exact chest can be re-equipped normally")) return;
-            result=CharacterBuildService.finalize(current.sessionGeneration,current.loadoutRevision,false);
+            result=suite.finalizeAndResolve(current);
             suite.check(result.success===true && HuofengRules.hasFivePieces(hero) && HuofengRunState.forUnit(hero)===state && state.tier==0,
                 "full re-equip keeps Nirvana empty until a new paid revival");
-            suite.check(suite.callbacks.state.saveCalls==4,"four completed builds each persist once in the memory port");
+            suite.check(suite.archive.count==4,"four completed builds each persist once in the memory port");
         } finally {items.itemDataDict=oldData;items.equipmentDict=oldEquipment;}
     }
 }

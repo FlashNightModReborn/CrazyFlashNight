@@ -281,48 +281,8 @@ var KShop = (function() {
     function copyFallback(code, verb, fallback) { return typeof PlayerCopy !== 'undefined' && PlayerCopy ? PlayerCopy.text(code, {domain:'kshop', verb:verb, fallback:fallback}) : fallback; }
     function messageForError(scope, error, result) {
         var code = error || 'unknown';
-        if (scope === 'checkout') {
-            if (code === 'insufficient_kpoints') return 'K点不足！';
-            if (code === 'inventory_full') return '背包容量不足，整单未扣款。';
-            if (code === 'destination_full') return '对应收集项已达持有上限，整单未扣款。';
-            if (code === 'invalid_quantity') return '购买数量超过当前商品上限，请按目录提示调整。';
-            if (code === 'stale_state') return '商品、余额或背包状态已变化，请重新核对。';
-            if (code === 'busy') return '商城正在处理上一项操作，请稍后再试。';
-            if (code === 'timeout' || code === 'client_timeout' || code === 'reconcile_required') return '结账结果不确定，已刷新商城状态，不会自动重试。';
-            if (code === 'disconnected') return '商城连接已断开，结账不会自动重试。';
-            if (typeof console !== 'undefined' && console.warn) console.warn('[KShop checkout]', code);
-            return copyFallback(code, '购买', '购买失败，请重试。');
-        }
-        if (scope === 'claim') {
-            if (code === 'inventory_full') return '物品栏已满，无法领取！';
-            if (code === 'destination_full') return '对应收集项已达持有上限，暂时无法领取！';
-            if (code === 'acquire_failed') return '背包空间不足，无法领取！';
-            if (code === 'item_not_found') return '商品不存在或已被领取。';
-            if (code === 'stale_state') return '待领取列表已变化，已刷新。';
-            if (code === 'busy') return '商城正在处理上一项操作，请稍后再试。';
-            if (code === 'timeout' || code === 'client_timeout' || code === 'reconcile_required') return '领取结果不确定，已刷新已购买列表，未自动领取。';
-            if (code === 'disconnected') return '商城连接已断开，领取不会自动重试。';
-            if (typeof console !== 'undefined' && console.warn) console.warn('[KShop claim]', code);
-            return copyFallback(code, '领取', '领取失败，请重试。');
-        }
-        if (scope === 'claimBatch') {
-            if (code === 'inventory_full') return '物品栏已满，整批未领取！';
-            if (code === 'destination_full') return '对应收集项已达持有上限，整批未领取！';
-            if (code === 'acquire_failed') return '背包空间不足，整批未领取！';
-            if (code === 'unknown_row' || code === 'stale_state') return '待领取列表已变化，已刷新，请重新勾选。';
-            if (code === 'row_duplicate' || code === 'row_order_invalid'
-                    || code === 'invalid_payload' || code === 'invalid_operation_id'
-                    || code === 'unsupported_version') return '批量请求不合法，请刷新后重新勾选。';
-            if (code === 'purchased_identity_collision') return '待领取列表数据冲突，整批未领取。';
-            if (code === 'operation_conflict') return '同一批次号对应了不同请求，未重复领取。';
-            if (code === 'batch_receipt_ledger_full') return '批量领取账本已满，请改用单项领取。';
-            if (code === 'batch_lane_quarantined') return '批量领取账本数据异常，仅批量停用，单项领取仍可用。';
-            if (code === 'busy') return '商城正在处理上一项操作，请稍后再试。';
-            if (code === 'timeout' || code === 'client_timeout' || code === 'reconcile_required') return '批量领取结果不确定，已刷新已购买列表，未自动重试。';
-            if (code === 'disconnected') return '商城连接已断开，批量领取不会自动重试。';
-            if (typeof console !== 'undefined' && console.warn) console.warn('[KShop claimBatch]', code);
-            return copyFallback(code, '批量领取', '批量领取失败，请重试。');
-        }
+        var trade = KShopCatalogPresenter.tradeMessage(scope, code, copyFallback);
+        if (trade) return trade;
         if (scope === 'load') {
             if (code === 'invalid_legacy_cart') return '历史购物车含有无法恢复的商品记录，已保留原购物车。';
             if (code === 'timeout' || code === 'client_timeout') return '连接响应超时，请稍后重试';
@@ -381,7 +341,7 @@ var KShop = (function() {
             if (cmd === 'checkoutPreview' && sanitized.success === true) {
                 _protocolCheckoutPreview = JSON.parse(JSON.stringify(sanitized));
             }
-            if (typeof callback === 'function') callback(sanitized);
+            if (typeof callback === 'function') callback(sanitized, undefined, response && response.callId);
         });
     }
 
@@ -487,8 +447,9 @@ var KShop = (function() {
             else _workbenchShell.setStatus('已同步', 'ready');
         }
         if (state && state.reconcileBlocked) {
-            showSaveFailedDialog(state.refreshDeferred ? '交易已完成，商城目录刷新失败' : '商城状态同步失败，请先重试',
-                true, state.refreshDeferred);
+            showSaveFailedDialog(state.refreshDeferred ? '交易已完成，商城目录刷新失败' :
+                (state.tradePending ? '上一笔交易仍在确认' : '商城状态同步失败，请先重试'),
+                true, state.refreshDeferred, state.tradePending);
         }
         _procurementNavigation.refreshControls();
     }
@@ -826,6 +787,11 @@ var KShop = (function() {
         if (_loadingEl) _loadingEl.style.display = '';
         if (_grid) _grid.style.opacity = '0.3';
 
+        loadShopSnapshot();
+    }
+
+    function loadShopSnapshot() {
+        _loading = true;
         requestShop('bulkQuery', {}, function(resp) {
             if (!isKShopOpen()) return;
             _loading = false;
@@ -844,7 +810,11 @@ var KShop = (function() {
             } else {
                 _shopReady = false;
                 refreshWriteControls(_writeCoordinator.debugState());
-                toast('商城加载失败：' + messageForError('load', resp.error || 'invalid_response'), 'error', {code:resp.error || 'invalid_response', domain:'kshop'});
+                if (resp.error === 'commit_pending' || resp.error === 'busy' || resp.error === 'reconcile_required') {
+                    showSaveFailedDialog('上一笔交易仍在确认', true, false, true, true);
+                } else {
+                    toast('商城加载失败：' + messageForError('load', resp.error || 'invalid_response'), 'error', {code:resp.error || 'invalid_response', domain:'kshop'});
+                }
             }
         });
     }
@@ -1118,13 +1088,16 @@ var KShop = (function() {
         _tooltipPresenter.hide();
     }
 
-    function showSaveFailedDialog(msg, timeoutMode, committed) {
+    function showSaveFailedDialog(msg, timeoutMode, committed, tradePending, reload) {
         var A = typeof window !== 'undefined' ? window.BootstrapAudio : null;
         if (A && typeof A.cue === 'function') A.cue('open');
         var actions = [
             {
                 id: 'retry', label: committed ? '重新刷新目录' : '确认结果', primary: true, audioCue: 'select',
-                onSelect: function() { if (!_writeCoordinator.retryReconcile()) requestClose(); }
+                onSelect: function() {
+                    if (reload) { loadShopSnapshot(); return; }
+                    if (!_writeCoordinator.retryReconcile()) requestClose();
+                }
             }
         ];
         if (!timeoutMode) {
@@ -1137,8 +1110,10 @@ var KShop = (function() {
             kicker: '',
             title: msg,
             message: committed ? '刷新目录后可以继续购买或领取。' :
-                (timeoutMode ? '购物车状态暂时无法确认。' : '可以重新同步，或返回继续购物。'),
-            detail: committed ? '重新刷新只会读取最新商城状态。' : '强制关闭可能丢失尚未保存的购物车修改。',
+                (tradePending ? '核对完成前，暂时不能再次购买或领取。' :
+                    (timeoutMode ? '购物车状态暂时无法确认。' : '可以重新同步，或返回继续购物。')),
+            detail: committed ? '重新刷新只会读取最新商城状态。' :
+                (tradePending ? '核对只查询原交易。关闭后可以重新打开商城继续核对。' : '强制关闭可能丢失尚未保存的购物车修改。'),
             actions: actions
         });
     }

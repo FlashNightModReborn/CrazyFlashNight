@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
+const { randomUUID } = require('node:crypto');
 const { findRepoRoot } = require('./harness-orchestrator');
 const { snapshotPlayerSaves, verifyPlayerSavesUnchanged } = require('./player-save-guard');
 
@@ -92,7 +93,7 @@ async function run() {
 
   const client = new McpStdioClient(root);
   client.start();
-  const slot = 'cf7_agent_harness_e2e_v1';
+  const slot = 'cf7_agent_e2e_' + randomUUID().replaceAll('-', '').slice(0, 16);
 
   try {
     const init = await client.request('initialize', { protocolVersion: '2025-03-26' });
@@ -103,9 +104,10 @@ async function run() {
 
     const listRes = await client.callTool('cf7_save_list', {});
     assert.ok(listRes.data.slots.length > 0, 'Expected at least one save template in saves/');
-    const preferred = listRes.data.slots.find((s) => s.slot === 'cf7_agent_equipment_b_seed_1115')
-      || listRes.data.slots.find((s) => !s.corrupt && s.roleName)
-      || listRes.data.slots[0];
+    const templates = listRes.data.slots.filter(s => s.cloneable);
+    const preferred = templates.find(s => s.slot === 'cf7_agent_equipment_b_seed_1115')
+      || templates.find(s => s.isAgentSlot) || templates[0];
+    assert.ok(preferred, 'No eligible character snapshot; keep active book runs untouched');
     console.log(`[E2E] Cloning template slot: ${preferred.slot} -> ${slot}`);
 
     const cloneRes = await client.callTool('cf7_save_clone', {
@@ -239,7 +241,8 @@ async function run() {
       assert.equal(finalExit.data.playerSaveIntegrity.ok, true, JSON.stringify(finalExit.data.playerSaveIntegrity.violations));
     }
 
-    await client.callTool('cf7_save_delete', { slot });
+    const removed = await client.callTool('cf7_save_delete', { slot });
+    assert.equal(removed.data.ok, true, 'confirmed clone cleanup failed');
     if (fs.existsSync(path.join(root, 'tmp', 'agent-harness', 'e2e-workbench.png'))) {
       fs.unlinkSync(path.join(root, 'tmp', 'agent-harness', 'e2e-workbench.png'));
     }
@@ -248,7 +251,6 @@ async function run() {
     assert.equal(integrity.ok, true, `Player save tampering detected: ${JSON.stringify(integrity.violations)}`);
     console.log(`[E2E] ALL PASSED! Checked ${integrity.checkedFiles} protected player save files: 0 violations.`);
   } finally {
-    try { await client.callTool('cf7_save_delete', { slot }); } catch (_) {}
     await client.stop();
   }
 }

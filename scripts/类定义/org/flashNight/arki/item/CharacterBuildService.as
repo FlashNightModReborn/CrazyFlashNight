@@ -133,7 +133,6 @@ class org.flashNight.arki.item.CharacterBuildService {
 
     private static function handle(commandName:String, params:Object):Void {
         var response:Object = execute(commandName, params);
-        response.task = "loadout_response";
         sendResponse(response);
     }
 
@@ -142,12 +141,11 @@ class org.flashNight.arki.item.CharacterBuildService {
      */
     private static function handleRecoverDetach(params:Object):Void {
         var response:Object = recoverDetach(params);
-        response.task = "loadout_response";
         sendResponse(response);
     }
 
     /**
-     * 同步生产协议入口，同时供 focused TestLoader 验证 envelope。
+     * 已受理的 finalize 在提交收敛后回复，其他命令同步返回。
      */
     public static function execute(commandName:String, params:Object):Object {
         if (root().__characterExitSeal != null) return commonResponse(commandName, params, fail("exit_pending"));
@@ -181,6 +179,7 @@ class org.flashNight.arki.item.CharacterBuildService {
         } else {
             result = fail("unsupported_cmd");
         }
+        if (result == null && commandName == "finalize") return null;
         return commonResponse(commandName, params, result);
     }
 
@@ -191,6 +190,7 @@ class org.flashNight.arki.item.CharacterBuildService {
      * 不属于准入前置。不得在这里铸造 generation、建立 session 或捕获 authority。
      */
     public static function canOpenPanel():Boolean {
+        if (_writeInProgress) return false;
         if (org.flashNight.arki.scene.Cf6ActorRefreshPolicy.blocks(root())) return false;
         var resolved:Object = resolveContainers();
         if (!resolved.success || readRevision(resolved.drugs) < 0) {
@@ -231,6 +231,7 @@ class org.flashNight.arki.item.CharacterBuildService {
      * 建立新的观察基线。重复 open 必须铸造新 generation，旧命令立即失效。
      */
     public static function open():Object {
+        if (_writeInProgress) return fail("write_busy");
         if (root().__characterExitSeal != null) return fail("exit_pending");
         // A temporary presentation refusal cannot retire an existing recovery/session owner.
         if (org.flashNight.arki.scene.Cf6ActorRefreshPolicy.blocks(root())) return fail("live_unavailable");
@@ -586,37 +587,61 @@ class org.flashNight.arki.item.CharacterBuildService {
     }
 
     /**
-     * 生产默认读取 SaveManager.hasPendingChanges()/flushNow()；focused fixture
-     * 可注入同形 Boolean port。false 是明确失败，非 Boolean/throw 是 unknown。
-     * 成功后只保存最近一次 exact generation/revision proof 供丢包重试。
+     * 干净会话可以同步关闭。脏会话返回 null，保留原 generation 与 pause，
+     * 只在本次提交收敛后调用 done。断连重试只重放同一代的成功回执。
      */
     public static function finalize(expectedGeneration:Number,
-                                    expectedLoadoutRevision:Number,recover:Boolean):Object {
+                                   expectedLoadoutRevision:Number, recover:Boolean, done:Function):Object {
         if (root().__characterExitSeal != null) return fail("exit_pending");
-        var replay:Object = replayFinalizeReceipt(
-            expectedGeneration, expectedLoadoutRevision);
+        if (_writeInProgress) return fail("write_busy");
+        var replay:Object = replayFinalizeReceipt(expectedGeneration, expectedLoadoutRevision);
         if (replay != null) return replay;
-
-        var live:Object = flushLive(expectedGeneration, expectedLoadoutRevision,recover);
+        var sm:org.flashNight.neur.Server.SaveManager = org.flashNight.neur.Server.SaveManager.getInstance();
+        if (sm.hasProtectedCommit() || sm.hasRewardCommitPending()) return fail("write_busy");
+        var live:Object = flushLive(expectedGeneration, expectedLoadoutRevision, recover);
         if (!live.success) return finalizeFailure(live, false);
-        var globalDirty:Object = invokeBoolean("isGlobalDirty");
-        if (!globalDirty.known) {
+        var dirty;
+        try { dirty = sm.hasPendingChanges(); }
+        catch (readError) { return finalizeFailure(fail("needs_reconcile"), live.changed); }
+        if (dirty === false) {
+            _active = false;
+            return rememberFinalizeSuccess(expectedGeneration, expectedLoadoutRevision, live.changed, false);
+        }
+        if (dirty !== true) return finalizeFailure(fail("needs_reconcile"), live.changed);
+        var context:Object = {generation:expectedGeneration, revision:expectedLoadoutRevision,
+            drug:_drugRevision, lease:_capturedPauseLease, changed:live.changed, done:done};
+        _writeInProgress = true;
+        try {
+            if (sm.checkpoint("character_build.finalize", {kind:"asset", context:context,
+                    operationId:"build." + expectedGeneration + "." + expectedLoadoutRevision,
+                    attempt:1, done:finishFinalize}) == "pending") return null;
+        } catch (writeError) {
+            _writeInProgress = false;
             return finalizeFailure(fail("needs_reconcile"), live.changed);
         }
-        var persistenceChanged:Boolean = false;
-        if (globalDirty.value) {
-            var saveResult:Object = invokeBoolean("flushNow");
-            if (!saveResult.known) {
-                return finalizeFailure(fail("needs_reconcile"), live.changed);
+        _writeInProgress = false;
+        return finalizeFailure(fail("flush_failed"), live.changed);
+    }
+
+    private static function finishFinalize(status:String, proof:Object, c:Object):Void {
+        if (!_writeInProgress || _sessionGeneration !== c.generation) return;
+        var result:Object;
+        try {
+            var sync:Object = synchronize(c.generation);
+            if (status == "confirmed" && proof.covered === true && sync.success
+                    && _loadoutRevision === c.revision && _liveRevision === c.revision
+                    && !_liveRefreshDirty && _drugRevision === c.drug && c.lease === _capturedPauseLease
+                    && c.lease === root()._webPanelPauseLease) {
+                _active = false;
+                result = rememberFinalizeSuccess(c.generation, c.revision, c.changed, true);
+            } else {
+                result = finalizeFailure(fail(status == "not_committed"
+                    ? "flush_failed" : "needs_reconcile"), c.changed);
             }
-            if (!saveResult.value) {
-                return finalizeFailure(fail("flush_failed"), live.changed);
-            }
-            persistenceChanged = true;
-        }
-        _active = false;
-        return rememberFinalizeSuccess(expectedGeneration,
-            expectedLoadoutRevision, live.changed, persistenceChanged);
+        } catch (error) {
+            result = finalizeFailure(fail("needs_reconcile"), c.changed);
+        } finally { _writeInProgress = false; }
+        if (typeof c.done == "function" && proof.replyLive === true) c.done(result);
     }
 
     /**
@@ -705,8 +730,8 @@ class org.flashNight.arki.item.CharacterBuildService {
                 return commonRecoveryResponse(params,
                     recoveryFailure("stale_session"));
             }
-            return commonRecoveryResponse(params,
-                recoverExactAuthority());
+            var recovered:Object = recoverExactAuthority(params);
+            return recovered == null ? null : commonRecoveryResponse(params, recovered);
         }
 
         if (authorityPresent) {
@@ -721,10 +746,11 @@ class org.flashNight.arki.item.CharacterBuildService {
             recoverAbsentAuthority());
     }
 
-    private static function recoverExactAuthority():Object {
+    private static function recoverExactAuthority(params:Object):Object {
         var settle:Object = null;
         if (_capturedPauseLease !== undefined) {
-            settle = settleCapturedPause("host_recover_detach");
+            settle = settleCapturedPause("host_recover_detach", params);
+            if (settle == null) return null;
             if (settle == null || settle.success !== true) {
                 return recoveryFailure(settle == null
                     || settle.error == undefined
@@ -838,7 +864,7 @@ class org.flashNight.arki.item.CharacterBuildService {
         return response;
     }
 
-    private static function settleCapturedPause(reason:String):Object {
+    private static function settleCapturedPause(reason:String, params:Object):Object {
         var r:Object = root();
         var captured = _capturedPauseLease;
         if (r._webPanelPauseLease !== captured) {
@@ -850,7 +876,8 @@ class org.flashNight.arki.item.CharacterBuildService {
             };
         }
 
-        var resolved:Object = resolvePauseFinalizeProof(reason,true);
+        var resolved:Object = resolvePauseFinalizeProof(reason,true,params);
+        if (resolved == null) return null;
         if (!resolved.success) return resolved;
         var proof:Object = resolved.proof;
         if (r._webPanelPauseLease !== captured) {
@@ -921,7 +948,7 @@ class org.flashNight.arki.item.CharacterBuildService {
     }
 
     private static function resolvePauseFinalizeProof(
-        reason:String, recover:Boolean):Object {
+        reason:String, recover:Boolean, params:Object):Object {
         var proof:Object;
         if (_active) {
             var sync:Object = synchronize(_sessionGeneration);
@@ -933,8 +960,20 @@ class org.flashNight.arki.item.CharacterBuildService {
                     reason:reason
                 };
             }
-            proof = finalize(
-                _sessionGeneration, sync.loadoutRevision, recover);
+            var resume:Function;
+            if (recover) resume = function(result:Object):Void {
+                if (result.success) {
+                    CharacterBuildService.handleRecoverDetach(params);
+                } else {
+                    CharacterBuildService.sendResponse(CharacterBuildService.commonRecoveryResponse(
+                        params, CharacterBuildService.recoveryFailure(result.error)));
+                }
+            };
+            proof = finalize(_sessionGeneration, sync.loadoutRevision, recover, resume);
+            if (proof == null) {
+                if (recover) return null;
+                return {handled:true, success:false, error:"write_busy", reason:reason};
+            }
         } else if (_finalizeReceipt != null) {
             proof = replayFinalizeReceipt(
                 _finalizeReceipt.generation,
@@ -1433,6 +1472,10 @@ class org.flashNight.arki.item.CharacterBuildService {
         if (!current.success) return current;
         var r:Object = root();
         if (r.存档系统 == null) return fail("service_not_ready");
+        if (_exitOwner == null || _exitOwner.owner !== r.存档系统 || _exitOwner.slot !== r.savePath)
+            return fail("stale_session");
+        if (!org.flashNight.neur.Server.SaveManager.getInstance().canAcceptAssetCommand(r.存档系统))
+            return fail("write_busy");
 
         if (commandName == "equipEquipment") {
             return mutateEquipEquipment(params);
@@ -1993,7 +2036,7 @@ class org.flashNight.arki.item.CharacterBuildService {
     }
 
     public static function persistedExit(params:Object):Object {
-        return org.flashNight.arki.item.CharacterBuildExit.handle(_exitOwner, root(), params, exitEligible);
+        return org.flashNight.arki.item.CharacterBuildExit.handle(_exitOwner, root(), params, exitEligible, sendResponse);
     }
 
     private static function publishCommittedPlan(plan:Object):Void {
@@ -2243,7 +2286,7 @@ class org.flashNight.arki.item.CharacterBuildService {
     }
 
     private static function markSaveDirty():Void {
-        root().存档系统.dirtyMark = true;
+        org.flashNight.neur.Server.SaveManager.markDirtyForOwner(root().存档系统);
     }
 
     private static function slotIndex(slotKey:String):Number {
@@ -2563,7 +2606,9 @@ class org.flashNight.arki.item.CharacterBuildService {
         var identity:Object = panelGate(String(params.panelInstanceId));
         if (!identity.success) return identity;
         return finalize(Number(params.sessionGeneration),
-            Number(params.expectedLoadoutRevision),params.recoverProjection===true);
+            Number(params.expectedLoadoutRevision),params.recoverProjection===true, function(result:Object):Void {
+                CharacterBuildService.sendResponse(CharacterBuildService.commonResponse("finalize",params,result));
+            });
     }
 
     private static function attachSnapshotProjection(
@@ -3269,6 +3314,7 @@ class org.flashNight.arki.item.CharacterBuildService {
     }
 
     private static function sendResponse(response:Object):Void {
+        if (response == null) return;
         var r:Object = root();
         if (r.server == undefined
                 || typeof r.server.sendSocketMessage != "function") return;
@@ -3369,33 +3415,6 @@ class org.flashNight.arki.item.CharacterBuildService {
         _panelInstanceId = "";
         _finalizeReceipt = null;
         return inactiveFail(errorCode);
-    }
-    private static function invokeBoolean(name:String):Object {
-        var callback:Function = _callbacks == null ? null : _callbacks[name];
-        try {
-            var value;
-            if (typeof callback == "function") {
-                value = callback();
-            } else {
-                var saveManager:Object =
-                    org.flashNight.neur.Server.SaveManager.getInstance();
-                if (saveManager == null) return {known:false};
-                if (name == "isGlobalDirty") {
-                    value = saveManager.hasPendingChanges();
-                } else if (name == "flushNow") {
-                    // R1 步骤 7：finalize fence 内核换 flushDurableNow；桥名与回调
-                    // 键保持 "flushNow"（测试 double 形状不变），true 语义不变
-                    value = saveManager.flushDurableNow("character_build.finalize");
-                } else {
-                    return {known:false};
-                }
-            }
-            if (value === true) return {known:true, value:true};
-            if (value === false) return {known:true, value:false};
-            return {known:false};
-        } catch (error) {
-            return {known:false};
-        }
     }
     private static function replayFinalizeReceipt(
         expectedGeneration:Number,

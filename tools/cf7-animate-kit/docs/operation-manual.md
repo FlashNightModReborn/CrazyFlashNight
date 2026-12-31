@@ -50,7 +50,7 @@ const json = parseSolToJson(buf);  // = 游戏 C# 启动器消费的同款 JSON
 const bytes = writeSol(sol);       // 字节级还原（已对真存档 + 6 个探针 fixture 验证）
 ```
 
-> ⚠️ **SOL 是存档权威**，游戏运行时自动存档会 SOL→JSON 覆盖。写 `.sol` 前必备份、且**禁止游戏运行时写**。
+> ⚠️ **SOL 工具用于旧档和离线样本**。当前游戏由 Launcher 管理 `saves/slots-v1/<slot>.json`，迁移后改写旧 `.sol` 不会更新当前角色。请保留原始文件，只在副本上操作。**禁止游戏运行时写入存档**。
 > GUI（见 §4）的 SOL 编辑只改基本类型叶子并保留其余 AST 以保字节忠实，带 diff 预览 + 自动备份。
 
 ## 3. 能力③ 创作提速 — headless 切片（CLI，无需 Animate）

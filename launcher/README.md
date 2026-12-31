@@ -17,7 +17,7 @@ Guardian Launcher 是 C# WinForms 长跑宿主，负责：
 - HTTP/XMLSocket/V8 总线、Native HUD、Web/Panel 生命周期与输入屏障；
 - 启动存档决议、诊断、原生音频和 Agent Runtime 受信边界。
 
-AS2 保留游戏业务、物资和存档写入权威；Web 仅展示授权数据及表达意图。现场对白 v2 的 Host 换句与 AS2 完成/取消边界见 [对白协议](../docs/对白权威迁移-wire-v2协议与分期立项-2026-09-16.md)。
+AS2 裁决游戏业务和物资变更，冻结角色快照。Host 独占存档目录和落盘确认。Web 展示授权数据并表达意图。现场对白 v2 的 Host 换句与 AS2 完成/取消边界见 [对白协议](../docs/对白权威迁移-wire-v2协议与分期立项-2026-09-16.md)。
 `build.ps1` 只构建候选；browser harness 不代签真实 Host/Flash、物理输入或游戏 E2E。证据层级固定为：
 `compiled → candidate_built → candidate_executed → e2e_verified → promoted → standard_entry_verified`。
 
@@ -74,7 +74,7 @@ marker、进程存在或页面加载不能代替成功；运行证据绑定新�
 根目录历史 `hotkey_guard.exe` 不被现役源码消费，保留文件不表示仍有守护进程。
 右上 × 的保存状态与退出业务保持现役合同，见 [R1 收尾记录](../docs/R1存盘API迁移收尾-2026-09-05.md)。
 
-正式 Panel 由 LauncherCommandRouter 与领域 handler 授权；AS2 裁决游戏状态及存档写入，Web DOM 不授予业务能力。身份、版本及迟到回包规则见 [迁移护栏](../agentsDoc/as2-web-panel-migration.md)；NPC 菜单与原生注释的视觉、交互及专项人验边界见 [专项 ADR](../docs/NPC菜单与原生注释迁移-ADR-2026-09-12.md)。
+正式 Panel 由 LauncherCommandRouter 与领域 handler 授权。AS2 裁决游戏状态，Host 核对快照身份并提交，Web DOM 不授予业务能力。身份、版本及迟到回包规则见 [迁移护栏](../agentsDoc/as2-web-panel-migration.md)；NPC 菜单与原生注释的视觉、交互及专项人验边界见 [专项 ADR](../docs/NPC菜单与原生注释迁移-ADR-2026-09-12.md)。
 ### 通信面
 
 | 通道 | 用途 | 约束 |
@@ -101,11 +101,11 @@ Tooltip 内容与 ABI 权威见 [Tooltip 内容引擎](tooltip-engine/README.md)
 ### 启动前门、存档库与建角
 
 前门、存档库、建角与片头共用 `1024×576` 画布和等比缩放；人物/阵营资源由 `portraits.json` 与 `factions.js` 拥有，PM19 装饰不参与启动判定。
-存档库支持搜索、排序、继续、编辑及跨重启撤销最近一次成功编辑；后续正常写档或删除使旧撤销失效。受损存档可读取原文、导出或导入修复。
-确认删除先写防回流标记，再清理本槽 JSON、当前游戏 SOL 与名称映射；“待处理”仅表示物理副本待清理或建角中断，查看标记不触发删除。
+存档库支持搜索、排序、继续、编辑及撤销最后一次编辑。撤销会检查当前版本和上一版，后续保存或删除使旧撤销失效。导出用于另存角色，原文读取用于保全受损输入。
+确认删除会提交一个已删除版本，保留历史与旧端原件。重新建角须核对所选版本，成功创建后启用新的角色身份。取消建角保持原状态。
 装备参考在源码工作区即时提供，发行包生成快照；校验 `node tools/build-bootstrap-equipment-reference.js --check`。名字、槽位和装备外观不改变存档物理身份。
 建角的身份、外观和难度可直接切换，悬停只试穿、点击才选定，最终提交仍校验姓名与选择。
-界面回归：`node tools/run-bootstrap-harness.js`、`node tools/run-bootstrap-character-create-harness.js`；跨重启编辑、冲突和目录兼容由 `ArchiveTaskOrderingTests` 覆盖。
+界面回归运行 `node tools/run-bootstrap-harness.js` 和 `node tools/run-bootstrap-character-create-harness.js`。存储与旧档转换由 `ArchiveTaskJsonTests`、`JsonSaveStoreTests` 和 `LegacySaveImporterTests` 覆盖。
 
 ### Agent Runtime
 
@@ -149,7 +149,7 @@ U12 由 `SceneTransitionController` 协调合成表面、世界揭幕和原 Loot
 Arena Worker 的专用槽、后台呈现、真实帧围栏、D1/D2 和普通入口隔离见 [Worker 合同](../docs/Arena-Worker-P0-P1-施工与验证-2026-10-11.md)及[流式策略](../docs/stream-cost-worker-d1-d2-2026-10-11.md)。
 静态场景的新鲜揭幕可请求一次 Flash 主动重绘，但回执不代替跨围栏的真实捕获；DPI 后实际栅格以运行记录为准，历史吞吐不代表长时热稳态。
 
-跨端存档的分级恢复、历史副本、握手及退出保护见[测试版存档异常恢复与跨端续玩](docs/save-handoff-recovery.md)。
+双播放器共用目录、旧档迁移、备份与退出见[存档恢复与跨端续玩](docs/save-handoff-recovery.md)。
 
 ## 构建、候选与发布
 
@@ -214,7 +214,7 @@ Runner 验证 exact SDK resolver 与串行 xUnit 策略，再从仓库根执行 
 | `MapForeground.Portable/` | 普通 .NET 直接链接前景目录、模板选择与 quad 生成；Bitmap、原生帧历史和 WGC 像素另验 |
 | `RagTerminal/` | 通讯终端 exe 发现/拉起/健康轮询与存档绑定 |
 | `RecoveryLifecycle.Host/` | 普通 .NET 运行画面捕获恢复事务及其生命周期测试 |
-| `Save/` | Protocol 2、SOL 定位、备份与 repair |
+| `Save/` | JSON 快照、历史与退役凭据、旧 SOL 只读迁移和修复 |
 | `Tasks/` | Flash/Host 领域任务及解析边界 |
 | `TooltipService.Host/` | Linux 可运行的生产 TooltipService / ClearScript、Fake Flash 协议与异步生命周期测试 |
 | `UnitLife.Portable/` | 使用普通 .NET 运行焦点与世界生命条状态轨迹，测试源码与 Guardian 分区共用 |
@@ -277,7 +277,7 @@ Web/Node/browser 选择见 [#web](../agentsDoc/testing-guide.md#web)，AS2/CS6 �
 
 升级策略 `levelUpPolicy=immediate|transition` 属于玩家存档 `others.设置`，走 SettingsAuthority v2 的游戏设置草稿与持久化，不进入 Host 本机偏好注册表。默认即时；场景实际策略另由 AS2 只读投影，设置应用本身不结算成长。
 15 项 canonical payload v2 与旧 14 项收据字节、冷恢复迁移和版本回退边界见 [设置协议](../agentsDoc/as2-web-panel-migration.md#27-游戏设置-web-panel-冻结边界2026-08-21)。
-纯源码门 `node tools/cfn488/settings-contract.js` 与 Web 门 `node tools/run-settings-panel-harness.js` 可在云端重跑；真实布局/交互门 `tools/run-settings-panel-visual-harness.js` 默认 Edge，云端可显式指定 `CF7_SETTINGS_BROWSER_PATH`，不能把 Node 结果当作 WebView2/AVM1 或真实 SOL 证据。
+纯源码门 `node tools/cfn488/settings-contract.js` 与 Web 门 `node tools/run-settings-panel-harness.js` 可在云端重跑；真实布局/交互门 `tools/run-settings-panel-visual-harness.js` 默认 Edge，云端可显式指定 `CF7_SETTINGS_BROWSER_PATH`，不能把 Node 结果当作 WebView2/AVM1 或角色关机后冷读证据。
 
 <a id="打击伤害数字生产路径"></a> **打击伤害数字生产路径**：AS2 发逐段事实，C# `HitNumberRuntime` 独占 reducer/布局，`HitNumberOverlay` 绘制；不经过 V8，也无 Flash renderer fallback。
 `off/balanced/total/classic/detail`、共享行上限（`0` 为无限）与治疗独立聚合见 [统一表现 ADR](../docs/战斗数字统一表现管线-ADR-2026-11-05.md)。
@@ -320,14 +320,15 @@ Bootstrap Web 发出的命令必须由 `BootstrapMessageHandler` exact dispatch�
 | `character_create_submit` | 提交当前 open/attempt 的角色草稿与显式 `displayNameCustomized` |
 | `reveal_ok` | reveal receipt |
 | `retry` | 启动错误恢复 |
-| `list` | 存档目录。成功回传 `archiveRequestIds: true` 时，Web 按原请求的槽号和编号接收读取、编辑、删除与残留清理结果。支持清理 Flash 文件的版本另回传 `archiveFileDeletion: true` |
-| `delete` | 启动器确认删除后先写防回流标记，再清理 JSON、当前游戏的 SOL 与存档显示名。文件占用时回传 `slot_cleanup_pending` |
+| `list` | 列出各槽的状态、可编辑版本及可用历史。旧档预览不发布新版本 |
+| `delete` | 按选中的槽号和 `saveToken` 提交删除状态。保留旧档及备份 |
 | `rename_slot` | 修改 Host 权威槽位显示名；允许重名，空串恢复跟随角色名，不修改物理 `slotKey` |
 | `load` | 存档操作 |
 | `undo_edit` | 按槽位、编辑凭证和当前内容核对上次编辑，成功才恢复编辑前的存档 |
-| `load_raw` | 存档原始读取 |
-| `save` | 存档操作 |
-| `reset` | 前门 `residueOnly: true` 只清理确已删除、无重建事务的本槽副本与名称，保留防回流标记。普通 reset 保留原有清理语义 |
+| `load_raw` | 读取存档原文供诊断 |
+| `history_list` | 核对当前角色和可恢复版本，返回所选槽位的历史列表与限时凭证 |
+| `history_restore` | 凭列表凭证和序号恢复。提交前重验当前版本与所选历史，成功才返回新版本 |
+| `save` | 按打开编辑器时的 `saveToken` 核实当前版本，校验业务字段，成功才返回新版本 |
 | `export` | 存档导出 |
 | `import_start` | 导入预检 |
 | `import_commit` | 导入提交 |
@@ -336,17 +337,16 @@ Bootstrap Web 发出的命令必须由 `BootstrapMessageHandler` exact dispatch�
 | `diagnostic` | 导出诊断包 |
 | `audio_preview` | 音频预览 |
 | `log` | web→host 日志回写（免回执、512 截断、1s/20 条节流） |
-| `flash_storage_status` | 查询 Flash 本地存储配额及当前状态 |
-| `flash_storage_set` | 通过启动器设置 Flash 本地存储配额 |
 | `config_set` | 用户偏好写入 |
 | `fontpack_status` | 字体包状态；逐文件返回 `verificationState` |
 | `fontpack_install` | 字体包安装；成功项返回同字节验证状态 |
 | `fontpack_cancel` | 字体包取消 |
 | `repair_detect` | repair 检测 |
 | `repair_apply_manual` | repair 人工应用 |
-| `repair_force_continue` | repair 明示继续 |
 <!-- launcher-bootstrap-command-registry:end -->
-`config_set` 只写白名单。启动前门的 attempt/slot/displayName/backup/reveal、durable/SceneReady、catalog 与 exact retry 边界见 [AS2 → Web 迁移护栏](../agentsDoc/as2-web-panel-migration.md)；`bootstrap_reveal_ready` 不代签 `s:1|ga:<attemptId>`，重建不预删 SOL。FontPack 的真实探针、exact HTTPS allow-list 与字节/ETag/WOFF2 边界见[字体目录](../fonts/README.md)。
+`config_set` 只写白名单。启动前门的 attempt/slot/displayName/backup/reveal、durable/SceneReady、catalog 与 exact retry 边界见 [AS2 → Web 迁移护栏](../agentsDoc/as2-web-panel-migration.md)。
+`bootstrap_reveal_ready` 不代签 `s:1|ga:<attemptId>`，重建前核实旧档，在新角色首存成功时替换，旧 SOL 只读。
+字体包的联网检测、HTTPS 白名单与字节、ETag、WOFF2 校验见[字体目录](../fonts/README.md)。
 Bootstrap 建角遮罩按 `openRequestId` 关联，snapshot 与有效首帧（≥501 非透明像素）后再等双 rAF 开放；失败/12 秒只降级，迟到不可揭新页。
 建角准备遮罩沿用 PM19 载入数字场，进入可编辑表单、打开模态框或播放视频时暂停；loading 相（建角除外）叠加 lore 事件流与阶段文字，`Ready+确认意图` 门控方环收束，>12s 允许安静换盘，cue 按优先级抢占/挂起；Error 反馈持续到宿主退出错误态，绘制失败不影响重试。双缓存、12/24Hz 和本次暂停不参与启动判定。几何避让与验收见 [PM19 背景](../docs/启动引导-PM19质数幻方背景-设计与施工-2026-08-05.md)。
 角色名为主，存档显示名在高级选项中默认跟随。确认页仅在自定义名不同时另列。建角固定 `1024×576` + `PanelScale`，窗口与全屏等比缩放。三个装备选择区与发型同屏，发型按性别、搜索词筛选，可切换名称或图标并在列表内滚动。外观页左侧提供身高滑杆。脸型仅用于角色数据，物品注释使用 `PanelTooltip`。作者与版本正文来自 `web/content/*.md`。运行版本取自 `web/config/version.js`，历史证据与视频提纲见[版本考古规范](../docs/version-archaeology/README.md)。
@@ -398,7 +398,7 @@ Bootstrap 建角遮罩按 `openRequestId` 关联，snapshot 与有效首帧（�
 - Host 拥有 open/admission、实例与导航，AS2/领域服务拥有业务写；Web 只消费授权 snapshot。迟到回包不能关闭 replacement，关闭/重绑不能解除未知写锁。
 - NPC 资格、整数报价、Team active instance、LoadoutPicker、装备调制的有效等级/容量与结果 snapshot 数量见 [迁移护栏](../agentsDoc/as2-web-panel-migration.md#authority-core)，UI 布局/交互见 [UI System](../agentsDoc/workbench-ui-system.md#ui-core)。
 - 素材工作台从“其他 → 工具”进入，仅当前实例可调用固定 Python 内核，候选图片限定 `asset-workbench.local`；旧 `icon_bake` 及旧烘焙菜单已退役。
-- Reward Inbox 与 stage settlement 保持 durable root、child journal、terminal tombstone 和 strict flush；未知结果只 query/reconcile，不从列表或剩余数量推断。关闭、返回与奖励恢复见 [关卡结果 ADR](../docs/关卡结果与基地结算-CSharp-Web-ADR-2026-08-27.md)。
+- Reward Inbox 与关卡结算保留业务操作及结果凭据。受保护保存只有在 Host 确认后才完成。未知结果用原请求查询，不从列表或剩余数量推断。关闭、返回与奖励恢复见 [关卡结果 ADR](../docs/关卡结果与基地结算-CSharp-Web-ADR-2026-08-27.md)。
 - `CF7_REWARD_ROOT_ADMISSION=0` 只关闭新 root admission，查询/恢复继续；完整回退须配套经验证的 AS2 `CLAIM_ROOT_ADMISSION_ENABLED=false`，不能只切一层。
 - `settings` 使用全屏 bootstrap shell；常用/画面与战斗/键位/界面与音频共用 terminal token。新公开字段同步白名单与本页偏好表，高级表达式和 raw 命令按 save 写处理。
 - 设置写的 timeout、`DeliveryUnknown`、malformed success 形成跨关闭/重绑 latch，只能由锁存后权威 snapshot 解开；preview 租约保留首次基线，半应用/半恢复不能伪报成功。细节见 [设置权威合同](../agentsDoc/as2-web-panel-migration.md#authority-core)。
@@ -412,9 +412,11 @@ Minigame 分域合同：[lockbox](web/modules/minigames/lockbox/README.md)、[pi
 
 Flash 启动时由 `FlashStorageEnvironment` 根据实际 Roaming AppData 选择 `CF7FlashNight/flash-temp`，完成写入、刷盘、改名与读回探针后，仅设置 Flash 子进程的 `TEMP/TMP`；启动失败保留明确日志，不修改用户环境变量。启动日志和诊断包的 `flashStorage` 记录父进程环境、实际存档根、已准备的 Flash 临时目录和可用空间。空间信息用于诊断，不以任意容量阈值阻断游戏；网络重定向仍需相应环境的真实 Flash 验证。
 
-影子、墓碑、自动修复、槽位元数据、重建备份及用户偏好使用 `DurableFileWriter` 同目录提交：临时文件与旧字节副本先刷盘，再替换并读回。失败仅在目标缺失时恢复旧副本，不覆盖已有目标；无法确认的旧副本以 `.previous-*` 保留为恢复材料，不能当成第二权威或自动重放写入。AS2 墓碑对齐统一经过 `flushSO`；旧删档返回未确认时保留角色内存，但 `SharedObject.clear()` 自身可能已影响持久对象，不能解释为完全未执行。
+[JsonSaveStore](src/Save/JsonSaveStore.cs) 持有 `saves/slots-v1/.writer.lock`。每次发布都核对版本与旧内容，走同目录临时文件、刷盘、条件替换和读回。中途失败须先核对原请求与上一版。退出前排空写入，写锁不可被第二个进程接管。
 
-Bootstrap 存档编辑器当前提供 schema 驱动的简易系统设置、原始编辑、diff、搜索和诊断包导出。字段权威是 [save_schema.json](data/save_schema.json)，业务读写仍经过 Host handler 和存档安全策略。
+旧版不认识新写锁，仍会写顶层 `saves/<slot>.json`。新版将它作为旧来源保留。出现旧端写入、来源冲突或版本不配套时，先关闭各端并保全完整 `saves/`、两端 SOL、设置记录和有关配置，再依照[恢复说明](docs/save-handoff-recovery.md)使用支持同一协议的版本处理。请勿在原安装上降级继续写。
+
+编辑器提供简易设置、原始编辑、差异对比与搜索。字段展示由 [archive-schema.js](web/modules/archive-schema.js) 定义。Host 经 [ArchiveTask.Maintenance](src/Tasks/ArchiveTask.Maintenance.cs) 校验外部内容，拒绝客户端提供的 `_store`，核实目标版本及活动书局。
 简易模式的系统卡片仍是迁移期可发现性补偿，不代表 Audio 平台验收。旧 `AudioTask.SetToastSink` 当前只是兼容 no-op，不能声称会弹出音量提示。事件起因、现役边界和退出条件见 [音频迁移期存档编辑器事件记录](../docs/launcher-save-editor-audio-migration-incident-2026-04-28.md)；高频 README 不保存事故时间线。
 ## 故障定位
 

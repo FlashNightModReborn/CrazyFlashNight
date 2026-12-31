@@ -3,6 +3,10 @@
 const fs = require("fs");
 const path = require("path");
 const CloneGuard = require("../lib/clone-save-guard");
+const {
+  publishClone, verifyCloneSeed, parseSnapshot, parseArchiveReceipt, sameCommit,
+} = require("../../cf7-agent/lib/harness-save-files");
+const { prepareSeed } = require("../../cf7-agent/save-manager");
 const Evidence = require("../lib/evidence-artifact");
 const LauncherObservation = require("../lib/launcher-observation");
 const RuntimeGuard = require("../lib/runtime-guard");
@@ -11,9 +15,11 @@ const Applicability = require("./applicability");
 const Common = require("./common");
 
 const INTERNAL_OWNED_BASE = path.join("tmp", "workbench-live-e2e", "material-shop");
-const LIFECYCLE_SCHEMA = "workbench-live-e2e.material-shop.lifecycle-preparation.v2";
+const LIFECYCLE_SCHEMA = "workbench-live-e2e.material-shop.lifecycle-preparation.v3";
+const HISTORICAL_LIFECYCLE = "workbench-live-e2e.material-shop.lifecycle-preparation.v2";
 const LEGACY_SAVE_STATE_SCHEMA = "workbench-live-e2e.material-shop.sealed-save-state.v1";
-const SAVE_STATE_SCHEMA = "workbench-live-e2e.material-shop.sealed-save-state.v2";
+const PRIOR_SAVE_STATE_SCHEMA = "workbench-live-e2e.material-shop.sealed-save-state.v2";
+const SAVE_STATE_SCHEMA = "workbench-live-e2e.material-shop.sealed-save-state.v3";
 const SAVE_STAGES = Object.freeze(["baseline", "archive", "restart"]);
 const ORDER_INSENSITIVE_SOURCE_CACHE_KEYS = Object.freeze(new Set([
   "completedChallengeQuests",
@@ -81,7 +87,7 @@ function semanticSaveProjection(value, trail) {
   if (value && typeof value === "object") {
     const projected = {};
     Object.keys(value).forEach((key) => {
-      if (pathTrail.length === 0 && key === "lastSaved") return;
+      if (pathTrail.length === 0 && (key === "lastSaved" || key === "_store")) return;
       const child = value[key];
       if (pathTrail.length === 2 && pathTrail[0] === "others"
           && pathTrail[1] === "物品来源缓存"
@@ -100,6 +106,29 @@ function saveSemanticSha256(save) {
   return Evidence.sha256Text(Evidence.canonicalJson(semanticSaveProjection(save, [])));
 }
 
+// The trusted runner is already stopped when this is called. Keep only the
+// complete Host record for this freshly imported role, never its transport.
+function matchingCommitRecord(root, slot, binding) {
+  const logs = Evidence.readExactRegularFile(path.join(root, "logs", "launcher.log"), {
+    phase: "save_state", maximumBytes: 128 * 1024 * 1024,
+  });
+  const lines = logs.bytes.toString("utf8").split(/\r?\n/);
+  for (let i = lines.length - 2; i >= 0; i--) {
+    const record = { lineNumber: i + 1, line: lines[i] };
+    if (sameCommit(binding, parseArchiveReceipt(record, slot))) return record;
+  }
+  return null;
+}
+
+function verifyStageCommit(stage, slot, parsed, record) {
+  if (stage === "baseline" && !parsed._store && record === null) return;
+  if (stage !== "baseline" && parsed._store?.rev > 1
+      && (stage === "restart" && record === null || record && Number.isSafeInteger(record.lineNumber)
+        && record.lineNumber > 0 && sameCommit(parsed._store, parseArchiveReceipt(record, slot)))) return;
+  Common.fail("material_shop_checkpoint_unconfirmed", "save_state",
+    "sealed JSON does not match the current Host checkpoint");
+}
+
 function captureSaveStateArtifact(options) {
   const settings = options || {};
   const stage = String(settings.stage || "");
@@ -110,23 +139,27 @@ function captureSaveStateArtifact(options) {
   }
   const runDir = evidenceDirectory(settings.evidenceRoot, settings.evidenceRunDir,
     settings.runId);
-  const set = CloneGuard.captureSlotArtifactSet({ root: settings.resourcesRoot,
-    appData: settings.appData, slot: settings.slot, requireJson: true });
-  const sourcePath = CloneGuard.saveJsonPath(settings.resourcesRoot, settings.slot);
-  const source = Evidence.readExactRegularFile(sourcePath, {
-    phase: "save_state", maximumBytes: 128 * 1024 * 1024,
-  });
-  const jsonArtifact = set.artifacts.find((entry) => entry.kind === "json");
+  let set, source;
+  try {
+    set = CloneGuard.captureSlotArtifactSet({ root: settings.resourcesRoot,
+      appData: settings.appData, slot: settings.slot, requireJson: true });
+    source = CloneGuard.readExactSlot(settings.resourcesRoot, settings.slot, "save_state");
+  } catch (error) {
+    Common.fail("material_shop_save_state_json_invalid", "save_state", error.message);
+  }
+  const jsonArtifact = CloneGuard.soleSlotJson(set, settings.slot,
+    stage === "baseline" ? "input" : "current");
   if (!jsonArtifact || jsonArtifact.sha256 !== source.sha256
       || jsonArtifact.bytes !== source.length) {
     Common.fail("material_shop_save_state_set_drift", "save_state",
-      "JSON bytes differ from the exact JSON/SOL target artifact set");
+      "JSON bytes or location differ from the required target stage");
   }
-  let parsed;
-  try { parsed = JSON.parse(source.bytes.toString("utf8").replace(/^\uFEFF/, "")); }
-  catch (error) { Common.fail("material_shop_save_state_json_invalid", "save_state", error.message); }
+  const parsed = source.data;
   if (!validSave(parsed)) Common.fail("material_shop_save_state_json_invalid", "save_state",
     "sealed target save is not a valid CF7 save");
+  const commitRecord = stage === "baseline" ? null
+    : matchingCommitRecord(settings.resourcesRoot, settings.slot, parsed._store);
+  verifyStageCommit(stage, settings.slot, parsed, commitRecord);
   const projection = saveProjection(parsed, settings.itemName);
   const directory = ensureDirectory(path.join(runDir, "save-state-artifacts"));
   const destination = path.join(directory, "target-" + stage + ".json");
@@ -138,7 +171,7 @@ function captureSaveStateArtifact(options) {
     Common.fail("material_shop_save_state_copy_drift", "save_state",
       "run evidence did not preserve the exact save JSON bytes");
   }
-  const value = { schema: SAVE_STATE_SCHEMA, capturedAt: new Date().toISOString(),
+  const value = { schema: SAVE_STATE_SCHEMA, commitRecord, capturedAt: new Date().toISOString(),
     stage, slot: settings.slot, itemName: settings.itemName,
     relativePath: path.relative(runDir, sealed.path).replace(/\\/g, "/"),
     bytes: sealed.length, sha256: sealed.sha256, artifactSetSha256: set.setSha256,
@@ -156,6 +189,7 @@ function verifySaveStateArtifact(runDirInput, value, expectedStage, expectedSlot
   const keys = ["schema", "capturedAt", "stage", "slot", "itemName", "relativePath",
     "bytes", "sha256", "artifactSetSha256", "money", "owned", "stateSha256"];
   if (!legacy) keys.push("semanticSha256");
+  if (value?.schema === SAVE_STATE_SCHEMA) keys.push("commitRecord");
   keys.push("evidenceSha256");
   Common.exactKeys(value, keys, "material_shop_save_state_invalid", "save_state");
   const unsigned = Object.assign({}, value);
@@ -164,7 +198,7 @@ function verifySaveStateArtifact(runDirInput, value, expectedStage, expectedSlot
   const expectedPath = path.join(runDir, "save-state-artifacts",
     "target-" + expectedStage + ".json");
   const actualPath = path.resolve(runDir, String(value.relativePath || "").replace(/\//g, path.sep));
-  if (![LEGACY_SAVE_STATE_SCHEMA, SAVE_STATE_SCHEMA].includes(value.schema)
+  if (![LEGACY_SAVE_STATE_SCHEMA, PRIOR_SAVE_STATE_SCHEMA, SAVE_STATE_SCHEMA].includes(value.schema)
       || value.stage !== expectedStage
       || value.slot !== expectedSlot || value.itemName !== expectedItemName
       || !Number.isFinite(Date.parse(value.capturedAt))
@@ -185,10 +219,13 @@ function verifySaveStateArtifact(runDirInput, value, expectedStage, expectedSlot
       "sealed save JSON bytes changed after live capture");
   }
   let parsed;
-  try { parsed = JSON.parse(file.bytes.toString("utf8").replace(/^\uFEFF/, "")); }
+  try { parsed = value.schema === SAVE_STATE_SCHEMA
+    ? parseSnapshot(file.bytes, expectedSlot)
+    : JSON.parse(file.bytes.toString("utf8").replace(/^\uFEFF/, "")); }
   catch (error) { Common.fail("material_shop_save_state_json_invalid", "save_state", error.message); }
   if (!validSave(parsed)) Common.fail("material_shop_save_state_json_invalid", "save_state",
     "sealed evidence is not a valid CF7 save");
+  if (value.schema === SAVE_STATE_SCHEMA) verifyStageCommit(expectedStage, expectedSlot, parsed, value.commitRecord);
   const projection = saveProjection(parsed, expectedItemName);
   const stateSha256 = Evidence.sha256Text(Evidence.canonicalJson({ slot: expectedSlot,
     itemName: expectedItemName, money: projection.money, owned: projection.owned }));
@@ -203,6 +240,14 @@ function verifySaveStateArtifact(runDirInput, value, expectedStage, expectedSlot
   return { receipt: value, parsed, projection, semanticSha256 };
 }
 
+function matchesRestart(archive, restart) {
+  const before = archive.parsed._store;
+  const after = restart.parsed._store;
+  if (sameCommit(before, after)) return archive.receipt.sha256 === restart.receipt.sha256;
+  return LauncherObservation.isAutomaticSuccessor(before, after)
+    && sameCommit(after, parseArchiveReceipt(restart.receipt.commitRecord, after.slot));
+}
+
 function importSeed(canonicalRoot, resourcesRoot, sourceFixtureSlot, seedSlot,
   expectedSourceSha256) {
   if (sourceFixtureSlot !== Common.SOURCE_FIXTURE_SLOT
@@ -210,14 +255,12 @@ function importSeed(canonicalRoot, resourcesRoot, sourceFixtureSlot, seedSlot,
     Common.fail("material_shop_seed_mapping_invalid", "clone_prepare",
       "only the frozen b4 source may be copied into one dedicated A5 seed slot");
   }
-  const source = CloneGuard.saveJsonPath(canonicalRoot, sourceFixtureSlot);
-  const sourceFile = Evidence.readExactRegularFile(source, {
-    phase: "clone_prepare", maximumBytes: 128 * 1024 * 1024,
-  });
-  let parsed;
-  try { parsed = JSON.parse(sourceFile.bytes.toString("utf8")); }
-  catch (error) { Common.fail("material_shop_seed_json_invalid", "clone_prepare", error.message); }
-  if (!validSave(parsed)) Common.fail("material_shop_seed_contract_invalid", "clone_prepare", "seed save is not valid");
+  const sourceFile = CloneGuard.readExactSlot(canonicalRoot, sourceFixtureSlot, "clone_prepare");
+  const parsed = sourceFile.data;
+  if (!validSave(parsed)) {
+    Common.fail("material_shop_seed_contract_invalid", "clone_prepare", "source save changed or was invalid");
+  }
+  prepareSeed(parsed);
   if (expectedSourceSha256 && sourceFile.sha256 !== expectedSourceSha256) {
     Common.fail("material_shop_seed_source_drift", "clone_prepare",
       "source fixture JSON changed after applicability capture");
@@ -225,15 +268,16 @@ function importSeed(canonicalRoot, resourcesRoot, sourceFixtureSlot, seedSlot,
   const saves = ensureDirectory(path.join(resourcesRoot, "saves"));
   const destination = path.join(saves, seedSlot + ".json");
   if (fs.existsSync(destination)) Common.fail("material_shop_seed_destination_exists", "clone_prepare", "materialized seed already exists");
-  fs.copyFileSync(sourceFile.path, destination, fs.constants.COPYFILE_EXCL);
+  publishClone(resourcesRoot, seedSlot, parsed);
+  const seed = verifyCloneSeed(resourcesRoot, seedSlot);
   const copied = Evidence.readExactRegularFile(destination, {
     phase: "clone_prepare", maximumBytes: 128 * 1024 * 1024,
   });
-  if (copied.sha256 !== sourceFile.sha256 || copied.length !== sourceFile.length) {
+  if (!copied.bytes.equals(seed.bytes) || !copied.bytes.equals(Buffer.from(JSON.stringify(parsed)))) {
     Common.fail("material_shop_seed_copy_mismatch", "clone_prepare", "isolated seed bytes changed");
   }
   return { sourceFixtureSlot, dedicatedSeedSlot: seedSlot,
-    transformId: "exact-byte-copy", sourcePath: sourceFile.path, destination: copied.path,
+    transformId: "business-snapshot-v1", sourcePath: sourceFile.path, destination: copied.path,
     sourceSha256: sourceFile.sha256, destinationSha256: copied.sha256,
     bytes: copied.length };
 }
@@ -246,7 +290,7 @@ function prepareRecovery(resourcesRoot, runDir, seedSlot, recoverySlot, appData)
     preparation = CloneGuard.prepareDedicatedClone({
       root: resourcesRoot, appData, runDir, ownedBaseRelative: INTERNAL_OWNED_BASE,
       seedSlot, targetSlot: recoverySlot, lock, validateSeed: validSave,
-      validateTarget: validSave, transformId: "exact-byte-copy",
+      validateTarget: validSave,
     });
     const released = CloneGuard.releaseDedicatedClone({ preparation, lock, appData });
     return { preparation, released,
@@ -300,7 +344,6 @@ async function prepare(options) {
   });
   const adapter = loadSharedAdapter(resourcesRoot, {
     ownedBaseRelative: INTERNAL_OWNED_BASE,
-    returnFullArchiveEvidence: true,
   });
   const journey = await adapter.prepare({
     candidateRoot: settings.candidateRoot,
@@ -349,11 +392,13 @@ async function prepare(options) {
 
 module.exports = {
   INTERNAL_OWNED_BASE,
+  HISTORICAL_LIFECYCLE,
   LEGACY_SAVE_STATE_SCHEMA,
   LIFECYCLE_SCHEMA,
   SAVE_STATE_SCHEMA,
   SAVE_STAGES,
   captureSaveStateArtifact,
+  matchesRestart,
   evidenceDirectory,
   importSeed,
   noRuntime,

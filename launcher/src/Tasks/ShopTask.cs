@@ -12,15 +12,14 @@ namespace CF7Launcher.Tasks
     /// <summary>
     /// 商城面板 WebView↔Flash 双层 callId 桥接 + 写请求可靠性门。
     ///
-    /// 既有 shop* wire shape 保持不变：
+    /// Web 输入只包含业务参数。存档绑定与原始操作由 Host 和 Flash 核对。
     ///   Web   -> C#    {type:"panel", cmd, callId, ...}
     ///   C#    -> Flash {task:"cmd", action:"shop"+Cmd, callId:fid, ...}
     ///   Flash -> C#    {task:"shop_response", callId:fid, success, ...}
     ///   C#    -> Web   {type:"panel_resp", callId:webCallId, success, ...}
     ///
-    /// saveCart / checkoutCommit / legacy checkout / claim 共享单写 owner。写结果超时、断线、发送失败或畸形时进入
-    /// needs_reconcile；此后只允许读请求，且只有进入该状态后新发起并成功的 bulkQuery
-    /// 能解除写门。活动/近期 callId 不会再次下发 Flash。
+    /// 购物车与商城交易共享单写限制。断线和超时保留原操作，领取与结账只接受同角色的终态证明。
+    /// 刷新目录仅能更新展示状态。活动和近期 callId 不再次下发 Flash。
     /// </summary>
     public sealed class ShopTask : IDisposable
     {
@@ -50,6 +49,7 @@ namespace CF7Launcher.Tasks
             public string PurchasedTokenBefore;
             public int ClaimIndex = -1;
             public bool BatchReplayOnly;
+            public JObject ShopOperation;
             public int[] BatchResolvedIndices;
         }
 
@@ -85,7 +85,9 @@ namespace CF7Launcher.Tasks
         private const int MAX_BATCH_ROWS = 40;
 
         private readonly Func<bool> _isClientReady;
-        private readonly Func<string, bool> _trySend;
+        internal delegate bool ShopSend(string message, int generation, out bool writeStarted);
+        private readonly Func<int> _connectionGeneration;
+        private readonly ShopSend _trySend;
         private readonly int _timeoutMs;
         private Action<string> _postToWeb;
         private Action<Action> _invokeOnUI;
@@ -104,6 +106,14 @@ namespace CF7Launcher.Tasks
         private string _purchasedToken;
         private double? _knownBalance;
         private CheckoutAuthority _checkoutAuthority;
+        private JObject _shopBinding;
+        private string _boundSlot;
+        private string _boundAuthorityOwner;
+        // ClearPending invalidates UI handlers, never an unresolved asset operation.
+        private PendingRequest _unresolved;
+        private JObject _settledOperation;
+        private JObject _settlement;
+        private bool _refreshAfterCommit;
         private readonly object _lock = new object();
         private string _navigationOwnerPanel;
         private string _navigationOwnerPanelInstanceId;
@@ -115,7 +125,11 @@ namespace CF7Launcher.Tasks
         public ShopTask(XmlSocketServer socket)
             : this(
                 delegate { return socket != null && socket.IsClientReady; },
-                delegate(string payload) { return socket != null && socket.TrySend(payload); },
+                () => socket?.CurrentGeneration ?? 0,
+                (string wire, int generation, out bool started) => {
+                    started = false;
+                    return socket != null && socket.TrySendIfGen(wire, generation, out started);
+                },
                 DEFAULT_TIMEOUT_MS)
         {
         }
@@ -126,9 +140,19 @@ namespace CF7Launcher.Tasks
         }
 
         public ShopTask(Func<bool> isClientReady, Func<string, bool> trySend, int timeoutMs)
+            : this(isClientReady, () => 0,
+                (string wire, int generation, out bool started) => {
+                    started = trySend != null; // A bool-only transport cannot prove non-delivery.
+                    return trySend != null && trySend(wire);
+                }, timeoutMs)
+        {
+        }
+
+        internal ShopTask(Func<bool> isClientReady, Func<int> generation, ShopSend send, int timeoutMs)
         {
             _isClientReady = isClientReady ?? delegate { return false; };
-            _trySend = trySend ?? delegate { return false; };
+            _connectionGeneration = generation;
+            _trySend = send;
             _timeoutMs = Math.Max(1, timeoutMs);
             _pending = new Dictionary<int, PendingRequest>();
             _timers = new Dictionary<int, Timer>();
@@ -308,14 +332,16 @@ namespace CF7Launcher.Tasks
                 return;
             }
 
+            int connection = _connectionGeneration();
             if (!_isClientReady())
             {
-                RejectAndRemember(webCallId, cmd, ownerPanel, ownerPanelInstanceId, "disconnected");
+                RejectAndRemember(webCallId, cmd, ownerPanel, ownerPanelInstanceId, isWrite ? "not_sent" : "disconnected");
                 return;
             }
 
             int fid = 0;
             string localError = null;
+            bool staleBeforeSend = false;
             PendingRequest boundEntry = null;
             lock (_lock)
             {
@@ -325,7 +351,8 @@ namespace CF7Launcher.Tasks
                     return;
                 }
 
-                if (_navigationLeaseToken != null || (isWrite && _writeGate == WriteGateState.WritePending))
+                if (_navigationLeaseToken != null || (_writeGate == WriteGateState.WritePending
+                    && (isWrite || (_unresolved != null && (cmd == "bulkQuery" || cmd == "checkoutPreview")))))
                 {
                     RememberRecentLocked(webCallId);
                     localError = "busy";
@@ -350,6 +377,8 @@ namespace CF7Launcher.Tasks
                     };
                     if (!TryBindAuthorityLocked(entry, out localError))
                     {
+                        // No operation was admitted. A fresh catalog can recover this rejection.
+                        staleBeforeSend = isWrite && cmd != "saveCart" && localError == "stale_state";
                         RememberRecentLocked(webCallId);
                     }
                     else
@@ -360,6 +389,11 @@ namespace CF7Launcher.Tasks
                         boundEntry = entry;
                         if (isWrite)
                         {
+                            if (entry.ShopOperation != null)
+                            {
+                                _unresolved = entry;
+                                _reconcileEpoch++; // invalidate earlier bulk/preview reads
+                            }
                             _writeGate = WriteGateState.WritePending;
                             _writeOwnerFid = fid;
                         }
@@ -369,7 +403,7 @@ namespace CF7Launcher.Tasks
 
             if (localError != null)
             {
-                RespondError(webCallId, cmd, ownerPanel, ownerPanelInstanceId, localError);
+                RespondError(webCallId, cmd, ownerPanel, ownerPanelInstanceId, localError, staleBeforeSend);
                 return;
             }
 
@@ -379,6 +413,10 @@ namespace CF7Launcher.Tasks
             {
                 normalizedPayload["replayOnly"] = boundEntry.BatchReplayOnly;
             }
+
+            if (boundEntry?.ShopOperation != null)
+                normalizedPayload[boundEntry.IsWrite ? "shopOperation" : "shopProbe"]
+                    = boundEntry.ShopOperation.DeepClone();
 
             var timer = new Timer(delegate { HandleTimeout(fid); }, null, _timeoutMs, Timeout.Infinite);
             lock (_lock)
@@ -396,9 +434,9 @@ namespace CF7Launcher.Tasks
                 cmd, action));
             LogManager.Log(AuthorityLogFormatter.FormatFlashCommand(
                 "ShopTask", flashMsg));
-            if (!_trySend(flashJson + "\0"))
+            if (!_trySend(flashJson + "\0", connection, out bool writeStarted))
             {
-                HandleSendFailure(fid);
+                HandleSendFailure(fid, boundEntry, writeStarted);
             }
         }
 
@@ -447,12 +485,17 @@ namespace CF7Launcher.Tasks
                 {
                     if (validResponse && sanitized.Value<bool?>("refreshDeferred") == true)
                     {
-                        // This write is confirmed. Only a new bulk read may authorize the next write.
+                        RecordSettlementLocked(entry, "confirmed");
+                        _refreshAfterCommit = true;
                         ClearAuthorityLocked();
                         EnterNeedsReconcileLocked();
                     }
                     else if (validResponse && IsDefinitiveWriteResponse(entry.WebCmd, sanitized))
                     {
+                        RecordSettlementLocked(entry, sanitized.Value<bool>("success")
+                            ? "confirmed" : "not_committed");
+                        if (!sanitized.Value<bool>("success") && sanitized.Value<string>("error") == "stale_binding")
+                            ClearAuthorityLocked();
                         _writeGate = WriteGateState.Idle;
                         _writeOwnerFid = 0;
                     }
@@ -469,7 +512,7 @@ namespace CF7Launcher.Tasks
                 else if (entry.IsReconcileProbe
                     && entry.ReconcileEpoch == _reconcileEpoch
                     && _writeGate == WriteGateState.NeedsReconcile
-                    && sanitized.Value<bool?>("success") == true)
+                    && _unresolved == null && sanitized.Value<bool?>("success") == true)
                 {
                     _writeGate = WriteGateState.Idle;
                 }
@@ -508,25 +551,55 @@ namespace CF7Launcher.Tasks
         {
             lock (_lock)
             {
-                _navigationGeneration++;
-                _navigationLeaseToken = null;
-                _navigationLeaseTransferred = false;
-                _navigationOwnerPanel = null;
-                _navigationOwnerPanelInstanceId = null;
                 if (_writeGate == WriteGateState.WritePending)
                     EnterNeedsReconcileLocked();
-
-                foreach (var entry in _pending.Values)
-                {
-                    _activeWebCallIds.Remove(entry.WebCallId);
-                    RememberRecentLocked(entry.WebCallId);
-                }
-                foreach (var timer in _timers.Values) timer.Dispose();
-                _timers.Clear();
-                _pending.Clear();
+                ClearTransportLocked();
                 _writeOwnerFid = 0;
                 ClearAuthorityLocked();
             }
+        }
+
+        // Only an admitted save authority transition may retire another character's unresolved trade.
+        internal void BindSaveAuthority(string slot, string authorityOwner)
+        {
+            if (string.IsNullOrEmpty(slot)) return;
+            lock (_lock)
+            {
+                if (_disposed) return;
+                if (string.Equals(_boundSlot, slot, StringComparison.Ordinal)
+                    && !string.IsNullOrEmpty(authorityOwner)
+                    && string.Equals(_boundAuthorityOwner, authorityOwner, StringComparison.Ordinal)) return;
+
+                _boundSlot = slot;
+                _boundAuthorityOwner = authorityOwner;
+                ClearTransportLocked();
+                _unresolved = null;
+                _settledOperation = null;
+                _settlement = null;
+                _refreshAfterCommit = false;
+                _writeGate = WriteGateState.Idle;
+                _writeOwnerFid = 0;
+                _reconcileEpoch++;
+                ClearAuthorityLocked();
+            }
+            LogManager.Log("[ShopTask] Save authority bound: slot=" + slot);
+        }
+
+        private void ClearTransportLocked()
+        {
+            _navigationGeneration++;
+            _navigationLeaseToken = null;
+            _navigationLeaseTransferred = false;
+            _navigationOwnerPanel = null;
+            _navigationOwnerPanelInstanceId = null;
+            foreach (var entry in _pending.Values)
+            {
+                _activeWebCallIds.Remove(entry.WebCallId);
+                RememberRecentLocked(entry.WebCallId);
+            }
+            foreach (var timer in _timers.Values) timer.Dispose();
+            _timers.Clear();
+            _pending.Clear();
         }
 
         private static bool TryResolveCommand(string cmd, out string action, out bool isWrite)
@@ -715,8 +788,14 @@ namespace CF7Launcher.Tasks
             string cmd = entry.WebCmd;
             if (cmd == "bulkQuery")
             {
+                if (entry.IsReconcileProbe) entry.ShopOperation = _unresolved?.ShopOperation;
                 _checkoutAuthority = null;
                 return true;
+            }
+            if (entry.IsWrite && cmd != "saveCart")
+            {
+                if (_shopBinding == null) { error = "stale_state"; return false; }
+                entry.ShopOperation = CreateOperationLocked(entry);
             }
             if (cmd == "saveCart")
             {
@@ -932,6 +1011,12 @@ namespace CF7Launcher.Tasks
                 || message["callId"].Type != JTokenType.Integer
                 || message["success"] == null
                 || message["success"].Type != JTokenType.Boolean) return false;
+            if (entry.IsWrite && entry.ShopOperation != null)
+            {
+                if (!JToken.DeepEquals(message["shopOperation"], entry.ShopOperation)) return false;
+                message = (JObject)message.DeepClone();
+                message.Remove("shopOperation");
+            }
             if (!message.Value<bool>("success"))
                 return TrySanitizeFailure(message, entry.WebCmd, out normalized);
             switch (entry.WebCmd)
@@ -940,7 +1025,7 @@ namespace CF7Launcher.Tasks
                     if (entry.ReconcileEpoch != _reconcileEpoch
                         || (entry.IsReconcileProbe && _writeGate != WriteGateState.NeedsReconcile))
                         return false;
-                    return TrySanitizeBulkSuccessLocked(message, out normalized);
+                    return TryReadShopResultLocked(message, entry, out normalized);
                 case "tooltip":
                     return TrySanitizeTooltipSuccessLocked(
                         message, entry, out normalized);
@@ -1010,6 +1095,90 @@ namespace CF7Launcher.Tasks
             if (!HasExactKeys(message, "task", "callId", "success", "error"))
                 return false;
             output = new JObject { ["success"] = false, ["error"] = error };
+            return true;
+        }
+
+        // Only the host mints operation identities. Batch claims already have an immutable
+        // operation and request in the save. Keep those exact rows and their original token.
+        private JObject CreateOperationLocked(PendingRequest entry)
+        {
+            var batch = entry.WebCmd == "claimBatch";
+            var payload = entry.NormalizedPayload;
+            var operation = new JObject
+            {
+                ["id"] = batch ? payload.Value<string>("batchOperationId") : Guid.NewGuid().ToString("N"),
+                ["kind"] = entry.WebCmd == "checkoutCommit" ? "checkout" : entry.WebCmd,
+                ["slot"] = _shopBinding.Value<string>("slot"),
+                ["saveId"] = _shopBinding.Value<string>("saveId")
+            };
+            if (batch)
+                operation["request"] = new JObject
+                {
+                    ["v"] = 1,
+                    ["expectedPurchasedToken"] = payload.Value<string>("expectedPurchasedToken"),
+                    ["rows"] = payload["rows"].DeepClone()
+                };
+            return operation;
+        }
+
+        private static bool MatchesBinding(JObject operation, JObject binding)
+        {
+            return operation != null && binding != null
+                && HasExactString(operation["slot"], binding.Value<string>("slot"))
+                && HasExactString(operation["saveId"], binding.Value<string>("saveId"));
+        }
+
+        private void RecordSettlementLocked(PendingRequest entry, string status)
+        {
+            if (entry?.ShopOperation == null) return;
+            _settledOperation = entry.ShopOperation;
+            _settlement = new JObject
+            {
+                ["callId"] = entry.WebCallId, ["cmd"] = entry.WebCmd, ["status"] = status
+            };
+            _unresolved = null;
+        }
+
+        private bool TryReadShopResultLocked(JObject message, PendingRequest entry, out JObject output)
+        {
+            output = null;
+            var binding = message["shopBinding"] as JObject;
+            if (!HasExactKeys(binding, "slot", "saveId")
+                || !IsStringToken(binding["slot"], 128, false)
+                || !IsStringToken(binding["saveId"], 32, false)
+                || !Guid.TryParseExact(binding.Value<string>("saveId"), "N", out _))
+                return false;
+
+            if (_boundSlot != null && !HasExactString(binding["slot"], _boundSlot)) return false;
+
+            // A normal catalogue refresh cannot prove an asset transaction. Only the
+            // original operation and the same save identity can retire its write lock.
+            string status = null;
+            if (_unresolved != null)
+            {
+                var result = message["shopResult"] as JObject;
+                if (!entry.IsReconcileProbe || !ReferenceEquals(entry.ShopOperation, _unresolved.ShopOperation)
+                    || !MatchesBinding(_unresolved.ShopOperation, binding)
+                    || !HasExactKeys(result, "operation", "status")
+                    || !JToken.DeepEquals(result["operation"], _unresolved.ShopOperation)
+                    || !IsStringToken(result["status"], 16, false)) return false;
+                status = result.Value<string>("status");
+                if (status != "confirmed" && status != "not_committed") return false;
+            }
+            else if (message.Property("shopResult") != null
+                || (_refreshAfterCommit && !MatchesBinding(_settledOperation, binding))) return false;
+
+            // Keep the existing exact shape and postcondition checks. Never expose save
+            // IDs, raw operation IDs, purchased rows or the storage binding to the Web.
+            var clean = (JObject)message.DeepClone();
+            clean.Remove("shopBinding");
+            clean.Remove("shopResult");
+            if (!TrySanitizeBulkSuccessLocked(clean, out output)) return false;
+            _shopBinding = (JObject)binding.DeepClone();
+            if (status != null) RecordSettlementLocked(_unresolved, status);
+            _refreshAfterCommit = false;
+            if (MatchesBinding(_settledOperation, binding) && _settlement != null)
+                output["settlement"] = _settlement.DeepClone();
             return true;
         }
 
@@ -2094,6 +2263,7 @@ namespace CF7Launcher.Tasks
             if (msg.Value<bool>("success")) return true;
 
             string error = msg.Value<string>("error") ?? "";
+            if (cmd != "saveCart" && IsOneOf(error, "busy", "not_committed", "shop_receipt_invalid", "stale_binding")) return true;
             if (cmd == "checkout") return IsOneOf(error,
                 "invalid_payload", "item_not_found", "not_for_sale", "locked",
                 "invalid_quantity", "invalid_price", "duplicate_line",
@@ -2137,18 +2307,26 @@ namespace CF7Launcher.Tasks
                 entry.OwnerPanelInstanceId, "timeout");
         }
 
-        private void HandleSendFailure(int fid)
+        private void HandleSendFailure(int fid, PendingRequest entry, bool writeStarted)
         {
-            PendingRequest entry;
             lock (_lock)
             {
-                if (!_pending.TryGetValue(fid, out entry)) return;
+                // The timer or a panel close can retire the response before the transport returns.
+                // Settle only the exact held operation. No Flash receipt exists for an unsent wire.
+                if (!writeStarted && entry.IsWrite &&
+                    (_writeOwnerFid == fid || ReferenceEquals(_unresolved, entry)))
+                {
+                    RecordSettlementLocked(entry, "not_committed");
+                    _writeGate = WriteGateState.Idle;
+                    _writeOwnerFid = 0;
+                }
+                if (!_pending.ContainsKey(fid)) return;
                 CompletePendingLocked(fid, entry);
                 if (entry.IsWrite && _writeOwnerFid == fid) EnterNeedsReconcileLocked();
             }
             RespondError(entry.WebCallId, entry.WebCmd, entry.OwnerPanel,
                 entry.OwnerPanelInstanceId,
-                entry.IsWrite ? "reconcile_required" : "disconnected");
+                !entry.IsWrite ? "disconnected" : writeStarted ? "reconcile_required" : "not_sent");
         }
 
         private void CompletePendingLocked(int fid, PendingRequest entry)
@@ -2174,6 +2352,7 @@ namespace CF7Launcher.Tasks
 
         private void ClearAuthorityLocked()
         {
+            _shopBinding = null;
             _catalogByIndex = new Dictionary<int, JObject>();
             _purchasedSnapshot = new JArray();
             _purchasedViewSnapshot = new JArray();
@@ -2209,7 +2388,7 @@ namespace CF7Launcher.Tasks
         }
 
         private void RespondError(string webCallId, string webCmd,
-            string ownerPanel, string ownerPanelInstanceId, string error)
+            string ownerPanel, string ownerPanelInstanceId, string error, bool staleBeforeSend = false)
         {
             var resp = new JObject();
             resp["type"] = "panel_resp";
@@ -2219,6 +2398,7 @@ namespace CF7Launcher.Tasks
             resp["callId"] = webCallId;
             resp["success"] = false;
             resp["error"] = error;
+            if (staleBeforeSend) resp["cause"] = "not_sent";
             PostToWeb(resp.ToString(Formatting.None));
         }
 

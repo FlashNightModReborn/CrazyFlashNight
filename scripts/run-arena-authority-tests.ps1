@@ -28,10 +28,10 @@ $focusedRun = @{
     ExpectedTracePatterns = @(
         '(?m)^ArenaPanelAuthorityTest Tests Passed: 36\r?$'
         '(?m)^ArenaPanelAuthorityTest Tests Failed: 0\r?$'
-        '(?m)^ArenaRuntimePlanTest Tests Passed: 75\r?$'
+        '(?m)^ArenaRuntimePlanTest Tests Passed: 81\r?$'
         '(?m)^ArenaRuntimePlanTest Tests Failed: 0\r?$'
     )
-    SuccessSummary = 'ArenaPanelAuthorityTest 36/36; ArenaRuntimePlanTest 75/75'
+    SuccessSummary = 'ArenaPanelAuthorityTest 36/36; ArenaRuntimePlanTest 81/81'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }

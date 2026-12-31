@@ -9,7 +9,7 @@ const os = require("os");
 const path = require("path");
 const { createPilotManifest, normalizeResultRow, sha256OfValue } = require("./lib/arena-calibration-core");
 const { sha256Bytes } = require("./lib/immutable-evidence");
-const { CONTROL_HEADER, createWorkerClient, normalizeFaultInjection, normalizePerformance, validateOwner, verifyGitRoot, verifyProcessOwner } = require("./lib/arena-worker-client");
+const { CONTROL_HEADER, validateLaunch, createWorkerClient, normalizeFaultInjection, normalizePerformance, validateOwner, verifyGitRoot, verifyProcessOwner } = require("./lib/arena-worker-client");
 const { assertEndpointOwnership } = require("./lib/arena-worker-endpoint");
 const { captureGlobalProtectionSnapshot } = require("./lib/unattended-save-safety");
 const { compareProtectedSaveSnapshots } = require("./run-unattended");
@@ -23,7 +23,7 @@ function write(file, value) {
 function fixture(root, workerId) {
   const launch = { schema: "arena-worker.launch.v1", workerId, sessionEpoch: `epoch-${workerId}`,
     projectRoot: root, stateRoot: path.join(root, "tmp", "arena-worker", `epoch-${workerId}`),
-    saveRoot: path.join(root, "saves"), outputRoot: path.join(root, "tmp", "arena-calibration"),
+    saveRoot: path.join(root, "saves", "slots-v1"), outputRoot: path.join(root, "tmp", "arena-calibration"),
     swfOrigin: path.join(root, "CRAZYFLASHER7MercenaryEmpire.swf"), slot: `cf7_agent_${workerId}`,
     performance: normalizePerformance() };
   fs.mkdirSync(root, { recursive: true });
@@ -32,7 +32,7 @@ function fixture(root, workerId) {
   write(launch.swfOrigin, "fixture SWF bytes");
   write(path.join(root, "scripts", "asLoader.swf"), "fixture asLoader bytes");
   write(path.join(root, "data", "units.xml"), "<units />");
-  write(path.join(launch.saveRoot, `${launch.slot}.json`), "{}");
+  require("../cf7-agent/lib/harness-save-files").publishClone(root, launch.slot, {});
   const launchPath = path.join(launch.stateRoot, "launch.json");
   write(launchPath, launch);
   const runtime = { runtimeMode: "isolated_candidate", processPath: path.join(root, "candidate", "runtime", "Core.exe"),
@@ -326,6 +326,8 @@ async function main() {
     for (const incomplete of [{ pid: 901 }, { ...f.process, processPath: null }, { ...f.process, processStartUtcTicks: null }]) {
       assert.throws(() => isSameProcessAlive(f.owner, () => incomplete), /incomplete process identity observation/);
     }
+    assert.throws(() => validateLaunch({ ...f.launch, saveRoot: path.dirname(f.launch.saveRoot) }),
+      /ownership contract/, "the legacy input folder cannot be a Worker save root");
     const bound = readBoundLaunch(f.launchPath);
     assert.strictEqual(readBoundLaunch(f.launchPath, f.launch, bound.sha256).sha256, bound.sha256);
     assert.throws(() => readBoundLaunch(f.launchPath, { ...f.launch, slot: "cf7_agent_wrong" }, bound.sha256), /frozen experiment assignment/);
@@ -340,13 +342,17 @@ async function main() {
     const allowed = [f, f2].map((entry) => ({ swfOrigin: entry.launch.swfOrigin, slot: entry.launch.slot }));
     const protectedSol = solPath(sharedRoot, f.launch.swfOrigin, "player_without_json");
     write(protectedSol, "protected original");
-    const globalOptions = { saveRoots: [f.launch.saveRoot, f2.launch.saveRoot], sharedObjectsRoot: sharedRoot, allowedTargets: allowed };
+    const globalOptions = { saveRoots: [f, f2].map(entry => path.dirname(entry.launch.saveRoot)),
+      sharedObjectsRoot: sharedRoot, allowedTargets: allowed };
+    assert.throws(() => captureGlobalProtectionSnapshot({ ...globalOptions,
+      saveRoots: [f.launch.saveRoot, f2.launch.saveRoot] }), /whole saves directory/);
     const before = captureGlobalProtectionSnapshot(globalOptions);
-    for (const entry of allowed) write(solPath(sharedRoot, entry.swfOrigin, entry.slot), "owned target creation");
+    for (const entry of [f, f2]) write(path.join(entry.launch.saveRoot, entry.launch.slot + ".json"), "owned target creation");
     assert.strictEqual(captureGlobalProtectionSnapshot(globalOptions).snapshotHash, before.snapshotHash);
+    for (const entry of allowed) write(solPath(sharedRoot, entry.swfOrigin, entry.slot), "unexpected SOL");
     write(protectedSol, "changed outside allowlist");
     const after = captureGlobalProtectionSnapshot(globalOptions);
-    assert.strictEqual(compareProtectedSaveSnapshots(before, after).length, 1);
+    assert.strictEqual(compareProtectedSaveSnapshots(before, after).length, 3);
     assert.strictEqual(after.snapshotHash, sha256OfValue(after.files.map(({ key, sha256, size }) => ({ key, sha256, size }))));
     const manifest = createPilotManifest({ batchId: "raw-schema", repeat: 2 });
     const tuple = { workerId: "w01", sessionEpoch: "epoch-1", assignmentId: "assignment-1", attemptId: "attempt-1" };

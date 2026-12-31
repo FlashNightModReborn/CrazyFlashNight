@@ -8,6 +8,8 @@ const RuntimeProducer = require("../crafting/runtime-producer");
 const NpcClosure = require("../shop-shared/production-closure");
 const Evidence = require("../lib/evidence-artifact");
 const Common = require("./common");
+const { SEED_AUDIT_SLOTS } = require("./applicability");
+const { readSlot } = require("../../cf7-agent/lib/harness-save-files");
 const WorktreePathBudget = require("./worktree-path-budget");
 
 const SCOPE_SCHEMA = "workbench-live-e2e.material-shop.current-tree-scope.v1";
@@ -58,6 +60,7 @@ const RECURSIVE_POLICIES = Object.freeze([
 ]);
 
 const A5_TOOL_FILES = Object.freeze([
+  "tools/workbench-live-e2e/lib/json-checkpoint-fixture.js",
   "tools/workbench-live-e2e/material-shop/README.md",
   "tools/workbench-live-e2e/material-shop/ack-control.js",
   "tools/workbench-live-e2e/material-shop/accept-run.js",
@@ -85,6 +88,7 @@ const A5_TOOL_FILES = Object.freeze([
   "tools/workbench-live-e2e/material-shop/run-live-journey.js",
   "tools/workbench-live-e2e/material-shop/scope-manifest.js",
   "tools/workbench-live-e2e/material-shop/self-test.js",
+  "tools/workbench-live-e2e/material-shop/test-save-checkpoint.js",
   "tools/workbench-live-e2e/material-shop/test-discard-seed-audit-failed-run.js",
   "tools/workbench-live-e2e/material-shop/test-admit-post-release-finalization.js",
   "tools/workbench-live-e2e/material-shop/test-agent-runtime-capture.js",
@@ -127,12 +131,12 @@ const MATERIALIZED_BUILD_DRIVER_FILES = Object.freeze([
   "tools/cf7-agent/unattended.js",
 ]);
 
-const SEED_FIXTURE_FILES = Object.freeze([
-  "saves/cf7_agent_arena_calibration.json",
-  "saves/cf7_agent_character_build_b4.json",
-  "saves/cf7_agent_character_build_final.json",
-  "saves/cf7_agent_equipment_tuning.json",
-]);
+// Protect exactly the same files the fixture audit reads. An imported slot
+// keeps its original input, which is never the current role.
+function seedFixtureFiles(root) {
+  return SEED_AUDIT_SLOTS.map((slot) =>
+    Common.normalizeRelative(path.relative(root, readSlot(root, slot).file)));
+}
 
 // These are executable roots, not a hand-maintained dependency closure. Every static local
 // CommonJS dependency reachable from them is discovered below and overlaid byte-for-byte.
@@ -454,7 +458,7 @@ function descriptors(root) {
   source.push(...buildDriverDescriptors(root));
   sharedProducerDescriptors(root).forEach((entry) => source.push({ role: entry.role,
     relativePath: entry.relativePath, origin: "material_shop_shared_producer" }));
-  SEED_FIXTURE_FILES.forEach((relativePath) => source.push({ role: "material_shop_seed_fixture",
+  seedFixtureFiles(root).forEach((relativePath) => source.push({ role: "material_shop_seed_fixture",
     relativePath, origin: "material_shop_a5_tooling" }));
   return source;
 }
@@ -597,7 +601,7 @@ module.exports = {
   MATERIALIZED_BUILD_DRIVER_FILES,
   RECURSIVE_POLICIES,
   ROUTE_ADDITIONS,
-  SEED_FIXTURE_FILES,
+  seedFixtureFiles,
   SHARED_PRODUCER_ENTRYPOINTS,
   SCOPE_SCHEMA,
   captureCurrentTreeScope,

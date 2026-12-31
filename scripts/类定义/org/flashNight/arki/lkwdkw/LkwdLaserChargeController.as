@@ -330,7 +330,7 @@ class org.flashNight.arki.lkwdkw.LkwdLaserChargeController {
         if (chargeMode) toast("激光动力枪：已切换至蓄力模式");
         else toast("激光动力枪：已切换至正常模式");
         try {
-            if (_root.存档系统 != null) _root.存档系统.dirtyMark = true;
+            if (_root.存档系统 != null) org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
         } catch (eSave:Error) {}
     }
 

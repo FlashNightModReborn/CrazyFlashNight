@@ -49,7 +49,7 @@
   var handlers={},sent=[],durable=true,previewBaseline=null;
   var dropNextResponseFor='',failNextSnapshot=false,holdNextSnapshotForReconcile=false;
   var failNextPerformanceSave=false,malformNextPerformanceResponse=false;
-  var holdNextHostResponse=false,heldHostResponse=null;
+  var holdCommand='',heldResponse=null;
   var enableHitPreview=true;
 
   function buildEntryPreview(){
@@ -176,21 +176,39 @@
   }
   var v2Mode=new URLSearchParams(location.search).get('authority')==='2';
   if(new URLSearchParams(location.search).get('clean')==='1')document.body.classList.add('harness-clean');
-  var authorityReconcile=false,metadataBlocked=false,rootOperation=null,currentDurable=false,saveOrdinal=0;
+  var owner='owner.harness';
+  var rejectBusyApply=false,authorityReconcile=false,metadataBlocked=false,rootOperation=null,currentDurable=false,saveOrdinal=0;
   function authorityEnvelope(message,response){
     if(message.cmd==='apply' && response.applied===true){rootOperation='op.harness.'+model.revision;saveOrdinal++;currentDurable=response.durable===true;}
     if(message.cmd==='save'){saveOrdinal++;currentDurable=response.durable===true;}
     var token=rootOperation || 'observe.harness.1';
     var targeted=/^(apply|save|reconcile)$/.test(message.cmd) && rootOperation;
     var sourceSnapshot=message.cmd==='save'?null:snapshot();
-    return {v:2,operation:message.cmd,contextId:'ctx.harness',saveOwnerId:'owner.harness',authorityEpoch:'vm.harness.1',
-      success:message.cmd==='reconcile'?true:response.success===true,requiresReconcile:authorityReconcile,
+    if(message.cmd==='snapshot' && response.success===false){
+      var failed=authorityEnvelope(message,snapshot());
+      failed.success=false;failed.error=failed.outcome.error='read_timeout';
+      failed.snapshot=null;failed.state=null;failed.warnings.push('current_authority_unavailable');
+      return failed;
+    }
+    if(message.cmd==='apply' && response.applied===false){
+      var stale=response.error==='stale_revision';
+      var current=authorityEnvelope({cmd:'snapshot'},snapshot());
+      current.success=false;current.operation='apply';
+      current.outcome={operationToken:'rejected.'+message.callId,sourceAuthorityEpoch:current.authorityEpoch,
+        originMutationRequestDigest:'a'.repeat(64),targetStateToken:'rejected.'+message.callId,saveAttemptId:'denied.'+message.callId,
+        applyState:'not_applied',applied:false,attemptState:'not_sent',durable:false,confirmation:'none',
+        error:response.error,resolution:'not_applied'};
+      if(!stale){current.snapshot=null;current.state=null;current.warnings.push('current_authority_unavailable')}
+      return current;
+    }
+    return {v:2,operation:message.cmd,contextId:'ctx.harness',saveOwnerId:owner,authorityEpoch:'vm.harness.1',
+      success:message.cmd==='reconcile'?true:response.success===true,requiresReconcile:authorityReconcile,reconcileAvailable:!!rootOperation,
       writeAdmission:metadataBlocked?'blocked_by_metadata':authorityReconcile?'blocked_by_operation':'allowed',
       state:{revision:model.revision,stateToken:token,persistenceState:currentDurable?'confirmed':'unconfirmed',durable:currentDurable,
-        confirmation:currentDurable?'flush_true':'none',needsSaveRetry:!!(rootOperation&&!currentDurable&&!authorityReconcile&&!metadataBlocked),migrationPending:false},
+        confirmation:currentDurable?'archive_confirmed':'none',needsSaveRetry:!!(rootOperation&&!currentDurable&&!authorityReconcile&&!metadataBlocked),migrationPending:false},
       outcome:targeted?{operationToken:rootOperation,sourceAuthorityEpoch:'vm.harness.1',originMutationRequestDigest:'a'.repeat(64),
         targetStateToken:rootOperation,saveAttemptId:'save.harness.'+saveOrdinal,applyState:'applied',applied:true,
-        attemptState:currentDurable?'confirmed':'returned_unconfirmed',durable:currentDurable,confirmation:currentDurable?'flush_true':'none',
+        attemptState:currentDurable?'confirmed':'returned_unconfirmed',durable:currentDurable,confirmation:currentDurable?'archive_confirmed':'none',
         error:currentDurable?null:'save_failed',resolution:'applied'}:
         {operationToken:null,sourceAuthorityEpoch:null,originMutationRequestDigest:null,targetStateToken:null,saveAttemptId:null,
           applyState:'none',applied:null,attemptState:'none',durable:false,confirmation:'none',error:null,resolution:'none'},
@@ -205,7 +223,7 @@
       &&/^performance/.test(message.payload.key)){
       malformNextPerformanceResponse=false;data.currentValue={v:1,current:{preset:'unknown'},previous:null};
     }
-    if(message.cmd==='host_set'&&holdNextHostResponse){holdNextHostResponse=false;heldHostResponse=data;return}
+    if(message.cmd===holdCommand){holdCommand='';heldResponse=data;return}
     setTimeout(function(){(handlers.panel_resp||[]).slice().forEach(function(handler){handler(data)})},35)
   }
   window.__SETTINGS_CONFIG__={
@@ -239,7 +257,8 @@
         previewBaseline=null;emit(message,{success:true,v:1,operation:'cancel',previewRestored:true,previewActive:false});
       }else if(message.cmd==='apply'){
         if(payload.keySchemaVersion!==2){emit(message,{success:false,v:1,error:'invalid_payload'});return true}
-        if(payload.expectedRevision!==model.revision){emit(message,Object.assign(snapshot(),{success:false,error:'stale_state',operation:'apply'}));return true}
+        if(v2Mode && rejectBusyApply){rejectBusyApply=false;emit(message,{success:false,applied:false,error:'save_unavailable'});return true}
+        if(payload.expectedRevision!==model.revision){emit(message,Object.assign(snapshot(),{success:false,applied:false,error:v2Mode?'stale_revision':'stale_state',operation:'apply'}));return true}
         model.settings=clone(payload.settings);model.keys=payload.keys.map(function(row,index){return{id:row.id,label:ids[index],keyCode:row.keyCode,keyName:keyNames[row.keyCode]||String(row.keyCode)}});
         model.revision++;previewBaseline=null;
         emit(message,Object.assign(snapshot(),{success:durable,applied:true,durable:durable,operation:'apply',error:durable?undefined:'save_failed',needsSaveRetry:!durable}));
@@ -309,6 +328,7 @@
   window.__settingsHarness={model:model,sent:sent,reopen:function(){Panels.open('settings')},
     setChallengeMode:function(value){model.challengeMode=value===true;Panels.open('settings')},
     setDurable:function(value){durable=value===true},
+    rejectBusyApply:function(switchOwner){rejectBusyApply=true;if(switchOwner)owner='owner.changed'},
     setMetadataBlocked:function(value){metadataBlocked=value===true},
     setHitPreviewEnabled:function(value){
       enableHitPreview=value===true;
@@ -319,8 +339,8 @@
     holdNextSnapshotForReconcile:function(){holdNextSnapshotForReconcile=true},
     failNextPerformanceSave:function(){failNextPerformanceSave=true},
     malformNextPerformanceResponse:function(){malformNextPerformanceResponse=true},
-    holdNextHostResponse:function(){holdNextHostResponse=true},
-    releaseHostResponse:function(){var data=heldHostResponse;heldHostResponse=null;if(data)(handlers.panel_resp||[]).slice().forEach(function(handler){handler(data)})}};
+    holdNextResponse:function(cmd){holdCommand=cmd},
+    releaseResponse:function(){var data=heldResponse;heldResponse=null;if(data)(handlers.panel_resp||[]).slice().forEach(function(handler){handler(data)})}};
   document.getElementById('toggle-mode').onclick=function(){model.challengeMode=!model.challengeMode;this.textContent=model.challengeMode?'切到普通模式':'切到挑战模式';Panels.open('settings')};
   document.getElementById('toggle-save').onclick=function(){durable=!durable;this.textContent=durable?'模拟保存失败':'恢复保存成功'};
   document.getElementById('toggle-revive').onclick=function(){model.reviveAvailable=!model.reviveAvailable;this.textContent='复活入口：'+(model.reviveAvailable?'可用':'不可用');Panels.open('settings')};

@@ -42,7 +42,7 @@ class org.flashNight.arki.merc.DogFormService {
         if (attrs == null || typeof attrs != "object") attrs = {};
         var hadForm:Boolean = attrs.hasOwnProperty("dogForm");
         var previousForm:Object = attrs.dogForm;
-        _root.存档系统.dirtyMark = true;
+        org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
         info[5] = attrs;
         attrs.dogForm = selected;
         var rebuilt:Boolean = true;

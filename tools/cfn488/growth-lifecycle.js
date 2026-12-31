@@ -34,7 +34,10 @@ function environment(policy='immediate', old=false) {
         requestStrongSave(){counters.saves++;return false;}}; // failed save leaves committed memory facts
     const org = {flashNight:{arki:{scene:{},item:{PlayerAssetTransaction:transaction},unit:{PlayerStatRefreshCoordinator:stat,
         Action:{Regeneration:{LevelUpRecovery:recovery}}},camera:{},render:{},merc:{}},neur:{Server:{}}}};
-    org.flashNight.neur.Server.SaveManager={getInstance:()=>({hasRewardCommitPending:()=>false,settingsWriteAllowed:()=>true})};
+    const dirty=source.methods(prefix+'neur/Server/SaveManager.as',['markDirty','markDirtyForOwner'],{
+        _root:root,_dirtyGeneration:0,_dirtyMark:false,getInstance:()=>dirty});
+    org.flashNight.neur.Server.SaveManager={markDirtyForOwner:dirty.markDirtyForOwner,
+        getInstance:()=>({hasRewardCommitPending:()=>false,settingsWriteAllowed:()=>true})};
     const globals = {_root:root,org,Math,isFinite,isNaN,Number,trace(){},TargetCacheManager:{findHero:()=>hero},
         EffectSystem:{Effect(){counters.effects++;}},BookDefinition:{isCf6Route:r=>['historical','type61'].includes(r)}};
     org.flashNight.arki.scene.WastelandRecruitService={isBook:b=>b==='wasteland-recruit'};
@@ -84,7 +87,8 @@ function scene(e, rejected='') {
     life.cleanupFailureReason=()=> 'resource_invalid';life.cleanupFailureDetail=()=>'';
     life.abortCleanup=()=>log.push('abort');life.commitCleanup=()=>{log.push('resources_commit');return rejected!=='resource_commit';};
     e.org.flashNight.arki.scene.PlayerSceneLifecycle=life;
-    e.org.flashNight.arki.scene.StageManager={instance:{currentStage:0}};
+    e.org.flashNight.arki.scene.StageManager={instance:{currentStage:0,cancelWorldEntryAnimation(){}}};
+    e.org.flashNight.arki.scene.StaticForegroundCache={endWorld(world){assert.equal(world,g.cleanupWorldIdentity);}};
     e.org.flashNight.arki.scene.WaveSpawnLedger={retireWorld(){}};
     e.org.flashNight.arki.camera.HorizontalScroller={sceneScope(){return {};},releaseScene(){return rejected!=='placement';}};
     e.org.flashNight.neur.Server.Issue205SourceProbe={disposing(){}};

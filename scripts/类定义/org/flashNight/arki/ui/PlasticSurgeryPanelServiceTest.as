@@ -1,10 +1,12 @@
 ﻿import org.flashNight.arki.ui.PlasticSurgeryPanelService;
+import org.flashNight.neur.Server.test.CheckpointFixture;
 import org.flashNight.arki.unit.UnitComponent.Dressup.LiveAppearanceUpdater;
 
 /** 使用真实 MovieClip 验证原地刷新和幂等付费；保存与装扮资产边界使用可控替身。 */
 class org.flashNight.arki.ui.PlasticSurgeryPanelServiceTest {
     private static var passed:Number;
     private static var failed:Number;
+    private static var fixture:Object;
     private static function check(value:Boolean, message:String):Void {
         if (value) passed++; else { failed++; trace("[FAIL] Surgery: " + message); }
     }
@@ -34,12 +36,7 @@ class org.flashNight.arki.ui.PlasticSurgeryPanelServiceTest {
         }};
         _root.存档系统 = {
             dirtyMark:false,
-            markDirty:function():Void { this.dirtyMark = true; },
-            flushDurableNow:function(reason):Boolean {
-                _root.__surgerySaves++;
-                if (_root.__surgeryAllowSave) this.dirtyMark = false;
-                return _root.__surgeryAllowSave;
-            }
+            markDirty:function():Void { this.dirtyMark = true; }
         };
         _root.记录玩家货币变化 = function(money, points, context):Void {
             _root.__surgeryFeed++;
@@ -51,10 +48,26 @@ class org.flashNight.arki.ui.PlasticSurgeryPanelServiceTest {
     private static function snapshot():Object { return PlasticSurgeryPanelService.execute("snapshot", {v:1}); }
     private static function draft():Object { return {characterName:"新名字", gender:"female", height:200}; }
     private static function submit(token:String, value:Object):Object {
-        return PlasticSurgeryPanelService.execute("commit", {v:1, token:token, draft:value});
+        var count:Number = fixture.count;
+        var previous:Object = fixture.pending;
+        var result:Object = PlasticSurgeryPanelService.execute("commit", {v:1, token:token, draft:value});
+        _root.__surgerySaves += fixture.count-count;
+        if (previous == null && fixture.pending != null) {
+            if (!CheckpointFixture.complete(fixture,_root.__surgeryAllowSave ? "confirmed" : "not_committed",true)) throw new Error("surgery_pending");
+            return PlasticSurgeryPanelService.execute("query",{v:1, token:token});
+        }
+        return result;
     }
     public static function runAllTests():Void {
         passed = 0; failed = 0;
+        var admission:Object = org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
+        fixture = CheckpointFixture.begin();
+        try { runIsolated(); } finally {
+            org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(admission);
+            CheckpointFixture.end(fixture); fixture = null;
+        }
+    }
+    private static function runIsolated():Void {
         setup();
         var initial:Object = snapshot();
         check(initial.success && initial.phase == "editing" && initial.cost == 5 && initial.balance == 20, "authoritative price and initial snapshot");
@@ -133,6 +146,21 @@ class org.flashNight.arki.ui.PlasticSurgeryPanelServiceTest {
         check(actor().hp == 37 && actor().mp == 12, "refresh failure preserves current resources");
         setup(); initial = snapshot(); var html:Object = draft(); html.characterName = "<甲&乙>";
         check(submit(initial.token, html).success && actor().displayName.indexOf("&lt;甲&amp;乙&gt;") >= 0, "player name is literal in Flash rich text");
+        setup(); initial = snapshot(); fixture.busy = true;
+        check(submit(initial.token,draft()).error=="save_unavailable" && _root.虚拟币==20 && _root.__surgeryRefreshes==0
+            && !_root.存档系统.dirtyMark,"busy surgery rejects before visual or economic mutation");
+        fixture.busy = false;
+        var beforeAttempts:Number = fixture.count;
+        var tentative:Object = PlasticSurgeryPanelService.execute("commit",{v:1,token:initial.token,draft:draft()});
+        check(tentative.phase=="save_pending" && fixture.reason=="ui.plastic_surgery_paid" && fixture.pending.attempt===1
+            && _root.虚拟币==15 && _root.__surgeryRefreshes==1,"pending surgery remains explicitly unsaved");
+        check(submit(initial.token,draft()).phase=="save_pending" && fixture.count==beforeAttempts+1
+            && _root.__surgeryFeed==1,"no second appearance change or request while pending");
+        CheckpointFixture.complete(fixture,"confirmed",false);
+        check(submit(initial.token,draft()).saved && _root.虚拟币==15 && _root.__surgeryRefreshes==1,
+            "disconnected surgery confirmation is recoverable by its original token");
+        fixture.saveId="ffffffffffffffffffffffffffffffff";
+        check(submit(initial.token,draft()).error=="context_changed","identity receipt cannot cross a same-slot save replacement");
         setup();
         check(PlasticSurgeryPanelService.installDraftOnly(), "cold isolated capability installed");
         delete _root.存档系统; delete _root.记录玩家货币变化;

@@ -23,7 +23,12 @@ const FILES = [
     'scripts/类定义/org/flashNight/arki/unit/Action/Skill/EmergencyInjectionService.as',
     'launcher/src/Save/Cf6CheckpointStore.cs',
     'launcher/src/Save/SaveMigrator.cs',
-    'launcher/src/Save/SolResolver.cs',
+    'launcher/src/Save/JsonSaveStore.cs','launcher/src/Save/LegacySaveImporter.cs',
+    'launcher/src/Save/RetiredBookRun.cs','launcher/src/Save/JsonRole.cs',
+    'launcher/src/Tasks/ArchiveTask.Json.cs',
+    'scripts/类定义/org/flashNight/neur/Server/SaveSnapshotBuilder.as',
+    'scripts/类定义/org/flashNight/neur/Server/SaveSnapshotSchema.as',
+    'scripts/类定义/org/flashNight/neur/Server/ArchiveCommitWire.as',
     'launcher/src/Save/DurableFileWriter.cs',
     'launcher/src/Tasks/ArchiveTask.cs',
     'launcher/src/Bus/TaskRegistry.cs',
@@ -209,6 +214,9 @@ const FILES = [
         'disc-cf1','disc-cf2','disc-cf3','disc-cf4','disc-cf5','disc-cf6']
         .map(name=>'launcher/web/assets/bookshelf/shelf/textures/'+name+'.png'),
     'tools/cf6-live-e2e/checkpoint-journey.js','tools/cf6-live-e2e/checkpoint-window.ps1',
+    'tools/cf6-live-e2e/retirement.js','tools/cf7-agent/lib/harness-save-files.js',
+    'tools/cf7-agent/save-manager.js','tools/cf7-agent/player-save-guard.js',
+    'tools/workbench-live-e2e/lib/launcher-observation.js',
     'tools/workbench-live-e2e/lib/clone-save-guard.js','tools/workbench-live-e2e/kshop/generic-opener.js',
     'tools/workbench-live-e2e/lib/runtime-guard.js','tools/workbench-live-e2e/kshop/cdp-client.js',
     ...['preflight','source-closure','passive-observer','manual-observation','cdp-input-channel','affiliated-slot','run-candidate','verified-return-observation']

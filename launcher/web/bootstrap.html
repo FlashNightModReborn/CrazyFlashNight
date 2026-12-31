@@ -81,13 +81,6 @@
           </div>
 
           <div class="launch-feedback" role="alert" hidden><strong>启动未完成</strong><span>可重试或查看日志。</span><button type="button" class="feedback-link" data-open-logs>诊断日志</button></div>
-          <div class="storage-alert" id="welcome-storage-alert" role="alert" hidden>
-            <div class="storage-alert-copy">
-              <strong id="welcome-storage-title">Flash 本地存储受限</strong>
-              <span id="welcome-storage-detail">空间不足可能导致建角或存盘失败。</span>
-            </div>
-            <button type="button" class="storage-alert-btn" id="welcome-storage-fix">设为无限制</button>
-          </div>
 
           <div class="welcome-controls">
             <button class="btn-go front-primary" id="btn-confirm-start">继续游戏</button>
@@ -235,7 +228,7 @@
             <span class="welcome-fontpack-bytes" id="welcome-fontpack-bytes">0 / 0 KB · 0%</span>
           </div>
         </div>
-    <p class="fs-hint"><span id="display-fp-save-hint">存档保存在本机，请勿禁用本地存储</span><span id="display-dev-save-hint" hidden>Swf2Es 使用独立的本机开发存档，与 FP20 分开保存</span>；新渲染模式只在本机处理游戏窗口画面，不录制或上传。</p>
+    <p class="fs-hint">两种渲染模式共用本机存档。新渲染模式只在本机处理游戏窗口画面，不录制或上传。</p>
   </div>
 </div>
 
@@ -246,7 +239,7 @@
   <div id="recovery-list" role="radiogroup" aria-label="可读取的版本"></div>
   <div class="recovery-actions">
     <button type="button" class="term-btn" id="recovery-cancel" autofocus>返回存档库</button>
-    <button type="button" class="term-btn front-primary" id="recovery-continue" disabled>创建副本并进入</button>
+    <button type="button" class="term-btn front-primary" id="recovery-continue" disabled>恢复所选版本</button>
   </div>
 </dialog>
 <!-- 日志区 (默认隐藏, 点击日志按钮弹 modal 查看) -->
@@ -308,7 +301,6 @@
       <div class="loading-copy" role="status" aria-live="polite" aria-atomic="true">
         <h2 class="loading-title">正在进入游戏</h2>
         <div class="loading-text">正在启动游戏</div>
-        <div id="recovery-notice" hidden></div>
       </div>
     </div>
     <div id="loading-stages" aria-hidden="true"><i></i><i></i><i></i></div>

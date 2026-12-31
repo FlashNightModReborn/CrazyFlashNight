@@ -355,6 +355,7 @@
             sendError:'not_sent'
         }, callback);
     };
+    RequestMux.prototype.retirePreview = function() { this._mux.cancelKind('preview'); };
     RequestMux.prototype.handleResponse = function(data) { return this._mux.handleResponse(data); };
     RequestMux.prototype.destroy = function() { this._mux.destroy(); };
     RequestMux.prototype.debugState = function() { return this._mux.debugState(); };
@@ -428,7 +429,7 @@
         var state=response.state, out=response.outcome;
         if (['none','not_applied','applied','unknown'].indexOf(out.applyState)<0 || typeof out.durable!=='boolean'
             || ['none','not_sent','in_flight','returned_unconfirmed','confirmed','unknown'].indexOf(out.attemptState)<0
-            || ['none','flush_true','cold_read_exact','cold_read_current'].indexOf(out.confirmation)<0
+            || ['none','archive_confirmed','cold_read_current'].indexOf(out.confirmation)<0
             || ['none','applied','not_applied','unresolved'].indexOf(out.resolution)<0
             || (out.error!==null && typeof out.error!=='string')) return null;
         if (out.applyState==='applied' ? out.applied!==true : out.applyState==='not_applied' ? out.applied!==false : out.applied!==null) return null;
@@ -445,7 +446,7 @@
         if (state!==null && (!state || !integer(state.revision,0,9007199254740991) || !validOpaque(state.stateToken)
             || typeof state.durable!=='boolean' || typeof state.needsSaveRetry!=='boolean' || typeof state.migrationPending!=='boolean'
             || ['confirmed','unconfirmed','unknown'].indexOf(state.persistenceState)<0
-            || ['none','flush_true','cold_read_exact','cold_read_current'].indexOf(state.confirmation)<0
+            || ['none','archive_confirmed','cold_read_current'].indexOf(state.confirmation)<0
             || state.durable!==(state.persistenceState==='confirmed') || state.durable===(state.confirmation==='none'))) return null;
         if (state===null && (response.snapshot!==null || response.warnings.indexOf('current_authority_unavailable')<0)) return null;
         if (state && ((response.requiresReconcile || response.writeAdmission!=='allowed') && state.needsSaveRetry
@@ -455,6 +456,10 @@
             reconcileAvailable:response.reconcileAvailable===true
                 || response.reconcileAvailable===undefined && validOpaque(out.operationToken) && validOpaque(out.saveAttemptId),
             writeAdmission:response.writeAdmission,warnings:copy(response.warnings),operation:response.operation || response.cmd};
+    }
+    function sameAuthority(a, b) {
+        return a === b || !!(a && b && a.contextId === b.contextId && a.saveOwnerId === b.saveOwnerId
+            && a.authorityEpoch === b.authorityEpoch);
     }
     function reduceAuthority(previous, response) {
         var next=response && (response.authorityFacts || parseAuthority(response));
@@ -466,9 +471,7 @@
             return previous;
         }
         next=copy(next);
-        var same=previous && previous.contextId===next.contextId && previous.saveOwnerId===next.saveOwnerId
-            && previous.authorityEpoch===next.authorityEpoch;
-        if (same) {
+        if (sameAuthority(previous, next)) {
             // An observation has no historical operation outcome. Do not erase the
             // exact previous result while adopting its separately observed state.
             if(next.outcome.applyState==='none' && previous.outcome.applyState!=='none')next.outcome=copy(previous.outcome);
@@ -481,14 +484,14 @@
         if(next.requiresReconcile && next.state)next.state.needsSaveRetry=false;
         return next;
     }
-    function persistenceView(authority) {
+    function persistenceView(authority, hasDraft) {
         if (!authority) return {text:'设置已同步；此版本未提供保存确认。',canApply:true,canSave:false,canReconcile:false};
         var state=authority.state, allowed=authority.writeAdmission==='allowed' && !authority.requiresReconcile;
         var confirmed=state && state.durable===true;
         var retry=state && state.needsSaveRetry===true && allowed;
-        var exactKnown=confirmed && authority.outcome.durable && authority.outcome.targetStateToken===state.stateToken;
         var canReconcile=authority.reconcileAvailable===true && (authority.requiresReconcile || !allowed);
-        var text=authority.requiresReconcile && !exactKnown ? (canReconcile ? '上次操作结果尚未核对；请先核对状态。' : '当前保存入口已锁定；请重新同步设置。')
+        var text=authority.requiresReconcile ? (canReconcile ? '上次操作结果尚未核对；请先核对状态。' : '当前保存入口已锁定；请重新同步设置。')
+            : confirmed && allowed && hasDraft ? '上次应用的设置已保存，草稿尚未应用。'
             : confirmed ? (allowed ? '当前设置已保存。' : '设置已保存；状态通知尚未完成。')
             : retry ? '设置已生效，保存尚未确认；可只重试保存。'
             : !allowed ? (canReconcile ? '当前保存入口已锁定；可查看并核对状态。' : '当前保存入口不可用；请重新同步设置。')
@@ -615,7 +618,7 @@
     }
 
     return {RequestMux:RequestMux, KEY_IDS:KEY_IDS.slice(), isReservedKey:isReserved,
-        parseAuthority:parseAuthority,reduceAuthority:reduceAuthority,persistenceView:persistenceView,
+        parseAuthority:parseAuthority,sameAuthority:sameAuthority,reduceAuthority:reduceAuthority,persistenceView:persistenceView,
         validateKeyDraft:validateKeyDraft, validateKeyCandidate:validateKeyCandidate,
         normalizeSnapshot:normalizeSnapshot, normalizeFlashPreview:normalizeFlashPreview,
         normalizeHitNumberPreview:normalizeHitNumberPreview,

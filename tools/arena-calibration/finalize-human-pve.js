@@ -7,6 +7,8 @@ const CloneSaveGuard = require("../workbench-live-e2e/lib/clone-save-guard");
 const LauncherObservation = require("../workbench-live-e2e/lib/launcher-observation");
 const SharedEvidence = require("../workbench-live-e2e/lib/evidence-artifact");
 const { assertSchemaInstance } = require("./lib/schema-registry");
+const { verifyCloneOrigin, isCommit } = require("../cf7-agent/lib/harness-save-files");
+const { readArenaSource, pveSessionSlot } = require("./lib/isolated-save");
 const { sha256OfValue } = require("./lib/arena-calibration-core");
 const {
   atomicWriteJson,
@@ -22,7 +24,7 @@ function fail(message) { throw new Error(message); }
 
 function parseArgs(argv) {
   const options = { packet: null, plan: null, reportOne: null, reportTwo: null,
-    quarantineDir: null, outputDir: null, countOne: null, levelOne: null,
+    outputDir: null, countOne: null, levelOne: null,
     countTwo: null, levelTwo: null, statementOne: null, statementTwo: null, submittedAt: null,
     check: false, help: false };
   function take(index, flag) {
@@ -36,7 +38,6 @@ function parseArgs(argv) {
     else if (token === "--plan") options.plan = path.resolve(take(index++, token));
     else if (token === "--report-one") options.reportOne = path.resolve(take(index++, token));
     else if (token === "--report-two") options.reportTwo = path.resolve(take(index++, token));
-    else if (token === "--quarantine-dir") options.quarantineDir = path.resolve(take(index++, token));
     else if (token === "--output-dir") options.outputDir = path.resolve(take(index++, token));
     else if (token === "--count-one") options.countOne = Number(take(index++, token));
     else if (token === "--level-one") options.levelOne = Number(take(index++, token));
@@ -53,7 +54,7 @@ function parseArgs(argv) {
 }
 
 function usage() {
-  return "Usage: node tools/arena-calibration/finalize-human-pve.js --packet <pve-packet.json> --plan <private-plan.json> --report-one <report.json> --report-two <report.json> --quarantine-dir <dir> --output-dir <dir> --count-one <n> --level-one <n> --count-two <n> --level-two <n> --statement-one <text> --statement-two <text> [--submitted-at <ISO-8601>]";
+  return "Usage: node tools/arena-calibration/finalize-human-pve.js --packet <pve-packet.json> --plan <private-plan.json> --report-one <report.json> [--report-two <separate-session-report.json>] --output-dir <dir> --count-one <n> --level-one <n> --count-two <n> --level-two <n> --statement-one <text> --statement-two <text> [--submitted-at <ISO-8601>]";
 }
 
 function hashFile(filePath) {
@@ -68,10 +69,15 @@ function sameRuntime(required, actual) {
 }
 
 function assertReport(report, reportPath, plan, order) {
-  const encounter = report.controlledEncounters && report.controlledEncounters[0];
+  const matches = report.controlledEncounters?.filter(row => row.order === order) || [];
+  const encounter = matches[0];
   const planned = plan.encounters[order - 1];
   if (!report || report.schema !== "arena-calibration.human-pve-live-session.v1"
-      || report.packetId !== plan.packetId || report.targetSlot !== plan.targetSlot
+      || report.packetId !== plan.packetId || report.packetHash !== plan.packetHash
+      || report.planHash !== plan.planHash || report.seedSlot !== plan.seedSlot
+      || matches.length !== 1 || report.startOrder > order
+      || report.targetSlot !== pveSessionSlot(plan.targetSlot, report.startOrder)
+      || report.clonePreparation?.transformId !== "business-snapshot-v1"
       || !sameRuntime(plan.runtimeIdentityRequired, report.runtimeIdentity)
       || !encounter || encounter.order !== order
       || encounter.encounterId !== planned.encounterId
@@ -88,14 +94,34 @@ function assertReport(report, reportPath, plan, order) {
         !== report.cloneLifecycle.collateralEnd.setSha256) {
     fail(`human PVE report ${order} is incomplete or detached: ${reportPath}`);
   }
-  if (order === 1 && report.status !== "aborted_cleaned") {
-    fail("encounter 1 report must preserve the observed post-encounter PTY-abort cleanup status");
-  }
-  if (order === 2 && (report.status !== "human_run_finished_cleanup"
-      || report.operatorCommand !== "finish")) {
-    fail("encounter 2 report lacks the explicit finish cleanup receipt");
+  if (report.status !== "human_run_finished_cleanup" || report.operatorCommand !== "finish") {
+    fail("PVE encounter lacks an explicit finish cleanup receipt");
   }
   return encounter;
+}
+
+function verifyRetainedTarget(root, appData, report, expectedSeed) {
+  const slot = report.targetSlot;
+  const lock = CloneSaveGuard.inspectCloneLock({ root, slot });
+  if (lock.lockPresent || lock.recoveryPresent) fail("PVE clone is still locked or awaiting recovery");
+  const release = report.cloneLifecycle.release;
+  const { releaseSha256, ...payload } = release;
+  if (release.schema !== CloneSaveGuard.RELEASE_SCHEMA || release.lockRelease?.lockFileAbsent !== true
+      || release.recoveryClear?.recoveryFileAbsent !== true
+      || releaseSha256 !== SharedEvidence.sha256Text(canonicalJson(payload))) fail("Invalid PVE clone release");
+  const prepared = report.clonePreparation.targetPrepared;
+  CloneSaveGuard.verifyArtifactSet(prepared);
+  if (prepared.slot !== slot || prepared.artifacts.length !== 1 || prepared.artifacts[0].kind !== "json"
+      || prepared.artifacts[0].sha256 !== expectedSeed) fail("PVE seed differs from the approved role");
+  const files = CloneSaveGuard.captureSlotArtifactSet({ root, appData, slot, requireJson: true });
+  CloneSaveGuard.assertArtifactSetInvariant(release.targetEnd, files, "pve_released_save_changed");
+  const { bytes, data } = verifyCloneOrigin(root, slot, expectedSeed.toUpperCase());
+  if (files.artifacts.length !== 1 || files.artifacts[0].kind !== "json"
+      || sha256Bytes(bytes) !== files.artifacts[0].sha256 || !isCommit(data._store, slot)) {
+    fail("PVE session must retain its released JSON and no SOL");
+  }
+  const { saveId, rev, digest } = data._store;
+  return { slot, saveId, rev, digest, sha256: "sha256:" + files.artifacts[0].sha256 };
 }
 
 function validateLabel(count, level, statement, label) {
@@ -108,7 +134,7 @@ function validateLabel(count, level, statement, label) {
 }
 
 function finalize(options) {
-  const required = ["packet", "plan", "reportOne", "reportTwo", "quarantineDir",
+  const required = ["packet", "plan", "reportOne",
     "outputDir", "statementOne", "statementTwo"];
   required.forEach((field) => { if (!options[field]) fail(`--${field.replace(/[A-Z]/g,
     (char) => `-${char.toLowerCase()}`)} is required`); });
@@ -119,42 +145,33 @@ function finalize(options) {
   const packet = readJson(options.packet, "PVE packet");
   const plan = readJson(options.plan, "PVE runtime plan");
   const reportOne = readJson(options.reportOne, "PVE report one");
-  const reportTwo = readJson(options.reportTwo, "PVE report two");
+  const separate = options.reportTwo && path.resolve(options.reportTwo) !== path.resolve(options.reportOne);
+  const reportTwo = separate ? readJson(options.reportTwo, "PVE report two") : reportOne;
+  const { planHash, ...unsignedPlan } = plan;
+  if (planHash !== sha256OfValue(unsignedPlan) || plan.playerBuild?.clonePolicy !== "business-snapshot-v1"
+      || reportOne.startOrder !== 1 || (separate && reportTwo.startOrder !== 2)
+      || reportOne.controlledEncounters?.length !== (separate ? 1 : 2)
+      || (separate && reportTwo.controlledEncounters?.length !== 1)) fail("Invalid PVE session split or plan");
   if (packet.schema !== "arena-calibration.pve-packet.v1"
       || packet.packetId !== plan.packetId || packet.packetHash !== plan.packetHash
       || packet.encounters.length !== 2 || plan.encounters.length !== 2) {
     fail("PVE packet and runtime plan are not one exact two-encounter packet");
   }
   const encounterOne = assertReport(reportOne, options.reportOne, plan, 1);
-  const encounterTwo = assertReport(reportTwo, options.reportTwo, plan, 2);
-  const reportHashes = [hashFile(options.reportOne), hashFile(options.reportTwo)];
-  const sourceBytes = fs.readFileSync(plan.sourceSavePath);
-  const sourceHash = `sha256:${sha256Bytes(sourceBytes)}`;
+  const encounterTwo = assertReport(reportTwo, options.reportTwo || options.reportOne, plan, 2);
+  const reports = separate ? [reportOne, reportTwo] : [reportOne];
+  const paths = separate ? [options.reportOne, options.reportTwo] : [options.reportOne];
+  const reportHashes = paths.map(file => {
+    SharedEvidence.assertOwnedRunDirectory(ROOT, path.dirname(file), OWNED_RELATIVE, "pve_finalization");
+    return hashFile(file);
+  });
+  const source = readArenaSource(plan.sourceSavePath, plan.seedSlot);
+  const sourceHash = source.sourceSha256;
   if (sourceHash !== plan.playerBuild.saveSha256) fail("source player save changed before PVE finalization");
-  const runtimeProcesses = LauncherObservation.queryLauncherCoreProcesses();
-  if (runtimeProcesses.length !== 0) fail("PVE finalization requires zero Launcher Core processes");
-  const lock = CloneSaveGuard.inspectCloneLock({ root: ROOT, slot: plan.targetSlot });
-  if (lock.lockPresent || lock.recoveryPresent) fail("PVE finalization found a clone lock or recovery record");
-  const activeTarget = CloneSaveGuard.captureSlotArtifactSet({ root: ROOT,
-    appData: process.env.APPDATA, slot: plan.targetSlot, requireJson: false });
-  if (activeTarget.artifacts.length !== 0) fail("PVE dedicated slot still has active artifacts");
-  const quarantine = SharedEvidence.assertExactDirectory(options.quarantineDir,
-    "pve_final_quarantine");
-  const expectedQuarantine = path.join(path.dirname(options.reportTwo), "purged-dedicated-clone");
-  if (path.resolve(quarantine).toLowerCase() !== path.resolve(expectedQuarantine).toLowerCase()) {
-    fail("PVE quarantine is outside the exact second-session run directory");
-  }
-  const quarantineFiles = fs.readdirSync(quarantine).sort();
-  if (canonicalJson(quarantineFiles) !== canonicalJson([
-    `${plan.targetSlot}.json`, `${plan.targetSlot}.sol`].sort())) {
-    fail("PVE quarantine does not contain the exact dedicated JSON/SOL pair");
-  }
-  const quarantineHashes = quarantineFiles.map((name) => hashFile(path.join(quarantine, name)));
-  const expectedTargetHashes = new Set(reportTwo.cloneLifecycle.release.targetEnd.artifacts
-    .map((entry) => `sha256:${entry.sha256}`));
-  if (quarantineHashes.some((entry) => !expectedTargetHashes.has(entry.sha256))) {
-    fail("quarantined dedicated clone differs from the released target evidence");
-  }
+  if (LauncherObservation.queryLauncherCoreProcesses().length) fail("PVE finalization requires zero Launcher Core processes");
+  const expectedSeed = sha256Bytes(Buffer.from(JSON.stringify(source.data)));
+  const retainedDedicatedSnapshots = reports.map(report =>
+    verifyRetainedTarget(ROOT, process.env.APPDATA, report, expectedSeed));
   const labels = [labelOne, labelTwo].map((label, index) => ({
     encounterId: packet.encounters[index].encounterId,
     equivalentHumanoidCount: label.count,
@@ -176,17 +193,16 @@ function finalize(options) {
     evidenceStatus: "human_equivalence_labels_complete",
     telemetryCompleteness: "equivalence_only",
     labels,
-    evidenceRefs: [reportHashes[0].sha256, reportHashes[1].sha256,
+    evidenceRefs: [...reportHashes.map(report => report.sha256),
       `sha256:${encounterOne.screenshot.sha256}`, `sha256:${encounterTwo.screenshot.sha256}`],
     cleanup: {
       sourceSaveSha256: sourceHash,
       sourceSaveUnchanged: true,
       nonTargetSaveUniverseUnchanged: true,
-      activeDedicatedSlotArtifacts: 0,
       runtimeProcessCount: 0,
       cloneLockPresent: false,
       recoveryRecordPresent: false,
-      quarantinedDedicatedArtifactHashes: quarantineHashes.map((entry) => entry.sha256),
+      retainedDedicatedSnapshots,
     },
     submittedAt,
     responseHash: "",
@@ -196,7 +212,7 @@ function finalize(options) {
   assertSchemaInstance(response.schema, response, "human PVE equivalence response");
   fs.mkdirSync(options.outputDir, { recursive: true });
   atomicWriteJson(path.join(options.outputDir, "pve-equivalence-response.json"), response);
-  return { response, reportHashes, quarantineHashes, activeTarget, lock };
+  return { response, reportHashes, retainedDedicatedSnapshots };
 }
 
 function checkContract() {
@@ -233,4 +249,4 @@ if (require.main === module) {
   catch (error) { process.stderr.write(`${error.message}\n`); process.exitCode = 1; }
 }
 
-module.exports = { finalize, parseArgs, validateLabel };
+module.exports = { finalize, parseArgs, validateLabel, verifyRetainedTarget };

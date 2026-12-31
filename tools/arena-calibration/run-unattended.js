@@ -46,7 +46,9 @@ const { writeImmutableBytes, writeImmutableJson } = require("./lib/immutable-evi
 
 const TERMINAL_STATES = new Set(["completed", "failed", "aborted"]);
 const DEFAULT_AGENT_SLOT = "cf7_agent_arena_calibration";
-const LIVE_SLOT_RE = /^crazyflasher7_saves\d*$/;
+const { assertAgentSlot, assertSafeSlotReadName } = require("../cf7-agent/player-save-guard");
+const { listSaves } = require("../cf7-agent/save-manager");
+const { freshArenaSlot, isValidSaveData, readArenaSlot, publishArenaSeed } = require("./lib/isolated-save");
 const LOG_TAIL_LIMIT = 2000;
 let activeLegacyHttpContext = null;
 
@@ -59,7 +61,6 @@ function parseArgs(argv) {
     repeat: 5,
     timeoutFrames: 5400,
     startLauncher: true,
-    fresh: false,
     shutdown: false,
     readyTimeoutMs: 180000,
     batchTimeoutMs: 0,
@@ -72,8 +73,6 @@ function parseArgs(argv) {
     buildGates: ["arena-tools"],
     keepLauncherDuringGate: false,
     maxRecoveryAttempts: 1,
-    allowLiveSlot: false,
-    allowFresh: false,
     seedSlot: null,
     candidateRoot: null,
     cancelFile: null,
@@ -82,14 +81,17 @@ function parseArgs(argv) {
 
   for (let index = 0; index < argv.length; index += 1) {
     const token = argv[index];
-    if (token === "--slot") args.slot = argv[++index];
+    if (token === "--slot") {
+      const value = argv[++index];
+      if (!value || value.startsWith("--")) fail("--slot requires a value");
+      args.slot = value;
+    }
     else if (token === "--manifest") args.manifest = argv[++index];
     else if (token === "--generate-pilot") args.generatePilot = true;
     else if (token === "--batch-id") args.batchId = argv[++index];
     else if (token === "--repeat") args.repeat = Number(argv[++index]);
     else if (token === "--timeout-frames") args.timeoutFrames = Number(argv[++index]);
     else if (token === "--no-start-launcher") args.startLauncher = false;
-    else if (token === "--fresh") args.fresh = true;
     else if (token === "--shutdown") args.shutdown = true;
     else if (token === "--ready-timeout-ms") args.readyTimeoutMs = Number(argv[++index]);
     else if (token === "--batch-timeout-ms") args.batchTimeoutMs = Number(argv[++index]);
@@ -103,9 +105,11 @@ function parseArgs(argv) {
     else if (token === "--add-build-gate") args.buildGates.push(...parseGateList(argv[++index]));
     else if (token === "--keep-launcher-during-gate") args.keepLauncherDuringGate = true;
     else if (token === "--max-recovery-attempts") args.maxRecoveryAttempts = Number(argv[++index]);
-    else if (token === "--allow-live-slot") args.allowLiveSlot = true;
-    else if (token === "--allow-fresh") args.allowFresh = true;
-    else if (token === "--seed-slot") args.seedSlot = argv[++index];
+    else if (token === "--seed-slot") {
+      const value = argv[++index];
+      if (!value || value.startsWith("--")) fail("--seed-slot requires a value");
+      args.seedSlot = value;
+    }
     else if (token === "--cancel-file") args.cancelFile = argv[++index];
     else if (token === "--candidate-root") {
       const value = argv[++index];
@@ -123,14 +127,13 @@ function printHelp() {
   console.log(`Usage: node tools/arena-calibration/run-unattended.js [options]
 
 Options:
-  --slot <slot>              Dedicated launcher save slot to enter. Default: ${DEFAULT_AGENT_SLOT}.
+  --slot <slot>              New dedicated launcher slot. Defaults to a unique cf7_agent_arena_calibration_* name.
   --manifest <file>          Existing manifest seed; normalized into tmp/arena-calibration.
   --generate-pilot           Generate a pilot manifest when --manifest is omitted.
   --batch-id <id>            Batch id for generated pilot manifests.
   --repeat <n>               Pilot repeat count. Default: 5.
   --timeout-frames <n>       Pilot timeout frames. Default: 5400.
-  --fresh                    Use fresh-start/rebuild semantics for the selected slot.
-  --no-start-launcher        Require an already running launcher.
+  --no-start-launcher        Attach with --slot and --seed-slot matching an unused, pre-staged clone.
   --candidate-root <dir>     Run and bind to one immutable local runtime candidate.
   --ready-timeout-ms <n>     Cold-start/game-ready timeout. Default: 180000.
   --batch-timeout-ms <n>     Abort the batch after this wall-clock timeout. Default: disabled.
@@ -149,10 +152,8 @@ Options:
                              Do not auto-shutdown an existing launcher before build gates.
   --max-recovery-attempts <n>
                              Auto-run generated rerun manifests after crash/abnormal rows. Default: 1.
-  --seed-slot <slot>         Source shadow slot used to seed the dedicated calibration slot.
+  --seed-slot <slot>         Read-only source JSON. Defaults to the newest valid character.
   --cancel-file <file>       Owned tmp/arena-calibration/*.signal path; presence requests bounded abort/yield.
-  --allow-live-slot          Allow crazyflasher7_saves* as target slot. Unsafe; off by default.
-  --allow-fresh              Allow --fresh. Unsafe for seeded unattended calibration; off by default.
   --shutdown                 Ask launcher to shut down after terminal batch state.
   --check                    Self-check without launching the game.
 
@@ -195,91 +196,13 @@ function resolveOwnedCancelFile(root, filePath) {
   return resolved;
 }
 
-function sanitizeSlotName(slot) {
-  const text = String(slot || "");
-  let out = "";
-  for (const ch of text) {
-    if ((ch >= "a" && ch <= "z") || (ch >= "A" && ch <= "Z") || (ch >= "0" && ch <= "9") || ch === "_" || ch === "-") {
-      out += ch;
-    } else {
-      out += "_";
-    }
-  }
-  return out || "default";
-}
-
-function isLiveSlot(slot) {
-  return LIVE_SLOT_RE.test(String(slot || ""));
-}
-
 function assertSafeSlotArgs(args) {
-  if (!args.slot) args.slot = DEFAULT_AGENT_SLOT;
-  if (sanitizeSlotName(args.slot) !== args.slot) {
-    fail(`slot ${args.slot} is not a safe launcher slot name; use only letters, digits, "_" or "-"`);
+  if (args.slot == null) args.slot = freshArenaSlot(DEFAULT_AGENT_SLOT);
+  assertAgentSlot(args.slot);
+  if (args.seedSlot != null) {
+    assertSafeSlotReadName(args.seedSlot);
+    if (args.seedSlot.toLowerCase() === args.slot.toLowerCase()) fail("Arena source and target slots must differ");
   }
-  if (isLiveSlot(args.slot) && !args.allowLiveSlot) {
-    fail(`refusing to run unattended calibration against live slot ${args.slot}; use a dedicated slot or pass --allow-live-slot`);
-  }
-  if (args.fresh && !args.allowFresh) {
-    fail("--fresh is disabled by the unattended save-safety gate; use the seeded dedicated slot flow or pass --allow-fresh");
-  }
-}
-
-function formatLocalSaveTimestamp(date = new Date()) {
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
-}
-
-function isValidSaveData(data) {
-  if (!data || data.version !== "3.0" || !data.lastSaved) return false;
-  const player = data["0"];
-  if (!Array.isArray(player) || player.length < 14) return false;
-  if (player[0] == null || player[0] === "") return false;
-  if (player[3] == null || Number.isNaN(Number(player[3]))) return false;
-  if (!Array.isArray(data["1"]) || data["1"].length < 28) return false;
-  if (!Array.isArray(data["4"]) || data["4"].length < 2) return false;
-  if (!Array.isArray(data["5"])) return false;
-  if (!Array.isArray(data["7"]) || data["7"].length < 5) return false;
-  if (!data.inventory || !data.collection || !data.infrastructure) return false;
-  if (!data.tasks || !Array.isArray(data.tasks.tasks_to_do) || !data.tasks.tasks_finished || !data.tasks.task_chains_progress) return false;
-  if (!data.pets || !Array.isArray(data.pets["宠物信息"]) || data.pets["宠物信息"].length < 5 || data.pets["宠物领养限制"] == null) return false;
-  if (!data.shop || !Array.isArray(data.shop["商城已购买物品"]) || !Array.isArray(data.shop["商城购物车"])) return false;
-  return true;
-}
-
-function tryReadValidSave(filePath) {
-  try {
-    const text = fs.readFileSync(filePath, "utf8");
-    const data = JSON.parse(text);
-    if (!isValidSaveData(data)) return null;
-    return { filePath, data };
-  } catch (_error) {
-    return null;
-  }
-}
-
-function saveJsonPath(root, slot) {
-  return path.join(root, "saves", `${sanitizeSlotName(slot)}.json`);
-}
-
-function listValidSeedCandidates(root, targetSlot) {
-  const savesDir = path.join(root, "saves");
-  if (!fs.existsSync(savesDir)) return [];
-  const targetName = `${sanitizeSlotName(targetSlot)}.json`;
-  return fs.readdirSync(savesDir)
-    .filter((name) => name.endsWith(".json") && !name.startsWith(".") && name !== targetName)
-    .map((name) => tryReadValidSave(path.join(savesDir, name)))
-    .filter(Boolean)
-    .sort((a, b) => fs.statSync(b.filePath).mtimeMs - fs.statSync(a.filePath).mtimeMs);
-}
-
-function backupFile(src, backupDir, label) {
-  if (!fs.existsSync(src)) return null;
-  fs.mkdirSync(backupDir, { recursive: true });
-  const base = path.basename(src);
-  const dest = path.join(backupDir, `${label}-${base}`);
-  writeImmutableBytes(dest, fs.readFileSync(src));
-  return dest;
 }
 
 function compareProtectedSaveSnapshots(before, after) {
@@ -307,58 +230,26 @@ function finalizeSaveProtection(report, root) {
   report.saveProtection.unchanged = differences.length === 0;
 }
 
-function prepareCalibrationSave(root, args, runDir) {
-  const safeSlot = sanitizeSlotName(args.slot);
-  const backupDir = path.join(runDir, "save-backups");
-  const targetJson = saveJsonPath(root, safeSlot);
-  fs.mkdirSync(path.dirname(targetJson), { recursive: true });
-
-  const result = {
-    slot: safeSlot,
-    targetJson: toProjectRelative(root, targetJson),
-    seedSource: null,
-    seedRole: null,
-    seedLevel: null,
-    backups: [],
-    solBackups: [],
-    removedSolFiles: [],
-    wroteSeed: false,
-  };
-
-  const existingTarget = tryReadValidSave(targetJson);
-  const jsonBackup = backupFile(targetJson, backupDir, "target-json");
-  if (jsonBackup) result.backups.push(toProjectRelative(root, jsonBackup));
-
-  for (const solPath of findSolFiles(root, safeSlot)) {
-    const solBackup = backupFile(solPath, backupDir, "target-sol");
-    if (solBackup) result.solBackups.push(toProjectRelative(root, solBackup));
-    fs.unlinkSync(solPath);
-    result.removedSolFiles.push(solPath);
+function prepareCalibrationSave(root, args, attached = false) {
+  assertSafeSlotArgs(args);
+  if (attached && !args.seedSlot) fail("An attached launcher requires a pre-staged --slot and --seed-slot");
+  const read = slot => readArenaSlot(root, slot);
+  let source;
+  if (args.seedSlot != null) source = read(args.seedSlot);
+  else {
+    const candidates = listSaves({ projectRoot: root }).slots.filter(row =>
+      row.cloneable && row.slot.toLowerCase() !== args.slot.toLowerCase());
+    for (const row of candidates.sort((a, b) => b.mtimeUtc.localeCompare(a.mtimeUtc))) {
+      try { source = read(row.slot); break; }
+      catch (_) { /* Continue to the next complete, inactive role. */ }
+    }
   }
-
-  let seed = null;
-  if (args.seedSlot) {
-    const seedPath = saveJsonPath(root, args.seedSlot);
-    seed = tryReadValidSave(seedPath);
-    if (!seed) fail(`--seed-slot ${args.seedSlot} is missing or not a valid save shadow`);
-  } else {
-    const candidates = listValidSeedCandidates(root, safeSlot);
-    seed = candidates[0] || existingTarget;
-  }
-  if (!seed) {
-    fail("no valid save shadow is available to seed the dedicated calibration slot");
-  }
-
-  const clone = JSON.parse(JSON.stringify(seed.data));
-  clone.lastSaved = formatLocalSaveTimestamp();
-  fs.writeFileSync(targetJson, JSON.stringify(clone), "utf8");
-
-  const player = clone["0"] || [];
-  result.seedSource = toProjectRelative(root, seed.filePath);
-  result.seedRole = player[0] || null;
-  result.seedLevel = player[3] == null ? null : player[3];
-  result.wroteSeed = true;
-  return result;
+  if (!source) fail("No complete character available. Supply --seed-slot with a valid source slot.");
+  const target = publishArenaSeed(root, args.slot, source, { attached });
+  const player = source.data["0"];
+  return { slot: args.slot, targetJson: toProjectRelative(root, target.file),
+    seedSource: toProjectRelative(root, source.filePath), seedRole: player[0], seedLevel: player[3],
+    sourceSha256: source.sourceSha256, seedSha256: target.seedSha256, wroteSeed: !attached };
 }
 
 function prepareManifest(root, args) {
@@ -574,7 +465,7 @@ async function ensureGameReady(port, args, priorEntryProof) {
 
   const start = await agent(port, "start", {
     slot: args.slot,
-    fresh: args.fresh,
+    fresh: false,
     requireFlashReveal: true,
   });
   if (start.success === false) {
@@ -1576,7 +1467,7 @@ async function main(argv) {
     batchId: prepared.manifest.batchId,
     manifestHash: prepared.manifest.manifestHash,
     slot: args.slot,
-    fresh: args.fresh,
+    fresh: false,
     manifestPath: prepared.manifestPathRel,
     cancelFile: args.cancelFile ? toProjectRelative(root, args.cancelFile) : null,
     resultPath: null,
@@ -1650,7 +1541,19 @@ async function main(argv) {
       unchanged: null,
       differences: [],
     };
-    report.savePreflight = prepareCalibrationSave(root, args, outputs.runDir);
+    report.savePreflight = prepareCalibrationSave(root, args, !!existingPort);
+    if (report.savePreflight.wroteSeed) {
+      // The only permitted setup delta is this new input. From now on the
+      // input itself must remain unchanged, even after a successful import.
+      const frozen = captureProtectedSaveSnapshot(root, args.slot);
+      const seed = frozen.files.find(file => file.path === report.savePreflight.targetJson);
+      const delta = compareProtectedSaveSnapshots(report.saveProtection.before, frozen);
+      if (!seed || seed.sha256 !== report.savePreflight.seedSha256
+          || delta.length !== 1 || delta[0].key !== seed.key || delta[0].change !== "added") {
+        fail("Unexpected save change during Arena seed preparation");
+      }
+      report.saveProtection.before = frozen;
+    }
     writeReport(report, outputs.report, outputs.reportMd);
 
     let current = prepared;
@@ -1890,5 +1793,5 @@ if (require.main === module) {
   });
 }
 
-module.exports = { analyzeAttemptResult, assertBatchIdentity, captureProtectedSaveSnapshot,
+module.exports = { prepareCalibrationSave, analyzeAttemptResult, assertBatchIdentity, captureProtectedSaveSnapshot,
   compareProtectedSaveSnapshots, defaultOutputPaths, findSolFiles, isValidSaveData, runBatch };

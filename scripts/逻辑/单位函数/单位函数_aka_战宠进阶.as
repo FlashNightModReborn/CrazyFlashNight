@@ -528,9 +528,6 @@ _root.战宠进阶函数.常驻淬毒 = {
 						mergeScope:"operation"
 					};
 					var poisonMoneyBefore:Number = Number(_root.金钱);
-					var poisonSave:Object = _root.存档系统;
-					var poisonDirtyBefore:Object = poisonSave == undefined
-						? undefined : poisonSave.dirtyMark;
 					var poisonHadValue:Boolean = this.hasOwnProperty("淬毒");
 					var poisonValueBefore:Object = this.淬毒;
 					var poisonHadMarker:Boolean = this.hasOwnProperty("已常驻淬毒");
@@ -539,7 +536,6 @@ _root.战宠进阶函数.常驻淬毒 = {
 					var restorePoisonSnapshot:Function = function():Object{
 						var moneyRestored:Boolean = false;
 						var unitRestored:Boolean = false;
-						var dirtyRestored:Boolean = poisonSave == undefined;
 						try{
 							if(poisonHadValue) poisonUnit.淬毒 = poisonValueBefore;
 							else delete poisonUnit.淬毒;
@@ -577,31 +573,12 @@ _root.战宠进阶函数.常驻淬毒 = {
 								trace("[战宠淬毒] money restore failed: " + poisonMoneyRestoreError);
 							}
 							moneyRestored = Number(_root.金钱) == poisonMoneyBefore;
-							if(moneyRestored){
-								try{
-									if(poisonSave != undefined) {
-										poisonSave.dirtyMark = poisonDirtyBefore;
-										dirtyRestored = poisonSave.dirtyMark === poisonDirtyBefore;
-									}
-								}catch(poisonDirtyRestoreError){
-									trace("[战宠淬毒] dirty restore failed: " + poisonDirtyRestoreError);
-								}
-								if(!dirtyRestored){
-									// dirty 无法恢复时不能假装 rollback：重新落回真实扣款。
-									try{
-										_root.金钱 = poisonMoneyBefore - poisonCost;
-									}catch(poisonMoneyReapplyError){
-										trace("[战宠淬毒] money reapply failed: "
-											+ poisonMoneyReapplyError);
-									}
-									moneyRestored = Number(_root.金钱) == poisonMoneyBefore;
-								}
-							}
+							// 已退还的钱不会因为另一处修改需要保存而再次扣除。
 						}
 						var preserveLoss:Boolean = Number(_root.金钱)
 							== poisonMoneyBefore - poisonCost;
 						return {money:moneyRestored,
-							full:unitRestored && moneyRestored && dirtyRestored,
+							full:unitRestored && moneyRestored,
 							preserve:preserveLoss};
 					};
 					var poisonTransaction:Object =

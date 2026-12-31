@@ -10,8 +10,11 @@ const readline = require('readline');
 const { spawn, execFileSync } = require('child_process');
 const BASE = '090146ec153209ebb09f4f8e026ba5a710e90b82';
 const BASE_TREE = '879e636c748d3802fc55ea0617b6f785e0c62f7f';
-const AGENT_SLOT = /^cf7_agent_[A-Za-z0-9_-]{1,64}$/;
-const BOOK_SLOT = /^bookrun_[A-Za-z0-9_-]{1,128}$/;
+const Book=require('../stage-intro-live-e2e/bookrun-guard');
+const Saves=require('../cf7-agent/lib/harness-save-files');
+const {assertAgentSlot}=Saves;
+const {prepareSeed}=require('../cf7-agent/save-manager');
+const {BOOK:BOOK_SLOT,checkpointProof,verifyProtectedFiles}=Book;
 const SHA = /^[a-f0-9]{40}$/;
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const json = p => JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, ''));
@@ -24,10 +27,6 @@ const checked = (r, label) => {
 };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const finite = n => typeof n === 'number' && Number.isFinite(n);
-
-function assertAgentSlot(slot) {
-  if (!AGENT_SLOT.test(slot || '')) throw new Error('Only an existing cf7_agent_* isolated seed is accepted.');
-}
 
 function validatePlan(plan) {
   if (!plan || plan.schema !== 'cfn464-native-cases.v1' || !Array.isArray(plan.cases) || !plan.cases.length) throw new Error('Invalid cases schema.');
@@ -46,82 +45,27 @@ function validatePlan(plan) {
   return plan;
 }
 
-function bookRunFromSave(doc) {
-  return doc && doc.ext && doc.ext.bookRun;
+// Bind the report and every isolated sample to the same read. The old
+// input, when present, can differ from the latest committed character.
+function readSampleSeed(root,slot) {
+  assertAgentSlot(slot);
+  const {file,bytes,data}=Saves.readSlot(root,slot);
+  const sha256=crypto.createHash('sha256').update(bytes).digest('hex');
+  prepareSeed(data);
+  return {data,evidence:{slot,sha256,source:path.relative(root,file).split(path.sep).join('/')}};
 }
 
-function verifySlot(root, slot, origin, allowedBooks) {
+function verifySlot(root, slot, origin, allowedBooks, admitted, prior) {
   assertAgentSlot(origin);
-  if (slot === origin) return {kind:'agent', slot};
-  if (!BOOK_SLOT.test(slot || '')) throw new Error(`Foreign slot rejected: ${slot}`);
-  const file = path.join(root, 'saves', slot + '.json');
-  if (!fs.existsSync(file)) throw new Error(`Cannot prove bookrun origin: ${file}`);
-  const proofBytes=fs.readFileSync(file);
-  const run = bookRunFromSave(JSON.parse(proofBytes.toString('utf8').replace(/^\uFEFF/,'')));
-  if (!run || run.originSlot !== origin || (run.slot !== undefined && run.slot !== slot)) throw new Error(`Foreign bookrun origin rejected: ${slot}`);
+  if(admitted?.slot!==origin)throw new Error('Cannot prove the isolated origin');
+  const parent=Book.readOrigin(root,admitted);
+  if(slot===origin)return {kind:'agent',slot};
+  if(!BOOK_SLOT.test(slot||''))throw new Error(`Foreign slot rejected: ${slot}`);
+  const file=path.join(Saves.slotsRoot(root),slot+'.json');
+  if(!fs.existsSync(file))throw new Error(`Cannot prove bookrun origin: ${file}`);
+  const proof=Book.observe(parent,Book.readChild(root,slot),prior);
   allowedBooks.add(slot);
-  const enrollment={};
-  for(const key of ['slot','originSlot','bookId','routeId','seed','planSeed','startedAt']) if(run[key]!==undefined) enrollment[key]=run[key];
-  const proof={kind:'existing_bookrun_derivation',slot,originSlot:origin,
-    proofSha256:crypto.createHash('sha256').update(proofBytes).digest('hex'),enrollment};
-  Object.defineProperty(proof,'archiveBytes',{value:proofBytes,enumerable:false});
   return proof;
-}
-
-function checkpointProof(file, slot, mapId, enrollment) {
-  const bytes=fs.readFileSync(file);
-  if(bytes.length<67 || bytes.length>8*1024*1024+65 || bytes[64]!==10) throw new Error('checkpoint_length_or_header');
-  const actual=crypto.createHash('sha256').update(bytes.subarray(65)).digest('hex').toUpperCase();
-  if(bytes.subarray(0,64).toString('ascii')!==actual) throw new Error('checkpoint_digest');
-  const doc=JSON.parse(bytes.subarray(65).toString('utf8'));
-  const run=bookRunFromSave(doc.snapshot);
-  if(!enrollment || !run || enrollment.bookId!=='cf6-sting' || !doc.entry || doc.entry.v!==1 || doc.entry.mapId!==mapId) throw new Error('checkpoint_entry');
-  for(const key of ['slot','originSlot','bookId','routeId','seed','startedAt']) {
-    if(run[key]!==enrollment[key] || (key==='slot' && run[key]!==slot)) throw new Error('checkpoint_enrollment_'+key);
-  }
-  if(enrollment.planSeed!==undefined && run.planSeed!==enrollment.planSeed) throw new Error('checkpoint_plan_seed');
-  return {payloadSha256:actual,mapId};
-}
-
-function verifyProtectedFiles(baseline, after, ownedOrigins, ownedEvidence=new Map()) {
-  const violations = [];
-  const allowedCreated = [];
-  for (const [p, prev] of Object.entries(baseline.files)) {
-    const now = after.files[p];
-    if (!now || prev.sha256 !== now.sha256 || prev.size !== now.size) violations.push({path:p, type:now ? 'modified' : 'deleted'});
-  }
-  for (const [p, now] of Object.entries(after.files)) {
-    if (baseline.files[p]) continue;
-    const name = path.basename(p),relative=path.relative(baseline.projectRoot,p).split(path.sep).join('/');
-    const checkpoint=/^saves\/book-checkpoints\/(bookrun_[0-9a-f]{24})\/(TUTORIAL|A(?:0[1-9]|1[0-9]|20))\.ckpt$/.exec(relative);
-    const match = /^(bookrun_[A-Za-z0-9_-]+)(?:\.json(?:\.previous-[A-Za-z0-9_.-]+)?|\.sol|\.tombstone)$/.exec(name);
-    const slot = checkpoint ? checkpoint[1] : match && match[1];
-    const origin = slot && ownedOrigins.get(slot);
-    if (!origin) { violations.push({path:p, type:'created_without_exact_owned_origin'}); continue; }
-    const proof = path.join(baseline.projectRoot, 'saves', slot + '.json');
-    let run;
-    try { run = bookRunFromSave(json(proof)); } catch (_) {}
-    const archived=ownedEvidence.get(slot);
-    if(!run && archived) run=archived.enrollment;
-    if (!run || run.originSlot !== origin || !AGENT_SLOT.test(origin) || (run.slot !== undefined && run.slot !== slot)) {
-      violations.push({path:p, type:'created_bookrun_provenance_missing'});
-    } else {
-      let extra={};
-      try {
-        if(checkpoint) extra=checkpointProof(p,slot,checkpoint[2],archived ? archived.enrollment : run);
-        if(name===slot+'.tombstone') {
-          if(relative!==`saves/${slot}.tombstone` || !archived) throw new Error('unarchived_tombstone');
-          const parent=json(path.join(baseline.projectRoot,'saves',origin+'.json'));
-          const shelf=parent.ext && parent.ext.bookshelf;
-          if(bookRunFromSave(parent) || !shelf || shelf.lastRun!==slot || shelf.active!=null || !json(p).deletedAt) throw new Error('tombstone_missing_origin_settlement');
-          extra={retiredByOrigin:true};
-        }
-        allowedCreated.push({path:p,sha256:now.sha256,slot,exactOrigin:origin,
-          proofSha256:archived ? archived.proofSha256 : digest(proof),...extra});
-      } catch(e) {violations.push({path:p,type:e.message});}
-    }
-  }
-  return {ok:violations.length === 0, protectedExisting:Object.keys(baseline.files).length, allowedCreated, violations};
 }
 
 function sceneKey(w) {
@@ -423,13 +367,12 @@ function fingerprint(root, expected) {
 }
 
 async function runAttempt(ctx, c, attempt) {
-  const {root,out,seed,orch,guard,saveManager,runId,ownedOrigins} = ctx;
+  const {root,out,seed,orch,runId,ownedOrigins} = ctx;
   const slot=`cf7_agent_c464_${runId}_${c.id.replace(/-/g,'')}_${attempt}`;
   assertAgentSlot(slot);
   const dir=path.join(out,`${c.id}-${attempt}`); fs.mkdirSync(dir,{recursive:true});
-  const ownFile=path.join(root,'saves',slot+'.json');
-  if (fs.existsSync(ownFile)) throw new Error('Refusing to replace an existing isolated slot.');
-  saveManager.cloneSave({projectRoot:root,fromSlot:seed,toSlot:slot,patches:{}});
+  Saves.publishClone(root,slot,seed);
+  const prepared=Saves.verifyCloneSeed(root,slot);
   const result={id:c.id,title:c.title,attempt,originSlot:slot,case:c,samples:[],status:'running',startedUtc:new Date().toISOString()};
   let capture,stop=false,monitor,navError,latest,prev,birth,dialogueEnd,dialogueSeen=false,lastNavigation=0,lastCounter=0;
   let dialogueAdvanceCount=0,lastAdvanceSample,nativeUiPending;
@@ -445,20 +388,20 @@ async function runAttempt(ctx, c, attempt) {
     if (!w || !finite(w.frame) || !w.scene) throw new Error('world.snapshot did not return the documented game frame/scene shape.');
     // Slot identity may temporarily be empty during world replacement. Never act/capture until proven.
     if (!w.slot) {latest=null;return w;}
-    // Flash can acknowledge the switch before the first shadow JSON is durable.
+    // Flash can acknowledge the switch before the first current JSON is confirmed.
     // Missing proof is a read-only wait. Wrong proof or changed enrollment still fails.
-    if(/^bookrun_[0-9a-f]{24}$/.test(w.slot) && !allowedBooks.has(w.slot)
-        && !fs.existsSync(path.join(root,'saves',w.slot+'.json')) && Date.now()<deadline) {
+    if(BOOK_SLOT.test(w.slot) && !allowedBooks.has(w.slot)
+        && !fs.existsSync(path.join(Saves.slotsRoot(root),w.slot+'.json')) && Date.now()<deadline) {
       latest=null;
       await delay(60);
       return snapshot(deadline);
     }
-    const proof=verifySlot(root,w.slot,slot,allowedBooks);
+    const proof=verifySlot(root,w.slot,slot,allowedBooks,ctx.clones.get(slot),ctx.ownedEvidence.get(w.slot));
     if (proof.kind==='existing_bookrun_derivation') {
       const wanted=c.entry.adventure==='remake:repair-campus' ? {bookId:'repair-campus'}
         : c.entry.adventure==='remake:cf6-type61' ? {bookId:'cf6-sting',routeId:'type61'}
         : c.entry.adventure==='remake:cf6-historical' ? {bookId:'cf6-sting',routeId:'historical'} : null;
-      if(wanted && Object.entries(wanted).some(([k,v])=>proof.enrollment[k]!==v)) throw new Error('Observed bookrun route does not match the planned visible UI entry.');
+      if(!wanted || Object.entries(wanted).some(([k,v])=>proof.enrollment[k]!==v)) throw new Error('Observed bookrun route does not match the planned visible UI entry.');
       ownedOrigins.set(w.slot,slot);
       const archive=path.join(dir,'book-origin-'+w.slot+'-'+proof.proofSha256.slice(0,16)+'.json');
       if(!fs.existsSync(archive)) fs.writeFileSync(archive,proof.archiveBytes,{flag:'wx'});
@@ -489,6 +432,9 @@ async function runAttempt(ctx, c, attempt) {
     if(result.launch.runtimeMode!=='isolated_candidate' || path.resolve(result.launch.executable).toLowerCase()!==path.resolve(ctx.runtime.coreExe).toLowerCase()) {
       throw new Error('Candidate pointer changed or actual launched executable does not match the frozen descriptor.');
     }
+    const admitted=Saves.admittedClone(root,slot);
+    if(!admitted || admitted.seed!==prepared.seed)throw Error('Cannot verify the newly imported sample role');
+    ctx.clones.set(slot,admitted);
     result.sessionStatus=await orch.status();
     // Optional book preparation is opt-in at both ends. Legacy hosts still use the UI wait.
     policy.assist=process.env.CF7_AGENT_TEST_ASSIST==='1' && result.sessionStatus.bookTestAssist===true
@@ -617,13 +563,20 @@ async function runAttempt(ctx, c, attempt) {
       try {checked(await orch.worldAct({act:'release_all'}),'release input');} catch (_) {}
       try {
         result.returnToOrigin=await returnToOrigin(orch,snapshot,slot,c);
+        if(allowedBooks.size) {
+          // A newer final child revision needs its own Host receipt before shutdown.
+          try {
+            const logs=await orch.logsQuery({contains:'[ArchiveTask] Current JSON ',limit:1000});
+            for(const child of allowedBooks)Book.noteReceipts(ctx.ownedEvidence.get(child),logs.lines);
+          } catch(error) {result.bookLogError=error.message;}
+        }
         result.exit=await orch.saveAndExit({flushSave:true,closePanelsFirst:true,timeoutMs:20000});
       }
       catch(e) {result.exit={ok:false,error:e.message};}
       if(!result.exit.ok) {result.status='blocked';result.error=(result.error || '')+'; clean isolated save-and-exit unproved';}
     }
     result.allowedBookSlots=[...allowedBooks];result.finishedUtc=new Date().toISOString();
-    result.protectedSaves=verifyProtectedFiles(ctx.protectedBaseline,guard.snapshotPlayerSaves(root),ownedOrigins,ctx.ownedEvidence);
+    result.protectedSaves=verifyProtectedFiles(ctx.protectedBaseline,Book.capture(root),ownedOrigins,ctx.ownedEvidence,ctx.clones);
     if(!result.protectedSaves.ok) {result.status='blocked';result.error='Protected save guard violation; stop this run and preserve evidence.';ctx.stopForGuard=true;}
     writeJson(path.join(dir,'result.json'),result);
   }
@@ -690,9 +643,7 @@ async function main(argv=process.argv.slice(2)) {
   const relativeEvidence=path.relative(evidenceBase,out);
   if(!relativeEvidence || relativeEvidence.startsWith('..') || path.isAbsolute(relativeEvidence)) throw new Error('Sample evidence must be a new subdirectory of <repo>/tmp/cfn-464.');
   if(!['baseline','candidate'].includes(a.label)) throw new Error('--label must be baseline or candidate.');
-  assertAgentSlot(a['seed-slot']);
-  const seedDoc=json(path.join(root,'saves',a['seed-slot']+'.json'));
-  if(!Array.isArray(seedDoc['0']) || bookRunFromSave(seedDoc)) throw new Error('Seed must be a normal isolated origin role, outside a bookrun.');
+  const seed=readSampleSeed(root,a['seed-slot']);
   const attempts=Number(a.attempts||2);if(!Number.isInteger(attempts)||attempts<1||attempts>3) throw new Error('--attempts must be 1..3.');
   const nativeUiWaitSeconds=Number(a['native-ui-wait-seconds']||0);
   if(!Number.isInteger(nativeUiWaitSeconds)||nativeUiWaitSeconds<0||nativeUiWaitSeconds>600) throw new Error('--native-ui-wait-seconds must be 0..600.');
@@ -700,17 +651,20 @@ async function main(argv=process.argv.slice(2)) {
   const ids=a.cases ? a.cases.split(',') : plan.cases.map(c=>c.id);
   if(ids.some(id=>!plan.cases.some(c=>c.id===id))) throw new Error('Unknown case id.');
   const {HarnessOrchestrator,resolveRuntimeExecutable}=require(path.join(root,'tools/cf7-agent/harness-orchestrator'));
-  const guard=require(path.join(root,'tools/cf7-agent/player-save-guard'));
-  const saveManager=require(path.join(root,'tools/cf7-agent/save-manager'));
+  // Historical evidence remains comparable, but new samples need a current JSON-capable harness.
+  const harnessSaves=require(path.join(root,'tools/cf7-agent/lib/harness-save-files.js'));
+  if(harnessSaves.slotsRoot?.(root)!==Saves.slotsRoot(root))throw Error('Candidate and sampler disagree on the Host save root');
   const runtime=resolveRuntimeExecutable(root,'isolated_candidate');
   const fp=fingerprint(root,a['expected-commit']);
   fs.mkdirSync(out,{recursive:true});
   const run={schema:'cfn464-native-run.v1',label:a.label,startedUtc:new Date().toISOString(),fingerprint:fp,runtime,
-    driver:['native-sample.js','native-window-capture.ps1','native-cases.json'].map(p=>({path:path.join(__dirname,p),sha256:digest(path.join(__dirname,p))})),
-    seed:{slot:a['seed-slot'],sha256:digest(path.join(root,'saves',a['seed-slot']+'.json'))},results:[],status:'running'};
+    driver:['native-sample.js','native-window-capture.ps1','native-cases.json','../stage-intro-live-e2e/bookrun-guard.js','../cf7-agent/lib/harness-save-files.js','../cf7-agent/save-manager.js'].map(p=>({path:path.join(__dirname,p),sha256:digest(path.join(__dirname,p))})),
+    seed:seed.evidence,results:[],status:'running'};
   runtime.coreSha256=digest(runtime.coreExe);runtime.bootstrapSha256=digest(runtime.bootstrapExe);
-  const ctx={root,out,seed:a['seed-slot'],orch:new HarnessOrchestrator(root),guard,saveManager,runtime,nativeUiWaitMs:nativeUiWaitSeconds*1000,
-    runId:Date.now().toString(36)+crypto.randomBytes(2).toString('hex'),ownedOrigins:new Map(),ownedEvidence:new Map(),protectedBaseline:guard.snapshotPlayerSaves(root)};
+  const ctx={root,out,seed:seed.data,orch:new HarnessOrchestrator(root),runtime,nativeUiWaitMs:nativeUiWaitSeconds*1000,
+    runId:Date.now().toString(36)+crypto.randomBytes(2).toString('hex'),ownedOrigins:new Map(),ownedEvidence:new Map(),clones:new Map(),protectedBaseline:Book.capture(root)};
+  if(ctx.protectedBaseline.files[path.join(root,run.seed.source)]?.sha256!==run.seed.sha256)
+    throw Error('Seed changed before the protected baseline was captured');
   writeJson(path.join(out,'protected-baseline.json'),ctx.protectedBaseline);
   for(const c of plan.cases.filter(c=>ids.includes(c.id))) {
     for(let i=1;i<=attempts;i++) {
@@ -724,11 +678,11 @@ async function main(argv=process.argv.slice(2)) {
     }
     if(ctx.stopForGuard || run.results.some(r=>r.exit && !r.exit.ok)) break;
   }
-  run.protectedSaves=verifyProtectedFiles(ctx.protectedBaseline,guard.snapshotPlayerSaves(root),ctx.ownedOrigins,ctx.ownedEvidence);
+  run.protectedSaves=verifyProtectedFiles(ctx.protectedBaseline,Book.capture(root),ctx.ownedOrigins,ctx.ownedEvidence,ctx.clones);
   run.finishedUtc=new Date().toISOString();run.status=run.results.some(r=>r.status==='blocked') || !run.protectedSaves.ok ? 'blocked_or_incomplete' : 'captured_requires_native_visual_review';
   writeJson(path.join(out,'run.json'),run);fs.writeFileSync(path.join(out,'index.html'),renderReport([run]));
   console.log(path.join(out,'index.html')); if(run.status==='blocked_or_incomplete') process.exitCode=2;
 }
 
-module.exports={assertAgentSlot,validatePlan,verifySlot,verifyProtectedFiles,checkpointProof,birthTransition,captureTiming,completeness,sceneKey,matchElement,returnToOrigin,navigate,renderReport,parseArgs,BASE,BASE_TREE};
+module.exports={assertAgentSlot,readSampleSeed,validatePlan,verifySlot,verifyProtectedFiles,checkpointProof,birthTransition,captureTiming,completeness,sceneKey,matchElement,returnToOrigin,navigate,renderReport,parseArgs,BASE,BASE_TREE};
 if(require.main===module) main().catch(e=>{console.error(e.stack||e);process.exitCode=1;});

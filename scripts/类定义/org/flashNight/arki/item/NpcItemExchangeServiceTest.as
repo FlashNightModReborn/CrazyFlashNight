@@ -116,6 +116,15 @@ class org.flashNight.arki.item.NpcItemExchangeServiceTest {
     }
 
     public static function runAllTests():Void {
+        var admission:Object = org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
+        try {
+            runIsolatedTests();
+        } finally {
+            org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(admission);
+        }
+    }
+
+    private static function runIsolatedTests():Void {
         passed = 0;
         failed = 0;
         loadData();

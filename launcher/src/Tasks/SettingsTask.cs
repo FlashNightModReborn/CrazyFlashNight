@@ -42,7 +42,11 @@ namespace CF7Launcher.Tasks
         };
 
         private readonly Func<string, bool> _trySend;
-        private readonly Func<string, int, bool> _sendForGeneration;
+        internal delegate bool GenerationWriter(string wire, int generation, out bool writeStarted);
+        private GenerationWriter _sendForGeneration;
+#if CF7_TEST_SEAMS
+        internal void SetGenerationWriterForTests(GenerationWriter writer) => _sendForGeneration = writer;
+#endif
         private readonly UserPrefs _userPrefs;
         private readonly Func<bool> _savePrefs;
         private readonly PanelPendingCallTracker<PendingRequest> _pendingCalls;
@@ -54,8 +58,8 @@ namespace CF7Launcher.Tasks
         private Action _panelLifecycleEnded;
         private string _panelInstanceId;
         private string _lastClosedPanelInstanceId;
-        private bool _nonPreviewWritePending;
-        private bool _requiresReconcile;
+        private bool _actionPending;
+        private bool _actionNeedsSnapshot;
         private int _reconcileEpoch;
         private JArray _lastProjectedKeys;
         private bool _disposed;
@@ -122,7 +126,7 @@ namespace CF7Launcher.Tasks
                 _pendingCalls.Clear();
                 _panelInstanceId = panelInstanceId;
                 _lastClosedPanelInstanceId = null;
-                _nonPreviewWritePending = false;
+                _actionPending = false;
             }
             if (IsOpaque(previousInstance))
             {
@@ -146,7 +150,7 @@ namespace CF7Launcher.Tasks
                 _pendingCalls.Clear();
                 _panelInstanceId = null;
                 _lastClosedPanelInstanceId = panelInstanceId;
-                _nonPreviewWritePending = false;
+                _actionPending = false;
                 shouldRestorePreview = true;
             }
             if (shouldRestorePreview)
@@ -208,7 +212,12 @@ namespace CF7Launcher.Tasks
                 return;
             }
             JArray baselineKeys;
-            lock (_lock) { baselineKeys = _lastProjectedKeys != null ? (JArray)_lastProjectedKeys.DeepClone() : null; }
+            bool backendV2;
+            lock (_lock)
+            {
+                baselineKeys = _lastProjectedKeys != null ? (JArray)_lastProjectedKeys.DeepClone() : null;
+                backendV2 = _backendV2;
+            }
             JObject normalized;
             if (!TryNormalizePayload(cmd, payload, baselineKeys, out normalized))
             {
@@ -220,11 +229,10 @@ namespace CF7Launcher.Tasks
                 RejectAndRemember(callId, cmd, requestedInstance, "disconnected");
                 return;
             }
-            if(_authorityConfigured && !_backendV2 && (cmd is "apply" or "save" or "preview" or "reconcile")) {
-                RejectAndRemember(callId,cmd,requestedInstance,"protocol_mismatch");return;
-            }
-            if(_authorityConfigured && _backendV2 && (cmd is "snapshot" or "preview" or "apply" or "save" or "cancel" or "reconcile")) {
-                HandleAuthorityRequest(callId,cmd,requestedInstance,action,normalized,isWrite);
+            // Web 的输入版本与 Flash 的写入协议分开。绑定前只允许兼容读、恢复试听及独立动作。
+            if (RequiresAuthority(cmd) || (backendV2 && cmd is "snapshot" or "cancel"))
+            {
+                HandleAuthorityRequest(callId, cmd, requestedInstance, action, normalized);
                 return;
             }
 
@@ -232,7 +240,7 @@ namespace CF7Launcher.Tasks
             lock (_lock)
             {
                 if (_pendingCalls.IsKnownWebCallId(callId)) return;
-                if (isWrite && cmd != "preview" && _requiresReconcile)
+                if (isWrite && (_actionNeedsSnapshot || HasUnresolvedAuthority))
                 {
                     if (!_pendingCalls.TryRememberRejected(callId)) return;
                     JObject response = BuildError(callId, cmd, requestedInstance,
@@ -241,7 +249,7 @@ namespace CF7Launcher.Tasks
                     PostToWeb(response.ToString(Formatting.None));
                     return;
                 }
-                if (isWrite && cmd != "preview" && _nonPreviewWritePending)
+                if (isWrite && (_actionPending || _authorityBusy))
                 {
                     if (!_pendingCalls.TryRememberRejected(callId)) return;
                     RespondError(callId, cmd, requestedInstance, "busy");
@@ -257,9 +265,9 @@ namespace CF7Launcher.Tasks
                         ReconcileEpoch = _reconcileEpoch
                     },
                     out fid)) return;
-                if (isWrite && cmd != "preview")
+                if (isWrite)
                 {
-                    _nonPreviewWritePending = true;
+                    _actionPending = true;
                 }
             }
 
@@ -277,9 +285,8 @@ namespace CF7Launcher.Tasks
             PanelPendingCall<PendingRequest> observedCall;
             PendingRequest entry;
             bool malformed;
-            bool authoritativeRequiresReconcile;
             bool snapshotStillRequiresReconcile;
-            if (!_pendingCalls.TryPeek(fid, out observedCall)) {
+            if (!_pendingCalls.TryPeek(fid, out observedCall) || observedCall.Context.Authority != null) {
                 if (respond != null) respond(null);
                 return;
             }
@@ -292,24 +299,17 @@ namespace CF7Launcher.Tasks
                     return;
                 }
                 entry = pendingCall.Context;
-                if (entry.IsWrite && entry.WebCmd != "preview")
-                    _nonPreviewWritePending = false;
+                if (entry.IsWrite) _actionPending = false;
                 malformed = parsed.Malformed;
-                authoritativeRequiresReconcile = !malformed
-                    && IsReconcileRequiredWrite(entry)
-                    && parsed.RequiresReconcile;
-                if ((malformed || authoritativeRequiresReconcile)
-                    && IsReconcileRequiredWrite(entry))
-                    EnterRequiresReconcileLocked();
-                else if (!_authorityConfigured && !malformed && entry.WebCmd == "snapshot"
+                if (entry.IsWrite && (malformed || parsed.RequiresReconcile))
+                    RequireActionSnapshotLocked();
+                else if (!malformed && entry.WebCmd == "snapshot"
                     && entry.ReconcileEpoch == _reconcileEpoch
                     && parsed.Success
-                    && _requiresReconcile)
-                    _requiresReconcile = false;
-                if (!malformed && parsed.Response?["keys"] is JArray projectedKeys)
-                    _lastProjectedKeys = (JArray)projectedKeys.DeepClone();
+                    && _actionNeedsSnapshot)
+                    _actionNeedsSnapshot = false;
                 snapshotStillRequiresReconcile = entry.WebCmd == "snapshot"
-                    && _requiresReconcile;
+                    && _actionNeedsSnapshot;
             }
 
             JObject web;
@@ -317,7 +317,7 @@ namespace CF7Launcher.Tasks
             {
                 web = BuildError(pendingCall.WebCallId, entry.WebCmd,
                     entry.PanelInstanceId, "malformed_response");
-                if (IsReconcileRequiredWrite(entry))
+                if (entry.IsWrite)
                 {
                     web["requiresReconcile"] = true;
                 }
@@ -335,7 +335,7 @@ namespace CF7Launcher.Tasks
                 if (entry.WebCmd == "snapshot" && web.Value<bool?>("success") == true)
                 {
                     web["hostPrefs"] = BuildHostPrefs();
-                    if(_authorityConfigured && !_backendV2)web["writeAdmission"]="blocked_by_context";
+                    web["writeAdmission"] = "blocked_by_context";
                 }
             }
             // A snapshot issued before the current unknown-write epoch is useful only as
@@ -354,7 +354,7 @@ namespace CF7Launcher.Tasks
             {
                 _pendingCalls.Clear();
                 _panelInstanceId = null;
-                _nonPreviewWritePending = false;
+                _actionPending = false;
                 _lastProjectedKeys = null;
             }
         }
@@ -366,10 +366,11 @@ namespace CF7Launcher.Tasks
                 if (_disposed) return;
                 _disposed = true;
                 _pendingCalls.Dispose();
-                _authorityCalls.Clear(); // Unresolved facts remain in the durable journal for cold recovery.
+                _authorityCalls.Clear();
+                ClearAuthorityControl();
                 _panelInstanceId = null;
-                _nonPreviewWritePending = false;
-                _requiresReconcile = false;
+                _actionPending = false;
+                _actionNeedsSnapshot = false;
                 _reconcileEpoch = 0;
             }
         }
@@ -690,6 +691,9 @@ namespace CF7Launcher.Tasks
                 ? prefs[key].DeepClone() : JValue.CreateNull();
         }
 
+        private static bool RequiresAuthority(string cmd)
+            => cmd is "apply" or "save" or "preview" or "reconcile";
+
         private static bool TryResolveCommand(
             string cmd, out string action, out bool isWrite)
         {
@@ -928,14 +932,7 @@ namespace CF7Launcher.Tasks
             bool success = msg.Value<bool>("success");
             if (!success)
             {
-                if (!IsCleanString(msg["error"], 80)) return true;
-                if (cmd == "apply")
-                {
-                    if (msg["applied"] != null && !IsBoolean(msg["applied"])) return true;
-                    if (msg.Value<bool?>("applied") == true) return !IsValidApplyResponse(msg);
-                    if (msg["keys"] != null || msg["keySchemaVersion"] != null) return !IsValidAuthoritySnapshot(msg);
-                }
-                return false;
+                return !IsCleanString(msg["error"], 80);
             }
 
             if (!string.Equals(msg.Value<string>("operation"), cmd, StringComparison.Ordinal))
@@ -944,24 +941,9 @@ namespace CF7Launcher.Tasks
             {
                 case "snapshot":
                     return !IsValidAuthoritySnapshot(msg);
-                case "preview":
-                    long globalVolume;
-                    long bgmVolume;
-                    return msg.Value<bool?>("previewActive") != true
-                        || !TryInteger(msg["globalVolume"], 0, 100, out globalVolume)
-                        || !TryInteger(msg["bgmVolume"], 0, 100, out bgmVolume)
-                        || !IsBoolean(msg["samplePlayed"]);
                 case "cancel":
                     return !IsBoolean(msg["previewRestored"])
                         || msg.Value<bool?>("previewActive") != false;
-                case "apply":
-                    return !IsValidApplyResponse(msg);
-                case "save":
-                    long revision;
-                    return msg.Value<bool?>("durable") != true
-                        || msg.Value<bool?>("needsSaveRetry") != false
-                        || !TryInteger(msg["revision"], 0, int.MaxValue, out revision)
-                        || !IsBoolean(msg["migrationPending"]);
                 case "cheat":
                     return msg.Value<bool?>("accepted") != true
                         || !IsCleanString(msg["command"], 240)
@@ -985,23 +967,6 @@ namespace CF7Launcher.Tasks
                 default:
                     return true;
             }
-        }
-
-        private static bool IsValidApplyResponse(JObject msg)
-        {
-            bool success = msg.Value<bool?>("success") == true;
-            bool durable = msg.Value<bool?>("durable") == true;
-            if (msg.Value<bool?>("applied") != true
-                || !IsBoolean(msg["durable"])
-                || success != durable
-                || !IsBoolean(msg["migrationPending"])
-                || !IsValidAuthoritySnapshot(msg)) return false;
-            if (!durable)
-            {
-                return msg.Value<bool?>("needsSaveRetry") == true
-                    && string.Equals(msg.Value<string>("error"), "save_failed", StringComparison.Ordinal);
-            }
-            return true;
         }
 
         private static bool IsValidAuthoritySnapshot(JObject msg)
@@ -1186,18 +1151,15 @@ namespace CF7Launcher.Tasks
             PanelPendingCallEndReason reason)
         {
             PendingRequest entry = pendingCall.Context;
-            if(entry.Authority!=null) { HandleAuthorityPendingEnded(entry.Authority,pendingCall,reason);return; }
+            if(entry.Authority!=null) { HandleAuthorityPendingEnded(entry.Authority,reason);return; }
             lock (_lock)
             {
-                if (entry.IsWrite && entry.WebCmd != "preview")
-                    _nonPreviewWritePending = false;
-                // A lifecycle clear can race a write already accepted by Flash just as
-                // readily as a timeout or a transport-level unknown delivery.  Keep the
-                // process-wide reconcile latch until a valid authoritative snapshot; a
-                // close/rebind or socket detach must never turn that write into replayable
-                // work for the replacement panel.
-                if (IsReconcileRequiredWrite(entry))
-                    EnterRequiresReconcileLocked();
+                // A lost auxiliary action still needs a fresh snapshot after close or detach.
+                if (entry.IsWrite)
+                {
+                    _actionPending = false;
+                    RequireActionSnapshotLocked();
+                }
             }
             if (reason == PanelPendingCallEndReason.Cleared || _disposed) return;
 
@@ -1210,22 +1172,16 @@ namespace CF7Launcher.Tasks
                     : reason == PanelPendingCallEndReason.Timeout ? "timeout" : "delivery_unknown");
             if ((reason == PanelPendingCallEndReason.Timeout
                     || reason == PanelPendingCallEndReason.DeliveryUnknown)
-                && IsReconcileRequiredWrite(entry))
+                && entry.IsWrite)
             {
                 response["requiresReconcile"] = true;
             }
             PostToWeb(response.ToString(Formatting.None));
         }
 
-        private static bool IsReconcileRequiredWrite(PendingRequest entry)
+        private void RequireActionSnapshotLocked()
         {
-            return entry != null && entry.IsWrite
-                && !string.Equals(entry.WebCmd, "preview", StringComparison.Ordinal);
-        }
-
-        private void EnterRequiresReconcileLocked()
-        {
-            _requiresReconcile = true;
+            _actionNeedsSnapshot = true;
             _reconcileEpoch++;
         }
 

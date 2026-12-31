@@ -2,6 +2,8 @@
 "use strict";
 
 const fs = require("fs");
+const { readSlot } = require("../cf7-agent/lib/harness-save-files");
+const { prepareSeed } = require("../cf7-agent/save-manager");
 const path = require("path");
 const CloneSaveGuard = require("./lib/clone-save-guard");
 const LauncherObservation = require("./lib/launcher-observation");
@@ -49,7 +51,6 @@ function parseArgs(argv) {
     pollMs: 250,
     cloneBaselineTimeoutMs: 30000,
     cloneBaselineStableMs: 2000,
-    preserveSeedBytes: true,
     help: false,
   };
   function take(index, flag) {
@@ -121,18 +122,8 @@ function exactRunDirectory(slot) {
 }
 
 function readExactSave(slot) {
-  const filePath = path.join(ROOT, "saves", slot + ".json");
-  const stat = fs.lstatSync(filePath);
-  const real = fs.realpathSync.native(filePath);
-  if (!stat.isFile() || stat.isSymbolicLink()
-      || path.resolve(real).toLowerCase() !== path.resolve(filePath).toLowerCase()) {
-    fail("save_path_invalid", "seed_contract", "save JSON is not an exact regular file");
-  }
-  const bytes = fs.readFileSync(filePath);
-  let data;
-  try { data = JSON.parse(bytes.toString("utf8")); }
-  catch (error) { fail("save_json_invalid", "seed_contract", error.message); }
-  return { filePath: path.resolve(filePath), bytes, sha256: sha256Bytes(bytes), data };
+  const { file, bytes, data } = readSlot(ROOT, slot);
+  return { filePath: file, bytes, sha256: sha256Bytes(bytes), data };
 }
 
 function expectedSeedContract(save) {
@@ -415,13 +406,15 @@ async function main(argv) {
       pid: firstRuntime.identity.pid,
       executablePath: firstRuntime.identity.executablePath,
     };
-    if (firstRuntime.preparation.transformId !== "exact-byte-copy") {
-      fail("clone_not_exact", "clone_prepare", "legacy readback requires an exact-byte clone");
+    if (firstRuntime.preparation.transformId !== "business-snapshot-v1") {
+      fail("clone_not_exact", "clone_prepare", "legacy readback requires an independent business snapshot");
     }
     const preparedJson = firstRuntime.preparation.targetPrepared.artifacts
       .find((entry) => entry.kind === "json");
-    if (!preparedJson || preparedJson.sha256 !== seedBefore.sha256) {
-      fail("clone_bytes_mismatch", "clone_prepare", "prepared clone differs from seed bytes");
+    const business = JSON.parse(JSON.stringify(seedBefore.data));
+    prepareSeed(business);
+    if (!preparedJson || preparedJson.sha256 !== sha256Text(JSON.stringify(business))) {
+      fail("clone_bytes_mismatch", "clone_prepare", "prepared clone differs from the source business snapshot");
     }
     observer = await attachPassiveObserver({
       root: ROOT, runDir, writer,

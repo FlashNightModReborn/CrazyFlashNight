@@ -255,10 +255,17 @@ function 买一杯酒(对象)
 	if (_root.金钱 >= 对象.价格)
 	{
 		var assetContext = {source:"tavern_purchase", reason:"buy_drink", mergeScope:"operation"};
+		try {
+			if (typeof _root.标记玩家物资存档脏 != "function" || typeof _root.记录玩家货币变化 != "function")
+				throw new Error("asset_api_unavailable");
+			_root.标记玩家物资存档脏();
+		} catch (assetError) {
+			_root.发布消息("正在确认存档，请稍候");
+			return;
+		}
 		_root.金钱 -= 对象.价格;
 		_root.记录玩家货币变化(
 			-Number(对象.价格), 0, assetContext);
-		if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
 		_root.SetDialogue(对象.对话[对象.对话index], true);
 		对象.对话index += 1;
 		对象.显示文字 = "$" + 对象.价格 + " (" + 对象.对话index + "/" + 对象.对话.length + ")";

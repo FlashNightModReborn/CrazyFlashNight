@@ -772,7 +772,7 @@ namespace CF7Launcher.Tests.Tasks
                 consumers[name] = name == "sceneLighting" || name == "equipmentLighting" ? "full" : "none";
             var config = new JObject { ["schema"] = "arena-worker.launch.v2", ["workerId"] = "w01", ["sessionEpoch"] = "s01",
                 ["projectRoot"] = root, ["stateRoot"] = Path.Combine(root, "tmp", "arena-worker", "s01"),
-                ["saveRoot"] = Path.Combine(root, "saves"), ["outputRoot"] = Path.Combine(root, "tmp", "arena-calibration"),
+                ["saveRoot"] = CF7Launcher.Save.SaveResolutionContext.SavesPath(root), ["outputRoot"] = Path.Combine(root, "tmp", "arena-calibration"),
                 ["swfOrigin"] = Path.Combine(root, "CRAZYFLASHER7MercenaryEmpire.swf"), ["slot"] = "cf7_agent_fixture",
                 ["presentationPolicy"] = "full", ["projectionConsumers"] = consumers, ["controlFrameFormat"] = "f-visual-v1",
                 ["visualSeedRevision"] = WorkerProjectionPolicy.VisualRevision,
@@ -1060,7 +1060,7 @@ namespace CF7Launcher.Tests.Tasks
             JObject config = new JObject {
                 ["workerId"] = "fault-worker", ["sessionEpoch"] = "fault-session", ["allowFaultInjection"] = true,
                 ["projectRoot"] = fixture.Root, ["stateRoot"] = Path.Combine(fixture.Root, "tmp", "arena-worker", "fault-session"),
-                ["saveRoot"] = Path.Combine(fixture.Root, "saves"), ["outputRoot"] = Path.Combine(fixture.Root, "tmp", "arena-calibration"),
+                ["saveRoot"] = CF7Launcher.Save.SaveResolutionContext.SavesPath(fixture.Root), ["outputRoot"] = Path.Combine(fixture.Root, "tmp", "arena-calibration"),
                 ["swfOrigin"] = Path.Combine(fixture.Root, "CRAZYFLASHER7MercenaryEmpire.swf"), ["slot"] = "cf7_agent_fault_fixture"
             };
             var policy = ArenaWorkerPolicy.FromConfiguration(config, fixture.Root);

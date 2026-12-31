@@ -112,57 +112,50 @@ namespace CF7Launcher.Save
             return null;
         }
 
-        // Settings recovery cannot select a historical namespace by probe preference.
-        // Only a unique direct hit for this exact SWF/projector root is admissible.
-        internal string FindUnambiguousRawSol(string slot,string swfPath)
-        {
-            if(!SaveSlotKey.IsValidExisting(slot) || string.IsNullOrEmpty(swfPath))return null;
-            var matches=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach(var hash in EnumerateHashDirs() ?? Array.Empty<string>())
-                foreach(var probe in BuildDirectProbes(hash,swfPath,SanitizeSlot(slot)+".sol"))
-                    if(File.Exists(probe.Path))matches.Add(Path.GetFullPath(probe.Path));
-            return matches.Count==1 ? new List<string>(matches)[0] : null;
-        }
-
-        public int DeleteAllSolFiles(string slot, string swfPath)
-        {
-            var candidates = CollectSolCandidates(slot, swfPath);
-            foreach (string path in candidates)
-            {
-                if (!ExistsInShareRoot(path)) continue;
-                File.Delete(path);
-                LogManager.Log("[SolFileLocator] deleted SOL: " + path);
-            }
-            if (CollectSolCandidates(slot, swfPath).Count != 0)
-                throw new IOException("sol_cleanup_pending");
-            lock (_cacheLock)
-            {
-                _hashCache = null;
-                _probeCache = ProbeKind.Unknown;
-            }
-            return candidates.Count;
-        }
-
-        // Only the exact slot below this game's SWF/projector namespace is a deletion target.
+        // Only inspect the current runtime namespace. Original SOL files stay untouched.
         // Missing directories mean there is no copy. Access failures must reach the caller.
         internal HashSet<string> CollectSolCandidates(string slot, string swfPath)
         {
             if (!SaveSlotKey.IsValidExisting(slot) || !Path.IsPathFullyQualified(swfPath ?? ""))
                 throw new ArgumentException("invalid_slot_or_game_path");
+            return ScopedFiles(slot + ".sol", swfPath);
+        }
+
+        // The welcome list may discover names without creating a JSON projection.
+        internal IEnumerable<string> DiscoverSlots(string swfPath)
+        {
+            if (!Path.IsPathFullyQualified(swfPath ?? "")) throw new ArgumentException("invalid_game_path");
+            foreach (string path in ScopedFiles("*.sol", swfPath))
+            {
+                string slot = Path.GetFileNameWithoutExtension(path);
+                if (SaveSlotKey.IsValidExisting(slot)) yield return slot;
+            }
+        }
+
+        private HashSet<string> ScopedFiles(string file, string swfPath)
+        {
             var hits = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             if (!ExistsInShareRoot(_shareRoot)) return hits;
-            string file = slot + ".sol";
             string swf = Path.GetFileName(swfPath);
             string exe = Path.ChangeExtension(swf, ".exe");
             var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = false,
                 AttributesToSkip = FileAttributes.ReparsePoint, MatchType = MatchType.Simple };
             foreach (string hash in Directory.GetDirectories(_shareRoot))
             {
+                if (file != "*.sol")
+                    foreach (var probe in BuildDirectProbes(hash, swfPath, file))
+                        if (ExistsInShareRoot(probe.Path) && (File.GetAttributes(probe.Path) & FileAttributes.Directory) != 0)
+                            throw new IOException("invalid_sol_path");
                 foreach (string scopedRoot in BuildScopedRoots(hash, swfPath))
                 {
                     if (!ExistsInShareRoot(scopedRoot)) continue;
-                    foreach (string path in Directory.EnumerateFiles(scopedRoot, file, options))
-                        if (IsCurrentRootMatch(path, swf, exe)) hits.Add(path);
+                    foreach (string path in Directory.EnumerateFileSystemEntries(scopedRoot, file, options))
+                        if (IsCurrentRootMatch(path, swf, exe))
+                        {
+                            if (file != "*.sol" && (File.GetAttributes(path) & FileAttributes.Directory) != 0)
+                                throw new IOException("invalid_sol_path");
+                            hits.Add(path);
+                        }
                 }
             }
             return hits;

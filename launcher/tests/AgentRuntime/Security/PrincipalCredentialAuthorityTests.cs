@@ -126,7 +126,7 @@ namespace CF7Launcher.Tests.AgentRuntime.Security
                     AttemptGeneration = 1,
                     Slot = "cf7_agent_equipment_tuning",
                     CanonicalSavePath =
-                        @"C:\game\saves\cf7_agent_equipment_tuning.json",
+                        @"C:\game\saves\slots-v1\cf7_agent_equipment_tuning.json",
                     RunnerDeadlineMonotonic = 10000,
                     AllowedCapabilities = new[] { "input.click" },
                     AllowedTargets = new[] { "flash-a" }

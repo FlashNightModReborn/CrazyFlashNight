@@ -25,22 +25,13 @@ if($CandidateRoot){
 }
 $swf=Join-Path $project 'Cf6SoldierLootColdProbe.swf'
 $compiledSwf=$swf
-$ownedStage=$null
-# Flash's legacy local SharedObject namespace embeds the SWF URL. A deep
-# checkout can acknowledge flush but leave no discoverable physical SOL.
-# Always use a fresh short, byte-identical copy unless the caller supplies one.
-if(!$ProbeSwf){
-    $ownedStage=Join-Path ([Environment]::GetFolderPath('UserProfile')) ('cf7_cf6_probe_'+[Guid]::NewGuid().ToString('N').Substring(0,12))
-    [void](New-Item -ItemType Directory -Path $ownedStage)
-    $ProbeSwf=Join-Path $ownedStage 'probe.swf'
-    Copy-Item -LiteralPath $compiledSwf -Destination $ProbeSwf
-}
+# The fixture carries JSON through its local transport, independent of the SWF URL.
 if($ProbeSwf){
     $candidate=(Resolve-Path -LiteralPath $ProbeSwf).Path
     if((Get-FileHash -LiteralPath $candidate).Hash -cne (Get-FileHash -LiteralPath $swf).Hash){throw 'Probe SWF copy differs from the freshly compiled artifact'}
     $swf=$candidate
 }
-[IO.File]::WriteAllText((Join-Path $evidence 'probe-input.json'),(@{sourceSwf=$compiledSwf;probeSwf=$swf;ownedStage=$ownedStage;sha256=(Get-FileHash -LiteralPath $swf).Hash} | ConvertTo-Json),[Text.UTF8Encoding]::new($false))
+[IO.File]::WriteAllText((Join-Path $evidence 'probe-input.json'),(@{sourceSwf=$compiledSwf;probeSwf=$swf;sha256=(Get-FileHash -LiteralPath $swf).Hash} | ConvertTo-Json),[Text.UTF8Encoding]::new($false))
 $player=Join-Path $project 'Adobe Flash Player 20.exe'
 $desktop=Get-ChildItem -LiteralPath (Join-Path $env:LOCALAPPDATA 'Microsoft/dotnet/shared/Microsoft.WindowsDesktop.App') -Directory |
     Where-Object {$_.Name -like '10.*'} | Sort-Object {[version]$_.Name} -Descending | Select-Object -First 1
@@ -68,7 +59,7 @@ foreach($kind in @('longgun','sidearm_pair','none','guarantee','unpicked','legac
         $start.Arguments='"'+$swf+'"'
         $start.WorkingDirectory=$project
         $start.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden
-        [void]$prepare.Invoke($null,[object[]]@($start,$null))
+        [void]$prepare.Invoke($null,[object[]]@($start,$evidence))
         $process=[Diagnostics.Process]::Start($start)
         try {
             $deadline=[DateTime]::UtcNow.AddSeconds(40)
@@ -87,34 +78,31 @@ foreach($kind in @('longgun','sidearm_pair','none','guarantee','unpicked','legac
             if(!$process.HasExited){[void]$process.CloseMainWindow();if(!$process.WaitForExit(2000)){$process.Kill();[void]$process.WaitForExit(2000)}}
             $process.Dispose()
         }
-        $storageRoot=Join-Path $env:APPDATA 'Macromedia/Flash Player/#SharedObjects'
-        $matches=@(Get-ChildItem -LiteralPath $storageRoot -Filter ($slot+'.sol') -File -Recurse -Force)
-        if($matches.Count -ne 1){throw 'Owned SOL path is missing or ambiguous'}
-        $owned=$matches[0].FullName
-        if(!([IO.Path]::GetFullPath($owned).StartsWith([IO.Path]::GetFullPath($storageRoot)+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase))){throw 'Owned SOL escaped storage root'}
-        Copy-Item -LiteralPath $owned -Destination (Join-Path $evidence ($kind+'-'+$phase+'.sol'))
-        $files+=[ordered]@{kind=$kind;phase=$phase;sha256=(Get-FileHash -LiteralPath $owned -Algorithm SHA256).Hash;bytes=(Get-Item -LiteralPath $owned).Length}
-        if($phase -eq $phases[-1]) {
-            # The exact random slot was created and verified by these processes.
-            # Only its own single SOL is removed.
-            Remove-Item -LiteralPath $owned
+        $origin=switch ($phase) {
+            'read' {'pick_save'}
+            'read_v2' {'seed_v2'}
+            'read_v3' {'migrate_v2'}
+            default {$phase}
         }
+        $fileName=($slot+'-'+$kind+'-'+$origin+'.json')
+        if($response.image -cne $fileName){throw 'Cold probe image identity mismatch'}
+        $image=Get-Item -LiteralPath (Join-Path $evidence $fileName) -Force
+        if($image.PSIsContainer -or ($image.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){
+            throw 'Fixture snapshots must be ordinary files'
+        }
+        $hash=(Get-FileHash -LiteralPath $image.FullName -Algorithm SHA256).Hash
+        if($phase -cne $origin -and $hash -cne $previousHash){
+            throw 'Readback changed the bytes of the prior snapshot'
+        }
+        $previousHash=$hash
+        $files+=[ordered]@{kind=$kind;phase=$phase;source=$origin;sha256=$hash;bytes=$image.Length}
     }
 }
 if(@($results.pid | Select-Object -Unique).Count -ne 14){throw 'Cold read did not use fourteen distinct processes'}
-$report=[ordered]@{schema='cf6-fixed-loot.cold-native.v2';cases=$results;files=$files;
-    swfSha256=(Get-FileHash -LiteralPath $swf).Hash;sourceSwfSha256=(Get-FileHash -LiteralPath $compiledSwf).Hash;ownedShortPath=($null -ne $ownedStage);playerSha256=(Get-FileHash -LiteralPath $player).Hash;
-    coreSha256=(Get-FileHash -LiteralPath $corePath).Hash;coreDirectory=$coreDirectory;candidateRoot=$resolvedCandidate;productionStorageEnvironment=$true;
+$report=[ordered]@{schema='cf6-fixed-loot.cold-fixture.v3';cases=$results;files=$files;
+    swfSha256=(Get-FileHash -LiteralPath $swf).Hash;sourceSwfSha256=(Get-FileHash -LiteralPath $compiledSwf).Hash;playerSha256=(Get-FileHash -LiteralPath $player).Hash;
+    coreSha256=(Get-FileHash -LiteralPath $corePath).Hash;coreDirectory=$coreDirectory;candidateRoot=$resolvedCandidate;productionStorageEnvironment=$false;hostCommitVerified=$false;
     freshProcessReadback=$true;playerSavesOpened=$false;controlledGateAndEquipment=$true;
-    scope='Standalone AVM1 pickup manager with a local clip fixture, physical SaveManager SOL, and v2/v3 readback'}
+    scope='Standalone AVM1 pickup and v2/v3 readback of isolated JSON snapshots with manually delivered archive receipts'}
 [IO.File]::WriteAllText((Join-Path $evidence 'report.json'),($report | ConvertTo-Json -Depth 10),[Text.UTF8Encoding]::new($false))
-if($ownedStage){
-    # Only this exact freshly created copy and its empty owned directory.
-    $stageRoot=[IO.Path]::GetFullPath($ownedStage)
-    $profileRoot=[IO.Path]::GetFullPath([Environment]::GetFolderPath('UserProfile'))+[IO.Path]::DirectorySeparatorChar
-    if(!$stageRoot.StartsWith($profileRoot,[StringComparison]::OrdinalIgnoreCase)){throw 'Owned probe stage escaped user profile'}
-    if((Get-FileHash -LiteralPath $swf).Hash -cne (Get-FileHash -LiteralPath $compiledSwf).Hash){throw 'Owned probe changed during execution'}
-    Remove-Item -LiteralPath $swf
-    if(@(Get-ChildItem -LiteralPath $ownedStage -Force).Count -eq 0){Remove-Item -LiteralPath $ownedStage}
-}
-Write-Host '[OK] Pickup and legacy migration verified across fourteen independent Flash processes.'
+Write-Host '[OK] Offline JSON pickup and legacy migration verified across fourteen independent Flash processes.'

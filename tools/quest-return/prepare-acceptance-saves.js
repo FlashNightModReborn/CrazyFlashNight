@@ -1,21 +1,21 @@
 'use strict';
-// 只给固定 cf7_agent_* 验收槽建立/复位克隆；真实玩家档只读。
+// 每批分配全新专用槽，永不复位已有存档。
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), cp = require('child_process'), assert = require('assert/strict');
 const guards = require('../prepare-loot-target-full-save');
-const root = path.resolve(__dirname, '../..');
-const bundle = path.join(root, 'tmp/quest-return-acceptance');
+const Saves = require('../cf7-agent/lib/harness-save-files');
+const {prepareSeed} = require('../cf7-agent/save-manager');
 const slots = ['cf7_agent_return_university', 'cf7_agent_return_egg', 'cf7_agent_return_recovery'];
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex').toUpperCase();
 const clone = value => JSON.parse(JSON.stringify(value));
-function assertStopped() {
-  const source = '$r=$env:CF7_QUEST_CANDIDATE_ROOT; $p=@(Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($r+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase) }); if($p.Count -gt 0){throw "请先退出验收目录中的游戏，再复位验收存档。"}';
+function assertStopped(root) {
+  const source = '$r=$env:CF7_QUEST_CANDIDATE_ROOT; $p=@(Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($r+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase) }); if($p.Count -gt 0){throw "请先退出验收目录中的游戏，再创建验收存档。"}';
   cp.execFileSync('powershell.exe', ['-NoProfile','-EncodedCommand',Buffer.from(source,'utf16le').toString('base64')],
     {windowsHide:true,env:{...process.env,CF7_QUEST_CANDIDATE_ROOT:root},stdio:'pipe'});
 }
 function active(id, stage) {return {id,requirements:{stages:stage ? [{name:stage,difficulty:'简单'}] : []}};}
-function make(seed, index) {
+function make(seed, index, batch) {
   const d = clone(seed);
-  d['0'][0] = ['验收一·大学返回','验收二·彩蛋交付','验收三·奖励恢复'][index];
+  d['0'][0] = ['验收一·大学返回','验收二·彩蛋交付','验收三·奖励恢复'][index] + batch.slice(0,4);
   // 沿用只读种子的装备与等级，便于快速通关；不修改游戏数据、伤害或剧情锁。
   d.ext.stageSettlement = {v:1,nextSeq:1};
   d.ext.rewardInbox = {v:1,sequence:0,authorityRevision:1,batches:[],receipts:[],migrations:[],supplyKeys:[],activeClaimRoot:null,claimRootTerminal:null};
@@ -42,47 +42,57 @@ function make(seed, index) {
   assert.equal(d.tasks.tasks_to_do[0].requirements.stages.length,0);
   assert(d.tasks.tasks_to_do.slice(1).every(t=>t.requirements.stages.length===1));
   assert(!d.ext.stageSettlement.pending);
-  d.lastSaved = new Date().toISOString().slice(0,19).replace('T',' ');
   return d;
 }
-function install() {
-  assertStopped();
-  const manifest=JSON.parse(fs.readFileSync(path.join(bundle,'manifest.json'),'utf8'));
-  assert.deepEqual(manifest.slots.map(s=>s.key),slots);
-  const backup=path.join(bundle,'backups',new Date().toISOString().replace(/[:.]/g,'-'));
-  for(const entry of manifest.slots) {
-    const source=path.join(bundle,'seeds',entry.key+'.json'), bytes=fs.readFileSync(source);
-    assert.equal(hash(bytes),entry.sha256,'验收种子已发生变化');
-    assert(guards.isValidSaveData(JSON.parse(bytes)));
-    const target=path.join(root,'saves',entry.key+'.json');
-    const solFiles=guards.findSolFiles(root,entry.key);
-    const files=[target,path.join(root,'saves',entry.key+'.tombstone'),...solFiles];
-    for(const file of files) if(fs.existsSync(file)) {
-      if(file.endsWith('.sol')) assert(guards.isOwnedSolPath(root,entry.key,file),'拒绝移动非本验收目录的 SOL');
-      fs.mkdirSync(backup,{recursive:true});
-      const dest=path.join(backup,hash(Buffer.from(file)).slice(0,12)+'-'+path.basename(file));
-      fs.copyFileSync(file,dest); assert.equal(hash(fs.readFileSync(dest)),hash(fs.readFileSync(file)));
-      fs.unlinkSync(file);
-    }
-    fs.mkdirSync(path.dirname(target),{recursive:true}); fs.writeFileSync(target,bytes,{flag:'wx'});
-  }
-  console.log(JSON.stringify({success:true,root,slots,manifest:path.join(bundle,'manifest.json'),physicalJourneys:'pending'}));
-}
-const args=process.argv.slice(2);
-if(args.length===1&&args[0]==='--reset') install();
-else {
-  assert(args.length===2&&args[0]==='--seed','用法：--seed <只读玩家 JSON>，或 --reset');
-  assertStopped(); assert(!fs.existsSync(path.join(bundle,'manifest.json')),'已存在验收包，请使用 --reset');
-  const source=path.resolve(args[1]), raw=fs.readFileSync(source), seed=JSON.parse(raw.toString('utf8').replace(/^\uFEFF/,''));
-  assert(guards.isValidSaveData(seed));
-  fs.mkdirSync(path.join(bundle,'seeds'),{recursive:true});
-  const entries=slots.map((key,index)=>{
-    const data=make(seed,index), bytes=Buffer.from(JSON.stringify(data));
-    fs.writeFileSync(path.join(bundle,'seeds',key+'.json'),bytes,{flag:'wx'});
-    return {key,name:data['0'][0],sha256:hash(bytes),tasks:data.tasks.tasks_to_do.map(t=>t.id),backpackOccupied:Object.keys(data.inventory['背包']).length};
+function prepare(projectRoot, input) {
+  const root=path.resolve(projectRoot), requested=path.resolve(input);
+  assertStopped(root);
+  const slot=path.basename(requested,'.json');
+  assert(requested.endsWith('.json') && !/^bookrun_/i.test(slot), '必须提供普通角色 JSON');
+  const {file:source,bytes:raw}=Saves.readSeedSource(requested);
+  const seed=Saves.parseSnapshot(raw,slot);
+  assert(guards.isValidSaveData(seed),'无效角色');
+  prepareSeed(seed);
+  seed.ext ??= {};
+  assert(typeof seed.ext==='object' && !Array.isArray(seed.ext), '扩展字段无效');
+  assert(!seed.ext.stageSettlement?.pending && !seed.ext.rewardInbox?.activeClaimRoot,'请先完成种子角色的待结算操作');
+
+  const batch=crypto.randomBytes(8).toString('hex');
+  const entries=slots.map((base,index)=>{
+    const key=base+'_'+batch;
+    assert.equal(guards.legacyConflicts(root,key).length,0,'专用槽存在旧存档');
+    const data=make(seed,index,batch), bytes=Buffer.from(JSON.stringify(data));
+    return {key,data,bytes,sha256:hash(bytes),name:data['0'][0],tasks:data.tasks.tasks_to_do.map(t=>t.id),
+      backpackOccupied:Object.keys(data.inventory['背包']).length};
   });
-  assert.equal(hash(fs.readFileSync(source)),hash(raw),'原存档必须保持原样');
-  fs.writeFileSync(path.join(bundle,'manifest.json'),JSON.stringify({version:1,source,sourceSha256:hash(raw),createdAt:new Date().toISOString(),slots:entries,
-    limitation:'模板不含伪造的待领取奖励；必须通过真实关卡产生结算。未验证真机保存重启。'},null,2),{flag:'wx'});
-  install();
+  // 辅助记录与当前槽同样只允许独占创建。已发布的任何槽都不能为重试让路。
+  const baseDir=path.join(root,'tmp','quest-return-acceptance');
+  for(const dir of [root,path.join(root,'tmp'),baseDir]){
+    if(!fs.existsSync(dir))fs.mkdirSync(dir);
+    assert(fs.lstatSync(dir).isDirectory() && fs.realpathSync.native(dir)===dir,'拒绝链接目录');
+  }
+  const bundle=path.join(baseDir,batch),manifest=path.join(bundle,'manifest.json');
+  fs.mkdirSync(bundle);
+  fs.mkdirSync(path.join(bundle,'seeds'));
+  for(const entry of entries)fs.writeFileSync(path.join(bundle,'seeds',entry.key+'.json'),entry.bytes,{flag:'wx'});
+  const check=Saves.readSeedSource(requested);
+  assert(check.file===source && check.bytes.equals(raw),'源存档已改变');
+  for(const entry of entries) {
+    Saves.publishClone(root,entry.key,entry.data);
+    assert.equal(Saves.verifyCloneSeed(root,entry.key).seed,entry.sha256,'克隆回读不符');
+  }
+  const records=entries.map(({data,bytes,...record})=>record);
+  fs.writeFileSync(manifest,JSON.stringify({version:2,batch,source,sourceSha256:hash(raw),
+    createdAt:new Date().toISOString(),slots:records,
+    limitation:'尚未运行。首次启动须由 Host 导入，奖励由真实关卡产生。'},null,2),{flag:'wx'});
+  return {success:true,root,slots:records.map(entry=>entry.key),manifest,physicalJourneys:'pending'};
 }
+
+if(require.main===module) {
+  try {
+    const args=process.argv.slice(2);
+    assert(args.length===2&&args[0]==='--seed','仅支持 --seed <只读角色 JSON>。已停用 --reset，旧槽原样保留。');
+    console.log(JSON.stringify(prepare(path.resolve(__dirname,'../..'),args[1])));
+  } catch(error) {console.error(error.message);process.exitCode=1;}
+}
+module.exports={prepare};

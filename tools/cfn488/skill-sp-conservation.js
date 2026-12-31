@@ -8,6 +8,8 @@ const script='scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移
 const marker='_root.主角函数.释放主动战技 =';
 const numberPath='scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/ResourceNumber.as';
 const assetPath='scripts/类定义/org/flashNight/arki/item/PlayerAssetTransaction.as';
+const savePath='scripts/类定义/org/flashNight/neur/Server/SaveManager.as';
+const controlPath='scripts/类定义/org/flashNight/arki/unit/Action/Skill/ContextControlService.as';
 const source=createSource(root),results=[];
 function check(name,fn){try{fn();}catch(error){error.message=name+': '+error.message;throw error;}results.push({name,status:'passed'});}
 function build(reader=source,options={}){
@@ -16,18 +18,29 @@ function build(reader=source,options={}){
     const saveOwner={};
     Object.defineProperty(saveOwner,'dirtyMark',{get:()=>options.rejectDirty?false:dirty,set(value){
         events.push('dirty');counts.dirty++;if(options.throwDirty)throw new Error('dirty failure');dirty=value;
+        if(options.swappedOwner)r.存档系统={};
     }});
     const r={gameworld:{},帧计时器:{当前帧数:1},存档系统:options.missingOwner?null:saveOwner,服务器:{发布服务器消息:()=>{}}};
     Object.defineProperty(r,'技能点数',{get:()=>balance,set(value){events.push('sp');balance=value;}});
     const org={flashNight:{arki:{unit:{Action:{Regeneration:{}}},skill:{SkillResourceService:{reject:()=>false}},item:{}},
-        neur:{Server:{SaveManager:{getInstance:()=>({settingsWriteAllowed:()=>options.writeAllowed!==false})}}}}};
+        neur:{Server:{}}}};
+    const getInstance=()=>({settingsWriteAllowed:()=>options.writeAllowed!==false,
+        assetWritesBlocked:sm.assetWritesBlocked,markDirty:sm.markDirty});
+    const sm=source.methods(savePath,['markDirty','markDirtyForOwner','assetWritesBlocked'],
+        {_root:r,getInstance,hasProtectedCommit:()=>options.protectedCommit===true,_transfer:null,_dirtyGeneration:0,_dirtyMark:false});
+    org.flashNight.neur.Server.SaveManager={getInstance,markDirtyForOwner:sm.markDirtyForOwner};
+    org.flashNight.arki.unit.Action.Skill={
+        ContextControlService:source.methods(controlPath,['resolve','isCurrent'],{_root:r})};
     const resource=source.methods(numberPath,['finite','nonnegative','reject','canPayMp'],{_root:r,trace:()=>{},isNaN,isFinite,Math});
     org.flashNight.arki.unit.Action.Regeneration.ResourceNumber=resource;
-    const markDirty=source.fn(assetPath,'function markDirtyRequired(',{org});
+    const markDirty=source.fn(assetPath,'function markDirtyRequired(',{org,_root:r});
     org.flashNight.arki.item.PlayerAssetTransaction={markDirtyRequired:markDirty};
     const skill={消耗mp:10,消耗hp:5,消耗sp:Object.hasOwn(options,'cost')?options.cost:10};
     const unit={攻击模式:'兵器',主动战技:{兵器:skill},浮空:false,_y:50,
         dispatcher:{publish(){events.push('publish');counts.publish++;}}};
+    unit._name='hero';unit._parent=r.gameworld;r.gameworld.hero=unit;
+    org.flashNight.arki.scene={StageReturnFlow:source.methods(
+        'scripts/类定义/org/flashNight/arki/scene/StageReturnFlow.as',['worldIdentity'])};
     let hp=100,mp=100;
     Object.defineProperty(unit,'hp',{get:()=>hp,set(value){events.push('hp');hp=value;}});
     Object.defineProperty(unit,'mp',{get:()=>mp,set(value){events.push('mp');mp=value;}});
@@ -84,7 +97,7 @@ for(const [name,value] of [['nan',NaN],['infinite',Infinity],['negative',-1],['f
         assert.equal(f.run(),false);assert.equal(f.r.技能点数,50);unchangedResources(f);assert.equal(f.counts.dirty,0);
     });
 }
-for(const failure of ['missingOwner','rejectDirty','throwDirty','writeBlocked'])check('dirty_failure_precedes_all_payment_'+failure,()=>{
+for(const failure of ['missingOwner','rejectDirty','throwDirty','writeBlocked','protectedCommit','swappedOwner'])check('dirty_failure_precedes_all_payment_'+failure,()=>{
     const options=failure==='writeBlocked'?{writeAllowed:false}:{[failure]:true};
     const f=build(source,options);assert.equal(f.run(),false);assert.equal(f.r.技能点数,50);unchangedResources(f);
     assert(!f.events.includes('hp')&&!f.events.includes('mp')&&!f.events.includes('sp'));
@@ -146,12 +159,12 @@ for(const [input,expected] of [['0',0],['123',123],['9007199254740991',900719925
 for(const input of ['', '   ', '\t\r\n', '\u3000', 'NaN', 'Infinity', '-1', '1.5', '9007199254740992', 'true', 'broken', '12oops'])
     check('debug_sp_invalid_'+JSON.stringify(input),()=>{const f=debugSp();assert.equal(f.cheat('#sp:'+input),false);
         assert.equal(f.r.技能点数,50);assert.deepEqual(f.events,[]);});
-for(const failure of ['missingOwner','rejectDirty','throwDirty','writeBlocked'])check('debug_sp_dirty_failure_'+failure,()=>{
+for(const failure of ['missingOwner','rejectDirty','throwDirty','writeBlocked','protectedCommit','swappedOwner'])check('debug_sp_dirty_failure_'+failure,()=>{
     const f=debugSp(failure==='writeBlocked'?{writeAllowed:false}:{[failure]:true});
     assert.equal(f.cheat('#sp:99'),false);assert.equal(f.r.技能点数,50);assert(!f.events.includes('sp'));
 });
 const evidence={schema:'cfn488.skill-sp-conservation.v1',baseline,passed:results.length,failed:0,
-    boundary:'Extracted production release/debug cheatCode/ResourceNumber/whole/markDirtyRequired bodies in Node; memory ports. No AVM1, actual skill container, CS6 compile, or SOL durability claim.',
+    boundary:'Extracted production release/debug cheatCode/ResourceNumber/whole/markDirtyRequired bodies in Node; memory ports. No AVM1, actual skill container, CS6 compile, or Host durability claim.',
     negativeControl:negative,sources:[...new Map(source.evidence.map(x=>[x.path+'|'+x.marker,x])).values()],
     configuration:{path:'data/items/equipment_mods/特殊材料_通用.xml',sha256:data.hash},results};
 const idx=process.argv.indexOf('--json');if(idx>=0)fs.writeFileSync(path.resolve(process.argv[idx+1]),JSON.stringify(evidence,null,2)+'\n');

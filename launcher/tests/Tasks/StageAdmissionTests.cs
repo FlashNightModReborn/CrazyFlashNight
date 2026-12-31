@@ -102,6 +102,24 @@ namespace CF7Launcher.Tests.Tasks
         }
 
         [Theory]
+        [InlineData("54.0", false, true)]
+        [InlineData("54.0", true, false)]
+        [InlineData("54.1", false, false)]
+        [InlineData("'54'", false, true)]
+        [InlineData("'54.0'", false, false)]
+        public void ObjectivePresenceMatchesTheAs2TaskIdentity(string id, bool explicitEmpty, bool unknown)
+        {
+            var task = JObject.Parse("{id:" + id + ",requirements:{}}");
+            if (explicitEmpty) task["requirements"]["stages"] = new JArray();
+            var save = new JObject { ["tasks"] = new JObject { ["tasks_to_do"] = new JArray(task) } };
+            for (int pass = 0; pass < 2; pass++)
+            {
+                SaveMigrator.NormalizeResolvedSnapshot(save);
+                Assert.Equal(unknown, (bool?)save["tasks"]["tasks_to_do"][0]["admissionStageObjectivesUnknown"] == true);
+            }
+        }
+
+        [Theory]
         [InlineData("{}", false)]
         [InlineData("{requirements:null}", false)]
         [InlineData("{requirements:false}", false)]

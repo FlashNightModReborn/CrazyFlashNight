@@ -33,6 +33,12 @@ const SOURCE_FILES = Object.freeze([
     ['shared_runtime_guard','tools/workbench-live-e2e/lib/runtime-guard.js'],
     ['shared_launcher_observation','tools/workbench-live-e2e/lib/launcher-observation.js'],
     ['shared_clone_guard','tools/workbench-live-e2e/lib/clone-save-guard.js'],
+    ['shared_save_reader','tools/cf7-agent/lib/harness-save-files.js'],
+    ['shared_save_scope','tools/cf7-agent/player-save-guard.js'],
+    ['shared_business_snapshot','tools/cf7-agent/save-manager.js'],
+    ['host_checkpoint','launcher/src/Tasks/ArchiveTask.Json.cs'],
+    ['host_store','launcher/src/Save/JsonSaveStore.cs'],
+    ['as2_checkpoint','scripts/类定义/org/flashNight/neur/Server/SaveManager.as'],
     ['shared_evidence','tools/workbench-live-e2e/lib/evidence-artifact.js'],
     ['shared_generic_opener','tools/workbench-live-e2e/kshop/generic-opener.js'],
     ['shared_cdp','tools/workbench-live-e2e/kshop/cdp-client.js'],
@@ -61,8 +67,12 @@ const REQUIRED_SOURCE_MARKERS = Object.freeze({
         'openGymForAgent', 'openGymPreview', '"world_gym"'
     ],
     'scripts/类定义/org/flashNight/arki/ui/GymTrainingPanelService.as':[
-        'flushDurableNow("ui.gym_training_paid")',
-        '存档系统.markDirty()', '"gym_training_response"'
+        'SaveManager.getInstance().canBeginCheckpoint()', 'SaveManager.markDirtyForOwner(_session.saveOwner)',
+        'checkpoint("ui.gym_training_paid", {kind:"asset", operationId:s.token',
+        'attempt:s.saveAttempt, context:pending, done:saveComplete',
+        'proof.slot !== s.slotKey', 'proof.saveId !== s.saveId',
+        'proof.operationId !== s.token', 'proof.attempt !== s.saveAttempt',
+        'status === "confirmed"', 'proof.replyLive === true', '"gym_training_response"'
     ],
     'launcher/web/modules/gym/gym-panel.js':[
         "requestGym('start'", "requestGym('cancel'", 'onCommit:onStartClick'

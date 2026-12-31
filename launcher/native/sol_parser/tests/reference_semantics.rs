@@ -230,3 +230,119 @@ fn preserve_named_and_sparse_ecma_arrays() {
         serde_json::json!({"named": {"slot": true}, "mods": [null, {"marker": "scope"}, null]})
     );
 }
+
+#[test]
+fn reject_duplicate_fields_before_projection() {
+    for key in ["test", "_deleted", "task_chains_progress"] {
+        let mut body = Vec::new();
+        push_named(&mut body, key, |b| b.extend_from_slice(&[0x01, 1]));
+        push_named(&mut body, key, |b| b.extend_from_slice(&[0x01, 0]));
+        assert_eq!(sol_parser::parse_sol_bytes(&wrap_sol(&body)), Err(sol_parser::RC_PARSE_ERROR));
+    }
+    for prefix in [&[0x03][..], &[0x08, 0, 0, 0, 0][..], &[0x08, 0, 0, 0, 1][..]] {
+        let mut body = Vec::new();
+        push_named(&mut body, "test", |b| {
+            b.extend_from_slice(prefix);
+            for mark in [0x05, 0x06] {
+                push_str(b, "0");
+                b.push(mark);
+            }
+            b.extend_from_slice(&[0, 0, 9]);
+        });
+        assert_eq!(sol_parser::parse_sol_bytes(&wrap_sol(&body)), Err(sol_parser::RC_PARSE_ERROR));
+    }
+}
+
+#[test]
+fn reject_lossy_ecma_array_projection() {
+    for key in ["name", "3", "01", "+1", "-1"] {
+        let mut body = Vec::new();
+        push_named(&mut body, "test", |b| {
+            b.extend_from_slice(&[0x08, 0, 0, 0, 3]);
+            push_str(b, key);
+            b.extend_from_slice(&[0x01, 1, 0, 0, 9]);
+        });
+        assert_eq!(sol_parser::parse_sol_bytes(&wrap_sol(&body)), Err(sol_parser::RC_PARSE_ERROR));
+    }
+}
+
+fn number(n: f64) -> Vec<u8> {
+    let mut bytes = vec![0x00];
+    bytes.extend_from_slice(&n.to_be_bytes());
+    bytes
+}
+
+fn array_with_properties(properties: &[(&str, Vec<u8>)]) -> Vec<u8> {
+    let mut body = Vec::new();
+    push_named(&mut body, "items", |b| {
+        b.extend_from_slice(&[0x08, 0, 0, 0, 2]);
+        push_str(b, "0");
+        b.extend_from_slice(&[0x02, 0, 1, b'a']);
+        for (key, value) in properties {
+            push_str(b, key);
+            b.extend_from_slice(value);
+        }
+        push_str(b, "1");
+        b.extend_from_slice(&[0x02, 0, 1, b'b', 0, 0, 9]);
+    });
+    wrap_sol(&body)
+}
+
+#[test]
+fn strip_only_one_legacy_dictionary_id_from_nonempty_arrays() {
+    for id in [-6.0, -1.0, f64::from(i32::MIN)] {
+        let bytes = array_with_properties(&[("__dictUID", number(id))]);
+        assert_eq!(
+            sol_parser::parse_sol_bytes(&bytes).unwrap(),
+            serde_json::json!({"items": ["a", "b"]})
+        );
+    }
+    for properties in [
+        vec![("tag", number(-6.0))],
+        vec![("__dictUID", number(-6.0)), ("__dictUID", number(-6.0))],
+        vec![("__dictUID", number(-6.0)), ("tag", number(-6.0))],
+    ] {
+        assert_eq!(
+            sol_parser::parse_sol_bytes(&array_with_properties(&properties)),
+            Err(sol_parser::RC_PARSE_ERROR)
+        );
+    }
+}
+
+#[test]
+fn reject_invalid_array_dictionary_ids() {
+    for value in [
+        number(1.0),
+        number(0.0),
+        number(-1.5),
+        number(f64::from(i32::MIN) - 1.0),
+        number(f64::NAN),
+        number(f64::NEG_INFINITY),
+        vec![0x02, 0, 3, b'b', b'a', b'd'],
+        vec![0x01, 1],
+        vec![0x03, 0, 0, 9],
+    ] {
+        let bytes = array_with_properties(&[("__dictUID", value)]);
+        assert_eq!(
+            sol_parser::parse_sol_bytes(&bytes),
+            Err(sol_parser::RC_PARSE_ERROR)
+        );
+    }
+}
+
+#[test]
+fn leave_dictionary_ids_on_plain_objects_and_named_maps() {
+    let mut body = Vec::new();
+    for (name, prefix) in [("object", &[0x03][..]), ("map", &[0x08, 0, 0, 0, 0][..])] {
+        push_named(&mut body, name, |b| {
+            b.extend_from_slice(prefix);
+            push_str(b, "__dictUID");
+            b.extend_from_slice(&number(-11.0));
+            b.extend_from_slice(&[0, 0, 9]);
+        });
+    }
+    let data = sol_parser::parse_sol_bytes(&wrap_sol(&body)).unwrap();
+    for key in ["object", "map"] {
+        assert_eq!(data[key]["__dictUID"].as_f64(), Some(-11.0));
+    }
+}

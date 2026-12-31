@@ -1,15 +1,18 @@
 ﻿import org.flashNight.arki.task.TaskUtil;
+import org.flashNight.neur.Server.SaveManager;
 import org.flashNight.arki.scene.StageRunSession;
 
 /** Facts requested by the host for this operation only. Unknown values are JSON null. */
 class org.flashNight.arki.stageSelect.StageAdmissionFacts {
     public static function ready():Boolean {
+        var saves:SaveManager = SaveManager.getInstance();
         var hero = _root.gameworld[_root.控制目标];
         return hero != null && typeof _root.控制目标 == "string"
             && hero._parent === _root.gameworld && hero._name === _root.控制目标
             && _root.savePath != null && String(_root.savePath) != "" && _root.存档系统 != null
             && _root._taskReloadBusy !== true && typeof _root.isChallengeMode == "function"
-            && !_root.存档系统.hasRewardCommitPending() && StageRunSession.hasSettledAdmissionFacts();
+            && saves.hasRewardCommitPending() === false && saves.hasProtectedCommit() === false
+            && StageRunSession.hasSettledAdmissionFacts();
     }
 
     private static function count(value) {

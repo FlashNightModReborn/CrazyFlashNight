@@ -76,7 +76,7 @@ function expectedControlIntent(step, context) {
     capture_inventory_after: ["Open the Crafting inventory organizer exactly once after commit.", ["button.crafting-organizer-btn"], ["post-commit Inventory full snapshot"]],
     return_from_inventory_after: ["Return to Crafting exactly once after commit.", ["button.inventory-return-crafting-btn"], ["final Crafting postcondition"]],
     close_first_crafting: ["Close the first Crafting workbench exactly once.", ["button[data-header-action=\"close\"]"], ["trusted close", "Host exact close"]],
-    safe_exit: ["Use Launcher SAFEEXIT exactly once after exact close.", ["native SAFEEXIT"], ["sv:1", "sv:2", "one exact archive"]],
+    safe_exit: ["Use Launcher SAFEEXIT exactly once after exact close.", ["native SAFEEXIT"], ["Current JSON transition", "SAFEEXIT accepted phase=save"]],
     exit_confirm: ["Use Launcher EXIT_CONFIRM exactly once after save completion.", ["native EXIT_CONFIRM"], ["first runtime exits", "clean residue"]],
     restart_open_crafting: ["Open the same world Crafting entry exactly once after restart.", ["world crafting entry"], ["fresh owner", "fresh snapshot and preview"]],
     restart_select_recipe: ["Select recipeIndex " + recipeIndex + " once after restart; do not commit.", [recipeSelector], ["fresh readback preview", "zero restart commit"]],

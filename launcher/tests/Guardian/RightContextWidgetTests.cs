@@ -439,6 +439,8 @@ namespace CF7Launcher.Tests.Guardian
             safeExit.OnUiDataChanged(
                 Snapshot("sv:2"),
                 new HashSet<string> { "sv" });
+            Assert.True(safeExit.IsSavingState);
+            Assert.True(safeExit.AcceptReceipt(false));
             safeExit.InternalDownIndex = 0;
             Assert.Equal(
                 SafeExitPanelWidget.ClickOutcome.Cancelled,
@@ -936,6 +938,8 @@ namespace CF7Launcher.Tests.Guardian
                     safeExit.OnUiDataChanged(
                         Snapshot("sv:2"),
                         new HashSet<string> { "sv" });
+                    Assert.True(safeExit.IsSavingState);
+                    Assert.True(safeExit.AcceptReceipt(false));
                     safeExit.InternalDownIndex = 0;
                     safeExit.TryFireButtonClick(0);
                     Assert.Equal(
@@ -1056,6 +1060,8 @@ namespace CF7Launcher.Tests.Guardian
                 safeExit.OnUiDataChanged(
                     Snapshot("sv:2"),
                     new HashSet<string> { "sv" });
+                Assert.True(safeExit.IsSavingState);
+                Assert.True(safeExit.AcceptReceipt(false));
                 safeExit.InternalDownIndex = 0;
                 safeExit.TryFireButtonClick(0);
                 NativeHudOverlay.ResolveAndProjectRightContextSlotOwner(
@@ -1147,6 +1153,8 @@ namespace CF7Launcher.Tests.Guardian
                     Send("sv:2");
                     Assert.False(safeExit.TryAuthorizeExitConfirm());
                     Send("sv:1|sv:2");
+                    Assert.False(safeExit.TryAuthorizeExitConfirm());
+                    Assert.True(safeExit.AcceptReceipt(false));
                     Assert.True(safeExit.TryAuthorizeExitConfirm());
                     Assert.False(safeExit.TryAuthorizeExitConfirm());
                     Send("s:0|s:1");

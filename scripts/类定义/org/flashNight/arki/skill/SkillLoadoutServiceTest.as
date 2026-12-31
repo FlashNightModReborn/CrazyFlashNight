@@ -6,6 +6,17 @@ class org.flashNight.arki.skill.SkillLoadoutServiceTest {
     private static var failed:Number = 0;
 
     public static function runAllTests():Void {
+        var hadSaveOwner:Boolean = Object.prototype.hasOwnProperty.call(_root, "存档系统");
+        var savedOwner:Object = _root.存档系统;
+        try {
+            runIsolatedTests();
+        } finally {
+            if (hadSaveOwner) _root.存档系统 = savedOwner;
+            else delete _root.存档系统;
+        }
+    }
+
+    private static function runIsolatedTests():Void {
         passed = failed = 0;
         testServiceNotReady();
         testSnapshotShortTableIsReadOnly();
@@ -93,6 +104,7 @@ class org.flashNight.arki.skill.SkillLoadoutServiceTest {
         delete r.存档系统;
         check(SkillLoadoutService.getHudDescriptors().slots[0].writeBlocked, "loss of readiness cannot reuse a previously ready HUD memo");
         r.存档系统 = {dirtyMark:false};
+        _root.存档系统 = r.存档系统;
         check(SkillLoadoutService.getHudDescriptors().slots[0].equipped, "restored readiness rebuilds display state");
         var start:Number = getTimer();
         for (var i:Number = 0; i < 300; i++) SkillLoadoutService.getHudDescriptors();
@@ -656,6 +668,7 @@ class org.flashNight.arki.skill.SkillLoadoutServiceTest {
         r.动态更新技能冷却领域 = function():Boolean { this.domainCalls++; return true; };
         r.技能系统投影Hero = function():Void { this.heroCalls++; };
         r.技能系统投影快捷栏 = function():Void { this.hudCalls++; };
+        _root.存档系统 = r.存档系统;
         SkillLoadoutService.testOnlyUseRoot(r);
         return r;
     }

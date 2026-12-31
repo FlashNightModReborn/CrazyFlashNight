@@ -268,7 +268,7 @@ class org.flashNight.arki.scene.Cf6Type61Service {
         event[kind+"Issued"]=true;
         if (run.type61FieldIssued == null) run.type61FieldIssued={};
         run.type61FieldIssued[key]=true;
-        if (_root.存档系统 != undefined) _root.存档系统.dirtyMark=true;
+        if (_root.存档系统 != undefined) org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
         _root.pickupItemManager.createCollectible(name,1,x,y,false,
             {一次性领取ID:"cf6.61."+run.seed+"."+run.startedAt+"."+key});
     }
@@ -340,6 +340,9 @@ class org.flashNight.arki.scene.Cf6Type61Service {
         var r:Object=room;
         if (r == null) return;
         if (r.operationId != "") {
+            if (r.reverted === true && RewardStashService.pendingOperationId() == "") {
+                fail(r,"save_not_committed");return;
+            }
             // The only retry while unknown is a query of the same durable operation.
             if (++r.frames % 60 == 0 && RewardStashService.pendingOperationId() === r.operationId)
                 RewardStashService.resume(r.operationId);
@@ -358,17 +361,18 @@ class org.flashNight.arki.scene.Cf6Type61Service {
     }
     private static function deliver(r:Object,id:String):Void {
         if (!current(r) || RewardStashService.pendingOperationId() != "") return;
+        if (!org.flashNight.neur.Server.SaveManager.getInstance().canBeginCheckpoint()) return;
         var config:Object=BookDefinition.get("cf6-sting","type61").type61;
         var row:Object=checkpointFor(id);
         if (id != "TUTORIAL" && row == null) return;
         var operation:String="cf6.61."+String(r.runIdentity.seed)+"."+String(r.runIdentity.startedAt)+"."+id;
         var context:Object={source:"cf6_type61",reason:"checkpoint",operationId:operation};
-        r.operationId=operation;r.frames=0;
+        r.operationId=operation;r.frames=0;r.reverted=false;
         if (r.lease == undefined) r.lease=PauseManager.lease(true,"cf6_type61_reward");
-        var domain:Object={room:r,id:id,beforeLevel:Number(_root.等级)};
+        var domain:Object={room:r,id:id,operationId:operation,beforeLevel:Number(_root.等级)};
         try {domain.growthOwner=org.flashNight.arki.unit.Action.Regeneration.LevelUpRecovery.captureIntentOwner(operation);}
         catch (ownerError) {fail(r,"growth_owner_unavailable");return;}
-        if (!RewardStashService.begin(operation,context,resolved,domain)) {
+        if (!RewardStashService.begin(operation,context,resolved,domain,completed)) {
             r.operationId="";release(r);
             if (RewardStashService.lastError != "commit_pending") fail(r,RewardStashService.lastError);
             return;
@@ -448,15 +452,19 @@ class org.flashNight.arki.scene.Cf6Type61Service {
         return contains(known,actual) ? actual : name;
     }
     private static function resolved(committed:Boolean, domain:Object):Boolean {
+        if (!committed && domain.room.operationId === domain.operationId) domain.room.reverted = true;
+        return true;
+    }
+    // The reward lock is released before projecting growth or handing the exit back.
+    private static function completed(status:String, proof:Object, domain:Object):Void {
         var r:Object=domain.room;
+        if (r.operationId !== domain.operationId || proof.operationId !== domain.operationId) return;
         r.operationId="";
-        // Keep the vehicle/door from consuming its one-shot handoff before clearStage resumes.
-        if (!committed || !r.clearRequested || !current(r)) release(r);
-        if (!committed) {fail(r,"save_not_committed");return true;}
-        if (!current(r)) return true;
+        if (!current(r)) {release(r);return;}
+        if (status != "confirmed") {fail(r,"save_not_committed");return;}
+        if (!r.clearRequested) release(r);
         try {_root.投影已提交任务成长(domain.beforeLevel,domain.growthOwner);} catch (projectionError) {trace("[CF6 Type61] committed growth projection failed");}
         try {_root.发布消息(domain.id == "TUTORIAL" ? "61计划初始配给已到账，请在背包选择主枪并装备。" : domain.id+"配额已到账，可整备后前往出口。奖励暂存可领取背包未容纳的物品。");} catch (noticeError) { }
-        return true;
     }
     private static function fail(r:Object, reason:String):Void {
         if (RewardStashService.pendingOperationId() != "") return;

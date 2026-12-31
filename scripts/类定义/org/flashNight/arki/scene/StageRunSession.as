@@ -279,7 +279,7 @@ class org.flashNight.arki.scene.StageRunSession {
         if (_root.StageInfoDict[normalizedStageName] != null) {
             if (source == "arena" || source == "arena_calibration") {
                 if (normalizedStageName != "DEATH MATCH角斗场") return "";
-            } else if (source == "new_character" || source == "character_creation" || source == "character_creation_retry") {
+            } else if (source == "character_creation" || source == "character_creation_retry") {
                 if (normalizedStageName != "教学关卡") return "";
             } else if (source != "stage_select" && source != "dispatch_board" && source != "dungeon_task") return "";
         }
@@ -757,7 +757,10 @@ class org.flashNight.arki.scene.StageRunSession {
         if (_stageStartReservation != null) state.mode = "entering";
         else if (_returnAttempt != null || _root.场景转换中 === true) state.mode = "returning";
         else if (_run != null && _returnRequested && _root.当前为战斗地图 !== true) {
-            if (!isRunTerminal()) {
+            if (_run.restoredSettlement === true && canRetryReturnBase()) {
+                state.mode = "retry_return";
+                state.available = typeof _root.返回基地 == "function";
+            } else if (!isRunTerminal()) {
                 state.mode = "settlement_pending";
                 state.settlementDetail = settlementPendingDetail();
             }
@@ -813,7 +816,28 @@ class org.flashNight.arki.scene.StageRunSession {
         return {success:true, error:""};
     }
 
-    /** 正规返回函数的同步尝试门；重复请求不能把正在转场的 run 当作失败重试。 */
+    // 持久化完成后再检查世界的普通对象身份，避免 AVM1 同路径 MovieClip 重定向。
+    private static function returnContext():Object {
+        return {run:_run, world:_root.gameworld, identity:org.flashNight.arki.scene.StageReturnFlow.worldIdentity(_root.gameworld),
+            owner:_root.存档系统, slot:_root.savePath, focus:_focusHandlingIntent};
+    }
+
+    private static function sameReturnWorld(attempt:Object):Boolean {
+        return attempt != null && attempt.run === _run && attempt.world === _root.gameworld
+            && attempt.identity === org.flashNight.arki.scene.StageReturnFlow.worldIdentity(_root.gameworld)
+            && attempt.owner === _root.存档系统 && attempt.slot === _root.savePath;
+    }
+
+    public static function isReturnSavePending():Boolean {
+        return _returnAttempt != null && _returnAttempt.waiting === true;
+    }
+
+    private static function retryableSettlement():Boolean {
+        return _run.settlement == "none" || _run.settlement == "prepared" || _run.settlement == "stashed"
+            || (_run.restoredSettlement === true && _run.settlement == "rewards_pending");
+    }
+
+    /** 返回意图只受理一次，明确失败时才开放相同结算的重试。 */
     public static function beginReturnAttempt(plan:Object):Boolean {
         // 任务计划只随本次同步调用传递。普通返回和失败重试没有新计划。
         if (plan != undefined && (!canSelectReturn() || org.flashNight.arki.scene.StageReturnFlow.hasStoryReturn()
@@ -826,7 +850,7 @@ class org.flashNight.arki.scene.StageRunSession {
                 || (_returnRequested && !isRunTerminal() && !canRetryReturnBase())
                 || (_returnFailure != null && !canRetryReturnBase())) return false;
         org.flashNight.arki.scene.PlayerSceneLifecycle.retire("return_started");
-        _returnAttempt = {run:_run, world:_root.gameworld};
+        _returnAttempt = returnContext();
         // 通过受理门才取得选路权。后续保存或淡出失败保留此计划供同次重试。
         if (plan != undefined) org.flashNight.arki.scene.StageReturnFlow.select(plan);
         _returnFailure = null;
@@ -839,10 +863,10 @@ class org.flashNight.arki.scene.StageRunSession {
         if (reason != "settlement_prepare_failed" && reason != "save_failed"
                 && reason != "transition_failed" && reason != "return_base_failed")
             reason = "return_base_failed";
-        if (_run != null && (_returnAttempt == null
-                || (_returnAttempt.run === _run && _returnAttempt.world === _root.gameworld))
-                && (_run.settlement == "none" || _run.settlement == "prepared" || _run.settlement == "stashed")) {
-            _returnFailure = {run:_run, world:_root.gameworld, reason:reason};
+        if (isReturnSavePending()) return false;
+        if (_run != null && (_returnAttempt == null || sameReturnWorld(_returnAttempt)) && retryableSettlement()) {
+            _returnFailure = returnContext();
+            _returnFailure.reason = reason;
         }
         _returnAttempt = null;
         bumpRevision();
@@ -851,19 +875,19 @@ class org.flashNight.arki.scene.StageRunSession {
     }
 
     public static function completeReturnAttempt():Void {
+        if (isReturnSavePending()) return;
         _returnAttempt = null;
         _returnFailure = null;
     }
 
     public static function getReturnFailureReason():String {
-        return _returnFailure != null && _returnFailure.run === _run
-            && _returnFailure.world === _root.gameworld ? String(_returnFailure.reason) : "";
+        return sameReturnWorld(_returnFailure) ? String(_returnFailure.reason) : "";
     }
 
     public static function canRetryReturnBase():Boolean {
         return _run != null && _run.life != "reviving" && _returnAttempt == null && getReturnFailureReason() != ""
             && !_settlementStarted && _stageStartReservation == null && _root.场景转换中 !== true
-            && (_run.settlement == "none" || _run.settlement == "prepared" || _run.settlement == "stashed");
+            && retryableSettlement();
     }
 
     /** 旧入口只保留拒绝语义，不能把旧 Host 点击解释为新的自动选址。 */
@@ -901,17 +925,16 @@ class org.flashNight.arki.scene.StageRunSession {
             && _stageStartReservation == null;
     }
 
-    /** 所有返回基地入口先调用；幂等冻结战报和唯一奖励物件，再开始场景跳转。 */
-    public static function onReturnBaseStarted():Boolean {
-        // stage XML/TimePool 尚未确认时不能边返回基地边让迟到回调
-        // 建立新 run。保留 exact reservation，由原入场链成功消费或失败撤销。
-        if (_stageStartReservation != null) return false;
-        // 斗兽标定等明确不创建 StageRunSession 的旧流程仍可沿用返回基地；
-        // requestReturnBaseLocal 本身会在无会话时拒绝原生按钮意图。
-        if (_run == null) return true;
-        // 同一轮已经开始返回（包括奖励已领取/放弃后的终态）时只作幂等确认。
-        // _preparedInventory 在终态会释放，不能因此重新随机化一次通关奖励。
-        if (_returnRequested) return true;
+    /** true 表示受理。只有已结清的同一轮才可继续转场，准备或核对中不会调用后继。 */
+    public static function onReturnBaseStarted(ready:Function):Boolean {
+        var attempt:Object = _returnAttempt;
+        if (!sameReturnWorld(attempt) || _stageStartReservation != null || attempt.started === true
+                || typeof ready != "function") return false;
+        attempt.started = true;
+        // 无关卡的普通地图、已结算后的返回和淡出失败重试无需再次生成奖励。
+        if (_run == null || isRunTerminal()) return continueReturn(attempt,ready);
+        if (_returnRequested && _run.restoredSettlement === true) return stashAfterArrival(attempt);
+        attempt.ready = ready;
         if (_run.outcome == "active") {
             _run.outcome = _run.life == "dead" && org.flashNight.arki.scene.BookRunService.isBookStageContext() ? "failure" : "retreat";
             bumpRevision();
@@ -924,48 +947,38 @@ class org.flashNight.arki.scene.StageRunSession {
             return failReturnAttempt("settlement_prepare_failed");
         }
         // 源 manifest 已冻结；暂存所有权与源 stashed 终态折入原返回保存屏障。
-        var durable:Boolean = stashPreparedRewards();
-        if (!durable) {
-            observeFocus("return_gate", _focusHandlingIntent, "flush_failed");
-            settlementDiag("return_gate", "result=stash_failed"
-                + " settlementId=" + getCurrentSettlementId()
-                + " blocker=" + getSceneExitBlockReason());
-            return failReturnAttempt("save_failed");
+        if (stashPreparedRewards(attempt)) return true;
+        observeFocus("return_gate", attempt.focus, "stash_failed");
+        return failReturnAttempt("save_failed");
+    }
+
+    private static function continueReturn(attempt:Object, ready:Function):Boolean {
+        if (_returnAttempt !== attempt || attempt.advanced === true) return false;
+        if (!sameReturnWorld(attempt)) return failReturnAttempt("return_base_failed");
+        attempt.advanced = true;
+        try {
+            if (ready.call(_root) === true) return true;
+        } catch (error) {
+            trace("[StageRunSession] return after settlement failed: " + error);
         }
-        if (focusObservationActive()) {
-            _focusReturnIntent = _focusHandlingIntent;
-            _focusReturnRun = String(_run.runId);
-            _focusSceneSeen = false;
-            observeFocus("return_gate", _focusReturnIntent, "durable");
-        }
-        _returnRequested = true;
-        bumpRevision();
-        pushState();
-        return true;
+        if (_returnAttempt === attempt) failReturnAttempt("return_base_failed");
+        return false;
     }
 
     public static function isCurrentRewardStashed():Boolean {
         return _run != null && _run.settlement == "stashed";
     }
 
-    private static function stashPreparedRewards():Boolean {
-        if (isCurrentRewardStashed()) return true;
-        if (_run == null || _preparedInventory == null) return false;
+    private static function stashPreparedRewards(attempt:Object):Boolean {
+        if (_run == null || _preparedInventory == null || _preparedReport == null
+                || _returnAttempt !== attempt || !sameReturnWorld(attempt)
+                || org.flashNight.arki.item.RewardStashService.pendingOperationId() != "") return false;
         var operationId:String = String(_run.settlementId) + ".stash";
         var detail:String = "settlementId=" + String(_run.settlementId);
-        var pendingId:String = org.flashNight.arki.item.RewardStashService.pendingOperationId();
-        if (pendingId != "") {
-            if (pendingId != operationId) {
-                settlementDiag("stash", detail + " result=blocked"
-                    + " pendingOp=" + safeText(pendingId, 96, ""));
-                return false;
-            }
-            var resolved:String = org.flashNight.neur.Server.SaveManager.getInstance()
-                .resolveRewardCommit(operationId);
-            settlementDiag("stash", detail + " result=resolve outcome="
-                + (resolved == "pending" ? "unknown" : resolved));
-            return resolved == "committed";
-        }
+        attempt.saveId = org.flashNight.neur.Server.SaveManager.getInstance().saveStatus().saveId;
+        attempt.settlementId = _run.settlementId;
+        attempt.operationId = operationId;
+        attempt.delivery = {};
         var items:Array = [];
         var inventory:Object = _preparedInventory.toObject();
         for (var i:Number = 0; i < _preparedInventory.capacity; i++) {
@@ -975,63 +988,98 @@ class org.flashNight.arki.scene.StageRunSession {
             + " configured=" + (_root.关卡可获得奖励品 instanceof Array ? _root.关卡可获得奖励品.length : 0)
             + " omitted=" + Number(_run.rewardRollOmissions);
         var context:Object = {source:"stage_settlement", reason:"stage_reward_stashed", inventoryReason:"stage_reward_acquired", operationId:operationId};
-        var domain:Object = {run:_run, delivery:{}};
-        if (!org.flashNight.arki.item.RewardStashService.begin(operationId, context, stashResolved, domain)) {
+        // RewardStashService 在提交后投递资产事件，明确失败时还原玩家、任务和完整 ext。
+        // prepared 对象始终停留在原 run 上，只有 done 才释放它并更新战报。
+        if (!org.flashNight.arki.item.RewardStashService.begin(operationId, context, null, attempt, stashDone)) {
             settlementDiag("stash", detail + " result=begin_failed"
                 + " error=" + safeText(org.flashNight.arki.item.RewardStashService.lastError, 96, "unknown"));
-            return false;
+            return waitForStash(attempt);
         }
         try {
             var admitted:Boolean = _run.restoredSettlement === true
-                ? org.flashNight.arki.item.RewardStashService.admitRestoredSettlement(items, context, domain.delivery)
-                : org.flashNight.arki.item.RewardStashService.admit(items, true, true, context, domain.delivery);
+                ? org.flashNight.arki.item.RewardStashService.admitRestoredSettlement(items, context, attempt.delivery)
+                : org.flashNight.arki.item.RewardStashService.admit(items, true, true, context, attempt.delivery);
             if (!admitted) {
                 org.flashNight.arki.item.RewardStashService.cancel("invalid_stage_reward");
                 settlementDiag("stash", detail + " result=admit_failed");
-                return false;
+                return waitForStash(attempt);
             }
             var cleared:Object = clearPersistedSettlement(String(_run.settlementId), "stashed", null);
             if (cleared.success !== true) {
                 org.flashNight.arki.item.RewardStashService.cancel("stage_source_conflict");
                 settlementDiag("stash", detail + " result=clear_failed"
                     + " error=" + String(cleared.error));
-                return false;
+                return waitForStash(attempt);
             }
             if (_run.outcome == "victory")
                 org.flashNight.arki.stageSelect.StageClearHistory.settle(String(_run.stageName), String(_run.difficulty));
-            var result:Object = org.flashNight.arki.item.RewardStashService.end(
+            org.flashNight.arki.item.RewardStashService.end(
                 "stage.stash.v2|" + String(_run.settlementId),
                 {success:true, kind:"stage_stash", settlementId:String(_run.settlementId)}, "stage.return_base");
-            var outcome:String = result.success === true ? "committed"
-                : (org.flashNight.arki.item.RewardStashService.pendingOperationId() != ""
-                    ? "unknown" : "not_committed");
-            settlementDiag("stash", detail + " result=" + outcome
-                + (result.success === true ? "" : " error=" + String(result.error)));
-            return result.success === true;
+            waitForStash(attempt);
+            settlementDiag("stash", detail + " result=" + (attempt.waiting ? "pending" : "not_committed"));
+            return attempt.waiting;
         } catch (stashError) {
             org.flashNight.arki.item.RewardStashService.cancel("stage_stash_failed");
             settlementDiag("stash", detail + " result=exception"
                 + " error=" + safeText(String(stashError), 96, "throw"));
-            return false;
+            return waitForStash(attempt);
         }
     }
 
-    private static function stashResolved(committed:Boolean, domain:Object):Boolean {
-        if (!committed) return true;
-        if (_run !== domain.run) return true;
-        // RewardStashService 在此回调前发布 durable 资产回执。原报告在 roll 后、
-        // 入账前冻结，遗漏了关卡奖励；仅在保存确认后冻结最终展示，失败/未知不增记。
-        var committedReport:Object = buildReport();
-        _preparedReport.totalItemGains = committedReport.totalItemGains;
-        _preparedReport.totalItemLosses = committedReport.totalItemLosses;
-        _preparedReport.omittedItemFlowTypes = committedReport.omittedItemFlowTypes;
-        _preparedReport.itemFlows = committedReport.itemFlows;
-        _run.rewardDelivery = domain.delivery;
+    private static function waitForStash(attempt:Object):Boolean {
+        attempt.waiting = org.flashNight.arki.item.RewardStashService.hasPendingCompletion(attempt);
+        return attempt.waiting;
+    }
+
+    private static function stashDone(status:String, proof:Object, attempt:Object):Void {
+        if (attempt == null || _returnAttempt !== attempt || attempt.waiting !== true
+                || _run == null || attempt.run !== _run || attempt.settlementId !== _run.settlementId
+                || proof == null || proof.slot !== attempt.slot || proof.saveId !== attempt.saveId
+                || proof.operationId !== attempt.operationId || proof.attempt !== 1
+                || (status != "confirmed" && status != "not_committed")) return;
+        attempt.waiting = false;
+        var current:Boolean = sameReturnWorld(attempt);
+        settlementDiag("stash", "settlementId=" + attempt.settlementId
+            + " result=" + (status == "confirmed" ? "committed" : "not_committed"));
+        if (status == "not_committed") {
+            failReturnAttempt("save_failed");
+            if (current && typeof _root.发布消息 == "function")
+                _root.发布消息(_root.获得翻译("关卡结算未保存，请重试返回基地。"));
+            return;
+        }
+        // PAT 已完成，报告此时才能看到本次真正交付的资产。
+        _run.rewardDelivery = attempt.delivery;
         _run.settlement = "stashed";
         _run.remainingRewards = 0;
         _preparedInventory = null;
+        _returnRequested = true;
+        try {
+            var report:Object = buildReport();
+            _preparedReport.totalItemGains = report.totalItemGains;
+            _preparedReport.totalItemLosses = report.totalItemLosses;
+            _preparedReport.omittedItemFlowTypes = report.omittedItemFlowTypes;
+            _preparedReport.itemFlows = report.itemFlows;
+        } catch (projectionError) {
+            trace("[StageRunSession] committed report projection failed: " + projectionError);
+        }
+        if (!current) { completeReturnAttempt(); return; }
+        if (attempt.arrived === true) {
+            completeReturnAttempt();
+            bumpRevision();
+            pushState();
+            presentArrivedReport();
+            return;
+        }
+        if (focusObservationActive()) {
+            _focusReturnIntent = attempt.focus;
+            _focusReturnRun = String(_run.runId);
+            _focusSceneSeen = false;
+            observeFocus("return_gate", _focusReturnIntent, "durable");
+        }
         bumpRevision();
-        return true;
+        pushState();
+        continueReturn(attempt,attempt.ready);
     }
 
     public static function prepareSettlement():Boolean {
@@ -1102,18 +1150,29 @@ class org.flashNight.arki.scene.StageRunSession {
                 "battle_" + String(_root.当前为战斗地图 === true));
         }
         if (_run == null || !_returnRequested || _preparedReport == null || _root.当前为战斗地图 === true) return;
+        if (isReturnSavePending() || _returnFailure != null) return;
         completeReturnAttempt();
         if (_settlementStarted) return;
         observeFocus("scene_ready_eligible", _focusReturnIntent, "begin_settlement");
         // 旧档 partial settlement 从 remaining inventory 转入；已经领取的条目不再入账。
-        if (!isCurrentRewardStashed() && !stashPreparedRewards()) {
-            settlementDiag("arrival", "result=stash_blocked"
-                + " settlementId=" + getCurrentSettlementId()
-                + " remaining=" + (_run == null ? -1 : Number(_run.remainingRewards))
-                + " blocker=" + getSceneExitBlockReason()
-                + " owner=" + getObservationOwner());
+        if (!isCurrentRewardStashed()) {
+            _returnAttempt = returnContext();
+            stashAfterArrival(_returnAttempt);
             return;
         }
+        presentArrivedReport();
+    }
+
+    private static function stashAfterArrival(attempt:Object):Boolean {
+        attempt.arrived = true;
+        if (stashPreparedRewards(attempt)) return true;
+        settlementDiag("arrival", "result=stash_blocked settlementId=" + getCurrentSettlementId()
+            + " blocker=" + getSceneExitBlockReason() + " owner=" + getObservationOwner());
+        return failReturnAttempt("save_failed");
+    }
+
+    private static function presentArrivedReport():Void {
+        if (_settlementStarted || _root.当前为战斗地图 === true || !isCurrentRewardStashed()) return;
         // 报告开窗会暂停/隐藏世界，不能抢在 Web 揭幕所需的目标捕获帧之前。
         // 保留未呈现报告状态，让自动帮助继续等待；不重随机或重放已提交奖励。
         if (org.flashNight.arki.ui.SceneTransitionService.isPresentationPending()) {
@@ -1247,7 +1306,7 @@ class org.flashNight.arki.scene.StageRunSession {
 
     /**
      * 把已经 materialize 的同一份奖励写进存档扩展域。这里只写 _saveExt 并标脏；
-     * 是否真正 durable 必须由调用方随后以 SaveManager.flushNow()==true 证明。
+     * 调用方收到对应快照的 confirmed 回执后才能确认已保存。
      */
     public static function persistPreparedSettlement():Object {
         if (_run == null || _preparedInventory == null || _preparedReport == null) {
@@ -2324,10 +2383,7 @@ class org.flashNight.arki.scene.StageRunSession {
         }
         ext.stageSettlement = store;
         if (_root.存档系统 != undefined && _root.存档系统 != null) {
-            _root.存档系统.dirtyMark = true;
-            if (typeof _root.存档系统.markDirty == "function") {
-                _root.存档系统.markDirty();
-            }
+            org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
         }
         return {success:true, error:""};
     }

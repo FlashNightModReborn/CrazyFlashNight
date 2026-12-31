@@ -2,9 +2,13 @@
 // Pure checks. A book-run slot is admitted only by exact observed production identities.
 const {canonicalJson,sha256Text}=require('../workbench-live-e2e/kshop/common');
 const {resolveRoute}=require('./route-config');
+const Saves=require('../cf7-agent/lib/harness-save-files');
 const SLOT=/^bookrun_[a-f0-9]{24}$/;
 function artifactSlot(entry) {
-    const match=String(entry.locator||'').replace(/\\/g,'/').match(/\/([^/]+)\.(json|sol)$/i);
+    const locator=String(entry.locator||'').replace(/\\/g,'/');
+    const scoped=locator.match(/^root:saves\/(?:slots-v1\/)?(?:\.history|\.legacy-originals|\.runtime-handoff|book-checkpoints)\/([^/]+)\//i);
+    if(scoped)return scoped[1];
+    const match=locator.match(/\/([^/]+)\.(json|sol|tombstone)$/i);
     return match ? match[1] : null;
 }
 function admit({before,request,receipt,receiptRequest,originSave,runSave,originSlot,instance,routeId}) {
@@ -24,6 +28,8 @@ function admit({before,request,receipt,receiptRequest,originSave,runSave,originS
     if(!paired||paired.type!=='panel'||paired.panel!=='bookshelf'||paired.domain!=='bookshelf'
             ||paired.cmd!==receipt.cmd||paired.callId!==receipt.callId||paired.panelInstanceId!==instance
             ||paired.payload?.token!==request.payload.token)throw Error('entry receipt has no exact observed request');
+    if(!Saves.isCommit(originSave?._store,originSlot) || !Saves.isCommit(runSave?._store,active?.slot)
+            || originSave._store.saveId===runSave._store.saveId)throw Error('missing or aliased CF6 enrollment identities');
     if (!active || !run || !SLOT.test(active.slot) || active.slot!==run.slot
             || active.bookId!=='cf6-sting' || run.bookId!=='cf6-sting'
             || active.routeId!==route.id || run.routeId!==route.id
@@ -33,13 +39,14 @@ function admit({before,request,receipt,receiptRequest,originSave,runSave,originS
         throw Error('production receipt, origin credential and book save do not match');
     if (!before || !Array.isArray(before.artifacts) || before.artifacts.some(entry=>artifactSlot(entry)?.toLowerCase()===run.slot))
         throw Error('affiliated book slot existed before this journey');
-    const evidence={schema:'cf7-cf6-e2e.affiliated-slot.v1',slot:run.slot,originSlot,bookId:run.bookId,routeId:run.routeId,
+    const evidence={schema:'cf7-cf6-e2e.affiliated-slot.v2',slot:run.slot,originSlot,bookId:run.bookId,routeId:run.routeId,
+        parent:Saves.commitFields(originSave._store),child:Saves.commitFields(runSave._store),
         seed:run.seed,instance,playCallId:request.callId,tokenRef:request.payload.token,
         receiptPhase:receipt.phase,preexisting:false};
     evidence.sha256=sha256Text(canonicalJson(evidence));
     return evidence;
 }
-function assertCollateral(before,after,admission) {
+function assertCollateral(before,after,admission,retirement) {
     const a=before.artifacts,b=after.artifacts;
     if (before.root!==after.root || before.appDataRoot!==after.appDataRoot || before.excludedTargetSlot!==after.excludedTargetSlot)
         throw Error('save universe ownership changed');
@@ -47,25 +54,52 @@ function assertCollateral(before,after,admission) {
     if (admission) {
         const payload={...admission};delete payload.sha256;
         if (!SLOT.test(admission.slot) || admission.preexisting!==false || admission.originSlot!==before.excludedTargetSlot
+                || !Saves.isCommit(admission.parent,admission.originSlot) || !Saves.isCommit(admission.child,admission.slot)
+                || admission.parent.saveId===admission.child.saveId
                 || admission.sha256!==sha256Text(canonicalJson(payload))
                 || a.some(entry=>artifactSlot(entry)?.toLowerCase()===admission.slot)) throw Error('invalid affiliated admission');
         slot=admission.slot;
     }
+    let marker=null;
+    if(retirement) {
+        const {proof,child,parent,markerSha256}=retirement;
+        const bytes=Buffer.from(JSON.stringify(proof));
+        Saves.readRetirementProof(bytes);
+        if(!SLOT.test(proof.runId) || proof.bookId!=='cf6-sting'
+                || proof.originSlot!==before.excludedTargetSlot || !Saves.isCommit(parent,proof.originSlot)
+                || proof.parent!==[parent.saveId,parent.rev,parent.digest].join('.')
+                || !Saves.isCommit(child,proof.runId) || proof.saveId!==child.saveId
+                || proof.rev!==child.rev || proof.digest!==child.digest
+                || (admission && (slot!==proof.runId || admission.routeId!==proof.routeId
+                    || !Saves.advancesCommit(admission.child,child) || !Saves.advancesCommit(admission.parent,parent)
+                    || parent.rev<=admission.parent.rev))
+                || markerSha256!==sha256Text(bytes.toString('utf8'))
+                || a.some(entry=>artifactSlot(entry)?.toLowerCase()===proof.runId))
+            throw Error('invalid CF6 retirement for this save universe');
+        slot=proof.runId;
+        const matches=b.filter(entry=>entry.locator==='root:saves/slots-v1/'+slot+'.tombstone');
+        if(matches.length!==1 || matches[0].kind!=='save' || matches[0].bytes!==bytes.length
+                || matches[0].sha256!==markerSha256)throw Error('missing or changed CF6 retirement marker');
+        marker=matches[0];
+    }
     const baseline=new Map(a.map(entry=>[entry.locator,entry]));
     for (const entry of b) {
+        if (entry===marker) continue;
         const original=baseline.get(entry.locator);
         if (original) {
             if (canonicalJson(original)!==canonicalJson(entry)) throw Error('preexisting save artifact changed: '+entry.locator);
             baseline.delete(entry.locator);
-        } else if (!slot || artifactSlot(entry)!==slot) throw Error('unregistered save artifact appeared: '+entry.locator);
+        } else if (marker || !slot || entry.kind!=='json' || entry.locator!=='root:saves/slots-v1/'+slot+'.json')
+            throw Error('unregistered save artifact appeared: '+entry.locator);
     }
     if (baseline.size) throw Error('preexisting save artifact disappeared');
-    return {protectedArtifacts:a.length,affiliatedSlot:slot,affiliatedArtifacts:b.filter(entry=>artifactSlot(entry)===slot)};
+    return {protectedArtifacts:a.length,affiliatedSlot:slot,affiliatedArtifacts:b.filter(entry=>entry!==marker && artifactSlot(entry)===slot)};
 }
 function assertReturned(before,after,slot,routeId) {
     const route=resolveRoute(routeId);
     const result=after?.ext?.bookshelf?.routes?.['cf6-sting.'+route.id];
-    const record=result?.history?.find(entry=>entry.runId===slot);
+    const matches=result?.history?.filter(entry=>entry.runId===slot);
+    const record=matches?.length===1?matches[0]:null;
     if (after?.ext?.bookRun || after?.ext?.bookshelf?.active || after?.ext?.bookshelf?.lastRun!==slot
             || !record || record.bookId!=='cf6-sting' || record.routeId!==route.id || record.sp!==0
             || !['victory','failure','defeat','retreat','abandoned'].includes(record.outcome))

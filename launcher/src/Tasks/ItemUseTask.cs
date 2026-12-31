@@ -85,6 +85,9 @@ namespace CF7Launcher.Tasks
         private string _unknownOperationId;
         private string _unknownWriteCommand;
         private JObject _unknownRequest;
+        private PendingRequest _submittedWrite;
+        private PendingRequest _settledQuery;
+        private JObject _settledResult;
         private RewardHandoff _rewardHandoff;
         private bool _handoffNavigationArmed;
         private bool _handoffPanelClosed;
@@ -207,6 +210,16 @@ namespace CF7Launcher.Tasks
                 string reconcileWriteCommand = null;
                 if (IsQueryCommand(command))
                 {
+                    // A Web timeout can outlive the exact Flash receipt. Only that panel and tuple may read it.
+                    if (_writeState == "idle" && command == "stashQuery" && _settledQuery != null
+                        && _settledQuery.PanelInstanceId == panelInstanceId
+                        && _settledQuery.SessionGeneration == sessionGeneration
+                        && SameStashOperation(normalized, _settledQuery.Request))
+                    {
+                        if (_pendingCalls.TryRememberRejected(callId))
+                            PostToWeb(BuildWebResponse(callId, _settledQuery, _settledResult, false).ToString(Formatting.None));
+                        return;
+                    }
                     if (_writeState != "needs_reconcile")
                     {
                         if (!_pendingCalls.TryRememberRejected(callId)) return;
@@ -218,7 +231,9 @@ namespace CF7Launcher.Tasks
                     if (!string.Equals(
                             operationId,
                             _unknownOperationId,
-                            StringComparison.Ordinal))
+                            StringComparison.Ordinal)
+                        || (command == "stashQuery") != IsStashCommand(_unknownWriteCommand)
+                        || command == "stashQuery" && !SameStashOperation(normalized, _unknownRequest))
                     {
                         if (!_pendingCalls.TryRememberRejected(callId)) return;
                         RespondError(
@@ -234,6 +249,11 @@ namespace CF7Launcher.Tasks
                     if (!_pendingCalls.TryRememberRejected(callId)) return;
                     bool requiresReconcile = IsQueryCommand(command)
                         && _writeState == "needs_reconcile";
+                    if (isWrite && IsStashCommand(command))
+                    {
+                        RespondError(request, command, callId, "not_submitted", false);
+                        return;
+                    }
                     if (isWrite)
                     {
                         _writeState = "needs_reconcile";
@@ -251,24 +271,28 @@ namespace CF7Launcher.Tasks
                     return;
                 }
 
-                if (!_pendingCalls.TryBegin(
-                        callId,
-                        new PendingRequest
-                        {
-                            WebCommand = command,
-                            OperationId = operationId,
-                            PanelInstanceId = panelInstanceId,
-                            SessionGeneration = sessionGeneration,
-                            IsWrite = isWrite,
-                            Request = (JObject)normalized.DeepClone(),
-                            ReconcileRequest = _unknownRequest,
-                            ReconcileWriteCommand = reconcileWriteCommand
-                        },
-                        out backendCallId))
+                var entry = new PendingRequest
+                {
+                    WebCommand = command,
+                    OperationId = operationId,
+                    PanelInstanceId = panelInstanceId,
+                    SessionGeneration = sessionGeneration,
+                    IsWrite = isWrite,
+                    Request = (JObject)normalized.DeepClone(),
+                    ReconcileRequest = _unknownRequest,
+                    ReconcileWriteCommand = reconcileWriteCommand
+                };
+                if (!_pendingCalls.TryBegin(callId, entry, out backendCallId))
                 {
                     return;
                 }
-                if (isWrite) _writeState = "write_pending";
+                if (isWrite)
+                {
+                    _settledQuery = null;
+                    _settledResult = null;
+                    _submittedWrite = entry;
+                    _writeState = "write_pending";
+                }
             }
 
             JObject flash = PanelBridge.BuildFlashCommand(
@@ -336,32 +360,31 @@ namespace CF7Launcher.Tasks
                 out definitiveWrite,
                 out reconciled);
 
+            bool superseded;
             bool requiresReconcile;
             lock (_gate)
             {
-                if (entry.IsWrite)
+                superseded = _disposed || entry.IsWrite && !ReferenceEquals(_submittedWrite, entry)
+                    || IsQueryCommand(entry.WebCommand) && !ReferenceEquals(entry.ReconcileRequest, _unknownRequest);
+                if (!superseded && entry.IsWrite)
                 {
-                    if (valid && definitiveWrite)
-                    {
-                        ClearUnknownLocked();
-                    }
-                    else
-                    {
-                        _writeState = "needs_reconcile";
-                        _unknownOperationId = entry.OperationId;
-                        _unknownWriteCommand = entry.WebCommand;
-                        _unknownRequest = entry.Request;
-                    }
+                    if (valid && definitiveWrite) ClearUnknownLocked();
+                    else RequireReconciliationLocked(entry);
                 }
-                else if (IsQueryCommand(entry.WebCommand) && valid && reconciled)
+                else if (!superseded && IsQueryCommand(entry.WebCommand) && valid && reconciled)
                 {
+                    if (entry.WebCommand == "stashQuery")
+                    {
+                        _settledQuery = entry;
+                        _settledResult = sanitized;
+                    }
                     ClearUnknownLocked();
                 }
                 requiresReconcile = _writeState == "needs_reconcile"
                     && (entry.IsWrite || IsQueryCommand(entry.WebCommand));
             }
 
-            bool current = IsCurrentBinding(
+            bool current = !superseded && IsCurrentBinding(
                 entry.PanelInstanceId, entry.SessionGeneration);
             if (valid && current)
             {
@@ -382,6 +405,7 @@ namespace CF7Launcher.Tasks
                     entry,
                     sanitized,
                     requiresReconcile);
+                if (entry.WebCommand == "inboxSnapshot") AttachRecoveryHint(web);
                 PostToWeb(web.ToString(Formatting.None));
             }
             else if (current)
@@ -505,7 +529,11 @@ namespace CF7Launcher.Tasks
             _pendingCalls.Clear();
             lock (_gate)
             {
-                if (!_disposed) ClearUnknownLocked();
+                if (_disposed) return;
+                // Clear() may race TryComplete after the tracker has already removed the in-flight write.
+                if (_submittedWrite != null && IsStashCommand(_submittedWrite.WebCommand))
+                    RequireReconciliationLocked(_submittedWrite);
+                if (!IsStashCommand(_unknownWriteCommand)) ClearUnknownLocked();
             }
         }
 
@@ -515,6 +543,9 @@ namespace CF7Launcher.Tasks
             {
                 if (_disposed) return;
                 _disposed = true;
+                if (_submittedWrite != null) RequireReconciliationLocked(_submittedWrite);
+                _settledQuery = null;
+                _settledResult = null;
                 _rewardHandoff = null;
                 _handoffNavigationArmed = false;
                 _handoffPanelClosed = false;
@@ -551,10 +582,8 @@ namespace CF7Launcher.Tasks
             {
                 if (entry.IsWrite)
                 {
-                    _writeState = "needs_reconcile";
-                    _unknownOperationId = entry.OperationId;
-                    _unknownWriteCommand = entry.WebCommand;
-                        _unknownRequest = entry.Request;
+                    if (!ReferenceEquals(_submittedWrite, entry)) return;
+                    RequireReconciliationLocked(entry);
                     requiresReconcile = true;
                 }
                 else if (IsQueryCommand(entry.WebCommand)
@@ -584,8 +613,40 @@ namespace CF7Launcher.Tasks
             PostToWeb(response.ToString(Formatting.None));
         }
 
+        private static bool SameStashOperation(JObject a, JObject b)
+        {
+            return a != null && b != null && JToken.DeepEquals(a["operationId"], b["operationId"])
+                && JToken.DeepEquals(a["storeId"], b["storeId"])
+                && JToken.DeepEquals(a["expectedRevision"], b["expectedRevision"]);
+        }
+
+        private void RequireReconciliationLocked(PendingRequest entry)
+        {
+            _submittedWrite = null;
+            _writeState = "needs_reconcile";
+            _unknownOperationId = entry.OperationId;
+            _unknownWriteCommand = entry.WebCommand;
+            _unknownRequest = entry.Request;
+        }
+
+        private void AttachRecoveryHint(JObject web)
+        {
+            lock (_gate)
+            {
+                if (_writeState != "needs_reconcile" || !IsStashCommand(_unknownWriteCommand)) return;
+                web["recovery"] = new JObject
+                {
+                    ["command"] = _unknownWriteCommand,
+                    ["operationId"] = _unknownOperationId,
+                    ["storeId"] = _unknownRequest["storeId"].DeepClone(),
+                    ["expectedRevision"] = _unknownRequest["expectedRevision"].DeepClone()
+                };
+            }
+        }
+
         private void ClearUnknownLocked()
         {
+            _submittedWrite = null;
             _writeState = "idle";
             _unknownOperationId = null;
             _unknownWriteCommand = null;
@@ -648,6 +709,7 @@ namespace CF7Launcher.Tasks
             }
             if (!string.IsNullOrEmpty(operationId))
                 response["operationId"] = operationId;
+            if (error == "reconcile_required") AttachRecoveryHint(response);
             PostToWeb(response.ToString(Formatting.None));
         }
 

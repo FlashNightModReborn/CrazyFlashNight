@@ -93,7 +93,7 @@ function buildSave(reader = source) {
         cameraZoomToggle:true,basicZoomScale:1.2,立绘类型:1,
         主角是否升级(){throw new Error('settings_must_not_settle_growth');},
         主角属性初始化(){throw new Error('settings_must_not_rebuild_actor');}};
-    const globals = {Array,Number:as2Number,isNaN:as2NaN,Math,_root:r,_settingsMigrationPending:false,
+    const globals = {Array,Number:as2Number,isNaN:as2NaN,Math,_root:r,_settingsMigrationPending:false,_dirtyGeneration:0,
         WeatherSystem:{getInstance:()=>weather},
         org:{flashNight:{arki:{camera:{HorizontalScroller:{refreshConfiguration:noop}}}}}};
     const methods = reader.methods(savePath,
@@ -139,11 +139,7 @@ check('settings_apply_requires_new_field_and_exact_enums', () => {
 
 function buildAuthority(rawCanonical, confirmation, admission = 'allowed') {
     const metadata = {contextId:'ctx.fixture',saveOwnerId:'owner.fixture',originNamespaceDigest:'origin.fixture',
-        writeAdmission:admission,rawCanonical,recoveryConfirmation:confirmation,
-        recoveryMapping:{contextId:'ctx.fixture',saveOwnerId:'owner.fixture',originNamespaceDigest:'origin.fixture',
-            slot:'cf7_agent_growth_policy',targetStateToken:'op.old',operationToken:'op.old',
-            sourceAuthorityEpoch:'epoch.old',originMutationRequestDigest:'intent.old',settingsDigest:sha256(rawCanonical),
-            targetRevision:7,currentAttempt:{saveAttemptId:'save.old'}}};
+        writeAdmission:admission,rawCanonical,recoveryConfirmation:confirmation};
     const globals = {Array,Number:as2Number,isNaN:as2NaN,Math,SettingsCanonical:canonical,
         PersistedSnapshot:{clone,cloneArrayData:clone},
         _metadata:undefined,_owner:undefined,_slot:undefined,_epoch:undefined,_settings:undefined,_keys:undefined,
@@ -151,15 +147,15 @@ function buildAuthority(rawCanonical, confirmation, admission = 'allowed') {
         _mutationInProgress:false,_authorityUnknown:false,_confirmedToken:undefined,_confirmation:'none',
         _recoveryObserved:false,_hostHold:null};
     const methods = source.methods(authorityPath,
-        ['SettingsAuthority','contextId','ownerId','originDigest','mint','capture','installRecovery','writeAdmission','state','readCommitted','operation'],globals);
+        ['SettingsAuthority','contextId','ownerId','originDigest','mint','capture','installRecovery','sample','requiresSave','writeAdmission','state','readCommitted','operation'],globals);
     methods.SettingsAuthority(metadata, {}, 'cf7_agent_growth_policy', 'epoch.current');
     return methods;
 }
-for (const confirmation of ['cold_read_exact', 'cold_read_current']) {
+for (const confirmation of ['none', 'cold_read_current']) {
     check('legacy_cold_receipt_cannot_confirm_migrated_projection_' + confirmation, () => {
         const authority = buildAuthority(oldBytes, confirmation);
         assert.equal(authority.capture(immediate, savedKeys), true);
-        authority.installRecovery('sol');
+        authority.installRecovery('json');
         assert.equal(authority.writeAdmission(), 'allowed');
         assert.equal(authority.state(true).durable, false);
         assert.equal(authority.state(true).confirmation, 'none');
@@ -169,29 +165,29 @@ for (const confirmation of ['cold_read_exact', 'cold_read_current']) {
     });
 }
 check('unchanged_old_receipt_remains_verifiable_without_migration', () => {
-    const authority = buildAuthority(oldBytes, 'cold_read_exact');
+    const authority = buildAuthority(oldBytes, 'cold_read_current');
     assert.equal(authority.capture(oldSettings, savedKeys), true);
-    authority.installRecovery('sol');
+    authority.installRecovery('json');
     assert.equal(authority.state(false).durable, true);
-    assert.equal(authority.state(false).confirmation, 'cold_read_exact');
+    assert.equal(authority.state(false).confirmation, 'cold_read_current');
 });
-check('current_receipt_requires_exact_policy_and_real_sol_origin', () => {
-    const confirmed = buildAuthority(immediateBytes, 'cold_read_exact');
+check('current_receipt_requires_exact_policy_and_admitted_json_origin', () => {
+    const confirmed = buildAuthority(immediateBytes, 'cold_read_current');
     assert.equal(confirmed.capture(immediate, savedKeys), true);
-    confirmed.installRecovery('sol');
+    confirmed.installRecovery('json');
     assert.equal(confirmed.state(false).durable, true);
     assert.equal(confirmed.capture(deferred, savedKeys), true);
     assert.equal(confirmed.state(false).durable, false);
-    const wrongPolicy = buildAuthority(immediateBytes, 'cold_read_exact');
-    wrongPolicy.capture(deferred, savedKeys); wrongPolicy.installRecovery('sol');
+    const wrongPolicy = buildAuthority(immediateBytes, 'cold_read_current');
+    wrongPolicy.capture(deferred, savedKeys); wrongPolicy.installRecovery('json');
     assert.equal(wrongPolicy.state(false).durable, false);
-    const shadow = buildAuthority(immediateBytes, 'cold_read_exact');
-    shadow.capture(immediate, savedKeys); shadow.installRecovery('json');
+    const shadow = buildAuthority(immediateBytes, 'cold_read_current');
+    shadow.capture(immediate, savedKeys); shadow.installRecovery('sol');
     assert.equal(shadow.state(false).durable, false);
 });
 check('migration_does_not_bypass_existing_unresolved_write_gate', () => {
     const authority = buildAuthority(oldBytes, 'none', 'blocked_by_operation');
-    authority.capture(immediate, savedKeys); authority.installRecovery('sol');
+    authority.capture(immediate, savedKeys); authority.installRecovery('json');
     assert.equal(authority.writeAdmission(), 'blocked_by_operation');
     assert.equal(authority.state(true).durable, false);
 });

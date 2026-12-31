@@ -9,6 +9,9 @@ import org.flashNight.arki.map.MapWorldNpcController;
 import org.flashNight.arki.scene.StageRunSession;
 import org.flashNight.arki.task.TaskUtil;
 import org.flashNight.neur.Server.ServerManager;
+import org.flashNight.neur.Server.SaveManager;
+import org.flashNight.neur.Server.test.ArchiveFixture;
+import org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture;
 
 class org.flashNight.arki.map.MapDomainBridgeTest {
     private static var _passed:Number;
@@ -251,16 +254,17 @@ class org.flashNight.arki.map.MapDomainBridgeTest {
     }
     private static function checkInterestLifetimes():Void {
         var bridge:Object = MapDomainBridge, sampler:Object = MapFactsSampler;
-        var world:Object = MapWorldNpcController, server:Object = ServerManager.getInstance();
+        var world:Object = MapWorldNpcController;
         var oldObserve:Function = bridge.observeScene, oldRefresh:Function = world.refresh;
         var oldCapture:Function = sampler.capture, oldTasks:Object = TaskUtil.tasks;
-        var oldConnected:Boolean = server.isSocketConnected;
-        var rootFields:Array = ["taskAvailable", "GetTask", "tasks_to_do", "存档系统", "savePath"];
+        var rootFields:Array = ["taskAvailable", "GetTask", "tasks_to_do", "存档系统", "savePath", "允许存档", "角色名", "等级", "基础身价值", "mydata", "_saveExt"];
         var savedRoot:Object = snapshotFields(_root, rootFields);
+        var archive:Object;
+        var admission:Object=LegacySettingsAdmissionFixture.begin();
         try {
             bridge.observeScene = function():Void {};
             world.refresh = function():Void {};
-            bridge._installed = true; server.isSocketConnected = true;
+            bridge._installed = true;
             bridge._bootstrap = {frames:{alpha:"甲场景"},worldBindings:[]};
             bridge._sessionToken = "interest-session"; bridge._loadedDigest = "interest-content";
             bridge._flight = undefined; bridge._navigationFlight = undefined;
@@ -278,16 +282,15 @@ class org.flashNight.arki.map.MapDomainBridgeTest {
             _root.taskAvailable = function(id:String):Boolean { return true; };
             _root.tasks_to_do = [];
             _root.savePath = "auto-accept-isolated";
-            var store:Object = {calls:0, dirtyMark:false, outcome:"success"};
-            store.flushDurableNow = function(reason:String):Boolean {
-                this.calls++;
-                this.reason = reason;
-                this.lastTask = _root.tasks_to_do[_root.tasks_to_do.length - 1].id;
-                this.dirtyMark = false;
-                if (this.outcome == "throw") throw new Error("isolated save failure");
-                return this.outcome == "success";
+            var store:Object={calls:0,dirtyMark:false};
+            _root.存档系统=store;
+            _root.允许存档=true;_root.角色名="map.auto.fixture";_root.等级=1;_root.基础身价值=1000;_root._saveExt={};
+            archive=ArchiveFixture.begin();
+            archive.onCapture=function(attempt:Object):Void {
+                store.calls++;store.reason=attempt.reason;
+                var active:Array=attempt.image.tasks.tasks_to_do;
+                store.lastTask=active[active.length-1].id;
             };
-            _root.存档系统 = store;
             _root.GetTask = function(id:String):Void {
                 org.flashNight.arki.map.MapDomainBridgeTest._acceptedTasks.push(id);
                 _root.tasks_to_do.push({id:id});
@@ -306,8 +309,10 @@ class org.flashNight.arki.map.MapDomainBridgeTest {
             replyInterests(first);
             check(_acceptedTasks.length == 1, "duplicate completed projection cannot accept the next task twice");
 
-            check(store.calls == 1 && store.reason == "task.auto_accept" && store.lastTask == "201"
-                && !store.dirtyMark, "accepted once and saved the appended task before returning");
+            var held:Boolean=store.dirtyMark===true && archive.count===1 && archive.last.kind=="manual";
+            if (!ArchiveFixture.complete(archive,"confirmed")) throw new Error("map_auto_unsettled");
+            check(held && store.calls==1 && store.reason=="task.auto_accept" && store.lastTask=="201"
+                && !store.dirtyMark, "the new task is submitted once and remains dirty until confirmed");
             var accept:Function = _root.GetTask;
             _root.GetTask = function(id:String):Boolean { return false; };
             TaskUtil.requestAutoAcceptAfterFinish("200");
@@ -324,17 +329,18 @@ class org.flashNight.arki.map.MapDomainBridgeTest {
             replyInterests(_wire.length - 1);
             check(store.calls == 1 && _acceptedTasks.length == 1, "changed save owner drops the stale reply");
             _root.存档系统 = store;
-            store.outcome = "unconfirmed";
             TaskUtil.requestAutoAcceptAfterFinish("201");
             replyInterests(_wire.length - 1);
-            check(store.calls == 2 && store.dirtyMark && store.lastTask == "202" && _acceptedTasks.length == 2,
-                "unconfirmed save keeps accepted task dirty without retry");
-            store.outcome = "throw";
+            ArchiveFixture.loseReply(archive);
+            if (!ArchiveFixture.complete(archive,"not_committed")) throw new Error("map_auto_rejected");
+            check(store.calls == 2 && archive.queries===1 && archive.count===2 && store.dirtyMark && store.lastTask == "202" && _acceptedTasks.length == 2,
+                "a lost reply is queried exactly and rejection leaves the accepted task dirty");
+            archive.failCapture=true;
             TaskUtil.requestAutoAcceptAfterFinish("202");
             replyInterests(_wire.length - 1);
-            check(store.calls == 3 && store.dirtyMark && store.lastTask == "203" && _acceptedTasks.length == 3,
-                "save exception leaves accepted task dirty without retry");
-            store.outcome = "success";
+            if (!ArchiveFixture.complete(archive,"not_committed")) throw new Error("map_auto_capture");
+            check(store.calls==2 && archive.count===2 && store.dirtyMark && _root.tasks_to_do[2].id=="203" && _acceptedTasks.length==3,
+                "capture exception leaves the appended task dirty without sending another image");
 
             // 长会话超过单包容量；每次只保留当前需要的任务事实。
             _acceptedTasks = [];
@@ -342,8 +348,14 @@ class org.flashNight.arki.map.MapDomainBridgeTest {
                 TaskUtil.requestAutoAcceptAfterFinish(String(i));
                 replyInterests(_wire.length - 1);
             }
-            check(_acceptedTasks.length == 130 && _acceptedTasks[129] == "130",
-                "130 sequential task completions keep auto-accept working");
+            var queued:Boolean=archive.count===3 && archive.sm.saveStatus().pendingRequest && store.lastTask=="1";
+            if (!ArchiveFixture.complete(archive,"confirmed")) throw new Error("map_auto_prior");
+            var stillDirty:Boolean=store.dirtyMark===true;
+            SaveManager.pump();
+            if (!ArchiveFixture.complete(archive,"confirmed")) throw new Error("map_auto_tail");
+            check(_acceptedTasks.length==130 && _acceptedTasks[129]=="130" && queued && stillDirty
+                && store.lastTask=="130" && archive.count===4 && !store.dirtyMark,
+                "130 sequential completions coalesce behind a pending save and the last task is confirmed");
 
             // 并发超过容量须分批；新增需求不得改变在途请求的采样签名。
             _interestResults = [];
@@ -403,8 +415,10 @@ class org.flashNight.arki.map.MapDomainBridgeTest {
         } finally {
             bridge._installed = false; bridge._waiters = []; bridge._flight = undefined;
             bridge.observeScene = oldObserve; world.refresh = oldRefresh; sampler.capture = oldCapture;
-            server.isSocketConnected = oldConnected; TaskUtil.tasks = oldTasks;
+            TaskUtil.tasks = oldTasks;
             restoreFields(_root,rootFields,savedRoot);
+            try {if (archive!=null) ArchiveFixture.end(archive);}
+            finally {LegacySettingsAdmissionFixture.end(admission);}
         }
     }
     private static function hex(length:Number, seed:String):String {

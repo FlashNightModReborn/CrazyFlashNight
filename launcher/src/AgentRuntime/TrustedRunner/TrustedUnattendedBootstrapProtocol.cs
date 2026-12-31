@@ -386,8 +386,7 @@ namespace CF7Launcher.AgentRuntime.TrustedRunner
                     CanonicalSavePath =
                         Path.GetFullPath(
                             Path.Combine(
-                                bundle.ProjectRoot,
-                                "saves",
+                                CF7Launcher.Save.SaveResolutionContext.SavesPath(bundle.ProjectRoot),
                                 slot + ".json")),
                     BuildIdentity = bundle.BuildIdentity,
                     PayloadClosure =
@@ -708,8 +707,7 @@ namespace CF7Launcher.AgentRuntime.TrustedRunner
                     .SamePath(
                         document.CanonicalSavePath,
                         Path.Combine(
-                            _bundle.ProjectRoot,
-                            "saves",
+                            CF7Launcher.Save.SaveResolutionContext.SavesPath(_bundle.ProjectRoot),
                             Slot + ".json"))
                 || !string.Equals(
                     document.BuildIdentity,

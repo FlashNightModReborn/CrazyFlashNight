@@ -311,19 +311,26 @@ class org.flashNight.neur.Server.AgentHarnessService {
             return;
         }
         if (sub == "flush_save") {
-            var flushOk:Boolean = false;
-            if (_root.存档系统 != undefined && typeof _root.存档系统.flushDurableNow == "function") {
-                flushOk = (_root.存档系统.flushDurableNow("manual_save") === true);
-            } else if (typeof _root.强制存盘 == "function") {
-                flushOk = (_root.强制存盘() === true);
-            }
-            sendResponse(reqId, sub, flushOk, flushOk ? "" : "save_flush_failed", {
-                slot: slot,
-                dirty: (_root.存档系统 != undefined ? (_root.存档系统.dirtyMark === true) : false)
-            });
+            var sm:org.flashNight.neur.Server.SaveManager = org.flashNight.neur.Server.SaveManager.getInstance();
+            var result:String = sm.checkpoint("manual_save", {kind:"manual", context:{
+                requestId:reqId, slot:slot, epoch:_sessionEpoch}, done:saveComplete});
+            if (result != "pending") sendResponse(reqId,sub,false,result,sm.saveStatus());
             return;
         }
         sendResponse(reqId, sub, false, "unknown_subcommand", null);
+    }
+
+    private static function saveComplete(status:String, proof:Object, context:Object):Void {
+        if (!_bound || context.epoch !== _sessionEpoch || context.slot !== _root.savePath
+                || !isBoundHarnessSlot(context.slot)) return;
+        var current:Object = org.flashNight.neur.Server.SaveManager.getInstance().saveStatus();
+        current.commitId = proof.commitId;
+        current.digest = proof.digest;
+        current.receiptRev = proof.rev;
+        current.covered = proof.covered;
+        current.status = status;
+        sendResponse(context.requestId, "flush_save", status == "confirmed",
+            status == "confirmed" ? "" : "save_not_committed", current);
     }
 
     private static function handleBind(reqId:String, params:Object):Void {
@@ -577,6 +584,7 @@ class org.flashNight.neur.Server.AgentHarnessService {
             frame: currentFrame(),
             paused: (_root.暂停 === true),
             scene: sceneObj,
+            saveStatus: org.flashNight.neur.Server.SaveManager.getInstance().saveStatus(),
             worldPresent: (gw != undefined && gw != null),
             bounds: {
                 xmin: Number(_root.Xmin),

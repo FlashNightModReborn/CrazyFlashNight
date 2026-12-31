@@ -7,12 +7,11 @@ class org.flashNight.arki.item.CharacterBuildHpRecoveryTest {
     private static var hero:Object;
     private static var coordinator:Object;
     private static var fixture:Object;
-    private static var callbacks:Object;
     private static function check(value:Boolean,label:String):Boolean {return suite.check(value,label);}
     private static function diagnostic(label:String,result:Object):Void {suite.diagnostic(label,result);}
     public static function runCase(mode:String,owner:Object):Void {
         suite=owner;
-        hero=suite.hero;coordinator=suite.coordinator;fixture=suite.fixture;callbacks=suite.callbacks;
+        hero=suite.hero;coordinator=suite.coordinator;fixture=suite.fixture;
         if(mode=="floor" || mode=="spawn_floor" || mode=="spawn_bad_seed") runBloodSwordHpCase(mode);else runNumericFailureCorrectionCase(mode);
     }
     /** Real XML values + BaseItem enhancement, real owner and full numeric lifecycle.
@@ -58,7 +57,7 @@ class org.flashNight.arki.item.CharacterBuildHpRecoveryTest {
                         "fresh scene with the real negative equipment total starts at 1 HP");
                     check(hero.__playerStatFullReady===hero.__playerStatBody && lifecycle.isReady(gate),
                         "nested passive initialization and actual scene resource gate both become ready");
-                    check(callbacks.state.saveCalls==0,"fresh spawn regression never writes a save");
+                    check(suite.archive.count==0,"fresh spawn regression never writes a save");
                 }
                 return;
             }
@@ -70,10 +69,10 @@ class org.flashNight.arki.item.CharacterBuildHpRecoveryTest {
                     fixture.equipmentMutationParams("equipEquipment",panel,current,slots[i],i));
                 if(!check(current.success===true,"real +13 equipment mutation "+slots[i])) return;
             }
-            var result:Object=CharacterBuildService.finalize(current.sessionGeneration,current.loadoutRevision,false);
+            var result:Object=suite.finalizeAndResolve(current);
             diagnostic("blood_sword_hp_floor",result);
             check(result.success===true && result.closed===true && result.liveRefreshDirty===false
-                && callbacks.state.saveCalls==1,"negative raw HP completes the real lifecycle and persists once");
+                && suite.archive.count==1,"negative raw HP completes the real lifecycle and persists once");
             check(hero.hp满血值==1 && hero.hp==1 && hero.mp==200,"ordinary current HP clamps to 1 without healing or changing MP");
             panel="workbench.production.blood-sword-remove";
             current=CharacterBuildService.execute("snapshot",fixture.wireParams(panel,panel+".open"));
@@ -81,9 +80,9 @@ class org.flashNight.arki.item.CharacterBuildHpRecoveryTest {
             current=CharacterBuildService.execute("unequipEquipment",
                 fixture.equipmentMutationParams("unequipEquipment",panel,current,"刀",undefined));
             if(!check(current.success===true,"blood sword removal commits its exact inventory transaction")) return;
-            result=CharacterBuildService.finalize(current.sessionGeneration,current.loadoutRevision,false);
+            result=suite.finalizeAndResolve(current);
             diagnostic("blood_sword_removed",result);
-            check(result.success===true && callbacks.state.saveCalls==2 && hero.hp满血值==2910 && hero.hp==1,
+            check(result.success===true && suite.archive.count==2 && hero.hp满血值==2910 && hero.hp==1,
                 "removing the sword restores the raw 2910 maximum without granting healing");
         } finally {items.itemDataDict=oldData;items.equipmentDict=oldEquipment;}
     }
@@ -100,10 +99,10 @@ class org.flashNight.arki.item.CharacterBuildHpRecoveryTest {
         var current:Object=CharacterBuildService.execute("snapshot",fixture.wireParams(panel,panel+".open"));
         current=CharacterBuildService.execute("equipEquipment",
             fixture.equipmentMutationParams("equipEquipment",panel,current,"刀",9));
-        var result:Object=CharacterBuildService.finalize(current.sessionGeneration,current.loadoutRevision,false);
+        var result:Object=suite.finalizeAndResolve(current);
         var api:Object=org.flashNight.arki.item.CharacterBuildService;var ticket:Object=api._statTicket;
         diagnostic("numeric_failure_"+mode,result);
-        if(!check(result.success===false && callbacks.state.saveCalls==0 && ticket.status=="started"
+        if(!check(result.success===false && suite.archive.count==0 && ticket.status=="started"
             && hero.__playerStatInitPlan.failed===true && hero.__playerStatInitPlan.stage=="prepare_numeric",
             mode+" known numeric failure keeps dirty state and does not persist")) return;
         var params:Object=fixture.equipmentMutationParams("unequipEquipment",panel,current,"刀",undefined);
@@ -116,13 +115,13 @@ class org.flashNight.arki.item.CharacterBuildHpRecoveryTest {
             hero.hp=oldHp-1;
             check(CharacterBuildService.execute("unequipEquipment",params).error=="write_busy"
                 && coordinator.equipmentTransition()===ticket && _root.物品栏.装备栏.getItem("刀")===bad
-                && callbacks.state.saveCalls==0,"new damage cannot be overwritten by correction recovery");
+                && suite.archive.count==0,"new damage cannot be overwritten by correction recovery");
             return;
         }
         if(mode=="identity") {
             coordinator.resetContext(_root.存档系统,"replacement_numeric_context",_root._saveExt);
             check(CharacterBuildService.execute("unequipEquipment",params).success===false
-                && _root.物品栏.装备栏.getItem("刀")===bad && callbacks.state.saveCalls==0,
+                && _root.物品栏.装备栏.getItem("刀")===bad && suite.archive.count==0,
                 "replaced context cannot use the old correction authority");
             return;
         }
@@ -130,21 +129,21 @@ class org.flashNight.arki.item.CharacterBuildHpRecoveryTest {
         params=fixture.equipmentMutationParams(command,panel,current,"刀",mode=="swap" ? 10 : undefined);
         current=CharacterBuildService.execute(command,params);
         if(!check(current.success===true && current.liveRefreshDirty===true && ticket.status=="aborted"
-                && callbacks.state.saveCalls==0 && hero.hp==oldHp && hero.mp==oldMp,
+                && suite.archive.count==0 && hero.hp==oldHp && hero.mp==oldMp,
                 mode+" corrects canonical equipment without accepting the unfinished body")) return;
         if(mode=="corrected_resources") {
             hero.hp=oldHp-1;
-            result=CharacterBuildService.finalize(current.sessionGeneration,current.loadoutRevision,false);
-            check(result.success===false && callbacks.state.saveCalls==0 && hero.hp==oldHp-1,
+            result=suite.finalizeAndResolve(current);
+            check(result.success===false && suite.archive.count==0 && hero.hp==oldHp-1,
                 "damage after correction blocks rebuild instead of restoring the captured HP");
             params=fixture.equipmentMutationParams("equipEquipment",panel,current,"刀",10);
             check(CharacterBuildService.execute("equipEquipment",params).error=="write_busy"
                 && _root.物品栏.装备栏.getItem("刀")==null,"stale carried resources cannot authorize another equipment mutation");
             return;
         }
-        result=CharacterBuildService.finalize(current.sessionGeneration,current.loadoutRevision,false);
+        result=suite.finalizeAndResolve(current);
         diagnostic("numeric_correction_"+mode,result);
-        check(result.success===true && result.closed===true && callbacks.state.saveCalls==1
+        check(result.success===true && result.closed===true && suite.archive.count==1
             && hero.__playerStatFullReady===hero.__playerStatBody && hero.hp==oldHp && hero.mp==oldMp,
             mode+" new complete lifecycle uses the original HP/MP window and persists exactly once");
         check(_root.物品栏.背包.getItem(mode=="swap" ? "10" : String(current.affectedBackpackSlot))===bad,

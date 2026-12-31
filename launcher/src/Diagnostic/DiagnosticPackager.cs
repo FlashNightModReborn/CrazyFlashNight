@@ -92,12 +92,16 @@ namespace CF7Launcher.Diagnostic
         {
             if (string.IsNullOrEmpty(slot)) return;
 
-            string safeName = SanitizeSlotForJson(slot);
-            string saveJson = Path.Combine(CF7Launcher.Config.DevSwfBackend.StateRoot(projectRoot), "saves", safeName + ".json");
+            if (!CF7Launcher.Save.SaveSlotKey.TryValidateExisting(slot, out string safeName))
+            {
+                warnings.Add("invalid save slot");
+                return;
+            }
+            string saveJson = Path.Combine(CF7Launcher.Save.SaveResolutionContext.SavesPath(projectRoot), safeName + ".json");
             if (File.Exists(saveJson))
                 AddFile(zip, saveJson, "save/" + safeName + ".json");
             else
-                warnings.Add("save json missing: saves/" + safeName + ".json");
+                warnings.Add("save json missing: " + Path.GetRelativePath(projectRoot, saveJson));
 
             // SOL：二进制原件复制（迁移期权威源对比需要原始字节）
             if (solLocator != null && !string.IsNullOrEmpty(swfPath))
@@ -283,13 +287,6 @@ namespace CF7Launcher.Diagnostic
                 sw.Write(content);
         }
 
-        // 与 ArchiveTask.SanitizeSlotName 同口径：非法字符替换 _，不删除
-        private static string SanitizeSlotForJson(string slot)
-        {
-            return System.Text.RegularExpressions.Regex.Replace(slot, @"[^a-zA-Z0-9_\-]", "_");
-        }
-
-        // 文件名场景下 slot 直接落进 zip 名，作风更严，多打掉路径分隔符
         private static string SanitizeForFilename(string s)
         {
             return System.Text.RegularExpressions.Regex.Replace(s, @"[^a-zA-Z0-9_\-]", "_");

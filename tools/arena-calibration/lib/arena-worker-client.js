@@ -4,6 +4,7 @@ const childProcess = require("child_process");
 const fs = require("fs");
 const http = require("http");
 const path = require("path");
+const { slotsRoot } = require("../../cf7-agent/lib/harness-save-files");
 const { assertRuntimeIdentity } = require("../../lib/runtime-process-identity");
 const { assertEndpointOwnership, queryWorkerOwnership } = require("./arena-worker-endpoint");
 
@@ -141,7 +142,7 @@ function validateLaunch(launch) {
   normalizeFaultInjection(launch.allowFaultInjection);
   ROOT_FIELDS.forEach((field) => assertNoReparse(launch[field]));
   verifyGitRoot(launch.projectRoot);
-  if (!samePath(launch.saveRoot, path.join(launch.projectRoot, "saves"))
+  if (!samePath(launch.saveRoot, slotsRoot(launch.projectRoot))
       || !samePath(launch.outputRoot, path.join(launch.projectRoot, "tmp", "arena-calibration"))
       || !samePath(launch.swfOrigin, path.join(launch.projectRoot, "CRAZYFLASHER7MercenaryEmpire.swf"))) {
     throw new Error("Worker launch roots do not match the fixed project ownership contract");

@@ -145,7 +145,7 @@ class org.flashNight.arki.ui.HairdresserPanelService {
             try { LiveAppearanceUpdater.refresh(actor); } catch (restoreError) { }
             return fail("refresh_unavailable");
         }
-        _root.存档系统.dirtyMark = true;
+        org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
         return {success:true, v:1, operation:"commit", currentHair:hairIdentifier};
     }
 

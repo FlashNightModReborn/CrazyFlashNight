@@ -803,7 +803,7 @@ class org.flashNight.arki.ui.ModifierPanelService {
         if (typeof _root.存档系统.markDirty == "function") {
             _root.存档系统.markDirty();
         } else {
-            _root.存档系统.dirtyMark = true;
+            org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
         }
     }
 

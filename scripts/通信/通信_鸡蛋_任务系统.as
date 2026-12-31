@@ -150,7 +150,7 @@ _root.修复错位的任务存档 = function():Void {
 
     // 4. 标脏,确保修复结果会在下次存盘时落地
     if (_root.存档系统 != undefined)
-        _root.存档系统.dirtyMark = true;
+        org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
     if (_root.服务器 != undefined)
         _root.服务器.发布服务器消息("[任务存档修复] 引用错位:抢救已完成任务 " + 抢救数 + " 项,清理错位键 " + 错位键.length + " 个");
     trace("[任务存档修复] 抢救 " + 抢救数 + " / 清理 " + 错位键.length);
@@ -201,7 +201,21 @@ _root.检查任务数据完整性 = function() {
         for (var ti:Number = 0; ti < _root.tasks_to_do.length; ti++) {
             var activeEntry:Object = _root.tasks_to_do[ti];
             if (activeEntry != null) {
-                _root.同步任务基建发现(TaskUtil.getTaskData(activeEntry.id), true);
+                var activeData:Object = TaskUtil.getTaskData(activeEntry.id);
+                // 旧档缺失的关卡列表会被归一为 []，不能因此推断已经通关。
+                // 只在任务表能唯一还原目标时修复。明确保存的空列表仍代表完成。
+                if (activeEntry.admissionStageObjectivesUnknown === true && activeEntry.requirements != null) {
+                    var goals = activeData.finish_requirements;
+                    if (goals instanceof Array && goals.length == 1 && typeof goals[0] == "string") {
+                        var parts:Array = goals[0].split("#");
+                        if (parts.length == 2 && parts[0] != "" && parts[1] != ""
+                                && org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统)) {
+                            activeEntry.requirements.stages = [{name:parts[0], difficulty:parts[1]}];
+                            delete activeEntry.admissionStageObjectivesUnknown;
+                        }
+                    }
+                }
+                _root.同步任务基建发现(activeData, true);
             }
         }
     }
@@ -275,8 +289,10 @@ _root.GetTask = function(id) {
 
 // 原名为taskFinished
 _root.taskCompleteCheck = function(index) {
-    var taskData = TaskUtil.getTaskData(_root.tasks_to_do[index].id);
-    var requirements = _root.tasks_to_do[index].requirements;
+    var entry = _root.tasks_to_do[index];
+    if (entry.admissionStageObjectivesUnknown === true) return false;
+    var taskData = TaskUtil.getTaskData(entry.id);
+    var requirements = entry.requirements;
     if (requirements.stages.length != 0) {
         return false;
     }
@@ -455,7 +471,7 @@ _root.FinishStage = function(name, difficulty, deferProjection) {
         }
     }
     // Plan A audit: FinishStage 写 tasks_to_do[i].requirements，必须标脏
-    _root.存档系统.dirtyMark = true;
+    org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
     // 一次关卡胜利会递归完成全部较低难度要求；只在最外层统一重算，
     // 避免逐层广播中间态，并让 Launcher 的“前往交付”无需等待后续心跳。
     if (deferProjection !== true) {
@@ -520,7 +536,7 @@ _root.AddTask = function(id) {
     task.requirements = 关卡要求;
     _root.tasks_to_do.push(task);
     // Plan A audit: AddTask 写 tasks_to_do，必须标脏
-    _root.存档系统.dirtyMark = true;
+    org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
 
     // === 更新任务奖励缓存（接取任务时记录基础奖励） ===
     if (taskData.rewards && taskData.rewards.length > 0) {
@@ -538,7 +554,7 @@ _root.DeleteTask = function(index) {
     }
     _root.tasks_to_do.splice(index, 1);
     // Plan A audit: DeleteTask 写 tasks_to_do，必须标脏
-    _root.存档系统.dirtyMark = true;
+    org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
     _root.发布消息("删除任务成功！");
     return true;
 }
@@ -558,7 +574,7 @@ _root.提交任务完成状态 = function(id, chain) {
             _root.tasks_finished[String(id)] += 1;
         }
     }
-    _root.存档系统.dirtyMark = true;
+    org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
     // G2-3④：任务完成即推一次存档投影刷新（best-effort，exe 不在线静默跳过）。
     if (_root.agent != undefined && _root.agent != null
             && typeof _root.agent.推送绑定刷新 == "function") {

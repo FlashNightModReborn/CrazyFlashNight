@@ -434,7 +434,38 @@ class org.flashNight.arki.item.LootClaimCommitCoordinator {
                 return {success:false, error:"invalid_destination_domain", quarantined:true};
             }
         }
+        pending.destinationAlreadyApplied = observeDestination(pending) == "after";
         return {success:true, pending:pending};
+    }
+
+    /**
+     * 明确拒绝本次提交时只逆转本步实际改变的字段。先核对目的物和来源，
+     * 无法证明 before/after 时保留恢复锁。允许分步回滚后重复进入。
+     */
+    public static function restorePrepared(pending:Object):Boolean {
+        if (!hasObservableJournal(pending) || pending.deferFeed !== true) return false;
+        if (pending.restored === true) return true;
+        if (pending.domain == "ordinary") {
+            var current:ArrayInventory = pending.destinationContainerId == "药剂栏"
+                ? resolveDrugInventory() : resolveBackpack();
+            if (pending.destinationInventory !== current) return false;
+        } else if (pending.domain == "collection") {
+            var collection:Object = pending.kind == "information" ? _root.收集品栏.情报 : _root.收集品栏.材料;
+            if (collection !== pending.destinationCollection) return false;
+        }
+        var sourceState:String = observeSource(pending);
+        var destinationState:String = observeDestination(pending);
+        if (sourceState == "conflict" || destinationState == "conflict") return false;
+        if (pending.destinationAlreadyApplied !== true) {
+            if (destinationState == "after" && !applyDestinationBefore(pending,"save_rejected")) return false;
+            if (observeDestination(pending) != "before") return false;
+            if (pending.destinationContainerId == "药剂栏" && !restoreAffinityBefore(pending)) return false;
+        } else if (destinationState != "after") return false;
+        if (sourceState == "empty" && !transactionWriteSafe(pending.sourceInventory,
+                pending.sourceSlot, pending.sourceItem)) return false;
+        if (observeSource(pending) != "present") return false;
+        pending.restored = true;
+        return true;
     }
 
     /** durable child completion 落盘后再发非权威播报。 */

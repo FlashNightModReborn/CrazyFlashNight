@@ -311,7 +311,7 @@ onClipEvent (load) {
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[on (release) {
-	if (flag == 0)
+	if (flag == 0 && 补给回执 == null)
 	{
 		var 当前投送 = 解析当前投送(获取当前在线补给帧数());
 		if (当前投送 == null || !(_root.主线任务进度 > 28))
@@ -329,15 +329,13 @@ onClipEvent (load) {
 			var 投送结果 = _root.奖励待领取系统.投送在线补给包(当前投送.packName, 当前投送.sourceKey);
 			if (投送结果 != null && 投送结果.success === true)
 			{
-				flag = 1;
-				this._visible = 0;
-				var 已请求领取界面 = _root.奖励待领取系统 != null
-					&& typeof _root.奖励待领取系统.打开待领取界面 == "function"
-					&& _root.奖励待领取系统.打开待领取界面() === true;
-				if (!已请求领取界面 && typeof _root.最上层发布文字提示 == "function")
-				{
-					_root.最上层发布文字提示("在线补给已保存，可从角色构筑的待领取入口领取");
-				}
+				this.确认当前投送();
+			}
+			else if (投送结果 != null && 投送结果.error == "commit_pending" && 投送结果.ticket != null)
+			{
+				补给回执 = 投送结果.ticket;
+				this._visible = false;
+				if (typeof _root.最上层发布文字提示 == "function") _root.最上层发布文字提示("在线补给等待存档确认");
 			}
 			else if (typeof _root.最上层发布文字提示 == "function")
 			{
@@ -386,6 +384,18 @@ onClipEvent (load) {
 			&& typeof _root.奖励待领取系统.在线补给包已投送 == "function"
 			&& _root.奖励待领取系统.在线补给包已投送(来源键) === true;
 	}
+	function 确认当前投送()
+	{
+		flag = 1;
+		this._visible = false;
+		var 已请求领取界面 = _root.奖励待领取系统 != null
+			&& typeof _root.奖励待领取系统.打开待领取界面 == "function"
+			&& _root.奖励待领取系统.打开待领取界面() === true;
+		if (!已请求领取界面 && typeof _root.最上层发布文字提示 == "function")
+		{
+			_root.最上层发布文字提示("在线补给已保存，可从角色构筑的待领取入口领取");
+		}
+	}
 	function 更新在线补给显示()
 	{
 		var 当前投送 = 解析当前投送(获取当前在线补给帧数());
@@ -394,6 +404,17 @@ onClipEvent (load) {
 		{
 			当前来源键 = 新来源键;
 			flag = 0;
+		}
+		if (补给回执 != null)
+		{
+			var 投送状态 = _root.奖励待领取系统 != null && typeof _root.奖励待领取系统.在线补给投送状态 == "function"
+				? _root.奖励待领取系统.在线补给投送状态(补给回执) : "stale";
+			if (投送状态 == "pending") { this._visible = false; return; }
+			var 同一窗口 = 补给回执.sourceKey == 新来源键;
+			补给回执 = null;
+			if (投送状态 == "confirmed" && 同一窗口 && _root.主线任务进度 > 28) this.确认当前投送();
+			if (投送状态 == "not_committed" && 同一窗口 && typeof _root.最上层发布文字提示 == "function")
+				_root.最上层发布文字提示("在线补给未保存，请重新领取");
 		}
 		if (当前投送 != null && 当前窗口已投送(当前投送.sourceKey)) flag = 1;
 		var 服务就绪 = _root.奖励待领取系统 != null
@@ -412,6 +433,7 @@ onClipEvent (load) {
 	Z轴坐标 = this._y;
 	flag = 0;
 	当前来源键 = "";
+	补给回执 = null;
 	下次补给检查帧 = 0;
 	this.更新在线补给显示();
 }

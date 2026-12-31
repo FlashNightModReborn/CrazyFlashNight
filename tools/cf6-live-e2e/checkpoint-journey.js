@@ -2,7 +2,7 @@
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
-const {assertActor}=require('./affiliated-slot');
+const {assertActor,assertCollateral,artifactSlot}=require('./affiliated-slot');
 const Generic=require('../workbench-live-e2e/kshop/generic-opener');
 const Clone=require('../workbench-live-e2e/lib/clone-save-guard');
 const Live=require('../workbench-live-e2e/lib/launcher-observation');
@@ -12,6 +12,9 @@ const {TranscriptWriter,attachPassiveObserver}=require('./passive-observer');
 const Closure=require('./source-closure');
 const {atomicWriteJson,sleep,timestampId}=require('../workbench-live-e2e/kshop/common');
 const {resolveRoute}=require('./route-config');
+const Saves=require('../cf7-agent/lib/harness-save-files');
+const Retirement=require('./retirement');
+const {assertEnrollment,commitsSince,retainedPair,retainedReturn,settleRun}=require('./run-candidate');
 const root=path.resolve(__dirname,'../..'),base='tmp/workbench-live-e2e/cf6';
 const digest=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 async function until(label,ms,read,interval=400) {
@@ -20,8 +23,30 @@ async function until(label,ms,read,interval=400) {
     throw Error(label+' timed out');
 }
 function loadSlot(slot) {
-    assert.match(slot,/^(?:cf7_agent_[a-z0-9_]+|bookrun_[a-f0-9]{24})$/);
-    const file=path.join(root,'saves',slot+'.json');return fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):null;
+    assert.match(slot,/^(?:cf7_agent_[A-Za-z0-9_-]+|bookrun_[a-f0-9]{24})$/);
+    if(!fs.existsSync(path.join(Saves.slotsRoot(root),slot+'.json')))return null;
+    const {data}=Saves.readSlot(root,slot);
+    assert(Saves.isCommit(data._store,slot),'missing Host-bound CF6 JSON');
+    return data;
+}
+// The parent only retains the enrollment. The child is authoritative for
+// reloaded, including the second rewind where that bit is already true.
+function confirmedReload(before,current,active,token,readPrevious) {
+    if(!current)return null;
+    const revisions=commitsSince(current,before,readPrevious);
+    const restored=revisions.find(data=>{
+        const h=data._store;
+        return h.kind==='transition' && h.operationId.startsWith('start.')
+            && 'sha256:'+digest(h.operationId.slice('start.'.length))===token;
+    });
+    if(!restored)return null;
+    for(const data of [restored,current]) {
+        const run=data.ext?.bookRun;
+        assertEnrollment(active,run);
+        assert(data._store.slot===active.slot && run.reloaded===true && run.outcome==='active',
+            'wrong checkpoint child state');
+    }
+    return current._store;
 }
 function assertCharacterPreserved(before,after) {
     for (const key of ['0','1','5','7','inventory','collection','pets','shop'])assert.deepEqual(after[key],before[key],key);
@@ -45,10 +70,10 @@ async function main(routeName,leaf,tag,start='A07',seedSlot='cf7_agent_scene_rea
     const dir=path.join(root,base,timestampId()+'-checkpoint-'+routeName);
     fs.mkdirSync(dir,{recursive:true});
     const args={slot:'cf7_agent_ckp_'+(routeName==='type61'?'t':'h')+'_'+tag,seedSlot,
-        candidateRoot:path.join(root,'tmp/runtime-candidates/v2',leaf),preserveSeedBytes:true,ownedBaseRelative:base,
+        candidateRoot:path.join(root,'tmp/runtime-candidates/v2',leaf),ownedBaseRelative:base,
         readyTimeoutMs:120000,pollMs:250,cloneBaselineTimeoutMs:30000,cloneBaselineStableMs:1100};
     assert.notEqual(args.slot,seedSlot);
-    const seed=loadSlot(seedSlot);
+    const seed=Saves.readSlot(root,seedSlot).data;
     assert(Generic.isValidSaveData(seed)&&Number(seed.tasks.tasks_finished['21'])>=1&&!seed.ext?.bookRun&&!seed.ext?.bookshelf?.active,
         'An existing test character with story 21 completed and no active book is required');
     const sourceClosure=Closure.capture(root,route.id);
@@ -85,18 +110,19 @@ async function main(routeName,leaf,tag,start='A07',seedSlot='cf7_agent_scene_rea
         const cursor=writer.events.length;
         const res=await runtime.session.agentControl('openBookshelf',{expectedSlot:args.slot,expectedAttemptId:runtime.ready.expectedAttemptId});
         Live.assertResponseSucceeded(res,'checkpoint','original bookshelf');
-        await until('fresh bookshelf snapshot',30000,async()=>{
+        const snapshot=await until('fresh bookshelf snapshot',30000,async()=>{
             const s=await ui();
             if(s.panel!=='bookshelf'||s.hidden)return false;
             const events=writer.events.slice(cursor).filter(e=>e.kind==='webview_message').map(e=>e.message);
             const open=events.find(m=>m?.type==='panel_cmd'&&m.panel==='bookshelf'&&m.cmd==='open'&&m.panelInstanceId);
-            return open&&events.some(m=>m?.type==='panel_resp'&&m.panel==='bookshelf'&&m.cmd==='snapshot'
+            return open&&events.find(m=>m?.type==='panel_resp'&&m.panel==='bookshelf'&&m.cmd==='snapshot'
                 &&m.panelInstanceId===open.panelInstanceId&&m.success===true&&m.activeSlot===args.slot
                 &&(!active||(m.pendingRun===active.slot&&m.pendingRouteId===route.id)));
         });
         const loaded=await observer.assertLoadedCf6Scripts();
         const chosen=await input.selectRoute(route.id);
         step('trusted adventure selection',{pid:runtime.identity.pid,routeId:chosen.routeId,click:chosen.inputSequence,loaded});
+        return snapshot;
     }
     async function consoleFixed(command) {
         const ctx=Legacy.readExactLauncherHttpContext(root,{expectedHttpPort:runtime.session.evidence.httpPort});
@@ -115,7 +141,7 @@ async function main(routeName,leaf,tag,start='A07',seedSlot='cf7_agent_scene_rea
         runtime=await Generic.restartGenericRuntime(root,args,original.preparation,original.expectedIdentity,previous);
         step(label+' fresh process',{pid:runtime.identity.pid,attempt:runtime.ready.expectedAttemptId});
         await requireForeground();
-        await connect();await shelf();
+        await connect();return shelf();
     }
     try {
         runtime=await Generic.openGenericRuntime(root,args,dir);original=runtime;
@@ -130,9 +156,16 @@ async function main(routeName,leaf,tag,start='A07',seedSlot='cf7_agent_scene_rea
         await input.click('play',route.id);
         active=await until('durable enrollment',35000,()=>loadSlot(args.slot)?.ext?.bookshelf?.active);
         assert.equal(active.originSlot,args.slot);assert.equal(active.routeId,route.id);assert.match(active.slot,/^bookrun_[a-f0-9]{24}$/);
-        originalData=loadSlot(args.slot); // first canonical permanent-role write, before playing the temporary character
+        const enrolled=loadSlot(args.slot);
+        Retirement.advance(originalData._store,enrolled._store);
+        originalData=enrolled;
+        let parent=enrolled._store;
+        assert(!original.collateralBefore.artifacts.some(row=>artifactSlot(row)?.toLowerCase()===active.slot),
+            'preexisting CF6 child');
+        let child=(await until('first bound child snapshot',30000,()=>loadSlot(active.slot)))._store;
+        assert.notEqual(originalData._store.saveId,child.saveId);
         step('enrolled',{run:active.slot,seed:active.seed});
-        checkpointFile=path.join(root,'saves','book-checkpoints',active.slot,'A07.ckpt');
+        checkpointFile=path.join(Saves.slotsRoot(root),'book-checkpoints',active.slot,'A07.ckpt');
         function verifyStart(checkpoint) {
             const snapshot=checkpoint.body.snapshot,info=snapshot.ext.bookRun;
             assert.equal(checkpoint.body.entry.mapId,start);
@@ -173,32 +206,29 @@ async function main(routeName,leaf,tag,start='A07',seedSlot='cf7_agent_scene_rea
                 m?.type==='panel_resp'&&m.panel==='bookshelf'&&m.inRun===true&&m.success===true
                 &&m.bookId==='cf6-sting'&&m.routeId===route.id&&m.runOutcome==='retreat'
                 &&m.activeSlot===active.slot&&m.originSlot===args.slot&&m.panelInstanceId&&m.token));
-            const requests=()=>events('bridge_send').filter(m=>m?.type==='panel'&&m.panel==='bookshelf'
-                &&m.cmd==='commit'&&m.panelInstanceId===terminal.panelInstanceId&&m.payload?.kind==='return');
-            const returned=await until('automatic return applied',60000,()=>events('webview_message').find(m=>
-                m?.type==='panel_resp'&&m.panel==='bookshelf'&&m.panelInstanceId===terminal.panelInstanceId
-                &&m.success===true&&m.phase==='applied'&&m.kind==='return'&&m.token===terminal.token
-                &&m.activeSlot===args.slot&&m.inRun===false&&m.returningRouteId===route.id
-                &&m.returningResult?.bookId==='cf6-sting'&&m.returningResult.runId===active.slot&&m.returningResult.outcome==='retreat'
-                &&m.returningResult.sp===0&&m.pendingRun===active.slot));
-            assert.equal(requests().length,1);
-            assert.equal(requests()[0].payload.target,args.slot);
-            assert.equal(requests()[0].payload.token,terminal.token);
-            assert.equal(loadSlot(args.slot).ext.bookshelf.active.slot,active.slot);
-            assert.equal(loadSlot(active.slot).ext.bookRun.outcome,'retreat');
+            const returned=await until('automatic return applied',60000,()=>
+                retainedReturn(writer.events.slice(cursor),terminal,active));
+            const retained=retainedPair(loadSlot,active,parent,child);
+            assert.equal(retained.run.outcome,'retreat');
+            parent=retained.parent;child=retained.child;
             assert.equal(readCheckpoint().sha,frozen.sha);
-            step('map retreat returned to original character with run retained',{result:returned.returningResult,origin:returned.activeSlot});
+            step('map retreat returned to original character with run retained',{result:returned.receipt.result,origin:returned.receipt.activeSlot});
             await input.click('close');
             await until('return shelf closed',15000,async()=>{const s=await ui();return s.hidden||s.panel!=='bookshelf';});
         }
         for (let i=1;i<=2;i++) {
-            await reboot('rewind '+i);
+            const snapshot=await reboot('rewind '+i);
             const offered=await until('A07 offered',15000,async()=>{const view=await ui();return view.canLoad&&view.selected==='A07'&&view;});
             if(start==='A06')assert(offered.maps.includes('A06'));
             step('bookshelf selected real A07',{maps:offered.maps});
             const logFile=path.join(root,'logs','launcher.log'),logOffset=fs.statSync(logFile).size;
+            const before=retainedPair(loadSlot,active,parent,child);
             await input.click('checkpoint',route.id);
-            await until('durable reload lane',20000,()=>loadSlot(args.slot)?.ext?.bookshelf?.active?.reloaded===true);
+            child=await until('new checkpoint child commit',20000,()=>
+                confirmedReload(before.child,loadSlot(active.slot),active,snapshot.token));
+            parent=retainedPair(loadSlot,active,before.parent,child).parent;
+            step('checkpoint child advanced',{iteration:i,fromRev:before.child.rev,toRev:child.rev,
+                digest:child.digest,parentRev:parent.rev,parentDigest:parent.digest});
             let sample;
             await until('restored actor in actual A07',50000,async()=>{
                 const p=await consoleFixed('#eval:gameworld.__playerSceneGate.checkpointRestored');sample=p;
@@ -214,6 +244,7 @@ async function main(routeName,leaf,tag,start='A07',seedSlot='cf7_agent_scene_rea
             });
             assert.deepEqual(restored,entry.resources);
             const working=loadSlot(active.slot),source=frozen.body.snapshot;
+            Retirement.advance(child,working._store);child=working._store;
             assert.equal(working.ext.bookRun.routeId,route.id);
             assert.equal(working.ext.bookRun.slot,active.slot);
             assert.equal(working.ext.bookRun.originSlot,args.slot);
@@ -224,21 +255,21 @@ async function main(routeName,leaf,tag,start='A07',seedSlot='cf7_agent_scene_rea
             assert.equal(working['0'][2],source['0'][2]);
             step('restored actor and immutable readback',{iteration:i,sha256:frozen.sha,restored,probe:sample});
         }
-        await reboot('explicit end');
-        await until('end action',18000,async()=>(await ui()).canSettle);
-        await input.click('settle',route.id);
-        await until('settlement confirmation',10000,async()=>(await ui()).confirming);
-        assert.equal(loadSlot(args.slot).ext.bookshelf.active.slot,active.slot);
-        await input.click('confirm',route.id);
-        const final=await until('permanent result',30000,()=>{const d=loadSlot(args.slot);return d?.ext?.bookshelf?.lastRun===active.slot&&!d.ext.bookshelf.active&&d;});
+        const snapshot=await reboot('explicit end');
+        const prior=retainedPair(loadSlot,active,parent,child);
+        assert.equal(prior.run.reloaded,true);
+        const settlement=await settleRun({input,session:runtime.session,events:writer.events,
+            snapshot,active,parent:prior.parent,child:prior.child,outcome:prior.run.outcome,read:loadSlot});
+        report.settlementReceipt=settlement.receipt;
+        const final=settlement.final;
         const results=final.ext.bookshelf.routes['cf6-sting.'+route.id];
         assert.equal(results.reloaded.history[0].runId,active.slot);
         assert.equal(results.reloaded.history[0].routeId,route.id);
         assert.equal(results.reloaded.history.filter(r=>r.runId===active.slot).length,1);
         assert(!(results.history||[]).some(r=>r.runId===active.slot));assert.equal(results.reloaded.history[0].sp,0);
         report.character=assertCharacterPreserved(originalData,final);
-        await until('receipted temporary run cleanup',12000,()=>fs.existsSync(path.join(root,'saves',active.slot+'.tombstone'))
-            && !fs.existsSync(path.join(root,'saves',active.slot+'.json')) && !fs.existsSync(checkpointFile));
+        report.retirement=await until('receipted temporary run cleanup',12000,()=>Retirement.capture(root,runtime.session,
+            settlement.parent,settlement.child,route.id,results.reloaded.history[0].outcome));
         step('one reload-lane result, original character preserved',{outcome:results.reloaded.history[0].outcome});
         Closure.assertUnchanged(sourceClosure,Closure.capture(root,route.id));
         report.transcript=writer.flush({journeyComplete:true});
@@ -254,8 +285,7 @@ async function main(routeName,leaf,tag,start='A07',seedSlot='cf7_agent_scene_rea
             try {
                 Generic.assertNoLauncherBeforeMutation();
                 const after=Generic.captureSaveUniverse(root,original.appData,args.slot);
-                const stripBook=u=>u.artifacts.filter(a=>!a.locator.replace(/\\/g,'/').split('/').at(-1).startsWith(active.slot+'.'));
-                assert.deepEqual(stripBook(after),stripBook(original.collateralBefore));
+                report.collateral=assertCollateral(original.collateralBefore,after,null,report.retirement);
                 Clone.releaseDedicatedClone({preparation:original.preparation,lock:original.lock,appData:original.appData});
                 report.status='passed';
             } catch(e) {report.status='failed_preserved';step('clone cleanup pending',{message:e.message});process.exitCode=1;}
@@ -264,4 +294,4 @@ async function main(routeName,leaf,tag,start='A07',seedSlot='cf7_agent_scene_rea
     }
 }
 if (require.main===module) main(...process.argv.slice(2)).catch(e=>{console.error(e.message);process.exitCode=1;});
-module.exports={assertCharacterPreserved};
+module.exports={assertCharacterPreserved,confirmedReload};

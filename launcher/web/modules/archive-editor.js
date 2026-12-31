@@ -147,7 +147,7 @@
   }
 
   function unmount() {
-    if (_readInFlight === _opening && _opening && _opening.readId !== undefined) _readInFlight = null;
+    if (_readInFlight === _opening) _readInFlight = null;
     _opening = null;
     _loaded = false;
     _container.classList.remove('save-editor', 'archive-frame', 'corner-brackets');
@@ -184,8 +184,8 @@
 
   // ==================== 加载 ====================
 
-  // Legacy Host replies have no request ID and some errors have no slot. Keep one physical
-  // read on the wire, even when its editor closes. Then load only the latest open editor.
+  // Keep one physical read in flight. Match its slot, verb and request ID before
+  // releasing it, then load only the most recently opened editor.
   function requestRead() {
     if (_readInFlight || !_opening || _opening.requested) return;
     _readInFlight = _opening;
@@ -199,8 +199,7 @@
   function receiveRead(op, msg) {
     var owner = _readInFlight;
     if (!owner || owner.op !== op || (msg.ok !== true && msg.ok !== false)) return;
-    if (owner.readId !== undefined && (msg.requestId !== owner.readId || msg.slot !== owner.slot)) return;
-    if ((msg.slot != null || msg.ok) && msg.slot !== owner.slot) return;
+    if (msg.requestId !== owner.readId || msg.slot !== owner.slot) return;
     _readInFlight = null;
     if (owner !== _opening) { requestRead(); return; }
     _panelEl.setAttribute('aria-busy', 'false');
@@ -212,6 +211,8 @@
       return;
     }
     _loaded = true;
+    _opening.saveToken = msg.saveToken;
+    if (!msg.saveToken) _saveDisabled = true;
     _rawText = msg.data;
     _rawOnly = op === 'load_raw' && _saveDisabled;
     try {
@@ -1198,7 +1199,7 @@
 
     var data;
     if (_mode === 'advanced' || (_rawOnly && !_currentData)) {
-      // 高级模式: 发原始字符串（C# NormalizeDataToJObject 归一）
+      // 高级模式保留原文，由宿主校验后提交。
       var ta = _panelEl.querySelector('.raw-editor');
       if (ta) {
         if (!validateRaw(ta.value, document.getElementById('raw-status'))) return;
@@ -1222,7 +1223,9 @@
     _saving.saveId = window.BootstrapApp.nextArchiveRequestId();
     _statusEl.textContent = '正在保存…';
     updateButtons();
-    if (!window.BootstrapApp.send({cmd:'save', slot:_saving.slot, data:data, requestId:_saving.saveId})) {
+    var request = {cmd:'save', slot:_saving.slot, data:typeof data === 'string' ? data : JSON.stringify(data),
+      requestId:_saving.saveId, saveToken:_saving.saveToken};
+    if (!window.BootstrapApp.send(request)) {
       receiveSave({ok:false, slot:_saving.slot, requestId:_saving.saveId, error:'保存请求未能发送'});
     }
   }
@@ -1230,8 +1233,7 @@
   function receiveSave(msg) {
     var owner = _saving;
     if (!owner || (msg.ok !== true && msg.ok !== false)) return;
-    if (owner.saveId !== undefined && (msg.requestId !== owner.saveId || msg.slot !== owner.slot)) return;
-    if ((msg.slot != null || msg.ok) && msg.slot !== owner.slot) return;
+    if (msg.requestId !== owner.saveId || msg.slot !== owner.slot) return;
     _saving = null;
     if (msg.ok) window.BootstrapApp.refreshList();
     if (owner !== _opening) { updateButtons(); return; }
@@ -1239,13 +1241,10 @@
     if (msg.ok) {
       _isDirty = false;
       playUiCue('playSuccess');
-      if (msg.warnings && msg.warnings.length) {
-        _statusEl.textContent = '已保存，启动器提示：' + JSON.stringify(msg.warnings);
-      } else {
-        window.BootstrapApp.closeModal();
-      }
+      window.BootstrapApp.closeModal();
     } else {
-      _statusEl.textContent = '保存失败：' + (msg.error || '结果未知');
+      _statusEl.textContent = msg.error === 'save_review_required'
+        ? '保存未获确认。请重新打开存档，核对版本和编辑内容。' : '保存失败：' + (msg.error || '结果未知');
       playUiCue('playError');
     }
   }
@@ -1382,11 +1381,6 @@
 
   window.BootstrapApp.onMessage('load_resp', function (msg) { receiveRead('load', msg); });
   window.BootstrapApp.onMessage('load_raw_resp', function (msg) { receiveRead('load_raw', msg); });
-  window.BootstrapApp.onMessage('error', function (msg) {
-    if (_readInFlight && _readInFlight.readId === undefined && msg.msg === _readInFlight.op + ' needs an exact slot key') {
-      receiveRead(_readInFlight.op, {ok:false, error:msg.code});
-    }
-  });
   window.BootstrapApp.onMessage('save_resp', receiveSave);
   window.BootstrapApp.registerModule('archive-editor', {
     mount: mount,

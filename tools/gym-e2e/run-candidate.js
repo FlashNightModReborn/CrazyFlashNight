@@ -58,13 +58,13 @@ function parseArgs(argv) {
         slot:Preflight.TARGET_SLOT, ownedBaseRelative:OWNED_RELATIVE,
         readyTimeoutMs:180000, operatorTimeoutMs:60000, pollMs:200,
         cloneBaselineTimeoutMs:30000, cloneBaselineStableMs:2000,
-        preserveSeedBytes:true, observeOnly
+        observeOnly
     });
 }
 
 function help() {
     return [
-        'Gym full journey in an isolated candidate and fixed cf7_agent_gym clone.',
+        'Gym full journey in an isolated candidate and a new cf7_agent_gym_* clone.',
         'No Computer Use, direct Panel/Bridge success call, fresh slot, or real-slot write.',
         'Usage: node tools/gym-e2e/run-candidate.js',
         '  --candidate-root <absolute candidate> --seed-slot <exact source slot>',
@@ -229,10 +229,6 @@ function expectSameLedger(before, after, phase) {
     }
 }
 
-function solArtifacts(set) {
-    return (set && set.artifacts || []).filter(item => item.kind === 'sol');
-}
-
 async function stableArtifacts(runtime, args) {
     return CloneSaveGuard.captureStableSlotArtifactSet({ root:ROOT,
         appData:runtime.appData, slot:Preflight.TARGET_SLOT, requireJson:true,
@@ -240,16 +236,18 @@ async function stableArtifacts(runtime, args) {
         stableMs:args.cloneBaselineStableMs, pollMs:args.pollMs });
 }
 
-function assertSolAdvanced(before, after, phase) {
-    const prior = solArtifacts(before.set || before);
-    const next = solArtifacts(after.set || after);
-    if (!next.length
-            || (prior.length > 0
-                && SharedEvidence.canonicalJson(prior) === SharedEvidence.canonicalJson(next))) {
-        fail('gym_' + phase + '_sol_unchanged',
-            'strict saved result did not change the dedicated slot SOL artifact');
-    }
-    return { before:prior, after:next };
+async function startBoundary(runtime) {
+    return LauncherObservation.createTerminalLogBoundary(
+        await runtime.session.readTerminalLogSnapshot(2000));
+}
+
+async function proveTraining(runtime, args, boundary, before, after, settled) {
+    const artifacts = await stableArtifacts(runtime, args);
+    const snapshot = await runtime.session.readTerminalLogSnapshot(2000);
+    const records = LauncherObservation.recordsAfterTerminalBoundary(boundary, snapshot);
+    const proof = Ledger.proveTraining(before, after, artifacts, settled, records);
+    return { ...proof, sessionPid:snapshot.sessionPid, startLine:boundary.terminalTotal,
+        startSha256:boundary.terminalTailSha256, terminalSha256:snapshot.tailSha256 };
 }
 
 function expectGoldDelta(before, after, settled) {
@@ -301,9 +299,7 @@ async function finishSession(input, writer, projectId, kind, timeoutMs) {
             return null;
         }
         pausedSince = null;
-        if (visible.progress.status.includes('待核实')
-                || visible.progress.status.includes('等待保存')
-                || visible.progress.status.includes('无法核实')) {
+        if (visible.progress.status.includes('无法核实')) {
             fail('gym_settlement_not_confirmed', 'training result needs reconcile or save');
         }
         const settled = settledAfter(writer, watermark, projectId, kind);
@@ -339,7 +335,7 @@ async function main(argv) {
     const sourceClosure = SourceClosure.capture(ROOT);
     const runDir = runDirectory();
     const writer = new TranscriptWriter(runDir, 'gym-u4-' + timestampId());
-    const report = { schema:'cf7-gym-e2e.candidate-journey.v1',
+    const report = { schema:'cf7-gym-e2e.candidate-journey.v2',
         status:'running', startedAt:new Date().toISOString(), runDir,
         preflight, sourceClosure, phases:[] };
     let first = null, current = null, observer = null, input = null, released = false;
@@ -362,7 +358,7 @@ async function main(argv) {
     try {
         first = await openGenericRuntime(ROOT, args, runDir);
         current = first;
-        if (first.preparation.transformId !== 'exact-byte-copy'
+        if (first.preparation.transformId !== 'business-snapshot-v1'
                 || first.expectedIdentity.buildIdentity !== preflight.candidate.buildIdentity
                 || first.expectedIdentity.payloadClosure !== preflight.candidate.payloadClosure
                 || first.preparation.seedBegin.setSha256 !== preflight.seedArtifactSetSha256
@@ -377,7 +373,7 @@ async function main(argv) {
             coreSha256:first.identity.coreSha256 };
         await attach(first);
         const before = Ledger.capture(ROOT, Preflight.TARGET_SLOT);
-        const beforeArtifacts = first.baseline;
+        Ledger.requireExactHead(before, first.baseline);
         if (before.values.money < 60000 || before.values.kpoint < 1250
                 || before.values.bonuses.unarmed > 497) {
             fail('gym_clone_seed_not_eligible',
@@ -448,21 +444,22 @@ async function main(argv) {
         persist();
 
         const open2 = await openGym(first, writer, input, open1.instanceId);
+        const goldBoundary = await startBoundary(first);
         const gold = await finishSession(input, writer, 'dummy.0', 'stat', 45000);
         const afterGold = await until('gold_durable', 10000, 150, () => {
             const value = Ledger.capture(ROOT, Preflight.TARGET_SLOT);
             return value.values.money === before.values.money - 60000 ? value : null;
         });
         expectGoldDelta(before, afterGold, gold.settled);
-        const afterGoldArtifacts = await stableArtifacts(first, args);
-        const goldSol = assertSolAdvanced(beforeArtifacts, afterGoldArtifacts, 'gold');
+        const goldProof = await proveTraining(first, args, goldBoundary,
+            before, afterGold, gold.settled);
         const goldScreenshot = await input.captureScreenshot(
             path.join(runDir, 'gym-gold-complete.png'), 'gold-complete');
         const close2 = await closeGym(first, input, writer, open2.instanceId);
         report.phases.push({ phase:'gold_stat_completed', openInstance:open2.instanceId,
             settledSequence:gold.settled.sequence, result:gold.settled.result,
             before:before.values, after:afterGold.values,
-            sol:goldSol, screenshot:goldScreenshot, close:close2 });
+            checkpoint:goldProof, screenshot:goldScreenshot, close:close2 });
         persist();
 
         const open3 = await openGym(first, writer, input, open2.instanceId);
@@ -471,21 +468,22 @@ async function main(argv) {
         if (!selected.projects.some(row => row.id === 'dummy.7' && row.selected)) {
             fail('gym_skill_selection_missing', 'fixed K skill project was not selected');
         }
+        const skillBoundary = await startBoundary(first);
         const skill = await finishSession(input, writer, 'dummy.7', 'skillPoints', 20000);
         const afterSkill = await until('skill_durable', 10000, 150, () => {
             const value = Ledger.capture(ROOT, Preflight.TARGET_SLOT);
             return value.values.kpoint === afterGold.values.kpoint - 1250 ? value : null;
         });
         expectSkillDelta(afterGold, afterSkill, skill.settled);
-        const afterSkillArtifacts = await stableArtifacts(first, args);
-        const skillSol = assertSolAdvanced(afterGoldArtifacts, afterSkillArtifacts, 'kpoint');
+        const skillProof = await proveTraining(first, args, skillBoundary,
+            afterGold, afterSkill, skill.settled);
         const skillScreenshot = await input.captureScreenshot(
             path.join(runDir, 'gym-kpoint-complete.png'), 'kpoint-complete');
         const close3 = await closeGym(first, input, writer, open3.instanceId);
         report.phases.push({ phase:'kpoint_skill_completed', openInstance:open3.instanceId,
             settledSequence:skill.settled.sequence, result:skill.settled.result,
             before:afterGold.values, after:afterSkill.values,
-            sol:skillSol, screenshot:skillScreenshot, close:close3 });
+            checkpoint:skillProof, screenshot:skillScreenshot, close:close3 });
         persist();
 
         await detach();
@@ -498,6 +496,8 @@ async function main(argv) {
         }
         await attach(current);
         const readback = Ledger.capture(ROOT, Preflight.TARGET_SLOT);
+        Ledger.requireSameHead(afterSkill, readback);
+        Ledger.requireExactHead(readback, current.baseline);
         expectSameLedger(afterSkill, readback, 'restart_readback');
         const open4 = await openGym(current, writer, input, null);
         report.loadedWebRestart = await observer.assertLoadedGymScripts();
@@ -512,9 +512,10 @@ async function main(argv) {
             path.join(runDir, 'gym-restart-readback.png'), 'restart-readback');
         await closeGym(current, input, writer, open4.instanceId);
         report.phases.push({ phase:'restart_readback', pid:current.identity.pid,
-            ledger:readback.values, screenshot:restartScreenshot });
+            ledger:readback.values, sha256:readback.sha256, screenshot:restartScreenshot });
         await detach();
         report.restartShutdown = await shutdown(current);
+        Ledger.requireSameHead(readback, Ledger.capture(ROOT, Preflight.TARGET_SLOT));
         report.cloneLifecycle = releaseGenericClone(first);
         released = true;
         SourceClosure.assertUnchanged(sourceClosure, SourceClosure.capture(ROOT));

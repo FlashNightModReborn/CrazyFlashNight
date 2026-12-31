@@ -8,6 +8,8 @@ const RuntimeGuard = require(path.join(ROOT, 'tools', 'workbench-live-e2e', 'lib
 const CloneSaveGuard = require(path.join(ROOT, 'tools', 'workbench-live-e2e', 'lib', 'clone-save-guard'));
 const SharedEvidence = require(path.join(ROOT, 'tools', 'workbench-live-e2e', 'lib', 'evidence-artifact'));
 const GenericOpener = require(path.join(ROOT, 'tools', 'workbench-live-e2e', 'kshop', 'generic-opener'));
+const Saves = require('../cf7-agent/lib/harness-save-files');
+const {prepareSeed} = require('../cf7-agent/save-manager');
 
 const {resolveRoute} = require('./route-config');
 const TARGET_SLOT = resolveRoute().slot;
@@ -81,17 +83,19 @@ function inspect(args, options) {
     const targetBefore = CloneSaveGuard.captureSlotArtifactSet({
         root:repo, appData, slot:route.slot, requireJson:false
     });
+    if (targetBefore.artifacts.length) usage('target must be a new slot, preserve existing saves');
     const lock = CloneSaveGuard.inspectCloneLock({ root:repo, slot:route.slot });
     if (lock.lockPresent || lock.recoveryPresent) {
         usage(route.slot+' has a clone lock or recovery record; resolve it before a run');
     }
-    const seedJson = path.join(repo, 'saves', args.seedSlot + '.json');
-    const seedFile = SharedEvidence.readExactRegularFile(seedJson, {
-        phase:'cf6_preflight', maximumBytes:128 * 1024 * 1024
-    });
     let data;
-    try { data = JSON.parse(seedFile.bytes.toString('utf8')); }
-    catch (error) { usage('seed JSON is invalid: ' + error.message); }
+    try {
+        const source=Saves.readSlot(repo,args.seedSlot);
+        const original=seed.artifacts.find(file=>file.kind==='json');
+        if(!original || original.sha256!==SharedEvidence.sha256Bytes(source.bytes))throw Error('seed changed');
+        data=source.data;
+        prepareSeed(data);
+    } catch(error) { usage('seed JSON is invalid: '+error.message); }
     if (!GenericOpener.isValidSaveData(data)) usage('seed does not satisfy the runtime save contract');
     if (!(Number(data.tasks.tasks_finished['21']) >= 1) || data.ext?.bookRun || data.ext?.bookshelf?.active)
         usage('seed must have story 21 complete and no active book credential');
@@ -125,7 +129,7 @@ function help() {
         'Usage: node tools/cf6-live-e2e/preflight.js --candidate-root <absolute candidate>',
         '       --seed-slot <existing cf7_agent_* source slot> [--route historical|type61]',
         '       [--expected-build-identity <SHA-256> --expected-payload-closure <SHA-256> --expected-asloader-sha256 <SHA-256>]',
-        'Each route has one fixed target slot; this command performs no writes.'
+        'Each run uses a new dedicated target slot; preflight does not reserve it or write saves.'
     ].join('\n');
 }
 

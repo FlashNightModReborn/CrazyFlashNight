@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { planRepair, applyRepair, PLACEHOLDER } from '../src/repair.js';
 import type { SaveRepairDict } from '../src/dict-loader.js';
-import { packTimestamp } from '../src/timestamp.js';
 
 const baseDict: SaveRepairDict = {
   schemaVersion: 1,
@@ -55,7 +54,7 @@ describe('planRepair → applyRepair 集成', () => {
       const result = applyRepair(s, plan);
       expect(result.applied).toBe(0);
       expect(result.skippedManual).toBe(1);
-      expect(result.bumpedLastSaved).toBeNull();
+      expect(s.lastSaved).toBe('2026-04-15 15:03:28');
       expect(JSON.stringify(s['0'])).toBe(before);
       expect(s['0']).toHaveLength(14);
     },
@@ -85,9 +84,8 @@ describe('planRepair → applyRepair 集成', () => {
     const before = s.lastSaved;
     const r = applyRepair(s, plan);
     expect(r.applied).toBe(1);
-    expect(r.bumpedLastSaved).not.toBeNull();
     expect(s.inventory.装备栏.上装装备.name).toBe('黑色功夫装');
-    expect(s.lastSaved).not.toBe(before);
+    expect(s.lastSaved).toBe(before);
     // 格式 yyyy-MM-dd HH:mm:ss
     expect(s.lastSaved).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
   });
@@ -141,10 +139,7 @@ describe('planRepair → applyRepair 集成', () => {
     const r = applyRepair(s, plan);
     expect(r.skippedManual).toBe(1);
     expect(r.applied).toBe(0);
-    // L0 manual 也算可修复任务的一部分；但既然有其他可修项就 bump，
-    // 当前 case 没有其他可修项 → willBumpLastSaved=false
-    expect(plan.willBumpLastSaved).toBe(false);
-    expect(r.bumpedLastSaved).toBeNull();
+    expect(s.lastSaved).toBe('2026-04-15 15:03:28');
   });
 
   it('击杀统计.byType 的 fffd key → rename 到候选 key', () => {
@@ -177,7 +172,7 @@ describe('planRepair → applyRepair 集成', () => {
     expect(byTypeDecision!.action.kind).toBe('rename_key');
   });
 
-  it('多坏字段：混合分层 + lastSaved bump', () => {
+  it('多坏字段：混合分层保留原 lastSaved', () => {
     const s = freshSnapshot();
     s.inventory.装备栏.上装装备.name = '黑色�夫装';        // L1 单候选 (5 chars)
     s['5'][0][0] = '基础�击';                               // L2 单候选
@@ -186,16 +181,13 @@ describe('planRepair → applyRepair 集成', () => {
 
     const plan = planRepair(s, baseDict);
     expect(plan.scan.total).toBe(4);
-    expect(plan.willBumpLastSaved).toBe(true);
 
     const before = s.lastSaved;
     const r = applyRepair(s, plan);
     expect(r.applied).toBe(2);    // L1 + L2 fix
     expect(r.drops).toBe(1);      // L3
     expect(r.skippedManual).toBe(1); // L0
-    expect(s.lastSaved).not.toBe(before);
-    // 字典序新值 > 老值
-    expect(s.lastSaved > before).toBe(true);
+    expect(s.lastSaved).toBe(before);
   });
 
   it('多个 splice 同一数组：按 parentKey 降序应用，索引不漂移', () => {
@@ -217,8 +209,22 @@ describe('planRepair → applyRepair 集成', () => {
     expect(s.others.物品来源缓存.discoveredEnemies).toEqual(['OK1', 'OK2', 'OK3', 'OK4']);
   });
 
-  it('packTimestamp 格式正确', () => {
-    const ts = packTimestamp(new Date(2026, 3, 29, 12, 34, 56)); // month is 0-indexed
-    expect(ts).toBe('2026-04-29 12:34:56');
+  it('未带时间戳的业务副本不新增时间戳，绑定对象禁止直接修复', () => {
+    const s = freshSnapshot();
+    delete s.lastSaved;
+    s.inventory.装备栏.上装装备.name = '黑色�夫装';
+    const plan = planRepair(s, baseDict);
+    expect(() => planRepair({ ...s, _store: {} }, baseDict)).toThrow(/bound_snapshot/);
+    expect(() => applyRepair({ ...s, _store: {} }, plan)).toThrow(/bound_snapshot/);
+    applyRepair(s, plan);
+    expect(s).not.toHaveProperty('lastSaved');
+  });
+
+  it('拒绝用损坏键覆盖已有击杀记录', () => {
+    const s = freshSnapshot();
+    s.others.击杀统计.byType = { '黑铁会�叔': 5, '黑铁会大叔': 9 };
+    const plan = planRepair(s, baseDict);
+    expect(() => applyRepair(s, plan)).toThrow(/repair_key_conflict/);
+    expect(s.others.击杀统计.byType).toEqual({ '黑铁会�叔': 5, '黑铁会大叔': 9 });
   });
 });

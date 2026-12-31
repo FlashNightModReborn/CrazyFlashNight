@@ -169,14 +169,6 @@ namespace CF7Launcher.Save
             }
         }
 
-        internal bool CanRemoveDisplayName(out string error)
-        {
-            lock (_gate)
-            {
-                return TryReadAllLocked(out _, out error) || error == "metadata_not_found";
-            }
-        }
-
         /// <summary>
         /// Removes the optional display name override. A missing entry is a no-op;
         /// malformed existing metadata is never overwritten.

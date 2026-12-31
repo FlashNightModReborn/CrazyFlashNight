@@ -3,6 +3,7 @@
 
 const childProcess = require("child_process");
 const fs = require("fs");
+const { freshArenaSlot } = require("./lib/isolated-save");
 const path = require("path");
 const {
   readJsonFile,
@@ -793,7 +794,7 @@ async function runOneShard(args, plan, window, shard, priorReceipts) {
     runReportPathForFailure = reportPath;
     const runnerArgs = [
       path.join(args.projectRoot, "tools", "arena-calibration", "run-unattended.js"),
-      "--slot", plan.slot,
+      "--slot", freshArenaSlot(plan.slot),
       "--seed-slot", plan.seedSlot,
       "--manifest", shard.manifestPath,
       "--batch-timeout-ms", String(shard.maxWallClockMinutes * 60 * 1000),

@@ -3,6 +3,8 @@
 // 使用 LiteJSON 而非 FastJSON：FastJSON 按对象身份缓存，同一数组引用内容变化后仍返回旧字符串
 _root.UI系统 = _root.UI系统 || {};
 _root.UI系统.商城WebView = _root.UI系统.商城WebView || {};
+_root.UI系统.商城WebView.retiredShops = _root.UI系统.商城WebView.retiredShops || {};
+_root.UI系统.商城WebView.retiredShopOrder = _root.UI系统.商城WebView.retiredShopOrder || [];
 _root.UI系统.商城WebView.json = new LiteJSON();
 _root.UI系统.商城WebView.purchasedTokenSeq = Number(_root.UI系统.商城WebView.purchasedTokenSeq) || 0;
 _root.UI系统.商城WebView.checkoutSeq = Number(_root.UI系统.商城WebView.checkoutSeq) || 0;
@@ -12,7 +14,7 @@ _root.UI系统.商城WebView.rotatePurchasedToken = function():String {
     this.purchasedToken = "shop" + getTimer() + "." + this.purchasedTokenSeq;
     return this.purchasedToken;
 };
-_root.UI系统.商城WebView.rotatePurchasedToken();
+if (_root.UI系统.商城WebView.pendingShop == null) _root.UI系统.商城WebView.rotatePurchasedToken();
 // 暂停 lease id（由 PauseManager.lease 返回；undefined 表示当前未持有 lease）
 _root.UI系统.商城WebView.pauseLeaseId = undefined;
 // JSON/AS2 Number 安全域内的单行技术护栏；不是设计配额。装备与情报另受动态容量约束。
@@ -193,7 +195,328 @@ _root.UI系统.商城WebView.buildPurchasedView = function():Array {
 // sendResponse 是所有 Web panel 共用的 socket 出口（命名沿袭历史；语义上是 "WebView 通用响应"，不仅商城）
 // 响应可含用户可编辑自由文本（如 tooltip 描述），统一走 stringifySafe 标准转义出口。
 _root.UI系统.商城WebView.sendResponse = function(resp:Object):Void {
+    // 明确的前置拒绝也可能丢回包。同档断线后只允许原操作查据。
+    if (resp.task == "shop_response" && resp.success === false && resp.shopOperation != null
+            && resp.error != "commit_pending" && resp.error != "reconcile_required"
+            && this.pendingShop == null && this.bound(resp.shopOperation)) {
+        this.rejectedShop = {operation:resp.shopOperation, owner:_root.存档系统};
+    }
     _root.server.sendSocketMessage(_root.UI系统.商城WebView.json.stringifySafe(resp));
+};
+
+// 商城交易的写资格来自 Host 上次核验过的列表。slot 可能复用，必须同时匹配 saveId。
+// 此处只持有一笔领域操作。存储状态、未知结果查询和写互斥均由 SaveManager 管理。
+_root.UI系统.商城WebView.shopBinding = function():Object {
+    var status:Object = org.flashNight.neur.Server.SaveManager.getInstance().saveStatus();
+    if (status == null || status.slot !== _root.savePath || typeof status.saveId != "string"
+            || status.saveId.length != 32 || !(status.rev > 0)) return null;
+    return {slot:status.slot, saveId:status.saveId};
+};
+
+_root.UI系统.商城WebView.bound = function(operation:Object):Boolean {
+    var binding:Object = this.shopBinding();
+    return binding != null && operation != null
+        && operation.saveId === binding.saveId && operation.slot === binding.slot;
+};
+
+_root.UI系统.商城WebView.sameOperation = function(a:Object, b:Object):Boolean {
+    if (a == null || b == null || a.kind !== b.kind || a.id !== b.id
+            || a.slot !== b.slot || a.saveId !== b.saveId) return false;
+    if (a.kind != "claimBatch") return true;
+    if (a.request == null || b.request == null || b.request.v !== 1 || !(b.request.rows instanceof Array)) return false;
+    return org.flashNight.arki.item.KShopLegacyClaimSupport.receiptMatchesRequest(
+        {request:a.request}, b.request.expectedPurchasedToken, b.request.rows);
+};
+
+_root.UI系统.商城WebView.shopOperationKey = function(op:Object):String {
+    if (op == null || typeof op != "object" || typeof op.slot != "string" || op.slot.length == 0
+            || typeof op.saveId != "string" || op.saveId.length != 32
+            || (op.kind !== "checkout" && op.kind !== "claim" && op.kind !== "claimBatch")
+            || !org.flashNight.arki.item.KShopLegacyClaimSupport.isValidBatchOperationId(op.id)) return "";
+    return "shop|" + op.kind + "|" + op.slot + "|" + op.saveId + "|" + op.id;
+};
+
+_root.UI系统.商城WebView.isValidShopProbe = function(op:Object):Boolean {
+    if (this.shopOperationKey(op) == "") return false;
+    if (op.kind != "claimBatch") return true;
+    var support = org.flashNight.arki.item.KShopLegacyClaimSupport;
+    var request:Object = op.request;
+    if (request == null || typeof request != "object" || request.v !== 1
+            || !support.isValidPurchasedToken(request.expectedPurchasedToken)
+            || !(request.rows instanceof Array) || request.rows.length < 1
+            || request.rows.length > support.MAX_BATCH_ROWS) return false;
+    var seen:Object = {};
+    for (var i:Number = 0; i < request.rows.length; i++) {
+        var row = request.rows[i];
+        if (support.parseRowFingerprint(row) == null || seen["row|" + row] === true) return false;
+        seen["row|" + row] = true;
+    }
+    return true;
+};
+
+_root.UI系统.商城WebView.cloneShopOperation = function(op:Object):Object {
+    var copy:Object = {id:op.id, kind:op.kind, slot:op.slot, saveId:op.saveId};
+    if (op.kind == "claimBatch") {
+        copy.request = {v:1, expectedPurchasedToken:op.request.expectedPurchasedToken, rows:op.request.rows.slice()};
+    }
+    return copy;
+};
+
+// 迟到的批次按身份拦截，即使改了行也不能复用已作废的 ID。查询结论仍须精确匹配请求。
+_root.UI系统.商城WebView.isRetiredShop = function(op:Object):Boolean {
+    var key:String = this.shopOperationKey(op);
+    if (key == "") return false;
+    var entry:Object = this.retiredShops[key];
+    return entry != null && entry.owner === _root.存档系统 && entry.operation != null
+        && entry.operation.kind === op.kind && entry.operation.id === op.id
+        && entry.operation.slot === op.slot && entry.operation.saveId === op.saveId;
+};
+
+// 只查已结清的结果。活跃交易的内存里已经有待提交回执，绝不能把它当作提交证明。
+_root.UI系统.商城WebView.shopOutcome = function(operation:Object):String {
+    if (this.pendingShop != null || !this.bound(operation)) return "";
+    if (operation.kind == "claimBatch") {
+        if (operation.request == null || operation.request.v !== 1 || !(operation.request.rows instanceof Array)) return "";
+        var support = org.flashNight.arki.item.KShopLegacyClaimSupport;
+        var lane:Object = support.normalizeLane(_root._saveExt == null ? null : _root._saveExt.kshopClaimBatch);
+        var receipt:Object = lane.ok ? support.lookupReceipt(lane.lane, operation.id) : null;
+        if (receipt != null && operation.request.rows instanceof Array
+                && support.receiptMatchesRequest(receipt, operation.request.expectedPurchasedToken,
+                    operation.request.rows)) return "confirmed";
+    } else {
+        var last:Object = _root._saveExt == null ? null : _root._saveExt.kshopLast;
+        if (org.flashNight.arki.item.KShopLegacyClaimSupport.isValidLastReceipt(last)
+                && this.sameOperation(last.operation, operation)) return "confirmed";
+    }
+    var entry:Object = this.retiredShops[this.shopOperationKey(operation)];
+    if (entry != null && entry.owner === _root.存档系统
+            && this.sameOperation(entry.operation, operation)) return "not_committed";
+    if (this.rejectedShop != null && this.rejectedShop.owner === _root.存档系统
+            && this.sameOperation(this.rejectedShop.operation, operation)) return "not_committed";
+    return "";
+};
+
+// 仅在原档空闲且无持久化证据冲突时，先封住迟到请求，再答复未提交。
+_root.UI系统.商城WebView.retireUnseenShop = function(probe:Object):String {
+    var save = org.flashNight.neur.Server.SaveManager.getInstance();
+    if (this.pendingShop != null || save.hasProtectedCommit()) return "";
+    var status:Object = save.saveStatus();
+    if (status == null || status.phase == "reconnecting" || status.phase == "transfer"
+            || org.flashNight.arki.item.PlayerAssetTransaction.current() != null
+            || !this.bound(probe) || !this.isValidShopProbe(probe)) return "";
+    var support = org.flashNight.arki.item.KShopLegacyClaimSupport;
+    if (probe.kind == "claimBatch") {
+        var lane:Object = support.normalizeLane(_root._saveExt == null ? null : _root._saveExt.kshopClaimBatch);
+        if (lane.ok !== true || lane.quarantined === true || support.lookupReceipt(lane.lane, probe.id) != null) return "";
+    } else {
+        var last:Object = _root._saveExt == null ? null : _root._saveExt.kshopLast;
+        if (last != null && (!support.isValidLastReceipt(last) || this.sameOperation(last.operation, probe))) return "";
+    }
+    var key:String = this.shopOperationKey(probe);
+    var existing:Object = this.retiredShops[key];
+    if (existing != null && existing.owner === _root.存档系统) {
+        return this.sameOperation(existing.operation, probe) ? "not_committed" : "";
+    }
+    var entry:Object = {operation:this.cloneShopOperation(probe), owner:_root.存档系统};
+    if (existing == null) this.retiredShopOrder.push(key);
+    this.retiredShops[key] = entry;
+    while (this.retiredShopOrder.length > 64) delete this.retiredShops[this.retiredShopOrder.shift()];
+    this.rejectedShop = entry;
+    return "not_committed";
+};
+
+_root.UI系统.商城WebView.admitShop = function(params:Object, kind:String):Boolean {
+    var op:Object = params.shopOperation;
+    var error:String = "";
+    if (this.pendingShop != null) {
+        error = "commit_pending";
+    } else if (!org.flashNight.neur.Server.SaveManager.getInstance().canBeginCheckpoint()) {
+        // Host 将 busy 记作未提交。已有回执的重放只能查询原笔。
+        error = this.shopOutcome(op) == "confirmed" ? "reconcile_required" : "busy";
+    } else if (!this.bound(op) || op.kind !== kind
+            || (kind != "claimBatch" && !org.flashNight.arki.item.KShopLegacyClaimSupport.isValidBatchOperationId(op.id))) {
+        error = "stale_binding";
+    } else if (kind != "claimBatch") {
+        var last:Object = _root._saveExt == null ? null : _root._saveExt.kshopLast;
+        // 未来或损坏的回执不能用新操作盖掉。业务重发只能核对，不再投递。
+        if (last != null && !org.flashNight.arki.item.KShopLegacyClaimSupport.isValidLastReceipt(last)) {
+            error = "shop_receipt_invalid";
+        }
+        else if (this.shopOutcome(op) != "") error = "reconcile_required";
+    } else if (this.isRetiredShop(op)) {
+        error = "reconcile_required";
+    }
+    if (error == "") return true;
+    this.sendResponse({task:"shop_response", callId:params.callId, success:false, error:error,
+        shopOperation:op});
+    return false;
+};
+
+_root.UI系统.商城WebView.shopContext = function(resp:Object, assetContext:Object):Object {
+    var op:Object = resp.shopOperation;
+    if (this.pendingShop != null || !this.bound(op)
+            || !org.flashNight.neur.Server.SaveManager.getInstance().canBeginCheckpoint()) return null;
+    assetContext.operationId = op.id;
+    var ctx:Object = {view:this, operation:op, response:resp, owner:_root.存档系统,
+        role:String(_root.角色名), cart:_root.商城购物车, purchased:_root.商城已购买物品,
+        token:this.purchasedToken, previousExt:_root._saveExt,
+        key:op.kind == "claimBatch" ? "kshopClaimBatch" : "kshopLast"};
+    ctx.hadField = ctx.previousExt != null && Object.prototype.hasOwnProperty.call(ctx.previousExt, ctx.key);
+    if (ctx.hadField) ctx.before = ctx.previousExt[ctx.key];
+    this.pendingShop = ctx;
+    try {
+        ctx.assets = org.flashNight.arki.item.ItemUtil.capturePlayerAssetSnapshot();
+        if (ctx.owner !== _root.存档系统 || !this.bound(op)
+                || !org.flashNight.neur.Server.SaveManager.getInstance().canBeginCheckpoint()) {
+            this.pendingShop = null;
+            return null;
+        }
+        ctx.transaction = org.flashNight.arki.item.PlayerAssetTransaction.begin(assetContext);
+    } catch (openError) {
+        this.pendingShop = null;
+        try { this.log("shopContext failed: " + openError); } catch (logError) {}
+        return null;
+    }
+    return ctx;
+};
+
+// 暂存字段采用替换写。撤销时只还原本次持有的字段，其他领域的变化不得被覆盖。
+_root.UI系统.商城WebView.restoreShop = function(ctx:Object):Boolean {
+    if (this.pendingShop !== ctx || !this.bound(ctx.operation) || ctx.owner !== _root.存档系统
+            || ctx.role !== String(_root.角色名)) return false;
+    if (ctx.ext != null && !(ctx.previousExt == null && _root._saveExt === ctx.previousExt)) {
+        if (_root._saveExt !== ctx.ext) return false;
+        if (ctx.hadField) ctx.ext[ctx.key] = ctx.before;
+        else delete ctx.ext[ctx.key];
+        if (Object.prototype.hasOwnProperty.call(ctx.ext, ctx.key) !== ctx.hadField
+                || (ctx.hadField && ctx.ext[ctx.key] !== ctx.before)) return false;
+    }
+    _root.商城购物车 = ctx.cart;
+    _root.商城已购买物品 = ctx.purchased;
+    this.purchasedToken = ctx.token;
+    if (!org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(ctx.assets)) return false;
+    return _root.商城购物车 === ctx.cart && _root.商城已购买物品 === ctx.purchased
+        && this.purchasedToken === ctx.token && _root.存档系统 === ctx.owner && this.bound(ctx.operation);
+};
+
+// 受理前拒绝或业务异常。未受理的 transaction 仍在栈上，恢复失败时保留占用。
+_root.UI系统.商城WebView.rejectShop = function(ctx:Object, code:String):Object {
+    var resp:Object = ctx.response;
+    resp.success = false;
+    resp.error = "commit_pending";
+    if (ctx.accepted === true || ctx.transaction.state == "durable_pending" || !this.restoreShop(ctx)) return resp;
+    org.flashNight.arki.item.PlayerAssetTransaction.settleAfterException(ctx.transaction, false);
+    if (ctx.transaction.state != "rolled_back") return resp;
+    resp.error = code;
+    if (ctx.operation.kind != "checkout") resp.purchasedToken = ctx.token;
+    this.rejectedShop = {operation:ctx.operation, owner:ctx.owner};
+    this.pendingShop = null;
+    return resp;
+};
+
+_root.UI系统.商城WebView.submitShop = function(ctx:Object, reason:String):Boolean {
+    if (this.pendingShop !== ctx || !this.bound(ctx.operation) || _root.存档系统 !== ctx.owner
+            || ctx.role !== String(_root.角色名) || (ctx.previousExt != null && ctx.previousExt !== _root._saveExt))
+        return false;
+    if (_root._saveExt == null) _root._saveExt = {};
+    ctx.ext = _root._saveExt;
+    var candidate:Object = ctx.operation.kind == "claimBatch"
+        ? ctx.lane : {v:1, operation:ctx.operation};
+    ctx.candidate = candidate;
+    ctx.ext[ctx.key] = candidate;
+    if (ctx.ext[ctx.key] !== candidate) return false;
+    var result:String = org.flashNight.neur.Server.SaveManager.getInstance().checkpoint(reason, {
+        kind:"asset", operationId:ctx.operation.id, attempt:1, transaction:ctx.transaction,
+        context:ctx, settle:this.settleShop, done:this.finishShop});
+    ctx.accepted = result === "pending";
+    return ctx.accepted;
+};
+
+_root.UI系统.商城WebView.settleShop = function(status:String, ctx:Object):Boolean {
+    var view:Object = ctx.view;
+    if (view.pendingShop !== ctx || !view.bound(ctx.operation) || ctx.owner !== _root.存档系统
+            || ctx.role !== String(_root.角色名) || (status != "confirmed" && status != "not_committed")) return false;
+    if (ctx.settled != undefined) return ctx.settled === status;
+    var committed:Boolean = status == "confirmed";
+    if (committed && (_root._saveExt !== ctx.ext || ctx.ext[ctx.key] !== ctx.candidate)) return false;
+    if (!committed && !ctx.restored) {
+        if (!view.restoreShop(ctx)) return false;
+        ctx.restored = true;
+    }
+    if (ctx.transaction.state == "durable_pending") {
+        org.flashNight.arki.item.PlayerAssetTransaction.finishDurable(ctx.transaction, committed);
+    }
+    if (ctx.transaction.state != (committed ? "committed" : "rolled_back")) return false;
+    ctx.settled = status;
+    return true;
+};
+
+_root.UI系统.商城WebView.finishShop = function(status:String, proof:Object, ctx:Object):Void {
+    var view:Object = ctx.view;
+    if (view.pendingShop !== ctx || ctx.settled !== status || !view.bound(ctx.operation)
+            || ctx.owner !== _root.存档系统 || ctx.role !== String(_root.角色名)
+            || proof == null || proof.operationId !== ctx.operation.id || proof.attempt !== 1
+            || proof.saveId !== ctx.operation.saveId || proof.slot !== ctx.operation.slot) return;
+    if (status == "not_committed") view.rejectedShop = {operation:ctx.operation, owner:ctx.owner};
+    view.pendingShop = null;
+    var resp:Object = ctx.response;
+    if (status == "confirmed") {
+        view.projectShop(ctx);
+    } else {
+        resp.success = false;
+        resp.error = "not_committed";
+        if (ctx.operation.kind != "checkout") resp.purchasedToken = ctx.token;
+    }
+    if (proof.replyLive === true) view.sendResponse(resp);
+};
+
+_root.UI系统.商城WebView.projectShop = function(ctx:Object):Void {
+    var resp:Object = ctx.response;
+    var kind:String = ctx.operation.kind;
+    resp.success = true;
+    resp.purchasedToken = this.purchasedToken;
+    if (kind == "checkout") {
+        resp.v = 1;
+        resp.newBalance = _root.虚拟币;
+        resp.delivered = ctx.preview.purchaseLines;
+        resp.cart = [];
+    } else if (kind == "claimBatch") {
+        resp.v = 1;
+        resp.batchOperationId = ctx.operation.id;
+        resp.policy = "atomic";
+        resp.replayed = false;
+        resp.committedPurchasedToken = this.purchasedToken;
+        resp.resultRows = [];
+        for (var i:Number = 0; i < ctx.rows.length; i++) {
+            resp.resultRows.push({rowFingerprint:String(ctx.rows[i]), status:"claimed"});
+        }
+    }
+    try {
+        var snapshot:Object = this.buildPurchasedSnapshot();
+        if (!snapshot.success) throw new Error(String(snapshot.error));
+        resp.purchased = snapshot.purchased;
+        resp.purchasedView = snapshot.purchasedView;
+        resp.catalog = this.buildCatalog();
+    } catch (projectionError) {
+        resp.refreshDeferred = true;
+        trace("[KShop] confirmed; projection deferred: " + projectionError);
+    }
+    try {
+        if (kind == "checkout" && _root.soundEffectManager != undefined) {
+            _root.soundEffectManager.playSound("收银机.mp3");
+        }
+    } catch (soundError) { trace("[KShop] post-commit sound failed: " + soundError); }
+    try {
+        if (org.flashNight.arki.achievement.AchievementMetrics != undefined) {
+            if (kind == "checkout") {
+                org.flashNight.arki.achievement.AchievementMetrics.record("商城结账次数", 1);
+                org.flashNight.arki.achievement.AchievementMetrics.record("商城花费K点", Number(ctx.preview.total));
+            } else {
+                org.flashNight.arki.achievement.AchievementMetrics.record("商城领取次数",
+                    kind == "claimBatch" ? ctx.rows.length : 1);
+            }
+        }
+    } catch (metricError) { trace("[KShop] post-commit metric failed: " + metricError); }
 };
 
 _root.UI系统.商城WebView.log("loaded, gameCommands=" + typeof(_root.gameCommands) + " server=" + typeof(_root.server) + " shopJson=" + typeof(_root.UI系统.商城WebView.json));
@@ -214,9 +537,10 @@ _root.gameCommands["shopPanelOpen"] = function(params) {
 
 _root.gameCommands["shopPanelClose"] = function(params) {
     _root.UI系统.商城WebView.log("shopPanelClose");
-    // R1 步骤 6：收敛为无条件 requestSave（300ms trailing 合并，不承诺 durability）；
-    // checkout/claim 的 durable 仍走 PAT strict fence（专项 A①），不在本路径。
-    _root.存档系统.requestSave("shop.panel_close");
+    // 无待确认交易或受保护提交时，关窗可合并请求保存。结账与领取只认各自的回执。
+    if (_root.UI系统.商城WebView.pendingShop == null && !org.flashNight.neur.Server.SaveManager.getInstance().hasProtectedCommit()) {
+        _root.存档系统.requestSave("shop.panel_close");
+    }
     if (_root.UI系统.商城WebView.pauseLeaseId !== undefined) {
         org.flashNight.arki.pause.PauseManager.releaseLease(_root.UI系统.商城WebView.pauseLeaseId);
         _root.UI系统.商城WebView.pauseLeaseId = undefined;
@@ -225,6 +549,24 @@ _root.gameCommands["shopPanelClose"] = function(params) {
 
 // ========== 批量查询 ==========
 _root.gameCommands["shopBulkQuery"] = function(params) {
+    var view:Object = _root.UI系统.商城WebView;
+    var binding:Object = view.shopBinding();
+    var probe:Object = params.shopProbe;
+    var outcome:String = "";
+    // 未决期间不读候选列表、不换令牌。普通刷新没有交易结论。
+    if (view.pendingShop != null || org.flashNight.neur.Server.SaveManager.getInstance().hasProtectedCommit()
+            || binding == null || (probe != null && !view.bound(probe))) {
+        view.sendResponse({task:"shop_response", callId:params.callId, success:false, error:"commit_pending"});
+        return;
+    }
+    if (probe != null) {
+        outcome = view.shopOutcome(probe);
+        if (outcome == "") outcome = view.retireUnseenShop(probe);
+        if (outcome == "") {
+            view.sendResponse({task:"shop_response", callId:params.callId, success:false, error:"commit_pending"});
+            return;
+        }
+    }
     if (_root.商城购物车 != undefined && !(_root.商城购物车 instanceof Array)) {
         _root.UI系统.商城WebView.sendResponse({task:"shop_response", callId:params.callId, success:false, error:"invalid_legacy_cart"});
         return;
@@ -291,6 +633,8 @@ _root.gameCommands["shopBulkQuery"] = function(params) {
         purchasedView: purchasedSnapshot.purchasedView,
         purchasedToken: _root.UI系统.商城WebView.purchasedToken
     };
+    resp.shopBinding = binding;
+    if (probe != null) resp.shopResult = {operation:probe, status:outcome};
     var respStr = _root.UI系统.商城WebView.json.stringifySafe(resp);
     _root.UI系统.商城WebView.log("bulkQuery resp type=" + typeof(respStr) + " len=" + respStr.length + " catalog=" + catalog.length);
     _root.server.sendSocketMessage(respStr);
@@ -403,7 +747,7 @@ _root.UI系统.商城WebView.buildCheckoutPreview = function(cart:Array, issueTo
     if (issueToken) {
         this.checkoutSeq++;
         token = "kcheckout" + getTimer() + "." + this.checkoutSeq;
-        this.checkoutPlan = {token:token, balance:balance, total:total, lines:lines};
+        this.checkoutPlan = {token:token, binding:this.shopBinding(), owner:_root.存档系统, balance:balance, total:total, lines:lines};
     }
     return {
         success:true,
@@ -429,23 +773,16 @@ _root.UI系统.商城WebView.finalizeCheckout = function(preview:Object, resp:Ob
     var assetContext:Object = {
         source:"kshop_purchase", reason:"checkout", mergeScope:"operation"
     };
-    var checkoutAssetSnapshot:Object =
-        org.flashNight.arki.item.ItemUtil.capturePlayerAssetSnapshot();
-    var checkoutCartBefore:Array = _root.商城购物车.slice();
-    var assetTransaction:Object =
-        org.flashNight.arki.item.PlayerAssetTransaction.begin(assetContext);
+    var ctx:Object = this.shopContext(resp, assetContext);
+    if (ctx == null) { resp.success = false; resp.error = "busy"; return resp; }
+    ctx.preview = preview;
     try {
         // 交付、扣 K 点与清购物车之前直接标脏；存档系统缺失时保持零写。
         org.flashNight.arki.item.PlayerAssetTransaction.markDirtyRequired(
-            _root.存档系统);
+            ctx.owner);
         if (!org.flashNight.arki.item.ItemUtil.acquire(
                 this.buildCheckoutAcquireItems(preview.purchaseLines), assetContext)) {
-            var rejectedCheckoutRestored:Boolean = org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(
-                checkoutAssetSnapshot);
-            org.flashNight.arki.item.PlayerAssetTransaction.settleAfterException(assetTransaction, !rejectedCheckoutRestored);
-            resp.success = false;
-            resp.error = rejectedCheckoutRestored ? String(preview.blockingError || "inventory_full") : "commit_pending";
-            return resp;
+            return this.rejectShop(ctx, String(preview.blockingError || "inventory_full"));
         }
         var kpointBeforeCheckout:Number = Number(_root.虚拟币);
         try {
@@ -462,65 +799,21 @@ _root.UI系统.商城WebView.finalizeCheckout = function(preview:Object, resp:Ob
             }
         }
         _root.商城购物车 = [];
-        // durable fence 必须先于 commit：flush 失败时 exact restore 交付/扣款/购物车，
-        // 不发布成功 receipt，命令以 commit_pending 交给 Web bulkQuery 对账，
-        // 不留"已返回成功、资产未 durable"的崩溃丢失窗口（存盘风暴止血专项 A①）。
-        if (!org.flashNight.arki.item.PlayerAssetTransaction.flushStrongSaveNow()) {
-            var checkoutFlushRestored:Boolean =
-                org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(
-                    checkoutAssetSnapshot);
-            if (checkoutFlushRestored) _root.商城购物车 = checkoutCartBefore;
-            org.flashNight.arki.item.PlayerAssetTransaction.settleAfterException(
-                assetTransaction, !checkoutFlushRestored);
-            resp.success = false;
-            resp.error = "commit_pending";
-            return resp;
-        }
-        org.flashNight.arki.item.PlayerAssetTransaction.commit(assetTransaction);
+        if (Number(_root.虚拟币) != Number(preview.projectedBalance)
+                || !this.submitShop(ctx, "shop.checkout")) return this.rejectShop(ctx, "not_committed");
+        return null;
     } catch (checkoutAssetError) {
-        var checkoutRestored:Boolean =
-            org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(
-                checkoutAssetSnapshot);
-        if (checkoutRestored) _root.商城购物车 = checkoutCartBefore;
-        org.flashNight.arki.item.PlayerAssetTransaction.settleAfterException(
-            assetTransaction, !checkoutRestored);
+        this.rejectShop(ctx, "not_committed");
+        try { this.sendResponse(resp); } catch (replyError) {}
         throw checkoutAssetError;
     }
-    try {
-        if (_root.soundEffectManager != undefined) {
-            _root.soundEffectManager.playSound("收银机.mp3");
-        }
-    } catch (checkoutSoundError) {
-        trace("[KShop] post-commit checkout sound failed: " + checkoutSoundError);
-    }
-    try {
-        if (org.flashNight.arki.achievement.AchievementMetrics != undefined) {
-            org.flashNight.arki.achievement.AchievementMetrics.record("商城结账次数", 1);
-            org.flashNight.arki.achievement.AchievementMetrics.record("商城花费K点", Number(preview.total));
-        }
-    } catch (checkoutMetricError) {
-        trace("[KShop] post-commit checkout metric failed: " + checkoutMetricError);
-    }
-    resp.success = true;
-    resp.v = 1;
-    resp.newBalance = _root.虚拟币;
-    resp.delivered = preview.purchaseLines;
-    resp.cart = [];
-    resp.purchased = purchasedSnapshot.purchased;
-    resp.purchasedView = purchasedSnapshot.purchasedView;
-    resp.purchasedToken = _root.UI系统.商城WebView.purchasedToken;
-    // 动态 maxQuantity 依赖本次交付后的情报剩余容量，成功回包必须同步刷新目录。
-    try {
-        resp.catalog = this.buildCatalog();
-    } catch (checkoutCatalogError) {
-        // 目录只是提交后投影；失败时保留 success 并要求 Web 重新拉 snapshot。
-        resp.refreshDeferred = true;
-        trace("[KShop] post-commit checkout catalog failed: " + checkoutCatalogError);
-    }
-    return resp;
 };
 
 _root.gameCommands["shopCheckoutPreview"] = function(params) {
+    if (_root.UI系统.商城WebView.pendingShop != null) {
+        _root.UI系统.商城WebView.sendResponse({task:"shop_response", callId:params.callId, success:false, error:"busy"});
+        return;
+    }
     _root.UI系统.商城WebView.ensureState();
     // 任意新预览请求都先废弃旧 token；畸形新请求也不能让旧计划继续可提交。
     _root.UI系统.商城WebView.checkoutPlan = null;
@@ -534,18 +827,21 @@ _root.gameCommands["shopCheckoutPreview"] = function(params) {
 };
 
 _root.gameCommands["shopCheckoutCommit"] = function(params) {
+    if (!_root.UI系统.商城WebView.admitShop(params, "checkout")) return;
     _root.UI系统.商城WebView.ensureState();
     var callId = params.callId;
     var plan:Object = _root.UI系统.商城WebView.checkoutPlan;
     var expectedToken:String = String(params.expectedCheckoutToken || "");
     var resp:Object = {task:"shop_response", callId:callId};
+    resp.shopOperation = params.shopOperation;
     if (Number(params.v) != 1) {
         resp.success = false;
         resp.error = "unsupported_version";
         _root.UI系统.商城WebView.sendResponse(resp);
         return;
     }
-    if (plan == null || expectedToken != String(plan.token)) {
+    if (plan == null || plan.owner !== _root.存档系统 || !_root.UI系统.商城WebView.bound(plan.binding)
+            || expectedToken != String(plan.token)) {
         resp.success = false;
         resp.error = "stale_state";
         _root.UI系统.商城WebView.sendResponse(resp);
@@ -581,19 +877,21 @@ _root.gameCommands["shopCheckoutCommit"] = function(params) {
         resp.success = false;
         resp.error = String(current.blockingError);
     } else {
-        _root.UI系统.商城WebView.finalizeCheckout(current, resp);
+        if (_root.UI系统.商城WebView.finalizeCheckout(current, resp) == null) return;
     }
     _root.UI系统.商城WebView.sendResponse(resp);
 };
 
 // ========== legacy 结账：只供旧 Flash/旧 Host 入口 ==========
 _root.gameCommands["shopCheckout"] = function(params) {
+    if (!_root.UI系统.商城WebView.admitShop(params, "checkout")) return;
     _root.UI系统.商城WebView.ensureState();
     _root.UI系统.商城WebView.checkoutPlan = null;
     var items = (params.cart != undefined && params.cart.length != undefined) ? params.cart : [];
     var callId = params.callId;
     _root.UI系统.商城WebView.log("shopCheckout callId=" + callId + " items=" + items.length);
     var resp = { task: "shop_response", callId: callId };
+    resp.shopOperation = params.shopOperation;
     var preview:Object = _root.UI系统.商城WebView.buildCheckoutPreview(items, false);
     if (!preview.success) {
         resp.success = false;
@@ -603,19 +901,21 @@ _root.gameCommands["shopCheckout"] = function(params) {
         resp.error = String(preview.blockingError);
         resp.balance = Number(preview.balance);
     } else {
-        _root.UI系统.商城WebView.finalizeCheckout(preview, resp);
+        if (_root.UI系统.商城WebView.finalizeCheckout(preview, resp) == null) return;
     }
     _root.UI系统.商城WebView.sendResponse(resp);
 };
 
 // ========== 领取 ==========
 _root.gameCommands["shopClaim"] = function(params) {
+    if (!_root.UI系统.商城WebView.admitShop(params, "claim")) return;
     _root.UI系统.商城WebView.ensureState();
     _root.UI系统.商城WebView.checkoutPlan = null;
     var claimIdx = params.purchasedIdx;
     var callId = params.callId;
     _root.UI系统.商城WebView.log("shopClaim callId=" + callId + " idx=" + claimIdx);
     var resp = { task: "shop_response", callId: callId };
+    resp.shopOperation = params.shopOperation;
 
     // 单项 claim wire v1：token → canonical snapshot → index 范围 → 该 index 的
     // rowFingerprint exact echo 三重绑定；fingerprint 不符 stale_state 零写。
@@ -654,93 +954,25 @@ _root.gameCommands["shopClaim"] = function(params) {
         var claimContext:Object = {
             source:"kshop_claim", reason:"legacy_claim", mergeScope:"operation"
         };
-        var claimAssetSnapshot:Object =
-            org.flashNight.arki.item.ItemUtil.capturePlayerAssetSnapshot();
-        var claimPurchasedBefore:Array = _root.商城已购买物品.slice();
-        var claimTokenBefore:String =
-            String(_root.UI系统.商城WebView.purchasedToken);
-        var claimTransaction:Object =
-            org.flashNight.arki.item.PlayerAssetTransaction.begin(claimContext);
-        var claimSucceeded:Boolean = false;
-        var claimAttemptToken:String = String(_root.UI系统.商城WebView.purchasedToken);
+        var view:Object = _root.UI系统.商城WebView;
+        var ctx:Object = view.shopContext(resp, claimContext);
+        if (ctx == null) { resp.success = false; resp.error = "busy"; view.sendResponse(resp); return; }
         try {
-            // 入包与待领取记录移除共享存档权威；缺少存档系统时不得开始交付。
-            org.flashNight.arki.item.PlayerAssetTransaction.markDirtyRequired(
-                _root.存档系统);
-            // claimIdx 是可变数组下标；在任何可能部分入包的调用前轮换 one-shot token，
-            // listener fault/未知响应后旧请求只能 stale，不能误领下一项或重复获得。
-            claimAttemptToken = _root.UI系统.商城WebView.rotatePurchasedToken();
-            if (org.flashNight.arki.item.ItemUtil.singleAcquire(itemName, qty, claimContext)) {
-                _root.商城已购买物品.splice(claimIdx, 1);
-                // durable fence 先于 commit：入包与待领取移除完成后先确认落盘；
-                // flush 失败 exact restore 资产/待领取/token 并回 commit_pending，
-                // 成功 receipt 只在 durable 之后发布（存盘风暴止血专项 A①）。
-                if (!org.flashNight.arki.item.PlayerAssetTransaction.flushStrongSaveNow()) {
-                    var claimFlushRestored:Boolean =
-                        org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(
-                            claimAssetSnapshot);
-                    if (claimFlushRestored) {
-                        _root.商城已购买物品 = claimPurchasedBefore;
-                        _root.UI系统.商城WebView.purchasedToken = claimTokenBefore;
-                    }
-                    org.flashNight.arki.item.PlayerAssetTransaction.settleAfterException(
-                        claimTransaction, !claimFlushRestored);
-                    resp.success = false;
-                    resp.error = "commit_pending";
-                    resp.purchasedToken =
-                        String(_root.UI系统.商城WebView.purchasedToken);
-                } else {
-                    org.flashNight.arki.item.PlayerAssetTransaction.commit(
-                        claimTransaction);
-                    claimSucceeded = true;
-                }
+            org.flashNight.arki.item.PlayerAssetTransaction.markDirtyRequired(ctx.owner);
+            view.rotatePurchasedToken();
+            if (!org.flashNight.arki.item.ItemUtil.singleAcquire(itemName, qty, claimContext)) {
+                view.rejectShop(ctx, org.flashNight.arki.item.ItemUtil.isInformation(itemName)
+                    ? "destination_full" : "inventory_full");
             } else {
-                var rejectedClaimRestored:Boolean = org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(
-                    claimAssetSnapshot);
-                org.flashNight.arki.item.PlayerAssetTransaction.settleAfterException(claimTransaction, !rejectedClaimRestored);
-                resp.success = false;
-                resp.error = !rejectedClaimRestored ? "commit_pending"
-                    : (org.flashNight.arki.item.ItemUtil.isInformation(itemName) ? "destination_full" : "inventory_full");
-                resp.purchasedToken = claimAttemptToken;
+                _root.商城已购买物品 = ctx.purchased.slice();
+                _root.商城已购买物品.splice(claimIdx, 1);
+                if (view.submitShop(ctx, "shop.claim")) return;
+                view.rejectShop(ctx, "not_committed");
             }
         } catch (claimAssetError) {
-            var claimRestored:Boolean =
-                org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(
-                    claimAssetSnapshot);
-            if (claimRestored) {
-                _root.商城已购买物品 = claimPurchasedBefore;
-                _root.UI系统.商城WebView.purchasedToken = claimTokenBefore;
-            }
-            org.flashNight.arki.item.PlayerAssetTransaction.settleAfterException(
-                claimTransaction, !claimRestored);
+            view.rejectShop(ctx, "not_committed");
+            try { view.sendResponse(resp); } catch (replyError) {}
             throw claimAssetError;
-        }
-        if (claimSucceeded) {
-            // 可选投影与埋点必须晚于资产 finality，不纳入异常结算 catch。
-            resp.success = true;
-            resp.purchasedToken = claimAttemptToken;
-            try {
-                purchasedSnapshot.purchased.splice(claimIdx, 1);
-                purchasedSnapshot.purchasedView.splice(claimIdx, 1);
-                for (var purchasedIndex:Number = claimIdx;
-                        purchasedIndex < purchasedSnapshot.purchasedView.length; purchasedIndex++) {
-                    purchasedSnapshot.purchasedView[purchasedIndex].purchasedIdx = purchasedIndex;
-                }
-                resp.purchased = purchasedSnapshot.purchased;
-                resp.purchasedView = purchasedSnapshot.purchasedView;
-                resp.catalog = _root.UI系统.商城WebView.buildCatalog();
-            } catch (claimProjectionError) {
-                resp.refreshDeferred = true;
-                trace("[KShop] post-commit claim projection failed: "
-                    + claimProjectionError);
-            }
-            try {
-                if (org.flashNight.arki.achievement.AchievementMetrics != undefined) {
-                    org.flashNight.arki.achievement.AchievementMetrics.record("商城领取次数", 1);
-                }
-            } catch (claimMetricError) {
-                trace("[KShop] post-commit claim metric failed: " + claimMetricError);
-            }
         }
     }
     _root.UI系统.商城WebView.sendResponse(resp);
@@ -748,6 +980,10 @@ _root.gameCommands["shopClaim"] = function(params) {
 
 // ========== 保存购物车 ==========
 _root.gameCommands["shopSaveCart"] = function(params) {
+    if (_root.UI系统.商城WebView.pendingShop != null) {
+        _root.UI系统.商城WebView.sendResponse({task:"shop_response", callId:params.callId, success:false, error:"busy"});
+        return;
+    }
     if (!(params.cart instanceof Array) || params.cart.length > _root.UI系统.商城WebView.maxCartLines) {
         _root.UI系统.商城WebView.sendResponse({task:"shop_response", callId:params.callId, success:false, error:"invalid_payload"});
         return;
@@ -770,12 +1006,7 @@ _root.gameCommands["shopSaveCart"] = function(params) {
         _root.商城购物车.push([entry.id, entry.item, entry.type, entry.price, qty]);
         savedCart.push({idx:idx, qty:qty});
     }
-    // Plan A audit: shopSaveCart 写 _root.商城购物车（save-relevant）。
-    // 删除原本的 _root.保存购物车() 子层 flush（仅写 cart 子层 SOL，与 mydata 顶层
-    // 长期 desync 风险）。R1 步骤 6：dirty setter 收敛 canonical markDirty()，
-    // 随后 requestSave("shop.cart_edit") 300ms trailing 合并：连续编辑被合并；
-    // 后续 checkout/claim 走 PAT strict fence 一次性写完整 mydata；玩家离开商城面板
-    // 时 shopPanelClose requestSave 兜底 + SceneChanged hook unconditional flushNow 兜底。
+    // 成功仅表示已更新购物车草稿。连续编辑合并到完整快照，持久化由存档系统确认。
     _root.存档系统.markDirty();
     _root.存档系统.requestSave("shop.cart_edit");
     var resp = { task: "shop_response", callId: callId, success: true, v:1, cart:savedCart };
@@ -784,14 +1015,16 @@ _root.gameCommands["shopSaveCart"] = function(params) {
 
 // ========== legacy 待领取批收尾：整批原子 shopClaimBatch ==========
 // 第三轮裁决 §1.3 十二步状态机：lookup 先于一切；全或无 {0,K}；一个 batch
-// receipt；批尾一次 PAT durable fence；durable 后只做可降级投影，绝不回滚。
+// 回执和待领列表与资产在同一候选中冻结。确认之前不发布 PAT 回执。
 _root.gameCommands["shopClaimBatch"] = function(params) {
+    if (!_root.UI系统.商城WebView.admitShop(params, "claimBatch")) return;
     _root.UI系统.商城WebView.ensureState();
     _root.UI系统.商城WebView.checkoutPlan = null;
     var callId = params.callId;
     var support = org.flashNight.arki.item.KShopLegacyClaimSupport;
     _root.UI系统.商城WebView.log("shopClaimBatch callId=" + callId);
     var resp = { task:"shop_response", callId:callId };
+    resp.shopOperation = params.shopOperation;
     var respondFailure = function(code:String):Void {
         resp.success = false;
         resp.error = code;
@@ -835,7 +1068,12 @@ _root.gameCommands["shopClaimBatch"] = function(params) {
         requestRowSeen[requestFingerprint] = true;
         requestRows.push(requestFingerprint);
     }
-    var laneState:Object = support.ensureLane();
+    if (params.shopOperation.id !== batchOperationId
+            || !support.receiptMatchesRequest({request:params.shopOperation.request}, expectedBatchToken, requestRows)) {
+        respondFailure("invalid_payload");
+        return;
+    }
+    var laneState:Object = support.normalizeLane(_root._saveExt == null ? null : _root._saveExt.kshopClaimBatch);
     if (!laneState.ok || laneState.quarantined === true) {
         respondFailure("batch_lane_quarantined");
         return;
@@ -945,118 +1183,34 @@ _root.gameCommands["shopClaimBatch"] = function(params) {
     var batchContext:Object = {
         source:"kshop_claim", reason:"legacy_claim_batch", mergeScope:"operation"
     };
-    var batchAssetSnapshot:Object =
-        org.flashNight.arki.item.ItemUtil.capturePlayerAssetSnapshot();
-    var batchPurchasedBefore:Array = _root.商城已购买物品.slice();
-    var batchTokenBefore:String = String(_root.UI系统.商城WebView.purchasedToken);
-    var batchReceiptsBefore:Array = batchLane.receipts.slice();
-    var batchTransaction:Object =
-        org.flashNight.arki.item.PlayerAssetTransaction.begin(batchContext);
-    var batchAttemptToken:String = batchTokenBefore;
-    var batchSucceeded:Boolean = false;
+    var view:Object = _root.UI系统.商城WebView;
+    var ctx:Object = view.shopContext(resp, batchContext);
+    if (ctx == null) { respondFailure("busy"); return; }
+    ctx.rows = requestRows;
+    ctx.lane = batchLane;
     try {
-        // 6. 标脏；在第一个可能 mutation 之前 rotate token。
-        org.flashNight.arki.item.PlayerAssetTransaction.markDirtyRequired(
-            _root.存档系统);
-        batchAttemptToken = _root.UI系统.商城WebView.rotatePurchasedToken();
-        // 7. 一次 aggregate acquire；失败时 exact restore（含 token）。
+        org.flashNight.arki.item.PlayerAssetTransaction.markDirtyRequired(ctx.owner);
+        var batchAttemptToken:String = view.rotatePurchasedToken();
         if (!org.flashNight.arki.item.ItemUtil.acquire(batchAcquireItems, batchContext)) {
-            var rejectedBatchRestored:Boolean = org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(
-                batchAssetSnapshot);
-            if (rejectedBatchRestored) {
-                _root.商城已购买物品 = batchPurchasedBefore;
-                _root.UI系统.商城WebView.purchasedToken = batchTokenBefore;
-                batchLane.receipts = batchReceiptsBefore;
+            view.rejectShop(ctx, "acquire_failed");
+        } else {
+            _root.商城已购买物品 = ctx.purchased.slice();
+            for (var spliceIndex:Number = resolvedIndices.length - 1; spliceIndex >= 0; spliceIndex--) {
+                _root.商城已购买物品.splice(Number(resolvedIndices[spliceIndex]), 1);
             }
-            org.flashNight.arki.item.PlayerAssetTransaction.settleAfterException(batchTransaction, !rejectedBatchRestored);
-            resp.success = false;
-            resp.error = rejectedBatchRestored ? "acquire_failed" : "commit_pending";
-            resp.purchasedToken = String(_root.UI系统.商城WebView.purchasedToken);
-            _root.UI系统.商城WebView.sendResponse(resp);
-            return;
-        }
-        // 8. 按冻结 pre-index 降序 splice；响应顺序仍按请求顺序。
-        for (var spliceIndex:Number = resolvedIndices.length - 1;
-                spliceIndex >= 0; spliceIndex--) {
-            _root.商城已购买物品.splice(Number(resolvedIndices[spliceIndex]), 1);
-        }
-        // 9. 记录一个 batch receipt（与资产/list 同快照，先于 fence）。
-        if (!support.recordReceipt(batchLane, support.buildReceipt(
-                batchOperationId, expectedBatchToken, requestRows, batchAttemptToken))) {
-            throw new Error("kshop_batch_receipt_record_failed");
-        }
-        // 10. durable fence 恰好一次，先于 commit（存盘风暴止血专项 A① 同构）。
-        if (!org.flashNight.arki.item.PlayerAssetTransaction.flushStrongSaveNow()) {
-            // 11. false/throw：恢复 capture，丢弃未发布 PAT frame，commit_pending。
-            var batchFlushRestored:Boolean =
-                org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(
-                    batchAssetSnapshot);
-            if (batchFlushRestored) {
-                _root.商城已购买物品 = batchPurchasedBefore;
-                _root.UI系统.商城WebView.purchasedToken = batchTokenBefore;
-                batchLane.receipts = batchReceiptsBefore;
+            if (!support.recordReceipt(batchLane, support.buildReceipt(
+                    batchOperationId, expectedBatchToken, requestRows, batchAttemptToken))) {
+                throw new Error("kshop_batch_receipt_record_failed");
             }
-            org.flashNight.arki.item.PlayerAssetTransaction.settleAfterException(
-                batchTransaction, !batchFlushRestored);
-            resp.success = false;
-            resp.error = "commit_pending";
-            resp.purchasedToken = String(_root.UI系统.商城WebView.purchasedToken);
-            _root.UI系统.商城WebView.sendResponse(resp);
-            return;
+            if (view.submitShop(ctx, "shop.claim_batch")) return;
+            view.rejectShop(ctx, "not_committed");
         }
-        // 12. true：操作已 durable，随后 commit；之后只做可降级投影。
-        org.flashNight.arki.item.PlayerAssetTransaction.commit(batchTransaction);
-        batchSucceeded = true;
     } catch (batchAssetError) {
-        var batchRestored:Boolean =
-            org.flashNight.arki.item.ItemUtil.restorePlayerAssetSnapshot(
-                batchAssetSnapshot);
-        if (batchRestored) {
-            _root.商城已购买物品 = batchPurchasedBefore;
-            _root.UI系统.商城WebView.purchasedToken = batchTokenBefore;
-            batchLane.receipts = batchReceiptsBefore;
-        }
-        org.flashNight.arki.item.PlayerAssetTransaction.settleAfterException(
-            batchTransaction, !batchRestored);
+        view.rejectShop(ctx, "not_committed");
+        try { view.sendResponse(resp); } catch (replyError) {}
         throw batchAssetError;
     }
-    if (batchSucceeded) {
-        resp.success = true;
-        resp.v = 1;
-        resp.batchOperationId = batchOperationId;
-        resp.policy = "atomic";
-        resp.replayed = false;
-        resp.committedPurchasedToken = batchAttemptToken;
-        resp.resultRows = [];
-        for (var resultIndex:Number = 0; resultIndex < requestRows.length; resultIndex++) {
-            resp.resultRows.push({
-                rowFingerprint:String(requestRows[resultIndex]),
-                status:"claimed"
-            });
-        }
-        resp.purchasedToken = batchAttemptToken;
-        // durable 后的投影/埋点只走 unknown/reconcile，不做 pre-state rollback。
-        try {
-            var postSnapshot:Object = _root.UI系统.商城WebView.buildPurchasedSnapshot();
-            if (!postSnapshot.success) throw new Error(String(postSnapshot.error));
-            resp.purchased = postSnapshot.purchased;
-            resp.purchasedView = postSnapshot.purchasedView;
-            resp.catalog = _root.UI系统.商城WebView.buildCatalog();
-        } catch (batchProjectionError) {
-            resp.refreshDeferred = true;
-            trace("[KShop] post-commit claimBatch projection failed: "
-                + batchProjectionError);
-        }
-        try {
-            if (org.flashNight.arki.achievement.AchievementMetrics != undefined) {
-                org.flashNight.arki.achievement.AchievementMetrics.record(
-                    "商城领取次数", requestRows.length);
-            }
-        } catch (batchMetricError) {
-            trace("[KShop] post-commit claimBatch metric failed: " + batchMetricError);
-        }
-        _root.UI系统.商城WebView.sendResponse(resp);
-    }
+    view.sendResponse(resp);
 };
 
 // ========== 物品注释（Bridge 到 WebView） ==========

@@ -217,13 +217,13 @@ async function runPerformanceControls(page, viewport, screenshotDir) {
   // Replaced document rejects stale response.
   await page.click('.settings-tab[data-tab="visual"]');
   await page.selectOption(selector('mode'), 'auto');
-  await page.evaluate(() => window.__settingsHarness.holdNextHostResponse());
+  await page.evaluate(() => window.__settingsHarness.holdNextResponse('host_set'));
   await page.locator('.settings-performance-apply').click();
   await page.evaluate(() => window.__settingsHarness.reopen());
   await page.waitForFunction(() => document.querySelector('.settings-status[data-state="ready"]'));
   await page.click('.settings-tab[data-tab="visual"]');
   await page.selectOption(selector('preset'), 'performance');
-  await page.evaluate(() => window.__settingsHarness.releaseHostResponse());
+  await page.evaluate(() => window.__settingsHarness.releaseResponse());
   assert.strictEqual(await page.inputValue(selector('preset')), 'performance');
   assert.strictEqual(await page.locator('.settings-performance-apply').isEnabled(), true);
   checked++;
@@ -252,12 +252,12 @@ async function runPerformanceControls(page, viewport, screenshotDir) {
   await page.selectOption(selector('preset'), 'performance');
   await page.selectOption(selector('maxRenderHeight'), '720');
   const beforeOtherHost = (await performanceWrites()).length;
-  await page.evaluate(() => window.__settingsHarness.holdNextHostResponse());
+  await page.evaluate(() => window.__settingsHarness.holdNextResponse('host_set'));
   await page.click('.settings-tab[data-tab="prefs"]');
   await page.locator('[data-host-key="introEnabled"]').click();
   await page.click('.settings-tab[data-tab="keys"]');
   await page.click('.settings-tab[data-tab="prefs"]');
-  await page.evaluate(() => window.__settingsHarness.releaseHostResponse());
+  await page.evaluate(() => window.__settingsHarness.releaseResponse());
   assert.strictEqual(await page.locator('[data-host-key="introEnabled"]').isChecked(), false);
   await page.click('.settings-tab[data-tab="visual"]');
   assert.strictEqual(await page.inputValue(selector('preset')), 'performance');
@@ -730,8 +730,8 @@ async function runViewport(browser, baseUrl, viewport, screenshotDir) {
     const status = document.querySelector('.settings-status');
     return status && status.textContent.includes('修改仍保持锁定');
   }, {timeout:4000});
-  assert.strictEqual(await page.locator('.settings-empty h2').textContent(), '上次保存结果待确认');
-  await page.locator('.settings-empty button').click();
+  assert.strictEqual(await page.locator('.settings-empty h2').textContent(), '保存入口暂不可用');
+  await page.locator('.settings-empty').getByRole('button',{name:'重新同步',exact:true}).click();
   await page.waitForFunction(() => document.querySelector('.settings-status[data-state="ready"]'));
 
   // Verify graceful degradation when hitNumberPreview capability is absent
@@ -749,6 +749,143 @@ async function runViewport(browser, baseUrl, viewport, screenshotDir) {
   assert.deepStrictEqual(failedRequests, []);
   await page.close();
   return 85 + performanceChecked;
+}
+
+async function runRejectedApplyViewport(browser,url,viewport) {
+  const page=await browser.newPage({viewport});
+  try {
+    await page.goto(url+'&authority=2');
+    const apply=page.getByRole('button',{name:'应用并保存',exact:true});
+    const volume=page.locator('.settings-audio-grid input[type="range"]').first();
+    const writes=()=>page.evaluate(()=>window.__settingsHarness.sent.filter(x=>x.cmd==='apply'||x.cmd==='save').map(x=>x.cmd));
+    const snapshotCount=()=>page.evaluate(()=>window.__settingsHarness.sent.filter(x=>x.cmd==='snapshot').length);
+    const refreshed=async count=>{
+      await page.waitForFunction(n=>window.__settingsHarness.sent.filter(x=>x.cmd==='snapshot').length>n
+        && !document.querySelector('.settings-status[data-state="loading"]'),count,{timeout:4000});
+      assert.equal(await snapshotCount(),count+1);
+    };
+    await page.waitForFunction(()=>document.querySelector('.settings-status[data-state="ready"]'));
+    const initial=await snapshotCount(), original=await volume.inputValue();
+    const draft=original==='42'?'43':'42';
+    await page.evaluate(()=>window.__settingsHarness.rejectBusyApply());
+    await volume.evaluate((input,n)=>{
+      input.value=n;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));
+    },draft);
+    await apply.click();
+    await refreshed(initial);
+    assert.deepEqual(await writes(),['apply']);
+    assert.equal(await volume.inputValue(),draft);
+    assert.equal(String(await page.evaluate(()=>window.__settingsHarness.model.settings.setGlobalVolume)),original);
+    assert(await apply.isEnabled());
+    await page.evaluate(()=>{const h=window.__settingsHarness;h.model.revision++;h.model.settings.setGlobalVolume=79;});
+    await apply.click();
+    await refreshed(initial+1);
+    assert.deepEqual(await writes(),['apply','apply']);
+    assert.equal(await volume.inputValue(),'79');
+    assert(await apply.isDisabled());
+    // A different owner can have an identical revision and identical settings.
+    await page.evaluate(()=>window.__settingsHarness.rejectBusyApply(true));
+    await volume.evaluate(input=>{input.value='48';input.dispatchEvent(new Event('input',{bubbles:true}));});
+    await apply.click();
+    await refreshed(initial+2);
+    assert.equal(await volume.inputValue(),'79');
+    assert(await apply.isDisabled());
+    assert.deepEqual(await writes(),['apply','apply','apply']);
+    // Discard in the same task, before the debounced preview can be sent.
+    const sent=await volume.evaluate(input=>{
+      const n=window.__settingsHarness.sent.length;
+      input.value='41';input.dispatchEvent(new Event('input',{bubbles:true}));
+      Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='放弃游戏改动').click();
+      return n;
+    });
+    await page.waitForTimeout(220);
+    assert.deepEqual(await page.evaluate(n=>window.__settingsHarness.sent.slice(n).map(x=>x.cmd),sent),['cancel']);
+    assert.equal(await volume.inputValue(),'79');
+    // A refused write followed by a failed read stays locked but can be refreshed manually.
+    const before=await snapshotCount();
+    await page.evaluate(()=>{const h=window.__settingsHarness;h.rejectBusyApply();h.failNextSnapshot();});
+    await volume.evaluate(input=>{input.value='38';input.dispatchEvent(new Event('input',{bubbles:true}));});
+    await apply.click();
+    await refreshed(before);
+    assert(await apply.isDisabled());
+    assert.equal(await page.getByRole('button',{name:'核对状态',exact:true}).count(),0);
+    const discard=page.getByRole('button',{name:'放弃游戏改动',exact:true});
+    const retry=page.getByRole('button',{name:'重新同步',exact:true});
+    assert(await retry.isEnabled({timeout:2000}));
+    assert(await discard.isDisabled());
+    await retry.click();
+    await refreshed(before+1);
+    assert.equal(await volume.inputValue(),'38');
+    assert(await apply.isEnabled());
+    assert.deepEqual(await writes(),['apply','apply','apply','apply']);
+    assert((await page.locator('.settings-status').textContent()).includes('已保留未应用'));
+    for(const action of [discard,apply]) {
+      const n=await page.evaluate(()=>{
+        const h=window.__settingsHarness;h.holdNextResponse('preview');h.setDurable(true);
+        return h.sent.length;
+      });
+      await volume.evaluate(input=>{input.value='31';input.dispatchEvent(new Event('input',{bubbles:true}));});
+      await page.waitForFunction(n=>window.__settingsHarness.sent.slice(n)
+        .some(x=>x.cmd==='preview' && x.payload.globalVolume===31),n);
+      await action.click();
+      await page.waitForFunction(expected=>document.querySelector('.settings-status[data-state="ready"]')
+        && !document.querySelector('.settings-content').inert
+        && document.querySelector('.settings-audio-grid input[type="range"]').value===expected,
+        action===discard?'79':'31');
+      assert(await discard.isDisabled());
+      const status=await page.locator('.settings-status').textContent();
+      await page.evaluate(()=>window.__settingsHarness.releaseResponse());
+      assert(await discard.isDisabled());
+      assert.equal(await page.locator('.settings-status').textContent(),status);
+    }
+    assert.deepEqual(await writes(),['apply','apply','apply','apply','apply']);
+    assert.equal(await volume.inputValue(),'31');
+    // Delay the actual reply. A second pointer edit must not be accepted and silently lost.
+    for(const cmd of ['cancel','apply']) {
+      await page.evaluate(k=>window.__settingsHarness.holdNextResponse(k),cmd);
+      await volume.evaluate(input=>{input.value='57';input.dispatchEvent(new Event('input',{bubbles:true}));});
+      await (cmd==='apply'?apply:discard).click();
+      assert.equal(await page.evaluate(()=>window.__settingsHarness.sent.at(-1).cmd),cmd);
+      assert(await apply.isDisabled() && await discard.isDisabled());
+      const rect=await volume.boundingBox();
+      await page.mouse.click(rect.x+rect.width-18,rect.y+rect.height/2);
+      assert.equal(await volume.inputValue(),'57');
+      assert(await page.locator('.settings-content').evaluate(el=>el.inert));
+      await page.evaluate(()=>window.__settingsHarness.releaseResponse());
+      await page.waitForFunction(()=>!document.querySelector('.settings-content').inert);
+      assert.equal(await volume.inputValue(),cmd==='apply'?'57':'31');
+    }
+    // A timed-out host preference also refreshes the snapshot. Never overlap an Apply.
+    const beforeHost=await volume.evaluate(input=>{
+      const h=window.__settingsHarness;
+      h.holdNextResponse('host_set');
+      const n=h.sent.length;
+      input.value='72';
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      document.querySelector('[data-host-key="sfxEnabled"]').click();
+      return n;
+    });
+    assert.deepEqual(await page.evaluate(n=>window.__settingsHarness.sent.slice(n)
+      .map(x=>[x.cmd,x.payload.globalVolume || x.payload.key]),beforeHost),[['preview',72],['host_set','sfxEnabled']]);
+    assert(await apply.isDisabled() && await discard.isDisabled());
+    await page.evaluate(()=>window.__settingsHarness.releaseResponse());
+    assert(await apply.isEnabled());
+    assert.equal(await volume.inputValue(),'72');
+    // Keyboard capture listens on window, outside the inert content area.
+    await page.click('.settings-tab[data-tab="keys"]');
+    const key=page.locator('.settings-key-button').first();
+    const originalKey=await key.textContent();
+    await key.click();
+    await page.locator('.settings-terminal-close').click();
+    await page.waitForSelector('.settings-confirm-modal');
+    await page.keyboard.press('x');
+    assert.equal(await key.textContent(),'等待…');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.settings-confirm-modal',{state:'detached'});
+    await page.keyboard.press('Escape');
+    assert.equal(await key.textContent(),originalKey);
+    return 11;
+  } finally { await page.close(); }
 }
 
 async function runAuthorityViewport(browser,url,viewport,screenshotDir) {
@@ -770,7 +907,7 @@ async function runAuthorityViewport(browser,url,viewport,screenshotDir) {
     await page.getByRole('button',{name:'只重试保存',exact:true}).waitFor({state:'visible'});
     await changeVolume(72);await page.evaluate(()=>window.__settingsHarness.setDurable(true));
     await page.getByRole('button',{name:'只重试保存',exact:true}).click();
-    await page.waitForFunction(()=>document.querySelector('.settings-persistence-status').textContent==='当前设置已保存。');
+    await page.waitForFunction(()=>document.querySelector('.settings-persistence-status').textContent==='上次应用的设置已保存，草稿尚未应用。');
     assert.equal(await page.locator('.settings-audio-grid input[type="range"]').first().inputValue(),'72');
     assert.equal(await page.evaluate(()=>window.__settingsHarness.model.settings.setGlobalVolume),42);
     assert.equal(await page.evaluate(()=>window.__settingsHarness.sent.filter(x=>x.cmd==='apply').length),1);
@@ -784,6 +921,8 @@ async function runAuthorityViewport(browser,url,viewport,screenshotDir) {
     await page.evaluate(()=> {window.__settingsHarness.setDurable(false);window.__settingsHarness.dropNextResponse('apply');});
     await changeVolume(30);await page.getByRole('button',{name:'应用并保存',exact:true}).click();
     await page.waitForFunction(()=>document.querySelector('.settings-empty h2')?.textContent==='上次保存结果待确认');
+    await page.waitForFunction(()=>document.querySelector('.settings-persistence-status').textContent.includes('尚未核对')
+      && !document.querySelector('.settings-status[data-state="loading"]'),null,{timeout:4000});
     assert((await persist.textContent()).includes('尚未核对'));
     await page.getByRole('button',{name:'核对状态',exact:true}).click();
     await page.getByRole('button',{name:'只重试保存',exact:true}).waitFor({state:'visible'});
@@ -849,10 +988,20 @@ async function runGrowthViewport(browser, url, viewport, screenshotDir) {
     assert.strictEqual(await page.evaluate(() => window.__settingsHarness.sent.filter(message => message.cmd === 'apply').length), 2);
     checked++;
 
-    await page.evaluate(() => {
+    const reopenWithoutPolicy = () => page.evaluate(() => {
       delete window.__settingsHarness.model.settings.levelUpPolicy;
       window.__settingsHarness.reopen();
     });
+    // v2 must fail closed. A legacy v1 snapshot can still lack the growth field.
+    await reopenWithoutPolicy();
+    await page.waitForFunction(() => document.querySelector('.settings-status[data-state="error"]'));
+    assert.strictEqual(await page.locator('.settings-empty h2').textContent(), '设置暂不可用');
+    assert(await page.getByRole('button',{name:'应用并保存',exact:true}).isDisabled());
+    assert.strictEqual(await page.evaluate(() => window.__settingsHarness.sent.filter(x => x.cmd === 'apply').length), 2);
+    checked++;
+    await page.goto(url);
+    await page.waitForFunction(() => document.querySelector('.settings-status[data-state="ready"]'));
+    await reopenWithoutPolicy();
     await showGrowth();
     assert.strictEqual(await page.locator(selector).count(), 0);
     assert((await page.locator('.settings-growth-policy').textContent()).includes('当前版本不支持升级策略设置'));
@@ -882,6 +1031,9 @@ async function main() {
       const count = await runViewport(browser, url, viewport, screenshotDir);
       passed += count;
       process.stdout.write('[PASS] settings ' + browserLabel + ' ' + viewport.width + 'x' + viewport.height + ' (' + count + '/' + count + ')\n');
+      const rejectedCount=await runRejectedApplyViewport(browser,url,viewport);
+      passed+=rejectedCount;
+      process.stdout.write('[PASS] apply rejection and preview '+browserLabel+' '+viewport.width+'x'+viewport.height+' ('+rejectedCount+'/'+rejectedCount+')\n');
       const authorityCount=await runAuthorityViewport(browser,url,viewport,screenshotDir);
       passed+=authorityCount;
       process.stdout.write('[PASS] settings v2 '+browserLabel+' '+viewport.width+'x'+viewport.height+' ('+authorityCount+'/'+authorityCount+')\n');

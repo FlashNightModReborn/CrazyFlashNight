@@ -8,6 +8,9 @@ const path = require("path");
 const LegacyHttpClient = require("../../lib/legacy-http-client");
 const RuntimeIdentity = require("../../lib/runtime-process-identity");
 const CloneSaveGuard = require("./clone-save-guard");
+const {
+  parseArchiveReceipt, isCommit, isPreviousCommit, sameCommit, commitFields, matchesAdmission,
+} = require("../../cf7-agent/lib/harness-save-files");
 const RuntimeGuard = require("./runtime-guard");
 const {
   canonicalJson,
@@ -20,11 +23,14 @@ const {
   sha256Text,
 } = require("./evidence-artifact");
 
-const API_VERSION = "FROZEN-v1";
+const API_VERSION = "FROZEN-v3";
+// Session/process/residue records are unchanged and must replay from archived runs.
+const RUNTIME_API_VERSION = "FROZEN-v1";
 const SESSION_SCHEMA = "workbench-live-e2e.authenticated-legacy-http-session.v1";
 const LOG_SNAPSHOT_SCHEMA = "workbench-live-e2e.launcher-log-tail.v1";
 const LOG_BOUNDARY_SCHEMA = "workbench-live-e2e.launcher-terminal-boundary.v1";
-const ARCHIVE_SCHEMA = "workbench-live-e2e.archive-save-evidence.v1";
+const ARCHIVE_SCHEMA = "workbench-live-e2e.archive-save-evidence.v3";
+const DISK_SCHEMA = "workbench-live-e2e.disk-save-evidence.v3";
 const RESIDUE_SCHEMA = "workbench-live-e2e.runtime-residue.v1";
 const AGENT_ENTER_COMMAND = "#func:_root.agentEnterResolvedSave()";
 const AGENT_ACTIONS = new Set([
@@ -129,7 +135,7 @@ function publicSessionEvidence(root, context) {
   });
   const evidence = {
     schema: SESSION_SCHEMA,
-    apiVersion: API_VERSION,
+    apiVersion: RUNTIME_API_VERSION,
     openedAt: new Date().toISOString(),
     pid: context.pid,
     httpPort: context.httpPort,
@@ -153,7 +159,7 @@ function publicSessionEvidence(root, context) {
 
 function verifySessionEvidenceEnvelope(evidence) {
   if (!isPlainObject(evidence) || evidence.schema !== SESSION_SCHEMA
-      || evidence.apiVersion !== API_VERSION || !Number.isInteger(evidence.pid) || evidence.pid < 1
+      || evidence.apiVersion !== RUNTIME_API_VERSION || !Number.isInteger(evidence.pid) || evidence.pid < 1
       || !Number.isInteger(evidence.httpPort) || evidence.httpPort < 1 || evidence.httpPort > 65535
       || !Number.isInteger(evidence.socketPort) || evidence.socketPort < 1 || evidence.socketPort > 65535
       || evidence.httpPort === evidence.socketPort
@@ -418,7 +424,7 @@ function attestAuthenticatedLauncherProcess(options) {
     contractFail("launcher_process_contract_mismatch", "launcher_identity",
       "actual process argv does not prove the authenticated legacy lifecycle contract");
   }
-  const artifact = { schema: "workbench-live-e2e.launcher-process-contract.v1", apiVersion: API_VERSION,
+  const artifact = { schema: "workbench-live-e2e.launcher-process-contract.v1", apiVersion: RUNTIME_API_VERSION,
     observedAt: new Date().toISOString(), pid: session.pid, processPath: path.resolve(observed.processPath),
     processStartUtcTicks: String(observed.processStartUtcTicks),
     commandLineSha256: sha256Text(commandLine), argvSha256: sha256Text(canonicalJson(argv)),
@@ -481,97 +487,201 @@ function lineBody(record) {
   return String(record && record.line || "").replace(/^\d{2}:\d{2}:\d{2}\.\d{3}\s+/, "");
 }
 
-function parseExactArchiveRecord(record, slot, jsonPath) {
-  const match = lineBody(record).match(
-    /^\[ArchiveTask\] Shadow saved: ([A-Za-z0-9_-]+) \((\d+) chars\) path=(.+)$/);
-  if (!match || match[1] !== slot || !samePath(match[3], jsonPath)) return null;
-  const characters = Number(match[2]);
-  if (!Number.isSafeInteger(characters) || characters < 1) return null;
-  return { lineNumber: record.lineNumber, offset: 0,
-    characters, path: path.resolve(match[3]) };
+// Keep business equality separate from checkpoint identity. During the
+// confirmation dialog the game clock may move. No other field is exempt.
+function diskEvidenceFromFile(file, slot, capturedAt) {
+  const { _store: binding, lastSaved, ...state } = file.data;
+  if (!isCommit(binding, slot)) {
+    contractFail("archive_disk_binding_missing", "archive_disk", "expected a bound Host JSON snapshot");
+  }
+  const clock = state.ext?.dayNight;
+  const flowMinutes = clock?.v === 1 && Number.isFinite(clock.flowMinutes) ? clock.flowMinutes : null;
+  if (flowMinutes != null) {
+    state.ext = { ...state.ext, dayNight: { ...clock } };
+    delete state.ext.dayNight.flowMinutes;
+  }
+  return { schema: DISK_SCHEMA, slot, binding: commitFields(binding),
+    baseDigest: binding.baseDigest, legacyStamp: binding.legacyStamp || null, flowMinutes,
+    businessSha256: sha256Text(canonicalJson(state)), path: file.path, sha256: file.sha256,
+    bytes: file.length, textCharacters: file.bytes.toString("utf8").length,
+    capturedAt: capturedAt || new Date().toISOString() };
 }
 
 function captureDiskSaveEvidence(options) {
   const slot = CloneSaveGuard.assertDedicatedSlot(options.slot);
-  const jsonPath = CloneSaveGuard.saveJsonPath(options.root, slot);
-  const file = readExactRegularFile(jsonPath, {
-    phase: "archive_disk", maximumBytes: 128 * 1024 * 1024,
-  });
-  const text = file.bytes.toString("utf8");
-  try { JSON.parse(text); } catch (error) {
-    contractFail("archive_disk_json_invalid", "archive_disk", error.message);
+  let file;
+  try { file = CloneSaveGuard.readExactSlot(options.root, slot, "archive_disk"); }
+  catch (error) { contractFail("archive_disk_json_invalid", "archive_disk", error.message); }
+  return diskEvidenceFromFile(file, slot, options.capturedAt);
+}
+
+function verifyDisk(disk, slot, expectedPath) {
+  if (!disk || disk.schema !== DISK_SCHEMA || disk.slot !== slot || !isCommit(disk.binding, slot)
+      || typeof disk.path !== "string" || !path.isAbsolute(disk.path) || !samePath(disk.path, expectedPath)
+      || !/^[A-F0-9]{64}$/.test(disk.baseDigest)
+      || (disk.legacyStamp !== null && !/^[A-F0-9]{64}$/.test(disk.legacyStamp))
+      || (disk.flowMinutes !== null && !Number.isFinite(disk.flowMinutes))
+      || !/^[0-9a-f]{64}$/.test(disk.businessSha256)
+      || !/^[0-9a-f]{64}$/.test(disk.sha256) || !Number.isSafeInteger(disk.bytes) || disk.bytes < 1
+      || !Number.isSafeInteger(disk.textCharacters) || disk.textCharacters < 1 || disk.textCharacters > disk.bytes
+      || !Number.isFinite(Date.parse(disk.capturedAt))) {
+    contractFail("archive_disk_evidence_mismatch", "archive_disk", "incomplete bound disk evidence");
   }
-  return { schema: "workbench-live-e2e.disk-save-evidence.v1", slot,
-    path: jsonPath, sha256: file.sha256, bytes: file.length, textCharacters: text.length,
-    capturedAt: options.capturedAt || new Date().toISOString() };
 }
 
-function exactSaveMarkerOccurrences(records, marker) {
-  const escaped = String(marker).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const pattern = new RegExp("(^|[\\s|])" + escaped + "(?=$|[\\s|])", "g");
-  const occurrences = [];
-  records.forEach((record) => {
-    const body = lineBody(record);
-    let match;
-    while ((match = pattern.exec(body)) !== null) {
-      occurrences.push({ lineNumber: record.lineNumber, offset: match.index + match[1].length });
-    }
-  });
-  return occurrences;
+function currentReceipts(records, slot) {
+  return records.filter(record => lineBody(record).startsWith("[ArchiveTask] Current JSON"))
+    .map(record => parseArchiveReceipt(record, slot));
 }
 
-function positionBefore(left, right) {
-  return left.lineNumber < right.lineNumber
-    || (left.lineNumber === right.lineNumber && left.offset < right.offset);
+// The Router publishes acceptance only after the AS2 response has passed
+// generation, operation, phase, coverage and current-commit checks. HUD frames
+// are sampled, so neither presence nor absence of a frame proves settlement.
+function verifyRouter(records, phase, disk, expectCommit) {
+  const events = records.filter(record => lineBody(record).startsWith("[Router] SAFEEXIT"));
+  const accepted = events.length === 1
+    && /^\[Router\] SAFEEXIT accepted phase=(save|check) elapsedMs=(0|[1-9]\d*) rev=([1-9]\d*)$/
+      .exec(lineBody(events[0]));
+  if (!accepted || accepted[1] !== phase || Number(accepted[2]) > 15000
+      || Number(accepted[3]) !== disk.binding.rev) {
+    contractFail("archive_router_acceptance_invalid", "archive_log",
+      "expected one current SAFEEXIT acceptance", { phase });
+  }
+  const proofs = currentReceipts(records, disk.slot);
+  if (Boolean(proofs.length) !== expectCommit || proofs.some(proof => !sameCommit(proof, proofs[0]))) {
+    contractFail("archive_save_record_count_invalid", "archive_log",
+      "unexpected or ambiguous SAFEEXIT commit", { phase, proofCount: proofs.length });
+  }
+  if (expectCommit && !sameCommit(proofs[0], disk.binding)) {
+    contractFail("archive_commit_mismatch", "archive_disk", "Host commit differs from the bound JSON");
+  }
+  if (proofs.some(proof => proof.lineNumber >= events[0].lineNumber)) {
+    contractFail("archive_save_order_invalid", "archive_log", "commit must precede Router acceptance");
+  }
+  return { archive: proofs[0], accepted: { lineNumber: events[0].lineNumber, offset: 0 } };
+}
+
+function archiveSaveEvidence(options) {
+  const records = recordsAfterTerminalBoundary(options.boundary, options.snapshot);
+  const slot = CloneSaveGuard.assertDedicatedSlot(options.slot);
+  const disk = options.diskEvidence;
+  verifyDisk(disk, slot, CloneSaveGuard.saveJsonPath(options.root, slot));
+  const { archive, accepted } = verifyRouter(records, "save", disk, true);
+  if (archive.kind !== "transition" || !/^[a-f0-9]{32}$/.test(archive.operationId)
+      || archive.rev < 2 || archive.attempt !== 1) {
+    contractFail("archive_save_record_count_invalid", "archive_log",
+      "the first SAFEEXIT phase requires attempt one of a transition");
+  }
+  const positions = { archive: { lineNumber: archive.lineNumber, offset: 0 }, accepted };
+  const value = { schema: ARCHIVE_SCHEMA, apiVersion: API_VERSION,
+    boundary: options.boundary, finalSnapshotSha256: options.snapshot.tailSha256,
+    positions, archive, disk };
+  value.evidenceSha256 = sha256Text(canonicalJson(value));
+  return value;
+}
+
+function isAutomaticSuccessor(before, after) {
+  return isPreviousCommit(after, before) && before.commitId !== after.commitId
+    && before.operationId !== after.operationId
+    && after.kind === "background" && after.attempt === 1 && after.operationId === after.commitId;
+}
+
+function verifyEvolution(previous, current, phase) {
+  verifyDisk(current, previous.slot, previous.path);
+  const before = previous.binding;
+  const after = { ...current.binding, baseDigest: current.baseDigest };
+  const same = sameCommit(before, after);
+  const valid = same
+    ? previous.sha256 === current.sha256 && previous.bytes === current.bytes
+      && previous.textCharacters === current.textCharacters && previous.baseDigest === current.baseDigest
+      && previous.flowMinutes === current.flowMinutes
+    : phase === "check"
+      ? isPreviousCommit(after, before) && after.kind === "transition" && after.attempt === 2
+        && after.operationId === before.operationId && after.commitId !== before.commitId
+        && previous.flowMinutes != null && current.flowMinutes != null && previous.flowMinutes !== current.flowMinutes
+      : isAutomaticSuccessor(before, after);
+  if (!valid || previous.businessSha256 !== current.businessSha256
+      || previous.legacyStamp !== current.legacyStamp || !same && previous.sha256 === current.sha256) {
+    contractFail("archive_revision_unlinked", "archive_disk",
+      "expected the exact revision or one proved checkpoint of the unchanged role", { phase });
+  }
+  return !same;
+}
+
+function verifyClosedExit(archive, firstSnapshot, closed) {
+  if (!closed || archive.finalSnapshotSha256 !== firstSnapshot.tailSha256) {
+    contractFail("archive_exit_missing", "archive_log", "missing or detached first-process exit evidence");
+  }
+  const tail = recordsAfterTerminalBoundary(createTerminalLogBoundary(firstSnapshot), closed.snapshot);
+  const changed = verifyEvolution(archive.disk, closed.disk, "check");
+  verifyRouter(tail, "check", closed.disk, changed);
+  return closed;
+}
+
+function captureClosedExit({ root, archive, firstSnapshot, sessionEvidence }) {
+  // EXIT_CONFIRM closes HTTP immediately. Before a restart can rotate the
+  // log, read the same file as /logs and prove its overlap with the live tail.
+  const file = readExactRegularFile(path.join(root, "logs", "launcher.log"),
+    { phase: "archive_log", maximumBytes: 128 * 1024 * 1024 });
+  const lines = new TextDecoder("utf-8", { fatal: true }).decode(file.bytes).split("\n")
+    .map(line => line.replace(/\r+$/, "")).filter(Boolean);
+  const snapshot = normalizeLogSnapshot({ success: true, total: lines.length, lines: lines.slice(-2000) },
+    2000, undefined, sessionEvidence);
+  const disk = captureDiskSaveEvidence({ root, slot: archive.disk.slot });
+  return verifyClosedExit(archive, firstSnapshot, { snapshot, disk });
+}
+
+// The authenticated startup decision describes the cold read even if a
+// background checkpoint has already replaced the head by the time we inspect it.
+function assertRestartAdmission(closed, boundary, ready) {
+  const prior = closed?.disk?.binding;
+  const attempt = ready?.expectedAttemptId;
+  if (!prior || typeof attempt !== "string" || !attempt || ready.enterRequestCount !== 1
+      || !ready.terminalSnapshot) {
+    contractFail("archive_restart_admission_missing", "archive_log", "missing authenticated restart readiness");
+  }
+  recordsAfterTerminalBoundary(boundary, ready.terminalSnapshot);
+  const { save } = assertRuntimeReadyStatus(ready.status, prior.slot, attempt);
+  if (!matchesAdmission(save, prior)) {
+    contractFail("archive_restart_admission_mismatch", "archive_log",
+      "the restarted process did not load the confirmed exit revision");
+  }
+}
+
+function verifyExitReadback({ archive, firstSnapshot, closed, restartBoundary, restartReady,
+  restartSnapshot, restartDisk }) {
+  verifyClosedExit(archive, firstSnapshot, closed);
+  assertRestartAdmission(closed, restartBoundary, restartReady);
+  recordsAfterTerminalBoundary(createTerminalLogBoundary(restartReady.terminalSnapshot), restartSnapshot);
+  const records = recordsAfterTerminalBoundary(restartBoundary, restartSnapshot);
+  const changed = verifyEvolution(closed.disk, restartDisk, "restart");
+  const receipts = currentReceipts(records, archive.disk.slot);
+  if (firstSnapshot.lifecycleId === restartSnapshot.lifecycleId
+      || firstSnapshot.sessionProcessStartUtcTicks === restartSnapshot.sessionProcessStartUtcTicks
+      || (changed && restartDisk.binding.commitId === archive.disk.binding.commitId)
+      || Boolean(receipts.length) !== changed
+      || receipts.some(receipt => !sameCommit(receipt, restartDisk.binding))
+      || records.some(record => lineBody(record).startsWith("[Router] SAFEEXIT"))) {
+    contractFail("archive_restart_unproven", "archive_log",
+      "readback needs a fresh session and an exact receipt for any automatic checkpoint");
+  }
+}
+
+function verifyCapturedArchive(options, evidence) {
+  const expected = archiveSaveEvidence(options);
+  if (canonicalJson(expected) !== canonicalJson(evidence)) {
+    contractFail("archive_evidence_invalid", "archive_log", "stored receipt does not replay the Host tail");
+  }
+  return expected;
 }
 
 function verifyArchiveSaveEvidence(options) {
-  const records = recordsAfterTerminalBoundary(options.boundary, options.snapshot);
-  const disk = options.diskEvidence || captureDiskSaveEvidence(options);
-  const current = captureDiskSaveEvidence(options);
-  if (canonicalJson(Object.assign({}, current, { capturedAt: disk.capturedAt }))
-      !== canonicalJson(disk)) {
+  const disk = captureDiskSaveEvidence({ ...options, capturedAt: options.diskEvidence?.capturedAt });
+  if (options.diskEvidence && canonicalJson(disk) !== canonicalJson(options.diskEvidence)) {
     contractFail("archive_disk_evidence_mismatch", "archive_disk",
       "disk save bytes no longer match captured evidence");
   }
-  const jsonPath = current.path;
-  const archiveRecords = records.filter((record) =>
-    lineBody(record).startsWith("[ArchiveTask] Shadow saved:"));
-  const archives = archiveRecords.map((record) =>
-    parseExactArchiveRecord(record, options.slot, jsonPath)).filter(Boolean);
-  const sv1 = exactSaveMarkerOccurrences(records, "sv:1");
-  const sv2 = exactSaveMarkerOccurrences(records, "sv:2");
-  const sv3 = exactSaveMarkerOccurrences(records, "sv:3");
-  if (archiveRecords.length !== 1 || archives.length !== 1
-      || sv1.length !== 1 || sv2.length !== 1 || sv3.length !== 0) {
-    contractFail("archive_save_record_count_invalid", "archive_log",
-      "fresh complete tail must contain only one exact target archive, sv:1, and sv:2", {
-        archiveRecordCount: archiveRecords.length, archiveCount: archives.length,
-        sv1Count: sv1.length, sv2Count: sv2.length, sv3Count: sv3.length,
-      });
-  }
-  if (archives[0].characters !== current.textCharacters) {
-    contractFail("archive_character_count_mismatch", "archive_disk",
-      "archive receipt character count does not match exact disk text");
-  }
-  const positions = { archive: { lineNumber: archives[0].lineNumber, offset: archives[0].offset },
-    sv1: sv1[0], sv2: sv2[0] };
-  const requiredOrder = options.requiredOrder || ["sv1", "sv2", "archive"];
-  if (!Array.isArray(requiredOrder) || requiredOrder.length !== 3
-      || new Set(requiredOrder).size !== 3
-      || requiredOrder.some((entry) => !["archive", "sv1", "sv2"].includes(entry))
-      || !positionBefore(positions[requiredOrder[0]], positions[requiredOrder[1]])
-      || !positionBefore(positions[requiredOrder[1]], positions[requiredOrder[2]])) {
-    contractFail("archive_save_order_invalid", "archive_log",
-      "archive/save markers do not satisfy the caller's exact production order", {
-        requiredOrder, positions,
-      });
-  }
-  const evidence = { schema: ARCHIVE_SCHEMA, apiVersion: API_VERSION,
-    boundary: options.boundary, finalSnapshotSha256: options.snapshot.tailSha256,
-    requiredOrder: requiredOrder.slice(), positions, archive: archives[0], disk: current };
-  evidence.evidenceSha256 = sha256Text(canonicalJson(evidence));
-  return evidence;
+  return archiveSaveEvidence({ ...options, diskEvidence: disk });
 }
 
 function queryLauncherCoreProcesses() {
@@ -807,7 +917,7 @@ function startLauncherCandidate(options) {
         stderrTail: String(result && result.stderr || "").slice(-2000) });
   }
   const identity = expectedIdentity;
-  return { schema: "workbench-live-e2e.launcher-start.v1", apiVersion: API_VERSION,
+  return { schema: "workbench-live-e2e.launcher-start.v1", apiVersion: RUNTIME_API_VERSION,
     startedAt: new Date().toISOString(), candidateIdentity: identity,
     candidateIdentitySha256: sha256Text(canonicalJson(identity)), cdpPort: options.cdpPort || null,
     script: { relativePath: "automation/start.ps1", sha256: scriptFile.sha256,
@@ -855,7 +965,7 @@ async function observeRuntimeResidue(options) {
   for (const port of ports) portStates.push({ port, open: await portProbe(port, 500) });
   const portsFile = path.isAbsolute(session.portsFile)
     ? session.portsFile : path.resolve(options.root, session.portsFile.replace(/\//g, path.sep));
-  const evidence = { schema: RESIDUE_SCHEMA, apiVersion: API_VERSION,
+  const evidence = { schema: RESIDUE_SCHEMA, apiVersion: RUNTIME_API_VERSION,
     observedAt: new Date().toISOString(),
     expectedPid: identity.pid, expectedProcessPath: expectedPath,
     pidAbsent: !processes.some((entry) => entry.pid === identity.pid),
@@ -872,7 +982,7 @@ async function observeRuntimeResidue(options) {
 
 function assertResidueSnapshotClean(evidence) {
   if (!isPlainObject(evidence) || evidence.schema !== RESIDUE_SCHEMA
-      || evidence.apiVersion !== API_VERSION || !Number.isFinite(Date.parse(evidence.observedAt))
+      || evidence.apiVersion !== RUNTIME_API_VERSION || !Number.isFinite(Date.parse(evidence.observedAt))
       || !Number.isInteger(evidence.expectedPid) || evidence.expectedPid < 1
       || typeof evidence.expectedProcessPath !== "string" || !path.isAbsolute(evidence.expectedProcessPath)
       || evidence.pidAbsent !== true || evidence.candidateProcessAbsent !== true
@@ -951,6 +1061,7 @@ function assertFreshAuthenticatedRestart(options) {
 module.exports = {
   AGENT_ENTER_COMMAND,
   API_VERSION,
+  RUNTIME_API_VERSION,
   ARCHIVE_SCHEMA,
   LOG_BOUNDARY_SCHEMA,
   LOG_SNAPSHOT_SCHEMA,
@@ -961,13 +1072,20 @@ module.exports = {
   assertResidueClean,
   assertResponseSucceeded,
   assertRuntimeReadyStatus,
+  assertRestartAdmission,
   attestAuthenticatedLauncherProcess,
   captureDiskSaveEvidence,
   createTerminalLogBoundary,
   normalizeLogSnapshot,
   observeRuntimeResidue,
   openAuthenticatedLegacyHttpSession,
-  parseExactArchiveRecord,
+  archiveSaveEvidence,
+  verifyCapturedArchive,
+  diskEvidenceFromFile,
+  captureClosedExit,
+  verifyExitReadback,
+  isAutomaticSuccessor,
+  DISK_SCHEMA,
   queryLauncherCoreProcesses,
   readCoreMvid,
   recordsAfterTerminalBoundary,

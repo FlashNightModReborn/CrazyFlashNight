@@ -57,9 +57,6 @@ namespace CF7Launcher.Tests.Diagnostic
                 .Embedding)]
         [InlineData(
             CF7Launcher.Guardian.GameLaunchFlow.State
-                .RepairPending)]
-        [InlineData(
-            CF7Launcher.Guardian.GameLaunchFlow.State
                 .WaitingGameReady)]
         [InlineData(
             CF7Launcher.Guardian.GameLaunchFlow.State

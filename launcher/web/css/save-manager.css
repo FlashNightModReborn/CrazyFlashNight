@@ -629,8 +629,7 @@ body:has(#modal-content.save-editor) #view-slots { visibility: hidden; }
 .recovery-actions { display: flex; justify-content: flex-end; gap: 10px; }
 #save-recovery .term-btn { min-height: 36px; padding: 6px 14px; }
 #recovery-continue:disabled { opacity: .55; }
-#recovery-continue[hidden], #recovery-notice[hidden] { display: none; }
-#recovery-notice { font-size: 13px; color: #91e8f5; }
+#recovery-continue[hidden] { display: none; }
 #save-actions .archive-danger {
   color: #ff9c90;
   border-color: rgba(232, 92, 74, 0.38);

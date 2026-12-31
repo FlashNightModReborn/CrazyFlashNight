@@ -73,15 +73,15 @@ class org.flashNight.arki.item.ItemUtilSnapshotTest {
             delete _root._saveExt.drugLoadout.future.unknownKey;
             _root.物品栏.背包.items[0].value = 1;
             _root.金钱 = 0;
-            _root.存档系统.dirtyMark = true;
+            org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
             check(ItemUtil.restorePlayerAssetSnapshot(snapshot),
                 "通用快照恢复返回精确成功");
             check(PersistedSnapshot.sameData(_root._saveExt.drugLoadout, expected),
                 "未来版本与未知字段按原持久化形状恢复");
             check(_root._saveExt.other == "keep" && _root.物品栏.背包.items[0].value == 2,
                 "恢复只覆盖受管字段并读回容器原数量");
-            check(_root.金钱 == 100 && _root.虚拟币 == 20 && !_root.存档系统.dirtyMark,
-                "全部读回成立后才恢复货币与旧 dirty");
+            check(_root.金钱 == 100 && _root.虚拟币 == 20 && _root.存档系统.dirtyMark === true,
+                "快照恢复货币，保留捕获快照后新增的待存状态");
             expected.slots[6].seq = 3;
             check(_root._saveExt.drugLoadout.slots[6].seq == 9,
                 "快照和恢复结果不与调用方后续修改共用引用");

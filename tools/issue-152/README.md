@@ -1,4 +1,6 @@
-# Issue #152 验收路线
+# Issue #152 历史验收路线
+
+> 以下五槽、购买记录和读回结论属于 2026-10-21 项目签收时的环境。请勿据此复位槽位或在现行存档上重放。当前工具仅核对归档种子，见文末。
 
 五个专用存档已放入当前游戏目录的 `saves`。修复已进入正式 runtime；手动查看时双击根目录的正式游戏入口 `CRAZYFLASHER7MercenaryEmpire.exe`，在启动器档案列表按下表角色名选择。发布及正式入口自动复验状态见[发布与自动验收记录](../../docs/issue-152-发布与自动验收-2026-10-21.md)。
 
@@ -131,26 +133,8 @@
 - `played-save-readback-final.json`：所有最终复核客户端正常退出后的生产 SOL / shadow 解析、schema、原档余额/数量、书中局次清除及既有文件保护核对。较早的同名无 final 收据另行保留。
 - `acceptance-status.json` 记录最终候选及固定开发入口。`tmp/issue-152-verification/summary.json` 是较早阶段收据，保留原候选和当时未完成项；不得用其旧哈希代表当前构建。
 
-开发者工具（在 resources 根目录执行）：
+## 归档核对
 
-```powershell
-# 只读检查冻结种子和当前验收档；交易后 unchangedSincePreparation=false 是正常的。
-node tools/issue-152/prepare-acceptance-saves.js --verify
+在 resources 根目录运行 `node tools/issue-152/prepare-acceptance-saves.js --verify`，仅比对本地历史包 `tmp/issue-152-acceptance/manifest.json` 和 `seeds/` 中五份初始种子的摘要与场景条件。没有历史包时该命令会明确失败。输出不证明当前角色状态、Host 导入成功或现场验收。
 
-# 仅首次建立：必须先正常退出游戏，目标有任何文件/SOL 就拒绝覆盖。
-node tools/issue-152/prepare-acceptance-saves.js --prepare
-
-# 仅准备后、首次游戏加载前的生产组件检查；需要 PowerShell 7 / .NET 10。
-pwsh -NoProfile -File tools/issue-152/verify-host-readback.ps1
-
-# 购物和返回均完成、游戏正常退出后；使用总索引中的最终候选 ID。
-pwsh -NoProfile -File tools/issue-152/verify-played-saves.ps1 -CandidateId '<最终候选 ID>'
-
-# 正式部署后的读回；每次使用新的输出名，不覆盖已有回执。
-pwsh -NoProfile -File tools/issue-152/verify-played-saves.ps1 -FormalRuntime -OutputName '<本轮唯一名称>.json'
-
-# 历史候选阶段的封包脚本；当前正式列车使用本次交付的新版归档。
-pwsh -NoProfile -File tools/issue-152/package-acceptance.ps1
-```
-
-没有自动复位或清理命令。测试后若需从头重验，保留当前档和故障证据，由开发者另建新的隔离槽；不能将冻结种子覆盖回已经产生差异的存档。
+当前工具停用 `--prepare` 和旧 SOL 读回、打包脚本。复核原签收过程需使用上方发布记录所列旧提交、旧运行时及隔离的历史材料。不得将旧种子覆盖到已游玩的槽位。仅运行离线边界测试可用 `node --test tools/issue-152/frozen-archive.test.js tools/issue-152/qualification-isolation-segment.test.js`。

@@ -124,13 +124,6 @@ function createRunDirectory(targetSlot) {
   return runDir;
 }
 
-function formatLocalTimestamp(value) {
-  const now = value || new Date();
-  const part = (number) => String(number).padStart(2, "0");
-  return now.getFullYear() + "-" + part(now.getMonth() + 1) + "-" + part(now.getDate())
-    + " " + part(now.getHours()) + ":" + part(now.getMinutes()) + ":" + part(now.getSeconds());
-}
-
 function validSave(data) {
   const player = data && data["0"];
   return !!data && data.version === "3.0" && !!data.lastSaved
@@ -265,13 +258,10 @@ function authorityDiskProjection(equipment) {
 }
 
 function captureDiskProjection(root, slot, source, equipment, materialIdentities) {
-  const file = Evidence.readExactRegularFile(CloneGuard.saveJsonPath(root, slot), {
-    phase: "disk_projection", maximumBytes: 128 * 1024 * 1024,
-  });
-  const text = file.bytes.toString("utf8");
-  let data;
-  try { data = JSON.parse(text); }
+  let file;
+  try { file = CloneGuard.readExactSlot(root, slot, "disk_projection"); }
   catch (error) { fail("disk_json_invalid", "disk_projection", error.message); }
+  const data = file.data;
   if (!validSave(data)) fail("disk_schema_invalid", "disk_projection", "target save schema is invalid");
   const record = sourceRecord(data, source);
   const persistedEquipment = diskEquipmentProjection(record);
@@ -286,7 +276,7 @@ function captureDiskProjection(root, slot, source, equipment, materialIdentities
       name: String(record.name), lastUpdate: Number(record.lastUpdate),
       valueSha256: Evidence.sha256Text(Evidence.canonicalJson(record.value)),
       recordSha256: Evidence.sha256Text(Evidence.canonicalJson(record)) };
-  return { sha256: file.sha256, bytes: file.length, textCharacters: text.length,
+  return { ...LauncherObservation.diskEvidenceFromFile(file, slot),
     semanticSha256: Evidence.sha256Text(Evidence.canonicalJson({
       equipment: persistedEquipment, materials: counts, persistedSource,
     })), equipment: persistedEquipment, materials: counts, persistedSource };
@@ -324,7 +314,7 @@ async function startLifecycle(args, preparation, expectedIdentity) {
     slot: preparation.targetSlot, timeoutMs: args.readyTimeoutMs, pollMs: args.pollMs,
     startBoundary, startResponse,
   });
-  return { identity, attemptId: ready.expectedAttemptId, session,
+  return { identity, attemptId: ready.expectedAttemptId, ready, session,
     sessionEvidence: session.evidence, processContract, cdpBinding, startBoundary };
 }
 
@@ -408,8 +398,7 @@ async function execute(args, lifecycle) {
           preparation = CloneGuard.prepareDedicatedClone({ root: ROOT, appData, runDir,
             ownedBaseRelative: OWNED_BASE_RELATIVE, seedSlot: args.seedSlot,
             targetSlot: args.targetSlot, lock, validateSeed: validSave,
-            transformJson(data) { data.lastSaved = formatLocalTimestamp(); return data; },
-            transformId: "equipment-clone-lastSaved-v2", validateTarget: validSave });
+            validateTarget: validSave });
           return { preparation, candidateBeforeClone };
         } catch (error) {
           try { CloneGuard.releaseCloneLock(lock); } catch (_releaseError) {}
@@ -515,10 +504,12 @@ async function execute(args, lifecycle) {
     const firstTranscriptClosed = firstTerminalCapture.transcript;
     state.observer = null;
     const firstSemantic = Protocol.verifyFirstTranscript(firstTranscriptClosed);
+    const safeBoundary = LauncherObservation.createTerminalLogBoundary(
+      await first.session.readTerminalLogSnapshot(2000));
     await controlStep(state, "safe_exit", {
       instructions: "Click Launcher native SAFEEXIT once and wait until the save reaches Done. Do not click confirm yet.",
       selectors: ["native SAFEEXIT"],
-      expectedIndependentEvidence: ["sv:1", "sv:2", "one exact archive"],
+      expectedIndependentEvidence: ["Current JSON transition", "SAFEEXIT accepted phase=save"],
     });
     let firstFinalLog = null;
     let firstDisk = null;
@@ -530,13 +521,13 @@ async function execute(args, lifecycle) {
         firstDisk = LauncherObservation.captureDiskSaveEvidence({ root: ROOT,
           slot: args.targetSlot });
         archiveEvidence = LauncherObservation.verifyArchiveSaveEvidence({ root: ROOT,
-          slot: args.targetSlot, boundary: first.startBoundary, snapshot: firstFinalLog,
-          diskEvidence: firstDisk, requiredOrder: ["sv1", "sv2", "archive"] });
+          slot: args.targetSlot, boundary: safeBoundary, snapshot: firstFinalLog,
+          diskEvidence: firstDisk });
       } catch (_error) { archiveEvidence = null; }
       if (!archiveEvidence) await new Promise((resolve) => setTimeout(resolve, args.pollMs));
     }
     if (!archiveEvidence) fail("archive_evidence_timeout", "safe_exit",
-      "SAFEEXIT did not produce one exact sv1/sv2/archive/disk closure");
+      "SAFEEXIT did not bind one Host transition and Router acceptance to the current disk revision");
     const afterCommitStable = await stableTargetSet(appData, args.targetSlot, args);
     const afterCommit = afterCommitStable.set;
     const diskAfterCommit = captureDiskProjection(ROOT, args.targetSlot,
@@ -548,6 +539,8 @@ async function execute(args, lifecycle) {
       expectedIndependentEvidence: ["authenticated first runtime exits", "no PID/port/credential residue"],
     });
     const afterSafeExitResidue = await waitForNoRuntime(first, args);
+    const closedExit = LauncherObservation.captureClosedExit({ root: ROOT,
+      archive: archiveEvidence, firstSnapshot: firstFinalLog, sessionEvidence: first.sessionEvidence });
     safeExitCompleted = true;
     lifecycle.checkpoint("first_captured");
 
@@ -557,6 +550,7 @@ async function execute(args, lifecycle) {
       restart: restart.identity, firstAttemptId: first.attemptId,
       restartAttemptId: restart.attemptId, firstSession: first.sessionEvidence,
       restartSession: restart.sessionEvidence });
+    LauncherObservation.assertRestartAdmission(closedExit, restart.startBoundary, restart.ready);
     state.observer = await attachPassiveObserver({ root: ROOT, runDir,
       observerId: "equipment-restart", cdpBinding: restart.cdpBinding,
       runtimeIdentity: restart.identity, timeoutMs: args.readyTimeoutMs, pollMs: args.pollMs });
@@ -582,7 +576,7 @@ async function execute(args, lifecycle) {
     const restartCheckpoint = Protocol.verifyRestartTranscript(restartTranscript, firstSemantic, {
       requireObserverDetached: false,
     });
-    const restartFinalLog = await waitForExactCloseReceipt(restart.session,
+    await waitForExactCloseReceipt(restart.session,
       restartCheckpoint.pairs.panelInstanceId, args, "restart_close");
     const restartTerminalCapture = await state.observer.terminalCapture(
       productionClosure, productionBinding, "restart", runId);
@@ -596,6 +590,11 @@ async function execute(args, lifecycle) {
     const diskAfterRestart = captureDiskProjection(ROOT, args.targetSlot,
       restartCheckpoint.readback.source, restartCheckpoint.readback.equipment.raw,
       [firstSemantic.candidateA, firstSemantic.candidateB]);
+    const restartFinalLog = await restart.session.readTerminalLogSnapshot(2000);
+    LauncherObservation.verifyExitReadback({ archive: archiveEvidence, firstSnapshot: firstFinalLog,
+      closed: closedExit, restartBoundary: restart.startBoundary, restartReady: restart.ready,
+      restartSnapshot: restartFinalLog,
+      restartDisk: diskAfterRestart });
     Protocol.verifyInventory(firstTranscriptClosed, restartTranscriptClosed,
       firstSemantic, restartSemantic);
     const shutdownRequestedAt = new Date().toISOString();
@@ -637,7 +636,7 @@ async function execute(args, lifecycle) {
           cdpBinding: first.cdpBinding, loadedProduction: firstLoadedProduction,
           startBoundary: first.startBoundary,
           finalLogSnapshot: firstFinalLog },
-        restart: { identity: restart.identity, attemptId: restart.attemptId,
+        restart: { identity: restart.identity, attemptId: restart.attemptId, ready: restart.ready,
           sessionEvidence: restart.sessionEvidence, processContract: restart.processContract,
           cdpBinding: restart.cdpBinding, loadedProduction: restartLoadedProduction,
           startBoundary: restart.startBoundary,
@@ -649,7 +648,7 @@ async function execute(args, lifecycle) {
       transcripts: { first: firstTranscriptClosed, restart: restartTranscriptClosed },
       persistence: { seedBegin: preparation.seedBegin, seedEnd,
         targetPrepared, afterCommit, afterRestart, diskInitial: initialDisk,
-        diskAfterCommit, diskAfterRestart, archiveEvidence, release,
+        diskAfterCommit, diskAfterRestart, archiveEvidence, closedExit, release,
         stability: { targetPrepared: targetPreparedStable,
           afterCommit: afterCommitStable, afterRestart: afterRestartStable } },
       residue: { afterSafeExit: afterSafeExitResidue, final: finalResidue },

@@ -128,13 +128,27 @@ function assertFrontdoorServiceContract(service, installer) {
     '_root.gameCommands["frontdoorEnterResolvedSave"]',
     "_root._bootstrapAttemptId",
     "_root.savePath",
-    "_root.notifyGameEntered();",
-    'baseResponse("create", "scene_ready"',
   ];
   for (const marker of required) {
     if (!service.includes(marker)) {
       throw new Error(`CharacterCreationService is missing frontdoor marker: ${marker}`);
     }
+  }
+  // The Host publishes scene_ready at reveal. AS2 must notify once, after
+  // checking the current attempt, slot and live actor in the SceneReady callback.
+  const ready = extractAssignedFunction(service, "function onSceneReady()", "onSceneReady");
+  const phase = ready.indexOf('_phase = "scene_ready";');
+  const notify = "_root.notifyGameEntered();";
+  const guards = ready.slice(0, phase);
+  if (phase < 0 || ready.indexOf(notify) < phase || ready.indexOf(notify) !== ready.lastIndexOf(notify)
+      || !guards.includes('_phase != "transitioning" || _sceneNotified')
+      || !guards.includes("_attemptId != String(_root._bootstrapAttemptId)")
+      || !guards.includes("_slotKey != String(_root.savePath)")
+      || !guards.includes('_kind == "create" && String(_root.当前关卡名) != "教学关卡"')
+      || !guards.includes("if (!hasLiveControlledHero()) return;")
+      || !guards.includes("_sceneNotified = true;")
+      || /baseResponse\s*\(\s*"create"\s*,\s*"scene_ready"/.test(service)) {
+    throw new Error("SceneReady must gate the single game-entry signal without an AS2 completion response");
   }
   const sceneReadySubscription = /EventBus\.getInstance\(\)\.subscribe\(\s*"SceneReady"\s*,\s*org\.flashNight\.neur\.Server\.CharacterCreationService\.onSceneReady\s*,\s*null\s*\);/;
   if (!sceneReadySubscription.test(service)) {

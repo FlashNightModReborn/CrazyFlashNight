@@ -3,20 +3,13 @@
 const fs = require("fs");
 const path = require("path");
 const CloneSaveGuard = require("../lib/clone-save-guard");
+const { slotsRoot } = require("../../cf7-agent/lib/harness-save-files");
 const SharedEvidence = require("../lib/evidence-artifact");
 const LauncherObservation = require("../lib/launcher-observation");
 const RuntimeGuard = require("../lib/runtime-guard");
 const { canonicalJson, fail, sha256Bytes, sha256Text } = require("./common");
 
 const OWNED_BASE_RELATIVE = path.join("tmp", "workbench-live-e2e", "kshop");
-const LAUNCHER_VERSION_MARKER = ".launcher-version-marker.json";
-
-function formatLocalSaveTimestamp(now) {
-  const value = now || new Date();
-  const part = (number) => String(number).padStart(2, "0");
-  return value.getFullYear() + "-" + part(value.getMonth() + 1) + "-" + part(value.getDate())
-    + " " + part(value.getHours()) + ":" + part(value.getMinutes()) + ":" + part(value.getSeconds());
-}
 
 function isValidSaveData(data) {
   if (!data || data.version !== "3.0" || !data.lastSaved) return false;
@@ -44,9 +37,9 @@ function assertNoLauncherBeforeMutation() {
 
 function artifactEntry(root, appData, filePath, kind) {
   const file = SharedEvidence.readExactRegularFile(filePath, {
-    phase: "save_universe", maximumBytes: 128 * 1024 * 1024,
+    phase: "save_universe", maximumBytes: 128 * 1024 * 1024, allowEmpty: kind === "save",
   });
-  const locator = kind === "json"
+  const locator = kind !== "sol"
     ? "root:" + path.relative(root, file.path).replace(/\\/g, "/")
     : "appdata:" + path.relative(appData, file.path).replace(/\\/g, "/");
   return { kind, locator, sha256: file.sha256, bytes: file.length,
@@ -55,7 +48,7 @@ function artifactEntry(root, appData, filePath, kind) {
 
 function isSaveUniverseJsonName(name, excludedTargetSlot) {
   const lower = String(name || "").toLowerCase();
-  return /\.json$/i.test(lower) && lower !== LAUNCHER_VERSION_MARKER
+  return /\.json$/i.test(lower) && !lower.startsWith(".")
     && lower !== (String(excludedTargetSlot || "") + ".json").toLowerCase();
 }
 
@@ -63,15 +56,37 @@ function captureSaveUniverse(rootValue, appDataValue, excludedTargetSlot, captur
   const root = SharedEvidence.assertExactDirectory(path.resolve(rootValue), "save_universe");
   const appData = SharedEvidence.assertExactDirectory(path.resolve(appDataValue), "save_universe");
   const saves = SharedEvidence.assertExactDirectory(path.join(root, "saves"), "save_universe");
+  const slots = slotsRoot(root);
+  const handoff = path.join(saves, ".runtime-handoff", excludedTargetSlot);
   const artifacts = [];
-  fs.readdirSync(saves, { withFileTypes: true }).forEach((entry) => {
-    const fullPath = path.join(saves, entry.name);
-    if (entry.isSymbolicLink()) fail("save_universe_reparse", "save_universe",
-      "saves/ contains a reparse entry", { fullPath });
-    if (entry.isFile() && isSaveUniverseJsonName(entry.name, excludedTargetSlot)) {
-      artifacts.push(artifactEntry(root, appData, fullPath, "json"));
+  // Cover sidecars, historical heads, old runtime copies and retirement
+  // receipts. Only the selected slot's own Host directories may be written.
+  const pending = [saves];
+  let saveEntries = 0;
+  const target = excludedTargetSlot.toLowerCase();
+  while (pending.length) {
+    const dir = pending.pop();
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (++saveEntries > 100000) fail("save_universe_unbounded", "save_universe",
+        "save directory exceeded its fixed traversal bound");
+      const fullPath = path.join(dir, entry.name);
+      const name = entry.name.toLowerCase();
+      if (entry.isSymbolicLink()) fail("save_universe_reparse", "save_universe",
+        "saves/ contains a reparse entry", { fullPath });
+      if (entry.isDirectory()) {
+        if (path.dirname(dir) === slots && name === target
+            && [".history", ".legacy-originals"].includes(path.basename(dir))) continue;
+        pending.push(fullPath);
+      } else if (entry.isFile()) {
+        const top = dir === saves || dir === slots;
+        if ((top && name === target + ".json")
+            || (dir === slots && name === ".writer.lock")
+            || (dir === handoff && name === "writer.lock")) continue;
+        const kind = top && isSaveUniverseJsonName(name, excludedTargetSlot) ? "json" : "save";
+        artifacts.push(artifactEntry(root, appData, fullPath, kind));
+      } else fail("save_universe_special", "save_universe", "invalid save file", { fullPath });
     }
-  });
+  }
   const sharedRoot = path.join(appData, "Macromedia", "Flash Player", "#SharedObjects");
   if (fs.existsSync(sharedRoot)) {
     SharedEvidence.assertExactDirectory(sharedRoot, "save_universe");
@@ -98,14 +113,14 @@ function captureSaveUniverse(rootValue, appDataValue, excludedTargetSlot, captur
     }
   }
   artifacts.sort((left, right) => left.locator.localeCompare(right.locator));
-  const payload = { schema: "workbench-live-e2e.kshop.save-universe.v1",
+  const payload = { schema: "workbench-live-e2e.kshop.save-universe.v2",
     root, appDataRoot: appData, excludedTargetSlot, artifacts };
   return Object.assign({}, payload, { capturedAt: capturedAt || new Date().toISOString(),
     setSha256: sha256Text(canonicalJson(payload)) });
 }
 
 function verifySaveUniverse(universe) {
-  if (!universe || universe.schema !== "workbench-live-e2e.kshop.save-universe.v1"
+  if (!universe || universe.schema !== "workbench-live-e2e.kshop.save-universe.v2"
       || !path.isAbsolute(String(universe.root || ""))
       || !path.isAbsolute(String(universe.appDataRoot || ""))
       || !/^cf7_agent_[A-Za-z0-9_-]+$/.test(String(universe.excludedTargetSlot || ""))
@@ -118,10 +133,13 @@ function verifySaveUniverse(universe) {
   if (canonicalJson(sorted) !== canonicalJson(universe.artifacts)
       || new Set(universe.artifacts.map((entry) => entry.locator.toLowerCase())).size
         !== universe.artifacts.length
-      || universe.artifacts.some((entry) => !entry || !["json", "sol"].includes(entry.kind)
-        || !/^(?:root|appdata):/.test(String(entry.locator || ""))
+      || universe.artifacts.some((entry) => !entry || !["json", "save", "sol"].includes(entry.kind)
+        || typeof entry.locator !== "string"
+        || !(entry.kind === "sol" ? /^appdata:[^\0\\]+\.sol$/i : /^root:saves\/[^\0\\]+$/).test(entry.locator)
+        || /(?:^|\/)\.{1,2}(?:\/|$)/.test(entry.locator)
+        || (entry.kind === "json" && !/^root:saves\/(?:slots-v1\/)?[^/]+\.json$/i.test(entry.locator))
         || !/^[a-f0-9]{64}$/.test(String(entry.sha256 || ""))
-        || !Number.isInteger(entry.bytes) || entry.bytes < 1
+        || !Number.isInteger(entry.bytes) || entry.bytes < (entry.kind === "save" ? 0 : 1)
         || entry.regularFile !== true || entry.exactRealPath !== true)) {
     fail("save_universe_invalid", "save_universe", "save/SOL universe entries are malformed");
   }
@@ -143,7 +161,7 @@ function assertSaveUniverseInvariant(begin, end) {
       || begin.setSha256 !== end.setSha256
       || canonicalJson(begin.artifacts) !== canonicalJson(end.artifacts)) {
     fail("save_universe_collateral_changed", "save_universe",
-      "a non-target save JSON or owned SOL changed during the KShop journey");
+      "a protected save file or owned SOL changed during the journey");
   }
   return { setSha256: end.setSha256, artifactCount: end.artifacts.length };
 }
@@ -182,6 +200,10 @@ async function startGenericRuntime(root, args, preparation, expectedIdentity) {
     timeoutMs: args.cloneBaselineTimeoutMs, stableMs: args.cloneBaselineStableMs,
     pollMs: args.pollMs,
   });
+  if (!CloneSaveGuard.soleSlotJson(baseline.set, preparation.targetSlot, "current")) {
+    fail("clone_baseline_unbound", "clone_snapshot",
+      "runtime readiness requires one committed role in the Host save directory");
+  }
   return { session, sessionEvidence: session.evidence, identity, processContract,
     launch, ready, baseline, cdpBinding, startBoundary };
 }
@@ -203,13 +225,6 @@ async function openGenericRuntime(root, args, runDir) {
         const cloneOptions = { root, appData, runDir,
           ownedBaseRelative, seedSlot: args.seedSlot, targetSlot: args.slot, lock,
           validateSeed: isValidSaveData, validateTarget: isValidSaveData };
-        if (args.preserveSeedBytes !== true) {
-          cloneOptions.transformJson = function(data) {
-            data.lastSaved = formatLocalSaveTimestamp();
-            return data;
-          };
-          cloneOptions.transformId = "kshop-clone-lastSaved-v1";
-        }
         const preparation = CloneSaveGuard.prepareDedicatedClone(cloneOptions);
         return { preparation, collateralBefore, candidateEvidence };
       } catch (error) {
@@ -272,7 +287,6 @@ module.exports = {
   assertSaveUniverseInvariant,
   captureSaveUniverse,
   cleanupAuthenticatedPartialStart,
-  formatLocalSaveTimestamp,
   isValidSaveData,
   isSaveUniverseJsonName,
   openGenericRuntime,

@@ -20,6 +20,7 @@ namespace CF7Launcher.Tests.Tasks
             public bool Ready = true;
             public bool SendSucceeds = true;
             public bool BindingCurrent = true;
+            public long CurrentGeneration = Generation;
 
             public Harness(int timeoutMs = 1000)
             {
@@ -34,7 +35,7 @@ namespace CF7Launcher.Tests.Tasks
                     {
                         return BindingCurrent
                             && panel == Panel
-                            && generation == Generation;
+                            && generation == CurrentGeneration;
                     },
                     timeoutMs);
                 Task.SetPostToWeb(
@@ -757,6 +758,132 @@ namespace CF7Launcher.Tests.Tasks
 
         private static JObject StashTakeResult() => new JObject { ["success"] = true,
             ["accepted"] = new JArray(new JObject { ["entryId"] = "stash.store.1.e1", ["quantity"] = 3 }), ["blocked"] = new JArray() };
+
+        [Fact]
+        public void StashClose_RebindsOnlyTheOriginalQueryAndRejectsLateWrite()
+        {
+            using var h = new Harness();
+            h.Task.HandleWebRequest("stashTake", StashRequest("stashTake"));
+            int oldId = h.Flash[0].Value<int>("callId");
+            h.Task.OnWorkbenchPanelClosed(Panel);
+            h.Task.ClearPending();
+            Assert.Equal("needs_reconcile", h.Task.WriteState);
+            h.CurrentGeneration++;
+            var old = CommonResponse(oldId, "stashTake", "stash.test.1", true);
+            old["v"] = 2;
+            old["data"] = StashTakeResult();
+            h.Task.HandleFlashResponse(old, null);
+            Assert.Empty(h.Web);
+
+            var refresh = Request("inboxSnapshot", "refresh.rebound");
+            refresh["payload"]["sessionGeneration"] = h.CurrentGeneration;
+            h.Task.HandleWebRequest("inboxSnapshot", refresh);
+            var snapshot = InboxSnapshotResponse(h.Flash[1].Value<int>("callId"));
+            snapshot["sessionGeneration"] = h.CurrentGeneration;
+            h.Task.HandleFlashResponse(snapshot, null);
+            var hint = Assert.IsType<JObject>(Assert.Single(h.Web)["recovery"]);
+            Assert.Equal(4, hint.Count);
+            Assert.Equal("stashTake", hint.Value<string>("command"));
+            Assert.Equal("stash.test.1", hint.Value<string>("operationId"));
+            Assert.Equal("stash.store.1", hint.Value<string>("storeId"));
+            Assert.Equal(5, hint.Value<int>("expectedRevision"));
+            Assert.Equal("needs_reconcile", h.Task.WriteState);
+
+            var blocked = StashRequest("stashTake");
+            blocked["callId"] = "blocked.new.panel";
+            blocked["payload"]["sessionGeneration"] = h.CurrentGeneration;
+            blocked["payload"]["operationId"] = "stash.other";
+            h.Task.HandleWebRequest("stashTake", blocked);
+            Assert.True(JToken.DeepEquals(hint, h.Web[1]["recovery"]));
+            Assert.Equal(2, h.Flash.Count);
+            var query = StashRequest("stashQuery");
+            query["payload"]["sessionGeneration"] = h.CurrentGeneration;
+            h.Task.HandleWebRequest("stashQuery", query);
+            var answer = StashAnswer(h.Flash[2], "committed");
+            answer["sessionGeneration"] = h.CurrentGeneration;
+            h.Task.HandleFlashResponse(answer, null);
+            Assert.Equal("idle", h.Task.WriteState);
+            Assert.Equal("committed", h.Web[2]["data"].Value<string>("state"));
+        }
+
+        [Theory]
+        [InlineData("query")]
+        [InlineData("expectedRevision")]
+        [InlineData("storeId")]
+        [InlineData("operationId")]
+        public void StashRejectsOtherRecoveryIdentitiesBeforeSend(string mismatch)
+        {
+            using var h = new Harness();
+            h.Task.HandleWebRequest("stashTake", StashRequest("stashTake"));
+            h.Task.ClearPending();
+            string command = mismatch == "query" ? "query" : "stashQuery";
+            var query = command == "query" ? Request("query","cross.version") : StashRequest(command);
+            query["payload"]["operationId"] = "stash.test.1";
+            if (mismatch == "expectedRevision") query["payload"]["expectedRevision"] = 4;
+            if (mismatch == "storeId" || mismatch == "operationId") query["payload"][mismatch] = "other";
+            h.Task.HandleWebRequest(command, query);
+            Assert.Single(h.Flash);
+            Assert.Equal("operation_mismatch", Assert.Single(h.Web).Value<string>("error"));
+            Assert.Equal("needs_reconcile", h.Task.WriteState);
+        }
+
+        [Fact]
+        public void StashLateQuery_CannotReleaseTheNextWrite()
+        {
+            using var h = new Harness();
+            h.Task.HandleWebRequest("stashTake", StashRequest("stashTake"));
+            var pending = CommonResponse(h.Flash[0].Value<int>("callId"), "stashTake", "stash.test.1", false);
+            pending["v"] = 2;
+            pending["error"] = "commit_pending";
+            h.Task.HandleFlashResponse(pending, null);
+            Assert.True(Assert.Single(h.Web).Value<bool>("requiresReconcile"));
+
+            var query = StashRequest("stashQuery");
+            h.Task.HandleWebRequest("stashQuery", query);
+            h.Task.HandleFlashResponse(StashAnswer(h.Flash[1], "stale"), null);
+            Assert.Equal("needs_reconcile", h.Task.WriteState);
+            Assert.True(h.Web[1].Value<bool>("requiresReconcile"));
+            query["callId"] = "proof.late";
+            h.Task.HandleWebRequest("stashQuery", query);
+            query["callId"] = "proof.exact";
+            h.Task.HandleWebRequest("stashQuery", query);
+            h.Task.HandleFlashResponse(StashAnswer(h.Flash[3], "not_committed"), null);
+            Assert.Equal("idle", h.Task.WriteState);
+
+            query["callId"] = "proof.web.loss";
+            h.Task.HandleWebRequest("stashQuery", query);
+            Assert.Equal(4, h.Flash.Count);
+            Assert.Equal("not_committed", h.Web[3]["data"].Value<string>("state"));
+            Assert.Equal("proof.web.loss", h.Web[3].Value<string>("callId"));
+
+            var next = StashRequest("stashTake");
+            next["callId"] = "new.write";
+            next["payload"]["operationId"] = "stash.test.2";
+            h.Task.HandleWebRequest("stashTake", next);
+            h.Task.HandleFlashResponse(StashAnswer(h.Flash[2], "committed"), null);
+            Assert.Equal("write_pending", h.Task.WriteState);
+            Assert.Equal(4, h.Web.Count);
+        }
+
+        [Fact]
+        public void StashOfflineBeforeSubmission_DoesNotCreateAWriteOrAReceipt()
+        {
+            using var h = new Harness { Ready = false };
+            h.Task.HandleWebRequest("stashTake", StashRequest("stashTake"));
+            Assert.Empty(h.Flash);
+            Assert.Equal("not_submitted", Assert.Single(h.Web).Value<string>("error"));
+            Assert.Equal("idle", h.Task.WriteState);
+        }
+
+        private static JObject StashAnswer(JObject query, string state)
+        {
+            var response = CommonResponse(query.Value<int>("callId"), "stashQuery", "stash.test.1", true);
+            response["v"] = 2;
+            var data = new JObject { ["success"] = true, ["state"] = state };
+            if (state == "committed") data["result"] = StashTakeResult();
+            response["data"] = data;
+            return response;
+        }
 
         private static JObject StashRequest(string command)
         {

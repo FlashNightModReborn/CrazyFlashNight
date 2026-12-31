@@ -416,5 +416,152 @@ test('a newer revision created during save is saved once and closes successfully
     assert.strictEqual(saveCount(harness.state), 2);
 });
 
+test('host reports an unsent cart without polling or losing the draft', () => {
+    const harness = createHarness([{idx:0,qty:1}], {save:() => ({success:false,error:'not_sent'})});
+    beginAutosave(harness);
+    harness.run();
+    assert.strictEqual(saveCount(harness.state), 1);
+    assert.strictEqual(harness.state.bulkCalls, 0);
+    assert.strictEqual(harness.state.failures[0].error, 'not_sent');
+    assert.strictEqual(harness.coordinator.debugState().dirty, true);
+    assert.strictEqual(harness.coordinator.debugState().canEditCart, true);
+});
+
+for (const cmd of ['checkoutCommit','claim','claimBatch']) {
+    test(cmd+' settles an exact unsent Host response without requesting an absent receipt', () => {
+        for (const explicit of [true,false]) {
+            const calls = [], results = [];
+            const coordinator = new Runtime.KShopWriteCoordinator({
+                request(name, payload, callback) { calls.push({name, callback}); },
+                getPurchasedToken:() => 'shop.recovery.1'
+            });
+            coordinator.open();
+            const done = result => results.push(result);
+            const fp = 'kpr1.0123456789abcdef.0';
+            if (cmd === 'checkoutCommit') coordinator.checkout('cart.1', done);
+            if (cmd === 'claim') coordinator.claim(0, fp, done);
+            if (cmd === 'claimBatch') coordinator.claimBatch('kcb.unsent.1', [fp], done);
+            const answer = {success:false,error:'not_sent'};
+            if (!explicit) answer.cause='timeout';
+            calls[0].callback(Runtime.KShopProtocol.sanitizeResponse(cmd, {}, answer, {}), undefined, 'web.trade.1');
+            assert.deepStrictEqual(calls.map(x => x.name), explicit ? [cmd] : [cmd, 'bulkQuery']);
+            assert.deepStrictEqual(results, explicit ? [answer] : []);
+            assert.strictEqual(coordinator.debugState().canStartWrite, explicit);
+        }
+    });
+}
+
+for (const cmd of ['checkoutCommit','claim','claimBatch']) {
+    test(cmd+' refreshes a stale local rejection without inventing a transaction receipt', () => {
+        const calls = [], applied = [], results = [];
+        const coordinator = new Runtime.KShopWriteCoordinator({
+            request(name, payload, callback) { calls.push({name, callback}); },
+            getPurchasedToken:() => 'shop.recovery.1',
+            applyBulkSnapshot:snapshot => applied.push(snapshot)
+        });
+        coordinator.open();
+        const done = result => results.push(result);
+        const fp = 'kpr1.0123456789abcdef.0';
+        if (cmd === 'checkoutCommit') coordinator.checkout('cart.1', done);
+        if (cmd === 'claim') coordinator.claim(0, fp, done);
+        if (cmd === 'claimBatch') coordinator.claimBatch('kcb.stale.1', [fp], done);
+        const rejection = {success:false,error:'stale_state',cause:'not_sent'};
+        calls[0].callback(Runtime.KShopProtocol.sanitizeResponse(cmd, {}, rejection, {}), undefined, 'web.trade.1');
+        assert.deepStrictEqual(calls.map(x => x.name), [cmd, 'bulkQuery']);
+        calls[1].callback({success:false,error:'disconnected'});
+        assert.strictEqual(coordinator.debugState().reconcileBlocked, true);
+        assert.strictEqual(coordinator.debugState().canStartWrite, false);
+        assert.strictEqual(coordinator.retryReconcile(), true);
+        assert.deepStrictEqual(calls.map(x => x.name), [cmd, 'bulkQuery', 'bulkQuery']);
+        calls[2].callback(bulk());
+        assert.deepStrictEqual(results, [rejection]);
+        assert.strictEqual(applied.length, 1);
+        assert.strictEqual(coordinator.debugState().canStartWrite, true);
+    });
+}
+
+test('a near-match stale rejection cannot release a dispatched claim', () => {
+    for (const extra of [{cause:'timeout'}, {cause:'not_sent',clientSynthetic:true}, {}]) {
+        const calls = [];
+        const coordinator = new Runtime.KShopWriteCoordinator({
+            request(name, payload, callback) { calls.push({name, callback}); },
+            getPurchasedToken:() => 'shop.recovery.1'
+        });
+        coordinator.open();
+        coordinator.claim(0, 'kpr1.0123456789abcdef.0', () => assert.fail('still waiting for proof'));
+        calls[0].callback({success:false,error:'stale_state',...extra}, undefined, 'web.trade.1');
+        calls[1].callback(bulk());
+        assert.strictEqual(coordinator.debugState().reconcileBlocked, true);
+        assert.strictEqual(coordinator.debugState().canStartWrite, false);
+    }
+});
+
+for (const cmd of ['checkoutCommit','claim','claimBatch']) for (const status of ['confirmed','not_committed']) {
+    test(cmd+' timeout requires original transaction proof before '+status, () => {
+        const calls = [], applied = [], results = [];
+        const coordinator = new Runtime.KShopWriteCoordinator({
+            request(name, payload, callback) { calls.push({name, callback}); },
+            getPurchasedToken:() => 'shop.recovery.1',
+            applyBulkSnapshot:snapshot => applied.push(snapshot)
+        });
+        coordinator.open();
+        const done = result => results.push(result);
+        const fp = 'kpr1.0123456789abcdef.0';
+        if (cmd === 'checkoutCommit') coordinator.checkout('cart.1', done);
+        if (cmd === 'claim') coordinator.claim(0, fp, done);
+        if (cmd === 'claimBatch') coordinator.claimBatch('kcb.timeout.1', [fp], done);
+        assert.strictEqual(calls[0].name, cmd);
+        calls[0].callback({success:false, error:'timeout'}, undefined, 'web.trade.1');
+        const proof = {cmd, status, callId:'web.trade.1'};
+        for (const value of [
+            {success:false,error:'commit_pending'}, bulk(),
+            {...bulk(),settlement:{...proof, callId:'web.trade.other'}},
+            {...bulk(),settlement:{...proof, cmd:cmd === 'claim' ? 'claimBatch' : 'claim'}},
+            {...bulk(),settlement:{...proof, status:'unknown'}},
+            {...bulk(),settlement:{...proof, saveId:'private'}}
+        ]) {
+            const probe = calls[calls.length-1];
+            assert.strictEqual(probe.name, 'bulkQuery');
+            probe.callback(value);
+            assert.strictEqual(coordinator.debugState().reconcileBlocked, true);
+            assert.strictEqual(coordinator.debugState().canStartWrite, false);
+            assert.strictEqual(coordinator.markCartChanged(), false);
+            assert.strictEqual(coordinator.claim(0, fp, done), false);
+            assert.strictEqual(applied.length + results.length, 0);
+            assert.strictEqual(coordinator.retryReconcile(), true);
+        }
+        const probe = calls[calls.length-1];
+        const verified = Runtime.KShopProtocol.sanitizeResponse('bulkQuery', {}, {...bulk(),settlement:proof}, {});
+        assert.deepStrictEqual(verified.settlement, proof);
+        probe.callback(verified);
+        probe.callback(verified);
+        assert.strictEqual(applied.length, 1);
+        assert.strictEqual(results.length, 1);
+        assert.strictEqual(results[0].success, status === 'confirmed');
+        if (status === 'not_committed') assert.strictEqual(results[0].error, 'not_committed');
+        assert.strictEqual(coordinator.debugState().canStartWrite, true);
+        assert.deepStrictEqual(calls.filter(call => call.name !== 'bulkQuery').map(call => call.name), [cmd]);
+    });
+}
+
+test('confirmed charge with deferred catalog needs one callback and only reads', () => {
+    const calls = [], results = [];
+    const coordinator = new Runtime.KShopWriteCoordinator({
+        request(name, payload, callback) { calls.push({name, callback}); },
+        getPurchasedToken:() => 'shop.recovery.1'
+    });
+    coordinator.open();
+    coordinator.claim(0,'kpr1.0123456789abcdef.0', result => results.push(result));
+    calls[0].callback({success:true,refreshDeferred:true,purchasedToken:'shop.recovery.2'},undefined,'web.claim.1');
+    assert.strictEqual(results.length,1);
+    calls[1].callback({success:false,error:'disconnected'});
+    assert.strictEqual(coordinator.debugState().reconcileBlocked,true);
+    assert.strictEqual(coordinator.retryReconcile(),true);
+    calls[2].callback(bulk());
+    assert.strictEqual(results.length,1);
+    assert.strictEqual(coordinator.debugState().canStartWrite,true);
+    assert.deepStrictEqual(calls.map(call => call.name),['claim','bulkQuery','bulkQuery']);
+});
+
 process.stdout.write(`KShop recovery tests: ${passed} passed, ${failed} failed\n`);
 if (failed) process.exitCode = 1;

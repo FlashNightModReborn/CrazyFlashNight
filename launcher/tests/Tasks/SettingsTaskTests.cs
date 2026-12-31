@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
+using AuthorityHarness = CF7Launcher.Tests.Tasks.SettingsAuthorityTaskTests.Harness;
 using CF7Launcher.Config;
 using CF7Launcher.Guardian;
 using CF7Launcher.Tasks;
@@ -39,15 +40,14 @@ namespace CF7Launcher.Tests.Tasks
 
             public UserPrefs ReopenPrefs() => new UserPrefs(prefsDirectory, prefsDirectory);
 
-            public Harness(int timeoutMs = 10000, bool sendResult = true)
+            public Harness()
             {
                 Prefs = new UserPrefs(prefsDirectory, prefsDirectory);
                 Task = new SettingsTask(
-                    delegate { return true; },
-                    delegate(string payload) { Flash.Add(payload); return sendResult; },
+                    () => true,
+                    payload => { Flash.Add(payload); return true; },
                     Prefs,
-                    delegate { return SaveResult; },
-                    timeoutMs);
+                    () => SaveResult);
                 Task.SetPostToWeb(delegate(string json) { Web.Add(JObject.Parse(json)); });
                 Assert.True(Task.BindPanelInstance(PanelInstance));
             }
@@ -64,11 +64,6 @@ namespace CF7Launcher.Tests.Tasks
                 });
                 if (Flash.Count == 0) return null;
                 return JObject.Parse(Flash[Flash.Count - 1].TrimEnd('\0'));
-            }
-
-            public void CaptureWebPosts()
-            {
-                Task.SetPostToWeb(delegate(string json) { Web.Add(JObject.Parse(json)); });
             }
 
             public void Dispose()
@@ -103,6 +98,7 @@ namespace CF7Launcher.Tests.Tasks
                 Assert.Equal("panel_resp", web.Value<string>("type"));
                 Assert.Equal("settings", web.Value<string>("domain"));
                 Assert.Equal("settings.instance.1", web.Value<string>("panelInstanceId"));
+                Assert.Equal("blocked_by_context", (string)web["writeAdmission"]);
                 Assert.True(web["hostPrefs"].Value<bool>("introEnabled"));
                 Assert.False(web["hostPrefs"].Value<bool>("sfxEnabled"));
                 Assert.Equal("compact", web["hostPrefs"].Value<string>("mapDisplayPreference"));
@@ -160,82 +156,54 @@ namespace CF7Launcher.Tests.Tasks
             }
         }
 
-        [Fact]
-        public void Apply_RequiresSchemaTwoAndAllThirtySixUniqueKeys_AndPerformanceZeroOrOne()
+        [Theory]
+        [InlineData("apply")]
+        [InlineData("save")]
+        [InlineData("preview")]
+        [InlineData("reconcile")]
+        public void SettingsCommandsNeverFallBackToFlatFlashWrites(string command)
         {
-            using (var h = new Harness())
+            using var h = new Harness();
+            var payload = new JObject { ["v"] = 1 };
+            if (command == "apply")
             {
-                JObject payload = ApplyPayload();
-                JObject sent = h.Send("apply", payload);
-                Assert.NotNull(sent);
-                Assert.Equal("settingsApply", sent.Value<string>("action"));
-                Assert.Equal(2, sent.Value<int>("keySchemaVersion"));
-                Assert.Equal(36, ((JArray)sent["keys"]).Count);
-                Assert.Equal(1, sent["settings"].Value<int>("性能等级上限"));
-                JObject applied = SnapshotResponse(sent.Value<int>("callId"));
-                applied["operation"] = "apply";
-                applied["applied"] = true;
-                applied["durable"] = true;
-                applied["migrationPending"] = false;
-                h.Task.HandleFlashResponse(applied, delegate { });
-                Assert.True(Assert.Single(h.Web).Value<bool>("applied"));
-
-                using (var duplicate = new Harness())
-                {
-                    JObject invalid = ApplyPayload();
-                    invalid["keys"][35]["keyCode"] = invalid["keys"][34]["keyCode"];
-                    Assert.Null(duplicate.Send("apply", invalid));
-                    Assert.Equal("invalid_payload", Assert.Single(duplicate.Web).Value<string>("error"));
-                }
-                using (var missingSchema = new Harness())
-                {
-                    JObject invalid = ApplyPayload();
-                    invalid.Remove("keySchemaVersion");
-                    Assert.Null(missingSchema.Send("apply", invalid));
-                    Assert.Equal("invalid_payload",
-                        Assert.Single(missingSchema.Web).Value<string>("error"));
-                }
-                using (var wrongSchema = new Harness())
-                {
-                    JObject invalid = ApplyPayload();
-                    invalid["keySchemaVersion"] = 1;
-                    Assert.Null(wrongSchema.Send("apply", invalid));
-                    Assert.Equal("invalid_payload",
-                        Assert.Single(wrongSchema.Web).Value<string>("error"));
-                }
-                using (var legacyPerformance = new Harness())
-                {
-                    JObject invalid = ApplyPayload();
-                    invalid["settings"]["性能等级上限"] = 2;
-                    Assert.Null(legacyPerformance.Send("apply", invalid));
-                    Assert.Equal("invalid_payload", Assert.Single(legacyPerformance.Web).Value<string>("error"));
-                }
-                foreach (int enterCode in new[] { 13, 108 })
-                {
-                    using (var enterRejected = new Harness())
-                    {
-                        JObject invalid = ApplyPayload();
-                        invalid["keys"][0]["keyCode"] = enterCode;
-                        Assert.Null(enterRejected.Send("apply", invalid));
-                        Assert.Equal("invalid_payload", Assert.Single(enterRejected.Web).Value<string>("error"));
-                    }
-                    using (var enterLegacy = new Harness())
-                    {
-                        JObject snapSent = enterLegacy.Send("snapshot", new JObject { ["v"] = 1 });
-                        JObject snapResp = SnapshotResponse(snapSent.Value<int>("callId"));
-                        snapResp["keys"][0]["keyCode"] = enterCode;
-                        enterLegacy.Task.HandleFlashResponse(snapResp, delegate { });
-                        enterLegacy.Web.Clear();
-
-                        JObject apply = ApplyPayload();
-                        apply["keys"][0]["keyCode"] = enterCode;
-                        JObject sentApply = enterLegacy.Send("apply", apply, "web.settings.2");
-                        Assert.Equal(2, enterLegacy.Flash.Count);
-                        Assert.Equal("settingsApply", sentApply.Value<string>("action"));
-                        Assert.Equal(enterCode, sentApply["keys"][0].Value<int>("keyCode"));
-                    }
-                }
+                payload = ApplyPayload();
+                payload["settings"]["levelUpPolicy"] = "immediate";
             }
+            if (command == "preview")
+            {
+                payload["globalVolume"] = 80;
+                payload["bgmVolume"] = 60;
+                payload["sample"] = "none";
+            }
+            Assert.Null(h.Send(command, payload));
+            Assert.Empty(h.Flash);
+            Assert.Equal("protocol_mismatch", (string)Assert.Single(h.Web)["error"]);
+            Assert.Null(h.Task.ChangeForTests.Phase);
+            Assert.False(h.Task.HasUnresolvedAuthority);
+        }
+
+        [Theory]
+        [InlineData("duplicate")]
+        [InlineData("missing_schema")]
+        [InlineData("wrong_schema")]
+        [InlineData("performance")]
+        public void InvalidApplyIsRejectedBeforeDispatch(string fault)
+        {
+            using var h = new AuthorityHarness();
+            h.Snapshot();
+            var payload = h.ApplyPayload();
+            switch (fault)
+            {
+                case "duplicate": payload["keys"][35]["keyCode"] = payload["keys"][34]["keyCode"]; break;
+                case "missing_schema": payload.Remove("keySchemaVersion"); break;
+                case "wrong_schema": payload["keySchemaVersion"] = 1; break;
+                case "performance": payload["settings"]["性能等级上限"] = 2; break;
+            }
+            h.Request("apply", payload, "web.invalid");
+            Assert.Single(h.Flash);
+            Assert.Equal("invalid_payload", (string)h.LastWeb()["error"]);
+            Assert.Null(h.Record());
         }
 
         [Fact]
@@ -553,74 +521,81 @@ namespace CF7Launcher.Tests.Tasks
         [InlineData(true)]
         public void FailedApplySnapshotCannotBypassDurabilityContract(bool durable)
         {
-            using (var h = new Harness())
+            using var h = new AuthorityHarness();
+            h.Snapshot();
+            h.Request("apply", h.ApplyPayload(), "web.apply");
+            h.Reply(h.LastFlash(), "apply", durable, mutate: r => {
+                r["success"] = false;
+                r["outcome"]["error"] = "save_failed";
+            });
+            var web = h.LastWeb();
+            Assert.False((bool)web["success"]);
+            if (durable)
             {
-                JObject sent = h.Send("apply", ApplyPayload());
-                JObject response = SnapshotResponse(sent.Value<int>("callId"));
-                response["operation"] = "apply";
-                response["success"] = false;
-                response["applied"] = true;
-                response["durable"] = durable;
-                response["needsSaveRetry"] = true;
-                response["error"] = "save_failed";
-                h.Task.HandleFlashResponse(response, delegate { });
-                JObject web = Assert.Single(h.Web);
-                Console.WriteLine("constructed apply contradiction: success=false durable=" + durable
-                    + " acceptedError=" + web.Value<string>("error")
-                    + " reconcile=" + web.Value<bool?>("requiresReconcile"));
-                Assert.Equal(durable ? "malformed_response" : "save_failed", web.Value<string>("error"));
-                if (durable) Assert.True(web.Value<bool>("requiresReconcile"));
+                // Even an admitted archive cannot make a contradictory game reply authoritative.
+                Assert.Equal("delivery_unknown", (string)web["error"]);
+                Assert.True((bool)web["requiresReconcile"]);
+                Assert.Equal("Unknown", h.Record());
             }
+            else
+            {
+                Assert.Equal("AppliedUnconfirmed", h.Record());
+                Assert.Equal("save_failed", (string)web["outcome"]["error"]);
+                Assert.True((bool)web["state"]["needsSaveRetry"]);
+                Assert.False((bool)web["requiresReconcile"]);
+            }
+            Assert.False(h.OrdinaryWrite());
+        }
+
+        [Theory]
+        [InlineData("apply")]
+        [InlineData("save")]
+        public void FlatSuccessCannotSettleAnAuthorityWrite(string command)
+        {
+            using var h = new AuthorityHarness();
+            h.Snapshot();
+            h.Request("apply", h.ApplyPayload(), "web.apply");
+            if (command == "save")
+            {
+                h.Reply(h.LastFlash(), "apply", false);
+                h.Request("save", new JObject { ["v"] = 1 }, "web.save");
+            }
+            var write = h.LastFlash();
+            Assert.Equal(2, (int)write["v"]);
+            var old = SnapshotResponse((int)write["callId"]);
+            old["operation"] = command;
+            old["applied"] = true;
+            old["durable"] = true;
+            old["needsSaveRetry"] = false;
+            h.Task.HandleFlashResponse(old, null);
+            var web = h.LastWeb();
+            Assert.False((bool)web["success"]);
+            Assert.Equal("delivery_unknown", (string)web["error"]);
+            Assert.True((bool)web["requiresReconcile"]);
+            Assert.Equal("Unknown", h.Record());
+            Assert.Equal((string)write["operationToken"], h.Task.ChangeForTests.Operation);
+            Assert.Equal("hold", (string)h.LastFlash()["admission"]);
         }
 
         [Fact]
-        public void MalformedSuccessfulApply_IsRejectedBeforeWebAdoption()
+        public void SaveDeliveryUnknownRetainsTheAttemptInsteadOfReapplying()
         {
-            using (var h = new Harness())
-            {
-                JObject sent = h.Send("apply", ApplyPayload());
-                h.Task.HandleFlashResponse(new JObject
-                {
-                    ["task"] = "settings_response",
-                    ["callId"] = sent.Value<int>("callId"),
-                    ["success"] = true,
-                    ["v"] = 1,
-                    ["operation"] = "apply",
-                    ["applied"] = true,
-                    ["durable"] = true,
-                    ["migrationPending"] = false
-                }, delegate { });
-                JObject web = Assert.Single(h.Web);
-                Assert.False(web.Value<bool>("success"));
-                Assert.Equal("malformed_response", web.Value<string>("error"));
-                Assert.True(web.Value<bool>("requiresReconcile"));
-            }
-        }
-
-        [Fact]
-        public void DeliveryUnknownWrite_RequiresAuthorityReconcileWhilePreviewDoesNot()
-        {
-            using (var write = new Harness(10000, false))
-            {
-                Assert.NotNull(write.Send("save", new JObject { ["v"] = 1 }));
-                JObject response = Assert.Single(write.Web);
-                Assert.Equal("delivery_unknown", response.Value<string>("error"));
-                Assert.True(response.Value<bool>("requiresReconcile"));
-            }
-
-            using (var preview = new Harness(10000, false))
-            {
-                Assert.NotNull(preview.Send("preview", new JObject
-                {
-                    ["v"] = 1,
-                    ["globalVolume"] = 80,
-                    ["bgmVolume"] = 60,
-                    ["sample"] = "none"
-                }));
-                JObject response = Assert.Single(preview.Web);
-                Assert.Equal("delivery_unknown", response.Value<string>("error"));
-                Assert.Null(response["requiresReconcile"]);
-            }
+            using var h = new AuthorityHarness();
+            h.Snapshot();
+            h.Request("apply", h.ApplyPayload(), "web.apply");
+            var apply = h.LastFlash();
+            h.Reply(apply, "apply", false);
+            h.SendResult = false;
+            h.Request("save", new JObject { ["v"] = 1 }, "web.save");
+            var web = h.LastWeb();
+            Assert.Equal("delivery_unknown", (string)web["error"]);
+            Assert.True((bool)web["requiresReconcile"]);
+            Assert.Equal("Unknown", h.Record());
+            Assert.Equal((string)apply["operationToken"], h.Task.ChangeForTests.Operation);
+            Assert.NotEqual((string)apply["saveAttemptId"], h.Task.ChangeForTests.Attempt);
+            Assert.Equal(h.Task.ChangeForTests.Attempt, (string)web["outcome"]["saveAttemptId"]);
+            Assert.Single(h.Flash, m => (string)m["action"] == "settingsApply");
+            Assert.Single(h.Flash, m => (string)m["action"] == "settingsSave");
         }
 
         [Fact]
@@ -792,204 +767,188 @@ namespace CF7Launcher.Tests.Tasks
             }
         }
 
-        [Fact]
-        public void TimedOutWrite_BlocksFurtherWritesUntilAuthoritativeSnapshot()
+        [Theory]
+        [InlineData("timeout")]
+        [InlineData("close")]
+        [InlineData("detach")]
+        public void UnknownWriteSurvivesReplacementAndSnapshotsUntilExactReconciliation(string reason)
         {
-            using (var h = new Harness(100))
+            using var h = new AuthorityHarness(timeout: reason == "timeout" ? 500 : 10000);
+            var read = new JObject { ["v"] = 1 };
+            h.Snapshot();
+            JObject oldRead = null;
+            if (reason != "timeout")
             {
-                Assert.NotNull(h.Send("apply", ApplyPayload(), "web.settings.timeout"));
-                Assert.True(SpinWait.SpinUntil(delegate { return h.Web.Count == 1; }, 2000));
-                Assert.Equal("timeout", h.Web[0].Value<string>("error"));
-                Assert.True(h.Web[0].Value<bool>("requiresReconcile"));
-
-                int flashCount = h.Flash.Count;
-                h.Send("save", new JObject { ["v"] = 1 }, "web.settings.after-timeout");
-                Assert.Equal(flashCount, h.Flash.Count);
-                Assert.Equal("reconcile_required", h.Web[1].Value<string>("error"));
-                Assert.True(h.Web[1].Value<bool>("requiresReconcile"));
-
-                JObject snapshot = h.Send("snapshot", new JObject { ["v"] = 1 },
-                    "web.settings.reconcile");
-                Assert.Equal(2, h.Flash.Count);
-                h.Task.HandleFlashResponse(
-                    SnapshotResponse(snapshot.Value<int>("callId")), delegate { });
-                Assert.True(h.Web[2].Value<bool>("success"));
-
-                h.Send("save", new JObject { ["v"] = 1 }, "web.settings.after-reconcile");
-                Assert.Equal(3, h.Flash.Count);
+                h.Request("snapshot", read, "web.old");
+                oldRead = h.LastFlash();
             }
+            h.Request("apply", h.ApplyPayload(), "web.apply");
+            var apply = h.LastFlash();
+            if (reason == "timeout")
+            {
+                Assert.True(SpinWait.SpinUntil(() => (string)h.LastWeb()["callId"] == "web.apply", 5000));
+                Assert.Equal("timeout", (string)h.LastWeb()["error"]);
+                Assert.True((bool)h.LastWeb()["requiresReconcile"]);
+            }
+            else if (reason == "close")
+            {
+                Assert.True(h.Task.HandleAuthoritativePanelClosed("settings.A"));
+            }
+            else h.Task.ClearPending();
+
+            Assert.Equal("Unknown", h.Record());
+            Assert.True(h.Task.BindPanelInstance("settings.B"));
+            int posted = h.Web.Count;
+            if (oldRead != null) h.Reply(oldRead, "snapshot", false);
+            Assert.Equal(posted, h.Web.Count);
+            int sent = h.Flash.Count;
+            h.Request("save", read, "web.after");
+            Assert.Equal(sent, h.Flash.Count);
+            Assert.Equal("reconcile_required", (string)h.LastWeb()["error"]);
+            Assert.Equal("settings.B", (string)h.LastWeb()["panelInstanceId"]);
+
+            h.Snapshot("web.current");
+            var fresh = h.LastWeb();
+            Assert.True((bool)fresh["success"]);
+            Assert.True((bool)fresh["requiresReconcile"]);
+            Assert.Equal("blocked_by_operation", (string)fresh["writeAdmission"]);
+            Assert.Equal("settings.B", (string)fresh["panelInstanceId"]);
+            h.Request("save", read, "web.after.read");
+            Assert.Equal(sent + 1, h.Flash.Count);
+            Assert.False(h.OrdinaryWrite());
+
+            Assert.True(h.Publish(apply));
+            h.Request("reconcile", read, "web.query");
+            var query = h.LastFlash();
+            Assert.Equal("settingsReconcile", (string)query["action"]);
+            Assert.Equal((string)apply["operationToken"], (string)query["operationToken"]);
+            Assert.Equal((string)apply["saveAttemptId"], (string)query["saveAttemptId"]);
+            h.Reply(query, "reconcile", true, publish: false);
+            Assert.Equal("Confirmed", h.Record());
+            Assert.Equal("release", (string)h.LastFlash()["admission"]);
+            h.Gate(h.LastFlash(), true);
+            Assert.True(h.OrdinaryWrite());
+            Assert.Single(h.Flash, m => (string)m["action"] == "settingsApply");
+            Assert.DoesNotContain(h.Flash, m => (string)m["action"] == "settingsSave");
         }
 
         [Fact]
-        public void UnknownWriteLatch_SurvivesCloseAndRebindUntilValidSnapshot()
+        public void SnapshotIssuedBeforeAmbiguousActionCannotClearItsEpoch()
         {
-            using (var h = new Harness())
-            {
-                JObject apply = h.Send("apply", ApplyPayload(), "web.settings.ambiguous");
-                h.Task.SetPostToWeb(null);
-                h.Task.HandleFlashResponse(new JObject
-                {
-                    ["task"] = "settings_response",
-                    ["callId"] = apply.Value<int>("callId"),
-                    ["success"] = false,
-                    ["v"] = 1,
-                    ["operation"] = "apply",
-                    ["error"] = "apply_ambiguous",
-                    ["requiresReconcile"] = true
-                }, delegate { });
-                Assert.Empty(h.Web);
+            using var h = new Harness();
+            var payload = new JObject { ["v"] = 1 };
+            var old = h.Send("snapshot", payload, "web.old");
+            var action = h.Send("try_revive", payload, "web.action");
+            h.Task.HandleFlashResponse(new JObject {
+                ["task"] = "settings_response", ["callId"] = action["callId"], ["v"] = 1,
+                ["operation"] = "try_revive", ["success"] = false, ["error"] = "revive_asset_ambiguous"
+            }, null);
+            Assert.True((bool)h.Web[0]["requiresReconcile"]);
+            h.Task.HandleFlashResponse(SnapshotResponse((int)old["callId"]), null);
+            Assert.True((bool)h.Web[1]["success"]);
+            Assert.True((bool)h.Web[1]["requiresReconcile"]);
+            h.Send("try_revive", payload, "web.blocked");
+            Assert.Equal(2, h.Flash.Count);
+            Assert.Equal("reconcile_required", (string)h.Web[2]["error"]);
 
-                Assert.True(h.Task.HandleAuthoritativePanelClosed(h.PanelInstance));
-                h.PanelInstance = "settings.instance.2";
-                Assert.True(h.Task.BindPanelInstance(h.PanelInstance));
-                h.CaptureWebPosts();
-                int flashCount = h.Flash.Count;
-
-                h.Send("save", new JObject { ["v"] = 1 }, "web.settings.after-rebind");
-                Assert.Equal(flashCount, h.Flash.Count);
-                Assert.Equal("reconcile_required", h.Web[0].Value<string>("error"));
-                Assert.Equal(h.PanelInstance, h.Web[0].Value<string>("panelInstanceId"));
-
-                JObject snapshot = h.Send("snapshot", new JObject { ["v"] = 1 },
-                    "web.settings.rebind-snapshot");
-                h.Task.HandleFlashResponse(
-                    SnapshotResponse(snapshot.Value<int>("callId")), delegate { });
-                Assert.True(h.Web[1].Value<bool>("success"));
-                Assert.Equal(h.PanelInstance, h.Web[1].Value<string>("panelInstanceId"));
-
-                h.Send("save", new JObject { ["v"] = 1 },
-                    "web.settings.after-rebind-reconcile");
-                Assert.Equal(flashCount + 2, h.Flash.Count);
-            }
-        }
-
-        [Fact]
-        public void InFlightWriteClearedByDetach_RequiresSnapshotAfterRebind()
-        {
-            using (var h = new Harness())
-            {
-                Assert.NotNull(h.Send("apply", ApplyPayload(),
-                    "web.settings.in-flight"));
-                Assert.Single(h.Flash);
-
-                h.Task.ClearPending();
-                h.PanelInstance = "settings.instance.after-detach";
-                Assert.True(h.Task.BindPanelInstance(h.PanelInstance));
-                int flashCount = h.Flash.Count;
-
-                h.Send("save", new JObject { ["v"] = 1 },
-                    "web.settings.after-detach");
-                Assert.Equal(flashCount, h.Flash.Count);
-                JObject rejected = Assert.Single(h.Web);
-                Assert.Equal("reconcile_required", rejected.Value<string>("error"));
-                Assert.True(rejected.Value<bool>("requiresReconcile"));
-                Assert.Equal(h.PanelInstance,
-                    rejected.Value<string>("panelInstanceId"));
-
-                JObject snapshot = h.Send("snapshot", new JObject { ["v"] = 1 },
-                    "web.settings.detach-snapshot");
-                h.Task.HandleFlashResponse(
-                    SnapshotResponse(snapshot.Value<int>("callId")), delegate { });
-                Assert.True(h.Web[1].Value<bool>("success"));
-
-                h.Send("save", new JObject { ["v"] = 1 },
-                    "web.settings.after-detach-reconcile");
-                Assert.Equal(flashCount + 2, h.Flash.Count);
-            }
-        }
-
-        [Fact]
-        public void SnapshotIssuedBeforeAmbiguousWrite_CannotClearNewReconcileEpoch()
-        {
-            using (var h = new Harness())
-            {
-                JObject oldSnapshot = h.Send("snapshot", new JObject { ["v"] = 1 },
-                    "web.settings.old-snapshot");
-                JObject apply = h.Send("apply", ApplyPayload(),
-                    "web.settings.epoch-write");
-                Assert.Equal(2, h.Flash.Count);
-
-                h.Task.HandleFlashResponse(new JObject
-                {
-                    ["task"] = "settings_response",
-                    ["callId"] = apply.Value<int>("callId"),
-                    ["success"] = false,
-                    ["v"] = 1,
-                    ["operation"] = "apply",
-                    ["error"] = "apply_ambiguous",
-                    ["requiresReconcile"] = true
-                }, delegate { });
-                Assert.True(h.Web[0].Value<bool>("requiresReconcile"));
-
-                h.Task.HandleFlashResponse(
-                    SnapshotResponse(oldSnapshot.Value<int>("callId")), delegate { });
-                Assert.True(h.Web[1].Value<bool>("success"));
-                Assert.True(h.Web[1].Value<bool>("requiresReconcile"));
-                int flashCount = h.Flash.Count;
-
-                h.Send("save", new JObject { ["v"] = 1 },
-                    "web.settings.after-old-snapshot");
-                Assert.Equal(flashCount, h.Flash.Count);
-                Assert.Equal("reconcile_required", h.Web[2].Value<string>("error"));
-
-                JObject newSnapshot = h.Send("snapshot", new JObject { ["v"] = 1 },
-                    "web.settings.new-snapshot");
-                h.Task.HandleFlashResponse(
-                    SnapshotResponse(newSnapshot.Value<int>("callId")), delegate { });
-                Assert.Null(h.Web[3]["requiresReconcile"]);
-                h.Send("save", new JObject { ["v"] = 1 },
-                    "web.settings.after-new-snapshot");
-                Assert.Equal(flashCount + 2, h.Flash.Count);
-            }
-        }
-
-        [Fact]
-        public void FailedStaleStateAuthoritySnapshotRemainsOrdinaryUnappliedFailure()
-        {
-            using (var h = new Harness())
-            {
-                JObject sent = h.Send("apply", ApplyPayload());
-                JObject response = SnapshotResponse(sent.Value<int>("callId"));
-                response["operation"] = "apply";
-                response["success"] = false;
-                response["applied"] = false;
-                response["revision"] = 7;
-                response["error"] = "stale_state";
-                h.Task.HandleFlashResponse(response, delegate { });
-                JObject web = Assert.Single(h.Web);
-                Assert.Equal("stale_state", web.Value<string>("error"));
-                Assert.False(web.Value<bool>("applied"));
-                Assert.Equal(7, web.Value<int>("revision"));
-                Assert.Null(web["requiresReconcile"]);
-                Assert.Equal(response["keys"], web["keys"]);
-            }
+            var fresh = h.Send("snapshot", payload, "web.fresh");
+            h.Task.HandleFlashResponse(SnapshotResponse((int)fresh["callId"]), null);
+            Assert.Null(h.Web[3]["requiresReconcile"]);
+            h.Send("try_revive", payload, "web.new.action");
+            Assert.Equal(4, h.Flash.Count);
+            Assert.Null(h.Task.ChangeForTests.Phase);
         }
 
         [Theory]
-        [InlineData(0)][InlineData(1)][InlineData(2)][InlineData(3)][InlineData(4)][InlineData(5)]
-        [InlineData(6)][InlineData(7)][InlineData(8)][InlineData(9)][InlineData(10)]
-        public void RecheckFailureResponseShapeDoesNotThrowOrLoseUnknownWrite(int shape)
+        [InlineData("stale_state")]
+        [InlineData("stale_revision")]
+        [InlineData("invalid_settings")]
+        [InlineData("missing_applied")]
+        [InlineData("missing_revision")]
+        [InlineData("object_applied")]
+        [InlineData("text_key_schema")]
+        [InlineData("text_success")]
+        [InlineData("empty_keys")]
+        [InlineData("missing_keys_after_apply")]
+        [InlineData("durable_failed_save")]
+        [InlineData("object_error")]
+        public void RecheckFailureResponseShapeDoesNotThrowOrLoseUnknownWrite(string shape)
         {
-            using(var h=new Harness()){
-                var sent=h.Send("apply",ApplyPayload());var r=SnapshotResponse(sent.Value<int>("callId"));
-                r["operation"]="apply";r["success"]=false;r["applied"]=false;r["error"]="stale_state";
-                bool malformed=shape>=3;
-                if(shape==1)r.Remove("applied");
-                if(shape==2){r=new JObject{["task"]="settings_response",["v"]=1,["callId"]=sent["callId"],["success"]=false,["operation"]="apply",["applied"]=false,["error"]="invalid_settings"};}
-                if(shape==3)r.Remove("revision");
-                if(shape==4)r["applied"]=new JObject{["bogus"]=true};
-                if(shape==5)r["keySchemaVersion"]="2";
-                if(shape==6)r["success"]="false";
-                if(shape==7)r["keys"]=new JArray();
-                if(shape==8){r["applied"]=true;r["durable"]=false;r["needsSaveRetry"]=true;r["error"]="save_failed";r.Remove("keys");r.Remove("keySchemaVersion");}
-                if(shape==9){r["applied"]=true;r["durable"]=true;r["needsSaveRetry"]=false;r["error"]="save_failed";}
-                if(shape==10)r["error"]=new JObject{["text"]="stale_state"};
-                Exception e=Record.Exception(()=>h.Task.HandleFlashResponse(r,delegate{}));Assert.Null(e);
-                var response=Assert.Single(h.Web);
-                Assert.Equal(malformed?"malformed_response":shape==2?"invalid_settings":"stale_state",response.Value<string>("error"));
-                if(malformed){Assert.True(response.Value<bool>("requiresReconcile"));h.Web.Clear();h.Send("save",new JObject{["v"]=1},"after.bad");Assert.Equal("reconcile_required",Assert.Single(h.Web).Value<string>("error"));}
+            using var h = new AuthorityHarness();
+            h.Snapshot();
+            h.Request("apply", h.ApplyPayload(), "web.apply");
+            var request = h.LastFlash();
+            JToken expectedKeys = null;
+            void Mutate(JObject r)
+            {
+                var state = (JObject)r["state"];
+                var snapshot = (JObject)r["snapshot"];
+                var outcome = (JObject)r["outcome"];
+                if (shape is "missing_keys_after_apply" or "durable_failed_save")
+                {
+                    if (shape == "missing_keys_after_apply")
+                    {
+                        snapshot.Remove("keys");
+                        snapshot.Remove("keySchemaVersion");
+                    }
+                    else outcome["durable"] = true;
+                    return;
+                }
+                outcome["applyState"] = "not_applied";
+                outcome["applied"] = false;
+                outcome["attemptState"] = "not_sent";
+                outcome["resolution"] = "not_applied";
+                outcome["error"] = shape == "stale_revision" ? shape : "stale_state";
+                state["revision"] = 7;
+                snapshot["revision"] = 7;
+                state["stateToken"] = "base.fixture";
+                state["needsSaveRetry"] = false;
+                expectedKeys = snapshot["keys"].DeepClone();
+                switch (shape)
+                {
+                    case "invalid_settings":
+                        outcome["error"] = shape;
+                        r["state"] = r["snapshot"] = JValue.CreateNull();
+                        r["warnings"] = new JArray("current_authority_unavailable");
+                        break;
+                    case "missing_applied": outcome.Remove("applied"); break;
+                    case "missing_revision": snapshot.Remove("revision"); break;
+                    case "object_applied": outcome["applied"] = new JObject(); break;
+                    case "text_key_schema": snapshot["keySchemaVersion"] = "2"; break;
+                    case "text_success": r["success"] = "false"; break;
+                    case "empty_keys": snapshot["keys"] = new JArray(); break;
+                    case "object_error": outcome["error"] = new JObject { ["text"] = "stale_state" }; break;
+                }
             }
+            var error = Record.Exception(() => h.Reply(request, "apply", false, mutate: Mutate));
+            Assert.Null(error);
+            var web = h.LastWeb();
+            Assert.False((bool)web["success"]);
+            if (shape is "stale_state" or "stale_revision" or "invalid_settings")
+            {
+                Assert.Equal(shape, (string)web["outcome"]["error"]);
+                Assert.False((bool)web["outcome"]["applied"]);
+                Assert.False((bool)web["requiresReconcile"]);
+                Assert.Equal("NotApplied", h.Record());
+                if (shape is "stale_state" or "stale_revision")
+                {
+                    Assert.Equal(7, (int)web["state"]["revision"]);
+                    Assert.Equal(36, ((JArray)web["snapshot"]["keys"]).Count);
+                    Assert.True(JToken.DeepEquals(expectedKeys, web["snapshot"]["keys"]));
+                }
+                Assert.True(h.OrdinaryWrite());
+                return;
+            }
+            Assert.Equal("Unknown", h.Record());
+            Assert.True((bool)web["requiresReconcile"]);
+            Assert.Equal("delivery_unknown", (string)web["error"]);
+            Assert.Equal((string)request["saveAttemptId"], h.Task.ChangeForTests.Attempt);
+            int sent = h.Flash.Count;
+            h.Request("save", new JObject { ["v"] = 1 }, "web.blocked");
+            Assert.Equal(sent, h.Flash.Count);
+            Assert.Equal("reconcile_required", (string)h.LastWeb()["error"]);
         }
+
         private static JObject ApplyPayload()
         {
             var keys = new JArray();

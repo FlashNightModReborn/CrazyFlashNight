@@ -2,12 +2,13 @@
 "use strict";
 
 const fs = require("fs");
+const { readExactSlot } = require("./lib/clone-save-guard");
 const path = require("path");
 const LauncherObservation = require("./lib/launcher-observation");
 const SharedEvidence = require("./lib/evidence-artifact");
 const {
   LIVE_SLOT_RE, assertSafeSeed, assertSafeSlot, atomicWriteJson, canonicalJson,
-  fail, sha256Bytes, sha256Text, sleep, timestampId,
+  fail, sha256Text, sleep, timestampId,
 } = require("./kshop/common");
 const { TranscriptWriter, attachPassiveObserver } = require("./kshop/cdp-passive-observer");
 const {
@@ -36,7 +37,7 @@ function parseArgs(argv) {
   const args = { candidateRoot: null, seedSlot: DEFAULT_SEED_SLOT, slot: DEFAULT_TARGET_SLOT,
     allowReadOnlyLiveSeed: false, readyTimeoutMs: 180000, operatorTimeoutMs: 180000,
     pollMs: 200, cloneBaselineTimeoutMs: 30000, cloneBaselineStableMs: 2000,
-    preserveSeedBytes: true, ownedBaseRelative: OWNED_RELATIVE, scenario: "merc", rank: 0, expectedTotal: 0, help: false };
+    ownedBaseRelative: OWNED_RELATIVE, scenario: "merc", rank: 0, expectedTotal: 0, help: false };
   function take(index, flag) {
     const value = argv[index + 1];
     if (!value || value.startsWith("--")) usage(flag + " requires a value");
@@ -92,7 +93,7 @@ function printHelp() {
     "",
     "--scenario merc|monster|mixed|calibrated|uncalibrated|hidden selects a ready Host plan, never a random reroll.",
     "--rank 1..10 and --expected-total 1..32 constrain a prepared native fixture (missing branch fails explicitly).",
-    "The live seed is copied byte-for-byte to a dedicated cf7_agent_* slot.",
+    "The source stays read-only. A dedicated cf7_agent_* slot imports its business snapshot.",
     "Positive selection/confirm uses CDP Input trusted browser clicks; the only direct Bridge",
     "message is a non-writing retired-card adversarial probe that must fail before Flash.",
   ].join("\n"));
@@ -108,9 +109,7 @@ function exactRunDirectory(slot) {
 }
 
 function exactSave(slot) {
-  const filePath = path.join(ROOT, "saves", slot + ".json");
-  const bytes = fs.readFileSync(filePath);
-  return { path: filePath, bytes, length: bytes.length, sha256: sha256Bytes(bytes) };
+  return readExactSlot(ROOT, slot);
 }
 
 function messageOf(event) {
@@ -470,8 +469,8 @@ async function main(argv) {
   try {
     writeStage(runDir, "launching_candidate", { seedSlot: args.seedSlot, targetSlot: args.slot });
     runtime = await openGenericRuntime(ROOT, args, runDir);
-    if (runtime.preparation.transformId !== "exact-byte-copy") {
-      fail("arena_clone_not_exact", "clone_prepare", "Arena P5 requires an exact-byte save clone");
+    if (runtime.preparation.transformId !== "business-snapshot-v1") {
+      fail("arena_clone_not_exact", "clone_prepare", "Arena P5 requires an independent business snapshot");
     }
     report.candidate = { buildIdentity: runtime.identity.buildIdentity,
       payloadClosureSha256: runtime.identity.payloadClosureSha256, pid: runtime.identity.pid,
@@ -528,8 +527,10 @@ async function main(argv) {
       fail("arena_seed_changed", "seed_invariant", "real save seed changed during clone E2E");
     }
     report.seedInvariant = { unchanged: true, sha256: seedAfter.sha256, bytes: seedAfter.length };
-    report.targetAfter = (() => { const value = exactSave(args.slot); return {
-      path: value.path, sha256: value.sha256, bytes: value.length }; })();
+    const target = exactSave(args.slot);
+    if (!target.data._store) fail("arena_target_unbound", "clone_snapshot",
+      "the dedicated role lost its Host checkpoint");
+    report.targetAfter = { path: target.path, sha256: target.sha256, bytes: target.length };
     report.cloneLifecycle = releaseGenericClone(runtime);
     cloneReleased = true;
     report.transcript = writer.flush({ journeyComplete: true, detachedAt: new Date().toISOString() });

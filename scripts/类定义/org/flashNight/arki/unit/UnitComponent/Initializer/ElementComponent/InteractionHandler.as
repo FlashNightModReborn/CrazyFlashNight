@@ -138,7 +138,9 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.ElementComponent.Intera
         var stashed:Object = org.flashNight.arki.item.MapChestStashService.open(target,
             function(box:MovieClip):Boolean { return InteractionHandler.executePickup(box); });
         if (stashed.handled) {
-            if (!stashed.success) InteractionHandler.notifyOpenRejected(String(stashed.error));
+            if (!stashed.success && !(stashed.error == "commit_pending" && stashed.operationId != null
+                    && stashed.operationId === target.__rewardStashSource))
+                InteractionHandler.notifyOpenRejected(String(stashed.error));
             return stashed.rejectedNoEffect !== true;
         }
         // 生产 Web 战利品箱在 kill 前先拿到唯一 reservation，并完整物化奖励。

@@ -63,9 +63,11 @@ namespace CF7Launcher.Guardian
         private sealed class LaunchChoice
         {
             internal string Slot;
-            internal RecoveryCommand Recovery;
+            internal bool StoreAdmitted;
+            internal CF7Launcher.Save.JsonSaveSnapshot Snapshot;
             internal Action Resume;
             internal Action Cancel;
+            internal Action<string> Refused;
             internal bool IntroComplete;
             internal bool Deferred;
             internal string FirstFailure;
@@ -73,6 +75,16 @@ namespace CF7Launcher.Guardian
 
         private LaunchChoice _launchChoice;
         private LaunchChoice _resolvingChoice;
+
+        internal bool AvailableForOfflineEdit
+        {
+            get
+            {
+                lock (_stateLock)
+                    return _state == State.Idle && !_resetInFlight && _launchChoice == null
+                        && _resolvingChoice == null && ChoiceAvailableLocked();
+            }
+        }
 
         private bool ChoiceAvailableLocked() =>
             _form?.IsShutdownAdmissionClosed != true && _pendingSlot == null
@@ -111,41 +123,9 @@ namespace CF7Launcher.Guardian
             }
         }
 
-        // ResolveWithRecovery calls this before opening the chooser. An interactive
-        // decision must not spend a finite VM handshake budget or hold its socket.
-        private bool DeferChoiceUntilPrewarmClosed()
-        {
-            lock (_stateLock)
-            {
-                var choice = _resolvingChoice;
-                if (choice == null || !ReferenceEquals(choice, _launchChoice) || !ChoiceAvailableLocked()) return true;
-                if (_state == State.Idle) return false;
-                choice.FirstFailure = "runtime_handoff_conflict";
-                choice.Deferred = true;
-                DegradePrewarmFailureLocked(choice.FirstFailure, true);
-                return true;
-            }
-        }
-
-        private void ReturnToPicker(LaunchChoice choice)
-        {
-            lock (_stateLock)
-            {
-                if (!ReferenceEquals(choice, _launchChoice) || choice.Deferred) return;
-                _launchChoice = null;
-                _settingsAdmission = null;
-                LogManager.Log("[LaunchFlow] recovery_cancelled");
-                if (_state == State.Idle)
-                {
-                    SetState(State.Idle, "");  // release the web loading overlay and selection latch
-                    return;
-                }
-            }
-            Reset(null, "recovery_cancelled");
-        }
-
         private void FailChoice(LaunchChoice choice, string reason)
         {
+            bool returnToPicker;
             lock (_stateLock)
             {
                 if (!ReferenceEquals(choice, _launchChoice)) return;
@@ -158,8 +138,17 @@ namespace CF7Launcher.Guardian
                     return;
                 }
                 _launchChoice = null;
+                // A refused selection before launch has no player to retry. Return the
+                // specific request to the picker. A teardown failure still enters Error.
+                returnToPicker = choice.Refused != null && _state == State.Idle && _pendingSlot == null
+                    && _currentFlashProcess == null && !_resetInFlight;
             }
-            TransitionToErrorCore(reason, false, choice.Slot);
+            if (!returnToPicker) TransitionToErrorCore(reason, false, choice.Slot);
+            else
+            {
+                LogManager.Log("[LaunchFlow] role admission refused: " + reason);
+                choice.Refused(reason);
+            }
         }
     }
 }

@@ -33,20 +33,18 @@ export function renderMarkdown(plan: RepairPlan, applied?: ApplyResult): string 
   lines.push('');
 
   if (applied) {
-    lines.push('## 应用结果');
+    lines.push('## 候选副本修复结果');
     lines.push(`- 已修复：${applied.applied}`);
     lines.push(`- 占位：${applied.preserves}`);
     lines.push(`- 丢弃：${applied.drops}`);
     lines.push(`- 待人工：${applied.skippedManual}`);
-    if (applied.bumpedLastSaved)
-      lines.push(`- lastSaved 已 bump → \`${applied.bumpedLastSaved}\` (INV-1)`);
     lines.push('');
   }
 
   if (plan.manualRequired > 0) {
     lines.push('## ⚠️ 仍需人工介入');
     lines.push(`共 ${plan.manualRequired} 项无法自动修复（L0 字段或 L1 多候选）。`);
-    lines.push('请用 archive-editor 或手工修改对应 path。');
+    lines.push('请保留原档，先在独立副本核对对应字段，再交由 Host 导入审查。');
     lines.push('');
   }
 
@@ -69,14 +67,13 @@ function escapeMd(s: string): string {
   return s.replace(/\|/g, '\\|').replace(/\n/g, ' ');
 }
 
-export function renderJson(plan: RepairPlan, applied?: ApplyResult): unknown {
+export function renderJson(plan: RepairPlan, applied?: ApplyResult) {
   return {
     scan: {
       total: plan.scan.total,
       byLayer: plan.scan.byLayer,
     },
     manualRequired: plan.manualRequired,
-    willBumpLastSaved: plan.willBumpLastSaved,
     decisions: plan.decisions.map((d) => ({
       path: d.item.path,
       layer: d.item.layer,

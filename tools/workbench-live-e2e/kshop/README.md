@@ -1,12 +1,14 @@
 # KShop A3 隔离验证工具
 
+当前使用[共享保存合同](../lib/README.md#launcher-observationjs)。既有离线和实机记录保留原版本结论。
+
 状态（2026-09-28 治理回填，Refs #94）：旧口径 `AUTHOR OFFLINE_VERIFIED / AWAITING INDEPENDENT FINAL REVIEW / LIVE_BLOCKED / NOT_DEPLOYED` 所述的"四域逐轮换作者终审 + 每域额外 live mutation"验收要求已于 2026-08-05 被 [ADR §16.5](../../../docs/双栏工作台-权威数据与交互能力一致性治理-ADR-2026-08-01.md) 裁决撤销；A0–A6 已关闭并完成正式发布（ADR §17 硬停线、§18 闭环，正式入口达 `standard_entry_verified`，仅覆盖正式 Launcher / Help WebOverlay / 可信退出，不代签各域业务写旅程）。本目录工具保留为离线复验与取证用途；仅在出现新的玩家可复现缺陷、业务写入回归或直接消费者变化时按影响面重开。
 
 本目录提供 KShop A3 的隔离旅程编排、被动观察和证据验签。当前生产树已输出真正的 `event=panel_exact_close_completed`；verifier 要求首进程与重启进程各有且仅有一份同 owner 收据，并验证 `close request → [PanelHost] closed: kshop → completion receipt`。首进程收据必须早于 archive，重启进程收据必须是相关 Host 尾记录。
 
 2026-08-21 字体 Gate E current-tree 复核：`bootstrap.js --check` 为 `249/249`；production closure v8 当时精确覆盖 205 个文件（asLoader 三模块拆分后纳入 `scripts/asLoaderShared.swf` 与 `scripts/asLoaderLogic.swf`，现役为 207 个文件），browser child 为 `151/151`，闭合 370 项 module manifest、83 个实际资源与 314 次 occurrence。闭包现在同时绑定 `fonts/fonts.xml`、XML-hash catalog/compatibility projection、两项 permanent 实体及 generated CSS/JS；独立浏览器只允许其缺少 Host exact-set handler 所导致的 `cfn-fonts.local` 请求失败。该结论仍仅为 `OFFLINE_VERIFIED / LIVE_BLOCKED / NOT_DEPLOYED`（2026-09-28 注：该 `LIVE_BLOCKED` 口径已被 ADR §16.5 裁决撤销，A0–A6 已关闭并正式发布，见顶部状态行；本段保留为当时离线复核的历史记录）。下文 v7、198-file、150/150 等旧“当前”快照保留作历史解释，均由本段取代。
 
-P5 另增加一条不购买、不领取、不保存的旧存档读回旅程：[`../kshop-legacy-readback.js`](../kshop-legacy-readback.js) 只把显式授权的 seed 逐字节复制到专用 `cf7_agent_*` 槽，绑定 exact candidate 后，以真实 WebView2 和物理 GUI 输入完成同进程两次开关及新进程第三次读回。关闭证据只接受两种现役入口：命中可见且 enabled 的 header close button 的 `isTrusted` 左键 click，或紧邻 exact close request、哈希连续且已经隐藏面板的 Host `panel_esc`；后者在报告中固定标记 `browserIsTrusted:false / physicalInputAttestation:false`，不能冒充浏览器 DOM 物理点击，实际 Escape 操作仍由外部 GUI 执行记录证明。它固定核对 catalog 数量、K 点、历史待领取投影、原始数字字符串、clone 商城字段与玩家原档 SHA-256；任何 KShop 写命令、原档字节变化、clone 商城变化或跨次投影漂移都 fail closed。该入口用于旧存档只读兼容回归，不替代下文带一次购买、SAFEEXIT 和完整 Inventory surface 的 canonical A3 写旅程。关闭判定的纯函数反例先跑 `node tools/workbench-live-e2e/kshop-legacy-readback.self-test.js`，当前为 **7/7**。
+P5 另增加一条不购买、不领取、不保存的旧存档读回旅程：[`../kshop-legacy-readback.js`](../kshop-legacy-readback.js) 只把显式授权的 seed 按业务快照分支到新建专用 `cf7_agent_*` 槽，绑定 exact candidate 后，以真实 WebView2 和物理 GUI 输入完成同进程两次开关及新进程第三次读回。关闭证据只接受两种现役入口：命中可见且 enabled 的 header close button 的 `isTrusted` 左键 click，或紧邻 exact close request、哈希连续且已经隐藏面板的 Host `panel_esc`；后者在报告中固定标记 `browserIsTrusted:false / physicalInputAttestation:false`，不能冒充浏览器 DOM 物理点击，实际 Escape 操作仍由外部 GUI 执行记录证明。它固定核对 catalog 数量、K 点、历史待领取投影、原始数字字符串、clone 商城字段与玩家原档 SHA-256；任何 KShop 写命令、原档字节变化、clone 商城变化或跨次投影漂移都 fail closed。该入口用于旧存档只读兼容回归，不替代下文带一次购买、SAFEEXIT 和完整 Inventory surface 的 canonical A3 写旅程。关闭判定的纯函数反例先跑 `node tools/workbench-live-e2e/kshop-legacy-readback.self-test.js`，当前为 **7/7**。
 
 ```powershell
 node tools/workbench-live-e2e/kshop-legacy-readback.js `
@@ -52,7 +54,7 @@ node tools/workbench-live-e2e/kshop/bootstrap.js --verify-bundle "C:\absolute\jo
 - shared helper owner 合同：入口固定为 `readPhysicalInventorySurface(requestFn, {isActive, expectedPanel, expectedPanelInstanceId?}, callback)`。`expectedPanel` 是必填的有界身份，所有响应必须与之精确相等；KShop 同时传入当前 `panelInstanceId`。暂时无法安全取得 instance 的消费者只能依赖其 mux 已完成的 call-owner callback 绑定，helper 仍会捕获首响应 instance 并要求全部补充响应保持完全一致，不能把首响应的任意 panel 当作权威。
 - dynamic maximum：装备类上限为 1，信息类上限等于容量约束且购买后按数量递减，堆叠类上限为 999999；commit 与 restart 不得漂移。
 - provider/capture：provider receipt v4 逐字节绑定 request artifact 的 owned path、长度和 SHA-256，并保存上述 DOM observation；每个 operation 必须有唯一、严格递增且逐事件封 hash 的 `provider_started → action_completed → [capture_created] → provider_completed` 序列。DOM action 必须引用被动 observer 事件，native action 必须引用可信 provider tool-result 身份；capture 必须反向引用精确 capture event，并绑定 owned path、bytes、hash、`capturedAt`、实际 `fileModifiedAt` 和完整 decoded PNG。超过 capture 时刻 2 秒的陈旧文件、丢失/重复/乱序事件或漂移引用均失败。ack v4 只引用 provider receipt，不内联 capture；截图像素只证明文件完整性与时间链，`captureSemanticContentIndependentlyVerified` 固定为 `false`，作者不得把截图语义自证为真。
-- persistence/terminal seal：`global-timeline.v2` 由认证 Host 日志、三阶段 Inventory pair-set 与 provider receipt 共同构成；它必须证明 `final commit response < 完整 post-commit 50+A surface < close request < PanelHost closed < close provider/ack completion < SAFEEXIT request < provider start < action < sv:1 < sv:2 < archive < capture < provider completion/ack < EXIT_CONFIRM request < action < capture < completion/ack < restart open/完整 50+A readback/close < restart close provider/ack completion < supported shutdown residue`。两次 close 均要求 Host completion 严格早于对应 provider/ack completion，首轮 completion 又必须严格早于 SAFEEXIT，重启 completion 必须严格早于 shutdown。其中 `sv:1 → sv:2 → archive` 还支持同一行的精确 offset 顺序。
+- persistence/terminal seal：`global-timeline.v2` 由认证 Host 日志、三阶段 Inventory pair-set 与 provider receipt 共同构成；它必须证明 `final commit response < 完整 post-commit 50+A surface < close request < PanelHost closed < close provider/ack completion < SAFEEXIT request < provider start < action < Current JSON ≤ Router accepted(save) < capture < provider completion/ack < EXIT_CONFIRM request < action < capture < completion/ack < restart open/完整 50+A readback/close < restart close provider/ack completion < supported shutdown residue`。两次 close 均要求 Host completion 严格早于对应 provider/ack completion，首轮 completion 又必须严格早于 SAFEEXIT，重启 completion 必须严格早于 shutdown。Host 提交行须早于 Router 接受行。同一毫秒按日志行号定序。首进程退出后核验 `Router accepted(check)` 和终态主档，再按[共享规则](../lib/README.md)校验新会话读回。
 
 离线正例收据只能输出：
 
@@ -66,13 +68,13 @@ fixture 根与 canonical workspace 根不同；即使篡改 `evidenceMode` 并�
 
 ## 预定隔离实跑
 
-live 路径尚未执行。它只允许 `cf7_agent_*` 目标槽，并从只读 seed 创建完整 JSON+SOL clone；禁止真实写槽、正式 runtime、`--existing-slot` 和手工修改 SWF。
+live 路径仅允许全新的 `cf7_agent_*` 目标槽，从授权只读来源创建业务快照并交由 Host 首次导入。原档及 SOL 必须保持不变。禁止真实写槽、正式 runtime、`--existing-slot` 和手工修改 SWF。
 
 1. 绑定同一 isolated candidate 的进程路径、core hash、build identity、payload closure 与 producer closure，再创建 clone。
 2. 打开首个 KShop owner，取得 fresh `bulkQuery` 与独立闭合的完整 `50+A` Inventory surface。
 3. 从权威 catalog 与物品数据动态分类，只选择能由完整物理 Inventory poststate 证明的装备候选；按价格和原始 catalog index 选择，材料/情报/可能进入药剂栏的 mergeable 项必须 fail closed 排除。选择、delivery contract 与一次性授权绑定。
 4. 用真实可信输入添加、预览并精确提交一次；验证 token、cart、catalog、delivered、余额、库存 identity multiset 和动态上限。
-5. 关闭首个 owner，执行真实 SAFEEXIT/EXIT_CONFIRM，取得独立截图、`sv:1 → sv:2 → archive`、JSON+SOL 与无残留证据。
+5. 关闭首个 owner 后重新划定日志边界，执行真实 `SAFEEXIT/EXIT_CONFIRM`，取得独立截图、Host 提交回执、JSON 身份与无残留证据。
 6. 同 candidate/clone 以新 PID、attempt 与 CDP port 重启，完成 fresh readback，关闭第二个 owner，再走 supported shutdown。
 
 精确 Web 命令 multiset 是：首实例 `bulkQuery×1, saveCart×1, checkoutPreview×1, checkoutCommit×1, close×1`，以及 initial/post-commit 各 `snapshot×N(A)`；重启实例 `bulkQuery×1, close×1` 与 restart `snapshot×N(A)`，其中 `N(A)=1+[A>100]+[A>200]`。三阶段必须各自导出同一个 A 并保存严格有序 callId 集；缺失、重复、额外、阶段逃逸或 surface 内写请求交错均 fail closed。

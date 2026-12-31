@@ -1,4 +1,5 @@
-﻿class LiteJSON implements IJSON{
+﻿import org.flashNight.gesh.number.NumberUtil;
+class LiteJSON implements IJSON{
     private var parseFrameStates:Array;
     private var parseFrameRefs:Array;
     private var parseFrameAux:Array;
@@ -41,7 +42,7 @@
             return "\"" + String(arg) + "\"";
         }
         if (tv === "number") {
-            return isFinite(Number(arg)) ? String(arg) : "null";
+            return NumberUtil.jsonNumber(arg);
         }
         if (tv === "boolean") {
             return arg ? "true" : "false";
@@ -97,9 +98,9 @@
         return writeSafe(arg, null);
     }
 
-    /** Large NPC previews reuse escaped property names for this message only.
+    /** Large snapshots and NPC previews reuse escaped text within one message.
      * Never cache a mutable object, an array, or a previous response. */
-    public function stringifySafePreview(arg):String {
+    public function stringifySafeCached(arg):String {
         var keys:Object = {};
         keys.__proto__ = null;
         return writeSafe(arg, keys);
@@ -121,7 +122,7 @@
             return escaped;
         }
         if (tv === "number") {
-            return isFinite(Number(arg)) ? String(arg) : "null";
+            return NumberUtil.jsonNumber(arg);
         }
         if (tv === "boolean") {
             return arg ? "true" : "false";
@@ -146,6 +147,7 @@
         var first:Boolean = true;
         r = "{";
         for (key in arg) {
+            if (keys !== null && !Object.prototype.hasOwnProperty.call(arg, key)) continue;
             tv = typeof arg[key];
             if (tv !== "undefined" && tv !== "function") {
                 if (first) {
@@ -169,7 +171,7 @@
                 } else {
                     var value = arg[key];
                     var valueType:String = typeof value;
-                    if (valueType === "number") r += quoted + (isFinite(value) ? String(value) : "null");
+                    if (valueType === "number") r += quoted + NumberUtil.jsonNumber(value);
                     else if (valueType === "boolean") r += quoted + (value ? "true" : "false");
                     else r += quoted + writeSafe(value, keys);
                 }

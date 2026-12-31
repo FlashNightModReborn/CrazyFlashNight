@@ -1,31 +1,47 @@
 using System;
 using System.Collections.Concurrent;
+using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 
 namespace CF7Launcher.Save
 {
+    internal sealed class SettingsSaveContext
+    {
+        internal readonly string ContextId,OriginNamespaceDigest,Slot,SwfPath;
+        internal SettingsSaveContext(string installRoot,string swfPath,string slot)
+        {
+            if(!SaveSlotKey.TryValidateExisting(slot,out var exactSlot)||slot.Any(char.IsControl))throw new ArgumentException("Invalid settings slot");
+            Slot=exactSlot; SwfPath=Path.GetFullPath(Path.IsPathRooted(swfPath) ? swfPath : Path.Combine(installRoot,swfPath));
+            OriginNamespaceDigest=SettingsCanonical.Digest("cf7.settings.origin.v1|"+SwfPath.Replace('\\','/').ToUpperInvariant());
+            ContextId="ctx."+SettingsCanonical.Digest("cf7.settings.context.v1|"+Path.GetFullPath(installRoot).ToUpperInvariant()
+                +"|"+OriginNamespaceDigest+"|"+slot);
+        }
+    }
+    internal sealed class SettingsWriteIntent
+    {
+        internal readonly SettingsSaveContext Context;
+        internal readonly string Owner,Epoch,Operation,BaseState,Digest,MutationDigest;
+        internal readonly long BaseRevision;
+        internal SettingsWriteIntent(SettingsSaveContext context,string owner,string epoch,string operation,string baseState,long baseRevision,string digest)
+        {
+            Context=context;Owner=owner;Epoch=epoch;Operation=operation;BaseState=baseState;BaseRevision=baseRevision;Digest=digest;
+            MutationDigest=SettingsCanonical.MutationDigest(context.ContextId,owner,epoch,operation,baseState,baseRevision,digest);
+        }
+    }
+
     internal sealed class SettingsRecoveryAdmission
     {
         internal SettingsSaveContext Context;
         internal bool Allowed;
-        internal string Error,Owner,Epoch,RecoveryConfirmation;
-        internal JObject Record;
-        internal SettingsRawSolObservation Observation;
-        internal SettingsRecoveryAdmission AsReplacement()=>new() { Context=Context,Allowed=Allowed,Error=Error,
-            Record=Record==null ? null : (JObject)Record.DeepClone(),Owner="owner."+Guid.NewGuid().ToString("N"),Epoch="vm."+Guid.NewGuid().ToString("N") };
-        private JToken RecoveryMapping()
-        {
-            if(RecoveryConfirmation!="cold_read_exact" || Record==null || Observation?.Receipt==null)return JValue.CreateNull();
-            // The receipt may certify a dispatched historical attempt while a later retry was only Prepared.
-            // This is a source recovery mapping, never a rewrite of the journal's current attempt.
-            var mapping=new JObject();
-            foreach(string field in new[] { "contextId","saveOwnerId","originNamespaceDigest","slot","sourceAuthorityEpoch",
-                "operationToken","originMutationRequestDigest","settingsDigest","targetStateToken","targetRevision" })
-                mapping[field]=Record[field].DeepClone();
-            mapping["currentAttempt"]=new JObject { ["saveAttemptId"]=Observation.Receipt["saveAttemptId"].DeepClone() };
-            return mapping;
-        }
+        internal string Error, RawCanonical;
+        internal string Owner = "owner." + Guid.NewGuid().ToString("N");
+        internal string Epoch = "vm." + Guid.NewGuid().ToString("N");
+
+        internal SettingsRecoveryAdmission AsReplacement() =>
+            new() { Context = Context, Allowed = Allowed, Error = Error };
+
         internal JObject BootstrapMetadata()=>new JObject {
             ["protocol"]=SettingsCanonicalSchema.Protocol,
             ["canonicalSchema"]=SettingsCanonicalSchema.CanonicalSchema,["receiptSchema"]=SettingsCanonicalSchema.ReceiptSchema,
@@ -33,104 +49,95 @@ namespace CF7Launcher.Save
             ["contractFingerprint"]=SettingsCanonicalSchema.ContractFingerprint,
             ["contextId"]=Context.ContextId,["saveOwnerId"]=Owner,["originNamespaceDigest"]=Context.OriginNamespaceDigest,
             ["authorityEpoch"]=Epoch,["slot"]=Context.Slot,["writeAdmission"]=Allowed ? "allowed" : "blocked_by_operation",
-            ["recoveryConfirmation"]=RecoveryConfirmation ?? "none",
-            ["rawCanonical"]=Observation?.Available==true ? Observation.Canonical : null,
-            ["recoveryMapping"]=RecoveryMapping() };
+            ["recoveryConfirmation"] = RawCanonical == null ? "none" : "cold_read_current",
+            ["rawCanonical"] = RawCanonical == null ? JValue.CreateNull() : new JValue(RawCanonical)
+        };
     }
+
+    // Settings are projected from the same JSON head as the character. A cold
+    // projection only confirms the current values, never an old dispatch attempt.
     internal sealed class SettingsRecoveryGate
     {
-        private readonly SettingsWriteJournal _journal;
-        private readonly SettingsRawSolReader _reader;
-        private readonly string _installRoot,_swfPath;
-        private readonly string _initialError;
-        private readonly ConcurrentDictionary<string,SettingsRecoveryAdmission> _admissions=new(StringComparer.Ordinal);
-        internal SettingsRecoveryGate(SettingsWriteJournal journal,SettingsRawSolReader reader,string installRoot,string swfPath,string initialError=null)
-        { _journal=journal;_reader=reader;_installRoot=installRoot;_swfPath=swfPath;_initialError=initialError; }
-        internal SettingsSaveContext Context(string slot)=>new(_installRoot,_swfPath,slot);
-        internal Task<SettingsRecoveryAdmission> InspectAsync(string slot)=>Task.Run(()=>Inspect(slot));
-        internal SettingsRecoveryAdmission Inspect(string slot)
+        private readonly JsonSaveStore _store;
+        private readonly string _installRoot, _swfPath;
+        private readonly ConcurrentDictionary<string, bool> _admissions = new(StringComparer.Ordinal);
+
+        internal SettingsRecoveryGate(JsonSaveStore store, string installRoot, string swfPath)
         {
-            var result=new SettingsRecoveryAdmission { Context=Context(slot),Owner="owner."+Guid.NewGuid().ToString("N"),
-                Epoch="vm."+Guid.NewGuid().ToString("N") };
-            try {
-                if(_initialError!=null || _journal==null)throw new InvalidOperationException("Settings metadata unavailable");
-                var record=_journal.Read(result.Context.ContextId); result.Record=record;
-                if(record!=null && ((string)record["originNamespaceDigest"]!=result.Context.OriginNamespaceDigest
-                    || (string)record["slot"]!=result.Context.Slot))throw new InvalidOperationException("Settings origin changed");
-                if(record==null || (string)record["rootOperationState"] is "Confirmed" or "NotApplied" or "NotSent") {
-                    result.Allowed=true;result.Observation=_reader.Read(result.Context);
-                    if(record!=null && SettingsRawSolReader.MatchesReceipt(result.Observation,record,_journal)) {
-                        result.Owner=(string)record["saveOwnerId"];result.RecoveryConfirmation="cold_read_exact";
-                    } else if(result.Observation.Available)result.RecoveryConfirmation="cold_read_current";
-                }
-                else if((string)record["currentAttempt"]?["dispatchPhase"]=="Prepared"
-                    && (string)record["currentAttempt"]?["command"]=="apply") {
-                    result.Record=_journal.ChangeAttempt(result.Context.ContextId,(string)record["operationToken"],
-                        (string)record["currentAttempt"]["saveAttemptId"],(long)record["sequence"],value=> {
-                            value["rootOperationState"]="NotSent"; value["currentAttempt"]["dispatchPhase"]="Returned";
-                            value["currentAttempt"]["attemptOutcome"]="NotSent";
-                        });
-                    result.Allowed=true;
-                } else {
-                    result.Observation=_reader.Read(result.Context);
-                    if(SettingsRawSolReader.MatchesReceipt(result.Observation,record,_journal)) {
-                        result.Record=_journal.ChangeAttempt(result.Context.ContextId,(string)record["operationToken"],
-                            (string)record["currentAttempt"]["saveAttemptId"],(long)record["sequence"],value=> {
-                                value["rootOperationState"]="Confirmed";value["confirmation"]="cold_read_exact";
-                                SettingsCanonical.Integer(result.Observation.Receipt["revision"],0,SettingsCanonical.MaxSafeInteger,true,out long revision);
-                                value["targetRevision"]=revision;
-                                value["lastObservation"]=new JObject { ["kind"]="cold_read_exact",["sourceSha256"]=result.Observation.SourceSha256,
-                                    ["receiptAttemptId"]=result.Observation.Receipt["saveAttemptId"] };
-                            });
-                        result.Allowed=true;result.Owner=(string)record["saveOwnerId"];result.RecoveryConfirmation="cold_read_exact";
-                    } else result.Error="settings_operation_unresolved";
-                }
-            } catch { result.Error="settings_metadata_unavailable";result.Allowed=false; }
-            if(result.Allowed && result.Observation?.Receipt is JObject receipt
-                && !SettingsCanonical.Integer(receipt["schema"],1,1,true,out _)) {
-                result.Allowed=false;result.Error="settings_receipt_schema_unsupported";
-            }
-            _admissions[result.Context.ContextId]=result; return result;
-        }
-        internal bool MayWrite(string slot)
-        {
-            try {
-                if(_initialError!=null || _journal==null)return false;
-                string context=Context(slot).ContextId;
-                if(_admissions.TryGetValue(context,out var admission) && !admission.Allowed)return false;
-                var record=_journal.Read(context);
-                return record==null || (string)record["rootOperationState"] is "Confirmed" or "NotApplied" or "NotSent";
-            } catch { return false; }
+            _store = store;
+            _installRoot = installRoot;
+            _swfPath = swfPath;
         }
 
-        // Recovery of a projection must refer to the exact SOL that is still on disk.
-        // A cached admission alone may belong to an earlier version of that file.
-        internal bool ConfirmsSol(string slot, string sha, string canonical)
+        internal SettingsSaveContext Context(string slot) => new(_installRoot, _swfPath, slot);
+        internal Task<SettingsRecoveryAdmission> InspectAsync(string slot, JsonSaveSnapshot admitted) =>
+        Task.Run(() => Inspect(slot, admitted));
+
+        internal const string UnsupportedReceipt = "settings_receipt_schema_unsupported";
+
+        internal static bool SupportsReceipt(JObject snapshot)
         {
-            if (!MayWrite(slot)) return false;
-            var context = Context(slot);
-            var record = _journal.Read(context.ContextId);
-            if ((string)record?["rootOperationState"] != "Confirmed") return false;
-            var observed = _reader.Read(context);
-            return string.Equals(observed.SourceSha256, sha, StringComparison.OrdinalIgnoreCase)
-                && observed.Canonical == canonical && SettingsRawSolReader.MatchesReceipt(observed, record, _journal);
+            var receipt = (snapshot?["ext"] as JObject)?["settingsReceipt"];
+            return SaveMigrator.IsAbsent(receipt)
+                || receipt is JObject obj && SettingsCanonical.Integer(obj["schema"], 1, 1, true, out _);
         }
-        internal SettingsRecoveryAdmission PrepareReplacement(string slot)
+
+        // The role and its settings must be the same revision. Null means
+    // the caller reviewed an empty slot, never "accept any current head".
+    internal SettingsRecoveryAdmission Inspect(string slot, JsonSaveSnapshot admitted)
+    {
+        JsonSaveSnapshot current;
+        try { current = _store.Read(slot); }
+        catch (FileNotFoundException e) when (e.Message == "slot_absent") { current = null; }
+        catch (InvalidDataException e) when (e.Message == UnsupportedReceipt)
         {
-            if(!MayWrite(slot))throw new InvalidOperationException("settings_recovery_required");
-            var context=Context(slot);
-            return new SettingsRecoveryAdmission { Context=context,Allowed=true,Record=_journal.Read(context.ContextId),
-                Owner="owner."+Guid.NewGuid().ToString("N"),Epoch="vm."+Guid.NewGuid().ToString("N") };
+            return Admit(slot, UnsupportedReceipt, null);
         }
-        internal bool MayWriteCached(string slot)
+        catch { return Admit(slot, "snapshot_unavailable", null); }
+
+        if (current != admitted) return Admit(slot, "save_recovery_required", null);
+        return admitted == null ? Admit(slot, null, null) : InspectSnapshot(slot, admitted.BusinessData(), false);
+    }
+
+    internal SettingsRecoveryAdmission InspectReplacement(string slot, JObject snapshot) =>
+            InspectSnapshot(slot, snapshot, true);
+
+        private SettingsRecoveryAdmission InspectSnapshot(string slot, JObject snapshot, bool replacing)
         {
-            try { return _initialError==null && _journal!=null && _admissions.TryGetValue(Context(slot).ContextId,out var admission) && admission.Allowed; }
+            if (snapshot == null) return Admit(slot, "snapshot_unavailable", null);
+            if (!SupportsReceipt(snapshot)) return Admit(slot, UnsupportedReceipt, null);
+
+            string raw = null;
+            if (!replacing && SettingsCanonical.TryEncodeRawSave(snapshot, out string canonical)) raw = canonical;
+            return Admit(slot, null, raw);
+        }
+
+        private SettingsRecoveryAdmission Admit(string slot, string error, string raw)
+        {
+            var admission = new SettingsRecoveryAdmission
+            {
+                Context = Context(slot), Error = error, Allowed = error == null, RawCanonical = raw
+            };
+            _admissions[admission.Context.ContextId] = admission.Allowed;
+            return admission;
+        }
+
+        internal bool MayWrite(string slot)
+        {
+            try { return !_admissions.TryGetValue(Context(slot).ContextId, out bool allowed) || allowed; }
             catch { return false; }
         }
-        internal void Invalidate(string slot,string error)
+
+        internal bool MayWriteCached(string slot)
         {
-            var context=Context(slot);
-            _admissions[context.ContextId]=new SettingsRecoveryAdmission { Context=context,Allowed=false,Error=error };
+            try { return _admissions.TryGetValue(Context(slot).ContextId, out bool allowed) && allowed; }
+            catch { return false; }
+        }
+
+        internal SettingsRecoveryAdmission PrepareReplacement(string slot)
+        {
+            if (!MayWrite(slot)) throw new InvalidOperationException("settings_recovery_required");
+            return new SettingsRecoveryAdmission { Context = Context(slot), Allowed = true };
         }
     }
 }

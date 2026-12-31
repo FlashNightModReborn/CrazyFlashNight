@@ -90,7 +90,7 @@ class org.flashNight.arki.unit.Action.Shoot.AmmoSupplyService {
 
         if (changedSlots.length > 0) syncEquippedDisplay(hero, changedSlots);
         // 落脏一次，不逐枪完整存盘、不重建背包索引、不重建人物
-        if (result.changed > 0 && _root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
+        if (result.changed > 0 && _root.存档系统 != undefined) org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
         return result;
     }
 

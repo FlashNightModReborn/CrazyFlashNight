@@ -194,7 +194,7 @@
             const lastModified = profile?.lastModified ?? null;
             return {
                 slot: s.slot, name: s.name, primaryName, alias, isActive: snapshot.activeSlot === s.slot,
-                hasRichProfile: !!profile && profile.hasShadow !== false, characterName: profile ? profile.characterName ?? null : s.name,
+                hasRichProfile: !!profile && profile.hasJson !== false, characterName: profile ? profile.characterName ?? null : s.name,
                 displayName: profile ? profile.displayName ?? null : s.name, corrupt: profile?.corrupt === true,
                 appearance: profile?.appearance ?? null, gender: profile?.gender ?? null, mainProgress: profile?.mainProgress ?? null,
                 storyProgress: profile?.storyProgress ?? null, difficulty: profile?.difficulty ?? null,

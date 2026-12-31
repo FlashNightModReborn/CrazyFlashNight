@@ -2001,7 +2001,8 @@ class org.flashNight.arki.scene.StageManager {
                 trace("[StageManager] failed setup canonical return failed: "
                     + returnError);
             }
-            if (!returnAccepted) {
+            // 已受理时仍可能在等待奖励存档。保留当前世界，后继接受淡出才执行 clear。
+            if (!returnAccepted || StageRunSession.isReturnSavePending()) {
                 preserveFailedStageForReturnRetry();
                 return;
             }

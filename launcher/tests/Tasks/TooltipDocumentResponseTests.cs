@@ -230,6 +230,7 @@ namespace CF7Launcher.Tests.Tasks
                 ["callId"] = (int)bulk["callId"],
                 ["success"] = true,
                 ["catalog"] = new JArray(ShopCatalogItem()),
+                ["shopBinding"] = new JObject { ["slot"] = "test.shop", ["saveId"] = "0123456789abcdef0123456789abcdef" },
                 ["cart"] = new JArray(),
                 ["cartAdjusted"] = false,
                 ["purchased"] = new JArray

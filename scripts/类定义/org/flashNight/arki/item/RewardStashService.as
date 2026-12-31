@@ -10,6 +10,8 @@ import org.flashNight.neur.Server.SaveManager;
 /** 奖励源与 v2 暂存共用的一次候选提交。领域只在 begin/end 之间改写。 */
 class org.flashNight.arki.item.RewardStashService {
     private static var _pending:Object = null;
+    // 只保留当前角色最近一次物品面板操作。后续补给/关卡等不会顶掉它。
+    private static var _panelReceipt:Object;
     private static var _sequence:Number = 0;
     public static var lastError:String = "";
 
@@ -74,7 +76,7 @@ class org.flashNight.arki.item.RewardStashService {
 
     /** 与 legacy root 的写互斥；旧视图、库存非空本身不会拒绝准入。 */
     public static function begin(operationId:String, context:Object,
-                                  onResolved:Function, domain:Object):Boolean {
+                                  onResolved:Function, domain:Object, done:Function):Boolean {
         lastError = "";
         if (_pending != null || SaveManager.getInstance().hasRewardCommitPending()) {
             lastError = "commit_pending"; return false;
@@ -91,37 +93,59 @@ class org.flashNight.arki.item.RewardStashService {
             }
         } catch (snapshotError) { lastError = "invalid_reward_snapshot"; return false; }
         _pending = {operationId:operationId, before:snapshot,
-            onResolved:onResolved, domain:domain, result:null,
+            onResolved:onResolved, domain:domain, done:done,
             transaction:null};
         try {
             _pending.transaction = PlayerAssetTransaction.begin(context);
             var candidateExt:Object = {};
             for(var key:String in snapshot.ext) if(key != "rewardInbox") candidateExt[key] = PersistedSnapshot.cloneData(snapshot.ext[key]);
             candidateExt.rewardInbox = converted.store;
+            PlayerAssetTransaction.markDirtyRequired(snapshot.assets.save);
             _root._saveExt = candidateExt;
+            if (_root._saveExt !== candidateExt) throw new Error("reward_candidate_install");
             _pending.candidateExt = candidateExt;
-            PlayerAssetTransaction.markDirtyRequired(_root.存档系统);
             return true;
         } catch (prepareError) { lastError = String(cancel("save_unavailable").error); return false; }
     }
 
-    public static function end(fingerprint:String, result:Object, reason:String):Object {
+    public static function end(fingerprint:String, result:Object, reason:String, panelReceipt:Boolean):Object {
         if (_pending == null) return {success:false, error:"no_reward_candidate"};
         var operationId:String = String(_pending.operationId);
-        _pending.result = PersistedSnapshot.clone(result);
-        RewardStashStore.recordCommit(peek(), operationId, fingerprint, result);
-        var state:String = SaveManager.getInstance().commitRewardCandidate(operationId, reason);
-        if (state == "committed") return result;
-        if (state == "pending" && _pending != null) {
-            PlayerAssetTransaction.parkForDurable(_pending.transaction);
-        }
+        if (_pending.submitted) return {success:false, error:"commit_pending", operationId:operationId};
+        var p:Object = _pending;
+        p.submitted=true;
+        try {
+            RewardStashStore.recordCommit(peek(), operationId, fingerprint, result);
+            if (panelReceipt === true) {
+                var previous:Object = p.before.ext.rewardInbox;
+                p.panel = {storeId:previous.v === 2 ? previous.storeId : "",
+                    expectedRevision:previous.v === 2 ? previous.commitRevision : 0, operationId:operationId,
+                    result:PersistedSnapshot.clone(result)};
+            }
+        } catch (error) { return cancel("invalid_reward_receipt"); }
+        var state:String = SaveManager.getInstance().commitRewardCandidate(operationId, reason, p.transaction, completed, p);
         return {success:false, error:state == "not_committed" ? "save_not_committed" : "commit_pending",
             operationId:operationId};
     }
 
+    private static function completed(status:String, proof:Object, p:Object):Void {
+        if (p.panel != null) {
+            p.panel.saveId = proof.saveId;
+            p.panel.slot = proof.slot;
+            p.panel.state = status == "confirmed" ? "committed" : "not_committed";
+            _panelReceipt = p.panel;
+        }
+        if (typeof p.done == "function") p.done.call(p.domain, status, proof, p.domain);
+    }
+
+    /** 调用方只能等待自己登记的回调。发送前失败也可能要跨帧恢复领域状态。 */
+    public static function hasPendingCompletion(domain:Object):Boolean {
+        return domain != null && _pending != null && _pending.domain === domain && typeof _pending.done == "function";
+    }
+
     public static function cancel(error:String):Object {
         lastError = error;
-        if (_pending != null) SaveManager.getInstance().cancelRewardCommit(String(_pending.operationId));
+        if (_pending != null) SaveManager.getInstance().cancelRewardCommit(String(_pending.operationId), completed, _pending);
         return {success:false, error:pendingOperationId() != "" ? "commit_pending" : error};
     }
 
@@ -129,9 +153,22 @@ class org.flashNight.arki.item.RewardStashService {
         var p:Object = _pending;
         if (p == null) return true;
         if (!committed) {
-            if (!ItemUtil.restorePlayerAssetSnapshot(p.before.assets, p.candidateExt)) return false;
-            _root._saveExt = PersistedSnapshot.cloneData(p.before.ext);
-            restoreProgress(p.before.progress);
+            if (_root.存档系统 !== p.before.assets.save) return false;
+            // 未安装候选前失败，不应回写资产。进入恢复后可从失败阶段继续。
+            if (p.candidateExt != null) {
+                if (p.restoredExt == null) {
+                    if (!ItemUtil.restorePlayerAssetSnapshot(p.before.assets, p.candidateExt)) return false;
+                    var restored:Object = PersistedSnapshot.cloneData(p.before.ext);
+                    _root._saveExt = restored;
+                    if (_root._saveExt !== restored) return false;
+                    p.restoredExt = restored;
+                }
+                if (_root._saveExt !== p.restoredExt) return false;
+                if (p.progressRestored !== true) {
+                    restoreProgress(p.before.progress);
+                    p.progressRestored = true;
+                }
+            }
         }
         // 发布已提交资产通知后才进入任务对话/后继任务等可选消费者。
         if (committed) {
@@ -158,13 +195,16 @@ class org.flashNight.arki.item.RewardStashService {
     private static function captureProgress():Object {
         var result:Object = {};
         var keys:Array = progressKeys();
-        for (var i:Number = 0; i < keys.length; i++) result[keys[i]] = PersistedSnapshot.clone(_root[keys[i]]);
+        for (var i:Number = 0; i < keys.length; i++) result[keys[i]] = PersistedSnapshot.cloneData(_root[keys[i]]);
         return result;
     }
 
     private static function restoreProgress(snapshot:Object):Void {
         var keys:Array = progressKeys();
-        for (var i:Number = 0; i < keys.length; i++) _root[keys[i]] = PersistedSnapshot.clone(snapshot[keys[i]]);
+        for (var i:Number = 0; i < keys.length; i++) _root[keys[i]] = PersistedSnapshot.cloneData(snapshot[keys[i]]);
+        for (i = 0; i < keys.length; i++) {
+            if (!PersistedSnapshot.sameData(_root[keys[i]], snapshot[keys[i]])) throw new Error("reward_restore_readback");
+        }
     }
 
     private static function progressKeys():Array {
@@ -262,7 +302,7 @@ class org.flashNight.arki.item.RewardStashService {
             var migrationResult:Object = {success:true, migrated:true};
             // Bounded source proof is retained with this commit, not as a second stock ledger.
             if (domain != null) peek().legacy.stashMigrationProof = {operationId:op, token:domain.token, rows:domain.rows};
-            return end("migrate.v2", migrationResult, "reward.stash_migration");
+            return end("migrate.v2", migrationResult, "reward.stash_migration",true);
         } catch (migrationError) { return cancel("invalid_legacy_purchased"); }
     }
 
@@ -274,10 +314,7 @@ class org.flashNight.arki.item.RewardStashService {
     public static function resume(operationId:String):Object {
         var pending:String = pendingOperationId();
         if (pending == "") return {success:true, state:"settled"};
-        if (pending !== operationId) return {success:false, error:"stale_operation"};
-        var state:String = SaveManager.getInstance().resolveRewardCommit(pending);
-        return state == "committed" || state == "not_committed"
-            ? {success:true, state:"settled"} : {success:false, error:"commit_pending"};
+        return {success:false, error:pending === operationId ? "commit_pending" : "stale_operation"};
     }
 
     /** 入账时执行情报持有上限；在同一候选里处理接受量与金币折算。 */
@@ -534,26 +571,34 @@ class org.flashNight.arki.item.RewardStashService {
         } catch (transferError) { return cancel("stash_write_failed"); }
         var result:Object = {success:true, accepted:accepted, blocked:blocked};
         if (accepted.length == 0) { var cancelled:Object = cancel("inventory_full"); return cancelled.error == "commit_pending" ? cancelled : result; }
-        return end(fingerprint, result, "reward.stash_take");
+        return end(fingerprint, result, "reward.stash_take",true);
     }
 
+    /** 查询不触发重试。首笔创建 store 允许从空 id / 修订 0 回查。 */
     public static function query(params:Object):Object {
         var pendingId:String = pendingOperationId();
-        if (pendingId != "") {
-            if (pendingId != String(params.operationId)) return {success:false, error:"commit_pending"};
-            var outcome:String = SaveManager.getInstance().resolveRewardCommit(pendingId);
-            if (outcome == "not_committed") return {success:true, state:"not_committed"};
-            if (outcome != "committed") return {success:false, error:"commit_pending"};
+        if (pendingId === params.operationId && pendingId != "") return {success:false, error:"commit_pending"};
+        var binding:Object = SaveManager.getInstance().saveStatus();
+        var panel:Object = _panelReceipt;
+        if (panel != null && panel.slot === binding.slot && panel.saveId === binding.saveId
+                && panel.operationId === params.operationId && panel.storeId === params.storeId
+                && panel.expectedRevision === params.expectedRevision) {
+            return panel.state == "committed"
+                ? {success:true, state:"committed", result:PersistedSnapshot.clone(panel.result)}
+                : {success:true, state:"not_committed"};
         }
+        if (pendingId != "") return {success:false, error:"commit_pending"};
         var store:Object = peek();
-        if (store == null) return {success:true, state:params.storeId === "" && params.expectedRevision === 0 ? "not_committed" : "stale"};
-        if (store.storeId !== params.storeId && params.storeId !== "") return {success:false, error:"stale_stash"};
+        var first:Boolean = params.storeId === "" && params.expectedRevision === 0;
+        if (store == null) return {success:true, state:first ? "not_committed" : "stale"};
+        if (store.storeId !== params.storeId && !first) return {success:false, error:"stale_stash"};
         var receipt:Object = store.lastCommit;
         if (receipt != null && receipt.operationId === params.operationId
                 && receipt.beforeRevision === params.expectedRevision) {
             return {success:true, state:"committed", result:PersistedSnapshot.clone(receipt.result)};
         }
-        return {success:true, state:store.commitRevision === params.expectedRevision ? "not_committed" : "stale"};
+        return {success:true, state:store.storeId === params.storeId
+            && store.commitRevision === params.expectedRevision ? "not_committed" : "stale"};
     }
 
     public static function tooltip(params:Object):Object {

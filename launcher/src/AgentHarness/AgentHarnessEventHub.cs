@@ -139,16 +139,7 @@ namespace CF7Launcher.AgentHarness
                 while (_logs.Count > MaxLogs) _logs.RemoveFirst();
             }
 
-            const string archiveSavedMarker = "[ArchiveTask] Shadow saved: ";
-            int savedIdx = message.IndexOf(archiveSavedMarker, StringComparison.Ordinal);
-            if (savedIdx >= 0)
-            {
-                string rest = message.Substring(savedIdx + archiveSavedMarker.Length).Trim();
-                int space = rest.IndexOf(' ');
-                string slot = space > 0 ? rest.Substring(0, space) : rest;
-                RecordEvent("archive_shadow_saved", message, new JObject { ["slot"] = slot });
-            }
-            else if (message.StartsWith("event=scene_transition_", StringComparison.Ordinal))
+            if (message.StartsWith("event=scene_transition_", StringComparison.Ordinal))
             {
                 RecordEvent("scene_transition", message, new JObject { ["raw"] = message });
             }

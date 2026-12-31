@@ -247,6 +247,339 @@ namespace CF7Launcher.Tests.Tasks
             };
         }
 
+
+        private static JObject TestShopBinding()
+        {
+            return new JObject { ["slot"] = "test.shop", ["saveId"] = "0123456789abcdef0123456789abcdef" };
+        }
+
+        private static JObject ResolveShop(string payload, string status)
+        {
+            JObject result = ResponseFor(payload, true);
+            var operation = (JObject)ParseSent(payload)["shopProbe"];
+            Assert.NotNull(operation);
+            result["shopResult"] = new JObject { ["operation"] = operation.DeepClone(), ["status"] = status };
+            return result;
+        }
+
+        [Theory]
+        [InlineData("checkoutCommit")]
+        [InlineData("checkout")]
+        [InlineData("claim")]
+        [InlineData("claimBatch")]
+        public void AssetDisconnect_RequiresTerminalResultForTheOriginalOperation(string cmd)
+        {
+            var sent = new List<string>();
+            using var task = new ShopTask(() => true, wire => { sent.Add(wire); return true; });
+            JObject posted = null;
+            task.SetPostToWeb(value => posted = JObject.Parse(value));
+            if (cmd == "claimBatch")
+            {
+                SeedBulk(task, sent);
+                task.HandleWebRequest(cmd, BatchRequest("target.write", "kcb.disconnect", "shop.test.1", FingerprintA));
+            }
+            else BeginWrite(task, sent, cmd);
+            var original = (JObject)ParseSent(sent[^1])["shopOperation"];
+            Assert.NotNull(original);
+            int before = sent.Count;
+            task.HandleWebRequest("bulkQuery", Request("{\"callId\":\"premature\"}"));
+            Assert.Equal("busy", (string)posted["error"]);
+            Assert.Equal(before, sent.Count);
+            task.ClearPending();
+
+            foreach (var fault in new[] { "snapshot", "wrongId", "slot", "saveId", "unknown", "badRows" })
+            {
+                if (fault == "badRows" && cmd != "claimBatch") continue;
+                task.HandleWebRequest("bulkQuery", Request("{\"callId\":\"poll." + fault + "\"}", OwnerB));
+                var query = ParseSent(sent[^1]);
+                Assert.True(JToken.DeepEquals(original, query["shopProbe"]));
+                Assert.Null(query["shopOperation"]);
+                var response = ResolveShop(sent[^1], "confirmed");
+                switch (fault)
+                {
+                    case "snapshot": response.Remove("shopResult"); break;
+                    case "wrongId": response["shopResult"]["operation"]["id"] = "another"; break;
+                    case "slot": response["shopBinding"]["slot"] = "other"; break;
+                    case "saveId": response["shopBinding"]["saveId"] = "ffffffffffffffffffffffffffffffff"; break;
+                    case "unknown": response["shopResult"]["status"] = "unknown"; break;
+                    case "badRows": response["shopResult"]["operation"]["request"]["rows"][0] = FingerprintB; break;
+                }
+                task.HandleFlashResponse(response, _ => { });
+                Assert.False((bool)posted["success"]);
+                before = sent.Count;
+                task.HandleWebRequest("claimBatch", BatchRequest("block." + fault, "kcb.other", "shop.test.1", FingerprintA));
+                Assert.Equal(before, sent.Count);
+                Assert.Equal("reconcile_required", (string)posted["error"]);
+            }
+            task.HandleWebRequest("bulkQuery", Request("{\"callId\":\"poll.finished\"}", OwnerB));
+            task.HandleFlashResponse(ResolveShop(sent[^1], "not_committed"), _ => { });
+            Assert.True((bool)posted["success"]);
+            Assert.Equal("not_committed", (string)posted["settlement"]["status"]);
+            Assert.Equal("target.write", (string)posted["settlement"]["callId"]);
+            Assert.Equal(cmd, (string)posted["settlement"]["cmd"]);
+            Assert.Null(posted["shopOperation"]);
+            Assert.Null(posted["shopBinding"]);
+            Assert.Null(posted["shopResult"]);
+            before = sent.Count;
+            task.HandleWebRequest("saveCart", Request("{\"callId\":\"after\",\"cart\":[]}", OwnerB));
+            Assert.Equal(before + 1, sent.Count);
+        }
+
+        [Theory]
+        [InlineData("checkoutCommit", "commit_pending", "not_committed")]
+        [InlineData("claim", "commit_pending", "not_committed")]
+        [InlineData("claimBatch", "commit_pending", "not_committed")]
+        [InlineData("checkoutCommit", "reconcile_required", "confirmed")]
+        [InlineData("claim", "reconcile_required", "confirmed")]
+        [InlineData("claimBatch", "reconcile_required", "confirmed")]
+        public void AmbiguousAdmission_OnlyTerminalProbeReopensWrites(string cmd, string error, string status)
+        {
+            var sent = new List<string>();
+            using var task = new ShopTask(() => true, wire => { sent.Add(wire); return true; });
+            JObject posted = null;
+            task.SetPostToWeb(value => posted = JObject.Parse(value));
+            BeginWrite(task, sent, cmd);
+            var operation = ParseSent(sent[^1])["shopOperation"];
+            Assert.NotNull(operation);
+            var refusal = ResponseFor(sent[^1], false, error);
+            refusal.Remove("purchasedToken"); // admitShop rejects before reading the purchased list.
+            task.HandleFlashResponse(refusal, _ => { });
+            Assert.Equal("reconcile_required", (string)posted["error"]);
+            Assert.Equal(error, (string)posted["cause"]);
+
+            task.HandleWebRequest("bulkQuery", Own(new JObject { ["callId"] = "still.pending" }));
+            Assert.True(JToken.DeepEquals(operation, ParseSent(sent[^1])["shopProbe"]));
+            task.HandleFlashResponse(ResponseFor(sent[^1], false, "commit_pending"), _ => { });
+            Assert.Equal("commit_pending", (string)posted["error"]);
+            int before = sent.Count;
+            task.HandleWebRequest("claimBatch", BatchRequest("blocked", "kcb.blocked", "shop.test.1", FingerprintA));
+            Assert.Equal(before, sent.Count);
+            Assert.Equal("reconcile_required", (string)posted["error"]);
+
+            task.HandleWebRequest("bulkQuery", Own(new JObject { ["callId"] = "settle" }));
+            Assert.True(JToken.DeepEquals(operation, ParseSent(sent[^1])["shopProbe"]));
+            var terminal = ResolveShop(sent[^1], status);
+            if (status == "confirmed" && cmd == "checkoutCommit") terminal["kpoints"] = 90;
+            if (status == "confirmed" && cmd != "checkoutCommit")
+            {
+                terminal["purchased"] = new JArray();
+                terminal["purchasedView"] = new JArray();
+            }
+            terminal["purchasedToken"] = "shop.test.3";
+            task.HandleFlashResponse(terminal, _ => { });
+            Assert.True((bool)posted["success"]);
+            Assert.Equal("target.write", (string)posted["settlement"]["callId"]);
+            Assert.Equal(cmd, (string)posted["settlement"]["cmd"]);
+            Assert.Equal(status, (string)posted["settlement"]["status"]);
+            before = sent.Count;
+            task.HandleWebRequest("checkout", FreshCheckout("next.write"));
+            Assert.Equal(before + 1, sent.Count);
+            Assert.Equal("checkout", (string)ParseSent(sent[^1])["shopOperation"]["kind"]);
+        }
+
+        private static JObject FreshCheckout(string callId)
+        {
+            return Own(new JObject
+            {
+                ["callId"] = callId,
+                ["cart"] = new JArray(new JObject { ["idx"] = 0, ["qty"] = 1 })
+            });
+        }
+
+        [Theory]
+        [InlineData("checkoutCommit")]
+        [InlineData("claim")]
+        [InlineData("claimBatch")]
+        public void StaleBinding_RequiresFreshAuthorityWithoutProbingTheOldSave(string cmd)
+        {
+            var sent = new List<string>();
+            using var task = new ShopTask(() => true, wire => { sent.Add(wire); return true; });
+            JObject posted = null;
+            task.SetPostToWeb(value => posted = JObject.Parse(value));
+            BeginWrite(task, sent, cmd);
+            var stale = ResponseFor(sent[^1], false, "stale_binding");
+            stale.Remove("purchasedToken");
+            task.HandleFlashResponse(stale, _ => { });
+            Assert.Equal("stale_binding", (string)posted["error"]);
+            Assert.Null(posted["cause"]);
+            int before = sent.Count;
+            task.HandleWebRequest("checkout", FreshCheckout("no.binding"));
+            Assert.Equal(before, sent.Count);
+            Assert.Equal("stale_state", (string)posted["error"]);
+            Assert.Equal("not_sent", (string)posted["cause"]);
+
+            task.HandleWebRequest("bulkQuery", Own(new JObject { ["callId"] = "fresh.read" }));
+            Assert.Null(ParseSent(sent[^1])["shopProbe"]);
+            var refresh = ResponseFor(sent[^1], true);
+            const string newSave = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+            refresh["shopBinding"]["saveId"] = newSave;
+            task.HandleFlashResponse(refresh, _ => { });
+            Assert.True((bool)posted["success"]);
+            Assert.Null(posted["settlement"]);
+            task.HandleWebRequest("checkout", FreshCheckout("fresh.write"));
+            Assert.Equal(newSave, (string)ParseSent(sent[^1])["shopOperation"]["saveId"]);
+            task.HandleFlashResponse(ResponseFor(sent[^1], true), _ => { });
+            Assert.True((bool)posted["success"]);
+            Assert.Equal("fresh.write", (string)posted["callId"]);
+        }
+
+        [Fact]
+        public void SaveAuthoritySwitch_DropsForeignProbeButReplayKeepsCurrentTrade()
+        {
+            var sent = new List<string>();
+            using var task = new ShopTask(() => true, wire => { sent.Add(wire); return true; });
+            JObject posted = null;
+            task.SetPostToWeb(value => posted = JObject.Parse(value));
+            const string saveA = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+            const string saveB = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+            void Refresh(string callId, string slot, string saveId)
+            {
+                int count = sent.Count;
+                task.HandleWebRequest("bulkQuery", Own(new JObject { ["callId"] = callId }));
+                Assert.Equal(count + 1, sent.Count);
+                Assert.Null(ParseSent(sent[^1])["shopProbe"]);
+                var response = ResponseFor(sent[^1], true);
+                response["shopBinding"]["slot"] = slot;
+                response["shopBinding"]["saveId"] = saveId;
+                task.HandleFlashResponse(response, _ => { });
+                Assert.Equal(callId, (string)posted["callId"]);
+                Assert.Null(posted["settlement"]);
+            }
+
+            task.BindSaveAuthority("slot.a", "owner.a");
+            Refresh("read.a", "slot.a", saveA);
+            Assert.True((bool)posted["success"]);
+            task.HandleWebRequest("checkout", FreshCheckout("write.a"));
+            var oldWire = sent[^1];
+            Assert.Equal(saveA, (string)ParseSent(oldWire)["shopOperation"]["saveId"]);
+            task.ClearPending();
+            task.HandleWebRequest("bulkQuery", Own(new JObject { ["callId"] = "probe.a" }));
+            var oldProbe = sent[^1];
+            Assert.True(JToken.DeepEquals(ParseSent(oldWire)["shopOperation"], ParseSent(oldProbe)["shopProbe"]));
+
+            task.BindSaveAuthority("slot.b", "owner.b");
+            posted = null;
+            task.HandleFlashResponse(ResolveShop(oldProbe, "confirmed"), _ => { });
+            task.HandleFlashResponse(ResponseFor(oldWire, true), _ => { });
+            Assert.Null(posted);
+            Refresh("stale.a", "slot.a", saveA);
+            Assert.Equal("invalid_response", (string)posted["error"]);
+            int before = sent.Count;
+            task.HandleWebRequest("checkout", FreshCheckout("wrong.slot"));
+            Assert.Equal(before, sent.Count);
+            Assert.Equal("not_sent", (string)posted["cause"]);
+            Refresh("read.b", "slot.b", saveB);
+            Assert.True((bool)posted["success"]);
+            task.HandleWebRequest("checkout", FreshCheckout("write.b"));
+            var operationB = ParseSent(sent[^1])["shopOperation"];
+            Assert.Equal("slot.b", (string)operationB["slot"]);
+            Assert.Equal(saveB, (string)operationB["saveId"]);
+            task.BindSaveAuthority("slot.b", "owner.b");
+            task.HandleFlashResponse(ResponseFor(sent[^1], false, "commit_pending"), _ => { });
+            Assert.Equal("reconcile_required", (string)posted["error"]);
+            task.BindSaveAuthority("slot.b", "owner.b");
+            task.HandleWebRequest("bulkQuery", Own(new JObject { ["callId"] = "probe.b" }));
+            Assert.True(JToken.DeepEquals(operationB, ParseSent(sent[^1])["shopProbe"]));
+            var terminal = ResolveShop(sent[^1], "not_committed");
+            terminal["shopBinding"]["slot"] = "slot.b";
+            terminal["shopBinding"]["saveId"] = saveB;
+            task.HandleFlashResponse(terminal, _ => { });
+            Assert.Equal("write.b", (string)posted["settlement"]["callId"]);
+            task.HandleWebRequest("checkout", FreshCheckout("retry.b"));
+            task.HandleFlashResponse(ResponseFor(sent[^1], true), _ => { });
+            Assert.True((bool)posted["success"]);
+            Assert.Equal("retry.b", (string)posted["callId"]);
+
+            task.BindSaveAuthority("slot.a", "owner.a2");
+            Refresh("return.a", "slot.a", saveA);
+            Assert.True((bool)posted["success"]);
+            task.HandleWebRequest("checkout", FreshCheckout("write.a2"));
+            Assert.Equal(saveA, (string)ParseSent(sent[^1])["shopOperation"]["saveId"]);
+            task.BindSaveAuthority("slot.a", "owner.a3");
+            Refresh("replace.a", "slot.a", saveA);
+            Assert.True((bool)posted["success"]);
+        }
+
+        [Fact]
+        public void LostBatchResponse_OnlyExactConfirmationUnlocksAndLateRepliesCannotRepeat()
+        {
+            var sent = new List<string>();
+            using var task = SeedTwoRowAuthority(sent, out var posted);
+            task.HandleWebRequest("claimBatch", BatchRequest("lost.batch", "kcb.lost", "shop.test.1", FingerprintA));
+            var original = sent[^1];
+            var dropped = BatchResponseFor(original, false, new JArray(FingerprintA),
+                new JArray(PurchasedLegacyTwo()[1]), new JArray(PurchasedViewBeta(0)), "shop.test.2", "shop.test.2");
+            task.ClearPending();
+            task.HandleWebRequest("bulkQuery", Request("{\"callId\":\"probe.one\"}", OwnerB));
+            var terminal = ResolveShop(sent[^1], "confirmed");
+            terminal["purchased"] = dropped["purchased"].DeepClone();
+            terminal["purchasedView"] = dropped["purchasedView"].DeepClone();
+            terminal["purchasedToken"] = "shop.test.3";
+            task.HandleFlashResponse(terminal, _ => { });
+            var resolved = Assert.Single(posted);
+            Assert.True((bool)resolved["success"]);
+            Assert.Equal("confirmed", (string)resolved["settlement"]["status"]);
+            Assert.Equal("lost.batch", (string)resolved["settlement"]["callId"]);
+            Assert.Equal(FingerprintB, (string)resolved["purchased"][0]["rowFingerprint"]);
+            task.HandleFlashResponse(dropped, _ => { });
+            Assert.Single(posted);
+            task.HandleWebRequest("claimBatch", BatchRequest("second", "kcb.new", "shop.test.1", FingerprintA));
+            Assert.True((bool)ParseSent(sent[^1])["replayOnly"]);
+        }
+
+        [Fact]
+        public void CrossBindingAndInjectedOperation_AreNotAcceptedAsResults()
+        {
+            var sent = new List<string>();
+            using var task = new ShopTask(() => true, wire => { sent.Add(wire); return true; });
+            JObject posted = null;
+            task.SetPostToWeb(value => posted = JObject.Parse(value));
+            task.HandleWebRequest("bulkQuery", Request("{\"callId\":\"forged\",\"shopProbe\":{}}"));
+            Assert.Empty(sent);
+            Assert.Equal("invalid_payload", (string)posted["error"]);
+            BeginWrite(task, sent, "claim");
+            var wrong = ResponseFor(sent[^1], true);
+            wrong["shopOperation"]["saveId"] = "ffffffffffffffffffffffffffffffff";
+            task.HandleFlashResponse(wrong, _ => { });
+            Assert.Equal("reconcile_required", (string)posted["error"]);
+            task.HandleWebRequest("bulkQuery", Request("{\"callId\":\"checked\"}"));
+            var finished = ResolveShop(sent[^1], "confirmed");
+            finished["purchased"] = new JArray();
+            finished["purchasedView"] = new JArray();
+            finished["purchasedToken"] = "shop.test.3";
+            task.HandleFlashResponse(finished, _ => { });
+            Assert.True((bool)posted["success"]);
+            Assert.Equal("confirmed", (string)posted["settlement"]["status"]);
+        }
+
+        [Fact]
+        public void AssetTimeout_NeitherAFreshListNorLateOriginalResponseIsProof()
+        {
+            var sent = new List<string>();
+            using var timeout = new ManualResetEventSlim(false);
+            using var task = new ShopTask(() => true, wire => { sent.Add(wire); return true; }, 250);
+            JObject posted = null;
+            task.SetPostToWeb(value => {
+                posted = JObject.Parse(value);
+                if ((string)posted["error"] == "timeout" && (string)posted["callId"] == "target.write")
+                    timeout.Set();
+            });
+            BeginWrite(task, sent, "checkoutCommit");
+            var original = sent[^1];
+            Assert.True(timeout.Wait(TimeSpan.FromSeconds(3)));
+            task.HandleWebRequest("bulkQuery", Request("{\"callId\":\"check.timeout\"}"));
+            task.HandleFlashResponse(ResponseFor(sent[^1], true), _ => { });
+            Assert.False((bool)posted["success"]);
+            task.HandleFlashResponse(ResponseFor(original, true), _ => { });
+            int before = sent.Count;
+            task.HandleWebRequest("saveCart", Request("{\"callId\":\"still.locked\",\"cart\":[]}"));
+            Assert.Equal(before, sent.Count);
+            Assert.Equal("reconcile_required", (string)posted["error"]);
+            task.HandleWebRequest("bulkQuery", Request("{\"callId\":\"resolve.timeout\"}"));
+            task.HandleFlashResponse(ResolveShop(sent[^1], "not_committed"), _ => { });
+            Assert.Equal("not_committed", (string)posted["settlement"]["status"]);
+        }
+
         private static JObject ResponseFor(string payload, bool success, string error = null)
         {
             var sent = ParseSent(payload);
@@ -256,6 +589,7 @@ namespace CF7Launcher.Tests.Tasks
                 ["callId"] = (int)sent["callId"],
                 ["success"] = success
             };
+            if (sent["shopOperation"] != null) response["shopOperation"] = sent["shopOperation"].DeepClone();
             if (error != null) response["error"] = error;
             if (!success && (string)sent["action"] == "shopClaim")
                 response["purchasedToken"] = "shop.test.1";
@@ -267,6 +601,7 @@ namespace CF7Launcher.Tests.Tasks
             }
             if (success && (string)sent["action"] == "shopBulkQuery")
             {
+                response["shopBinding"] = TestShopBinding();
                 response["catalog"] = new JArray(CatalogItem());
                 response["cart"] = new JArray();
                 response["cartAdjusted"] = false;
@@ -347,6 +682,12 @@ namespace CF7Launcher.Tests.Tasks
         private static void BeginWrite(ShopTask task, List<string> sent,
             string cmd, string callId = "target.write")
         {
+            if (cmd == "claimBatch")
+            {
+                SeedBulk(task, sent, callId + ".seed");
+                task.HandleWebRequest(cmd, BatchRequest(callId, "kcb." + callId, "shop.test.1", FingerprintA));
+                return;
+            }
             if (cmd == "checkoutCommit")
             {
                 string token = SeedPreview(task, sent, callId + ".seed");
@@ -658,6 +999,10 @@ namespace CF7Launcher.Tests.Tasks
             AssertOwner(posted[0], "saveCart", OwnerB);
             task.HandleWebRequest("bulkQuery", Request("{\"callId\":\"wb.s.2.2\"}", OwnerB));
             task.HandleFlashResponse(ResponseFor(sent[sent.Count - 1], true), _ => { });
+            Assert.Equal("invalid_response", (string)posted[^1]["error"]);
+            task.HandleWebRequest("bulkQuery", Request("{\"callId\":\"wb.s.2.2.verified\"}", OwnerB));
+            task.HandleFlashResponse(ResolveShop(sent[^1], "not_committed"), _ => { });
+            Assert.Equal("wb.s.1.1", (string)posted[^1]["settlement"]["callId"]);
 
             int before = sent.Count;
             task.HandleWebRequest("saveCart", Request("{\"callId\":\"wb.s.2.3\",\"cart\":[]}", OwnerB));
@@ -894,6 +1239,136 @@ namespace CF7Launcher.Tests.Tasks
             task.HandleFlashResponse(ResponseFor(sent[0], true), _ => { });
             task.HandleWebRequest("bulkQuery", request);
             Assert.Single(sent);
+        }
+
+        [Theory]
+        [InlineData("checkoutCommit", false)]
+        [InlineData("checkout", false)]
+        [InlineData("claim", false)]
+        [InlineData("claimBatch", false)]
+        [InlineData("checkoutCommit", true)]
+        [InlineData("claim", true)]
+        [InlineData("claimBatch", true)]
+        public void TradeSendFailure_OnlyStartedWritesRequireAnExactProbe(string cmd, bool started)
+        {
+            var sent = new List<string>();
+            var posted = new List<JObject>();
+            int generation = 7;
+            JToken interrupted = null;
+            bool Send(string wire, int expected, out bool writeStarted)
+            {
+                Assert.Equal(generation, expected);
+                if (interrupted == null && ParseSent(wire)["shopOperation"] is JObject operation)
+                {
+                    interrupted = operation;
+                    generation++;
+                    writeStarted = started;
+                    return false;
+                }
+                sent.Add(wire);
+                writeStarted = true;
+                return true;
+            }
+            using var task = new ShopTask(() => true, () => generation, Send, 10000);
+            task.SetPostToWeb(text => posted.Add(JObject.Parse(text)));
+            BeginWrite(task, sent, cmd);
+            Assert.NotNull(interrupted);
+            Assert.Equal(started ? "reconcile_required" : "not_sent", (string)posted[^1]["error"]);
+            AssertOwner(posted[^1], cmd);
+            task.HandleWebRequest("bulkQuery", Request("{\"callId\":\"bulk.after\"}"));
+            Assert.Equal(started, ParseSent(sent[^1])["shopProbe"] != null);
+            if (started) Assert.True(JToken.DeepEquals(interrupted, ParseSent(sent[^1])["shopProbe"]));
+            task.HandleFlashResponse(started ? ResolveShop(sent[^1], "not_committed") : ResponseFor(sent[^1], true), _ => { });
+            Assert.Equal("target.write", (string)posted[^1]["settlement"]["callId"]);
+            Assert.Equal("not_committed", (string)posted[^1]["settlement"]["status"]);
+            int before = sent.Count;
+            task.HandleWebRequest("saveCart", Request("{\"callId\":\"fresh.cart\",\"cart\":[]}"));
+            Assert.Equal(before + 1, sent.Count);
+        }
+
+        [Theory]
+        [InlineData("checkoutCommit")]
+        [InlineData("claim")]
+        [InlineData("claimBatch")]
+        public void PanelLostAuthority_OnlyLocalStaleRejectionProvesItWasNotSent(string cmd)
+        {
+            var sent = new List<string>();
+            var posted = new List<JObject>();
+            using var task = new ShopTask(() => true, wire => { sent.Add(wire); return true; });
+            task.SetPostToWeb(text => posted.Add(JObject.Parse(text)));
+            SeedBulk(task, sent);
+            task.ClearPending();
+            sent.Clear();
+            posted.Clear();
+            var payload = cmd == "claimBatch"
+                ? BatchRequest("closed.batch", "kcb.before", "shop.test.1", FingerprintA)
+                : cmd == "claim"
+                    ? Request("{\"callId\":\"closed.claim\",\"v\":1,\"purchasedIdx\":0,"
+                        + "\"expectedPurchasedToken\":\"shop.test.1\",\"expectedRowFingerprint\":\"" + FingerprintA + "\"}")
+                    : Request("{\"callId\":\"closed.checkout\",\"v\":1,\"expectedCheckoutToken\":\"kcheckout.test.1\"}");
+            task.HandleWebRequest(cmd, payload);
+            Assert.Empty(sent);
+            var rejection = Assert.Single(posted);
+            AssertOwner(rejection, cmd);
+            Assert.Equal("stale_state", (string)rejection["error"]);
+            Assert.Equal("not_sent", (string)rejection["cause"]);
+            SeedBulk(task, sent, "refreshed.read");
+            Assert.Null(ParseSent(sent[^1])["shopProbe"]);
+            Assert.Null(posted[^1]["settlement"]);
+        }
+
+        [Fact]
+        public void NotReadyBeforeAdmission_RejectsWritesWithoutCreatingAnUnresolvableProbe()
+        {
+            var posted = new List<JObject>();
+            var sent = new List<string>();
+            bool ready = false;
+            using var task = new ShopTask(() => ready, wire => { sent.Add(wire); return true; });
+            task.SetPostToWeb(text => posted.Add(JObject.Parse(text)));
+            task.HandleWebRequest("checkout", Request("{\"callId\":\"offline.checkout\",\"cart\":[{\"idx\":0,\"qty\":1}]}"));
+            task.HandleWebRequest("saveCart", Request("{\"callId\":\"offline.cart\",\"cart\":[]}"));
+            Assert.Empty(sent);
+            Assert.Equal(2, posted.Count);
+            Assert.All(posted, response => Assert.Equal("not_sent", (string)response["error"]));
+            ready = true;
+            SeedBulk(task, sent);
+            Assert.Null(ParseSent(sent[^1])["shopProbe"]);
+            Assert.Null(posted[^1]["settlement"]);
+            task.HandleWebRequest("saveCart", Request("{\"callId\":\"ready.cart\",\"cart\":[]}"));
+            Assert.Equal(2, sent.Count);
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void ClearPendingDuringSend_OnlyUnsentTradeReleasesWithoutFlashProof(bool started)
+        {
+            var sent = new List<string>();
+            var posted = new List<JObject>();
+            Action clear = null;
+            bool Send(string wire, int generation, out bool writeStarted)
+            {
+                if (ParseSent(wire)["shopOperation"] != null)
+                {
+                    clear();
+                    writeStarted = started;
+                    return false;
+                }
+                sent.Add(wire);
+                writeStarted = true;
+                return true;
+            }
+            using var task = new ShopTask(() => true, () => 7, Send, 10000);
+            clear = task.ClearPending;
+            task.SetPostToWeb(text => posted.Add(JObject.Parse(text)));
+            BeginWrite(task, sent, "claim");
+            Assert.Single(posted); // only the seed read, no reply to a detached owner
+            task.HandleWebRequest("bulkQuery", Request("{\"callId\":\"new.panel.read\"}", OwnerB));
+            Assert.Equal(started, ParseSent(sent[^1])["shopProbe"] != null);
+            task.HandleFlashResponse(started ? ResolveShop(sent[^1], "confirmed") : ResponseFor(sent[^1], true), _ => { });
+            AssertOwner(posted[^1], "bulkQuery", OwnerB);
+            Assert.Equal("target.write", (string)posted[^1]["settlement"]["callId"]);
+            Assert.Equal(started ? "confirmed" : "not_committed", (string)posted[^1]["settlement"]["status"]);
         }
 
         [Fact]
@@ -1388,7 +1863,9 @@ namespace CF7Launcher.Tests.Tasks
 
             Assert.Equal(before, sent.Count);
             Assert.Equal("stale_state", (string)posted[0]["error"]);
+            Assert.Null(posted[0]["cause"]);
             Assert.Equal("stale_state", (string)posted[1]["error"]);
+            Assert.Equal("not_sent", (string)posted[1]["cause"]);
         }
 
         [Fact]
@@ -1509,6 +1986,7 @@ namespace CF7Launcher.Tests.Tasks
                 ["callId"] = (int)sent["callId"],
                 ["success"] = true,
                 ["v"] = 1,
+                ["shopOperation"] = sent["shopOperation"].DeepClone(),
                 ["batchOperationId"] = (string)sent["batchOperationId"],
                 ["policy"] = "atomic",
                 ["replayed"] = replayed,
@@ -1610,9 +2088,9 @@ namespace CF7Launcher.Tests.Tasks
                 "shop.test.9", "shop.test.9"), _ => { });
             Assert.Equal("reconcile_required", (string)Assert.Single(posted)["error"]);
 
-            // replayOnly 下 list 变化同样拒绝：对账成功的 bulk 解锁后才可再写。
+            // 只有同一笔操作的明确未提交结论才能允许下一次写入。
             task.HandleWebRequest("bulkQuery", Request("{\"callId\":\"shop.batch.reconcile\"}"));
-            task.HandleFlashResponse(ResponseFor(sent[1], true), _ => { });
+            task.HandleFlashResponse(ResolveShop(sent[1], "not_committed"), _ => { });
             task.HandleWebRequest("claimBatch", BatchRequest(
                 "shop.batch.mode-mismatch.2", "kcb.test.mode.2", "shop.old.epoch",
                 "kpr1.8888888888888888.0"));
@@ -1685,6 +2163,7 @@ namespace CF7Launcher.Tests.Tasks
             {
                 ["task"] = "shop_response",
                 ["callId"] = (int)ParseSent(sent[0])["callId"],
+                ["shopOperation"] = ParseSent(sent[0])["shopOperation"].DeepClone(),
                 ["success"] = false,
                 ["error"] = error,
                 ["purchasedToken"] = "shop.test.1"
@@ -1711,6 +2190,7 @@ namespace CF7Launcher.Tests.Tasks
             {
                 ["task"] = "shop_response",
                 ["callId"] = (int)ParseSent(sent[0])["callId"],
+                ["shopOperation"] = ParseSent(sent[0])["shopOperation"].DeepClone(),
                 ["success"] = false,
                 ["error"] = "commit_pending",
                 ["purchasedToken"] = "shop.test.1"

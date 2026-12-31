@@ -17,13 +17,14 @@ const TOOLS = [
   },
   {
     name: 'cf7_save_clone',
-    description: 'Safely clone any save into a strictly isolated cf7_agent_* slot with optional patches (gold, kpoints, level, addItems). Never modifies real player saves.',
+    description: 'Read a character snapshot and create a new isolated cf7_agent_* import. Never replaces a slot or copies its save identity. Active book runs are ineligible.',
     inputSchema: {
       type: 'object',
       required: ['fromSlot', 'toSlot'],
       properties: {
         fromSlot: { type: 'string', description: 'Source slot name (e.g. cf7_23a03da3570a46b39b3ff59edcfb or cf7_agent_*).' },
-        toSlot: { type: 'string', description: 'Destination slot name; MUST start with cf7_agent_.' },
+        sourceProjectRoot: { type: 'string', description: 'Optional read-only resource root for the source saves directory.' },
+        toSlot: { type: 'string', description: 'Unused destination slot; MUST start with cf7_agent_.' },
         patches: {
           type: 'object',
           description: 'Optional fixture overrides: { roleName?, gold?, kpoints?, level?, skillPoints?, mainProgress?, addItems?: [{ name, value, container? }] }.'
@@ -33,7 +34,7 @@ const TOOLS = [
   },
   {
     name: 'cf7_save_inspect',
-    description: 'Inspect structured contents of a save slot JSON shadow (gold, kpoints, level, inventory, equipment, tasks, settings).',
+    description: 'Inspect structured contents of a JSON save snapshot (gold, kpoints, level, inventory, equipment, tasks, settings).',
     inputSchema: {
       type: 'object',
       required: ['slot'],
@@ -44,7 +45,7 @@ const TOOLS = [
   },
   {
     name: 'cf7_save_delete',
-    description: 'Delete an isolated cf7_agent_* save (JSON shadow, tombstone, and Flash SOL). Refuses any non-agent slot.',
+    description: 'Remove a verified disposable Harness clone only. Imported clones require a matching clean exit. SOLs and unknown artifacts are retained.',
     inputSchema: {
       type: 'object',
       required: ['slot'],
@@ -75,11 +76,11 @@ const TOOLS = [
   },
   {
     name: 'cf7_session_save_and_exit',
-    description: 'Close open panels, durably flush AS2 save + confirm ArchiveTask shadow write, pass shutdown fence, and wait for clean exit.',
+    description: 'Check the exact JSON commit for this slot, close via the Host shutdown fence, and verify the committed file after exit. Failure leaves a live session available for inspection.',
     inputSchema: {
       type: 'object',
       properties: {
-        flushSave: { type: 'boolean', description: 'Flush AS2 save before exiting (default true).' },
+        flushSave: { type: 'boolean', description: 'Default true. Explicit false requests a controlled close without saving or issuing a cleanup receipt.' },
         closePanelsFirst: { type: 'boolean', description: 'Close active panel before saving (default true).' },
         timeoutMs: { type: 'number' }
       }
@@ -239,7 +240,7 @@ const TOOLS = [
   },
   {
     name: 'cf7_wait_for',
-    description: 'Zero-polling await on host event watermark (panel_changed, panel_closed, launch_state, archive_shadow_saved, scene_transition, as2_*).',
+    description: 'Zero-polling await on host event watermark (panel_changed, panel_closed, launch_state, scene_transition, as2_*).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -274,16 +275,30 @@ function createMcpServer({ projectRoot, orchestrator } = {}) {
   const orch = orchestrator || new HarnessOrchestrator(root);
   let playerSaveBaseline = null;
 
+  function checkProtectedFiles(report) {
+    if (playerSaveBaseline) {
+      report.playerSaveIntegrity = verifyPlayerSavesUnchanged(playerSaveBaseline, report);
+      if (!report.playerSaveIntegrity.ok && report.ok) {
+        report.ok = false;
+        report.error = 'protected_save_changed';
+      }
+    }
+    return report;
+  }
+
   async function dispatchTool(name, args = {}) {
     switch (name) {
       case 'cf7_save_list':
         return listSaves({ projectRoot: root, includeBookruns: !!args.includeBookruns });
       case 'cf7_save_clone':
+        if (orch.activeSession) throw new Error('End the active session before creating a clone');
         if (!playerSaveBaseline) playerSaveBaseline = snapshotPlayerSaves(root);
-        return cloneSave({ projectRoot: root, fromSlot: args.fromSlot, toSlot: args.toSlot, patches: args.patches });
+        return cloneSave({ projectRoot: root, sourceProjectRoot: args.sourceProjectRoot,
+          fromSlot: args.fromSlot, toSlot: args.toSlot, patches: args.patches });
       case 'cf7_save_inspect':
         return inspectSave({ projectRoot: root, slot: args.slot });
       case 'cf7_save_delete':
+        if (orch.activeSession) throw new Error('End the active session before deleting its clone');
         return deleteAgentSave({ projectRoot: root, slot: args.slot });
       case 'cf7_session_start': {
         if (!playerSaveBaseline) playerSaveBaseline = snapshotPlayerSaves(root);
@@ -291,15 +306,11 @@ function createMcpServer({ projectRoot, orchestrator } = {}) {
       }
       case 'cf7_session_status':
         return await orch.status();
-      case 'cf7_session_save_and_exit': {
-        const res = await orch.saveAndExit(args);
-        if (playerSaveBaseline) {
-          res.playerSaveIntegrity = verifyPlayerSavesUnchanged(playerSaveBaseline);
-        }
-        return res;
-      }
+      case 'cf7_session_save_and_exit':
+        return checkProtectedFiles(await orch.saveAndExit(args));
       case 'cf7_session_restart':
-        return await orch.restart(args);
+        if (!playerSaveBaseline) playerSaveBaseline = snapshotPlayerSaves(root);
+        return await orch.restart(args, checkProtectedFiles);
       case 'cf7_panel_open':
         return await orch.panelOpen(args);
       case 'cf7_panel_close':
@@ -394,7 +405,10 @@ function createMcpServer({ projectRoot, orchestrator } = {}) {
   }
 
   async function dispose() {
-    try { await orch.shutdownSession({ forceOnTimeout: true }); } catch (_) {}
+    try { await orch.shutdownSession(); } finally {
+      // A failed save or denied fence must never turn into a forced process exit.
+      if (orch.activeSession?.exitBlocked) orch.activeSession.client.close();
+    }
   }
 
   return { TOOLS, dispatchTool, handleJsonRpcMessage, dispose, orchestrator: orch };

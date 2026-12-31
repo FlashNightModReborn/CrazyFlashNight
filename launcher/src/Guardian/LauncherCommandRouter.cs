@@ -2999,23 +2999,27 @@ namespace CF7Launcher.Guardian
             return false;
         }
 
-        /// <summary>
-        /// SAFEEXIT click → 触发 SafeExitPanelWidget.Arm()。Program.cs 在 widget 实例化后注入。
-        /// 必须在 SendGameCommand("safeExit") 之前调，否则 widget 收到 sv:1 时还没 armed，会忽略。
-        /// </summary>
         public Action OnSafeExitArm { get; set; }
-
-        /// <summary>
-        /// safeExit 命令未送达时通知当前 Native SafeExit session 进入失败态。
-        /// Web fallback 由 Router 同时发送 safe_exit_failed，不依赖此回调。
-        /// </summary>
         public Action OnSafeExitSendFailed { get; set; }
-
-        /// <summary>
-        /// EXIT_CONFIRM 的唯一授权能力。只有当前 armed 且已收到本轮 sv:2 的
-        /// SafeExit session 才能消费成功；消费必须是 exact one-shot。
-        /// </summary>
         public Func<bool> TryConsumeSafeExitConfirm { get; set; }
+        internal Func<bool,bool> PresentSafeExit { get; set; }
+        internal Func<int,string,string,string,long,bool> IsCurrentExitCommit { get; set; }
+        // The final check can require one new full publication when the clock
+        // crossed a minute. Both phases use the saving panel's deadline.
+        internal const int SafeExitTimeoutMs = 15000;
+        private sealed record ExitRequest(string Operation, int Generation, long SentAt,
+            string Phase, string Commit = null, string SaveId = null, long Rev = 0);
+        private ExitRequest _exitRequest;
+#if CF7_TEST_SEAMS
+        internal Func<long> SafeExitNowMsForTests;
+#endif
+        private long NowSafeExitMs()
+        {
+#if CF7_TEST_SEAMS
+            if (SafeExitNowMsForTests != null) return SafeExitNowMsForTests();
+#endif
+            return Environment.TickCount64;
+        }
 
         /// <summary>
         /// 来自刘海“地图开关”的 click → 切 C# 小地图显示/关闭。
@@ -3062,11 +3066,19 @@ namespace CF7Launcher.Guardian
                     break;
                 case "HELP": OpenPanel("help", null); break;
                 case "SAFEEXIT":
-                    // Phase 4.2：必须先 Arm widget（否则普通自动存盘也会拉起面板——sv 是通用事件）；再触发 AS2 存盘。
-                    // widget Arm 后立即进 Saving 显示状态条；sv:1 推达后保持 Saving；sv:2 切到 Done 显示 取消/退出 按钮。
-                    { Action arm = OnSafeExitArm; if (arm != null) arm(); }
-                    RouteSafeExit();
+                {
+                    int generation = _socketServer?.CurrentGeneration ?? 0;
+                    long now = NowSafeExitMs();
+                    var active = _exitRequest;
+                    if (active != null && active.Phase is "save" or "check" && active.Generation == generation
+                        && now - active.SentAt < SafeExitTimeoutMs)
+                    {
+                        LogManager.Log($"[Router] SAFEEXIT ignored while phase={active.Phase} is already in-flight");
+                        break;
+                    }
+                    RouteSafeExit(new ExitRequest(Guid.NewGuid().ToString("N"), generation, now, "save"));
                     break;
+                }
                 case "TEAM":
                     LogManager.Log("[Router] TEAM clicked");
                     if (TrySendGameCommand("mercPanelOpen"))
@@ -3241,8 +3253,9 @@ namespace CF7Launcher.Guardian
                     OpenLutLabPanel();
                     break;
                 case "EXIT_CONFIRM":
-                    if (ConsumeSafeExitConfirmCapability())
-                        ForceExit();
+                    var readyExit = _exitRequest;
+                    if (readyExit?.Phase == "ready" && ConsumeSafeExitConfirmCapability())
+                        RouteSafeExit(readyExit with { Phase = "check", SentAt = NowSafeExitMs() });
                     break;
                 default:
                     LogManager.Log("[Router] unknown key=" + key);
@@ -5470,43 +5483,60 @@ namespace CF7Launcher.Guardian
         private void ForceExit() { if (_onForceExit != null) _onForceExit(); }
         private void PostToWeb(string json) { if (_postToWeb != null) _postToWeb(json); }
 
-        private void RouteSafeExit()
+        // Called on the HUD thread for both phases. sv packets are presentation only.
+        private void RouteSafeExit(ExitRequest request)
         {
-            bool delivered = false;
-            try
-            {
-                delivered = TrySendGameCommand("safeExit");
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(
-                    "[Router] SAFEEXIT send threw: " + ex.Message);
-            }
-            if (delivered) return;
+            _exitRequest = request;
+            OnSafeExitArm?.Invoke();
+            var message = new JObject { ["task"]="cmd", ["action"]="safeExit", ["phase"]=request.Phase,
+                ["operationId"]=request.Operation, ["commitId"]=request.Commit ?? "" };
+            string wire = message.ToString(Formatting.None) + "\0";
+            try {
+                if (_gameCommandSenderOverride?.Invoke(wire)
+                    ?? (_socketServer != null && _socketServer.TrySendIfGen(wire, request.Generation))) return;
+            } catch (Exception ex) { LogManager.Log("[Router] SAFEEXIT send threw: " + ex.Message); }
+            FailSafeExit(request, true);
+        }
 
-            LogManager.Log(
-                "[Router] SAFEEXIT command was not delivered; entering failed state");
-            Action failed = OnSafeExitSendFailed;
-            if (failed != null)
+        internal void AcceptSafeExitResponse(JObject message, int generation)
+        {
+            var request = _exitRequest;
+            if (request == null || request.Phase == "ready" || generation != request.Generation
+                || (_socketServer?.CurrentGeneration ?? 0) != generation || message == null
+                || message["operationId"]?.Type != JTokenType.String || (string)message["operationId"] != request.Operation
+                || message["phase"]?.Type != JTokenType.String || (string)message["phase"] != request.Phase) return;
+
+            bool final = request.Phase == "check";
+            long elapsedMs = NowSafeExitMs() - request.SentAt;
+            string commit = message["commitId"]?.Type == JTokenType.String ? (string)message["commitId"] : null;
+            string saveId = message["saveId"]?.Type == JTokenType.String ? (string)message["saveId"] : null;
+            if (message["covered"]?.Type != JTokenType.Boolean || !(bool)message["covered"]
+                || elapsedMs >= SafeExitTimeoutMs
+                || string.IsNullOrEmpty(commit) || string.IsNullOrEmpty(saveId)
+                || message["rev"]?.Type != JTokenType.Integer || !long.TryParse(message["rev"].ToString(), out long rev) || rev <= 0
+                || final && (saveId != request.SaveId || (commit == request.Commit
+                    ? rev != request.Rev : rev != request.Rev + 1))
+                || IsCurrentExitCommit?.Invoke(generation,request.Operation,commit,saveId,rev) != true)
             {
-                try { failed(); }
-                catch (Exception ex)
-                {
-                    LogManager.Log(
-                        "[Router] SAFEEXIT native failure callback threw: "
-                        + ex.Message);
-                }
+                LogManager.Log($"[Router] SAFEEXIT rejected phase={request.Phase} elapsedMs={elapsedMs}");
+                FailSafeExit(request, false);
+                return;
             }
-            try
-            {
-                PostToWeb(
-                    "{\"type\":\"safe_exit_failed\"}");
-            }
+            _exitRequest = final ? null : request with { Phase="ready", Commit=commit, SaveId=saveId, Rev=rev };
+            if (PresentSafeExit?.Invoke(final) != true) { _exitRequest=null; return; }
+            LogManager.Log($"[Router] SAFEEXIT accepted phase={request.Phase} elapsedMs={elapsedMs} rev={rev}");
+            if (final) ForceExit();
+        }
+
+        private void FailSafeExit(ExitRequest request, bool transport)
+        {
+            if (!ReferenceEquals(request, _exitRequest)) return;
+            _exitRequest = null;
+            if (transport) LogManager.Log("[Router] SAFEEXIT command was not delivered.");
+            try { OnSafeExitSendFailed?.Invoke(); }
             catch (Exception ex)
             {
-                LogManager.Log(
-                    "[Router] SAFEEXIT web failure notification threw: "
-                    + ex.Message);
+                LogManager.Log("[Router] SAFEEXIT native failure callback threw: " + ex.Message);
             }
         }
 

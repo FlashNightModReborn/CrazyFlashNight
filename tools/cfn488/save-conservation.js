@@ -1,6 +1,6 @@
 'use strict';
 // Executes production SaveManager function bodies with explicitly in-memory ports.
-// This is not AVM1, real SOL durability, CS6 compilation, or Host integration evidence.
+// This is not AVM1, Host migration, CS6 compilation, or disk durability evidence.
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
@@ -11,6 +11,8 @@ const root = path.resolve(__dirname, '../..');
 const baseline = '9ea2a04af6b508eedc337e793954f28b1d137cc8';
 const savePath = 'scripts/类定义/org/flashNight/neur/Server/SaveManager.as';
 const schemaPath = 'scripts/类定义/org/flashNight/neur/Server/SaveSnapshotSchema.as';
+const builderPath = 'scripts/类定义/org/flashNight/neur/Server/SaveSnapshotBuilder.as';
+const wirePath = 'scripts/类定义/org/flashNight/neur/Server/ArchiveCommitWire.as';
 const source = createSource(root);
 const definitionSources = [];
 function actorDefinition(relativePath) {
@@ -39,7 +41,7 @@ function fixture(level = 40, xp = 40000000) {
         shop:{商城已购买物品:[],商城购物车:[]}, ext:{}};
 }
 function build(reader = source) {
-    const counts = {resetContext:0, contextReset:0, writes:0, migrated:0, published:0};
+    const counts = {resetContext:0, contextReset:0, writes:0, published:0};
     const r = {savePath:'cf7_agent_growth_source',gameworld:{},_saveExt:{},
         基础身价值:1000, 当前玩家总数:1, 存档系统:{}, 基建系统:{},
         UI系统:{防御性刷新等级经验:noop},技能表对象:{},
@@ -47,7 +49,8 @@ function build(reader = source) {
         发布消息:noop, 更新主角被动技能:noop};
     const schema = source.methods(schemaPath,
         ['savedGrowthNumber','validateGrowthData','validate','normalizeLearnedSkillLevels',
-         'normalizeTaskAndPetShapes','isEmptyOwnObject','repairEmptyArrayShape','repairPetsInfoShape','defaultPetsInfo'],
+         'mapShape','emptyMap','normalizeMaps','container','drugCapacity','drugSlot','normalizeTaskAndPetShapes',
+         'isEmptyOwnObject','repairEmptyArrayShape','repairPetsInfoShape','defaultPetsInfo'],
         {Array,Number:as2Number,isNaN,Math});
     const scene = {
         StageRunSession:{normalizeSaveData:()=>({changed:false}),resetForRestart:noop,restorePendingSettlement:()=>({success:true}),canNavigateAwayFromStage:()=>true},
@@ -57,42 +60,55 @@ function build(reader = source) {
     };
     const org = {flashNight:{neur:{Server:{SaveSnapshotSchema:schema}},
         gesh:{object:{PersistedSnapshot:{clone,cloneData:clone}}},
-        arki:{scene,unit:{PlayerStatRefreshCoordinator:{production:()=>({resetContext:()=>counts.resetContext++})}},
+        arki:{scene,item:{PlayerAssetTransaction:{current:()=>null}},unit:{PlayerStatRefreshCoordinator:{production:()=>({resetContext:()=>counts.resetContext++})}},
             skill:{SkillLoadoutService:{refreshFeaturePreferences:noop}},ui:{MeridianPanelService:{resetContext:noop}}}}};
     function Inventory(value) {this.toObject=()=>value;}
-    const so = {data:{}};
+    let sequence=0;
+    const binding = (slot,rev=1) => ({slot,saveId:(slot.startsWith('bookrun_')?'c':'a').repeat(32),
+        grant:(++sequence).toString(16).padStart(32,'0'),rev});
+    const wire = source.methods(wirePath,['hex','validBinding'],{Math});
+    const sendTaskToNode = () => { counts.writes++; throw Error('unexpected Host write'); };
     const globals = {Array,Number:as2Number,isNaN,Math,trace:noop,_root:r,org,
-        _rewardCandidate:null,_saveInFlight:false,_settingsContextBootstraps:{},_prefetchGen:0,
-        _protocol2Consumed:false,_skipPrefetch:true,_prefetchedData:undefined,
-        _bootstrapSnapshot:undefined,_bootstrapSnapshotSource:undefined,_repairPending:false,
+        _rewardCandidate:null,_active:null,_settingsContextBootstraps:{},_transfer:null,
+        _protocol2Consumed:false,_bootstrapSnapshot:null,_runtimeSaveLoaded:false,_settingsAuthority:null,
+        _store:binding(r.savePath),_reconnect:false,_dirtyGeneration:0,ArchiveCommitWire:wire,
         _drugLoadoutMigrationSlot:undefined,_rewardInboxSchemaRejected:false,_drugLoadoutSchemaRejected:false,
         _drugLoadoutMigrationPending:false,_rewardInboxMigrationPending:false,_settingsMigrationPending:false,
-        _dirtyMark:false,LATEST_VERSION:'3.0',SAVE_KEY:'test',
-        ServerManager:{getInstance:()=>({isSocketConnected:false,sendServerMessage:noop})},
+        _dirtyMark:false,LATEST_VERSION:'3.0',
+        ServerManager:{getInstance:()=>({isSocketConnected:false,sendServerMessage:noop,sendTaskToNode})},
         Cf6SoldierLootRules:{acceptSaveRead:()=>true,prepareLegacyReplacement:()=>true},
         WeatherSystem:{getInstance:()=>({restoreClockTime:noop,exportClockExt:()=>null})},
         ItemObtainIndex:{getInstance:()=>({loadFromSave:noop,exportToSave:()=>({})})},
         DrugSlotAffinityService:{normalizeSavedFeature:feature=>({ok:true,feature:feature||{version:3}})},
         RewardInboxService:{resetSession:noop,normalizeSaveData:()=>({ok:true,changed:false})},
-        DrugInputService:{resetSession:noop},KeyManager:{clearPendingKeySettingsMigration:noop},
+        DrugInputService:{resetSession:noop},KeyManager:{clearPendingKeySettingsMigration:noop,
+            ...source.methods('scripts/类定义/org/flashNight/arki/key/KeyManager.as',['copyKeySettings'],{Array,Number,String})},
         ArrayInventory:Inventory,EquipmentInventory:Inventory,DrugInventory:Inventory,
         DictCollection:Inventory,InformationCollection:Inventory,
-        PlayerAssetTransaction:{current:()=>null},settingsWriteAllowed:()=>true,settingsProtocolV2:()=>false,
+        PlayerAssetTransaction:org.flashNight.arki.item.PlayerAssetTransaction,settingsWriteAllowed:()=>true,settingsProtocolV2:()=>true,
         savePhysicalStats:()=>({packGameState:0}),packSettings:()=>({}),packTimestamp:()=>fixture().lastSaved,
         normalizeCompanionData:noop,SaveSnapshotSchema:schema,
         normalizeDrugLoadoutSchema:()=>({ok:true,changed:false}),rebindKillStatsExtensions:noop,
-        persistedDrugKeyValidator:()=>noop,applySettings:noop,clearPrefetch:noop,
+        persistedDrugKeyValidator:()=>noop,applySettings:noop,
         markRuntimeSaveLoaded:()=>counts.published++,
-        sanitizeSlot:slot=>slot,resetPerCharacterMemory:()=>{counts.contextReset++;r._saveExt={};},
-        getSO:()=>so,migrate:()=>{counts.migrated++;return true;},syncTopLevelFromMydata:noop,
-        flushSO:()=>{counts.writes++;return true;},runC4LateScanIfApplicable:noop};
-    const methods = reader.methods(savePath,
-        ['validateMydata','_applyCore','loadFromMydata','unpackGameState','packGameState','replacePlayerContext','loadAll','preload','applyRepairResolved','isRepairPending',
-        'migrate','convert_2_7_to_3_0','buildMigratedTaskChainsProgress','ensureLegacyMainlineInTasks'],globals);
-    // Execute the real 2.6 dispatch; unrelated inventory/material mutation has no character ownership.
-    r.存档系统.convert_tiers=noop;r.存档系统.convert_material_info=noop;
-    r.存档系统.convert_2_6=source.fn('scripts/通信/通信_lsy_存档迁移.as','_root.存档系统.convert_2_6 =',{_root:r});
-    return {r,methods,counts,so,schema};
+        resetPerCharacterMemory:()=>{counts.contextReset++;r._saveExt={};},
+        runC4LateScanIfApplicable:noop};
+    if (reader !== source) return {r,counts,methods:reader.methods(savePath,['unpackGameState'],globals)};
+    org.flashNight.neur.Server.SaveSnapshotBuilder = source.methods(builderPath,['capture','retainExtensions'],globals);
+    const methods = source.methods(savePath,
+        ['validateMydata','canRestoreItems','_applyCore','loadFromMydata','unpackGameState','buildSnapshot','packGameState',
+         'bindStore','replacePlayerContext','loadAll','preload','isRepairPending'],globals);
+    // One response for each requested transfer. Never reuse an adopted grant when returning to origin.
+    function select(slot, snapshot, run=null, admission=binding(slot,run ? 0 : 1)) {
+        globals._settingsContextBootstraps['slot.'+slot]={writeAdmission:'allowed'};
+        globals._transfer={admission};
+        return methods.replacePlayerContext(slot,snapshot,run);
+    }
+    function bootstrap(snapshot,source='json',decision='snapshot') {
+        Object.assign(r,{_launcherSaveDecision:decision,_launcherSnapshot:snapshot,_launcherSnapshotSource:source});
+        methods.preload();
+    }
+    return {r,methods,counts,globals,schema,select,bootstrap,binding};
 }
 
 // Negative control: the exact frozen production unpack, not a reimplemented clamp.
@@ -133,7 +149,16 @@ for (const [label,level,xp] of [
     assert.equal(JSON.stringify(data[0]),JSON.stringify(JSON.parse(before)[0]));
     assert.equal(f.counts.writes,0);
 });
-for(const [field,index] of [['xp',4],['sp',6],['worth',8]])
+for (const [label,others] of [['absent',undefined],['null',null],['empty',{}],['noStats',{设置:{}}],['nullStats',{击杀统计:null}]])
+check('optional_stats_'+label,()=>{
+    const f=build(),data=fixture();
+    if(others===undefined)delete data.others;else data.others=others;
+    assert.equal(f.methods.loadFromMydata(data,'optional-stats'),true);
+    assert.equal(f.r.killStats.total,0);
+    assert.deepEqual(Object.keys(f.r.killStats.byType),[]);
+    assert.equal(f.counts.writes,0);
+});
+for(const [field,index] of [['gold',2],['xp',4],['sp',6],['worth',8],['kpoints',9]])
 for (const [label,value] of [
     ['undefined',undefined],['null',null],['nan',NaN],['infinity',Infinity],['negative_infinity',-Infinity],
     ['negative',-1],['fraction',1.5],['beyond_safe',9007199254740992],['bool',true],
@@ -142,18 +167,18 @@ for (const [label,value] of [
 ].filter(([label])=>field!=='worth' || label!=='beyond_safe')) for(const entry of ['unpackGameState','loadFromMydata','replacePlayerContext','loadAll','preload'])
     check('invalid_'+field+'_'+entry+'_'+label,()=>{
         const f=build(),data=fixture(),prior={sentinel:'old snapshot'};data[0][index]=value;
-        if(entry==='preload'||entry==='loadAll') data.version='2.7';
         const originalVersion=data.version;
-        Object.assign(f.r,{mydata:prior,等级:7,经验值:777,技能点数:13,身价:7000});
-        f.so.data.test=data;const originalSlot=f.r.savePath;
+        Object.assign(f.r,{mydata:prior,等级:7,经验值:777,技能点数:13,身价:7000,金钱:613,虚拟币:917});
+        const originalSlot=f.r.savePath;
         let result;
-        if(entry==='replacePlayerContext') result=f.methods[entry]('cf7_agent_rejected',data,null);
-        else if(entry==='preload'||entry==='loadAll') result=f.methods[entry]();
+        if(entry==='replacePlayerContext') result=f.select('cf7_agent_rejected',data);
+        else if(entry==='preload') {f.bootstrap(data);assert.equal(f.methods.isRepairPending(),true);}
+        else if(entry==='loadAll') {f.globals._bootstrapSnapshot=data;result=f.methods.loadAll();}
         else result=f.methods[entry](data,'invalid-source');
         if(entry!=='preload') assert.equal(result,false);
         assert.equal(f.r.mydata,prior);assert.equal(f.r.savePath,originalSlot);
-        assert.deepEqual([f.r.等级,f.r.经验值,f.r.技能点数,f.r.身价],[7,777,13,7000]);
-        assert.deepEqual([f.counts.resetContext,f.counts.contextReset,f.counts.migrated,f.counts.writes],[0,0,0,0]);
+        assert.deepEqual([f.r.等级,f.r.经验值,f.r.技能点数,f.r.身价,f.r.金钱,f.r.虚拟币],[7,777,13,7000,613,917]);
+        assert.deepEqual([f.counts.resetContext,f.counts.contextReset,f.counts.published,f.counts.writes],[0,0,0,0]);
         assert.equal(data[0][index],value);assert.equal(data.version,originalVersion);
     });
 for(const [label,points,worth] of [['zero',0,0],['independent',5000000,1],
@@ -171,7 +196,10 @@ check('safe_level_with_large_derived_worth_roundtrips',()=>{
     assert(f.methods.loadFromMydata(data));assert.equal(f.r.经验值,0);
     const packed=f.methods.packGameState();assert.equal(packed[0][8],worth);assert(f.methods.loadFromMydata(clone(packed)));
 });
-check('growth_tuple_requires_all_four_slots',()=>{const f=build();assert.equal(f.schema.validateGrowthData(fixture()[0].slice(0,8)),false);});
+check('character_row_requires_both_balances',()=>{
+    const f=build();
+    for(const length of [8,9])assert.equal(f.schema.validateGrowthData(fixture()[0].slice(0,length)),false);
+});
 check('schema_rejects_blank_strings_without_avm1_number_shim',()=>{
     const portable=source.methods(schemaPath,['savedGrowthNumber','validateGrowthData'],{Array,Number,isNaN,Math,parseFloat});
     for(const value of ['', '  ', '\t\r\n', '\u3000']) {
@@ -181,58 +209,71 @@ check('schema_rejects_blank_strings_without_avm1_number_shim',()=>{
         const data=fixture();data[0][4]=value;assert.equal(portable.validateGrowthData(data[0]),true);
     }
 });
-for(const index of [4,6,8]) for(const src of ['sol','json_shadow']) for(const value of [Infinity,-1,'broken'])
-    check('launcher_snapshot_preload_preserves_context_'+index+'_'+src+'_'+value,()=>{
+for(const index of [4,6,8]) for(const src of ['json','sol','json_shadow']) for(const value of [Infinity,-1,'broken',40000000])
+    check('launcher_snapshot_admission_'+index+'_'+src+'_'+value,()=>{
         const f=build(),data=fixture(),prior={sentinel:'old snapshot'};data[0][index]=value;
-        Object.assign(f.r,{mydata:prior,等级:7,经验值:777,技能点数:13,身价:7000,
-            _launcherSaveDecision:'snapshot',_launcherSnapshot:data,_launcherSnapshotSource:src});
-        f.so.data.test=data;
-        f.methods.preload();assert.equal(f.r.mydata,prior);
-        assert.equal(f.methods.loadAll(),false);assert.equal(f.r.mydata,prior);
-        assert.deepEqual([f.r.等级,f.r.经验值,f.r.技能点数,f.r.身价],[7,777,13,7000]);
-        assert.deepEqual([f.counts.resetContext,f.counts.contextReset,f.counts.writes],[0,0,0]);
-        if(src==='json_shadow') assert.equal(f.r._saveRestoreError,true);
-    });
-for(const index of [4,6,8]) for(const value of [Infinity,-1,'broken',40000000])
-    check('forced_repair_preserves_growth_admission_'+index+'_'+value,()=>{
-        const f=build(),data=fixture(),prior={sentinel:'old snapshot'};data[0][index]=value;
-        Object.assign(f.r,{mydata:prior,_launcherSaveDecision:'repairable',_launcherSnapshot:data,_launcherSnapshotSource:'sol'});
-        f.methods.preload();assert.equal(f.r.mydata,prior);assert.equal(f.methods.isRepairPending(),true);
-        f.methods.applyRepairResolved({success:true,forced:true});
-        if(value===40000000) {assert.equal(f.r.mydata,data);assert.equal(f.methods.isRepairPending(),false);}
-        else {assert.equal(f.r.mydata,prior);assert.equal(f.methods.isRepairPending(),true);}
-        assert.deepEqual([f.counts.resetContext,f.counts.contextReset,f.counts.writes],[0,0,0]);
+        Object.assign(f.r,{mydata:prior,等级:7,经验值:777,技能点数:13,身价:7000,金钱:613,虚拟币:917});
+        f.bootstrap(data,src);
+        if(src==='json' && value===40000000) {
+            assert.equal(f.r.mydata,data);assert.equal(f.r.经验值,777);
+            assert.equal(f.methods.loadAll(),true);assert.equal(f.methods.loadAll(),false);
+            assert.equal(f.r.经验值,Number(data[0][4]));assert.equal(f.r.技能点数,Number(data[0][6]));
+            assert.equal(f.r.身价,Number(data[0][8]));assert.equal(f.counts.published,1);
+        } else {
+            assert.equal(f.r.mydata,prior);assert.equal(f.r._bootstrapFailed,'invalid_role_snapshot');
+            f.bootstrap(fixture()); // No second consumption of a failed bootstrap.
+            assert.equal(f.methods.loadAll(),false);assert.equal(f.r.mydata,prior);
+            assert.deepEqual([f.r.等级,f.r.经验值,f.r.技能点数,f.r.身价,f.r.金钱,f.r.虚拟币],[7,777,13,7000,613,917]);
+            assert.deepEqual([f.counts.resetContext,f.counts.contextReset,f.counts.published],[0,0,0]);
+        }
+        assert.equal(f.counts.writes,0);
     });
 for(const value of [undefined,null,NaN,Infinity,-1,0,1.5,9007199254740992,true,{},''])
     check('invalid_level_'+String(value),()=>{const f=build(),data=fixture();data[0][3]=value;assert.equal(f.methods.unpackGameState(data),false);assert.equal(f.counts.resetContext,0);});
 check('temporary_actor_and_origin_restore_are_isolated',()=>{
     const f=build(),origin=fixture(),before=JSON.stringify(origin);
-    assert(f.methods.replacePlayerContext('cf7_agent_origin',origin,null));
+    assert(f.select('cf7_agent_origin',origin,null));
     assert.equal(f.r.经验值,40000000);
+    const originalBinding=f.globals._store;
     const run={bookId:'lee-trial',slot:'bookrun_growth_fixture',originSlot:'cf7_agent_origin'};
-    assert(f.methods.replacePlayerContext(run.slot,null,run));
+    assert(f.select(run.slot,null,run));
+    assert.notEqual(f.globals._store.saveId,originalBinding.saveId);
     assert.deepEqual([f.r.等级,f.r.经验值,f.r.技能点数],[leeActor.level,0,0]);
     const temporarySnapshot=clone(f.methods.packGameState());
     f.r.经验值=9999999;
-    assert(f.methods.replacePlayerContext('cf7_agent_origin',origin,null));
+    assert(f.select('cf7_agent_origin',origin,null));
+    assert.equal(f.globals._store.saveId,originalBinding.saveId);assert.notEqual(f.globals._store.grant,originalBinding.grant);
     assert.deepEqual([f.r.等级,f.r.经验值,f.r.技能点数],[40,40000000,123]);
     assert.equal(JSON.stringify(origin[0]),JSON.stringify(JSON.parse(before)[0]));
     assert.equal(temporarySnapshot[0][4],0);
     assert.equal(f.counts.writes,0);
 });
 for(const version of [undefined,'2.6','2.7']) for(const [level,xp] of [[40,40000000],[30,0]])
-    check('legacy_migration_'+String(version)+'_'+xp,()=>{
-        const f=build(),data=fixture(level,xp),before=JSON.stringify(data[0]);data.version=version;
-        assert.equal(f.methods.migrate(data,{}),true);assert.equal(data.version,'3.0');
-        assert.equal(JSON.stringify(data[0]),before);assert(f.methods.loadFromMydata(data,'migrated'));
-        assert.deepEqual([f.r.等级,f.r.经验值,f.r.技能点数],[level,xp,123]);
-        assert.equal(f.counts.writes,0);
+    check('unmigrated_snapshot_rejected_'+String(version)+'_'+xp,()=>{
+        const f=build(),data=fixture(level,xp);data.version=version;const before=JSON.stringify(data);
+        f.bootstrap(data);assert.equal(f.methods.loadAll(),false);
+        assert.equal(f.methods.isRepairPending(),true);assert.equal(data.version,version);
+        assert.equal(JSON.stringify(data),before);
+        assert.deepEqual([f.counts.resetContext,f.counts.published,f.counts.writes],[0,0,0]);
+    });
+for(const reason of ['repairable','wrong_slot','malformed_grant','store_injected','empty_revision'])
+    check('reject_unbound_snapshot_'+reason,()=>{
+        const f=build(),data=fixture(),prior={sentinel:'old snapshot'};f.r.mydata=prior;
+        if(reason==='wrong_slot') f.globals._store.slot='other';
+        if(reason==='empty_revision') f.globals._store.rev=0;
+        if(reason==='store_injected') data._store=f.binding(f.r.savePath);
+        if(reason==='malformed_grant') {
+            const binding=f.binding('cf7_agent_rejected');binding.grant='bad';
+            assert.equal(f.select(binding.slot,data,null,binding),false);
+        } else f.bootstrap(data,'json',reason==='repairable'?reason:'snapshot');
+        assert.equal(f.methods.loadAll(),false);assert.equal(f.r.mydata,prior);
+        assert.deepEqual([f.counts.contextReset,f.counts.resetContext,f.counts.published,f.counts.writes],[0,0,0,0]);
     });
 // The schema's format gate remains before all payload/character mutation.
 check('old_version_requires_existing_migration',()=>{const f=build(),d=fixture();d.version='2.7';assert.equal(f.methods.loadFromMydata(d),false);assert.equal(f.counts.resetContext,0);});
 check('default_shape_rejections_remain',()=>{const f=build(),d=fixture();delete d.inventory;assert.equal(f.methods.loadFromMydata(d),false);assert.equal(f.counts.resetContext,0);});
 const evidence={schema:'cfn488.save-conservation.v1',baseline,
-    boundary:'Exact AS2 production function extraction executed in Node; memory ports. No AVM1, real SOL/Host, migration I/O, or native compilation claim.',
+    boundary:'Exact AS2 production function extraction executed in Node; memory ports. No AVM1, Host readback, migration I/O, or native compilation claim.',
     negativeControl:negative,passed:results.length,failed:0,definitionSources,
     sources:[...new Map(source.evidence.map(x=>[x.path+'|'+x.marker,x])).values()],results};
 const jsonIndex=process.argv.indexOf('--json');

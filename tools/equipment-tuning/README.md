@@ -27,11 +27,15 @@ runner 会把该路径透传给 `automation/start.ps1 -CandidateRoot`，并在�
 
 JSON/Markdown 报告固定记录 `runtimeMode`、`processPath`、`coreSha256`、`buildIdentity`、`payloadClosure` 和 `verified`；`runtimeMode` 只允许 `formal_runtime` 或 `isolated_candidate`。只有 `verified: true` 的报告才能证明本轮验收实际运行了所选二进制；它仍不代表 candidate 已正式 promotion。
 
-任何 clone/SOL 变更前，runner 都会枚举 Launcher Core 进程：没有可认证 Legacy HTTP context 时必须为零进程；有 context 时也只允许该已认证 PID 唯一存在。“端口不可用”不能再被解释为“Launcher 不存在”。`saves/` 祖先、seed、旧 target 与新 target 都必须是 exact regular/non-reparse/realpath；target 以同目录独占临时文件写入并替换，Windows 文件身份使用 BigInt `dev/ino/size/mtimeNs` 复验。
+用只读 `--seed-slot` 选择 3.0 角色 JSON。默认目标为 `cf7_agent_equipment_tuning`，重复验收请通过 `--slot cf7_agent_equipment_tuning_<新后缀>` 选择空槽。runner 会核对源文件的绑定与字节，拒绝活动书架、未结算标记和已有目标，只把角色数据写入隔离槽。已结算奖励和历史保留，源 `_store` 和已结束的 `lastRun` 留在原档。runner 不改动任何 SOL。
+
+克隆前必须能枚举并确认 Launcher 唯一性。无 Legacy HTTP 上下文时要求零个 Core 进程，有上下文时只允许已核验的单一 PID。Host 已持有写锁时请先结束该会话。源文件、目标目录和真实路径都要通过常规文件检查，发布采用不覆盖的原子操作。Windows 文件身份由 BigInt `dev/ino/size/mtimeNs` 核验。
 
 正常 Core 会用同一个可执行文件启动热键助手。进程清单只排除同路径、内核父 PID 与参数所指父 PID 一致、精确 `--hotkey-guard <pid> <mvid> [--diag-input]` 形态的单个直接子进程；助手不能授权其父进程。未知路径/参数、孤立或重复助手仍进入独占检查，第二个 Guardian 仍失败关闭。此分类由 `run-checks.js` 的正负夹具覆盖，不修改运行库或输入钩子。
 
-`seedSha256`、`seededTargetSha256`/`targetSha256` 永久表示播种时事实，不会被启动写回覆盖。首个权威 snapshot 后，runner 至少取得两个相同完整 JSON 样本并以单调时钟稳定 1000ms，另写 `gateBaseline`。若 baseline 与播种 SHA 不同，只允许 `startup_normalization.v1` 的窄语义等价：移除根 `lastSaved`、统一空 `mods`，并只对四个明确的来源缓存数组排序；角色与等级必须不变。这个等价还必须由同一 attempt 的严格顺序 `start 水位 < handoff < title-frame < Archive <= snapshot` 解释，且 Archive 的 slot/path/UTF-16 char count 全匹配，否则失败。baseline 绑定 attempt、panel/view、snapshot call/source/stateRef/line、捕获后日志水位、语义 SHA、角色/等级，以及句柄读取所得 BigInt `dev/ino/mtimeNs`；闭合后再次复验完整 runtime identity 与唯一 Launcher 进程。旧版或半程 report 不能补签，必须重新运行 opener。`--report/--report-md` 自定义路径仅供 open-only 诊断；后续 live receipt Gate 只接受默认 canonical `tmp/equipment-tuning/unattended/<run>/run-report.json`。
+`seedSha256` 和 `seededTargetSha256` 记录播种前后的原始字节。准备阶段的 `targetJson` 指向只读输入 `saves/<slot>.json`。首次入场由 Host 分配新 `saveId`，并在 `saves/slots-v1/.legacy-originals/<slot>/` 留存输入和来源清单。基线、提交和重启必须读取 `saves/slots-v1/<slot>.json`。首个角色快照后，runner 至少取得两个相同的完整 JSON 样本，稳定 1000 ms 才生成 `gateBaseline`。每次均验证 `_store` 原始字节摘要。`startup_normalization.v2` 比较角色数据时忽略顶层 `_store` 和 `lastSaved`，统一空 `mods`，只对四个指定来源缓存数组排序，角色与等级必须一致。
+
+仅有导入时，核对 Host 的导入操作、首版绑定和种子备份。若启动期间已保存，还必须在本次 `handoff`、`title-frame` 之后和采样日志水位之前找到完全匹配的 `Current JSON`。报告同时记录启动 attempt、panel/view、snapshot 的 call/source/stateRef/行号、日志水位、语义 SHA 和文件身份。采样后复核运行进程，旧版报告须重新生成。自定义报告路径只用于诊断，后续验收只接受 `tmp/equipment-tuning/unattended/<run>/run-report.json`。
 
 上述本地证据用于拦截陈旧进程、竞态、路径替换和误绑定；报告 JSON 没有 Host 签名或 MAC，因此不是针对恶意同用户进程的密码学 attestation，不得把本门的通过外推为该威胁模型已关闭。
 
@@ -76,7 +80,7 @@ tmp/equipment-tuning/journeys/<timestamp>-<pid>/journey-receipt.md
 
 ## PG-TUNE-E2E：clone-only commit、archive 持久化与重启读回
 
-先运行 opener，且不要传 `--shutdown`。目标必须是 opener 固定创建的 `cf7_agent_equipment_tuning` clone；E2E verifier 会拒绝其他 agent slot、任何 `crazyflasher7_saves*` 玩家档、发生过漂移的 clone，以及未绑定 exact runtime identity 的报告：
+先运行 opener，并保持会话开启。E2E 接受 `cf7_agent_equipment_tuning` 或带独立后缀的 `cf7_agent_equipment_tuning_<新后缀>`。其他槽、发生漂移的副本和未绑定运行身份的报告均会被拒绝。
 
 ```powershell
 node tools/equipment-tuning/verify-commit-journey.js `
@@ -92,9 +96,9 @@ verifier 显示 `waiting_for_computer_use_safe_commit` 后，使用 Launcher Age
 - `noOp=false`、新 lease 已刷新、`pendingCount=0`、最终 `writeState=idle`、`needsReconcile=false`；
 - 同轮不得出现 `reconcile_issued/adopted`。这签的是“权威提交已明确成功，因此无需对账”，不是未知写入故障对账；后者必须由 A2 fault journey 单独验收。
 
-verifier 在 commit 前后都通过运行进程重新读取并比较 `processPath`、Core SHA-256、build identity、payload closure、PID 与 HTTP port；不能只沿用 opener 报告或只看端口连续。显示 computer-use prompt 前会重放验证 strict marker chain 与 startup archive 行、复核只读初始化证据、拒绝任何提前人工操作或写入并建立新的交互水位；它从当前 clone 重算 `startup_normalization.v1` 语义 SHA、角色与等级，且等待候选/预览/提交的每次轮询都会用句柄绑定读取重新核对 SHA、字节数、BigInt 文件身份、mtime 与 `lastSaved`，Gate 期间任何漂移立即失败。
+verifier 在 commit 前后复核进程路径、Core SHA-256、构建身份、payload closure、PID 和 HTTP 端口。交互前按顺序重放日志，核对导入或启动提交的身份、只读初始化和当前角色语义。等待候选、预览、提交期间，任何文件字节、BigInt 身份、mtime 或 `lastSaved` 漂移都会中止验收。
 
-显示 `waiting_for_clone_archive_and_exit` 后，关闭调制面板；操作上应走游戏现役 SAFEEXIT，收到存盘成功后点击“退出游戏”。verifier 不发送保存或退出命令；机器 Gate 只接受严格晚于 commit 的 `[ArchiveTask] Shadow saved: cf7_agent_equipment_tuning`，其 Archive UTF-16 char count 必须等于句柄读取的最终 clone 文本长度，并要求 clone 文件 SHA-256、`lastSaved`、同一背包物品的 `lastUpdate` 和 `value` 全部真实变化，随后旧 Launcher PID 必须退出。进程退出后会从 canonical、non-reparse 的同一 `logs/launcher.log` 水位补采最终 archive 行，避免 HTTP 端口先关闭造成漏证。该证据证明 clone archive 持久化与进程退出，但没有绑定 SAFEEXIT arm / done / `EXIT_CONFIRM` session，因此收据固定写 `safeExitUiJourneyVerified=false`，不得外推为“SAFEEXIT UI 旅程已验收”。
+出现 `waiting_for_clone_archive_and_exit` 后，关闭调制面板，走游戏 SAFEEXIT，存盘成功后点击“退出游戏”。verifier 只读观察。按提交后的 `[ArchiveTask] Current JSON` 确认记录，逐项比对落盘 `_store` 的槽、存档身份、父版本、版本、提交 ID、操作 ID、类型、尝试次数和摘要，并从原始字节重算摘要。允许重复确认同一笔。必须是同一存档更新的手动或转场提交，物品 `lastUpdate`、`value` 和角色 `lastSaved` 都要变化。旧 PID 退出后补采完整日志，并在重启前复查文件与回执。收据保留 `safeExitUiJourneyVerified=false`，该检查无法证明 SAFEEXIT 各个界面步骤。
 
 随后 verifier 自动以同一 formal runtime 或 isolated candidate 启动全新 Launcher，不重新播种 clone；重启前必须枚举到零个 Launcher Core，不能用“没有可用端口”代替进程不存在。新身份建立、runtime ready 与最终 readback 关闭前都必须再次枚举并证明只有同一个新 PID；旧 PID 退出后若残留或另一个 Launcher 抢先出现，Gate 会拒绝启动/采用，而不是向未知会话发送 start。新进程复用 opener 的 start/open 流程并重新要求 fresh handoff、真实 title-frame receipt、无 reveal watchdog、唯一 agent save-entry。显示 `waiting_for_reload_source_selection` 时，如工作台未自动选择原物品，使用 computer-use 点击提示的同一背包物理槽。新 panel/view 的 `equipment_tuning_snapshot_confirmed` 必须在相同稳定背包坐标上读回与 commit 完全相同的 `stateRef`，最后再次复验完整 runtime identity，才写出 `e2e_verified`：
 
@@ -130,7 +134,7 @@ node tools/equipment-tuning/run-checks.js
 
 `verify-journey.js --check` 包含 3 组正例（含 384 字符 intent 边界与 verifier fresh interaction watermark）和 25 组负例：除 cross-session、cross-candidate、cross-callId、缺事件、旧事件外，还覆盖 prompt 前动作重放、fast/auto-commit、Web/Host commit、失败 outcome、错误终态、事件乱序、伪 Host 子串、过长 intent、低于 1 秒的静默窗、日志 reset/gap、Launcher PID/端口变化、runtime mode/process path/Core/build/closure 漂移，以及把玩家档路径冒充 opener report。
 
-`verify-commit-journey.js --check` 是纯离线合同检查，不访问存档或运行时；当前包含 8 组正例和 78 组负例，覆盖 seed/gate baseline 分离、窄语义重算、稳定窗与样本数、BigInt 文件身份、snapshot/attempt/交互日志水位绑定、`start < handoff < title-frame < Archive <= snapshot`、startup archive 的新鲜度/path/chars、完整 runtime mode/process path/Core/build/closure identity 漂移、玩家档 report 路径预读拒绝、跨 panel/view/source/candidate/intent/call、token reference、no-op/失败/未知提交、reconcile 误签、刷新 lease、最终 archive char count、clone 文件与物品实变、旧 PID 退出、重启前残留 Core/重启中第二 Core拒绝，以及 reload source/stateRef/session 不匹配；另在正例内验证进程退出后的磁盘日志补采。`run-checks.js` 还会在专用临时目录覆盖 BigInt 文件身份、同目录替换、target/seed 文件 symlink 拒绝合同、reparse ancestor 拒绝、未认证/多 Launcher 拒绝和 verifier 等待期 clone 漂移；当前 OS 允许创建真实文件 symlink 时还会执行实物负例，完成后删除该临时目录。
+`verify-commit-journey.js --check` 仅运行离线合同检查，共 9 组正例和 92 组负例。覆盖首次导入、采样稳定性、文件身份、运行身份、旧请求、跨会话、未知提交、刷新顺序、退出和重启。落盘场景包含九个回执字段逐一错配、同长度内容变化、重复与截断日志、父摘要不符、旧版本和仅后台保存。`run-checks.js` 还用临时目录验证空槽发布、拒绝覆写、拒绝链接路径、进程独占及文件漂移。
 
 ## 当前日志和预览证据
 

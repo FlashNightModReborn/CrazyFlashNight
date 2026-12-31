@@ -25,27 +25,177 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
         _root.__bookWire = ""; _root.__bookFades = 0; _root.__bookEntry = null;
         _root.__bookEffects = [];
         _root.server = {sendSocketMessage:function(message) { _root.__bookWire = message; return true; }};
-        _root.淡出动画 = {淡出跳转帧:function(frame) { _root.__bookFrame = frame; _root.__bookFades++; return true; }};
-        fake = {pending:false,fence:true,replacements:0,settingsAllowed:true};
-        // 独立内存存储夹具显式提供当前 settings 权威合同，不能靠缺失方法的 undefined。
+        _root.金钱 = 10000;
+        _root.淡出动画 = {_currentframe:5,plays:0,stops:0,
+            stop:function() { this.stops++; },play:function() { this.plays++; },
+            淡出跳转帧:function(frame) {
+                _root.__bookFrame = frame; _root.__bookFades++;
+                if (this.reject) return false;
+                if (this.real) org.flashNight.arki.ui.SceneTransitionService.begin(this);
+                else this.__transitionProjectionIdentity = {};
+                return true;
+            }};
+        // The Host reads the target at transfer time. The panel's earlier
+        // preview is never the image that replaces the live character.
+        fake = {pending:null,hostImage:{ext:{marker:"B"}},replacements:0,settingsAllowed:true,transfers:0,rollbacks:0,
+            stoppedAt:0,loads:0,commits:0,covered:true,baseline:true,plays:0};
         fake.settingsWriteAllowed = function():Boolean { return this.settingsAllowed; };
+        fake.markDirty = function():Void { _root.存档系统.dirtyMark = true; };
         fake.settingsProtocolV2 = function():Boolean { return false; };
         fake.getSettingsAuthority = function():Object { return null; };
-        fake.hasRewardCommitPending = function() { return this.pending; };
-        fake.rewardCommitOperationId = function() { return this.pending ? _root.__bookEntry.id : ""; };
-        fake.resolveRewardCommit = function(id) {
-            if (id !== _root.__bookEntry.id) return;
-            this.pending = false;
-            _root.__bookEntry.callback(true, _root.__bookEntry.domain);
+        fake.canBeginCheckpoint = function():Boolean { return this.settingsAllowed && this.pending == null && !this.reserved; };
+        fake.hasProtectedCommit = function():Boolean { return this.reserved===true || this.pending != null; };
+        fake.hasRewardCommitPending = function():Boolean { return this.pending.kind=="reward"; };
+        fake.assetWritesBlocked = function():Boolean { return this.pending != null; };
+        fake.checkpoint = function(reason, o):String {
+            if (!this.canBeginCheckpoint() || this.refuse === o.kind) return "busy";
+            this.commits++;
+            this.pending=o;
+            return "pending";
         };
-        fake.flushBeforeTransition = function(reason) { return this.fence; };
-        fake.packGameState = function() { return {ext:_root._saveExt}; };
-        fake.replacePlayerContext = function(slot, snapshot, run) {
-            this.replacements++;
-            _root.savePath = slot;
-            _root._saveExt = run == null ? PersistedSnapshot.clone(snapshot.ext) : {bookRun:PersistedSnapshot.clone(run)};
+        fake.reserveTransfer = function(kind,target,proof):Boolean {
+            if (proof.covered !== true || this.reserved || proof.slot !== _root.savePath) return false;
+            this.reserved = true;
             return true;
         };
+        fake.endTransfer = function():Void { this.reserved=false; };
+        fake.coversCurrent = function(proof):Boolean { return this.baseline; };
+        fake.transfer = function(back,r,done):Boolean {
+            if (this.pending!=null || !this.reserved && !back) return false;
+            if (back) this.rollbacks++;
+            else {
+                this.transfers++;
+                this.origin = {ext:PersistedSnapshot.cloneData(_root._saveExt),gold:_root.金钱};
+            }
+            this.pending={context:r,done:done,kind:back?"rollback":"handoff",
+                image:back?this.origin:PersistedSnapshot.cloneData(this.hostImage)};
+            return true;
+        };
+        fake.replacePlayerContext = function(slot, snapshot, run) {
+            this.replacements++;
+            if (this.throwAdoption) throw new Error("synthetic adoption failure");
+            if (this.rejectRun && run != null) return false;
+            this.reserved=false;
+            _root.savePath = slot;
+            _root._saveExt = run == null ? PersistedSnapshot.cloneData(snapshot.ext) : {bookRun:PersistedSnapshot.cloneData(run)};
+            if (snapshot.gold != null) _root.金钱=snapshot.gold;
+            return true;
+        };
+    }
+    /** Each step delivers exactly one earlier decision. UI queries never release a save. */
+    private static function step(status:String):Void {
+        var o:Object=fake.pending;
+        if (o == null) throw new Error("book_fixture_no_request");
+        fake.pending=null;
+        if (o.kind=="handoff" || o.kind=="rollback") {
+            // The real manager releases the ticket before notifying the source on a proven refusal.
+            if (status=="not_committed" && o.kind=="handoff") fake.reserved=false;
+            o.done(status==null?"ready":status,o.image,o.context);
+            return;
+        }
+        if (status==null) status="confirmed";
+        if (status!="confirmed" && o.undo!=null) {
+            _root._saveExt=o.undo.ext;
+            _root.金钱=o.undo.gold;
+            _root.技能点数=o.undo.sp;
+        }
+        o.done(status,{slot:String(_root.savePath),rev:fake.commits,operationId:o.operationId,
+            covered:fake.covered,attempt:1},o.context);
+    }
+    private static function prepared(token:String):Object {
+        step();
+        return BookshelfPanelService.execute("query",{v:1,token:token});
+    }
+    private static function cross():Void {
+        if (_root.gameworld != undefined) _root.gameworld.removeMovieClip();
+        delete _root.gameworld;
+        _root.淡出动画._currentframe=13;
+        BookshelfPanelService.loadBoundary(_root.__bookFrame,function(frame,ready:Boolean):Void {
+            var f:Object=org.flashNight.arki.ui.BookshelfPanelServiceTest.fixtureSave();
+            f.loads++; f.loadedFrame=frame; f.ready=ready;
+        });
+    }
+    private static function drain():Boolean {
+        for (var i:Number=0;fake.pending!=null && i<7;i++) step();
+        return fake.pending==null && fake.ready===true;
+    }
+    private static function boundary():Boolean {
+        cross();
+        return drain();
+    }
+    private static function testDeferredHandoff():Void {
+        setup();
+        var t:String=open();
+        var p:Object={v:1,token:t,kind:"switch",target:"book_fixture_b",snapshot:{ext:{marker:"B"}}};
+        var r:Object=BookshelfPanelService.execute("commit",p);
+        check(r.phase=="save_pending" && fake.pending.kind=="asset","prepare is a real outstanding operation");
+        check(BookshelfPanelService.execute("query",{v:1,token:t,reconcileKind:"switch",reconcileTarget:"foreign"}).error=="busy"
+            && fake.commits==1 && fake.pending.kind=="asset","protected queries cannot change an accepted intent");
+        check(BookshelfPanelService.execute("query",{v:1,token:t}).phase=="save_pending" && !_root.__bookFades,
+            "observer cannot infer a successful prepare");
+        step("not_committed");
+        check(BookshelfPanelService.execute("query",{v:1,token:t}).phase=="expired" && !_root.__bookFades,
+            "rejected prepare keeps original world");
+        setup(); t=open(); p.token=t;
+        BookshelfPanelService.execute("commit",p);
+        _root.淡出动画.reject=true;
+        check(prepared(t).error=="transition_rejected" && !fake.reserved && fake.transfers==0,
+            "rejected fade releases preparation without enrolling");
+        setup(); t=open(); p.token=t;
+        BookshelfPanelService.execute("commit",p); step();
+        org.flashNight.neur.Event.EventBus.getInstance().publish("SceneTransitionCancelled",{});
+        check(fake.reserved && fake.transfers==0,"unrelated cancellation cannot release this ticket");
+        var observed:Object=BookshelfPanelService.execute("query",{v:1,token:t,reconcileKind:"switch",reconcileTarget:p.target});
+        check(observed.phase=="switching" && observed.kind=="switch" && observed.token===t
+            && fake.reserved && fake.transfers==0 && _root.__bookFades==1,"a reserved transfer stays observable without side effects");
+        org.flashNight.neur.Event.EventBus.getInstance().publish("SceneTransitionCancelled",_root.淡出动画.__transitionProjectionIdentity);
+        check(!fake.reserved && BookshelfPanelService.execute("query",{v:1,token:t}).phase=="expired",
+            "matching cancelled fade closes the attempt");
+        setup(); t=open(); p.token=t;
+        BookshelfPanelService.execute("commit",p); step();
+        _root.淡出动画.__transitionProjectionIdentity={};
+        cross();
+        check(fake.ready===false && fake.transfers==0 && !fake.reserved,"stale curtain cannot consume transfer");
+        setup(); t=open(); p.token=t;
+        BookshelfPanelService.execute("commit",p); step(); cross();
+        check(fake.loads==0 && fake.pending.kind=="transition" && _root.淡出动画.stops==1 && !fake.reserved,
+            "world disposal parks the curtain for the final source save");
+        cross();
+        check(fake.commits==2 && fake.loads==0 && _root.淡出动画.stops==1,"repeated boundary cannot replace continuation");
+        step();
+        check(fake.transfers==1 && fake.replacements==0 && fake.loads==0,"in-flight grant cannot adopt a destination");
+        BookshelfPanelService.execute("query",{v:1,token:t}); BookshelfPanelService.execute("commit",p);
+        check(fake.transfers==1 && fake.loads==0,"lost response neither resends nor advances transfer");
+        step();
+        check(fake.loads==1 && fake.ready && fake.replacements==1 && _root.淡出动画.plays==1,
+            "matching grant releases the same curtain once");
+        setup(); t=open(); p.token=t;
+        BookshelfPanelService.execute("commit",p); step(); cross(); fake.covered=false; step();
+        check(fake.transfers==0 && fake.loads==1 && _root.savePath=="book_fixture_a",
+            "uncovered source proof never authorizes destination");
+        setup(); t=open(); p.token=t;
+        BookshelfPanelService.execute("commit",p); step(); cross(); step();
+        _root.淡出动画.__transitionProjectionIdentity={}; step();
+        check(fake.loads==0 && !_root.淡出动画.plays,"a late grant cannot resume another curtain");
+        setup(); t=open(); p.token=t;
+        var previousError:Object=_root._saveRestoreError;
+        try {
+            fake.throwAdoption=true;
+            BookshelfPanelService.execute("commit",p); step(); cross(); step(); step();
+            check(fake.pending.kind=="rollback" && fake.loads==0,"failed adoption waits for rollback before leaving the curtain");
+            step();
+            check(fake.replacements==2 && fake.loads==1 && fake.ready===false && !_root.淡出动画.plays
+                && !BookshelfPanelService.boundaryPending() && !_root.允许存档 && _root._saveRestoreError===true,
+                "failed origin restoration exits the wait without continuing or granting writes");
+        } finally { _root._saveRestoreError=previousError; }
+        setup(); t=open();
+        BookshelfPanelService.execute("commit",{v:1,token:t,kind:"play",target:"repair-campus",runSlot:"bookrun_local_refusal"});
+        step(); fake.holdRollback=true; cross();
+        check(fake.pending.kind=="reward" && fake.loads==0 && _root.金钱==9996 && BookshelfPanelService.boundaryPending(),
+            "a failed pre-submit charge cannot load the room before local rollback");
+        step("not_committed");
+        check(fake.loads==1 && fake.ready && fake.loadedFrame=="房间" && _root.金钱==10000 && !fake.transfers,
+            "the same curtain loads once after rolling back a refused charge");
     }
     private static function open():String {
         BookshelfPanelService.openPanel();
@@ -153,6 +303,7 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
         transitionClass.sendOverride = function(packet:Object):Boolean { _root.__bookCurtain = packet; return true; };
         if (_root.gameCommands == undefined) _root.gameCommands = {};
         BookshelfPanelService.install();
+        org.flashNight.arki.ui.SceneTransitionService.install();
         var stageClass:Object = org.flashNight.arki.scene.StageRunSession;
         var oldAdmission:Function = stageClass.canStartStage;
         try {
@@ -169,20 +320,34 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
                     snapshot.ext.bookshelf = {active:PersistedSnapshot.clone(run)};
                 }
                 var token:String = open();
+            fake.hostImage=PersistedSnapshot.cloneData(snapshot);
+            _root.淡出动画.real=true;
                 var result:Object = BookshelfPanelService.execute("commit", {v:1, token:token,
                     kind:kinds[i], target:"book_fixture_b", snapshot:snapshot});
+            result=prepared(token);
                 check(result.phase == "switching", kinds[i] + ": real context command accepts one transition");
                 _root.server.sendSocketMessage = function(message:String):Boolean {
                     _root.__bookWire = message; _root.__bookReturnOpens++; return true;
                 };
-                var fade:Object = {_currentframe:5, play:function():Void {}, stop:function():Void {}};
-                _root.淡出动画 = fade;
-                org.flashNight.arki.ui.SceneTransitionService.begin(fade);
+            var fade:Object=_root.淡出动画;
                 var packet:Object = _root.__bookCurtain;
-                org.flashNight.arki.ui.SceneTransitionService.presented({requestId:packet.requestId,
-                    revision:packet.revision, kind:"covered"});
+                var server:Object=org.flashNight.neur.Server.ServerManager.getInstance();
+                org.flashNight.arki.ui.SceneTransitionService.awaitCovered(fade);
+                _root.__bookWire="";
+                server.handleGameCommand("bookshelfQuery",{task:"cmd",action:"bookshelfQuery",callId:8201,
+                    v:1,token:token,reconcileKind:kinds[i],reconcileTarget:"book_fixture_b"});
+                check(_root.__bookWire.indexOf("bookshelf_response")>=0 && _root.__bookWire.indexOf("switching")>=0
+                    && _root.__bookWire.indexOf(token)>=0 && _root.__bookReturnOpens==1 && fake.reserved && fade.plays==0,
+                    kinds[i]+": socket query is read-only and returns while the ticket is reserved");
+                _root.__bookReturnOpens=0;
+                server.handleGameCommand("sceneTransitionPresented",{task:"cmd",action:"sceneTransitionPresented",
+                    requestId:"wrong",revision:packet.revision,kind:"covered"});
+                check(fake.hasProtectedCommit() && fade.plays==0, kinds[i]+": unrelated receipt keeps the curtain stopped");
+                server.handleGameCommand("sceneTransitionPresented",{task:"cmd",action:"sceneTransitionPresented",
+                    requestId:packet.requestId,revision:packet.revision,kind:"covered"});
+                check(fake.reserved && fade.plays==1,kinds[i]+": socket gate passes the matching receipt during prepare");
                 _root.gameworld.removeMovieClip(); delete _root.gameworld;
-                check(BookshelfPanelService.applyAtSceneBoundary() && _root.savePath == "book_fixture_b"
+                check(boundary() && _root.savePath == "book_fixture_b"
                     && fake.replacements == 1, kinds[i] + ": covered boundary replaces context once");
                 BookshelfPanelService.execute("query", {v:1, token:token});
                 fade._currentframe = 17; fade.__returnFadeActive = false;
@@ -234,7 +399,7 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
             identity = StageReturnFlow.worldIdentity(_root.gameworld);
             commitReturnCamera(identity);
             org.flashNight.neur.Event.EventBus.getInstance().publish("SceneReady", _root.gameworld, "", identity);
-            org.flashNight.arki.scene.BookRunService.queueStart();
+            org.flashNight.arki.scene.BookRunService.startEntryAfterPresentation(_root.gameworld,identity);
             pumpReturnJobs();
             check(_root.__bookAdmissionCalls == 0, "book entry cannot start a second transition behind the first curtain");
             fade._currentframe = 30;
@@ -243,7 +408,7 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
             org.flashNight.arki.ui.SceneTransitionService.presented({requestId:packet.requestId, revision:packet.revision, kind:"revealed"});
             fade._currentframe = 36;
             org.flashNight.arki.ui.SceneTransitionService.clear(); pumpReturnJobs();
-            check(_root.__bookAdmissionCalls == 1, "book entry resumes admission after actual successful curtain release");
+            check(_root.__bookAdmissionCalls == 0, "curtain release never begins a second stage admission");
         } finally {
             stageClass.canStartStage = oldAdmission;
             org.flashNight.arki.ui.SceneTransitionService.clear();
@@ -274,22 +439,23 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
             _root._saveExt.bookRun = run;
             var token:String = open();
             var p:Object = {v:1,token:token,kind:"return",target:"book_fixture_a",snapshot:{ext:{bookshelf:{active:run}}}};
+            fake.hostImage=PersistedSnapshot.cloneData(p.snapshot);
             check(BookshelfPanelService.execute("commit", p).error == "busy" && fake.cleared == 0,
                 "battle return cannot bypass unfinished stage settlement");
-            fake.bookStashed = true; fake.fence = false;
+            fake.bookStashed = true;
             check(BookshelfPanelService.execute("commit", p).phase == "save_pending" && fake.cleared == 0 && _root.__bookFades == 0,
                 "unknown temporary save cannot unload the battle or expose a base scene");
-            fake.fence = true;
-            var result:Object = BookshelfPanelService.execute("query", {v:1,token:token});
-            check(result.phase == "switching" && fake.cleared == 1 && _root.当前为战斗地图 === false
-                    && _root.savePath == "bookrun_fixture" && _root.gameworld._parent != undefined,
-                "accepted single fade retires stage but keeps temporary authority until world destruction");
-            check(fake.dismissed == "book.stage.fixture", "temporary report is retired only after accepted return fade");
-            _root.gameworld.removeMovieClip(); delete _root.gameworld;
-            check(BookshelfPanelService.applyAtSceneBoundary() && _root.savePath == "book_fixture_a"
+            var result:Object = prepared(token);
+            check(result.phase == "switching" && fake.cleared == 0 && _root.当前为战斗地图 === true
+                && _root.savePath == "bookrun_fixture" && _root.gameworld._parent != undefined,
+                "accepted return fade preserves stage until world destruction");
+            cross();
+            check(fake.dismissed == "book.stage.fixture" && fake.cleared==1 && _root.当前为战斗地图===false,
+                "temporary report retires once during the covered return");
+            check(drain() && _root.savePath == "book_fixture_a"
                     && _root._saveExt.bookRun == null && _root.技能点数 == 145,
                 "covered scene boundary restores original character and grants only the SP result");
-            BookshelfPanelService.applyAtSceneBoundary();
+            boundary();
             BookshelfPanelService.execute("query", {v:1,token:token});
             check(fake.replacements == 1 && _root.技能点数 == 145, "boundary/query repeats do not repeat context replacement or SP");
             for (var n:Number=0;n<2;n++) {
@@ -299,12 +465,14 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
                 var defeated:Object=PersistedSnapshot.clone(cf6);defeated.outcome="failure";
                 _root.savePath=cf6.slot;_root._saveExt.bookRun=defeated;_root.当前为战斗地图=true;
                 token=open();p={v:1,token:token,kind:"return",target:cf6.originSlot,snapshot:{ext:{bookshelf:{active:cf6}}}};
-                check(BookshelfPanelService.execute("commit",p).phase==="switching","defeat returns through the book panel "+cf6.routeId);
+                fake.hostImage=PersistedSnapshot.cloneData(p.snapshot);
+                BookshelfPanelService.execute("commit",p);
+                check(prepared(token).phase==="switching","defeat returns through the book panel "+cf6.routeId);
                 _root.gameworld.removeMovieClip();delete _root.gameworld;
-                check(BookshelfPanelService.applyAtSceneBoundary() && _root.savePath===cf6.originSlot
+                check(boundary() && _root.savePath===cf6.originSlot
                     && _root._saveExt.bookshelf.active.slot===cf6.slot && _root._saveExt.bookshelf.lastRun==null,
                     "defeat retains the run and every map until explicit end "+cf6.routeId);
-                check(_root._saveExt.bookshelf.routes==null && _root.技能点数===100 && !fake.pending,
+                check(_root._saveExt.bookshelf.routes==null && _root.技能点数===100 && fake.pending==null,
                     "defeat alone posts no score or reward "+cf6.routeId);
             }
 
@@ -347,24 +515,33 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
             fake.initialized = 0; fake.aborts = 0; _root.__bookReturnJobs = [];
             var token:String = open();
             BookshelfPanelService.execute("commit", {v:1,token:token,kind:"play",target:"repair-campus",runSlot:"bookrun_direct"});
-            BookshelfPanelService.execute("query", {v:1,token:token});
+            step();
             check(_root.__bookFrame == "wuxianguotu_1" && _root.__bookFades == 1,
                 "play targets battle on the original fade; no dorm frame requested");
-            check(!runClass.prepareAtSceneBoundary() && fake.initialized == 0,
+            check(runClass.prepareAtSceneBoundary()=="" && fake.initialized == 0,
                 "external prepare cannot adopt an active old world");
             _root.场景转换中 = true; _root.淡出动画.__returnFadeActive = true;
             _root.gameworld.removeMovieClip(); delete _root.gameworld;
-            check(BookshelfPanelService.applyAtSceneBoundary("wuxianguotu_1") && fake.replacements == 1,
-                "one covered boundary adopts and prepares the run directly");
+            fake.baseline=false;
+            cross();
+            check(fake.pending.operationId=="baseline."+token && _root._saveExt.bookshelf.active==null && _root.淡出动画.plays==0,
+                "when cleanup changes the source, final enrollment waits for a new baseline");
+            step();
+            check(fake.pending.operationId=="entry."+token && _root._saveExt.bookshelf.active.entryCost===0,
+                "the exact entry only follows a covered baseline");
+            step();step();
+            check(fake.pending.kind=="create" && fake.loads==0 && !fake.aborts,
+                "child first commit is outstanding, not a failed synchronous save");
+            check(drain() && fake.replacements == 1, "one covered boundary adopts and prepares the run directly");
             check(fake.worldGone && fake.preparedSlot == "bookrun_direct" && fake.currentAdmission,
                 "stage preparation follows world disposal and the new slot exact reservation");
             check(fake.stageCount == 7 && fake.merchantX == 280 && _root._saveExt.bookRun.started === true,
                 "production run plan and environment are prepared before entering battle");
             check(fake.ordinaryAdmission == "" && fake.foreignAdmission == "",
                 "covered entry does not relax ordinary or foreign stage admission");
-            check(!BookshelfPanelService.isPreparingBookEntry("bookrun_direct") && !runClass.prepareAtSceneBoundary(),
+            check(!BookshelfPanelService.isPreparingBookEntry("bookrun_direct") && runClass.prepareAtSceneBoundary()=="",
                 "synchronous boundary capability expires after preparation");
-            BookshelfPanelService.applyAtSceneBoundary("wuxianguotu_1");
+            boundary();
             check(fake.replacements == 1 && fake.initialized == 1 && _root.__bookFades == 1,
                 "boundary replay cannot replace, initialize, or fade twice");
             stageClass.cancelStageStart(fake.stageToken);
@@ -379,32 +556,30 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
             setup(); stageClass.testOnlyReset(); fake.manager = manager; fake.initialized = 0; fake.aborts = 0;
             token = open();
             BookshelfPanelService.execute("commit", {v:1,token:token,kind:"play",target:"repair-campus",runSlot:"bookrun_retry"});
-            BookshelfPanelService.execute("query", {v:1,token:token});
-            fake.flushBeforeTransition = function():Boolean { return String(_root.savePath) != "bookrun_retry" || this.tempSaved === true; };
+            step();
             _root.场景转换中 = true; _root.淡出动画.__returnFadeActive = true;
-            _root.gameworld.removeMovieClip(); delete _root.gameworld;
-            check(!BookshelfPanelService.applyAtSceneBoundary("wuxianguotu_1") && fake.aborts == 1
-                    && _root._saveExt.bookRun.started === false,
-                "unconfirmed temporary save cancels reservation and keeps the loading curtain");
-            check(stageClass.getCurrentRunId() == "" && !stageClass.isStageStartReservationValid(fake.stageToken),
-                "failed entry leaves no live stage or reservation");
-            fake.tempSaved = true;
-            check(BookshelfPanelService.applyAtSceneBoundary("wuxianguotu_1") && fake.replacements == 1 && fake.initialized == 2,
-                "explicit retry prepares the already adopted slot without replaying the origin transaction");
-            stageClass.cancelStageStart(fake.stageToken);
+            cross(); step(); step();
+            check(fake.pending.kind=="create" && fake.aborts==0 && fake.loads==0,
+                "unknown child publication keeps the stage and the loading curtain");
+            BookshelfPanelService.execute("query",{v:1,token:token});
+            check(fake.initialized==1 && fake.pending.kind=="create", "query cannot replay a prepared run");
+            step("not_committed");
+            check(fake.aborts==1 && stageClass.getCurrentRunId()=="" && !stageClass.isStageStartReservationValid(fake.stageToken),
+                "a rejected child publication releases the reservation once");
+            step();
+            check(fake.pending.operationId=="refund.entry."+token && !fake.loads && _root.savePath=="book_fixture_a",
+                "rollback waits for the original character and refund confirmation");
+            check(drain() && fake.loadedFrame=="房间" && _root._saveExt.bookshelf.active==null && fake.rollbacks==1,
+                "explicit rejection restores the original character without an orphan run");
 
             setup(); stageClass.testOnlyReset(); token = open();
             BookshelfPanelService.execute("commit", {v:1,token:token,kind:"play",target:"repair-campus",runSlot:"bookrun_rejected"});
-            BookshelfPanelService.execute("query", {v:1,token:token});
-            fake.replacePlayerContext = function(slot, snapshot, run):Boolean {
-                this.replacements++; if (run != null) return false;
-                _root.savePath = slot; _root._saveExt = PersistedSnapshot.clone(snapshot.ext); return true;
-            };
-            _root.gameworld.removeMovieClip(); delete _root.gameworld;
-            check(BookshelfPanelService.applyAtSceneBoundary("wuxianguotu_1") && _root.savePath == "book_fixture_a"
-                    && BookshelfPanelService.takeBoundaryFrame("wuxianguotu_1") == "房间",
+            step();
+            fake.rejectRun=true;
+            check(boundary() && _root.savePath == "book_fixture_a" && fake.loadedFrame == "房间",
                 "failed context adoption restores original character and redirects away from battle");
-            check(BookshelfPanelService.takeBoundaryFrame("other") == "other",
+            _root.__bookFrame="other"; cross();
+            check(fake.loadedFrame=="other" && fake.rollbacks==1,
                 "recovery redirect is consumed once and cannot rewrite later scene navigation");
         } finally {
             stageClass.testOnlyReset(); managerClass.getInstance = oldManager; weatherClass.getInstance = oldWeather;
@@ -437,7 +612,7 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
             _root.主角被动技能.解密.启用=true;
             var started:Object=BookshelfPanelService.execute("commit",{v:1,token:token,kind:"play",target:"lee-trial",runSlot:"bookrun_gate_fixture"});
             check(started.phase == "save_pending" && _root.__bookFades == 0, "direct entry waits for durable source save");
-            started=BookshelfPanelService.execute("query",{v:1,token:token});
+            started=prepared(token);
             check(started.phase == "switching" && _root.__bookFades == 1, "reader starts one direct challenge transition");
             var retry:Object=BookshelfPanelService.openLeeStory({itemName:"黑龙令",pageKey:"5"});
             check(retry.token == token && _root.__bookFades == 1, "reader retry recovers the accepted token without replay");
@@ -451,16 +626,16 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
             entered=BookshelfPanelService.openLeeStory({itemName:"黑龙令",pageKey:"5"});
             check(entered.success, "interrupted Lee run does not lock out intelligence Lee entry");
             token=entered.token;
-            started=BookshelfPanelService.execute("commit",{v:1,token:token,kind:"settle",target:interrupted.slot,missingRun:true});
+            started=BookshelfPanelService.execute("commit",{v:1,token:token,kind:"settle",target:interrupted.slot,snapshot:{ext:{bookRun:PersistedSnapshot.cloneData(interrupted)}}});
             check(started.phase == "save_pending", "intelligence entry can settle its own interrupted Lee run");
-            started=BookshelfPanelService.execute("query",{v:1,token:token});
+            started=prepared(token);
             check(started.phase == "applied" && started.nextToken != "" && _root._saveExt.bookshelf.active == null,
                 "interrupted Lee run settles cleanly and issues successor token");
             token=started.nextToken;
             check(BookshelfPanelService.execute("snapshot",{v:1,token:token}).leeEntry === true,
                 "successor token after Lee settle retains Lee entry capability");
             started=BookshelfPanelService.execute("commit",{v:1,token:token,kind:"play",target:"lee-trial",runSlot:"bookrun_after_settle"});
-            started=BookshelfPanelService.execute("query",{v:1,token:token});
+            started=prepared(token);
             check(started.phase == "switching" && _root.__bookFades == 1,
                 "settled Lee entry immediately chains into a new direct challenge");
             setup(); _root._saveExt.bookRun={bookId:"lee-trial",outcome:"failure"}; open();
@@ -521,8 +696,12 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
             _root.金钱 = 10000;
             var started:Object = BookshelfPanelService.execute("commit", {v:1,token:brief.token,kind:"play",target:"wasteland-recruit",
                 runSlot:"bookrun_recruit_fixture",route:route,loadout:[{name:"普通hp药剂",count:2}],skills:noSkills,quickSkills:noQuick});
+            check(_root.金钱==10000 && _root._saveExt.wastelandRecruit.active==null && !_root.__bookFades,
+                "requesting a recruit cannot charge before the fade");
+            step(); cross();
             check(started.phase == "save_pending" && _root._saveExt.wastelandRecruit.active.actor.name == brief.actor.name
-                && _root._saveExt.wastelandRecruit.active.route.length == 6 && _root.金钱 == 8800, "accepted route and actor enter the durable entry candidate");
+                && _root._saveExt.wastelandRecruit.active.route.length == 6 && _root.金钱 == 8800
+                && _root.存档系统.dirtyMark === true, "accepted route and actor enter the durable entry candidate");
             check(_root._saveExt.bookshelf.active === university && _root._saveExt.wastelandRecruit.active.slot == "bookrun_recruit_fixture",
                 "an active university run does not block or get overwritten by recruit entry");
             started = BookshelfPanelService.execute("query", {v:1,token:brief.token});
@@ -531,30 +710,54 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
                 && _root.__bookFades == 1,
                 "confirmed recruit starts one ordinary bookshelf transition");
             var active:Object = PersistedSnapshot.cloneData(_root._saveExt.wastelandRecruit.active);
+            check(fake.pending.operationId=="entry."+brief.token && !fake.loads && !fake.transfers,
+                "a pending charge cannot publish a child");
+            step(); step("not_committed");
+            check(fake.pending.operationId=="refund.entry."+brief.token && _root.金钱==10000 && fake.loads==0,
+                "refused handoff refunds exactly once through the original transaction");
+            check(drain() && fake.loadedFrame=="房间" && _root._saveExt.wastelandRecruit.active==null
+                && _root._saveExt.bookshelf.active.slot==university.slot && _root.金钱==10000,
+                "refund keeps the unrelated run and original gold");
             setup(); _root._saveExt.bookshelf = {active:university};
             _root._saveExt.wastelandRecruit = {v:1,graduates:[],active:active};
             brief = BookshelfPanelService.wastelandBrief();
             check(brief.resume === true && brief.runSlot == active.slot && brief.actor.name == active.actor.name
                 && _root._saveExt.bookshelf.active === university,
                 "reopened board projects the existing run instead of rolling another actor");
+            var terminal:Object = PersistedSnapshot.cloneData(active);
+            terminal.outcome="victory"; terminal.lootMoney=0; terminal.lootItems=[]; terminal.graduate=false;
+            var recovered:Object=BookshelfPanelService.execute("commit",{v:1,token:brief.token,kind:"settle",
+                target:active.slot,snapshot:{ext:{bookRun:terminal}}});
+            check(recovered.phase=="save_pending" && fake.pending.kind=="reward" && !fake.transfers,
+                "finished recruit is settled directly without launching a new run");
+            step();
+            recovered=BookshelfPanelService.execute("query",{v:1,token:brief.token});
+            check(recovered.phase=="applied" && _root._saveExt.wastelandRecruit.active==null
+                && _root._saveExt.wastelandRecruit.lastRun==active.slot && _root._saveExt.bookshelf.active===university,
+                "recovered victory publishes one receipt and preserves the other book");
+            setup(); _root._saveExt.bookshelf = {active:university};
+            _root._saveExt.wastelandRecruit = {v:1,graduates:[],active:active};
+            brief=BookshelfPanelService.wastelandBrief();
             var savedRun:Object = PersistedSnapshot.cloneData(active);
             savedRun.nextMapIndex = 2; savedRun.started = true;
             var resumed:Object = BookshelfPanelService.execute("commit", {v:1,token:brief.token,kind:"checkpoint",
                 target:active.slot,runSlot:active.slot,snapshot:{ext:{bookRun:savedRun}}});
             check(resumed.phase == "save_pending" && resumed.kind == "checkpoint" && resumed.target == active.slot
-                && _root._saveExt.wastelandRecruit.active.nextMapIndex === 2
-                && _root._saveExt.wastelandRecruit.active.startedAt === savedRun.startedAt,
-                "resume uses the exact saved run and existing checkpoint write fence");
+                && fake.pending.context.run.nextMapIndex === 2 && fake.pending.context.run.startedAt === savedRun.startedAt
+                && _root._saveExt.wastelandRecruit.active === active && active.nextMapIndex!==2,
+                "resume reads the exact next map without rewriting parent registration");
             setup(); _root.savePath = active.slot; _root._saveExt.bookRun = PersistedSnapshot.cloneData(active);
             var returnToken:String = open();
             var returned:Object = BookshelfPanelService.execute("commit", {v:1,token:returnToken,kind:"return",target:"book_fixture_a",
                 snapshot:{ext:{bookshelf:{active:university},wastelandRecruit:{v:1,graduates:[],active:active}}}});
+            returned=prepared(returnToken);
             check(returned.phase == "switching" && _root.__bookFades == 1,
                 "recruit return validates its own active marker while preserving the university marker");
             setup(); _root._saveExt.wastelandRecruit = {v:1,graduates:[],active:active};
             var universityToken:String = open();
             var universityStarted:Object = BookshelfPanelService.execute("commit", {v:1,token:universityToken,
                 kind:"play",target:"repair-campus",runSlot:"bookrun_university_independent"});
+            step(); cross();
             check(universityStarted.phase == "save_pending" && _root._saveExt.bookshelf.active.bookId == "repair-campus"
                 && _root._saveExt.wastelandRecruit.active === active,
                 "an active recruit run does not block or get overwritten by university entry");
@@ -584,10 +787,28 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
         saveClass.getInstance = function() { return org.flashNight.arki.ui.BookshelfPanelServiceTest.fixtureSave(); };
         stageClass.canNavigateAwayFromStage = function() { return true; };
         assetClass.current = function() { return null; };
-        rewardClass.begin = function(id, context, callback, domain) {
-            _root.__bookEntry = {id:id,callback:callback,domain:domain}; return true;
+        var oldPeek:Function=rewardClass.peek;
+        var oldPending:Function=rewardClass.hasPendingCompletion;
+        rewardClass.hasPendingCompletion=function(domain:Object):Boolean {
+            var f:Object=org.flashNight.arki.ui.BookshelfPanelServiceTest.fixtureSave();
+            return f.pending.kind==="reward" && f.pending.context===domain;
         };
-        rewardClass.end = function() { org.flashNight.arki.ui.BookshelfPanelServiceTest.fixtureSave().pending = true; return {}; };
+        rewardClass.peek=function():Object { return {}; };
+        rewardClass.begin = function(id, context, callback, domain, done) {
+            _root.__bookEntry = {operationId:id,done:done,context:domain,kind:"reward",
+                undo:{ext:PersistedSnapshot.cloneData(_root._saveExt),gold:_root.金钱,sp:_root.技能点数}};
+            var f:Object=org.flashNight.arki.ui.BookshelfPanelServiceTest.fixtureSave();
+            if (f.holdRollback) {
+                _root.金钱-=4;
+                f.pending=_root.__bookEntry;
+                return false;
+            }
+            return true;
+        };
+        rewardClass.end = function() {
+            var f:Object=org.flashNight.arki.ui.BookshelfPanelServiceTest.fixtureSave();
+            return {error:f.checkpoint("fixture",_root.__bookEntry)=="pending"?"commit_pending":"busy"};
+        };
         try {
             testWastelandEntry();
             testLeeEntry();
@@ -618,29 +839,31 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
             check(BookshelfPanelService.execute("query", {v:1,token:token}).phase == "expired", "query expires old save identity");
             setup(); token = open();
             var snapshot:Object = {ext:{marker:"B"}};
+            snapshot.ext.marker = "stale preview";
             var request:Object = {v:1,token:token,kind:"switch",target:"book_fixture_b",snapshot:snapshot};
             result = BookshelfPanelService.execute("commit", request);
+            result = prepared(token);
             check(result.phase == "switching" && _root.savePath == "book_fixture_a", "acceptance waits for covered scene boundary");
             snapshot.ext.marker = "changed";
             BookshelfPanelService.execute("commit", request);
             check(_root.__bookFades == 1, "duplicate commit does not start another transition");
             check(BookshelfPanelService.execute("commit", {v:1,token:token,kind:"switch",target:"c",snapshot:{ext:{}}}).error == "token_conflict", "changed target cannot reuse token");
             _root.gameworld.removeMovieClip(); delete _root.gameworld;
-            check(BookshelfPanelService.applyAtSceneBoundary(), "covered boundary adopts canonical context");
-            check(_root.savePath == "book_fixture_b" && _root._saveExt.marker == "B", "detached canonical target cannot alias incoming envelope");
-            BookshelfPanelService.applyAtSceneBoundary();
+            check(boundary(), "covered boundary adopts canonical context");
+            check(_root.savePath == "book_fixture_b" && _root._saveExt.marker == "B", "the latest host handoff wins over both preview and later envelope mutations");
+            boundary();
             check(fake.replacements == 1, "boundary replay does not reload context");
-            setup(); token = open(); fake.fence = false;
+            setup(); token = open();
             result = BookshelfPanelService.execute("commit", {v:1,token:token,kind:"switch",target:"b",snapshot:{ext:{}}});
             check(result.phase == "save_pending" && _root.__bookFades == 0 && fake.replacements == 0, "unknown source save cannot change scene or slot");
-            fake.fence = true;
-            check(BookshelfPanelService.execute("query", {v:1,token:token}).phase == "switching", "exact query continues after source fence");
+            check(prepared(token).phase == "switching", "exact callback continues after source fence");
             setup(); token = open();
             result = BookshelfPanelService.execute("commit", {v:1,token:token,kind:"play",target:"repair-campus",runSlot:"bookrun_fixture"});
-            check(result.phase == "save_pending" && _root.__bookFades == 0, "run entry waits for durable origin marker");
+            check(result.phase == "save_pending" && _root.__bookFades == 0, "run entry waits for durable origin baseline");
+            result=prepared(token);
+            check(result.phase == "switching" && _root.__bookFades == 1, "confirmed baseline begins one fade");
+            cross();
             check(_root._saveExt.bookshelf.active.originSlot == "book_fixture_a", "entry credentials bind original slot");
-            result = BookshelfPanelService.execute("query", {v:1,token:token});
-            check(result.phase == "switching" && _root.__bookFades == 1, "confirmed entry begins one fade");
             setup(); token = open();
             var active:Object = {slot:"bookrun_fixture",originSlot:"book_fixture_a",seed:17,bookId:"repair-campus",outcome:"active"};
             _root._saveExt.bookshelf = {active:active};
@@ -655,7 +878,7 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
             BookshelfPanelService.execute("commit", {v:1,token:token,kind:"settle",target:"bookrun_fixture",snapshot:{ext:{bookRun:finalRun}}});
             check(_root.技能点数 == 145, "duplicate pending result does not grant twice");
             check(_root.__bookEffects.length == 1, "duplicate pending commit does not queue another SP notification");
-            result = BookshelfPanelService.execute("query", {v:1,token:token});
+            result = prepared(token);
             check(result.phase == "applied" && _root._saveExt.bookshelf.active == null, "confirmed reward consumes origin marker");
             check(result.records.history.length == 1 && result.records.history[0].runId == finalRun.slot
                     && result.records.history[0].reason == "first_clear" && result.records.history[0].sp == 45
@@ -676,15 +899,16 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
             check(BookshelfPanelService.execute("commit", {v:1,token:token,kind:"settle",target:"bookrun_fixture",snapshot:{ext:{bookRun:finalRun}}}).error == "invalid_target", "foreign run credential rejected");
             setup(); token = open(); _root._saveExt.bookshelf = {active:active};
             result = BookshelfPanelService.execute("commit", {v:1,token:token,kind:"settle",target:"bookrun_fixture",missingRun:true});
-            check(result.phase == "save_pending" && _root.技能点数 == 100, "verified missing run retires without reward");
-            check(_root.__bookEffects.length == 0, "abandoned run does not publish a positive reward");
+            check(result.error == "invalid_payload" && _root.技能点数 == 100 && _root._saveExt.bookshelf.active===active
+                && fake.pending==null,"a missing child claim cannot retire the enrollment or grant a reward");
+            check(_root.__bookEffects.length == 0, "unverified child does not publish a positive reward");
             setup(); token = open();
             var oldHistory:Array = [];
             for (var h:Number = 0; h < 20; h++) oldHistory.push({runId:"old." + h, sp:5});
             _root._saveExt.bookshelf = {active:active, history:oldHistory, firstClear:true, bestMs:600000, clears:20};
             finalRun.seed = active.seed; finalRun.outcome = "failure";
             BookshelfPanelService.execute("commit", {v:1,token:token,kind:"settle",target:"bookrun_fixture",snapshot:{ext:{bookRun:finalRun}}});
-            result = BookshelfPanelService.execute("query", {v:1,token:token});
+            result = prepared(token);
             check(result.records.history.length == 20 && result.records.history[0].outcome == "failure"
                     && result.records.history[19].runId == "old.18", "history keeps newest twenty results including failures");
             check(result.records.bestMs == 600000 && result.records.clears == 20 && result.lastReward == 0,
@@ -702,7 +926,7 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
                 "Lee trial uses the durable receipt transaction without an SP asset effect");
             check(result.lastTrialRecord == null && result.pendingBookId == "lee-trial",
                 "unconfirmed trial result remains hidden behind the original operation");
-            result = BookshelfPanelService.execute("query", {v:1,token:token});
+            result = prepared(token);
             check(result.phase == "applied" && result.lastTrialRecord.bookId == "lee-trial"
                     && result.lastTrialRecord.sp == 0 && result.lastTrialRecord.debug === true,
                 "trial result keeps its book identity and zero-reward receipt");
@@ -728,7 +952,7 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
             result=BookshelfPanelService.execute("commit",{v:1,token:token,kind:"settle",target:cf6Active.slot,snapshot:{ext:{bookRun:cf6Result}}});
             check(result.phase=="save_pending" && _root.技能点数==100 && _root.__bookEffects.length==0,"CF6 uses durable zero-SP settlement");
             check(result.cf6Records==undefined,"unconfirmed first CF6 history remains absent from the public snapshot");
-            result=BookshelfPanelService.execute("query",{v:1,token:token});
+            result=prepared(token);
             var cf6History:Object=_root._saveExt.bookshelf.routes["cf6-sting.historical"];
             check(result.phase=="applied" && cf6History.firstClear===true && cf6History.clears==1 && cf6History.bestMs==15000,
                 "CF6 zero-reward victory still increments its own clear record");
@@ -775,7 +999,7 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
             result=BookshelfPanelService.execute("commit",{v:1,token:token,kind:"settle",target:type61Active.slot,snapshot:{ext:{bookRun:type61Result}}});
             check(result.phase=="save_pending" && result.cf6Type61Records==undefined && result.cf6Records.bestMs==15000,
                 "unknown Type61 settlement keeps its new record hidden and historical summary intact");
-            result=BookshelfPanelService.execute("query",{v:1,token:token});
+            result=prepared(token);
             check(result.phase=="applied" && result.cf6Type61Records.bestMs==9000 && result.cf6Records.bestMs==15000,
                 "confirmed Type61 and historical summaries are separate");
             var type61History:Object=_root._saveExt.bookshelf.routes["cf6-sting.type61"];
@@ -796,7 +1020,7 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
                 replayResult.outcome="victory";replayResult.elapsedMs=6000;
                 result=BookshelfPanelService.execute("commit",{v:1,token:token,kind:"settle",target:replayOwner.slot,snapshot:{ext:{bookRun:replayResult}}});
                 check(result.phase==="save_pending" && _root.技能点数===100,"reload scoring waits for durable zero SP "+which);
-                result=BookshelfPanelService.execute("query",{v:1,token:token});
+                result=prepared(token);
                 var normalLane:Object=routeTest==0 ? result.cf6Records : result.cf6Type61Records;
                 var reloadLane:Object=routeTest==0 ? result.cf6ReloadRecords : result.cf6Type61ReloadRecords;
                 check(normalLane.bestMs===19000 && normalLane.clears===2 && normalLane.history.length===0,"original ranking survives rewind "+which);
@@ -807,9 +1031,12 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
             testDirectStageReturn();
             testReturnUiWaitsForCurtain();
             testContextArrivalWaitsForCurtain();
+            testDeferredHandoff();
             testDirectBookEntry();
         } finally {
             saveClass.getInstance = oldGet; stageClass.canNavigateAwayFromStage = oldNav;
+            rewardClass.peek=oldPeek;
+            rewardClass.hasPendingCompletion=oldPending;
             assetClass.current = oldCurrent; assetClass.recordEffect = oldEffect; rewardClass.begin = oldBegin; rewardClass.end = oldEnd;
             BookshelfPanelService._resetForTests();
             releaseFixtureCamera();

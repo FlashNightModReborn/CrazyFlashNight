@@ -6,7 +6,7 @@ using Xunit;
 namespace CF7Launcher.Tests.Tasks
 {
     /// <summary>
-    /// P4 / G4：任务插话上下文（协议 4.2）。只读任务目录 + 影子存档，
+    /// P4 / G4：任务插话上下文（协议 4.2）。只读任务目录和角色业务快照，
     /// 覆盖显式 next_task_id 配对、chain 回退、歧义省略、任务后 next 映射、
     /// 目标/奖励合并与 $ 文本键解引用、fail-closed 边界。
     /// </summary>
@@ -48,15 +48,24 @@ namespace CF7Launcher.Tests.Tasks
             foreach (string id in finishedIds) finished[id] = 1;
             return new JObject
             {
-                ["mydata"] = new JObject
+                ["tasks"] = new JObject
                 {
-                    ["tasks"] = new JObject
-                    {
-                        ["tasks_to_do"] = new JArray(),
-                        ["tasks_finished"] = finished
-                    }
+                    ["tasks_to_do"] = new JArray(),
+                    ["tasks_finished"] = finished
                 }
             };
+        }
+
+        [Fact]
+        public void TaskProgressIsReadOnlyFromTheRoleRoot()
+        {
+            var catalog = Catalog(Task(1, "前置", nextTaskId: new JValue(2)), Task(2, "当前"));
+            var role = Save("1");
+            role["mydata"] = Save();
+            var context = DialogueTaskContext.Build(catalog, role, "2", "task_pre");
+            Assert.Equal(1, context["completed"].Value<int>("task_id"));
+            role.Remove("tasks");
+            Assert.Null(DialogueTaskContext.Build(catalog, role, "2", "task_pre"));
         }
 
         [Fact]

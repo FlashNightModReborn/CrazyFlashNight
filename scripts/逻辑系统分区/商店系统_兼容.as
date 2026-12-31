@@ -243,8 +243,8 @@ _root.UI系统.NPC商店WebView.sendResponse = function(response:Object, bulkPre
     var serializer:Object = _root.UI系统.商城WebView == undefined
         ? this.json : _root.UI系统.商城WebView.json;
     if (serializer == undefined || serializer.stringifySafe == undefined) return false;
-    var payload:String = bulkPreview === true && typeof serializer.stringifySafePreview == "function"
-        ? serializer.stringifySafePreview(response) : serializer.stringifySafe(response);
+    var payload:String = bulkPreview === true && typeof serializer.stringifySafeCached == "function"
+        ? serializer.stringifySafeCached(response) : serializer.stringifySafe(response);
     if (payload == undefined || payload == "") {
         if (_root.server.sendServerMessage != undefined) {
             _root.server.sendServerMessage("[NpcShopWV] response stringify failed");

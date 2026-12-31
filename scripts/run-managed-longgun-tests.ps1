@@ -103,7 +103,7 @@ if ([regex]::Matches($renameHandlerSection, 'renamePetSlot\s*\(').Count -ne 1 -o
     $renameHandlerSection -match 'customName\s*=|rebuildPetIfDeployed\s*\(') {
     throw 'PetPanelService.handleRename must be a thin adapter over renamePetSlot.'
 }
-$renameDirty = $renameCoreSection.IndexOf('_root.存档系统.dirtyMark = true;')
+$renameDirty = $renameCoreSection.IndexOf('SaveManager.markDirtyForOwner(_root.存档系统);')
 $renameWrite = $renameCoreSection.IndexOf('attrs.customName = newName;')
 $renameRebuild = $renameCoreSection.IndexOf('rebuildPetIfDeployed(')
 if ($renameDirty -lt 0 -or $renameWrite -le $renameDirty -or $renameRebuild -le $renameWrite) {

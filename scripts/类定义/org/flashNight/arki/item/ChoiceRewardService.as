@@ -253,12 +253,14 @@ class org.flashNight.arki.item.ChoiceRewardService {
         }
         var context:Object = {source:"item_use", reason:"choice_open", operationId:params.operationId};
         if (!RewardStashService.begin(String(params.operationId), context, null, null)) return {success:false,error:RewardStashService.lastError};
+        var offer:Object;
+        var remaining:Number;
         try {
             store = RewardStashService.peek();
             var saved:Object = ChoiceRewardStore.ensure(store);
             if (!RewardStashStore.whole(saved.sequence + 1)) return RewardStashService.cancel("choice_limit");
             saved.sequence++;
-            var offer:Object = {offerId:store.storeId + ".choice." + saved.sequence,
+            offer = {offerId:store.storeId + ".choice." + saved.sequence,
                 poolId:definition.id, poolVersion:definition.version, title:definition.title,
                 ownerSlot:binding.ownerSlot, scopeKind:binding.scopeKind, bookId:binding.bookId,
                 runIdentity:binding.runIdentity,
@@ -266,14 +268,14 @@ class org.flashNight.arki.item.ChoiceRewardService {
             if (binding.routeId !== undefined) offer.routeId=binding.routeId;
             saved.offers.push(offer);
             if (!ChoiceRewardStore.normalize(saved, String(store.storeId))) return RewardStashService.cancel("invalid_choice_store");
-            var remaining:Number = Number(source.item.value) - 1;
+            remaining = Number(source.item.value) - 1;
             source.inventory.addValue(String(source.slot), -1);
             var after:Object = source.inventory.getItem(source.slot);
             if ((after == null ? 0 : Number(after.value)) !== remaining) return RewardStashService.cancel("stale_source");
             PlayerAssetTransaction.recordItems("loss", [{name:params.source.itemName, value:1}], context);
-            return RewardStashService.end(fingerprint, {success:true,kind:"choiceOpen",offerId:offer.offerId,
-                consumed:1,remaining:remaining}, "item_use.choice_open");
         } catch (choiceError) { return RewardStashService.cancel("invalid_reward_pack"); }
+        return RewardStashService.end(fingerprint, {success:true,kind:"choiceOpen",offerId:offer.offerId,
+            consumed:1,remaining:remaining}, "item_use.choice_open", true);
     }
     public static function choose(params:Object):Object {
         if (RewardStashService.pendingOperationId() != "") return {success:false,error:"commit_pending"};
@@ -308,9 +310,9 @@ class org.flashNight.arki.item.ChoiceRewardService {
             }
             var saved:Object = RewardStashService.peek().choiceOffers;
             for (var i:Number = 0; i < saved.offers.length; i++) if (saved.offers[i].offerId === params.offerId) { saved.offers.splice(i, 1); break; }
-            return RewardStashService.end(fingerprint, {success:true,kind:"choiceSelect",offerId:params.offerId,
-                optionId:params.optionId,rewardReady:true}, "item_use.choice_select");
         } catch (selectError) { return RewardStashService.cancel("invalid_reward_pack"); }
+        return RewardStashService.end(fingerprint, {success:true,kind:"choiceSelect",offerId:params.offerId,
+            optionId:params.optionId,rewardReady:true}, "item_use.choice_select", true);
     }
     public static function setPoolsForTests(pools:Array):Void { _pools = pools; }
     public static function setRandomValuesForTests(values:Array):Void { _randomValues = values; }

@@ -57,7 +57,7 @@ $readinessProbe = [regex]::Match(
 ).Value
 $grenadeDirtyCount = [regex]::Matches(
     $grenadeWriter,
-    '存档系统\.dirtyMark\s*=\s*true'
+    'SaveManager\.markDirtyForOwner\(_root\.存档系统\)'
 ).Count
 if (($drugWriter -notmatch
         'var\s+physicalSlot:Number\s*=\s*physicalSlotFor\(activeBank,\s*lane\)') -or
@@ -83,7 +83,7 @@ if (($drugWriter -notmatch
         ($grenadeWriter -notmatch
             '_root\.控制目标 !== unit\._name \|\| grenade == null \|\| grenade\.name !== unit\.其他消耗物品\) return false;') -or
         ($grenadeWriter -notmatch
-            'var stacked:Boolean = !isNaN\(grenade\.value\) && grenade\.value > 1;[\s\S]{0,80}if \(stacked\) grenade\.value -= 1;[\s\S]{0,80}else \{ equipment\.remove\("手雷"\); scope\.refreshDressup = true; \}[\s\S]{0,100}if \(_root\.存档系统\) _root\.存档系统\.dirtyMark = true;[\s\S]{0,240}PlayerAssetTransaction\.recordEffect\("loss", !stacked && ItemUtil\.isEquipment\(name\) \? "equip" : "item",[\s\S]{0,100}name, 1, \{source:"weapon_cost", reason:"alternate_ammo"\}\)') -or
+            'var stacked:Boolean = !isNaN\(grenade\.value\) && grenade\.value > 1;[\s\S]{0,80}if \(stacked\) grenade\.value -= 1;[\s\S]{0,80}else \{ equipment\.remove\("手雷"\); scope\.refreshDressup = true; \}[\s\S]{0,100}if \(_root\.存档系统\) org\.flashNight\.neur\.Server\.SaveManager\.markDirtyForOwner\(_root\.存档系统\);[\s\S]{0,240}PlayerAssetTransaction\.recordEffect\("loss", !stacked && ItemUtil\.isEquipment\(name\) \? "equip" : "item",[\s\S]{0,100}name, 1, \{source:"weapon_cost", reason:"alternate_ammo"\}\)') -or
         ($grenadeDirtyCount -ne 1) -or
         ($readinessProbe -notmatch 'resolveContainers\s*\(') -or
         ($readinessProbe -notmatch 'scanLoadout\s*\(') -or
@@ -318,49 +318,23 @@ if ($sceneTransitionSource -match '__legacyMaterialOnly') {
 
 $saveManagerSource = Get-RepoText `
     'scripts\类定义\org\flashNight\neur\Server\SaveManager.as'
-# R1 Slice 2：三个 strict public 入口（flushNow/flushDurableNow/flushBeforeTransition）
-# 分别进入同一私有内核 _strictFlushCore。sv 投影契约钉在内核上，另加防 public
-# 级联断言（级联会让一次调用同时计入 legacy 与新 API ingress，裁决 §5.3 兼容 wrapper 门）。
-$strictCoreBody = [regex]::Match(
-    $saveManagerSource,
-    'private function _strictFlushCore\(origin:String, reason:String\):Boolean \{[\s\S]*?\r?\n    \}'
-).Value
-$flushNowBody = [regex]::Match(
-    $saveManagerSource,
-    'public function flushNow\(\):Boolean \{[\s\S]*?\r?\n    \}'
-).Value
-$durableNowBody = [regex]::Match(
-    $saveManagerSource,
-    'public function flushDurableNow\(reason:String\):Boolean \{[\s\S]*?\r?\n    \}'
-).Value
-$beforeTransitionBody = [regex]::Match(
-    $saveManagerSource,
-    'public function flushBeforeTransition\(reason:String\):Boolean \{[\s\S]*?\r?\n    \}'
-).Value
-$debounceBody = [regex]::Match(
-    $saveManagerSource,
-    'private function _onDebounceFire\(\):Void \{[\s\S]*?\r?\n    \}'
-).Value
-if (($strictCoreBody -notmatch
-        'pushUiState\("sv:1"\)[\s\S]*?允许存档\s*!==\s*true') -or
-        ($strictCoreBody -notmatch
-        '允许存档\s*!==\s*true[\s\S]*?pushUiState\("sv:3"\)[\s\S]*?return false') -or
-        ($strictCoreBody -notmatch
-            '_saveInFlight[\s\S]*?pushUiState\("sv:3"\)[\s\S]*?return false') -or
-        ($strictCoreBody -notmatch
-            'catch \(saveError\)[\s\S]*?pushUiState\("sv:3"\)[\s\S]*?throw saveError') -or
-        ($debounceBody -notmatch
-            'catch \(saveError\)[\s\S]*?pushUiState\("sv:3"\)[\s\S]*?throw saveError') -or
-        ([regex]::Matches($saveManagerSource,
-            'pushUiState\((?:ok|committed) \? "sv:2" : "sv:3"\)').Count -ne 2) -or
-        ($beforeTransitionBody -notmatch 'reason == "bookshelf\.switch" && !Cf6SoldierLootRules\.prepareLegacyReplacement\(\)') -or
-        ($flushNowBody -notmatch '_strictFlushCore\("legacyStrict"') -or
-        ($flushNowBody -match 'flushDurableNow|flushBeforeTransition|_doSaveAll') -or
-        ($durableNowBody -notmatch '_strictFlushCore\("durable"') -or
-        ($durableNowBody -match 'flushNow\(|flushBeforeTransition|_doSaveAll') -or
-        ($beforeTransitionBody -notmatch '_strictFlushCore\("transition"') -or
-        ($beforeTransitionBody -match 'flushNow\(|flushDurableNow|_doSaveAll')) {
-    throw 'SaveManager must expose sv:2 only for committed flush, sv:3 for every synchronous failure path, and route every strict public entry through the shared private core without public cascading.'
+# A request may be refused before capture. Only the single asynchronous
+# checkpoint owner can project pending and a terminal persistence verdict.
+$start = [regex]::Match($saveManagerSource,
+    'private function beginCheckpoint\([\s\S]*?\r?\n    \}').Value
+$finish = [regex]::Match($saveManagerSource,
+    'private function finishAttempt\([\s\S]*?\r?\n    \}').Value
+if (($saveManagerSource -match 'function\s+(?:flushNow|flushDurableNow|flushBeforeTransition|_strictFlushCore|_doSaveAll)\(') -or
+    ($saveManagerSource -notmatch 'return beginCheckpoint\(reason, options, null\);') -or
+    ($start -notmatch '_active = a;[\s\S]*?pushUiState\("sv:1"\)[\s\S]*?freezeAttempt\(a\)') -or
+    ($start -notmatch 'a\.result = "not_committed";[\s\S]*?a\.phase = "settling";') -or
+    ($start -notmatch 'sendExchange\(a, false\);\s*return "pending"') -or
+    ($finish -notmatch 'a\.domainSettled = true;[\s\S]*?covered:a\.rawConfirmed && sameCapture\(a\)[\s\S]*?_active = null;[\s\S]*?pushUiState\(a\.rawConfirmed \? "sv:2" : "sv:3"\)[\s\S]*?done\.call\(') -or
+    ([regex]::Matches($saveManagerSource,'pushUiState\([^\r\n]*?"sv:').Count -ne 2) -or
+    ($saveManagerSource -notmatch 'if \(!proof.replyLive\) return;[\s\S]*?status == "confirmed" && exitReady\(\) && \(proof\.attempt === 2 \|\| coversCurrent\(proof\)\)') -or
+    ($saveManagerSource -notmatch 'difference = compareImage\(proof,false\);[\s\S]*?difference == "same" && !elapsed\(_exitAt,EXIT_HOLD_MS\)[\s\S]*?&& sendExitProof\(proof.operationId,"check",proof\)') -or
+    ($saveManagerSource -notmatch 'Cf6SoldierLootRules\.prepareLegacyReplacement\([^\r\n]+\)[\s\S]{0,300}bindStore\(admitted,slot\)')) {
+    throw 'A pending save cannot authorize exit, replace a player or advertise confirmed persistence.'
 }
 Write-Host '[STATIC_PASS] Safe-exit save outcome projection contract'
 
@@ -404,13 +378,13 @@ $socketRetainBody = [regex]::Match(
 ).Value
 $exactRecoveryBody = [regex]::Match(
     $characterBuildSource,
-    'private static function recoverExactAuthority\(\):Object \{[\s\S]*?\r?\n    \}'
+    'private static function recoverExactAuthority\(params:Object\):Object \{[\s\S]*?\r?\n    \}'
 ).Value
 if (($socketRetainBody -notmatch
         'retainCapturedPause\s*\(\s*"socket_detach"\s*\)') -or
         ($socketRetainBody -match 'settleCapturedPause') -or
         ($exactRecoveryBody -notmatch
-            'settleCapturedPause\s*\(\s*"host_recover_detach"\s*\)') -or
+            'settleCapturedPause\s*\(\s*"host_recover_detach"\s*,\s*params\s*\)[\s\S]{0,100}if \(settle == null\) return null;') -or
         ($characterBuildSource -notmatch
             'public static function blocksGenericPauseRelease\(\):Boolean')) {
     throw 'CharacterBuild detach must retain pause; only Host-only exact recovery may settle it.'

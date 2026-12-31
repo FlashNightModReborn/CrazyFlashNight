@@ -11,6 +11,7 @@ const NpcProtocol = require("../shop-shared/protocol");
 const Admission = require("./admission");
 const Applicability = require("./applicability");
 const CandidateLifecycle = require("./candidate-lifecycle");
+const { sameCommit } = require("../../cf7-agent/lib/harness-save-files");
 const CaptureVerifier = require("./capture-verifier");
 const Common = require("./common");
 const Control = require("./control-channel");
@@ -838,18 +839,44 @@ function verifyPublicArtifactSet(value, expectedSlot, code) {
   return value;
 }
 
+function verifyPersistenceSlots(lifecycle, persistence) {
+  const { seedSlot, targetSlot } = lifecycle.slots;
+  const seed = verifyPublicArtifactSet(persistence.seedInvariant, seedSlot,
+    "material_shop_seed_invariant_invalid");
+  const target = verifyPublicArtifactSet(persistence.targetAfterRestart, targetSlot,
+    "material_shop_target_readback_invalid");
+  if (lifecycle.schema === CandidateLifecycle.LIFECYCLE_SCHEMA) {
+    const input = CloneGuard.soleSlotJson(seed.manifest, seedSlot, "input");
+    const head = CloneGuard.soleSlotJson(target.manifest, targetSlot, "current");
+    const restart = persistence.saveStates.restart;
+    if (!input || input.bytes !== lifecycle.seedImport.bytes || !head
+        || head.bytes !== restart.bytes || target.artifactSetSha256 !== restart.artifactSetSha256) {
+      Common.fail("material_shop_target_readback_invalid", "journey_verify",
+        "dedicated seed or bound role is detached from the sealed save states");
+    }
+  }
+  CloneGuard.verifyArtifactSet(lifecycle.recoveryBaseline);
+  CloneGuard.verifyArtifactSet(persistence.recoveryInvariant);
+  CloneGuard.assertArtifactSetInvariant(lifecycle.recoveryBaseline, persistence.recoveryInvariant,
+    "material_shop_recovery_changed");
+  return { seed, target };
+}
+
 function archiveLineBody(record) {
   return String(record && record.line || "").replace(/^\d{2}:\d{2}:\d{2}\.\d{3}\s+/, "");
 }
 
-function verifyArchiveBundle(raw, sealedArchive) {
+function verifyArchiveBundle(raw, sealedArchive, sealedRestart) {
   const bundle = raw.persistence.archive;
-  exactKeys(bundle, ["schema", "evidence", "snapshot", "bundleSha256"],
+  const historical = raw.lifecycle.schema === CandidateLifecycle.HISTORICAL_LIFECYCLE;
+  const fields = ["schema", "evidence", "snapshot", "bundleSha256"];
+  if (!historical) fields.push("closedExit", "restartReady", "restartDisk");
+  exactKeys(bundle, fields,
     "material_shop_archive_bundle_invalid");
   const unsignedBundle = Object.assign({}, bundle);
   delete unsignedBundle.bundleSha256;
   const archive = bundle.evidence;
-  if (bundle.schema !== "workbench-live-e2e.npc.archive-capture-bundle.v1"
+  if (bundle.schema !== "workbench-live-e2e.npc.archive-capture-bundle." + (historical ? "v1" : "v2")
       || bundle.bundleSha256 !== Evidence.sha256Text(Evidence.canonicalJson(unsignedBundle))) {
     Common.fail("material_shop_archive_bundle_invalid", "journey_verify",
       "SAFEEXIT archive bundle digest is invalid");
@@ -862,15 +889,35 @@ function verifyArchiveBundle(raw, sealedArchive) {
   const unsignedArchive = Object.assign({}, archive);
   delete unsignedArchive.evidenceSha256;
   if (!Evidence.isPlainObject(archive)
-      || archive.schema !== LauncherObservation.ARCHIVE_SCHEMA
+      || archive.schema !== (historical ? "workbench-live-e2e.archive-save-evidence.v1" : LauncherObservation.ARCHIVE_SCHEMA)
       || archive.evidenceSha256 !== Evidence.sha256Text(Evidence.canonicalJson(unsignedArchive))) {
     Common.fail("material_shop_archive_evidence_invalid", "journey_verify",
       "SAFEEXIT archive evidence digest is invalid");
   }
+  if (!historical) {
+    LauncherObservation.verifyCapturedArchive({
+      root: raw.lifecycle.resourcesRoot, slot: raw.lifecycle.slots.targetSlot,
+      boundary: archive.boundary, snapshot: bundle.snapshot, diskEvidence: archive.disk,
+    }, archive);
+    const { first, restart } = raw.hostLogs.lifecycles;
+    LauncherObservation.verifyExitReadback({ archive, firstSnapshot: first.terminalSnapshot,
+      closed: bundle.closedExit, restartBoundary: restart.startBoundary, restartReady: bundle.restartReady,
+      restartSnapshot: restart.terminalSnapshot, restartDisk: bundle.restartDisk });
+    if (bundle.restartDisk.sha256 !== sealedRestart.receipt.sha256
+        || !sameCommit(bundle.restartDisk.binding, sealedRestart.parsed._store)
+        || archive.disk.sha256 !== sealedArchive.receipt.sha256
+        || archive.disk.bytes !== sealedArchive.receipt.bytes
+        || !sameCommit(archive.disk.binding, sealedArchive.parsed._store)) {
+      Common.fail("material_shop_archive_replay_drift", "journey_verify", "checkpoint differs from sealed bytes");
+    }
+    return archive;
+  }
+  // Only retained material-shop lifecycle v2 bundles used the old SOL-era
+  // Launcher. Their textual evidence cannot be submitted for a current run.
   Common.exactKeys(archive.disk, ["schema", "slot", "path", "sha256", "bytes",
     "textCharacters", "capturedAt"], "material_shop_archive_evidence_invalid",
   "journey_verify");
-  const expectedPath = CloneGuard.saveJsonPath(raw.lifecycle.resourcesRoot,
+  const expectedPath = CloneGuard.seedJsonPath(raw.lifecycle.resourcesRoot,
     raw.lifecycle.slots.targetSlot);
   const records = LauncherObservation.recordsAfterTerminalBoundary(
     archive.boundary, bundle.snapshot);
@@ -977,19 +1024,10 @@ function verifyPersistence(raw, applicability, route, runDir) {
   }).bytes;
   archiveState.fileTextCharacters = archivedBytes.toString("utf8").length;
   const sourceJson = applicability.sourceFixture.artifacts.find((entry) => entry.kind === "json");
-  const seed = verifyPublicArtifactSet(p.seedInvariant, raw.lifecycle.slots.seedSlot,
-    "material_shop_seed_invariant_invalid");
-  const target = verifyPublicArtifactSet(p.targetAfterRestart, raw.lifecycle.slots.targetSlot,
-    "material_shop_target_readback_invalid");
-  const seedJson = seed.manifest.artifacts.find((entry) => entry.kind === "json");
-  CloneGuard.verifyArtifactSet(raw.lifecycle.recoveryBaseline);
-  CloneGuard.verifyArtifactSet(p.recoveryInvariant);
-  CloneGuard.assertArtifactSetInvariant(raw.lifecycle.recoveryBaseline, p.recoveryInvariant,
-    "material_shop_recovery_changed");
-  const archive = verifyArchiveBundle(raw, archiveState);
+  const { seed, target } = verifyPersistenceSlots(raw.lifecycle, p);
+  const archive = verifyArchiveBundle(raw, archiveState, restartState);
   verifyShutdownAndResidue(raw);
-  if (!sourceJson || seedJson.sha256 !== sourceJson.sha256
-      || target.jsonSha256 !== archive.disk.sha256
+  if (!sourceJson || seed.jsonSha256 !== raw.lifecycle.seedImport.destinationSha256
       || raw.lifecycle.targetClone.baselineJsonSha256 === archive.disk.sha256
       || p.recoveryInvariant.slot !== raw.lifecycle.slots.recoverySlot
       || Evidence.canonicalJson(raw.lifecycle.baselineSaveState)
@@ -997,7 +1035,8 @@ function verifyPersistence(raw, applicability, route, runDir) {
       || baseline.receipt.sha256 !== raw.lifecycle.targetClone.baselineJsonSha256
       || archiveState.receipt.sha256 !== archive.disk.sha256
       || restartState.receipt.sha256 !== target.jsonSha256
-      || archiveState.receipt.sha256 !== restartState.receipt.sha256
+      || raw.lifecycle.schema === CandidateLifecycle.HISTORICAL_LIFECYCLE
+        && archiveState.receipt.sha256 !== restartState.receipt.sha256
       || baseline.projection.money !== applicability.sourceFixture.money
       || baseline.projection.owned !== 0
       || archiveState.projection.money !== route.settlement.projectedBalance
@@ -1026,7 +1065,10 @@ function verifyLifecycle(raw, plan, applicability, build) {
     "baselineSaveState", "preparationSha256"], "material_shop_lifecycle_invalid");
   const unsigned = Object.assign({}, value);
   delete unsigned.preparationSha256;
-  if (value.schema !== "workbench-live-e2e.material-shop.lifecycle-preparation.v2"
+  const historical = value.schema === CandidateLifecycle.HISTORICAL_LIFECYCLE;
+  if ((!historical && value.schema !== CandidateLifecycle.LIFECYCLE_SCHEMA)
+      || Object.values(raw.persistence.saveStates).some(state =>
+        (state.schema === CandidateLifecycle.SAVE_STATE_SCHEMA) === historical)
       || value.preparationSha256 !== Evidence.sha256Text(Evidence.canonicalJson(unsigned))
       || Evidence.canonicalJson(value.candidateIdentity)
         !== Evidence.canonicalJson(build.candidateIdentity)
@@ -1043,17 +1085,23 @@ function verifyLifecycle(raw, plan, applicability, build) {
     && value.fixtureAuthorityBinding.root);
   Applicability.replayFixtureAuthorityBinding(value.fixtureAuthorityBinding,
     applicability, { resourcesRoot: value.resourcesRoot, appData: process.env.APPDATA });
-  if (!sourceJson || value.seedImport.sourceFixtureSlot !== Common.SOURCE_FIXTURE_SLOT
-      || value.seedImport.dedicatedSeedSlot !== plan.slots.seedSlot
-      || value.seedImport.transformId !== "exact-byte-copy"
-      || value.seedImport.sourceSha256 !== sourceJson.sha256
-      || value.seedImport.destinationSha256 !== sourceJson.sha256
-      || value.seedImport.bytes !== sourceJson.bytes
-      || !Evidence.pathInside(value.resourcesRoot, value.seedImport.destination)) {
-    Common.fail("material_shop_seed_import_invalid", "journey_verify",
-      "b4 to dedicated A5 seed exact-byte receipt is invalid");
-  }
   CloneGuard.verifyArtifactSet(value.recoveryBaseline);
+  const seedBytes = historical ? sourceJson
+    : CloneGuard.soleSlotJson(value.recoveryBaseline, plan.slots.recoverySlot, "input");
+  if (!sourceJson || !seedBytes || value.seedImport.sourceFixtureSlot !== Common.SOURCE_FIXTURE_SLOT
+      || value.seedImport.dedicatedSeedSlot !== plan.slots.seedSlot
+      || value.seedImport.transformId !== (historical ? "exact-byte-copy" : "business-snapshot-v1")
+      || value.seedImport.sourceSha256 !== sourceJson.sha256
+      || value.seedImport.destinationSha256 !== seedBytes.sha256
+      || value.seedImport.bytes !== seedBytes.bytes
+      || !Evidence.pathInside(value.resourcesRoot, value.seedImport.destination)
+      || !historical && (value.seedImport.destination
+        !== CloneGuard.seedJsonPath(value.resourcesRoot, plan.slots.seedSlot)
+        || value.seedImport.sourcePath
+          !== path.resolve(value.fixtureAuthorityBinding.root, sourceJson.locator.slice(5)))) {
+    Common.fail("material_shop_seed_import_invalid", "journey_verify",
+      "dedicated seed is not bound to its source and recovery snapshot");
+  }
   if (!Evidence.isPlainObject(value.targetClone)
       || !Common.SHA256_RE.test(String(value.targetClone.baselineJsonSha256 || ""))
       || value.targetClone.afterArchiveJsonSha256 !== null) {
@@ -1549,15 +1597,7 @@ function verifyAgentRuntimePersistence(raw, applicability, projection, runDir, c
   const restart = CandidateLifecycle.verifySaveStateArtifact(runDir,
     p.saveStates.restart, "restart", slot, itemName);
   const sourceJson = applicability.sourceFixture.artifacts.find((entry) => entry.kind === "json");
-  const seed = verifyPublicArtifactSet(p.seedInvariant, raw.lifecycle.slots.seedSlot,
-    "material_shop_seed_invariant_invalid");
-  const target = verifyPublicArtifactSet(p.targetAfterRestart, slot,
-    "material_shop_target_readback_invalid");
-  const seedJson = seed.manifest.artifacts.find((entry) => entry.kind === "json");
-  CloneGuard.verifyArtifactSet(raw.lifecycle.recoveryBaseline);
-  CloneGuard.verifyArtifactSet(p.recoveryInvariant);
-  CloneGuard.assertArtifactSetInvariant(raw.lifecycle.recoveryBaseline, p.recoveryInvariant,
-    "material_shop_recovery_changed");
+  const { seed, target } = verifyPersistenceSlots(raw.lifecycle, p);
   const shutdowns = [[p.firstShutdown, "first", completions[0]],
     [p.restartShutdown, "restart", completions[1]]];
   shutdowns.forEach(([shutdown, label, completion]) => {
@@ -1569,9 +1609,11 @@ function verifyAgentRuntimePersistence(raw, applicability, projection, runDir, c
         "persistence shutdown is detached from its trusted-runner completion", { label });
     }
   });
-  if (!sourceJson || seedJson.sha256 !== sourceJson.sha256
+  if (!sourceJson || seed.jsonSha256 !== raw.lifecycle.seedImport.destinationSha256
       || target.jsonSha256 !== restart.receipt.sha256
       || archive.semanticSha256 !== restart.semanticSha256
+      || raw.lifecycle.schema === CandidateLifecycle.LIFECYCLE_SCHEMA
+        && !CandidateLifecycle.matchesRestart(archive, restart)
       || baseline.receipt.sha256 !== raw.lifecycle.targetClone.baselineJsonSha256
       || Evidence.canonicalJson(raw.lifecycle.baselineSaveState)
         !== Evidence.canonicalJson(p.saveStates.baseline)

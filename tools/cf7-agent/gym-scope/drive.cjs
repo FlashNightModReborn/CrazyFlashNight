@@ -59,7 +59,8 @@ async function run([project, seedSlot, variant, profile]) {
     C = load('workbench-live-e2e/lib/clone-save-guard');
   const R = load('workbench-live-e2e/lib/runtime-guard'),
     A = load('cf7-agent/harness-orchestrator');
-  load('cf7-agent/player-save-guard').assertAgentSlot(seedSlot);
+  const { assertAgentSlot, assertVacantClone } = load('cf7-agent/lib/harness-save-files');
+  assertAgentSlot(seedSlot);
   const appData = path.resolve(process.env.APPDATA),
     ownedBaseRelative = 'tmp/workbench-live-e2e/cfn531';
   const id = randomUUID().replaceAll('-', '').slice(0, 14),
@@ -120,7 +121,7 @@ async function run([project, seedSlot, variant, profile]) {
     prepareClone() {
       lock = C.acquireCloneLock({ root, slot, runDir, ownedBaseRelative });
       try {
-        assert(!fs.readdirSync(path.join(root, 'saves')).some((n) => n.startsWith(slot)));
+        assertVacantClone(root, slot);
         collateralBefore = G.captureSaveUniverse(root, appData, slot);
         return C.prepareDedicatedClone({
           root,
@@ -136,7 +137,6 @@ async function run([project, seedSlot, variant, profile]) {
           transformId: 'cfn531-' + variant + (profile === 'crit' ? '-crit' : ''),
           transformJson(d) {
             fixture(d, variant, Date.now(), profile === 'crit');
-            d.lastSaved = G.formatLocalSaveTimestamp();
             return d;
           },
         });
@@ -199,14 +199,14 @@ async function run([project, seedSlot, variant, profile]) {
           report.releaseUnconfirmed = true;
         }
         const exit = await call('session_save_and_exit', { timeoutMs: 45000 });
-        report.exitAudit = { exited: exit.exitedCleanly, shadow: exit.saveAndExitResult?.shadowConfirmed,
+        report.exitAudit = { exited: exit.exitedCleanly, committed: exit.saveAndExitResult?.commitConfirmed,
           protected: exit.playerSaveIntegrity?.ok, changes: exit.playerSaveIntegrity?.violations?.length };
         report.playerSaveIntegrity = exit.playerSaveIntegrity;
-        assert(exit.exitedCleanly && exit.saveAndExitResult?.shadowConfirmed && exit.playerSaveIntegrity?.ok);
+        assert(exit.exitedCleanly && exit.saveAndExitResult?.commitConfirmed && exit.playerSaveIntegrity?.ok);
         report.protectedFiles = exit.playerSaveIntegrity.checkedFiles;
         report.exitedCleanly = true;
       } else if (client.orchestrator.activeSession) {
-        await client.orchestrator.shutdownSession({ forceOnTimeout: false });
+        await client.orchestrator.shutdownSession();
       }
       G.assertNoLauncherBeforeMutation();
       const end = G.releaseGenericClone({ preparation, collateralBefore, appData, lock });
@@ -214,7 +214,7 @@ async function run([project, seedSlot, variant, profile]) {
       assert.equal(preparation.targetBefore.artifacts.length, 0);
       G.assertNoLauncherBeforeMutation();
       assert(load('cf7-agent/save-manager').deleteAgentSave({ projectRoot: root, slot }).ok);
-      assert(!fs.existsSync(path.join(root, 'saves', slot + '.json')));
+      assertVacantClone(root, slot);
       report.cloneDisposed = true;
       report.passed = completed && report.exitedCleanly === true && !report.releaseUnconfirmed;
     } finally {

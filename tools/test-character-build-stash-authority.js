@@ -144,9 +144,9 @@ check('a pending stash write and an unreconciled result both block closing', fun
     handle.itemUse.reconcile();
     const retry = run.sent.filter(message => message.cmd === 'stashQuery').pop();
     run.router.handleResponse(itemUseFields(retry, {
-        success:true, data:{state:'committed', result:{taken:1}}
+        success:true, operationId:retry.payload.operationId, data:{success:true,state:'committed',result:{success:true,taken:1}}
     }));
-    assert.deepStrictEqual(results, [{value:{taken:1}, committed:true}]);
+    assert.deepStrictEqual(results, [{value:{success:true,taken:1}, committed:true}]);
     assert.strictEqual(run.authority.canClose(), true);
 });
 

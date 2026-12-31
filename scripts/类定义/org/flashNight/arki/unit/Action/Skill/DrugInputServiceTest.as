@@ -16,6 +16,17 @@ class org.flashNight.arki.unit.Action.Skill.DrugInputServiceTest {
     private static var queue:Array = [];
 
     public static function runAllTests():Void {
+        var hadSaveOwner:Boolean = Object.prototype.hasOwnProperty.call(_root, "存档系统");
+        var savedOwner:Object = _root.存档系统;
+        try {
+            runIsolatedTests();
+        } finally {
+            if (hadSaveOwner) _root.存档系统 = savedOwner;
+            else delete _root.存档系统;
+        }
+    }
+
+    private static function runIsolatedTests():Void {
         testsRun = testsPassed = testsFailed = 0;
         trace("--- DrugInputServiceTest ---");
 
@@ -432,6 +443,7 @@ class org.flashNight.arki.unit.Action.Skill.DrugInputServiceTest {
                 "missing persistence settles the empty explicit frame without a ghost receipt");
 
             root.存档系统 = {dirtyMark:false};
+            _root.存档系统 = root.存档系统;
             DrugInputService.updateSlot(unit, 0, false, true, inventory, root, null);
             var recovered:Object = DrugInputService.updateSlot(
                 unit, 0, true, true, inventory, root, null);
@@ -554,6 +566,7 @@ class org.flashNight.arki.unit.Action.Skill.DrugInputServiceTest {
         root.发布消息 = function(message:String):Void {
             this.messages.push(message);
         };
+        _root.存档系统 = root.存档系统;
         return root;
     }
 

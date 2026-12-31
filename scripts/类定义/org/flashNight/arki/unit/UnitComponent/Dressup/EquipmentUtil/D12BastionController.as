@@ -318,7 +318,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.D12BastionCon
         if (ref.item.value.d12SkillMode != saved) {
             ref.item.value.d12SkillMode = saved;
             if (ref.是否为主角 && _root.存档系统 != null) {
-                _root.存档系统.dirtyMark = true;
+                org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
             }
         }
     }

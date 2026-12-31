@@ -184,12 +184,19 @@ const BUILD_FILES = Object.freeze([
   { role: "runtime_producer_source", relativePath: "launcher/native/sol_parser/build.bat" },
   { role: "runtime_producer_source", relativePath: "tools/check-runtime-build-env.ps1" },
   { role: "runtime_producer_source", relativePath: "tools/runtime-build-v2-common.ps1" },
+  { role: "runtime_producer_source", relativePath: "launcher/native/world-compositor/build.bat" },
+  { role: "runtime_producer_source", relativePath: "tools/runtime-webview-paths.ps1" },
+  { role: "runtime_producer_source", relativePath: "tools/stage-fixed-webview-runtime.ps1" },
   { role: "runtime_toolchain_lock", relativePath: "config/build/runtime-toolchain.lock.json" },
   { role: "runtime_toolchain_lock", relativePath: "global.json" },
   { role: "runtime_toolchain_lock", relativePath: "launcher/native/sol_parser/rust-toolchain.toml" },
 ]);
 
 const AS2_FILES = Object.freeze([
+  "scripts/类定义/LiteJSON.as",
+  "scripts/类定义/JSON.as",
+  "scripts/类定义/FastJSON.as",
+  "scripts/类定义/org/flashNight/gesh/number/NumberUtil.as",
   "scripts/类定义/org/flashNight/arki/item/EquipmentTuningService.as",
   "scripts/类定义/org/flashNight/arki/item/InventoryPanelService.as",
   "scripts/类定义/org/flashNight/gesh/xml/LoadXml/EquipModListLoader.as",

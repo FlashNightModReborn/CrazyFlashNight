@@ -913,7 +913,7 @@ class org.flashNight.arki.lkwdkw.LkwdDieselController {
         if (directMode) toast("柴油动力枪：已切换至直射模式（点燃式油罐）");
         else toast("柴油动力枪：已切换至粘弹模式（柴油油罐）");
         try {
-            if (_root.存档系统 != null) _root.存档系统.dirtyMark = true;
+            if (_root.存档系统 != null) org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
         } catch (eSave:Error) {}
     }
 

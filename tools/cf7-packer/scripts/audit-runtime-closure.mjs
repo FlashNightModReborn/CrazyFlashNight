@@ -102,7 +102,6 @@ const REQUIRED = [
     "launcher/web/composition-help.html",
     "launcher/web/composition-intelligence.html",
     "launcher/data/save_repair_dict.json",
-    "launcher/data/save_schema.json",
     "launcher/data/guidance-catalog.json",
     "launcher/data/tutorial-journeys.json",
     "launcher/data/scene-transition/catalog.manifest.json",

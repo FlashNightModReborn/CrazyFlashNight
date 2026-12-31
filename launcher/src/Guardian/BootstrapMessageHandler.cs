@@ -1,9 +1,9 @@
 // P3b Phase 1g + Phase 2a: Bootstrap JS→C# 协议 handler
 // Phase 1 入站 cmd: ready / list / start_game / delete / retry / ping
-// Phase 2a 入站 cmd: load / load_raw / save / reset / export / import_start / import_commit / logs
+// Phase 2a 入站 cmd: load / load_raw / save / export / import_start / import_commit / logs
 // pm19 C4 入站 cmd: log（web→host 日志回写，免回执、不解析执行）
 // Phase 1 出站 cmd: state / list_resp / delete_resp / error / pong
-// Phase 2a 出站 cmd: load_resp / load_raw_resp / save_resp / reset_resp / export_resp / import_target / import_resp / logs_resp
+// Phase 2a 出站 cmd: load_resp / load_raw_resp / save_resp / export_resp / import_target / import_resp / logs_resp
 // 详见 plan compressed-floating-nebula.md Phase 2a §4.3 协议表。
 //
 // 此文件是薄 dispatcher：按 cmd 分派到 Handlers/*.cs 的各 semantic handler。
@@ -84,30 +84,25 @@ namespace CF7Launcher.Guardian
 
                 // ─────── Archive query ───────
                 case "list":
-                    ArchiveCommandHandler.HandleList(bootForm, archiveTask, saveCtx, userPrefs);
-                    return;
-                case "delete":
-                    ArchiveCommandHandler.HandleDelete(msg, bootForm, archiveTask, launchFlow, saveCtx);
+                    BootstrapCommandHelpers.DispatchList(bootForm, archiveTask, userPrefs);
                     return;
                 case "rename_slot":
                     ArchiveCommandHandler.HandleRename(msg, bootForm, archiveTask);
                     return;
                 case "load":
-                    ArchiveCommandHandler.HandleLoad(msg, bootForm, archiveTask, saveCtx);
-                    return;
                 case "load_raw":
-                    ArchiveCommandHandler.HandleLoadRaw(msg, bootForm, archiveTask, saveCtx);
+                case "history_list":
+                    BootstrapCommandHelpers.DispatchSlot(bootForm, archiveTask, msg, cmd);
                     return;
 
                 // ─────── Data edit ───────
+                case "delete":
+                case "import_commit":
+                case "history_restore":
                 case "undo_edit":
-                    DataEditCommandHandler.HandleUndoEdit(msg, bootForm, archiveTask, launchFlow);
-                    return;
                 case "save":
-                    DataEditCommandHandler.HandleSave(msg, bootForm, archiveTask, launchFlow);
-                    return;
-                case "reset":
-                    DataEditCommandHandler.HandleReset(msg, bootForm, archiveTask, launchFlow, saveCtx);
+                    BootstrapCommandHelpers.RequireIdleOrTearDown(cmd, bootForm, launchFlow,
+                        () => BootstrapCommandHelpers.DispatchSlot(bootForm, archiveTask, msg, cmd), msg);
                     return;
                 case "export":
                     DataEditCommandHandler.HandleExport(msg, bootForm, archiveTask);
@@ -116,9 +111,6 @@ namespace CF7Launcher.Guardian
                 // ─────── Import ───────
                 case "import_start":
                     ImportCommandHandler.HandleImportStart(bootForm, archiveTask, launchFlow);
-                    return;
-                case "import_commit":
-                    ImportCommandHandler.HandleImportCommit(msg, bootForm, archiveTask, launchFlow);
                     return;
 
                 // ─────── Ui / diagnostics ───────
@@ -143,14 +135,6 @@ namespace CF7Launcher.Guardian
                     ConfigCommandHandler.HandleConfigSet(msg, bootForm, userPrefs);
                     return;
 
-                // ─────── Flash local storage quota ───────
-                case "flash_storage_status":
-                    FlashStorageCommandHandler.HandleStatus(msg, bootForm, launchFlow);
-                    return;
-                case "flash_storage_set":
-                    FlashStorageCommandHandler.HandleSet(msg, bootForm, launchFlow);
-                    return;
-
                 // ─────── Font pack ───────
                 case "fontpack_status":
                     FontPackCommandHandler.HandleStatus(bootForm, fontPackTask);
@@ -162,18 +146,13 @@ namespace CF7Launcher.Guardian
                     FontPackCommandHandler.HandleCancel(bootForm, fontPackTask);
                     return;
 
-                // ─────── C2-β: 存档修复卡片 (Repairable saveDecision 路径) ───────
+                // ─────── 离线扫描与按版本修复 ───────
                 case "repair_detect":
                     RepairCommandHandler.HandleDetect(msg, bootForm, archiveTask,
                         saveCtx != null ? saveCtx.ProjectRoot : null);
                     return;
                 case "repair_apply_manual":
-                    RepairCommandHandler.HandleApplyManual(msg, bootForm, archiveTask,
-                        saveCtx != null ? saveCtx.ProjectRoot : null, launchFlow);
-                    return;
-                case "repair_force_continue":
-                    RepairCommandHandler.HandleForceContinue(msg, bootForm, archiveTask,
-                        saveCtx != null ? saveCtx.ProjectRoot : null, launchFlow);
+                    RepairCommandHandler.HandleApplyManual(msg, bootForm, archiveTask, launchFlow);
                     return;
 
                 default:

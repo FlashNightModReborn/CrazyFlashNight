@@ -30,7 +30,7 @@ Agent 在电脑操作运行时导入 `ui-session.js`，启动前建立日志水�
 
 每轮摘要绑定实际路径、Core EXE/DLL SHA-256、场景源码、build identity、payload closure、配套 SWF、专用槽和操作所用窗口。正常界面退出必须另由持有该精确 Guardian 的进程观察器取得 exitCode=0，且没有强制恢复；它属于 normal process exit，不得冒充 trusted-runner completion。全部八段通过、退出身份正确、源码/二进制稳定和非目标槽集合不变后，才记录 passed_normal_ui。
 
-非目标槽逐字节保护。仅将精确 `.launcher-version-marker.json` 的 version=1 / writtenAt 两字段启动元数据单独校验和封存，不作泛化隐藏文件排除。现场事故复现、完整 Lee 实战以及真人观感和手感仍是各自独立边界。
+逐字节核对两处目录的非目标档、旧种子和旧版元数据。结束时核验目标槽在 `saves/slots-v1/` 下的当前身份和提交。现场事故复现、完整 Lee 实战以及真人观感和手感仍是各自独立边界。
 
 本轮隔离候选的身份、配套编译、八段实际回执摘要及边界见[机器核验记录](../../docs/evidence/external-scene-entry-2026-10-19.json)。实机所用验证器另按其 SHA-256 封存；回归后收紧的跨段递增判据由离线反例及原始回执重新验证，不冒充一次新的实机运行。游戏源码和配套 SWF 在此期间未改变。
 

@@ -1,4 +1,6 @@
-﻿import org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture;
+﻿import JSON;
+import org.flashNight.neur.Server.test.ArchiveFixture;
+import org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture;
 import org.flashNight.arki.item.CharacterBuildService;
 import org.flashNight.arki.unit.PlayerStatRefreshCoordinator;
 import org.flashNight.arki.unit.UnitComponent.Initializer.StaticInitializer;
@@ -24,8 +26,8 @@ class org.flashNight.arki.item.CharacterBuildProductionLifecycleTest {
     private static var coordinator:Object;
     private static var fixture:Object;
     private static var phase:String;
-    private static var callbacks:Object;
-    private static var rootKeys:Array=["gameworld","控制目标","物品栏","存档系统","savePath","_saveExt",
+    private static var archive:Object;
+    private static var rootKeys:Array=["gameworld","控制目标","物品栏","存档系统","savePath","_saveExt","mydata","存盘标志",
         "性别","脸型","发型","等级","getItemData","itemCatalog","itemUses","_webPanelPauseLease",
         "快捷物品栏键1","快捷物品栏键2","快捷物品栏键3","快捷物品栏键4","药剂组切换键","keyshow",
         "__statCoordinatorForTests","帧计时器","装备引用配置","UI系统","玩家信息界面","敌人函数",
@@ -50,27 +52,25 @@ class org.flashNight.arki.item.CharacterBuildProductionLifecycleTest {
         fixture=org.flashNight.arki.item.CharacterBuildServiceTest;
         var admissionFixture:Object = LegacySettingsAdmissionFixture.begin();
         try {
-            setup(); runJointCase(); if(failed==0) runMultiSlotCase();
+            runCase("joint");
             var modes:Array=["visual_absent","mode_commands","host_recovery","host_tail","exit_matrix"];
             for(i=0;i<modes.length && failed==0;i++) {
                 CharacterBuildService.testOnlyReset();
                 coordinator.resetContext(null,"fixture_between_cases",null);
                 DepthManager.instance.dispose();world.removeMovieClip();
-                setup();runDominatorCase(modes[i]);
+                runCase("dominator",modes[i]);
             }
             var recoveryCases:Array=["floor","unequip","swap","resources","identity","corrected_resources","spawn_floor","spawn_bad_seed"];
             for(i=0;i<recoveryCases.length;i++) {
                 CharacterBuildService.testOnlyReset();
                 coordinator.resetContext(null,"fixture_between_cases",null);
                 DepthManager.instance.dispose();world.removeMovieClip();
-                setup();
-                org.flashNight.arki.item.CharacterBuildHpRecoveryTest.runCase(recoveryCases[i],org.flashNight.arki.item.CharacterBuildProductionLifecycleTest);
+                runCase("hp",recoveryCases[i]);
             }
             CharacterBuildService.testOnlyReset();
             coordinator.resetContext(null,"fixture_between_cases",null);
             DepthManager.instance.dispose();world.removeMovieClip();
-            setup();
-            org.flashNight.arki.unit.Action.Huofeng.HuofengEquipmentResetTest.runCase(org.flashNight.arki.item.CharacterBuildProductionLifecycleTest);
+            runCase("huofeng");
         }
         catch(error) {diagnostic("exception",{error:String(error.message==undefined ? error : error.message)});check(false,"exception in "+phase);}
         finally {
@@ -85,7 +85,82 @@ class org.flashNight.arki.item.CharacterBuildProductionLifecycleTest {
         trace("CharacterBuildProductionLifecycleTest Tests Passed: "+passed);
         trace("CharacterBuildProductionLifecycleTest Tests Failed: "+failed);
     }
-    private static function setup():Void {
+    private static function runCase(kind:String,mode:String):Void {
+        setup(mode=="exit_matrix");
+        archive=ArchiveFixture.begin();
+        try {
+            if (kind=="joint") {
+                runJointCase();
+                if (failed==0) runMultiSlotCase();
+            } else if (kind=="dominator") {
+                runDominatorCase(mode);
+            } else if (kind=="hp") {
+                org.flashNight.arki.item.CharacterBuildHpRecoveryTest.runCase(mode,org.flashNight.arki.item.CharacterBuildProductionLifecycleTest);
+            } else {
+                org.flashNight.arki.unit.Action.Huofeng.HuofengEquipmentResetTest.runCase(org.flashNight.arki.item.CharacterBuildProductionLifecycleTest);
+            }
+        } finally {
+            var prior:Object=archive;
+            archive=null;
+            ArchiveFixture.end(prior);
+        }
+    }
+
+    // Wait until the domain has returned before delivering the matching archive receipt.
+    private static function confirmBuild(before:Number):Void {
+        var pending:Object=CharacterBuildService.pauseDiagnostics();
+        check(pending.writePending===true && archive.sm.hasProtectedCommit()
+            && archive.count==before+1 && archive.last.kind=="asset" && archive.last.slot===_root.savePath
+            && archive.last.operationId=="build."+pending.generation+"."+pending.loadoutRevision,
+            phase+" holds the exact build and one write until confirmation");
+        if (!ArchiveFixture.complete(archive,"confirmed"))
+            throw new Error("build_not_confirmed: "+archive.sm._active.error);
+        check(!CharacterBuildService.pauseDiagnostics().writePending && !archive.sm.hasProtectedCommit()
+            && archive.count==before+1 && _root.存档系统.dirtyMark===false,
+            phase+" releases the confirmed build without another send");
+    }
+
+    public static function finalizeAndResolve(current:Object):Object {
+        var before:Number=archive.count;
+        var replies:Array=[];
+        var immediate:Object=CharacterBuildService.finalize(current.sessionGeneration,current.loadoutRevision,false,
+            function(response:Object):Void { replies.push(response); });
+        if (immediate!=null) {
+            check(immediate.success===false && replies.length==0 && archive.count==before,
+                phase+" rejected projection returns without a checkpoint");
+            return immediate;
+        }
+        check(replies.length==0,phase+" does not publish success on admission");
+        confirmBuild(before);
+        check(replies.length==1 && replies[0].persistence.changed===true,
+            phase+" delivers one persisted finalize result");
+        return replies[0];
+    }
+
+    private static function resolveCommand(command:String,params:Object):Object {
+        var before:Number=archive.count;
+        var lease=_root._webPanelPauseLease;
+        var savedServer:Object=_root.server;
+        var messages:Array=[];
+        _root.server={sendSocketMessage:function(text:String):Void { messages.push(text); }};
+        try {
+            var immediate:Object=command=="recoverDetach" ? CharacterBuildService.recoverDetach(params)
+                : CharacterBuildService.execute("finalize",params);
+            check(immediate==null && messages.length==0 && lease!=null && _root._webPanelPauseLease===lease,
+                command+" retains the pause lease and sends no early response");
+            if (immediate!=null) return immediate;
+            confirmBuild(before);
+            var parser:JSON=new JSON(false);
+            var reply:Object=parser.parse(messages[0]);
+            check(messages.length==1 && reply.task=="loadout_response" && reply.command===command
+                && reply.requestCallId===params.requestCallId && reply.panelInstanceId===params.panelInstanceId
+                && reply.persistence.success===true && reply.persistence.changed===true,
+                command+" answers the originating request exactly once after confirmation");
+            return reply;
+        } finally { _root.server=savedServer; }
+    }
+
+    private static function setup(forExit:Boolean):Void {
         var seed:Object=fixture.fixtureRoot(1);
         // Reuse only the established in-memory domain ports. Never adopt its fake rebuild or adapter.
         var copy:Array=["物品栏","存档系统","_saveExt","性别","脸型","发型","等级","getItemData","itemCatalog","itemUses",
@@ -142,12 +217,13 @@ class org.flashNight.arki.item.CharacterBuildProductionLifecycleTest {
                 data:{level:1,weight:1,hp:0,defence:0,power:30,capacity:20,interval:120,
                     velocity:20,split:1,bullet:"普通子弹",diffusion:0,damage:0,gunpower:0}});
         }
+        org.flashNight.arki.item.CharacterBuildExitTest.setup(forExit);
         coordinator=PlayerStatRefreshCoordinator.production();
         coordinator.resetContext(_root.存档系统,String(_root.savePath),_root._saveExt);
         _root.__statCoordinatorForTests=coordinator;
         fixture.__activeMutationRoot=_root;
-        callbacks=fixture.writerPersistenceCallbacks(_root);
-        CharacterBuildService.testOnlyUseRoot(_root);CharacterBuildService.testOnlyUseCallbacks(callbacks);
+        CharacterBuildService.testOnlyUseRoot(_root);
+        CharacterBuildService.testOnlyUseCallbacks(fixture.writerPersistenceCallbacks(_root));
     }
     private static function installGun(seed:Object,name:String,power:Number):Void {
         var data:Object={type:"武器",use:"长枪",actiontype:"普通",data:{level:1,power:power,capacity:20,
@@ -186,7 +262,7 @@ class org.flashNight.arki.item.CharacterBuildProductionLifecycleTest {
         if(!check(second.success===true && second.changed===true && second.loadoutRevision==2,"second exact longgun mutation")) return;
         phase="finalize";
         _root.帧计时器.当前帧数++;
-        var result:Object=CharacterBuildService.finalize(second.sessionGeneration,second.loadoutRevision,false);
+        var result:Object=finalizeAndResolve(second);
         diagnostic("finalize",result);
         check(result.success===true,"two committed longgun mutations finalize through real complete lifecycle");
         check(_root.savePath=="isolated-character-production-fixture","save owner remains in the isolated in-memory fixture");
@@ -210,7 +286,7 @@ class org.flashNight.arki.item.CharacterBuildProductionLifecycleTest {
         }
         phase="field_sequence_finalize";
         _root.帧计时器.当前帧数++;
-        var result:Object=CharacterBuildService.finalize(current.sessionGeneration,current.loadoutRevision,false);
+        var result:Object=finalizeAndResolve(current);
         diagnostic("field_sequence_finalize",result);
         check(result.success===true && result.closed===true && result.loadoutRevision==8
             && result.liveRevision==8 && result.liveRefreshDirty===false && result.persistence.success===true,
@@ -221,10 +297,6 @@ class org.flashNight.arki.item.CharacterBuildProductionLifecycleTest {
     /** Real projection and session with an inert renderer and isolated persistence port. */
     private static function runDominatorCase(mode:String):Void {
         phase="dominator_"+mode;
-        if (mode=="exit_matrix") {
-            org.flashNight.arki.item.CharacterBuildExitTest.setup();
-            coordinator.resetContext(_root.存档系统,String(_root.savePath),_root._saveExt);
-        }
         _root["武器类型:dominator"]="击杀模式";
         _root.刷新人物装扮(hero._name);coordinator.flush("dominator_baseline");
         var item:Object=fixture.equipment("dominator",1,"",[],20);
@@ -256,26 +328,26 @@ class org.flashNight.arki.item.CharacterBuildProductionLifecycleTest {
             var failedBody:Object=hero.__playerStatBody;
             var hp:Number=hero.hp;var mp:Number=hero.mp;
             if (!check(rejected.error=="flush_failed" && plan.stage==(tail ? "final_numeric" : "prepare_numeric")
-                    && (plan.tailCheckpoint!=undefined)==tail && callbacks.state.saveCalls==0,
+                    && (plan.tailCheckpoint!=undefined)==tail && archive.count==0,
                     "real started projection fails at its intended checkpoint before saving")) return;
             if (mode=="exit_matrix") {
-                org.flashNight.arki.item.CharacterBuildExitTest.run(panel,changed,rejected,check);
+                org.flashNight.arki.item.CharacterBuildExitTest.run(panel,changed,rejected,check,archive);
                 diagnostic("dominator_exit_matrix",null);
                 return;
             }
             var recovery:Object=fixture.wireParams(panel,"host.recover.1.1");
             recovery.knownGeneration=opened.sessionGeneration;
-            var settled:Object=CharacterBuildService.recoverDetach(recovery);
+            var settled:Object=resolveCommand("recoverDetach",recovery);
             check(settled.success && settled.pauseReleased && settled.recoveryState=="settled"
-                && callbacks.state.saveCalls==1,"exact Host recovery restarts the original failed plan and saves once");
+                && archive.count==1,"exact Host recovery restarts the original failed plan and saves once");
             check((hero.__playerStatBody===failedBody)==tail && hero.hp==hp && hero.mp==mp,
                 "tail recovery keeps its body and resources; pre-checkpoint recovery rebuilds once");
             var replay:Object=CharacterBuildService.recoverDetach(recovery);
-            check(replay.success && callbacks.state.saveCalls==1,"repeated Host recovery replays the terminal proof");
+            check(replay.success && archive.count==1,"repeated Host recovery replays the terminal proof");
         } else {
-            var finalized:Object=CharacterBuildService.execute("finalize",params);
-            if (!check(finalized.success && finalized.closed && callbacks.state.saveCalls==1
-                    && hero.__playerStatFullReady===hero.__playerStatBody,"missing renderer allows synchronous close/save")) return;
+            var finalized:Object=resolveCommand("finalize",params);
+            if (!check(finalized.success && finalized.closed && archive.count==1
+                    && hero.__playerStatFullReady===hero.__playerStatBody,"missing renderer allows close after save confirmation")) return;
             check(hero["武器类型:dominator"]=="击杀模式" && item.value.shot==11,
                 "initial mode restores without converting saved shots");
             if (mode=="mode_commands") {

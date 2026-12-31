@@ -575,15 +575,25 @@
         return cloneJson(business);
     }
 
-    function isAdmissionBusy(response) {
-        // Host admission rejects before dispatch. A dispatched write with an uncertain
-        // Flash reply is reported as reconcile_required with its original cause.
-        return exactKeys(response, ['success','error']) && response.success === false && response.error === 'busy';
+    function isAdmissionRejection(response) {
+        // Only the bare Host response proves rejection before game dispatch.
+        return exactKeys(response, ['success','error']) && response.success === false
+            && (response.error === 'busy' || response.error === 'not_sent');
+    }
+
+    function isUnsentStaleTrade(response) {
+        return exactKeys(response, ['success','error','cause']) && response.success === false
+            && response.error === 'stale_state' && response.cause === 'not_sent';
+    }
+
+    function isStaleBinding(response) {
+        return exactKeys(response, ['success','error']) && response.success === false
+            && response.error === 'stale_binding';
     }
 
     function sanitizeBulkBusiness(business) {
         if (!exactKeys(business,['success','catalog','playerLevel','reverseLevel','kpoints',
-                'cart','cartAdjusted','purchased','purchasedToken']) || business.success !== true
+                'cart','cartAdjusted','purchased','purchasedToken'],['settlement']) || business.success !== true
                 || !isInteger(business.playerLevel) || business.playerLevel < 0
                 || !isInteger(business.reverseLevel) || business.reverseLevel < 0
                 || !isFiniteNumber(business.kpoints) || business.kpoints < 0
@@ -592,10 +602,19 @@
         var cart = catalog && sanitizeCartSnapshot(business.cart,catalog,MAX_RECOVERED_CART_LINES);
         var purchased = sanitizePurchased(business.purchased);
         if (!catalog || !cart || !purchased) return null;
-        return {success:true,catalog:catalog,playerLevel:business.playerLevel,
+        var result = {success:true,catalog:catalog,playerLevel:business.playerLevel,
             reverseLevel:business.reverseLevel,kpoints:business.kpoints,cart:cart,
             cartAdjusted:business.cartAdjusted,purchased:purchased,
             purchasedToken:business.purchasedToken};
+        if (Object.prototype.hasOwnProperty.call(business, 'settlement')) {
+            var proof = business.settlement;
+            if (!exactKeys(proof,['callId','cmd','status']) || typeof proof.callId !== 'string'
+                    || !NAVIGATION_CALL_ID_PATTERN.test(proof.callId)
+                    || ['checkout','checkoutCommit','claim','claimBatch'].indexOf(proof.cmd) < 0
+                    || (proof.status !== 'confirmed' && proof.status !== 'not_committed')) return null;
+            result.settlement = cloneJson(proof);
+        }
+        return result;
     }
 
     function sanitizePreviewBusiness(business, payload, authority) {
@@ -932,7 +951,11 @@
 
     KShopWriteCoordinator.prototype._requestTrade = function(cmd, payload, callback) {
         var self = this;
-        this._request(cmd, payload, function(response) {
+        this._request(cmd, payload, function(response, delivery, callId) {
+            if (delivery === 'not_sent') {
+                self._finishExclusive(response, callback);
+                return;
+            }
             if (response && response.refreshDeferred === true) {
                 var receipt = sanitizeDeferredReceipt(cmd, payload, response);
                 if (receipt) {
@@ -946,7 +969,7 @@
             } else {
                 self._startReconcile(cmd, response, function(result) {
                     self._finishExclusive(result, callback);
-                });
+                }, null, callId);
             }
         });
     };
@@ -966,7 +989,7 @@
         var blocked = this._reconcileBlocked;
         if (!blocked) return false;
         this._reconcileBlocked = null;
-        this._startReconcile(blocked.origin, blocked.originalResponse, blocked.continuation);
+        this._startReconcile(blocked.origin, blocked.originalResponse, blocked.continuation, null, blocked.callId);
         return true;
     };
 
@@ -1055,7 +1078,7 @@
                 if (self._savedRevision < self._revision && !self._exclusive && !self._closing) self._scheduleAutoSave();
                 self._emitState();
                 self._continueClose();
-            } else if (delivery === 'not_sent' || isAdmissionBusy(response)) {
+            } else if (delivery === 'not_sent' || isAdmissionRejection(response)) {
                 self._drainWaiters(entry.waiters, response);
                 self._emitState();
             } else {
@@ -1068,7 +1091,7 @@
         });
     };
 
-    KShopWriteCoordinator.prototype._startReconcile = function(origin, originalResponse, continuation, onCommitted) {
+    KShopWriteCoordinator.prototype._startReconcile = function(origin, originalResponse, continuation, onCommitted, callId) {
         var self = this;
         if (this._reconciling) return;
         var probe = { origin: origin, originalResponse: originalResponse };
@@ -1079,7 +1102,7 @@
             self._reconciling = null;
             self._reconcileBlocked = {
                 origin: origin, originalResponse: originalResponse,
-                continuation: continuation, lastError: error
+                continuation: continuation, lastError: error, callId: callId
             };
             self._emitState();
         }
@@ -1092,6 +1115,16 @@
             }
 
             var preserveCart = origin === 'saveCart';
+            // A fresh list cannot determine whether an asset transaction committed.
+            // A delayed or unrelated receipt must not clear this operation's lock.
+            var requiresProof = !preserveCart && !isUnsentStaleTrade(originalResponse)
+                && !isStaleBinding(originalResponse)
+                && !(originalResponse && originalResponse.refreshDeferred === true);
+            var proof = response.settlement;
+            if (requiresProof && (!proof || proof.callId !== callId || proof.cmd !== origin)) {
+                blockRefresh({success:false, error:'commit_pending'});
+                return;
+            }
             try {
                 self._applyBulkSnapshot(response, { reason: origin, preserveCart: preserveCart });
             } catch (error) {
@@ -1115,12 +1148,13 @@
                 self._revision += 1;
                 self._savedRevision = self._revision;
                 self._emitState();
-                continuation(originalResponse && originalResponse.refreshDeferred === true ? originalResponse : {
-                    success: false,
-                    error: originalResponse && originalResponse.error ? originalResponse.error : 'reconciled_unknown_result',
-                    reconciled: true,
-                    snapshot: response
-                });
+                if (!requiresProof) continuation(originalResponse);
+                else if (proof.status === 'confirmed') {
+                    continuation({success:true, reconciled:true, refreshDeferred:true,
+                        newBalance:response.kpoints, purchasedToken:response.purchasedToken, snapshot:response});
+                } else {
+                    continuation({success:false, error:'not_committed', reconciled:true, snapshot:response});
+                }
             }
         }
         // The read proceeds even if rendering the confirmed receipt throws.
@@ -1151,7 +1185,10 @@
                 && typeof response.purchasedToken === 'string' && response.purchasedToken.length > 0;
             return false;
         }
-        if (response.error === 'busy') return isAdmissionBusy(response);
+        // An unadmitted write needs a fresh binding, but has no settlement to query.
+        if (isUnsentStaleTrade(response)) return false;
+        if (isAdmissionRejection(response)) return true;
+        if (response.error === 'not_committed' || response.error === 'shop_receipt_invalid') return true;
         if (cmd === 'checkoutCommit') return response.error === 'insufficient_kpoints'
             || response.error === 'inventory_full' || response.error === 'stale_state';
         // destination_full 与 inventory_full 同为容量类零写拒绝（singleAcquire 的 require
@@ -1203,6 +1240,7 @@
             saveInFlight: !!this._saveInFlight,
             reconciling: !!this._reconciling,
             reconcileBlocked: !!this._reconcileBlocked,
+            tradePending: !!(recovery && recovery.origin !== 'saveCart'),
             refreshDeferred: !!(recovery && recovery.originalResponse && recovery.originalResponse.refreshDeferred === true),
             dirty: this._savedRevision < this._revision,
             revision: this._revision,

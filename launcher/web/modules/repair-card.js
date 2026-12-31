@@ -1,15 +1,5 @@
 // C2-β: 存档损坏修复卡片
-//
-// 触发流程:
-//   1. C# 决议 saveDecision="repairable" → bootstrap-main 收到 repair_required → 打开本卡片
-//   2. mount() 立即发 cmd=repair_detect 拉完整 plan (含每条 fffd 的候选 + policy 自动决议)
-//   3. UI 按 layer 分组渲染: 自动项展示已采纳建议, 人工项给候选下拉/手动输入/丢弃
-//   4. 用户点"应用修复" → 收集 patches[] → cmd=repair_apply_manual; 成功后 close modal
-//      用户点"强制继续" (二次确认) → cmd=repair_force_continue, 不动存档
-//      用户点"返回引导器" → cmd=cancel_launch, 退出本次 launch
-//   5. AS2 端收到 task=repair_resolved 后退出 RepairPending, 走 loadFromMydata 进游戏
-//
-// 协议字段: 与 launcher/src/Guardian/Handlers/RepairCommandHandler.cs 严格对齐.
+// 离线修复先按槽位读取方案，再以同一份存档的版本凭据提交所选修改。
 
 (function() {
   'use strict';
@@ -17,26 +7,21 @@
   var _container = null;
   var _unsubs = [];
   var _slot = null;
+  var _saveToken = null;
+  var _detectId, _applyId;
   var _plan = null;             // detect 拿到的完整 plan
   var _decisionState = [];      // 每条 decision 的用户选择 [{kind, value}, ...]
-  var _resolved = false;        // 已 apply / force / cancel — 允许 close
-  // 修复写盘成功 + repair_resolved 已 push 给 AS2 后, 进 awaitingFlash 态等 AS2 真正
-  // 应用 cleanedSnapshot 完成 loadAll → state 转到 Ready (asLoader 帧循环放行 + sendReady).
-  // 卡片不立即关, 防止用户以为修复未生效就开始加载. fallback timer 30s 兜底.
-  var _awaitingFlash = false;
-  var _awaitTimeoutId = null;
-  var AWAIT_FLASH_TIMEOUT_MS = 30000;
 
   function mount(containerEl, initData) {
     _container = containerEl;
     _slot = (initData && initData.slot) || '';
+    _saveToken = null;
     if (initData && initData.catalog) {
-      _resolved = true;
       var key = _slot;
       _container.innerHTML = '<div class="modal-header term-heading-rule"><h2>修复存档</h2><button class="modal-close" id="rc-back" aria-label="返回存档库">×</button></div>'
-        + '<div class="rc-body"><p>槽位 <strong>' + esc(key) + '</strong> 的本地副本无法正常读取。可以先导出原文，再用编辑器校正，或导入已有的备份。</p>'
+        + '<div class="rc-body"><p>无法核实槽位 <strong>' + esc(key) + '</strong> 的存档，请保留原件。可以尝试导出原文，或将可信备份导入新槽位。</p>'
         + '<div class="rc-actions"><button class="term-btn" id="rc-export">导出原始副本</button>'
-        + '<button class="term-btn" id="rc-edit">打开原文编辑器</button><button class="term-btn" id="rc-import">从备份导入</button></div>'
+        + '<button class="term-btn" id="rc-import">从备份导入</button></div>'
         + '<p id="rc-file-state" role="status"></p></div>';
       document.getElementById('rc-back').onclick = function () { window.BootstrapApp.closeModal(); };
       document.getElementById('rc-export').onclick = function () {
@@ -46,12 +31,6 @@
         if (msg.slot && msg.slot !== key) return;
         document.getElementById('rc-file-state').textContent = msg.ok ? '原始副本已导出。' : msg.error === 'cancelled' ? '已取消导出。' : '导出失败，请检查副本和保存位置。';
       }));
-      document.getElementById('rc-edit').onclick = function () {
-        var meta = window.BootstrapApp.getSlotMeta(key);
-        if (!meta || !meta.corrupt || meta.tombstoned) return;
-        window.BootstrapApp.closeModal();
-        window.BootstrapApp.openModal('archive-editor', {slot:key, slotMeta:meta});
-      };
       document.getElementById('rc-import').onclick = function () {
         window.BootstrapApp.closeModal();
         document.getElementById('btn-import').click();
@@ -59,13 +38,12 @@
       return;
     }
     var summary = (initData && initData.summary) || null;
-    _resolved = false;
 
     var summaryHtml = renderSummaryHeader(summary);
     _container.innerHTML =
       '<div class="modal-header term-heading-rule">' +
         '<h2>存档异常 · 修复向导</h2>' +
-        '<button class="modal-close" id="rc-close" title="返回引导器">×</button>' +
+      '<button class="modal-close" id="rc-close" title="返回存档库">×</button>' +
       '</div>' +
       '<div class="rc-body">' +
         '<div class="rc-summary" id="rc-summary">' + summaryHtml + '</div>' +
@@ -74,38 +52,32 @@
         '</div>' +
       '</div>' +
       '<div class="rc-footer">' +
-        '<button id="rc-apply" class="rc-btn-primary" disabled>应用修复并进入游戏</button>' +
-        '<button id="rc-force" class="rc-btn-danger" disabled>强制带损坏继续</button>' +
-        '<button id="rc-cancel" class="rc-btn">返回引导器</button>' +
+        '<button id="rc-apply" class="rc-btn-primary" disabled>保存修复</button>' +
+        '<button id="rc-cancel" class="rc-btn">返回存档库</button>' +
       '</div>';
 
     document.getElementById('rc-close').onclick = function() { onCancel(); };
     document.getElementById('rc-apply').onclick = onApply;
-    document.getElementById('rc-force').onclick = onForce;
     document.getElementById('rc-cancel').onclick = onCancel;
 
     _unsubs.push(window.BootstrapApp.onMessage('repair_detect_resp', onDetectResp));
     _unsubs.push(window.BootstrapApp.onMessage('repair_apply_manual_resp', onApplyResp));
-    _unsubs.push(window.BootstrapApp.onMessage('repair_force_continue_resp', onForceResp));
-    _unsubs.push(window.BootstrapApp.onMessage('state', onLaunchState));
-
-    window.BootstrapApp.send({ cmd: 'repair_detect', slot: _slot });
+    _detectId = window.BootstrapApp.nextArchiveRequestId();
+    _applyId = undefined;
+    if (!window.BootstrapApp.send({ cmd:'repair_detect', slot:_slot, requestId:_detectId }))
+      onDetectResp({ slot:_slot, requestId:_detectId, ok:false });
   }
 
   function unmount() {
-    if (_awaitTimeoutId != null) { clearTimeout(_awaitTimeoutId); _awaitTimeoutId = null; }
     for (var i = 0; i < _unsubs.length; i++) _unsubs[i]();
     _unsubs = [];
     _container = null;
     _plan = null;
     _decisionState = [];
-    _awaitingFlash = false;
   }
 
-  // 在 apply / force / cancel 真正完成前阻止关闭 (避免 ESC / backdrop 误触留 Flash 在 RepairPending).
-  // _awaitingFlash 期间也允许关闭 (用户已点过应用, _resolved=true), state=Ready 到达时自动关.
   function canClose() {
-    return _resolved;
+    return _applyId === undefined;
   }
 
   // ─────────────── 渲染 ───────────────
@@ -124,17 +96,18 @@
   }
 
   function onDetectResp(msg) {
-    if (!msg || msg.slot !== _slot) return;
+    if (!msg || msg.slot !== _slot || !_detectId || msg.requestId !== _detectId) return;
+    _detectId = undefined;
     if (!msg.ok) {
       var d = document.getElementById('rc-decisions');
       d.innerHTML = '<p class="rc-error">扫描失败：' + esc(repairErrorMessage(msg, '无法扫描该存档，请返回重试。')) + '</p>';
       return;
     }
     _plan = msg.plan || null;
+    _saveToken = msg.saveToken;
     _decisionState = [];
     renderDecisions();
-    document.getElementById('rc-apply').disabled = false;
-    document.getElementById('rc-force').disabled = false;
+    document.getElementById('rc-apply').disabled = !_saveToken || !_plan;
   }
 
   function renderDecisions() {
@@ -304,58 +277,37 @@
     if (inp) inp.oninput = sync;
   }
 
-  // ─────────────── apply / force / cancel ───────────────
+  // ─────────────── 保存修复 ───────────────
 
   function onApply() {
-    if (!_plan) return;
+    if (!_plan || !_saveToken || _applyId) return;
     var patches = buildPatches();
     if (patches === null) return;  // build 内部已 alert
     setBusy(true);
-    window.BootstrapApp.send({ cmd: 'repair_apply_manual', slot: _slot, patches: patches });
+    _applyId = window.BootstrapApp.nextArchiveRequestId();
+    if (!window.BootstrapApp.send({cmd:'repair_apply_manual', slot:_slot, patches:patches,
+        saveToken:_saveToken, requestId:_applyId})) {
+      _applyId = undefined;
+      setBusy(false);
+      alert('修复请求未能发送，请重试。');
+    }
   }
 
   function onApplyResp(msg) {
-    if (!msg || msg.slot !== _slot) return;
+    if (!msg || msg.slot !== _slot || !_applyId || msg.requestId !== _applyId) return;
+    _applyId = undefined;
     if (!msg.ok) {
       setBusy(false);
       window.BootstrapApp.playUiCue('playError');
       alert('修复应用失败：' + repairErrorMessage(msg, '请检查修复项后重试。'));
       return;
     }
-    // 写盘成功 + push 已发. 但游戏端是否真的应用了 cleanedSnapshot 还得看 AS2 跑 loadAll 完成,
-    // 状态机过到 Ready 才算闭合. 切到 awaiting 态, 等 onLaunchState(Ready) 回调关卡片.
     window.BootstrapApp.playUiCue('playSuccess');
-    enterAwaitingFlashState('修复已保存到存档 (' + (msg.applied || 0) + ' 项), 正在等待游戏加载…');
-  }
-
-  function onForce() {
-    var ok = window.confirm(
-      '强制带损坏存档继续会让残留 fffd 直接进入游戏, 后续保存可能继续累积破坏。\n\n' +
-      '此选项仅用于"我先把游戏跑起来确认问题, 之后再来修复"的场景。\n\n' +
-      '确认强制继续吗?'
-    );
-    if (!ok) return;
-    setBusy(true);
-    window.BootstrapApp.send({ cmd: 'repair_force_continue', slot: _slot });
-  }
-
-  function onForceResp(msg) {
-    if (!msg || msg.slot !== _slot) return;
-    if (!msg.ok) {
-      setBusy(false);
-      window.BootstrapApp.playUiCue('playError');
-      alert('强制继续失败：' + repairErrorMessage(msg, '请返回启动器重试。'));
-      return;
-    }
-    window.BootstrapApp.playUiCue('playSuccess');
-    enterAwaitingFlashState('已选择强制带损坏继续, 正在等待游戏加载…');
+    window.BootstrapApp.closeModal();
+    window.BootstrapApp.refreshList();
   }
 
   function onCancel() {
-    var ok = window.confirm('返回引导器会终止本次启动。可以稍后再试。是否确认?');
-    if (!ok) return;
-    _resolved = true;
-    window.BootstrapApp.send({ cmd: 'cancel_launch' });
     window.BootstrapApp.closeModal();
   }
 
@@ -446,44 +398,6 @@
 
   // ─────────────── helpers ───────────────
 
-  // 切到"等 AS2 加载"态: 锁住所有按钮, 用 footer 显示进度文字; state=Ready 到达时关闭.
-  // _resolved=true 让用户随时能 X 关闭 (用户已经做完决策, 仅是 cosmetic 等待).
-  function enterAwaitingFlashState(statusText) {
-    _awaitingFlash = true;
-    _resolved = true;
-    var footer = document.querySelector('.rc-footer');
-    if (footer) {
-      footer.innerHTML =
-        '<span class="rc-await-text">' + esc(statusText) + '</span>' +
-        '<button id="rc-await-close" class="rc-btn">先关闭</button>';
-      var closeBtn = document.getElementById('rc-await-close');
-      if (closeBtn) closeBtn.onclick = function() { window.BootstrapApp.closeModal(); };
-    }
-    // 顶部 X 按钮也仍可关 (canClose 已 true).
-    if (_awaitTimeoutId == null) {
-      _awaitTimeoutId = setTimeout(function() {
-        _awaitTimeoutId = null;
-        // 30s 仍未 Ready: 估计 AS2 出问题或还在加载大档; 让 footer 文字提醒, 不强制关.
-        var ftr = document.querySelector('.rc-footer .rc-await-text');
-        if (ftr) ftr.textContent = '游戏加载耗时较长, 你可以手动关闭此窗口或继续等待。';
-      }, AWAIT_FLASH_TIMEOUT_MS);
-    }
-  }
-
-  function onLaunchState(msg) {
-    if (!_awaitingFlash) return;
-    if (msg && msg.state === 'Ready') {
-      // AS2 已完成 loadAll → bootstrap_ready 已发出 → 状态机过 Ready → 修复闭环.
-      _awaitingFlash = false;
-      if (_awaitTimeoutId != null) { clearTimeout(_awaitTimeoutId); _awaitTimeoutId = null; }
-      window.BootstrapApp.closeModal();
-    } else if (msg && msg.state === 'Error') {
-      // AS2 卡死或 game_ready_timeout: 让用户看到原因; canClose 已 true, 用户可手动关.
-      var ftr = document.querySelector('.rc-footer .rc-await-text');
-      if (ftr) ftr.textContent = '游戏加载失败（' + repairErrorMessage(msg, '请关闭后重试') + '）— 可关闭后重试。';
-    }
-  }
-
   function repairErrorMessage(msg, fallback) {
     var detail = msg && typeof msg.msg === 'string' ? msg.msg.trim() : '';
     if (detail && /[\u3400-\u9fff]/.test(detail)) return detail;
@@ -496,10 +410,8 @@
 
   function setBusy(busy) {
     var apply = document.getElementById('rc-apply');
-    var force = document.getElementById('rc-force');
     var cancel = document.getElementById('rc-cancel');
     if (apply) apply.disabled = busy;
-    if (force) force.disabled = busy;
     if (cancel) cancel.disabled = busy;
   }
 

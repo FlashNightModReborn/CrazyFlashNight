@@ -775,9 +775,8 @@ const HOST_RELEVANT_MARKERS = Object.freeze([
   "event=panel_exact_close_completed ",
   "event=foreign_panel_close_rejected ",
   "[Workbench]",
-  "sv:1",
-  "sv:2",
-  "[ArchiveTask] Shadow saved: ",
+  "[Router] SAFEEXIT ",
+  "[ArchiveTask] Current JSON ",
 ]);
 
 function normalizeHostRecord(record, phase) {
@@ -1317,8 +1316,9 @@ function verifyHostLifecycle(hostLog, label, phaseRequests, phaseMappings, panel
   if (settledCompletions.length !== 1
       || settledCompletions[0].lineNumber !== closeReceipts[0].record.lineNumber
       || settledLastRelevantLine !== settledCompletions[0].lineNumber
-      || settledRecords.some((record) => record.body === "sv:1" || record.body === "sv:2"
-        || record.body.startsWith("[ArchiveTask] Shadow saved:"))) {
+      || settledRecords.some((record) => record.lineNumber > settledCompletions[0].lineNumber
+        && (record.body.startsWith("[Router] SAFEEXIT")
+        || record.body.startsWith("[ArchiveTask] Current JSON")))) {
     fail("host_close_settlement_invalid", "host_log",
       "close-settled snapshot must end at the exact completion before save/shutdown activity", { label });
   }

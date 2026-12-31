@@ -22,6 +22,15 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
     private static var failed:Number = 0;
 
     public static function runAllTests():Void {
+        var admission:Object = org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
+        try {
+            runIsolatedTests();
+        } finally {
+            org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(admission);
+        }
+    }
+
+    private static function runIsolatedTests():Void {
         org.flashNight.arki.item.NpcShopAccessFixture.install();
         passed = 0; failed = 0;
         setup();
@@ -2465,6 +2474,24 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
             "successful crafting consumes the exact saved plan and removes its zero remainder");
     }
 
+    // PAT 先标脏，采购计划稍后才更新。只在版本推进后拦截一次真实标脏写入，
+    // 避免把提交中途的故障退化成资产首写前拒绝，也不替换 SaveManager。
+    private static function faultOnPlanMark(fault:Function):Void {
+        var owner:Object = _root.存档系统;
+        var dirty:Boolean = owner.dirtyMark === true;
+        var revision:Number = ProcurementPlanService.getRevision();
+        var armed:Boolean = true;
+        delete owner.dirtyMark;
+        if (!owner.addProperty("dirtyMark", function():Boolean { return dirty; },
+                function(value:Boolean):Void {
+                    dirty = value;
+                    if (armed && value && ProcurementPlanService.getRevision() > revision) {
+                        armed = false;
+                        fault();
+                    }
+                })) throw new Error("crafting_plan_fault_fixture_unavailable");
+    }
+
     private static function testProcurementFaultRestoresExactSnapshot():Void {
         resetOwned();
         var marked:Object = ProcurementPlanService.setPlan({
@@ -2472,10 +2499,10 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
         });
         _root.存档系统.dirtyMark = false;
         var markDirtyCalls:Number = 0;
-        _root.存档系统.markDirty = function():Void {
+        faultOnPlanMark(function():Void {
             markDirtyCalls++;
             throw "mock procurement dirty failure";
-        };
+        });
         var preview:Object = CraftingPanelService.execute("preview", {
             category:"武器合成", recipeIndex:0, craftCount:1
         });
@@ -2489,14 +2516,14 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
                 && _root.收集品栏.情报.getValue("测试图纸") == 1
                 && restoredGun != null && restoredGun.name == "旧测试枪"
                 && _root.金钱 == 1000 && _root.虚拟币 == 100
-                && _root.存档系统.dirtyMark === false
+                && _root.存档系统.dirtyMark === true
                 && ProcurementPlanService.getRevision() == 1
                 && ProcurementPlanService.getPlannedCrafts("craft.weapon.001") == 1
                 && org.flashNight.arki.item.PlayerAssetTransaction.current() == null
                 && Number(EventBus.getInstance()["_dispatchDepth"]) == 0,
-            "procurement markDirty fault restores plan/assets/dirty and clears PAT/EventBus state");
+            "procurement markDirty fault restores plan/assets, stays dirty and clears PAT/EventBus state");
 
-        _root.存档系统.markDirty = function():Void {};
+
         var nextPreview:Object = CraftingPanelService.execute("preview", {
             category:"武器合成", recipeIndex:0, craftCount:1
         });
@@ -2544,12 +2571,12 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
                 && _root.物品栏.背包.getItem(0) != null
                 && _root.物品栏.背包.getItem(0).name == "旧测试枪"
                 && _root.金钱 == 1000 && _root.虚拟币 == 100
-                && _root.存档系统.dirtyMark === false
+                && _root.存档系统.dirtyMark === true
                 && ProcurementPlanService.getRevision() == 1
                 && ProcurementPlanService.getPlannedCrafts("craft.weapon.001") == 1
                 && PlayerAssetTransaction.current() == null
                 && Number(EventBus.getInstance()["_dispatchDepth"]) == 0,
-            "crafting submit over-remove reentry returns false and restores all assets/dirty/frame");
+            "crafting submit over-remove reentry returns false and restores all assets, stays dirty and clears the frame");
 
         materials.setDispatcher(null);
         var nextPreview:Object = CraftingPanelService.execute("preview", {
@@ -3105,7 +3132,7 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
                 && restored instanceof BaseItem && restored.name == "旧测试枪"
                 && restored.value.mods.length == 1 && restored.value.mods[0] == "测试配件A"
                 && materials.getValue("测试配件A") == 2 && materials.getValue("测试矿石") == 5
-                && _root.金钱 == 1000 && _root.虚拟币 == 100 && !_root.存档系统.dirtyMark
+                && _root.金钱 == 1000 && _root.虚拟币 == 100 && _root.存档系统.dirtyMark === true
                 && PlayerAssetTransaction.current() == null,
             "crafting restores equipment, materials and returned plugins on commit failure: " + failReturn);
     }
@@ -3126,12 +3153,12 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
             };
         } else {
             ProcurementPlanService.setPlan({v:1, recipeId:"craft.weapon.001", plannedCrafts:1, expectedRevision:0});
-            _root.存档系统.markDirty = function():Void {
+            faultOnPlanMark(function():Void {
                 if (kind == "drugs") target["add"](0, BaseItem.create("测试药剂", 1));
                 if (kind == "intelligence") target.addValue("测试图纸", 1);
                 PlayerAssetTransaction.requestStrongSave();
                 throw new Error("mock commit failure before restore");
-            };
+            });
         }
         _root.存档系统.dirtyMark = false;
         PlayerAssetTransaction.setTestSink(function(receipt:Object):Void { receipts.push(receipt); });
@@ -3166,10 +3193,10 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
         var receipts:Array = [];
         PlayerAssetTransaction.setTestSink(function(receipt:Object):Void { receipts.push(receipt); });
         _root.存档系统.dirtyMark = false;
-        _root.存档系统.markDirty = function():Void {
+        faultOnPlanMark(function():Void {
             _root.物品栏.战备箱 = missing ? null : other;
             throw "mock battlebox owner switch";
-        };
+        });
         var params:Object = {category:"武器合成", recipeIndex:0, craftCount:1, useBattleBox:true};
         var prev:Object = CraftingPanelService.execute("preview", params);
         var oldCommit:Object = {category:"武器合成", expectedCraftToken:prev.craftToken};
@@ -3183,7 +3210,7 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
                 && receipts.length == 0 && PlayerAssetTransaction.current() == null,
             "detached or absent BattleBox restores original only and withholds uncertain receipt: " + missing);
         _root.物品栏.战备箱 = original;
-        _root.存档系统.markDirty = function():Void {};
+
         var replay:Object = CraftingPanelService.execute("commit", oldCommit);
         var fresh:Object = CraftingPanelService.execute("preview", params);
         var allowed:Object = CraftingPanelService.execute("commit", {category:"武器合成", expectedCraftToken:fresh.craftToken});
@@ -3275,9 +3302,9 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
             v:1, recipeId:"craft.weapon.001", plannedCrafts:1, expectedRevision:0
         });
         _root.存档系统.dirtyMark = false;
-        _root.存档系统.markDirty = function():Void {
+        faultOnPlanMark(function():Void {
             throw "mock battlebox commit failure";
-        };
+        });
         var rollbackReceipts:Array = [];
         PlayerAssetTransaction.setTestSink(function(receipt:Object):Void { rollbackReceipts.push(receipt); });
         var rollbackPreview:Object = CraftingPanelService.execute("preview", {
@@ -3286,7 +3313,7 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
         var rollbackCommit:Object = CraftingPanelService.execute("commit", {
             category:"武器合成", expectedCraftToken:rollbackPreview.craftToken
         });
-        _root.存档系统.markDirty = function():Void {};
+
         var restoredBbGun:Object = _root.物品栏.战备箱.getItem(0);
         var afterBbSerialized:Object = _root.物品栏.战备箱.toObject();
         var serializedMatch:Boolean = afterBbSerialized != null && afterBbSerialized["0"] != null
@@ -3308,7 +3335,7 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
                 && _root.收集品栏.材料.getValue("测试配件A") == 0
                 && _root.收集品栏.材料.getValue("测试矿石") == 5
                 && _root.金钱 == 1000 && _root.虚拟币 == 100
-                && _root.存档系统.dirtyMark === false
+                && _root.存档系统.dirtyMark === true
                 && PlayerAssetTransaction.current() == null
                 && Number(EventBus.getInstance()["_dispatchDepth"]) == 0,
             "failed opt-in BattleBox commit restores BaseItem prototype, serialization, bag, balance, and PAT state");
@@ -3321,12 +3348,12 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
             v:1, recipeId:"craft.weapon.001", plannedCrafts:1, expectedRevision:0
         });
         _root.存档系统.dirtyMark = false;
-        _root.存档系统.markDirty = function():Void {
+        faultOnPlanMark(function():Void {
             _root.物品栏.战备箱._setTransactionWriteFaultHookForTests(function():Void {
                 throw "mock transactionWrite restore fault";
             });
             throw "mock trigger restore fault";
-        };
+        });
         var rbFaultPrev:Object = CraftingPanelService.execute("preview", {
             category:"武器合成", recipeIndex:0, craftCount:1, useBattleBox:true
         });
@@ -3334,7 +3361,7 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
             category:"武器合成", expectedCraftToken:rbFaultPrev.craftToken
         });
         _root.物品栏.战备箱._setTransactionWriteFaultHookForTests(null);
-        _root.存档系统.markDirty = function():Void {};
+
         check(!rbFaultCommit.success && rbFaultCommit.error == "commit_failed"
                 && rollbackReceipts.length == 0
                 && _root.物品栏.战备箱.getItem(0) == null && _root.物品栏.背包.getItem(0) == null
@@ -3453,14 +3480,14 @@ class org.flashNight.arki.item.CraftingPanelServiceTest {
             v:1, recipeId:"craft.weapon.drug-bb-rb", plannedCrafts:1, expectedRevision:0
         });
         _root.存档系统.dirtyMark = false;
-        _root.存档系统.markDirty = function():Void { throw "mock drug affinity rollback"; };
+        faultOnPlanMark(function():Void { throw "mock drug affinity rollback"; });
         var drugRbPrev:Object = CraftingPanelService.execute("preview", {
             category:"武器合成", recipeIndex:2, craftCount:1, useBattleBox:true
         });
         var drugRbCommit:Object = CraftingPanelService.execute("commit", {
             category:"武器合成", expectedCraftToken:drugRbPrev.craftToken
         });
-        _root.存档系统.markDirty = function():Void {};
+
         check(drugRbPrev.success && drugRbPrev.canCommit
                 && !drugRbCommit.success && drugRbCommit.error == "commit_failed"
                 && _root.物品栏.战备箱.getItem(45) === lockedTailItem

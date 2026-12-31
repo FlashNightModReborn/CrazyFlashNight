@@ -34,6 +34,16 @@ function resealTranscript(transcript) {
   transcript.chainHead = previous;
 }
 
+function resealFirstClock(bundle) {
+  const first = bundle.runtime.first.finalLogSnapshot;
+  const closed = bundle.persistence.closedExit.snapshot;
+  closed.records = first.records.concat(closed.records.at(-1));
+  resealLog(first);
+  resealLog(closed);
+  bundle.persistence.archiveEvidence.finalSnapshotSha256 = first.tailSha256;
+  resealDigest(bundle.persistence.archiveEvidence, "evidenceSha256");
+}
+
 function resealLog(snapshot) {
   snapshot.records.forEach((record, index) => { record.lineNumber = index + 1; });
   snapshot.total = snapshot.records.length;
@@ -627,6 +637,16 @@ function runSelfTests() {
     assert.strictEqual(result.restart.inventory.count, result.first.inventory.afterCount);
     assert.strictEqual(result.host.firstMappings.length, 14);
   });
+  positive("restart can append a linked background checkpoint", () => {
+    const result = semantic(Fixture.buildValidBundle({ restartAutosave: true }));
+    assert.strictEqual(result.persistence.restartDisk.binding.kind, "background");
+  });
+  negativeDirect("a restart checkpoint must identify the exact exit revision",
+    "archive_revision_unlinked", () => {
+      const bundle = Fixture.buildValidBundle({ restartAutosave: true });
+      bundle.persistence.diskAfterRestart.baseDigest = "E".repeat(64);
+      semantic(bundle);
+    });
   positive("fixed bootstrap admits one explicit offline module closure", () => {
     const moduleResult = runModuleManifestContractTests();
     isolatedModuleGateReceipt = moduleResult.childReceipt;
@@ -1514,10 +1534,10 @@ function runSelfTests() {
     overwriteCapture(b, "safe_exit", bytes);
   });
 
-  negative("exact close must precede sv1 on the same Host line axis", "global_partial_order_invalid", (b) => {
+  negative("exact close must precede the transition on the same Host line axis", "archive_evidence_invalid", (b) => {
     const closeLine = b.runtime.first.finalLogSnapshot.records.find((entry) =>
       entry.line.includes("event=panel_exact_close_completed")).lineNumber;
-    b.persistence.archiveEvidence.positions.sv1.lineNumber = closeLine;
+    b.persistence.archiveEvidence.positions.archive.lineNumber = closeLine;
     resealDigest(b.persistence.archiveEvidence, "evidenceSha256");
   });
   negative("terminal first loaded production bytes must follow archive disk capture",
@@ -1530,35 +1550,27 @@ function runSelfTests() {
       const record = b.runtime.first.finalLogSnapshot.records.find((entry) =>
         entry.line.includes("event=panel_exact_close_completed"));
       record.line = record.line.replace(/^\d{2}:\d{2}:\d{2}\.\d{3}/, "08:10:30.000");
-      resealLog(b.runtime.first.finalLogSnapshot);
-      b.persistence.archiveEvidence.finalSnapshotSha256 = b.runtime.first.finalLogSnapshot.tailSha256;
-      resealDigest(b.persistence.archiveEvidence, "evidenceSha256");
+      resealFirstClock(b);
     });
-  negative("SAFEEXIT native input must strictly precede sv1",
+  negative("SAFEEXIT native input must strictly precede the transition",
     "global_partial_order_invalid", (b) => {
     const record = b.runtime.first.finalLogSnapshot.records.find((entry) =>
-      entry.line.includes("[Save] sv:1"));
+      entry.line.includes("[ArchiveTask] Current JSON "));
     record.line = record.line.replace(/^\d{2}:\d{2}:\d{2}\.\d{3}/, "08:10:10.000");
-    resealLog(b.runtime.first.finalLogSnapshot);
-    b.persistence.archiveEvidence.finalSnapshotSha256 = b.runtime.first.finalLogSnapshot.tailSha256;
-    resealDigest(b.persistence.archiveEvidence, "evidenceSha256");
+    resealFirstClock(b);
   });
   negative("archive capture must precede EXIT_CONFIRM", "global_partial_order_invalid", (b) => {
     const record = b.runtime.first.finalLogSnapshot.records.find((entry) =>
-      entry.line.includes("[Save] archive"));
+      entry.line.includes("[ArchiveTask] Current JSON "));
     record.line = record.line.replace(/^\d{2}:\d{2}:\d{2}\.\d{3}/, "08:16:45.000");
     b.runtime.first.finalLogSnapshot.capturedAt = "2026-08-03T00:17:00.000Z";
-    resealLog(b.runtime.first.finalLogSnapshot);
-    b.persistence.archiveEvidence.finalSnapshotSha256 = b.runtime.first.finalLogSnapshot.tailSha256;
-    resealDigest(b.persistence.archiveEvidence, "evidenceSha256");
+    resealFirstClock(b);
   });
-  negative("sv1 and sv2 Host timestamps must be strictly ordered", "global_partial_order_invalid", (b) => {
+  negative("Router acceptance cannot precede the current commit", "global_partial_order_invalid", (b) => {
     const record = b.runtime.first.finalLogSnapshot.records.find((entry) =>
-      entry.line.includes("[Save] sv:2"));
+      entry.line.includes("[Router] SAFEEXIT accepted phase=save "));
     record.line = record.line.replace(/^\d{2}:\d{2}:\d{2}\.\d{3}/, "08:11:00.000");
-    resealLog(b.runtime.first.finalLogSnapshot);
-    b.persistence.archiveEvidence.finalSnapshotSha256 = b.runtime.first.finalLogSnapshot.tailSha256;
-    resealDigest(b.persistence.archiveEvidence, "evidenceSha256");
+    resealFirstClock(b);
   });
   negative("terminal restart loaded bytes must follow restart close ack",
     "global_partial_order_invalid", (b) => {
@@ -1601,7 +1613,8 @@ function runSelfTests() {
     negativeDirect("global boundary rejects non-strict pair " + previous + " -> " + label,
       "global_partial_order_invalid", () => {
         const boundaries = Common.deepClone(strictBoundaryFixture);
-        boundaries[index + 1][1] = boundaries[index][1];
+        boundaries[index + 1][1] = label === "accepted"
+          ? new Date(Date.parse(boundaries[index][1]) - 1).toISOString() : boundaries[index][1];
         Verifier.assertStrictBoundaryChain(boundaries);
       });
   });

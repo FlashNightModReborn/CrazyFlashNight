@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using CF7Launcher.Save;
+using CF7Launcher.Tests.Save;
 using System.Linq;
 using CF7Launcher.Bus;
 using CF7Launcher.Data;
@@ -419,27 +421,23 @@ namespace CF7Launcher.Tests.Tasks
         [Fact]
         public void ArchiveTaskExtractsDefeatedUnitKeysAndHonorsZeroAndTombstone()
         {
-            var archive = new ArchiveTask(root);
-            string savesDir = Path.Combine(root, "saves");
-            File.WriteAllText(Path.Combine(savesDir, "save1.json"), @"{
-                'others': {
-                    '击杀统计': {
-                        'total': 3,
-                        'byType': {
-                            '敌人-摇滚公园御姐': 2,
-                            '敌人-牛仔boss': 1,
-                            '敌人-零击杀': 0
-                        }
-                    }
-                }
-            }".Replace('\'', '"'));
+            using var store = new JsonSaveStore(Path.Combine(root, "saves"));
+            var archive = new ArchiveTask(store);
+            var data = TestSaveData.BuildSnapshot("测试", 1);
+            data["others"] = JObject.Parse(@"{'击杀统计':{'total':3,
+                'byType':{'敌人-摇滚公园御姐':2,'敌人-牛仔boss':1,'敌人-零击杀':0}}}");
+            var request = new JsonSaveRequest("save1", JsonSaveStore.NewSaveId(), 0, "first", "create", "test", 1,
+                "", data.ToString(Newtonsoft.Json.Formatting.None));
+            Assert.Equal("confirmed", store.Create(request, () => true).Status);
 
             Assert.Equal(new[] { "敌人-摇滚公园御姐", "敌人-牛仔boss" }, archive.GetDefeatedUnitKeys("save1"));
             Assert.Empty(archive.GetDefeatedUnitKeys("nonexistent"));
             Assert.Empty(archive.GetDefeatedUnitKeys(""));
 
-            File.WriteAllText(Path.Combine(savesDir, "save1.tombstone"), "{}");
+            store.Delete(store.Read("save1"), () => true);
+            Assert.False(archive.SlotCatalog.ReadAll().ContainsKey("save1"));
             Assert.Empty(archive.GetDefeatedUnitKeys("save1"));
+            Assert.True(archive.CloseJsonStore(10000));
         }
         [Fact]
         public void LootFeedTaskTracksFixedUnitKillsWithoutDollAndClears()

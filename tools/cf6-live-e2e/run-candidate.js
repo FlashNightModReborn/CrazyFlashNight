@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 const fs=require('fs'),path=require('path');
+const assert=require('node:assert/strict');
 const Preflight=require('./preflight'),Closure=require('./source-closure'),Affiliated=require('./affiliated-slot');
 const {openInput}=require('./cdp-input-channel');
 const {resolveRoute}=require('./route-config');
@@ -11,6 +12,8 @@ const E=require('../workbench-live-e2e/lib/evidence-artifact');
 const Launcher=require('../workbench-live-e2e/lib/launcher-observation');
 const Generic=require('../workbench-live-e2e/kshop/generic-opener');
 const {atomicWriteJson,canonicalJson,sha256Text,sleep,timestampId}=require('../workbench-live-e2e/kshop/common');
+const Saves=require('../cf7-agent/lib/harness-save-files');
+const Retirement=require('./retirement');
 const ROOT=path.resolve(__dirname,'../..'),BASE=path.join('tmp','workbench-live-e2e','cf6');
 function parseArgs(argv) {
     if (argv.includes('--help')) return {help:true};
@@ -27,7 +30,7 @@ function parseArgs(argv) {
     const parsed=Preflight.parseArgs(args);
     if(!parsed.expectedBuildIdentity||!parsed.expectedPayloadClosure||!parsed.expectedAsloaderSha256)
         throw Error('pin candidate build, closure and compiled asLoader SHA-256');
-    return {...parsed,slot:resolveRoute(parsed.routeId).slot,ownedBaseRelative:BASE,preserveSeedBytes:true,
+    return {...parsed,slot:resolveRoute(parsed.routeId).slot,ownedBaseRelative:BASE,
         readyTimeoutMs:180000,pollMs:200,cloneBaselineTimeoutMs:30000,cloneBaselineStableMs:2000,
         observeOnly:options['--observe-only'],awaitReturnMs:wait*1000};
 }
@@ -39,8 +42,130 @@ async function until(label,timeout,fn) {
 function message(event){return event&&['bridge_send','webview_message'].includes(event.kind)?event.message:null;}
 function readSave(slot) {
     if(!/^(cf7_agent_[A-Za-z0-9_-]+|bookrun_[a-f0-9]{24})$/.test(slot))throw Error('unsafe read slot');
-    const file=E.readExactRegularFile(path.join(ROOT,'saves',slot+'.json'),{phase:'cf6_ledger',maximumBytes:128*1024*1024});
-    return {data:JSON.parse(file.bytes.toString('utf8')),sha256:file.sha256,bytes:file.bytes};
+    const {data,bytes}=Saves.readSlot(ROOT,slot);
+    if(!Saves.isCommit(data._store,slot))throw Error('missing Host-bound CF6 JSON');
+    return {data,sha256:E.sha256Bytes(bytes),bytes};
+}
+// Check every intervening digest while it is still retained. A later restart
+// can then use this exact head without extending the game's history window.
+function commitsSince(data,before,readPrevious) {
+    return Saves.verifiedCommitsSince(data,before,readPrevious|| (name=>{
+        const file=path.join(Saves.slotsRoot(ROOT),'.history',before.slot,name);
+        const archive=E.readExactRegularFile(file,{phase:'cf6_history',maximumBytes:16*1024*1024});
+        return Saves.parseSnapshot(archive.bytes,before.slot);
+    }));
+}
+function assertEnrollment(active,run) {
+    assert(active?.bookId==='cf6-sting' && Affiliated.SLOT.test(active.slot)
+        && Number.isSafeInteger(active.startedAt) && Number.isSafeInteger(active.seed)
+        && run?.slot===active.slot && run.originSlot===active.originSlot && run.bookId===active.bookId
+        && run.routeId===resolveRoute(active.routeId).id && run.seed===active.seed && run.startedAt===active.startedAt,
+        'CF6 enrollment changed');
+}
+function retainedPair(read,active,parent,child,readPrevious) {
+    const origin=read(active.originSlot),working=read(active.slot);
+    assert(parent.slot===active.originSlot && child.slot===active.slot && child.saveId!==parent.saveId);
+    commitsSince(origin,parent,readPrevious);
+    Retirement.advance(child,working._store);
+    assertEnrollment(active,origin.ext?.bookshelf?.active);
+    assertEnrollment(active,working.ext?.bookRun);
+    return {parent:origin._store,child:working._store,run:working.ext.bookRun};
+}
+function assertPending(snapshot,active) {
+    assert(snapshot?.panelInstanceId && snapshot.success===true && snapshot.inRun===false
+        && snapshot.activeSlot===active.originSlot && snapshot.pendingBookId==='cf6-sting'
+        && snapshot.pendingRun===active.slot && snapshot.pendingRouteId===active.routeId,
+        'return did not retain the admitted CF6 run');
+}
+// A query may report an earlier commit, but it must be a real matched
+// request/response of this instance and token. Never issue our own retry.
+function applied(events,instance,token,kind,target,after=0) {
+    const scoped=events.filter(e=>e.sequence>after && message(e)?.panel==='bookshelf'
+        && e.message.domain==='bookshelf' && e.message.panelInstanceId===instance);
+    const writes=scoped.filter(e=>e.kind==='bridge_send' && e.message.type==='panel'
+        && e.message.cmd==='commit' && e.message.payload?.kind===kind);
+    if(!writes.length)return null;
+    const request=writes[0].message;
+    assert(writes.length===1 && request.callId && request.payload.token===token && request.payload.target===target,
+        'duplicate or unrelated CF6 '+kind);
+    const reply=scoped.find(e=>e.kind==='webview_message' && e.sequence>writes[0].sequence
+        && e.message.type==='panel_resp' && e.message.token===token && e.message.phase==='applied');
+    if(!reply)return null;
+    const m=reply.message;
+    assert(m.success===true && m.kind===kind && m.target===target && m.callId
+        && (m.cmd==='commit' && m.callId===request.callId || m.cmd==='query' && scoped.some(e=>
+            e.kind==='bridge_send' && e.sequence>writes[0].sequence && e.sequence<reply.sequence
+            && e.message.type==='panel' && e.message.cmd==='query' && e.message.callId===m.callId
+            && e.message.payload?.token===token)), 'unpaired CF6 '+kind+' response');
+    return reply;
+}
+function retainedReturn(events,terminal,active) {
+    const response=applied(events,terminal.panelInstanceId,terminal.token,'return',active.originSlot);
+    if(!response)return null;
+    const returned=response.message,result=returned.returningResult;
+    assertPending(returned,active);
+    assert(returned.returningRouteId===active.routeId && result?.runId===active.slot
+        && result.bookId===active.bookId && result.outcome===terminal.runOutcome && result.sp===0
+        && returned.nextToken && returned.nextToken!==terminal.token,'CF6 return disagrees with terminal result');
+    // The page reads a fresh editing token when return completes.
+    const snapshot=events.find(e=>e.sequence>response.sequence && e.kind==='webview_message'
+        && e.message?.type==='panel_resp' && e.message.panel==='bookshelf' && e.message.cmd==='snapshot'
+        && e.message.panelInstanceId===terminal.panelInstanceId && e.message.token===returned.nextToken
+        && e.message.success===true && e.message.phase==='editing')?.message;
+    if(!snapshot)return null;
+    assertPending(snapshot,active);
+    return {snapshot,receipt:{phase:returned.phase,activeSlot:returned.activeSlot,result,
+        pendingRun:returned.pendingRun,pendingRouteId:returned.pendingRouteId}};
+}
+async function settleRun({input,session,events,snapshot,active,parent,child,outcome,read,wait=until}) {
+    assertPending(snapshot,active);
+    assert(snapshot.cmd==='snapshot' && snapshot.phase==='editing' && snapshot.token,'missing CF6 editing snapshot');
+    const instance=snapshot.panelInstanceId,route=active.routeId;
+    async function samePanel() {
+        const panel=(await session.agentControl('status')).activePanel;
+        assert(panel?.name==='bookshelf' && panel.instanceId===instance,'CF6 settlement panel changed');
+    }
+    function checkPair(){
+        const pair=retainedPair(read,active,parent,child);
+        assert(pair.run.outcome===outcome,'CF6 child result changed before settlement');
+        parent=pair.parent;child=pair.child;
+    }
+    checkPair();
+    await samePanel();
+    const view=await input.readState();
+    if(!view.adventures || view.routeId!==route)await input.selectRoute(route);
+    await wait('CF6 settlement offered',18000,async()=>{
+        const s=await input.readState();
+        return s.canSettle && !s.confirming && s.routeId===route;
+    });
+    await samePanel();
+    await input.click('settle',route);
+    await wait('CF6 settlement confirmation',10000,async()=>(await input.readState()).confirming);
+    await samePanel();
+    checkPair();
+    assert(!events.some(e=>e.kind==='bridge_send' && e.message?.panel==='bookshelf'
+        && e.message.panelInstanceId===instance && e.message.cmd==='commit'
+        && e.message.payload?.kind==='settle' && e.message.payload.token===snapshot.token),
+        'another CF6 settlement was already sent');
+    const click=await input.click('confirm',route);
+    const reply=await wait('single confirmed CF6 settlement',45000,()=>
+        applied(events,instance,snapshot.token,'settle',active.slot,click.afterSequence));
+    const m=reply.message;
+    assert(m.activeSlot===active.originSlot && m.inRun===false && m.pendingRun==='',
+        'CF6 settlement did not clear pending run');
+    const final=await wait('durable CF6 settlement',30000,()=>{
+        const data=read(active.originSlot),shelf=data?.ext?.bookshelf;
+        if(shelf?.lastRun!==active.slot || shelf.active)return null;
+        assert(Saves.advancesCommit(parent,data._store) && data._store.rev>parent.rev,
+            'CF6 settlement did not advance the parent');
+        return data;
+    });
+    const record=Saves.settledRecord(final.ext.bookshelf);
+    assert(record?.runId===active.slot && record.bookId===active.bookId && record.routeId===route
+        && record.outcome===(outcome==='active'?'abandoned':outcome) && record.sp===0,
+        'durable CF6 record disagrees with the retained child');
+    return {parent,child,final,receipt:{instance,kind:m.kind,target:m.target,callId:m.callId,phase:m.phase,
+        inputSequence:click.inputSequence,replySequence:reply.sequence,parentRev:final._store.rev,childRev:child.rev}};
 }
 function preserveSaveSnapshot(runDir,label,slot,snapshot,routeId) {
     E.assertOwnedRunDirectory(ROOT,runDir,BASE,'cf6_save_snapshot');
@@ -59,10 +184,11 @@ async function shutdown(runtime) {
     });
     return {pid:runtime.identity.pid,normalShutdownRequested:true};
 }
-function release(runtime,admission,routeId) {
+function release(runtime,admission,routeId,retirement) {
     Generic.assertNoLauncherBeforeMutation();
     const after=Generic.captureSaveUniverse(ROOT,runtime.appData,resolveRoute(routeId).slot);
-    const collateral=Affiliated.assertCollateral(runtime.collateralBefore,after,admission);
+    const collateral=Affiliated.assertCollateral(runtime.collateralBefore,after,admission,retirement);
+    if(collateral.affiliatedArtifacts.length)throw Error('CF6 retirement incomplete');
     const clone=Clone.releaseDedicatedClone({preparation:runtime.preparation,lock:runtime.lock,appData:runtime.appData});
     return {collateral,clone};
 }
@@ -91,7 +217,7 @@ async function main(argv) {
     }
     try {
         runtime=await Generic.openGenericRuntime(ROOT,args,runDir);
-        if(runtime.preparation.transformId!=='exact-byte-copy'||runtime.preparation.seedBegin.setSha256!==preflight.seedArtifactSetSha256
+        if(runtime.preparation.transformId!=='business-snapshot-v1'||runtime.preparation.seedBegin.setSha256!==preflight.seedArtifactSetSha256
                 ||runtime.preparation.targetBefore.setSha256!==preflight.targetBeforeArtifactSetSha256
                 ||runtime.expectedIdentity.buildIdentity.toUpperCase()!==preflight.candidate.buildIdentity.toUpperCase()
                 ||runtime.expectedIdentity.payloadClosure.toUpperCase()!==preflight.candidate.payloadClosure.toUpperCase())
@@ -136,13 +262,14 @@ async function main(argv) {
                 const receipt=writer.events.map(message).find(m=>m?.type==='panel_resp'&&m.token===entryRequest.payload.token
                     &&m.panelInstanceId===opened.instance&&m.kind==='play'&&m.target===route.playTarget&&m.success===true
                     &&['switching','applied'].includes(m.phase)&&(m.pendingRun===active.slot||m.activeSlot===active.slot));
-                if(!receipt||!fs.existsSync(path.join(ROOT,'saves',active.slot+'.json')))return null;
+                if(!receipt||!fs.existsSync(path.join(Saves.slotsRoot(ROOT),active.slot+'.json')))return null;
                 const runFile=readSave(active.slot),run=runFile.data;
                 const receiptRequest=writer.events.map(message).find(m=>m?.type==='panel'&&m.callId===receipt.callId
                     &&m.panelInstanceId===opened.instance&&m.cmd===receipt.cmd);
                 const accepted=Affiliated.admit({before:runtime.collateralBefore,request:entryRequest,receipt,receiptRequest,
                     originSave:origin,runSave:run,originSlot:args.slot,instance:opened.instance,routeId:route.id});
                 if(run.ext.bookRun.started!==true)return null;
+                Retirement.advance(originBefore.data._store,origin._store);
                 report.saveSnapshots.originEntry=preserveSaveSnapshot(runDir,'origin-entry',args.slot,originFile,route.id);
                 report.saveSnapshots.bookEntry=preserveSaveSnapshot(runDir,'book-entry',active.slot,runFile,route.id);persist();
                 const chapter=JSON.parse(E.readExactRegularFile(path.join(ROOT,route.chapterPath),
@@ -156,23 +283,27 @@ async function main(argv) {
             report.affiliated=admission;persist();console.log('CF6 entry verified. Awaiting genuine death, retreat or victory; drive combat through normal game input.');
             const terminal=await until('production terminal bookshelf',args.awaitReturnMs,()=>writer.events.map(message).find(m=>
                 m?.type==='panel_resp'&&m.panel==='bookshelf'&&m.success===true&&m.inRun===true
+                &&m.cmd==='snapshot'&&m.phase==='editing'&&m.exitRequired===true&&m.canSwitch===true
                 &&m.activeSlot===admission.slot&&m.originSlot===args.slot&&m.bookId==='cf6-sting'&&m.routeId===route.id
                 &&['failure','defeat','retreat','victory','abandoned'].includes(m.runOutcome)));
-            // The production panel automatically returns an exitRequired run after its fresh snapshot.
-            // Observe that same request; clicking a second return could duplicate an unknown write.
-            const returnRequest=await until('production automatic return request',30000,()=>writer.events.map(message).find(m=>
-                m?.type==='panel'&&m.panel==='bookshelf'&&m.cmd==='commit'&&m.panelInstanceId===terminal.panelInstanceId
-                &&m.payload?.kind==='return'&&m.payload?.target===args.slot&&m.payload?.token===terminal.token));
-            const returned=await until('production return applied',120000,()=>writer.events.map(message).find(m=>
-                m?.type==='panel_resp'&&m.panel==='bookshelf'&&m.success===true&&m.panelInstanceId===returnRequest.panelInstanceId
-                &&m.token===returnRequest.payload.token&&m.kind==='return'&&m.phase==='applied'&&m.activeSlot===args.slot&&m.inRun===false
-                &&m.returningRouteId===route.id&&m.returningResult?.runId===admission.slot&&m.returningResult.bookId==='cf6-sting'&&m.returningResult.sp===0));
-            report.returnReceipt={phase:returned.phase,activeSlot:returned.activeSlot,result:returned.returningResult};
+            const active=originBefore.data.ext.bookshelf.active;
+            // Production returns to the character automatically, retaining this run for retry.
+            const returned=await until('retained CF6 return and editing snapshot',120000,()=>
+                retainedReturn(writer.events,terminal,active));
+            report.returnReceipt=returned.receipt;persist();
+            const settlement=await settleRun({input,session:runtime.session,events:writer.events,
+                snapshot:returned.snapshot,active,parent:admission.parent,child:admission.child,
+                outcome:terminal.runOutcome,read:slot=>readSave(slot).data});
+            report.settlementReceipt=settlement.receipt;persist();
             await Clone.captureStableSlotArtifactSet({root:ROOT,appData:runtime.appData,slot:args.slot,requireJson:true,
                 timeoutMs:30000,stableMs:2000,pollMs:200});
             const returnedSave=readSave(args.slot);
             report.saveSnapshots.returned=preserveSaveSnapshot(runDir,'origin-returned',args.slot,returnedSave,route.id);persist();
             report.result=Affiliated.assertReturned(originBefore.data,returnedSave.data,admission.slot,route.id);persist();
+            if(report.result.outcome!==terminal.runOutcome || report.result.outcome!==report.returnReceipt.result.outcome)
+                throw Error('terminal status, returned result and JSON disagree');
+            report.retirement=await until('verified child retirement',12000,()=>Retirement.capture(ROOT,runtime.session,
+                settlement.parent,settlement.child,route.id,report.result.outcome));persist();
             const presentation=await observeVerifiedReturn({before:originBefore.data,after:returnedSave.data,
                 slot:admission.slot,originSlot:args.slot,receipt:report.returnReceipt,input,detach,routeId:route.id});
             report.returnScreenshot=presentation.screenshot;
@@ -186,13 +317,15 @@ async function main(argv) {
             catch(error) { report.partialRestartShutdown=await Generic.cleanupAuthenticatedPartialStart(ROOT,first.expectedIdentity);throw error; }
             report.restart={pid:runtime.identity.pid,firstPid:first.identity.pid,attempt:runtime.ready.expectedAttemptId};
             const readbackSave=readSave(args.slot);
+            Retirement.advance(report.retirement.parent,readbackSave.data._store);
             report.saveSnapshots.readback=preserveSaveSnapshot(runDir,'origin-readback',args.slot,readbackSave,route.id);persist();
             report.readback=Affiliated.assertReturned(originBefore.data,readbackSave.data,admission.slot,route.id);
+            if(report.readback.outcome!==report.result.outcome)throw Error('settlement changed on restart');
             report.restartShutdown=await shutdown(runtime);runtime=first;
         }
         Closure.assertUnchanged(sourceClosure,Closure.capture(ROOT,route.id));
         report.transcript=writer.flush({journeyComplete:true,observeOnly:args.observeOnly});
-        report.release=release(runtime,admission,route.id);released=true;
+        report.release=release(runtime,admission,route.id,report.retirement);released=true;
         report.status=args.observeOnly?'passed_observe_only':'passed_entry_terminal_return_readback';completed=true;
         report.completedAt=new Date().toISOString();report.sha256=sha256Text(canonicalJson(report));persist();
         console.log(JSON.stringify({status:report.status,runDir,sha256:report.sha256,result:report.result||null},null,2));
@@ -218,5 +351,5 @@ async function main(argv) {
         persist();throw error;
     } finally {if(!completed)console.error('CF6 evidence and clone recovery state retained at '+runDir);}
 }
-module.exports={parseArgs,main,message};
+module.exports={parseArgs,main,message,assertEnrollment,commitsSince,retainedPair,retainedReturn,settleRun};
 if(require.main===module)main(process.argv.slice(2)).catch(error=>{console.error(error.stack||String(error));process.exitCode=1;});

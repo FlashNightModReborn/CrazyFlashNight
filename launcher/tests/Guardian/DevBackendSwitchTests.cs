@@ -41,6 +41,19 @@ public sealed class DevBackendSwitchTests
         Assert.Throws<InvalidOperationException>(() =>
             DevSwfBackend.Resolve(true, true, null, Wgc, source, visual));
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData(Flash)]
+    [InlineData(Wgc)]
+    public void CandidateCannotSilentlyLoseTrialSlotIsolation(string requested)
+    {
+        Assert.Throws<InvalidOperationException>(() =>
+            DevSwfBackend.Resolve(true, false, null, requested, null, null, trial: true));
+        Assert.Equal(requested ?? Flash,
+            DevSwfBackend.Resolve(true, true, null, requested, null, null, trial: true));
+        Assert.Equal(Flash, DevSwfBackend.Resolve(false, false, null, requested, null, null, trial: true));
+    }
+
     [Fact]
     public void CandidateUsesAnExplicitChoiceAndKeepsTheTwoPresentationPaths()
     {

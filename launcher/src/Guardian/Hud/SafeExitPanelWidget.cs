@@ -11,14 +11,8 @@ namespace CF7Launcher.Guardian.Hud
     /// <summary>
     /// 替代 web overlay.html #safe-exit-panel。
     ///
-    /// 关键约束：sv 是通用存盘事件（SaveManager.saveAll 在商店关闭、升级、自动存盘等场景都会推 sv:1/2/3），
-    /// **不能**单凭 sv 决定面板可见性，否则普通自动存盘也会弹"取消/退出"——这是 web 老路径的隐式正确行为
-    /// （web openSafeExitPanel 仅在 SAFEEXIT 按钮 click 路径里 display:block；UiData 'sv' 只更新状态文本）。
-    ///
-    /// 此 widget 模仿该语义：必须由 SAFEEXIT click 显式 Arm() 才允许显示；sv:1/2/3 仅更新内部状态机。
-    /// 路径：玩家点 SAFEEXIT → router.SAFEEXIT case → widget.Arm() + SendGameCommand("safeExit") →
-    ///       AS2 存盘 → "sv:1" → 成功 "sv:2"（取消/退出）或失败 "sv:3"（取消/重试）。
-    ///
+    /// HUD 的 sv 事件只供展示。唯一的退出授权来自 Host 绑定的当前操作。
+    /// 保存和确认退出分开，两次均要求同一角色、版本、提交及活动连接。
     /// 位置：与 RightHudLayout 的条件状态槽共用锚点（viewport 右上 right:48px），
     /// Done 状态在同一 252×32 行内展开为“状态 / 取消 / 退出”，不向下新增一行；
     /// 无操作 5 秒后按安全取消语义自动收起，悬停任一确认按钮时暂停倒计时。
@@ -43,7 +37,6 @@ namespace CF7Launcher.Guardian.Hud
         private volatile bool _gameReady;
         private volatile SaveState _state = SaveState.Idle;
         private volatile bool _armed;        // 仅由 SAFEEXIT click 路径置 true；通用 sv 推送不会显示面板
-        private volatile bool _sawSv1AfterArm; // Arm 后本轮是否已见 sv:1；sv:2 置 Done 的机械门（防背景存盘迟到完成事件提前授权退出）
         private volatile bool _dismissed;
         private volatile RightContextSlotOwner _slotOwner = RightContextSlotOwner.Hidden;
         private readonly object _exitAuthorizationGate =
@@ -90,27 +83,38 @@ namespace CF7Launcher.Guardian.Hud
             _slotOwner = owner;
         }
 
-        /// <summary>
-        /// 由 LauncherCommandRouter SAFEEXIT case 调用：玩家显式点 SAFEEXIT 时进入"待存盘+待确认"状态。
-        /// 此后 sv:1 显示状态条，且只有本轮 sv:1 → sv:2 顺序推达才显示按钮（机械门见 _sawSv1AfterArm）。
-        /// 复位条件：取消按钮 / s:0（游戏未就绪） / EXIT_CONFIRM 后。
-        /// </summary>
         public void Arm()
         {
-            ++_inputGeneration;
-            _armed = true;
-            _sawSv1AfterArm = false;
-            _dismissed = false;
-            _hoverIndex = -1;
-            _downIndex = -1;
-            _doneAutoDismissRemainingMs = 0;
-            // 无条件强制 Saving：sv 是通用存盘事件，普通自动存盘/商店关闭/升级会先把 unarmed widget 推到 Done。
-            // 若不复位，玩家随后点 SAFEEXIT 时 Visible 看到旧 Done → 直接显示「取消/退出」按钮，
-            // 早于本次 safeExit 真正的 sv:1/2，玩家可能在存盘还没完成时点退出（数据丢失风险）。
-            // 每次 Arm 都视作开新 session（上面已复位 _sawSv1AfterArm），重新等本轮 sv:1 → sv:2 推达；
-            // Arm 后未见 sv:1 的 sv:2 会被 OnUiDataChanged 的门挡下，不能置 Done。
-            _state = SaveState.Saving;
+            lock (_exitAuthorizationGate)
+            {
+                ++_inputGeneration;
+                _armed = true;
+                _dismissed = false;
+                _hoverIndex = _downIndex = -1;
+                _doneAutoDismissRemainingMs = LauncherCommandRouter.SafeExitTimeoutMs;
+                _state = SaveState.Saving;
+            }
             FireBounds();
+            FireAnimationStateChanged();
+        }
+
+        internal bool AcceptReceipt(bool final)
+        {
+            lock (_exitAuthorizationGate)
+            {
+                if (!_gameReady || !_armed || _dismissed || _state != SaveState.Saving) return false;
+                ++_inputGeneration;
+                if (final) Disarm();
+                else
+                {
+                    _state = SaveState.Done;
+                    _hoverIndex = _downIndex = -1;
+                    _doneAutoDismissRemainingMs = DONE_AUTO_DISMISS_MS;
+                }
+            }
+            FireBounds();
+            FireAnimationStateChanged();
+            return true;
         }
 
         private void Disarm()
@@ -133,6 +137,7 @@ namespace CF7Launcher.Guardian.Hud
             lock (_exitAuthorizationGate)
             {
                 if (!_armed) return;
+                ++_inputGeneration;
                 _state = SaveState.Failed;
                 _hoverIndex = -1;
                 _downIndex = -1;
@@ -162,7 +167,6 @@ namespace CF7Launcher.Guardian.Hud
 
         // ── 测试钩子（InternalsVisibleTo("Launcher.Tests")） ──
         internal bool IsArmed { get { return _armed; } }
-        internal bool SawSv1AfterArmForTest { get { return _sawSv1AfterArm; } }
         internal bool IsDismissed { get { return _dismissed; } }
         internal bool IsDoneState { get { return _state == SaveState.Done; } }
         internal bool IsSavingState { get { return _state == SaveState.Saving; } }
@@ -237,8 +241,8 @@ namespace CF7Launcher.Guardian.Hud
         {
             get
             {
-                return Visible && _state == SaveState.Done
-                    && _doneAutoDismissRemainingMs > 0 && _hoverIndex < 0;
+                return Visible && _doneAutoDismissRemainingMs > 0
+                    && (_state == SaveState.Saving || _state == SaveState.Done && _hoverIndex < 0);
             }
         }
 
@@ -247,7 +251,7 @@ namespace CF7Launcher.Guardian.Hud
             if (!WantsAnimationTick || deltaMs <= 0) return;
             _doneAutoDismissRemainingMs -= deltaMs;
             if (_doneAutoDismissRemainingMs > 0) return;
-
+            if (_state == SaveState.Saving) { FailAttempt(); return; }
             // 超时等价于安全取消：只收起二级确认，不执行退出。玩家仍可再次点 × 重开。
             _doneAutoDismissRemainingMs = 0;
             _armed = false;
@@ -308,7 +312,7 @@ namespace CF7Launcher.Guardian.Hud
                         accent, 0.14f, 238);
                     NativeHudTheme.DrawPanel(g, statusRect, scale, statusFill,
                         accent, true);
-                    string statusText = saving ? "存盘中…" : (failed ? "存盘失败" : "存盘成功");
+                    string statusText = saving ? "存盘中…" : (failed ? "退出未确认" : "存盘成功");
                     g.DrawString(statusText, statusFont, fg, statusRect, fmt);
 
                     if (hasActions)
@@ -409,8 +413,6 @@ namespace CF7Launcher.Guardian.Hud
             string piece;
             if (changedKeys.Contains("s") && snapshot.TryGetValue("s", out piece))
                 boundsDirty |= ApplyUiDataPiece("s", piece);
-            if (changedKeys.Contains("sv") && snapshot.TryGetValue("sv", out piece))
-                boundsDirty |= ApplyUiDataPiece("sv", piece);
             CompleteUiDataUpdate(wasTicking, boundsDirty);
         }
 
@@ -424,39 +426,6 @@ namespace CF7Launcher.Guardian.Hud
                     _gameReady = ready;
                     if (!ready) Disarm(); // 游戏未就绪：彻底复位
                     return true;
-                }
-            }
-            if (key == "sv")
-            {
-                // sv 是通用存盘事件（自动存盘 / 商店关闭 / 升级），仅更新内部状态。
-                // 不在这里自动 _armed=true，否则普通存盘也会拉起面板（见 class doc）。
-                int sv = UiValueParser.ParseUiIntValue(piece, 0);
-                SaveState next = _state;
-                if (sv == 1)
-                {
-                    _sawSv1AfterArm = true;
-                    next = SaveState.Saving;
-                }
-                else if (sv == 2)
-                {
-                    // armed session 里只有本轮 sv:1 → sv:2 顺序推达才允许置 Done：
-                    // Arm 后尚未见过 sv:1 的 sv:2 是先前的通用 requestSave 迟到的完成事件，
-                    // 若照样置 Done 会在 AS2 safeExit 尚未开始执行时提前授权 EXIT_CONFIRM。
-                    // 未 armed 时保持旧的内部状态推进语义（面板不可见，Arm 会强制复位 Saving）。
-                    if (!_armed || _sawSv1AfterArm) next = SaveState.Done;
-                }
-                else if (sv == 3) next = SaveState.Failed;
-                else next = SaveState.Idle;
-                if (next != _state)
-                {
-                    ++_inputGeneration;
-                    _state = next;
-                    _downIndex = -1;
-                    _hoverIndex = -1;
-                    _doneAutoDismissRemainingMs = next == SaveState.Done && _armed
-                        ? DONE_AUTO_DISMISS_MS
-                        : 0;
-                    return _armed; // 未 armed 时只推进内部状态，不触发重绘。
                 }
             }
             return false;

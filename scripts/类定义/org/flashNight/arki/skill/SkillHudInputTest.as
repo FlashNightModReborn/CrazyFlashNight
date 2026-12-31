@@ -44,6 +44,7 @@ class org.flashNight.arki.skill.SkillHudInputTest {
         for (i = 1; i < 13; i++) { r["快捷技能栏" + i] = i <= learned ? "skill_" + (i - 1) : ""; r["快捷技能栏键" + i] = 48 + i; }
         r.keyshow = function(code:Number):String { return this.keyPrefix + code; };
         r.动态更新技能冷却领域 = function():Boolean { this.domainCalls++; return true; };
+        _root.存档系统 = r.存档系统;
         SkillLoadoutService.testOnlyUseRoot(r);
         legacyInputs = null; legacyDescriptors = null;
         return r;
@@ -141,11 +142,17 @@ class org.flashNight.arki.skill.SkillHudInputTest {
         trace("[AS2_HOTPATH_BENCH] skill_hud_" + rows + "_" + learned + "_" + (changing ? "changing" : "unchanged") + "|iterations=" + count + "|baselineMs=" + original.join(",") + "|candidateMs=" + candidate.join(","));
     }
     public static function runAllTests():Void {
+        var hadSaveOwner:Boolean = Object.prototype.hasOwnProperty.call(_root, "存档系统");
+        var savedOwner:Object = _root.存档系统;
         passed = failed = checksum = 0; codec = new LiteJSON(); api = org.flashNight.arki.skill.SkillLoadoutService;
         try {
             testChanges();
             benchmark(0,0,false); benchmark(80,0,false); benchmark(80,12,false); benchmark(80,80,false); benchmark(80,12,true);
-        } finally { SkillLoadoutService.testOnlyReset(); }
+        } finally {
+            if (hadSaveOwner) _root.存档系统 = savedOwner;
+            else delete _root.存档系统;
+            SkillLoadoutService.testOnlyReset();
+        }
         trace("SkillHudInputTest Tests Passed: " + passed);
         trace("SkillHudInputTest Tests Failed: " + failed);
     }

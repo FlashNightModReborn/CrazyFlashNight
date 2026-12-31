@@ -25,9 +25,7 @@ param(
     [switch]$SkipCompile,
     [switch]$AutoStopReadOnlyPlayer,
     [switch]$OwnedReadOnlyHost,
-    [switch]$OwnedDisposableSolHost,
     [switch]$OwnedSceneReviveHost,
-    [string]$SolFixtureConfigPath = '',
     [switch]$ExportAssetBitmaps,
     [ValidateRange(0, 3600)]
     [int]$LockWaitSeconds = 300
@@ -355,8 +353,8 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
 # Scene-revive uses a dedicated regression SOL. Keep it out of the read-only
 # allowlist and require a fresh, exclusively leased editor plus the exact suite.
 if ($OwnedSceneReviveHost) {
-    if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost -or $OwnedDisposableSolHost -or
-        $CompileTargetRelativePath -or $ExportAssetBitmaps -or $SolFixtureConfigPath -or
+    if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost -or
+        $CompileTargetRelativePath -or $ExportAssetBitmaps -or
         $DomainId -cne 'scene-revive' -or
         $TemplateRelativePath -cne 'scripts/test-runners/scene-revive/TestLoader.as.template' -or
         ($SuiteFqns -join ',') -cne 'org.flashNight.arki.scene.StageRunSessionTest' -or
@@ -364,20 +362,6 @@ if ($OwnedSceneReviveHost) {
         ($AdditionalAsRelativePaths -join ',') -cne 'scripts/类定义/org/flashNight/arki/scene/StageRunSession.as,scripts/类定义/org/flashNight/arki/unit/Action/Huofeng/HuofengRunState.as') {
         throw 'Owned scene host requires the exact scene-revive fixture.'
     }
-}
-if ($OwnedDisposableSolHost) {
-    $ownedSolSuites=@{
-        'settings-sol-boundary'='org.flashNight.neur.Server.test.SettingsOwnedSolTest'
-        'settings-storage-boundary'='org.flashNight.arki.item.RewardStashServiceTest,org.flashNight.neur.Server.test.SaveManagerTest,org.flashNight.neur.Server.test.SettingsOwnedSolTest'
-    }
-    if($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost -or !$ownedSolSuites.ContainsKey($DomainId) `
-        -or ($SuiteFqns -join ',') -cne $ownedSolSuites[$DomainId] `
-        -or $TemplateRelativePath -cne ('scripts/test-runners/'+$DomainId+'/TestLoader.as.template') `
-        -or $CompileTargetRelativePath -or $AdditionalAsRelativePaths.Count -gt 0) { throw 'Owned SOL host is restricted to the reviewed unique-slot fixture.' }
-    $solFixtureJson=[IO.File]::ReadAllText((Resolve-Path -LiteralPath $SolFixtureConfigPath).Path,[Text.Encoding]::UTF8)
-    $solFixture=$solFixtureJson | ConvertFrom-Json
-    if($solFixture.slot -cnotmatch '^cf7_env_set_[0-9a-f]{20}$' -or $solFixture.metadata.slot -cne $solFixture.slot `
-        -or $solFixture.metadata.protocol -ne 2 -or $solFixtureJson.Length -gt 16384) { throw 'Invalid owned SOL fixture identity.' }
 }
 
 try {
@@ -428,7 +412,6 @@ try {
         $fixtureJson = ConvertTo-Json -InputObject @{recipe=$example[0];definitions=$definitions} -Depth 8 -Compress
         $runnerText = $runnerText.Replace('__CF7_COOKING_EXAMPLE__', (ConvertTo-Json -InputObject $fixtureJson -Compress))
     }
-    if($OwnedDisposableSolHost) { $runnerText=$runnerText.Replace('__SETTINGS_SOL_CONFIG__',(ConvertTo-Json -InputObject $solFixtureJson -Compress)) }
     [System.IO.File]::WriteAllText(
         $runnerPath,
         $runnerText.Replace('__FOCUSED_RUN_ID__', $runId).Replace('__STUDENT_EXPORT_BITMAPS__', $ExportAssetBitmaps.IsPresent.ToString().ToLowerInvariant()),
@@ -439,7 +422,7 @@ try {
         Write-Host ("[OK] {0} tracked runner static validation passed; compile skipped." -f
             $DomainId)
     } else {
-        if ($OwnedReadOnlyHost -or $OwnedDisposableSolHost -or $OwnedSceneReviveHost -or $AutoStopReadOnlyPlayer) {
+        if ($OwnedReadOnlyHost -or $OwnedSceneReviveHost -or $AutoStopReadOnlyPlayer) {
             $ownedHostIdentity = Start-Cf7OwnedReadOnlyTestHost -ScriptsDirectory $scriptsDir
             $ownedSourceDirectory = Join-Path $projectDir ('tmp/focused-testloader-recovery/' + $runId + '/owned-source')
             [void](New-Item -ItemType Directory -Path $ownedSourceDirectory -Force)
@@ -598,19 +581,6 @@ try {
             $cleanupAttempted = $false
             try {
             if ($ownedHostIdentity) {
-                # Resource finality is separate from every suite passing. A failed companion suite
-                # does not revoke this run's explicit native-terminal proof; all failures remain failures.
-                $cleanupNativeTrace=$trace
-                if($OwnedDisposableSolHost -and (Test-Path -LiteralPath $outputPath) `
-                    -and (Get-Item -LiteralPath $outputPath).LastWriteTimeUtc -ge $started.AddSeconds(-1)) {
-                    $cleanupNativeTrace=[IO.File]::ReadAllText($outputPath,[Text.Encoding]::UTF8)
-                }
-                $nativeTerminal = $cleanupNativeTrace -match ('(?m)^SettingsOwnedSolTest NativeRawKnownTerminal: '+[regex]::Escape($solFixture.slot)+'\r?$') `
-                    -and $cleanupNativeTrace -match '(?m)^SettingsOwnedSolTest Tests Failed: 0\r?$' `
-                    -and $cleanupNativeTrace -match ('(?m)^FocusedTestRunId '+[regex]::Escape($DomainId)+' Complete: '+[regex]::Escape($runId)+'\r?$')
-                if($OwnedDisposableSolHost -and !$nativeTerminal) {
-                    throw 'Owned SOL boundary is not known terminal; preserve player, source and uncertainty evidence.'
-                }
                 if ($OwnedSceneReviveHost -and !$behaviorTerminalObserved -and [IO.File]::Exists($intentPath)) {
                     throw 'Scene regression has not reached its exact terminal. Preserve the owned editor and evidence.'
                 }

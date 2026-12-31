@@ -7,6 +7,7 @@ namespace CF7Launcher.Guardian
 {
     public partial class GameLaunchFlow
     {
+        internal const int SaveStoreProtocol = 1;
         private long _settingsRecoveryRequest;
         private readonly object _settingsRecoveryDispatchLock=new();
         private Action _settingsRecoveryCancel;
@@ -35,10 +36,10 @@ namespace CF7Launcher.Guardian
             previous?.Invoke();return request;
         }
         internal async System.Threading.Tasks.Task<(bool ok,string attempt,string slot,string error)> OpenCharacterCreateWithRecoveryAsync(
-            string mode,string slot,string openRequest)
+            string mode,string slot,string openRequest,string saveToken=null)
         {
             if(_saveCtx?.SettingsRecovery==null) {
-                bool ok=OpenCharacterCreate(mode,slot,openRequest,out string attempt,out string exact,out string error);
+                bool ok=OpenCharacterCreate(mode,slot,openRequest,out string attempt,out string exact,out string error,saveToken:saveToken);
                 return (ok,attempt,exact,error);
             }
             if(!TryValidateCharacterCreateOpenRequestId(openRequest,out _))return (false,null,slot,"open_request_id_invalid");
@@ -63,7 +64,15 @@ namespace CF7Launcher.Guardian
                 var checkedContext=await System.Threading.Tasks.Task.Run(()=> {
                     string target=slot;
                     if(mode=="new" && !TryCreateUnusedSlotKey(out target,out string error))return (admission:(SettingsRecoveryAdmission)null,error);
-                    return (admission:_saveCtx.SettingsRecovery.Inspect(target),error:(string)null);
+                    if (mode == "rebuild") {
+                        if (string.IsNullOrEmpty(saveToken) || _saveCtx.Archive == null)
+                            return (admission:(SettingsRecoveryAdmission)null,error:"rebuild_snapshot_unverifiable");
+                        var view = _saveCtx.Archive.PreviewJsonSlot(target, includeDeleted: true);
+                        if (view.Token != saveToken || view.Damaged)
+                            return (admission:(SettingsRecoveryAdmission)null,error:"rebuild_snapshot_unverifiable");
+                        return (admission:_saveCtx.SettingsRecovery.InspectReplacement(target,view.Data),error:(string)null);
+                    }
+                    return (admission:_saveCtx.SettingsRecovery.Inspect(target, null),error:(string)null);
                 }).ConfigureAwait(false);
                 if(completion.Task.IsCompleted)return await completion.Task.ConfigureAwait(false);
                 void OpenAfterInspection() {
@@ -81,7 +90,7 @@ namespace CF7Launcher.Guardian
                         }
                         _settingsAdmission=checkedContext.admission.AsReplacement();
                         bool ok=OpenCharacterCreate(mode,slot,openRequest,out string attempt,out string exact,out string error,true,
-                            mode=="new" ? checkedContext.admission.Context.Slot : null);
+                            mode=="new" ? checkedContext.admission.Context.Slot : null,saveToken);
                         completion.TrySetResult((ok,attempt,exact,error));
                     } catch { completion.TrySetResult((false,null,slot,"settings_launch_failed")); }
                 }
@@ -107,7 +116,7 @@ namespace CF7Launcher.Guardian
         private async System.Threading.Tasks.Task InspectSettingsBeforeLaunch(LaunchChoice choice,string slot,long request,Action continueLaunch,bool replacement)
         {
             SettingsRecoveryAdmission admission;
-            try { admission=await _saveCtx.SettingsRecovery.InspectAsync(slot).ConfigureAwait(false); }
+            try { admission=await _saveCtx.SettingsRecovery.InspectAsync(slot, choice.Snapshot).ConfigureAwait(false); }
             catch { RunOnUi(()=> { if(request==Interlocked.Read(ref _settingsRecoveryRequest))FailChoice(choice,"settings_metadata_unavailable"); });return; }
             if (!DispatchSettingsRecovery(()=> {
                 lock (_stateLock) {
@@ -123,7 +132,8 @@ namespace CF7Launcher.Guardian
         private bool ReadSettingsCapabilities(JObject message)
         {
             var payload=message?["payload"] as JObject ?? message;
-            return _settingsBackendV2=SettingsCanonical.SupportsLiveProtocol(payload);
+            return _settingsBackendV2=SettingsCanonical.SupportsLiveProtocol(payload)
+                && SettingsCanonical.Integer(payload?["saveStoreProtocol"], SaveStoreProtocol, SaveStoreProtocol, false, out _);
         }
     }
 }

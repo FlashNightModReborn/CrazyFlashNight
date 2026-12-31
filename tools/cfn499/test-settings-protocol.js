@@ -19,33 +19,60 @@ function metadata(){return {protocol:schema.PROTOCOL,canonicalSchema:schema.CANO
     receiptSchema:schema.RECEIPT_SCHEMA,digestSchema:schema.DIGEST_SCHEMA,keySchema:schema.KEY_SCHEMA,
     contractFingerprint:schema.CONTRACT_FINGERPRINT,contextId:'ctx.fixture',saveOwnerId:'owner.fixture',
     authorityEpoch:'vm.fixture',originNamespaceDigest:'a'.repeat(64),slot:'cf7_agent_protocol',writeAdmission:'allowed'};}
+const wirePath=savePath.replace('SaveManager.as','ArchiveCommitWire.as');
+const wire=source.methods(wirePath,['hex','validBinding','validOperation','payload','outcome','checkShape','encodeSnapshot'],{
+    XML:class XML{}, LiteJSON:class LiteJSON {stringifySafeCached(data){return JSON.stringify(data);}}
+});
+const managerSource=source.read(savePath).text;
+const reasons=JSON.parse(managerSource.match(/var SAVE_REASON_IDS:Array\s*=\s*(\[[^\]]+\])/)[1]);
+const bind=(slot,rev=1)=>({slot,rev,saveId:'1'.repeat(32),grant:'2'.repeat(32)});
 function build(reader=source,old=false){
-    const r={savePath:'cf7_agent_protocol',角色名:'fixture',等级:40,经验值:40000000,技能点数:123,存档系统:{}};
-    const g={_root:r,_settingsBootstrap:undefined,_settingsContextBootstraps:{},_settingsLegacyReadOnly:old?false:true,
+    const r={savePath:'cf7_agent_protocol',角色名:'fixture',等级:40,经验值:40000000,技能点数:123,存档系统:{},允许存档:true};
+    const sent=[], notices=[];
+    const server={isSocketConnected:true,sendTaskWithCallback(task,payload,unused,reply){
+        assert.equal(task,'archive');sent.push({payload:clone(payload),reply});
+    }};
+    const transactions={current:()=>null,canCapture:tx=>tx==null};
+    const g={_root:r,_settingsBootstrap:undefined,_settingsContextBootstraps:{},_settingsLegacyReadOnly:!old,
         _settingsAuthority:null,_settingsAuthorityNamespace:undefined,_rewardCandidate:null,
-        _saveInFlight:false,SettingsCanonical:canonical,SettingsCanonicalSchema:schema,
-        logRewardCommit(){},boundedLogText:x=>String(x),
-        org:{flashNight:{gesh:{object:{PersistedSnapshot:{cloneData:clone}}}}}};
+        SettingsCanonical:{...canonical,encode:sample=>sample.canonical},SettingsCanonicalSchema:schema,
+        _active:null,_pending:null,_transfer:null,_reconnect:false,_exitHold:null,_requestSerial:0,_linkEpoch:1,
+        _store:bind(r.savePath),_runtimeSaveLoaded:true,_runtimeSaveSource:'json',_dirtyGeneration:1,_busyCount:0,
+        _queryCount:0,_reasonRegistry:null,SAVE_REASON_IDS:reasons,DEBOUNCE_MS:300,_lastReward:null,
+        _protocol2Consumed:false,_bootstrapSnapshot:null,_jsonParser:JSON,ArchiveCommitWire:wire,
+        now:10,getTimer:()=>g.now,ServerManager:{getInstance:()=>server},FrameBroadcaster:{pushUiState(){}},
+        trace:message=>notices.push(message),KeyManager:{keyMigrationGeneration:()=>1,clearPendingKeySettingsMigration(){}},
+        ReadRuntimeSettingsRaw:()=>({canonical:'fixed'}),getSettingsAuthority:()=>g._settingsAuthority,
+        buildSnapshot:()=>({version:'3.0',level:r.等级}),SaveSnapshotSchema:{normalizeMaps(){}},
+        validateMydata:snapshot=>snapshot?.version==='3.0',hasPendingChanges:()=>!!r.存档系统.dirtyMark,
+        canWriteCurrentRootState:()=>true,PlayerAssetTransaction:transactions,
+        org:{flashNight:{gesh:{object:{PersistedSnapshot:{cloneData:clone}}},arki:{
+            item:{PlayerAssetTransaction:transactions},pause:{PauseManager:{setRewardCommitPending(){}}}}}}};
     const names=['installSettingsAuthorityBootstrap','registerSettingsDestination','settingsProtocolV2','settingsWriteAllowed'];
-    if(!old)names.push('beginSettingsAuthorityBootstrap','settingsAuthorityCurrent','flushSO','_doSaveAll',
-        'beginRewardCommit','deleteSlot','newCharacter','replacePlayerContext','prepareNewCharacter','preload',
-        'loadAll','loadFromMydata','resolveRewardCommit','saveShopCart','saveShopPurchased');
-    const methods=reader.methods(savePath,names,g);
-    return {g,r,methods};
+    if(!old) names.push('beginSettingsAuthorityBootstrap','settingsAuthorityCurrent','captureSettingsAuthority',
+        'saveReasonRegistry','isRegisteredSaveReason','storeReady','sameBinding','sameCapture','canBeginCheckpoint',
+        'canBeginSettingsWrite','requestSave','dispatchPending','checkpoint','beginCheckpoint','freezeAttempt',
+        'dispatch','receiveExchange','sendExchange','elapsed','onSaveFrame','finishAttempt','settleConfirmedSave',
+        'beginRewardCommit','commitRewardCandidate','cancelRewardCommit','resolveRewardDomain','resolveRewardCommit',
+        'replacePlayerContext','prepareNewCharacter','preload','loadAll','loadFromMydata');
+    return {g,r,sent,notices,methods:reader.methods(savePath,names,g)};
 }
 function ready(f){
-    f.methods.installSettingsAuthorityBootstrap(metadata());
-    Object.assign(f.r,{允许存档:true,task_chains_progress:{主线:1}});
-    const so={data:{preserved:'original'},flush(){throw Error('unexpected physical write');}};
-    Object.assign(f.g,{SAVE_KEY:JSON.parse(source.read(savePath).text.match(/public static var SAVE_KEY:String = ("[^"]+")/)[1]),
-        getTimer:()=>0,savePhysicalStats:()=>({doSaveAll:0}),
-        saveApiStats:()=>({fullOrigin:{fullFromDurable:0}}),
-        ServerManager:{getInstance:()=>({sendServerMessage(){}})},FrameBroadcaster:{pushUiState(){}},
-        canWriteCurrentRootState:()=>true,getSO:()=>so,getSettingsAuthority:()=>null,
-        _settingsPackedProjection:null,_settingsPackedReceipt:null,_settingsFlushAttempt:null,
-        _fullSaveSerial:0,_dirtyGeneration:1,_rewardTiming:{},packGameState:()=>[{}]});
-    f.g.org.flashNight.neur={Server:{SaveSnapshotSchema:{validateGrowthData:()=>true}}};
-    return so;
+    const m=metadata();
+    assert.equal(f.methods.installSettingsAuthorityBootstrap(m),true);
+    f.g._settingsAuthorityNamespace=m.saveOwnerId+'|'+m.authorityEpoch;
+    f.g._settingsAuthority={sameOwner:()=>true,contextId:()=>m.contextId,ownerId:()=>m.saveOwnerId,
+        originDigest:()=>m.originNamespaceDigest,writeAdmission:()=> 'allowed',requiresSave:()=>false,
+        capture:()=>true,installRecovery(){},projection:()=>({stateToken:'s',canonical:'fixed'}),
+        stateToken:()=> 's',sample:x=>x,freezeReceipt:()=>null,confirmPacked(){}};
+    assert.equal(f.methods.canBeginCheckpoint(),true);
+}
+function respond(f,index,status,patch={}){
+    const {payload,reply}=f.sent[index];
+    const ok=status==='confirmed';
+    reply({...payload,task:'archive',success:ok,status,rev:ok?payload.baseRev+1:0,
+        grant:'3'.repeat(32),digest:ok?'A'.repeat(64):'',error:ok?'':'not_published',...patch});
+    f.methods.onSaveFrame();
 }
 const legacyRoot=fs.mkdtempSync(path.join(os.tmpdir(),'cfn499-old-'));
 try{
@@ -78,22 +105,47 @@ for(const field of ['protocol','canonicalSchema','receiptSchema','digestSchema',
         }
     });
 }
-check('ordinary_save_reward_create_delete_load_and_switch_have_no_early_effect',()=>{
-    const f=build(), before=JSON.stringify(f.r);
-    assert.equal(f.methods._doSaveAll('durable'),false);
-    assert.equal(f.methods.beginRewardCommit('op.blocked',null,null),false);
-    assert.equal(f.methods.deleteSlot(),false);assert.equal(f.methods.newCharacter(),false);
-    assert.equal(f.methods.replacePlayerContext('other',{},null),false);
-    assert.equal(f.methods.prepareNewCharacter(null,'new_character').success,false);
-    assert.equal(f.methods.loadAll(),false);assert.equal(f.methods.loadFromMydata({},'fixture'),false);
-    assert.equal(f.methods.registerSettingsDestination(metadata(),'other'),false);
-    assert.equal(JSON.stringify(f.r),before);
-    f.methods.preload();assert.equal(f.r._bootstrapFailed,'protocol_mismatch');
+check('missing_authority_denies_checkpoints_creation_load_and_admitted_transfer',()=>{
+    const {g,r,methods:m,sent}=build(), before=JSON.stringify(r);
+    assert.equal(m.canBeginCheckpoint(),false);
+    assert.equal(m.canBeginSettingsWrite(),false);
+    assert.equal(m.checkpoint('manual_save',{kind:'manual'}),'unavailable');
+    assert.equal(m.beginRewardCommit('op.blocked',null,null),false);
+    assert.equal(m.prepareNewCharacter({characterName:'未准入'}).error,'creation_not_admitted');
+    g._transfer={admission:bind('other')};
+    assert.equal(m.replacePlayerContext('other',{},null),false);
+    g._transfer=null;
+    g._store.rev=0;
+    assert.equal(m.prepareNewCharacter({characterName:'未授权'}).error,'settings_recovery_required');
+    g._store.rev=1;
+    g._bootstrapSnapshot={version:'3.0'};
+    assert.equal(m.loadAll(),false);assert.equal(m.loadFromMydata({},'fixture'),false);
+    assert.equal(m.registerSettingsDestination(metadata(),'other'),false);
+    assert.equal(JSON.stringify(r),before);
+    m.preload();assert.equal(r._bootstrapFailed,'save_binding_required');
+    assert.equal(g._protocol2Consumed,false);assert.equal(sent.length,0);
 });
-check('physical_flush_gate_rejects_without_touching_SO_or_statistics',()=>{
-    const f=build();let flushes=0;
-    assert.equal(f.methods.flushSO({flush(){flushes++;return true;}},'full'),false);
-    assert.equal(flushes,0);
+check('revoked_cart_request_stays_queued_until_readmission',()=>{
+    const f=build(),{g,methods:m,sent}=f;
+    m.requestSave('shop.cart_edit',true);
+    m.onSaveFrame();
+    assert.equal(sent.length,0);assert.equal(g._active,null);assert.equal(g._pending.immediate,true);
+    ready(f);m.onSaveFrame();
+    assert.equal(sent.length,1);assert.equal(sent[0].payload.op,'commit');
+    respond(f,0,'not_committed');
+    assert.equal(g._active,null);assert.equal(g._store.rev,1);assert.equal(g._pending,null);
+});
+check('a_contradictory_refusal_needs_an_exact_query_before_releasing_the_writer',()=>{
+    const f=build();ready(f);
+    const {g,methods:m,sent}=f;
+    m.requestSave('shop.cart_edit',true);m.onSaveFrame();
+    const original=sent[0].payload;
+    respond(f,0,'not_committed',{rev:original.baseRev+1,digest:'B'.repeat(64)});
+    assert.equal(g._active.phase,'unknown');assert.equal(g._store.rev,1);
+    g.now+=1200;m.onSaveFrame();
+    assert.equal(sent.length,2);assert.deepEqual(sent[1].payload,{...original,op:'query'});
+    respond(f,1,'not_committed');
+    assert.equal(g._active,null);assert.equal(g._store.rev,1);assert.equal(g._pending,null);
 });
 check('reconnection_preserves_pending_authority_and_revokes_writers',()=>{
     const f=build(), m=metadata();f.methods.installSettingsAuthorityBootstrap(m);
@@ -115,12 +167,14 @@ check('new_namespace_cannot_reuse_old_same_slot_authority',()=>{
     f.methods.installSettingsAuthorityBootstrap({...m,authorityEpoch:'vm.reconnected'});
     assert.equal(f.methods.settingsWriteAllowed(),false);
 });
-check('pending_reward_retry_cannot_reinstall_or_flush_after_capability_revocation',()=>{
-    const f=build(), c={operationId:'op.pending',phase:'pending',owner:f.r.存档系统,
-        savePath:f.r.savePath,role:f.r.角色名,after:{xp:40000000},so:{data:{xp:40000000}}};
-    f.g._rewardCandidate=c;const before=JSON.stringify(c.so.data);
-    assert.equal(f.methods.resolveRewardCommit(c.operationId),'pending');
-    assert.equal(f.g._rewardCandidate,c);assert.equal(JSON.stringify(c.so.data),before);
+check('reward_revoked_after_begin_restores_before_exposure_without_observer',()=>{
+    const f=build();ready(f);
+    const {g,methods:m,sent}=f,events=[];
+    assert.equal(m.beginRewardCommit('op.pending',committed=>{events.push(committed);return true;},{}),true);
+    m.beginSettingsAuthorityBootstrap();
+    assert.equal(m.commitRewardCandidate('op.pending','reward.stash_take',null,()=>events.push('done'),{}),'not_committed');
+    assert.equal(m.resolveRewardCommit('op.pending'),'not_committed');assert.deepEqual(events,[false]);
+    assert.equal(g._rewardCandidate,null);assert.equal(sent.length,0);
 });
 check('destinations_need_the_current_contract_and_origin',()=>{
     const f=build();f.methods.installSettingsAuthorityBootstrap(metadata());
@@ -129,39 +183,66 @@ check('destinations_need_the_current_contract_and_origin',()=>{
     assert.equal(f.methods.registerSettingsDestination({...dest,originNamespaceDigest:'b'.repeat(64)},dest.slot),false);
     assert.equal(f.methods.registerSettingsDestination({...dest,canonicalSchema:1},dest.slot),false);
 });
-check('pack_reentry_revokes_before_first_SO_mutation',()=>{
-    const f=build(),so=ready(f),before=JSON.stringify(so.data);
-    f.g.packGameState=()=>{f.methods.beginSettingsAuthorityBootstrap();return [{}];};
-    assert.equal(f.methods._doSaveAll('durable'),false);
-    assert.equal(JSON.stringify(so.data),before);
+check('capture_revocation_prevents_dispatch_and_defers_negative_callback',()=>{
+    const f=build();ready(f);
+    const {g,methods:m,sent}=f,events=[];
+    g.buildSnapshot=()=>{m.beginSettingsAuthorityBootstrap();return {version:'3.0'};};
+    assert.equal(m.checkpoint('manual_save',{kind:'manual',done:status=>events.push(status)}),'pending');
+    assert.equal(g._active.phase,'settling');assert.match(g._active.error,/capture_changed/);
+    assert.equal(sent.length,0);assert.deepEqual(events,[]);
+    m.onSaveFrame();m.onSaveFrame();
+    assert.equal(sent.length,0);assert.deepEqual(events,['not_committed']);assert.equal(g._store.rev,1);
 });
-check('reward_prepare_clone_reentry_does_not_create_or_expose_operation',()=>{
-    const f=build(),so=ready(f),before=JSON.stringify(so.data);
-    f.g.org.flashNight.gesh.object.PersistedSnapshot.cloneData=x=>{
-        f.methods.beginSettingsAuthorityBootstrap();return clone(x);};
-    assert.equal(f.methods.beginRewardCommit('op.before',null,null),false);
-    assert.equal(f.g._rewardCandidate,null);assert.equal(f.g._saveInFlight,false);
-    assert.equal(JSON.stringify(so.data),before);
+check('reward_capture_reentry_neither_publishes_nor_replays_the_candidate',()=>{
+    const f=build();ready(f);
+    const {g,methods:m,sent}=f,events=[];
+    assert.equal(m.beginRewardCommit('op.cut',committed=>{events.push(['settle',committed,!!g._active]);return true;},{}),true);
+    g._settingsAuthority.freezeReceipt=()=>{m.beginSettingsAuthorityBootstrap();return null;};
+    assert.equal(m.commitRewardCandidate('op.cut','reward.stash_take',null,
+        status=>events.push(['done',status,!!g._active]),{}),'pending');
+    assert.equal(m.resolveRewardCommit('op.cut'),'pending');assert.equal(sent.length,0);
+    assert.match(g._active.error,/capture_changed/);assert.deepEqual(events,[]);
+    m.onSaveFrame();m.onSaveFrame();
+    assert.equal(m.resolveRewardCommit('op.cut'),'not_committed');
+    assert.deepEqual(events,[['settle',false,true],['done','not_committed',false]]);
+    assert.equal(sent.length,0);assert.equal(g._store.rev,1);
 });
-check('reward_exposure_hook_revocation_keeps_unexposed_candidate',()=>{
-    const f=build(),so=ready(f),before=JSON.stringify(so.data);
-    const candidate={so,owner:f.r.存档系统,savePath:f.r.savePath,role:f.r.角色名,
-        before:clone(so.data),after:null,exposed:false};
-    f.g._rewardCandidate=candidate;
-    f.g._beforeRewardExposureHookForTests=()=>f.methods.beginSettingsAuthorityBootstrap();
-    assert.equal(f.methods._doSaveAll('durable'),false);
-    assert.equal(candidate.after,null);assert.equal(candidate.exposed,false);
-    assert.equal(JSON.stringify(so.data),before);
+check('unknown_reward_after_revocation_queries_the_same_bytes_and_settles_once',()=>{
+    const f=build();ready(f);
+    const {g,r,methods:m,sent}=f,events=[];
+    assert.equal(m.beginRewardCommit('op.reward',ok=>{events.push(['settle',ok]);return true;},{}),true);
+    assert.equal(m.commitRewardCandidate('op.reward','reward.stash_take',null,
+        (status,proof)=>events.push(['done',status,proof.operationId]),{}),'pending');
+    assert.equal(sent.length,1);
+    const source=sent[0].payload;
+    assert.equal(source.op,'commit');
+    m.beginSettingsAuthorityBootstrap();
+    respond(f,0,'confirmed',{saveId:'4'.repeat(32)});
+    assert.equal(g._active.phase,'unknown');
+    assert.equal(m.resolveRewardCommit('op.reward'),'pending');assert.deepEqual(events,[]);
+    assert.equal(m.cancelRewardCommit('op.reward'),false);
+    r.等级++;g.now+=1200;
+    m.onSaveFrame();
+    assert.equal(sent.length,2);assert.deepEqual(sent[1].payload,{...source,op:'query'});
+    respond(f,1,'confirmed');respond(f,0,'not_committed');
+    assert.equal(m.resolveRewardCommit('op.reward'),'committed');
+    assert.deepEqual(events,[['settle',true],['done','confirmed','op.reward']]);
+    assert.equal(g._store.rev,2);assert.equal(m.settingsWriteAllowed(),false);assert.equal(sent.length,2);
 });
-check('reward_retry_clone_reentry_preserves_pending_without_SO_mutation',()=>{
-    const f=build(),so=ready(f),before=JSON.stringify(so.data);
-    const candidate={so,owner:f.r.存档系统,savePath:f.r.savePath,role:f.r.角色名,
-        operationId:'op.pending',phase:'pending',after:{xp:40000000}};
-    f.g._rewardCandidate=candidate;
-    f.g.org.flashNight.gesh.object.PersistedSnapshot.cloneData=x=>{
-        f.methods.beginSettingsAuthorityBootstrap();return clone(x);};
-    assert.equal(f.methods.resolveRewardCommit(candidate.operationId),'pending');
-    assert.equal(f.g._rewardCandidate,candidate);assert.equal(JSON.stringify(so.data),before);
+check('wrong_live_owner_cannot_settle_the_original_settings_attempt',()=>{
+    const f=build();ready(f);
+    const {g,r,methods:m,sent}=f,events=[],owner=r.存档系统;
+    g._settingsAuthority.requiresSave=()=>true;
+    assert.equal(m.checkpoint('manual_save',{kind:'manual'}),'busy');
+    assert.equal(m.checkpoint('settings.apply',{kind:'settings'}),'invalid');
+    const patch='{"settings":"fixture"}';
+    assert.equal(m.checkpoint('settings.save',{kind:'settings',patch,operationId:'op.settings',
+        done:(status,proof)=>events.push([status,proof.operationId])}),'pending');
+    assert.equal(sent.length,1);assert.equal(sent[0].payload.patch,patch);
+    r.存档系统={};respond(f,0,'confirmed');
+    assert.equal(g._store.rev,1);assert.deepEqual(events,[]);
+    r.存档系统=owner;m.onSaveFrame();
+    assert.equal(g._store.rev,2);assert.deepEqual(events,[['confirmed','op.settings']]);
 });
 check('empty_or_malformed_identity_fields_cannot_obtain_admission',()=>{
     for(const patch of [
@@ -173,36 +254,22 @@ check('empty_or_malformed_identity_fields_cannot_obtain_admission',()=>{
         assert.equal(f.methods.settingsWriteAllowed(),false);
     }
 });
-check('getSO_reentry_revocation_blocks_clear_and_shop_memory_mutations',()=>{
-    for(const kind of ['deleteSlot','preloadDeleted','saveShopCart','saveShopPurchased']){
-        const f=build(),so=ready(f),before=JSON.stringify(so.data);
-        let clears=0;
-        so.clear=()=>{clears++;so.data={};};
-        f.g.Cf6SoldierLootRules={prepareLegacyReplacement:()=>true};
-        f.g.clearPrefetch=()=>{};
-        f.g.ensureShopNode=d=>{if(!d[f.g.SAVE_KEY])d[f.g.SAVE_KEY]={};if(!d[f.g.SAVE_KEY].shop)d[f.g.SAVE_KEY].shop={};};
-        f.g.getSO=()=>{f.methods.beginSettingsAuthorityBootstrap();return so;};
-        if(kind==='deleteSlot'){
-            assert.equal(f.methods.deleteSlot(),false);
-        }else if(kind==='preloadDeleted'){
-            f.g._protocol2Consumed=false;
-            f.g._drugLoadoutMigrationSlot=f.r.savePath;
-            f.r._launcherSaveDecision='deleted';
-            f.methods.preload();
-            assert.equal(f.r._bootstrapFailed,'protocol_mismatch');
-        }else if(kind==='saveShopCart'){
-            f.r.商城购物车=['item1'];
-            f.methods.saveShopCart();
-        }else{
-            f.r.商城已购买物品=['item2'];
-            f.methods.saveShopPurchased();
-        }
-        assert.equal(clears,0,kind+' must not clear SO after revocation');
-        assert.equal(JSON.stringify(so.data),before,kind+' must not mutate SO data after revocation');
-    }
+check('revoked_bootstrap_does_not_consume_pending_role_or_restore_deleted_slot',()=>{
+    const f=build();ready(f);
+    const {g,r,methods:m,sent}=f;
+    r._launcherSaveDecision='deleted';r._launcherSnapshot={version:'3.0'};r._launcherSnapshotSource='json';
+    m.beginSettingsAuthorityBootstrap();m.preload();
+    assert.equal(r._bootstrapFailed,'save_binding_required');assert.equal(g._protocol2Consumed,false);
+    assert.equal(r._launcherSaveDecision,'deleted');assert.equal(r.mydata,undefined);
+    assert.equal(m.installSettingsAuthorityBootstrap(metadata()),true);m.preload();
+    assert.equal(r._bootstrapFailed,'invalid_role_snapshot');assert.equal(r.mydata,undefined);
+    assert.equal(sent.length,0);
+});
+check('direct_physical_save_and_slot_delete_entrypoints_remain_retired',()=>{
+    assert.doesNotMatch(managerSource,/\bfunction\s+(?:flushSO|getSO|_doSaveAll|deleteSlot|saveShopCart|saveShopPurchased)\s*\(/);
 });
 const evidence={schema:'cfn499.protocol-source.v1',baseline,passed:results.length,failed:0,results,
-    boundary:'Actual production AS2 functions executed by Node; no AVM1, physical SOL or CS6 claim.',
+    boundary:'Production AS2 methods in Node, synthetic settings projection, role data and in-memory transport. No CS6 or Host persistence evidence.',
     sources:[...new Map(source.evidence.map(x=>[JSON.stringify(x),x])).values()]};
 const out=process.argv.indexOf('--json');if(out>=0)fs.writeFileSync(path.resolve(process.argv[out+1]),JSON.stringify(evidence,null,2)+'\n');
 console.log(JSON.stringify(out>=0?{passed:evidence.passed,failed:0,boundary:evidence.boundary}:evidence,null,2));

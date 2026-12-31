@@ -7,16 +7,26 @@ const os=require('os');
 const path=require('path');
 const crypto=require('crypto');
 const {execFileSync}=require('child_process');
+const {sample,write}=require('../stage-intro-live-e2e/bookrun-fixture');
+const Saves=require('../cf7-agent/lib/harness-save-files');
+const checkpoint=require('../workbench-live-e2e/lib/json-checkpoint-fixture');
+const Book=require('../stage-intro-live-e2e/bookrun-guard');
 const api=require('./native-sample');
 const plan=require('./native-cases.json');
 const c=plan.cases[0];
 const w=(frame,extra={})=>Object.assign({frame,slot:'cf7_agent_test',scene:{stageName:c.stage},
   wave:{subStage:4,index:0,committed:0},hero:{present:true,x:400,z:561},units:[],dialogue:{active:false}},extra);
 function fixture(t) {
-  const root=fs.mkdtempSync(path.join(os.tmpdir(),'cfn464-native-'));fs.mkdirSync(path.join(root,'saves'));
-  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));return root;
+  const parent=fs.realpathSync.native(os.tmpdir()),root=fs.mkdtempSync(path.join(parent,'cfn464-native-'));
+  fs.mkdirSync(path.join(root,'saves'));
+  t.after(()=>{
+    assert.equal(path.dirname(fs.realpathSync.native(root)),parent);
+    assert(path.basename(root).startsWith('cfn464-native-'));
+    fs.rmSync(root,{recursive:true});
+  });
+  return root;
 }
-function saveBook(root,slot,origin) {fs.writeFileSync(path.join(root,'saves',slot+'.json'),JSON.stringify({ext:{bookRun:{slot,originSlot:origin}}}));}
+function overwriteBook(file,slot,origin) {write(file,JSON.stringify({ext:{bookRun:{slot,originSlot:origin}}}));}
 
 test('default plan has the five requested categories and no executable preparation escape',()=>{
   assert.equal(api.validatePlan(plan),plan);assert.equal(plan.cases.length,5);
@@ -26,29 +36,65 @@ test('only isolated seed namespace is accepted; player/path aliases fail',()=>{
   api.assertAgentSlot('cf7_agent_c464_seed');
   for(const slot of ['player1','cf7_agent_','../cf7_agent_x','bookrun_1','cf7_agent_a/b']) assert.throws(()=>api.assertAgentSlot(slot));
 });
+test('the sample digest and prepared role come from the exact same source',t=>{
+  const root=fixture(t),slot='cf7_agent_source';
+  const input={version:'3.0',0:['Name',0,30,...Array(11).fill(null)],inventory:{},tasks:{},pets:{},shop:{},ext:{}};
+  Saves.publishClone(root,slot,input);
+  const {seed,bytes}=Saves.verifyCloneSeed(root,slot);
+  const first=api.readSampleSeed(root,slot);
+  assert.deepEqual(first.evidence,{slot,sha256:seed.toLowerCase(),source:'saves/'+slot+'.json'});
+  const base=Saves.slotsRoot(root),originals=path.join(base,'.legacy-originals',slot);
+  const stamp=Saves.cloneSeedStamp(seed);
+  write(path.join(originals,seed+'.bak'),bytes);
+  write(path.join(originals,stamp+'.json'),Saves.cloneSeedIndex(seed));
+  input[0][2]=90;
+  const current=checkpoint(slot,{...input,ext:{settingsReceipt:{v:1}}},{legacyStamp:stamp});
+  const head=path.join(base,slot+'.json');
+  write(head,current.raw);
+  const sampleSeed=api.readSampleSeed(root,slot);
+  assert.deepEqual(sampleSeed.evidence,{slot,sha256:crypto.createHash('sha256').update(current.raw).digest('hex'),
+    source:'saves/slots-v1/'+slot+'.json'});
+  assert.deepEqual(sampleSeed.data,input);
+  const target='cf7_agent_sample';
+  Saves.publishClone(root,target,sampleSeed.data);
+  assert.deepEqual(Saves.verifyCloneSeed(root,target).data,input);
+  assert.throws(()=>Saves.publishClone(root,target,sampleSeed.data),/already exists/);
+  assert.deepEqual(fs.readFileSync(head),current.raw);
+  assert.deepEqual(fs.readFileSync(path.join(root,'saves',slot+'.json')),bytes);
+  fs.unlinkSync(head);
+  assert.throws(()=>api.readSampleSeed(root,slot),/Missing bound primary/);
+});
+test('an old child path cannot authorize a sample even when it has valid bytes',t=>{
+  const f=sample(t),allowed=new Set();
+  fs.renameSync(f.file(f.slot),path.join(f.root,'saves',f.slot+'.json'));
+  assert.throws(()=>api.verifySlot(f.root,f.slot,f.origin,allowed,f.admitted),/Cannot prove/);
+  assert.equal(allowed.size,0);
+});
 test('bookrun requires exact current isolated origin, not a broad prefix exemption',t=>{
-  const root=fixture(t),allowed=new Set();
-  saveBook(root,'bookrun_ok','cf7_agent_test');saveBook(root,'bookrun_other','cf7_agent_other');
-  assert.equal(api.verifySlot(root,'bookrun_ok','cf7_agent_test',allowed).kind,'existing_bookrun_derivation');
-  assert.deepEqual([...allowed],['bookrun_ok']);
-  assert.throws(()=>api.verifySlot(root,'bookrun_other','cf7_agent_test',allowed),/Foreign bookrun/);
-  assert.throws(()=>api.verifySlot(root,'player1','cf7_agent_test',allowed),/Foreign slot/);
-  assert.throws(()=>api.verifySlot(root,'bookrun_absent','cf7_agent_test',allowed),/Cannot prove/);
+  const f=sample(t),{root,slot,origin,admitted}=f,allowed=new Set();
+  const foreign='bookrun_'+'f'.repeat(24);
+  fs.writeFileSync(f.file(foreign),checkpoint(foreign,
+    {ext:{bookRun:{...f.run,slot:foreign,originSlot:'cf7_agent_other'}}},{saveId:'c'.repeat(32)}).raw);
+  assert.equal(api.verifySlot(root,slot,origin,allowed,admitted).kind,'existing_bookrun_derivation');
+  assert.deepEqual([...allowed],[slot]);
+  assert.throws(()=>api.verifySlot(root,foreign,origin,allowed,admitted),/Foreign bookrun/);
+  assert.throws(()=>api.verifySlot(root,'player1',origin,allowed,admitted),/Foreign slot/);
+  assert.throws(()=>api.verifySlot(root,'bookrun_'+'b'.repeat(24),origin,allowed,admitted),/Cannot prove/);
+  assert.throws(()=>api.verifySlot(root,slot,origin,allowed,{...admitted,saveId:'0'.repeat(32)}),/identity/);
 });
 test('existing protected files cannot be changed even if they are bookrun files',t=>{
   const root=fixture(t),p=path.join(root,'saves','bookrun_old.json');
-  saveBook(root,'bookrun_old','cf7_agent_test');
+  overwriteBook(p,'bookrun_old','cf7_agent_test');
   const b={projectRoot:root,files:{[p]:{sha256:'a',size:3}}};
   const r=api.verifyProtectedFiles(b,{files:{[p]:{sha256:'b',size:3}}},new Map([['bookrun_old','cf7_agent_test']]));
   assert.equal(r.ok,false);assert.equal(r.violations[0].type,'modified');
 });
 test('new derived book file allowed only with in-run ownership plus durable exact origin proof',t=>{
-  const root=fixture(t),slot='bookrun_owned';saveBook(root,slot,'cf7_agent_test');
-  const p=path.join(root,'saves',slot+'.json'),b={projectRoot:root,files:{}},after={files:{[p]:{sha256:'now',size:3}}};
-  assert.equal(api.verifyProtectedFiles(b,after,new Map()).ok,false);
-  assert.equal(api.verifyProtectedFiles(b,after,new Map([[slot,'cf7_agent_test']])).ok,true);
-  saveBook(root,slot,'cf7_agent_foreign');
-  assert.equal(api.verifyProtectedFiles(b,after,new Map([[slot,'cf7_agent_test']])).ok,false);
+  const f=sample(t);
+  assert.equal(api.verifyProtectedFiles(f.before,Book.capture(f.root),new Map(),f.proof,f.clones).ok,false);
+  assert.equal(f.verify().ok,true);
+  overwriteBook(f.file(f.slot),f.slot,'cf7_agent_foreign');
+  assert.equal(f.verify().ok,false);
 });
 test('new ordinary player save is a guard violation',()=>{
   const r=api.verifyProtectedFiles({projectRoot:'.',files:{}},{files:{'saves/player1.json':{sha256:'x',size:1}}},new Map());
@@ -128,7 +174,7 @@ test('bookrun exits through observed bookshelf return, and only then admits orig
       {ref:'return',data:{'action-cmd':'return'}}]}),
     webAct:async a=>{calls.push('click:'+a.ref);if(a.ref==='return')returned=true;return {success:true};}
   };
-  const snapshot=async()=>({slot:returned?'cf7_agent_test':'bookrun_exact',worldPresent:true,hero:{present:true}});
+  const snapshot=async()=>({slot:returned?'cf7_agent_test':'bookrun_0123456789abcdef01234567',worldPresent:true,hero:{present:true}});
   const receipt=await api.returnToOrigin(orch,snapshot,'cf7_agent_test',book);
   assert.equal(receipt.to,'cf7_agent_test');
   assert.deepEqual(calls,['release_all','panel:map','click:map-return','click:return']);
@@ -144,7 +190,7 @@ test('automatic bookshelf return is accepted only after exact origin world is ob
   const orch={worldAct:async()=>({ok:true}),panelOpen:async a=>{calls.push(a.panel);return {success:true};},
     webSnapshot:async()=>({elements:[{ref:'map',id:'map-return-base'}]}),
     webAct:async a=>{assert.equal(a.ref,'map');returned=true;return {success:true};}};
-  const r=await api.returnToOrigin(orch,async()=>({slot:returned?'cf7_agent_test':'bookrun_ok',worldPresent:true,hero:{present:true}}),'cf7_agent_test',book);
+  const r=await api.returnToOrigin(orch,async()=>({slot:returned?'cf7_agent_test':'bookrun_0123456789abcdef01234567',worldPresent:true,hero:{present:true}}),'cf7_agent_test',book);
   assert.equal(r.clickedReturn,false);assert.equal(r.to,'cf7_agent_test');assert.deepEqual(calls,['map']);
 });
 test('required dialogue evidence cannot pass when Host-local last advance is unobserved',()=>{
@@ -171,35 +217,29 @@ test('ordinary navigation consumes actual door.y and replaces sticky attack mask
   assert.ok(!calls.some(x=>x.act==='hold_keys'));
 });
 test('CF6 checkpoint additions require exact path, payload hash and owned enrollment',t=>{
-  const root=fixture(t),slot='bookrun_'+'a'.repeat(24),origin='cf7_agent_test';
-  const enrollment={slot,originSlot:origin,bookId:'cf6-sting',routeId:'type61',seed:99,planSeed:5,startedAt:123};
-  saveBook(root,slot,origin);
-  const p=path.join(root,'saves','book-checkpoints',slot,'A06.ckpt');fs.mkdirSync(path.dirname(p),{recursive:true});
+  const f=sample(t),{root,slot,run:enrollment}=f;
+  const p=path.join(f.saves,'book-checkpoints',slot,'A06.ckpt');fs.mkdirSync(path.dirname(p),{recursive:true});
   const payload=Buffer.from(JSON.stringify({snapshot:{ext:{bookRun:enrollment}},entry:{v:1,mapId:'A06'}}));
   const header=crypto.createHash('sha256').update(payload).digest('hex').toUpperCase()+'\n';
   fs.writeFileSync(p,Buffer.concat([Buffer.from(header),payload]));
-  const b={projectRoot:root,files:{}},after={files:{[p]:{sha256:'filehash',size:payload.length+65}}};
-  const origins=new Map([[slot,origin]]),proofs=new Map([[slot,{enrollment,proofSha256:'enrollment-file-hash'}]]);
-  assert.equal(api.verifyProtectedFiles(b,after,origins,proofs).ok,true);
+  assert.equal(f.verify().ok,true);
+  const legacy=path.join(root,'saves','book-checkpoints',slot,'A06.ckpt');
+  write(legacy,fs.readFileSync(p));assert.equal(f.verify().ok,false);fs.unlinkSync(legacy);
   fs.writeFileSync(p,Buffer.concat([Buffer.from('0'.repeat(64)+'\n'),payload]));
-  const r=api.verifyProtectedFiles(b,after,origins,proofs);assert.equal(r.ok,false);assert.equal(r.violations[0].type,'checkpoint_digest');
+  const r=f.verify();assert.equal(r.ok,false);assert.equal(r.violations[0].type,'checkpoint_digest');
 });
 test('retired owned book tombstone needs archived origin and a matching origin settlement receipt',t=>{
-  const root=fixture(t),slot='bookrun_'+'b'.repeat(24),origin='cf7_agent_test';
-  const enrollment={slot,originSlot:origin};const p=path.join(root,'saves',slot+'.tombstone');
-  fs.writeFileSync(p,JSON.stringify({deletedAt:'2026-12-17T00:00:00Z'}));
-  fs.writeFileSync(path.join(root,'saves',origin+'.json'),JSON.stringify({ext:{bookshelf:{active:null,lastRun:slot}}}));
-  const b={projectRoot:root,files:{}},after={files:{[p]:{sha256:'tomb',size:10}}},origins=new Map([[slot,origin]]);
-  assert.equal(api.verifyProtectedFiles(b,after,origins).ok,false);
-  const proofs=new Map([[slot,{enrollment,proofSha256:'old-book-hash'}]]);
-  assert.equal(api.verifyProtectedFiles(b,after,origins,proofs).ok,true);
-  fs.writeFileSync(path.join(root,'saves',origin+'.json'),JSON.stringify({ext:{bookshelf:{active:{},lastRun:slot}}}));
-  assert.equal(api.verifyProtectedFiles(b,after,origins,proofs).ok,false);
+  const f=sample(t);
+  f.retire();
+  assert.equal(api.verifyProtectedFiles(f.before,Book.capture(f.root),f.owners,new Map(),f.clones).ok,false);
+  assert.equal(f.verify().ok,true);
+  fs.writeFileSync(f.marker,JSON.stringify({deletedAt:'2026-12-17T00:00:00Z'}));
+  assert.equal(f.verify().ok,false);
 });
 test('book provenance hashes the exact immutable read, even if live save changes later',t=>{
-  const root=fixture(t),slot='bookrun_proof';saveBook(root,slot,'cf7_agent_test');
-  const proof=api.verifySlot(root,slot,'cf7_agent_test',new Set());
-  saveBook(root,slot,'cf7_agent_other');
+  const {root,slot,origin,admitted,file}=sample(t);
+  const proof=api.verifySlot(root,slot,origin,new Set(),admitted);
+  overwriteBook(file(slot),slot,'cf7_agent_other');
   assert.equal(crypto.createHash('sha256').update(proof.archiveBytes).digest('hex'),proof.proofSha256);
   assert.equal(JSON.parse(proof.archiveBytes).ext.bookRun.originSlot,'cf7_agent_test');
   assert.ok(!JSON.stringify(proof).includes('archiveBytes'));

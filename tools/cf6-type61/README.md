@@ -140,7 +140,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-cf6-soldier-loot
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-cf6-fixed-chapter-tests.ps1
 ```
 
-跨进程验证先用 `run-cf6-soldier-loot-cold-tests.ps1` 编译隔离网络探针，再由 `loot-cold-server.js` 与 `run-loot-cold-read.ps1` 使用本轮随机槽运行。14 个独立播放器覆盖长枪、双枪、未掉落、首枪保底、未拾离场，以及旧 v2 读取、迁移和 v3 冷读。探针以本地 MovieClip 传递真实生成的拾取参数，经普通拾取和物理 SOL 验证资产。真实 RSL 地面元件另由 `run-cf6-soldier-loot-tests.ps1` 验证。可用 `-CandidateRoot` 绑定本仓 `tmp/runtime-candidates/v2` 的直接子候选以使用其 Core 存储环境，报告记录实际 Core 和探针哈希。
+固定章节测试默认使用完整的原生宿主。如果 CS6 在压缩时内存不足，先在同一工作树发布与当前源码匹配的三部加载模块，再给 `run-cf6-fixed-chapter-tests.ps1` 加 `-UseSharedModules`。保留原生素材和全部章节断言，先加载 resident 和 shared，再在原测试帧引用 boot 清单中的非入口类。这样章节地图、经济和载具规则都能加载，同时跳过游戏入口。归档模块回执和原始日志，核对 `Native libraries ready: function` 出现在唯一的章节测试块之前。
+
+跨进程拾取回归只读写本轮合成 JSON。在仓库根目录创建一个空的隔离证据目录，令 $evidence 指向其绝对路径。把 `{"phase":"ready"}` 写入该目录的 `request.json`。在单独终端执行 `node tools/cf6-type61/loot-cold-server.js "$evidence"`，等 `server-ready` 出现并核对本次 PID。仅使用本机回环地址。若端口已占用，排查并退出当前测试。
+
+1. 执行 `scripts/run-cf6-soldier-loot-cold-tests.ps1` 编译网络探针。ready 只表示探针已连通。按仓库编译规则关闭本轮测试宿主，保持回环服务在线。
+2. 在支持候选 Core 的 PowerShell 中执行 `tools/cf6-type61/run-loot-cold-read.ps1 -EvidenceRoot "$evidence" -CandidateRoot "$candidate"`。$candidate 必须是本仓 `tmp/runtime-candidates/v2` 下已核验的直接子候选。完成后结束本轮回环服务并保存 `report.json`、探针及 Core 哈希。
+3. 核对 14 个独立播放器进程，覆盖长枪、双枪、未掉落、首枪保底、未拾离场，以及 v2 写入和读取、迁移、v3 冷读。探针用本地 MovieClip 传递真实拾取参数，手动交付存档回执，新进程读取前一进程生成的原始 JSON。生产 Host 的条件提交和历史恢复需另验。真实 RSL 地面元件另由 `scripts/run-cf6-soldier-loot-tests.ps1` 验证。
 
 2026-11-07用户完成候选试玩并授权合并上游、提交、部署与推送。正式部署状态以runtime manifest及consensus为准。缴获提示在Host沿用精确来源`cf6_type61`；未登记来源仍拒绝，不扩大到任意来源。中级插件箱预检没有可用选项时保留原库存对象和箱子，面板只在需要写入时进入保存通道。
 

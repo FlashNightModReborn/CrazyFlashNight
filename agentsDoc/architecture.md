@@ -136,27 +136,12 @@ Three r180 与基础 C GLB 从本地 Web 资源按需加载，和军阀三维依
   - `RightContextSlotOwner` 投影给 RightContext 与 SafeExit；
     透明 `CompositeBounds` 只负责合成范围，不拥有命中
   - 启动前存档决议与 Protocol 2
-- 当前存档 authority 边界：
+- 当前存档权威边界
 
-  - Launcher 拥有启动期 SOL / shadow 快照选择权、文件保管、修复与外部编辑入口；
-    这不是运行期领域事务权威
-  - 启动前门进一步拆分物理 `slotKey`、玩家可改且允许重名的 `displayName` 与 AS2 存档内 `characterName`；
-    Host 只保管前两者的启动期元数据，不把显示名当文件路径。
-    建角的 `displayNameCustomized=false` 与空 rename 都删除 override、恢复长期跟随角色名
-  - 新建 / 重建的 Web 草稿由 AS2 按实时理发店及服装目录复核；
-    `SharedObject.flush() === true` 是 durable 唯一本地存档终点，Launcher shadow 和重建备份都不代签它
-  - 原槽重建先备份已验证的旧副本，再把本次建角调用编号写入 tombstone。
-    仅有删除标记时可以直接准备重建。
-    只有匹配的建角落盘回执、已变化的 SOL 和匹配的角色数据才能生成新副本并解除保护。
-    重启后的列表会继续核验已收到落盘回执的槽位。
-    普通删除与清理都保留 tombstone，清理残留副本也保留显示名。
-  - 运行期玩家状态仍由 AS2 `_root.*` 业务对象裁决并组装 `mydata`，写入 SOL 后再把整份 shadow 推给 Launcher；
-    `ArchiveTask` 当前没有领域 revision、CAS、幂等命令账本或多聚合事务
-  - valid legacy SOL 在 Resolver 命中 `Snapshot(source=sol)` 时，会被同步 seed 到当前运行根的 `saves/{slot}.json`
-  - Bootstrap `list/load/load_raw` 只对标准 10 槽做 legacy 预热；
-    自定义 legacy 槽不自动继承
-  - `resources/` 与 `CrazyFlashNight/` 是两套物理隔离运行根；
-    启动快照决议、shadow 文件、legacy SOL 搜索和删除都不跨根
+  - Launcher 负责选择和保管 `saves/slots-v1/<slot>.json`。AS2 持有运行中的 `_root.*` 业务状态，校验建角草稿、处理资产变更，并由 `SaveSnapshotBuilder` 生成与运行态断开引用的业务快照。存档元数据 `_store` 由 Host 管理。
+  - 前门区分物理 `slotKey`、可重名的 `displayName` 与存档中的 `characterName`。显示名不参与路径计算。建角时 `displayNameCustomized=false` 或将名称改为空串，均恢复跟随角色名。
+  - Host 打开槽位后，运行期写入携带 `slot / saveId / baseRev / grant` 和本次提交身份。`ArchiveTask` 处理 `archive/commit` 与 `archive/query`。确认须对应原请求、新修订号和有效回执。丢包或结果不明时只查原单，不重放业务。
+  - 建角、重建与换档必须分别验证目标及当前绑定。建角拿到确认后才能继续入场，入场失败不得重复创建。删除写成当前槽的一次新修订，显式重建会更换 `saveId`。
 
 - `launcher/README.md` 是该子系统的 source of truth
 
@@ -608,10 +593,8 @@ AS2 `MapFactsSampler → MapDomainBridge` 只提供窄事实并在执行前复�
 
 ### Save Snapshot / File-Custody Boundary
 
-- Launcher 的 shadow 文件保管与启动快照候选固定落在 `<projectRoot>/saves/`；
-  哪个根启动 launcher，就只读取和维护哪个根的文件
-- legacy SOL 定位只在当前运行根对应的 SharedObject 子树内进行，探测顺序为 `.swf` → `.exe` → 当前根 root-scoped fallback
-- `reset` / `rebuild` / legacy SOL 删除都只影响当前运行根，不承担跨根合并或恢复职责
+- `JsonSaveStore` 在当前安装根的 `saves/slots-v1/` 维护每槽一份现行 JSON，历史副本存于 `saves/slots-v1/.history/<slot>/`。同一身份恢复会追加修订，跨身份恢复会生成新 `saveId`。导入或恢复后的旧业务回执不能证明新身份的操作。
+- `LegacySaveImporter` 在首次迁移时只读检查已知旧 JSON、SOL 和交接记录。预览、旧源备份、冲突检查与正式发布分开处理。当前档案成立后按 JSON 读取，不在游戏中回读或双写 SOL。
 
 ### Launcher Host ↔ WebView2
 
@@ -672,7 +655,7 @@ AS2 `MapFactsSampler → MapDomainBridge` 只提供窄事实并在执行前复�
   持久 `RewardInbox` 保存不可变待领取批次；
   尚未进入 Loot 的缓存 authority 会在新批次追加后按 durable revision 重建，已经打开的 authority 保持 identity 稳定。
   `reward_inbox` 单领/批领在 v1 feature 内至多维护一个 durable `activeClaimRoot` 与一个 terminal tombstone；
-  root intent、可重绑定 child descriptor 和 cursor 必须在首个 destination/source effect 前 strict flush，重启后由 exact discovery/query 恢复。
+  首次产生目的地或来源变更前，先确认根意图、可重绑定的子操作描述和游标。各步骤依次等待检查点结果。结果未知时只查原单，明确拒绝则恢复已确认的前缀，重启后按原操作恢复。
   Host/Web 不拥有终态，也不得从 grid/revision/remaining/freshness 推断未知写；
   terminal 消费确认仅幂等标记 discovery，不删除 tombstone。
   领取复用顶层 Loot renderer，但 `reward_inbox` 与地图/关卡 Loot authority 分离；

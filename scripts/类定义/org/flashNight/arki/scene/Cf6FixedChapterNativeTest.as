@@ -13,7 +13,8 @@ import org.flashNight.gesh.depth.DepthManager;
 import org.flashNight.gesh.object.ObjectUtil;
 import org.flashNight.gesh.xml.LoadXml.EnemyPropertiesLoader;
 import org.flashNight.neur.Event.EventDispatcher;
-import org.flashNight.neur.Server.SaveManager;
+import org.flashNight.neur.Server.test.ArchiveFixture;
+import org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture;
 import org.flashNight.naki.RandomNumberEngine.LinearCongruentialEngine;
 
 /** Actual chapter JSON, actor initializer, collision renderer and spawn consumers.
@@ -25,6 +26,7 @@ class org.flashNight.arki.scene.Cf6FixedChapterNativeTest {
     private static var wave:WaveSpawner,info:StageInfo,propsReady:Boolean,finished:Boolean,phaseDeath:Boolean;
     private static var total:Number,bossTotal:Number,lastSupport:Number,bossExpected:Number;
     private static var samples:Array,lastFrameTime:Number,warningPeak:Number,slot:String;
+    private static var archive:Object,admission:Object;
     private static var nativeInitializer:Function,nativeAttach:Function,lifeTasks:Array,deathDone:Boolean;
     private static var geometry:Object,perfActors:Number,chapterCollision:MovieClip;
     // Test-only instrumentation on the real ten active actors, removed with the room.
@@ -87,7 +89,8 @@ class org.flashNight.arki.scene.Cf6FixedChapterNativeTest {
         _root.收集品栏={材料:new DictCollection(null),情报:new InformationCollection(null)};
         _root._saveExt={bookRun:{bookId:"cf6-sting",routeId:"type61",slot:slot,seed:761,startedAt:93,planSeed:93,outcome:"active"}};
         // Native actor and world drop integration. The cold probe verifies physical saves separately.
-        SaveManager.getInstance()._configureSaveFlowForTest({flushResult:true,saveInFlight:false});
+        admission=LegacySettingsAdmissionFixture.begin();
+        archive=ArchiveFixture.begin();
         RewardInboxService.resetForTests();
     }
     private static function beginMap():Void {
@@ -314,6 +317,7 @@ class org.flashNight.arki.scene.Cf6FixedChapterNativeTest {
             var count:Number=manager.getCount();
             lootActor.dispatcher.publish("kill",lootActor);
             check(manager.getCount()===count,"duplicate native kill cannot add another pickup");
+            check(archive.count===0 && archive.packs===0,"native death reserves no archive writes");
             trace("[CF6_CHAPTER_DEATH] actual shield break then native kill, full G1111 and ammo on ground");
             beginBoss();return;
         }
@@ -410,7 +414,10 @@ class org.flashNight.arki.scene.Cf6FixedChapterNativeTest {
         check(total==158,"all158 actual chapter identities observed; got "+total);
         if(driver!=null)driver.removeMovieClip();if(world!=null)world.removeMovieClip();
         var service:Object=Cf6SoldierLoot;if(service.watcher!=null)delete service.watcher.onEnterFrame;
-        if(slot!=null)SharedObject.getLocal(slot).clear();
+        try {if(archive!=null)ArchiveFixture.end(archive);} finally {
+            if(admission!=null)LegacySettingsAdmissionFixture.end(admission);
+            archive=null;admission=null;
+        }
         trace("Cf6FixedChapterNativeTest: "+passed+" passed, "+failed+" failed; "+total+" chapter actors, 12 authored maps");
         if(failed>0)trace("[TEST_FAIL] Cf6FixedChapterNativeTest suite failed");
         trace("FocusedTestRunId cf6-fixed-chapter Complete: "+_root.cf6ChapterRunId);

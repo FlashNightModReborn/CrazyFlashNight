@@ -1,16 +1,16 @@
 {
   "schema": "cf7.save-api-migration.callsites.v1",
-  "title": "SaveManager API 分层 R1 — Slice 0 调用点基线 manifest",
+  "title": "SaveManager 存档 API 调用与标脏迁移清单",
   "frozenAt": "2026-09-04",
   "authority": {
     "adjudication": "docs/裁决存档/SaveManager-API分层路线-2026-09-04.md（原始裁决归档；当前 XFL 生产归属覆盖历史 live 推断，见 publicationScope）",
-    "callsiteInventory": "本 manifest callsites/canonicalMarkDirty/outOfScope 为当前清单；Slice 0 的 tmp/callsites.md 只属历史封包，不是恢复前置。",
-    "xflEvidence": "callsites.sourcePath/line/frame 指定的版本化 XFL CDATA 为源码依据；check-published-scripts.py 校验实际发布帧脚本。",
+    "callsiteInventory": "按函数、时间轴、实参、消费方式和出现次数核验。line 仅供定位。legacyApiRegistry 和 baseline 记录迁移前来源，不代表现存协议。",
+    "xflEvidence": "以版本化 XFL 脚本 CDATA 为源码依据。删除的主库副本仅保存来源，历史 SWF 不代表当前源码。",
     "publicationScope": "docs/R1存盘API迁移收尾-2026-09-05.md（2026-09-05 对交接 commit 4ae00a176265b7d00ea38364d545d29cbe601efa 工作树实际入口复核）"
   },
   "baseline": {
-    "headCommit": "cbb018da95f078c3ac68fed9dff20c2b535140a1",
-    "lineNumberNote": "本 manifest 全部行号以 headCommit 及当前 R1 迁移工作树为准。历次已确认漂移（均为行号漂移，数量不变）：相对 callsites.md 封包基线 776db2ae26——A3 PlayerAssetTransaction.as 422→440（专项 A① K 店 durable fence 已合入 HEAD，flushStrongSaveNow 位于 :196）、D2 商城系统_WebView.as 721→749。相对 af69c795c3（2026-09-04 步骤 10 开工前校准时发现，K店 batch/openMany 两列车合入所致）——A4 ItemUseService.as 597→788、D1 商城系统_WebView.as 199→216、D2.requestSave 750→782、D2.markDirty 749→781；四项经 check-callsites.js 报「未命中 / 不在 manifest」后逐一定位，扫描计数与 manifest counts 全项一致，无任何调用点增删。 2026-09-05 现场反馈增量：Reward 分段与 ItemUse 合并仅引起 A2/A4 wrapper 行号漂移，调用点和 reason 不变。 合并上游 bbdb1fac1d：军阀返回基地路径使 A6 行号 523→531；A4 保留本轮合并结果后的 832，不退回上游旧值 788。 同文件已有 markDirty 仅随上游插入漂移 1345→1353，无新增调用。 2026-09-08 整形迁移同步 A1/B2/E6 行号；另按当前 HEAD 校正地图撤退合入后 A6 与 StageRunSession canonical dirty 的既有行号漂移，调用数量和语义不变。 2026-10-13：对六组 API/reason/返回消费及副作用顺序逐项核对后校正坐标；另登记 v2 共享设置保存点及 Garage/Gym 冻结 owner 的保存边界，见 docs/焦点输入与持久化修复施工-2026-10-13.md。 2026-10-21（CF6 施工工作树，开工源码333299f9）：校准本章已有U6.1换槽边界163→197、U6.2 167→214、U6.3 208→255、U6.4 201→248，并同步BookRunService终局canonical markDirty记录197→235。逐项核对API、reason、返回消费或终局字段写入顺序，调用点和计数不变。开工已有的A1/B1、SkillLoadoutService/StageRunSession行号漂移，以及LeeSkillLoadout/MeridianPanelService未登记命中仍单独保留；baseline.headCommit不推进，不宣称全门通过。 2026-10-26（61路线工作树，开工e959fb94）：同步本轮触及的书架U6.1-U6.4、BookRunService、SkillLoadoutService、ProcurementPlanService和K店D1/D2坐标；API、reason、返回消费与保存顺序不变。其余开工已存的调用数量和行号漂移单独记录，不推进baseline.headCommit，不宣称全门通过。 2026-10-28（教官/装备等待修订）：仅同步本轮触及的A4 ItemUseService和B5 CharacterBuildService行号；API、reason、返回消费与持久写次数不变。开工已有Meridian/Lee/装备脚本新增调用及其他行号漂移仍单列，baseline.headCommit不推进，不宣称全门通过。",
+    "headCommit": "3e09d372c01cfc2c144ab3c20d3f230f83438414",
+    "lineNumberNote": "以 3e09d372c0 复核后同步存档迁移工作树，包括 ui.meridian_paid 注册及 owner 与 XFL 入口。行号仅供定位，当前坐标取检查器输出。baseline.swf 保留历史发布快照，不代表本次重新发布。",
     "swf": {
       "scripts/asLoader.swf": {
         "sha256": "7d1f97b9c95b60450c75ad77fb7c6335e8ebf00c3e7ce4d792cf2b1476a574a2",
@@ -87,30 +87,51 @@
     "publicationNote": "2026-09-05 实际发布过 11 个目标，复核归属后只交付 5 个更新；其余 6 个恢复接手时原字节，试编结果留 tmp。各 SWF 的 r1Disposition 为本轮处置，不代表删除或永久退役许可。"
   },
   "counts": {
-    "strictLogicalTotal": 26,
-    "debounceLogicalTotal": 14,
-    "scriptsStrictPhysical": 20,
+    "strictLogicalTotal": 23,
+    "debounceLogicalTotal": 15,
+    "scriptsStrictPhysical": 23,
     "scriptsDebouncePhysical": 2,
-    "xflStrictPhysical": 10,
-    "xflDebouncePhysical": 12,
+    "xflStrictPhysical": 0,
+    "xflDebouncePhysical": 13,
     "scriptsForceSavePhysical": 0,
     "scriptsDirectFlushNowPhysical": 0,
     "scriptsAutoSavePhysical": 0,
     "scriptsLocalSavePhysical": 0,
     "scriptsApiMarkDirtyPhysical": 9,
-    "scriptsApiRequestSavePhysical": 2,
-    "scriptsApiFlushDurableNowPhysical": 13,
-    "scriptsApiFlushBeforeTransitionPhysical": 6,
+    "scriptsApiRequestSavePhysical": 5,
+    "scriptsApiFlushDurableNowPhysical": 0,
+    "scriptsApiFlushBeforeTransitionPhysical": 0,
     "xflLocalSavePhysical": 0,
-    "xflApiMarkDirtyPhysical": 0,
-    "xflApiRequestSavePhysical": 12,
-    "xflApiFlushDurableNowPhysical": 10,
+    "xflApiMarkDirtyPhysical": 13,
+    "xflApiRequestSavePhysical": 20,
+    "xflApiFlushDurableNowPhysical": 0,
     "xflApiFlushBeforeTransitionPhysical": 0,
-    "xflSaveShopCartPhysical": 2,
-    "countsNote": "strict/debounceLogical 与 scripts/xflStrict/DebouncePhysical 为 manifest 记录分类计数（迁移不改变）；scripts*/xfl* 其余为扫描期望。2026-09-04 步骤 6：autoSave 2→0（D1/D2 迁 requestSave，scriptsApiRequestSavePhysical 2）。2026-09-04 步骤 7：directFlushNow 5→2（B3/B4/B5 迁 flushDurableNow，余 B1/B2），scriptsApiFlushDurableNowPhysical 3。2026-09-04 步骤 8：forceSave 6→4、directFlushNow 2→1（A1/A6/B2 迁 flushBeforeTransition，余 A2-A5 forceSave 与 B1），scriptsApiFlushBeforeTransitionPhysical 3。2026-09-04 步骤 9：forceSave 4→1（A3/A4/A5 wrapper 内核迁 flushDurableNow，余 A2 Reward），scriptsApiFlushDurableNowPhysical 6；danglingMarkDirty 区段更名 canonicalMarkDirty（Slice 1 已接通，3 处）+ D2.markDirty = scriptsApiMarkDirtyPhysical 4。2026-09-04 步骤 10：forceSave 1→0（A2 Reward wrapper 内核迁 flushDurableNow，八 cut 全冻结）。2026-09-04 步骤 11：directFlushNow 1→0（B1 SceneChanged 迁 flushDurableNow，无条件且仍在 deactivateAll() 前）。两步骤合计 scriptsApiFlushDurableNowPhysical 6→8；**scripts 侧旧入口（forceSave / directFlushNow / autoSave / localSave）至此全部归零**，legacy shim 保留；裁决 §7.2 的完整发布周期从正式发布起算，不能由本工作树源码迁移完成代签。 2026-09-05 步骤 12-14：XFL 旧入口归零；10 strict/13 debounce 分类数不变，E6 新增 1 条 canonical markDirty 物理记录。C6 保留两处购物车 partial flush 与关闭 full fence；未宣称 dead。 2026-09-08 整形 Web 迁移：E6 从 XFL debounce 移至 scripts strict，dirty 点随服务迁移；只在严格落盘成功后确认整形成功。 2026-09-11：A6 收束到 RewardStashService 的唯一 commitRewardCandidate；普通 transition 两处，候选入口一处，总 strict 数不变。 2026-10-13：v2 新增 settings.v2.applySave 一个共享物理点，scripts durable=12、scripts strict=19、logical strict=25；增量与独立扫描及新记录一一对应，不改宽松阈值。",
+    "xflSaveShopCartPhysical": 0,
+    "countsNote": "strict 需等待确认，immediate 只请求立即处理，debounce 仅入队。未列出的扫描类期望为零。商城三个入口共用 submitShop 内唯一的 checkpoint，后者计入物理命中，不重复计算逻辑入口。",
     "xflForceSavePhysical": 0,
     "xflAutoSavePhysical": 0,
-    "scriptsApiCommitRewardCandidatePhysical": 1
+    "scriptsApiCommitRewardCandidatePhysical": 1,
+    "scriptsDirtyTruePhysical": 0,
+    "scriptsDirtyOtherPhysical": 0,
+    "scriptsDeleteDirtyPhysical": 0,
+    "xflDirtyTruePhysical": 0,
+    "scriptsMarkDirtyRequiredPhysical": 46,
+    "scriptsRequestStrongSavePhysical": 4,
+    "scriptsFlushStrongSaveNowPhysical": 0,
+    "scriptsPackGameStatePhysical": 1,
+    "scriptsMarkDirtyForOwnerPhysical": 70,
+    "xflDirtyOtherPhysical": 0,
+    "xflDeleteDirtyPhysical": 0,
+    "immediateLogicalTotal": 9,
+    "scriptsImmediatePhysical": 3,
+    "xflImmediatePhysical": 7,
+    "scriptsApiCheckpointPhysical": 17,
+    "scriptsSubmitShopPhysical": 3,
+    "scriptsApiSafeExitPhysical": 1,
+    "scriptsStashEndPhysical": 16,
+    "scriptsGetLocalPhysical": 4,
+    "scriptsSavePathWritePhysical": 3,
+    "xflMarkDirtyRequiredPhysical": 7
   },
   "legacyApiRegistry": {
     "forceSave": {
@@ -152,14 +173,14 @@
   "callsites": [
     {
       "callsiteId": "G1",
-      "physicalId": "G1.flushDurableNow",
+      "physicalId": "G1.checkpoint",
       "layer": "scripts",
       "sourcePath": "scripts/类定义/org/flashNight/arki/ui/GaragePurchasePanelService.as",
-      "line": 182,
+      "line": 200,
       "frame": null,
-      "legacyEntry": "apiFlushDurableNow",
-      "legacyApi": "_root.存档系统.flushDurableNow(\"ui.garage_purchase_paid\")",
-      "targetApi": "flushDurableNow",
+      "legacyEntry": "apiCheckpoint",
+      "legacyApi": "SaveManager.getInstance().checkpoint(\"ui.garage_purchase_paid\",{kind:\"asset\",operationId:s.token,attempt:s.saveAttempt,context:pending,done:saveComplete})",
+      "targetApi": "checkpoint",
       "reasonId": [
         "ui.garage_purchase_paid"
       ],
@@ -168,46 +189,24 @@
       "pairRole": "sole",
       "liveState": "live",
       "dirtyGuard": false,
-      "expectedSwf": "scripts/asLoader.swf",
+      "expectedSwf": "scripts/asLoaderLogic.swf",
       "wrapper": "savePrepared()",
       "upstream": "U13 车库三种车辆共用的单次购买；待保存重试只落盘",
       "migrateSlice": 8,
-      "notes": "沿用单机付费服务；AS2 拥有金币、车辆标志与保存裁决。"
-    },
-    {
-      "callsiteId": "G1",
-      "physicalId": "G1.markDirty",
-      "layer": "scripts",
-      "sourcePath": "scripts/类定义/org/flashNight/arki/ui/GaragePurchasePanelService.as",
-      "line": 162,
-      "frame": null,
-      "legacyEntry": "apiMarkDirty",
-      "legacyApi": "_root.存档系统.markDirty()",
-      "targetApi": "markDirty",
-      "reasonId": [
-        "(none)"
-      ],
-      "returnConsumed": false,
-      "duplicateGroup": null,
-      "pairRole": "sole",
-      "liveState": "live",
-      "dirtyGuard": false,
-      "expectedSwf": "scripts/asLoader.swf",
-      "wrapper": null,
-      "upstream": "U13 车库三种车辆共用的单次购买；待保存重试只落盘",
-      "migrateSlice": 8,
-      "notes": "沿用单机付费服务；AS2 拥有金币、车辆标志与保存裁决。"
+      "notes": "已应用业务仅可按原操作重试保存，状态由完成回调更新。",
+      "scope": "savePrepared",
+      "prefix": "if("
     },
     {
       "callsiteId": "A1",
       "physicalId": "A1",
       "layer": "scripts",
       "sourcePath": "scripts/展现/UI交互/UI交互_lsy_UI管理.as",
-      "line": 170,
+      "line": 143,
       "frame": null,
-      "legacyEntry": "apiFlushBeforeTransition",
-      "legacyApi": "_root.存档系统.flushBeforeTransition(\"safe_exit\")",
-      "targetApi": "flushBeforeTransition",
+      "legacyEntry": "apiSafeExit",
+      "legacyApi": "org.flashNight.neur.Server.SaveManager.getInstance().safeExit(params)",
+      "targetApi": "safeExit",
       "reasonId": [
         "safe_exit"
       ],
@@ -216,77 +215,81 @@
       "pairRole": "sole",
       "liveState": "live",
       "dirtyGuard": false,
-      "expectedSwf": "scripts/asLoader.swf",
+      "expectedSwf": "scripts/asLoaderLogic.swf",
       "wrapper": null,
-      "upstream": "gameCommands[\"safeExit\"] 安全退出（:102-109）",
+      "upstream": "gameCommands[\"safeExit\"] 安全退出",
       "migrateSlice": 4,
-      "notes": "AS2 当前忽略 Boolean；Host 必须依赖本轮 sv 门控（另见裁决 §5.6 SafeExit sawSv1AfterArm 真序列门，九步骤 5）。"
+      "notes": "安全退出使用同一退出标识查询并核对覆盖证明，不能用上一次保存通知放行。",
+      "scope": "_root.gameCommands[\"safeExit\"]",
+      "prefix": ""
     },
     {
       "callsiteId": "A2",
       "physicalId": "A2",
       "layer": "scripts",
       "sourcePath": "scripts/类定义/org/flashNight/arki/item/RewardInboxService.as",
-      "line": 2091,
+      "line": 1849,
       "frame": null,
-      "legacyEntry": "apiFlushDurableNow",
-      "legacyApi": "_root.存档系统.flushDurableNow(\"reward.\" + cutName)（flushSave(cutName) wrapper 内）",
-      "targetApi": "flushDurableNow",
+      "legacyEntry": "apiCheckpoint",
+      "legacyApi": "SaveManager.getInstance().checkpoint(\"reward.\"+name,{kind:\"asset\",operationId:c.operationId,attempt:attempt.id,context:attempt,settle:settleCut,done:completeCut})",
+      "targetApi": "checkpoint",
       "reasonId": [
         "reward.supply_delivery",
         "reward.root_admission",
         "reward.terminal_ack",
-        "reward.resume_pending",
         "reward.child_bridge",
         "reward.terminal",
-        "reward.quarantine",
-        "reward.pending_persist"
+        "reward.quarantine"
       ],
       "returnConsumed": true,
       "duplicateGroup": null,
       "pairRole": "sole",
       "liveState": "live",
       "dirtyGuard": false,
-      "expectedSwf": "scripts/asLoader.swf",
-      "wrapper": "flushSave(cutName)",
-      "upstream": "8 个 durable cut（callsites.md §7）；cut 前后各有 attempt/result 探针",
+      "expectedSwf": "scripts/asLoaderShared.swf",
+      "wrapper": "submitCut(name, c)",
+      "upstream": "奖励收件箱 8 个 durable cut，保留 attempt/result 探针。",
       "migrateSlice": 6,
-      "notes": "reasonId = \"reward.\" + cutName 动态前缀，8 个 cutName 全冻结；最后迁移（Slice 6），领域计数钉在 flushSave(cutName) wrapper，不退化为只测物理桶。2026-09-04 步骤 10 已迁移：_root.强制存盘() → _root.存档系统.flushDurableNow(\"reward.\" + cutName)；wrapper 形状、attempt/result 探针、false → commit_pending 全部不变，守卫形态与 A4/A5 对齐（_root.存档系统 缺失或无该函数时 ok 保持 false）。"
+      "notes": "六种持久化步骤，按根号和尝试号串行。明确失败后恢复已确认前缀，由原根查询续行。",
+      "scope": "submitCut",
+      "prefix": "if("
     },
     {
       "callsiteId": "A3",
       "physicalId": "A3",
       "layer": "scripts",
       "sourcePath": "scripts/类定义/org/flashNight/arki/item/PlayerAssetTransaction.as",
-      "line": 462,
+      "line": 441,
       "frame": null,
-      "legacyEntry": "apiFlushDurableNow",
-      "legacyApi": "_root.存档系统.flushDurableNow(\"asset_tx.commit\")",
-      "targetApi": "flushDurableNow",
+      "legacyEntry": "apiRequestSave",
+      "legacyApi": "org.flashNight.neur.Server.SaveManager.getInstance().requestSave(\"asset_tx.commit\",true)",
+      "targetApi": "requestSaveImmediate",
       "reasonId": [
         "asset_tx.commit"
       ],
-      "returnConsumed": true,
+      "returnConsumed": false,
       "duplicateGroup": null,
       "pairRole": "sole",
       "liveState": "live",
       "dirtyGuard": false,
-      "expectedSwf": "scripts/asLoader.swf",
-      "wrapper": "performStrongSave()",
-      "upstream": "requestStrongSave() 生产 3 处（引擎_lsy_等级与经验值.as:60/:103 升级×2、商店系统_兼容.as:1668 NPC 商店）+ flushStrongSaveNow() 2 处（商城系统_WebView.as K 店 checkout/claim，专项 A① 已合入 HEAD，:196）",
+      "expectedSwf": "scripts/asLoaderShared.swf",
+      "wrapper": "requestAssetSave()",
+      "upstream": "一般资产事务提交后请求立即保存。",
       "migrateSlice": 5,
-      "notes": "行号自 callsites.md 封包基线 :422 漂移为 :440（专项 A① 合入）；迁移时保留 PAT wrapper 与事务延迟/显式 precommit 区分，不得合并回模糊入口。"
+      "notes": "非阻塞、立即请求；确认结果由存档系统处理。",
+      "scope": "requestAssetSave",
+      "prefix": "else"
     },
     {
       "callsiteId": "A4",
       "physicalId": "A4",
       "layer": "scripts",
       "sourcePath": "scripts/类定义/org/flashNight/arki/item/ItemUseService.as",
-      "line": 1038,
+      "line": 297,
       "frame": null,
-      "legacyEntry": "apiFlushDurableNow",
-      "legacyApi": "_root.存档系统.flushDurableNow(\"item_use.open_commit\")",
-      "targetApi": "flushDurableNow",
+      "legacyEntry": "stashEnd",
+      "legacyApi": "RewardStashService.end(fingerprint,result,\"item_use.open_commit\",true)",
+      "targetApi": "end",
       "reasonId": [
         "item_use.open_commit"
       ],
@@ -295,22 +298,24 @@
       "pairRole": "sole",
       "liveState": "live",
       "dirtyGuard": false,
-      "expectedSwf": "scripts/asLoader.swf",
-      "wrapper": "flushSave()",
-      "upstream": "executeOpen 每开 1 包 1 次（:143），失败 commit_pending + 对称回滚",
+      "expectedSwf": "scripts/asLoaderLogic.swf",
+      "wrapper": "executeStashOpen()",
+      "upstream": "物品使用的严格保存，失败进入本域恢复流程。",
       "migrateSlice": 5,
-      "notes": "每包仍是一个 durable operation，不改恢复粒度。"
+      "notes": "V1 仅重放既有回执。新开包和多开均由 V2 暂存区候选提交。",
+      "scope": "executeStashOpen",
+      "prefix": "return"
     },
     {
       "callsiteId": "A5",
       "physicalId": "A5",
       "layer": "scripts",
       "sourcePath": "scripts/类定义/org/flashNight/arki/item/LootContainerService.as",
-      "line": 3357,
+      "line": 3462,
       "frame": null,
-      "legacyEntry": "apiFlushDurableNow",
-      "legacyApi": "_root.存档系统.flushDurableNow(reason)（flushSaveVerified(reason) wrapper 内）",
-      "targetApi": "flushDurableNow",
+      "legacyEntry": "apiCheckpoint",
+      "legacyApi": "SaveManager.getInstance().checkpoint(reason,{kind:\"asset\",operationId:a.operationId,attempt:a.attempt,context:a,settle:settleLoot,done:finishLoot})",
+      "targetApi": "checkpoint",
       "reasonId": [
         "loot.claim_batch",
         "loot.standalone_claim",
@@ -321,21 +326,23 @@
       "pairRole": "sole",
       "liveState": "live",
       "dirtyGuard": false,
-      "expectedSwf": "scripts/asLoader.swf",
-      "wrapper": "flushSaveVerified(reason)",
-      "upstream": "①:1960 claimBatch 批尾 1 次（batch.saveDone，loot.claim_batch）；②:2116 standalone 逐格 claim 每格 1 次（effects.saveDone，loot.standalone_claim）；③:2903 结算 terminal close 1 次（pending.saveDone，loot.settlement_terminal）。2026-09-04 步骤 9 已迁移：wrapper 内核换 flushDurableNow(reason)，形状/失败语义不变",
+      "expectedSwf": "scripts/asLoaderShared.swf",
+      "wrapper": "submitLoot(reason, record, target)",
+      "upstream": "批领、单领和结算结束的保存结果均由调用方消费。",
       "migrateSlice": 5,
-      "notes": "三种语义各对应一个 reasonId（Slice 0 冻结提案，裁决 §3.1 A5 只给定 flushDurableNow(...) 未给定字符串）。"
+      "notes": "单项、批量和终局分开结清。明确拒绝先撤回未确认的库存及进度，确认后才发事件。",
+      "scope": "submitLoot",
+      "prefix": "if(!ready||"
     },
     {
       "callsiteId": "A6",
       "physicalId": "A6",
       "layer": "scripts",
       "sourcePath": "scripts/类定义/org/flashNight/arki/item/RewardStashService.as",
-      "line": 102,
+      "line": 126,
       "frame": null,
       "legacyEntry": "apiCommitRewardCandidate",
-      "legacyApi": "SaveManager.getInstance().commitRewardCandidate(operationId, reason)",
+      "legacyApi": "SaveManager.getInstance().commitRewardCandidate(operationId,reason,p.transaction,completed,p)",
       "targetApi": "commitRewardCandidate",
       "reasonId": [
         "stage.return_base",
@@ -349,29 +356,32 @@
         "item_use.choice_open",
         "item_use.choice_select",
         "bookshelf.switch",
-        "bookshelf.reward"
+        "bookshelf.reward",
+        "bookshelf.prepare"
       ],
       "returnConsumed": true,
       "duplicateGroup": null,
       "pairRole": "sole",
       "liveState": "live",
       "dirtyGuard": false,
-      "expectedSwf": "scripts/asLoader.swf",
+      "expectedSwf": "scripts/asLoaderShared.swf",
       "wrapper": "RewardStashService.end",
       "upstream": "返回、任务、地图箱、礼包、迁移和取出共用完整候选提交",
       "migrateSlice": 4,
-      "notes": "来源、目的和回执同一 full save；false 完整回滚，pending 只重交原候选。stage.return_base 保持 transition origin。"
+      "notes": "来源、目的和回执一起提交。未知结果只查询原单，明确拒绝后回滚。关卡返回和书架切换使用转换屏障。",
+      "scope": "end",
+      "prefix": "varstate:String="
     },
     {
       "callsiteId": "B1",
       "physicalId": "B1",
       "layer": "scripts",
       "sourcePath": "scripts/通信/通信_fs_帧计时器.as",
-      "line": 623,
+      "line": 1006,
       "frame": null,
-      "legacyEntry": "apiFlushDurableNow",
-      "legacyApi": "SaveManager.getInstance().flushDurableNow(\"scene.changed_safety_net\")",
-      "targetApi": "flushDurableNow",
+      "legacyEntry": "apiRequestSave",
+      "legacyApi": "SaveManager.getInstance().requestSave(\"scene.changed_safety_net\",true)",
+      "targetApi": "requestSaveImmediate",
       "reasonId": [
         "scene.changed_safety_net"
       ],
@@ -380,22 +390,23 @@
       "pairRole": "sole",
       "liveState": "live",
       "dirtyGuard": false,
-      "expectedSwf": "scripts/asLoader.swf",
+      "expectedSwf": "scripts/asLoaderLogic.swf",
       "wrapper": null,
-      "upstream": "SceneChanged hook 无条件 flush（:735-742），audit 漏标 mutator 的 safety net",
+      "upstream": "先挂起被动连招，再请求保存，最后重置场景计时。",
       "migrateSlice": 7,
-      "notes": "必须位于 EnhancedCooldownWheel.deactivateAll() 前；不得改 dirty 条件；不是 transition API（scene change 已发生）。2026-09-04 步骤 11 已迁移：SaveManager.getInstance().flushNow() → SaveManager.getInstance().flushDurableNow(\"scene.changed_safety_net\")；仍无条件、仍严格在 deactivateAll() 前，返回值仍不消费。"
+      "notes": "非阻塞、立即请求；确认结果由存档系统处理。",
+      "scope": "subscribe(\"SceneChanged\")"
     },
     {
       "callsiteId": "B2",
       "physicalId": "B2",
       "layer": "scripts",
       "sourcePath": "scripts/类定义/org/flashNight/neur/Server/CharacterCreationService.as",
-      "line": 715,
+      "line": 217,
       "frame": null,
-      "legacyEntry": "apiFlushBeforeTransition",
-      "legacyApi": "SaveManager.getInstance().flushBeforeTransition(\"character_creation.start_tutorial\")",
-      "targetApi": "flushBeforeTransition",
+      "legacyEntry": "apiCheckpoint",
+      "legacyApi": "SaveManager.getInstance().checkpoint(\"character_creation.start_tutorial\",{kind:\"create\",operationId:_callId,attempt:++_attempt,context:request,done:created})",
+      "targetApi": "checkpoint",
       "reasonId": [
         "character_creation.start_tutorial"
       ],
@@ -404,70 +415,24 @@
       "pairRole": "sole",
       "liveState": "live",
       "dirtyGuard": false,
-      "expectedSwf": "scripts/asLoader.swf",
-      "wrapper": "flushCharacter()",
+      "expectedSwf": "scripts/asLoaderShared.swf",
+      "wrapper": null,
       "upstream": "建角 durable（prepare → flush → startTutorial 三段式）",
       "migrateSlice": 4,
-      "notes": "flush 成功后才启动教程；false 不启动 tutorial。"
-    },
-    {
-      "callsiteId": "B3",
-      "physicalId": "B3",
-      "layer": "scripts",
-      "sourcePath": "scripts/类定义/org/flashNight/arki/ui/GameSettingsPanelService.as",
-      "line": 430,
-      "frame": null,
-      "legacyEntry": "apiFlushDurableNow",
-      "legacyApi": "SaveManager.getInstance().flushDurableNow(\"settings.apply\")",
-      "targetApi": "flushDurableNow",
-      "reasonId": [
-        "settings.apply"
-      ],
-      "returnConsumed": true,
-      "duplicateGroup": null,
-      "pairRole": "sole",
-      "liveState": "live",
-      "dirtyGuard": false,
-      "expectedSwf": "scripts/asLoader.swf",
-      "wrapper": "executeApply",
-      "upstream": "设置应用；durable=true 才清迁移 latch 并回 success（2026-09-04 步骤 7 已迁移 flushDurableNow）",
-      "migrateSlice": 3,
-      "notes": "裁决 §3.1 B3/B4 合写 \"settings.apply/save\"，本 manifest 拆为 settings.apply / settings.save 两个注册 reason。"
-    },
-    {
-      "callsiteId": "B4",
-      "physicalId": "B4",
-      "layer": "scripts",
-      "sourcePath": "scripts/类定义/org/flashNight/arki/ui/GameSettingsPanelService.as",
-      "line": 457,
-      "frame": null,
-      "legacyEntry": "apiFlushDurableNow",
-      "legacyApi": "SaveManager.getInstance().flushDurableNow(\"settings.save\")",
-      "targetApi": "flushDurableNow",
-      "reasonId": [
-        "settings.save"
-      ],
-      "returnConsumed": true,
-      "duplicateGroup": null,
-      "pairRole": "sole",
-      "liveState": "live",
-      "dirtyGuard": false,
-      "expectedSwf": "scripts/asLoader.swf",
-      "wrapper": "executeSave",
-      "upstream": "设置手动保存",
-      "migrateSlice": 3,
-      "notes": "见 B3 notes。"
+      "notes": "创建原角色档位确认后才启动教程。",
+      "scope": "savePreparedCreate",
+      "prefix": "varstatus:String="
     },
     {
       "callsiteId": "B5",
       "physicalId": "B5",
       "layer": "scripts",
       "sourcePath": "scripts/类定义/org/flashNight/arki/item/CharacterBuildService.as",
-      "line": 3160,
+      "line": 615,
       "frame": null,
-      "legacyEntry": "apiFlushDurableNow",
-      "legacyApi": "saveManager.flushDurableNow(\"character_build.finalize\")（invokeBoolean(\"flushNow\") 桥 fallback）",
-      "targetApi": "flushDurableNow",
+      "legacyEntry": "apiCheckpoint",
+      "legacyApi": "sm.checkpoint(\"character_build.finalize\",{kind:\"asset\",context:context,operationId:\"build.\"+expectedGeneration+\".\"+expectedLoadoutRevision,attempt:1,done:finishFinalize})",
+      "targetApi": "checkpoint",
       "reasonId": [
         "character_build.finalize"
       ],
@@ -476,11 +441,13 @@
       "pairRole": "sole",
       "liveState": "live",
       "dirtyGuard": false,
-      "expectedSwf": "scripts/asLoader.swf",
-      "wrapper": "invokeBoolean 的 flushNow 分支",
+      "expectedSwf": "scripts/asLoaderLogic.swf",
+      "wrapper": null,
       "upstream": "角色构筑 finalize 桥；同一桥以 hasPendingChanges 判断全局待保存改动",
       "migrateSlice": 3,
-      "notes": "finalize fence；迁移同时修正 hasPendingChanges() 完整性（补 _settingsMigrationPending 与 KeyManager migration，九步骤 1）。"
+      "notes": "按代次和装配修订号确认结束。",
+      "scope": "finalize",
+      "prefix": "if("
     },
     {
       "callsiteId": "C1",
@@ -489,9 +456,9 @@
       "sourcePath": "flashswf/UI/获得任务奖励/LIBRARY/sprite/获得任务奖励.xml",
       "line": 67,
       "frame": null,
-      "legacyEntry": "apiFlushDurableNow",
-      "legacyApi": "_root.存档系统.flushDurableNow(\"reward_ui.task_panel_close\")",
-      "targetApi": "flushDurableNow",
+      "legacyEntry": "apiRequestSave",
+      "legacyApi": "_root.存档系统.requestSave(\"reward_ui.task_panel_close\",true)",
+      "targetApi": "requestSaveImmediate",
       "reasonId": [
         "reward_ui.task_panel_close"
       ],
@@ -504,31 +471,8 @@
       "wrapper": null,
       "upstream": "任务奖励弹窗关闭按钮① on(release)",
       "migrateSlice": 9,
-      "notes": "关窗即 durable 产品语义冻结；与 C1.main 同一 duplicateGroup，Slice 9 必须双份同改（parity 门，裁决 §5.5）。"
-    },
-    {
-      "callsiteId": "C1",
-      "physicalId": "C1.main",
-      "layer": "xfl-main",
-      "sourcePath": "CRAZYFLASHER7MercenaryEmpire/LIBRARY/sprite/获得任务奖励.xml",
-      "line": 67,
-      "frame": null,
-      "legacyEntry": "apiFlushDurableNow",
-      "legacyApi": "_root.存档系统.flushDurableNow(\"reward_ui.task_panel_close\")",
-      "targetApi": "flushDurableNow",
-      "reasonId": [
-        "reward_ui.task_panel_close"
-      ],
-      "returnConsumed": false,
-      "duplicateGroup": "C1",
-      "pairRole": "mainCopy",
-      "liveState": "suspect_legacy",
-      "dirtyGuard": false,
-      "expectedSwf": "CRAZYFLASHER7MercenaryEmpire.swf",
-      "wrapper": null,
-      "upstream": "主 XFL 同源副本：任务奖励弹窗关闭按钮①",
-      "migrateSlice": 9,
-      "notes": "主 XFL 副本实例化情况未证实（callsites.md §9 注 1 legacy 嫌疑）；无论 liveState 结论如何，parity 门要求与 live 副本同改。"
+      "notes": "非阻塞、立即请求；确认结果由存档系统处理。",
+      "scope": "Layer 2#0/on(release)"
     },
     {
       "callsiteId": "C2",
@@ -537,9 +481,9 @@
       "sourcePath": "flashswf/UI/获得任务奖励/LIBRARY/sprite/获得任务奖励.xml",
       "line": 124,
       "frame": null,
-      "legacyEntry": "apiFlushDurableNow",
-      "legacyApi": "_root.存档系统.flushDurableNow(\"reward_ui.task_panel_close\")",
-      "targetApi": "flushDurableNow",
+      "legacyEntry": "apiRequestSave",
+      "legacyApi": "_root.存档系统.requestSave(\"reward_ui.task_panel_close\",true)",
+      "targetApi": "requestSaveImmediate",
       "reasonId": [
         "reward_ui.task_panel_close"
       ],
@@ -552,31 +496,8 @@
       "wrapper": null,
       "upstream": "任务奖励弹窗关闭按钮② on(release)",
       "migrateSlice": 9,
-      "notes": "与 C1 共用低基数 reason reward_ui.task_panel_close（两按钮同一语义）。"
-    },
-    {
-      "callsiteId": "C2",
-      "physicalId": "C2.main",
-      "layer": "xfl-main",
-      "sourcePath": "CRAZYFLASHER7MercenaryEmpire/LIBRARY/sprite/获得任务奖励.xml",
-      "line": 107,
-      "frame": null,
-      "legacyEntry": "apiFlushDurableNow",
-      "legacyApi": "_root.存档系统.flushDurableNow(\"reward_ui.task_panel_close\")",
-      "targetApi": "flushDurableNow",
-      "reasonId": [
-        "reward_ui.task_panel_close"
-      ],
-      "returnConsumed": false,
-      "duplicateGroup": "C2",
-      "pairRole": "mainCopy",
-      "liveState": "suspect_legacy",
-      "dirtyGuard": false,
-      "expectedSwf": "CRAZYFLASHER7MercenaryEmpire.swf",
-      "wrapper": null,
-      "upstream": "主 XFL 同源副本：任务奖励弹窗关闭按钮②",
-      "migrateSlice": 9,
-      "notes": "见 C1.main notes。"
+      "notes": "非阻塞、立即请求；确认结果由存档系统处理。",
+      "scope": "Layer 4#0/on(release)"
     },
     {
       "callsiteId": "C3",
@@ -585,9 +506,9 @@
       "sourcePath": "flashswf/UI/奖励物品界面/LIBRARY/sprite/奖励物品界面.xml",
       "line": 331,
       "frame": null,
-      "legacyEntry": "apiFlushDurableNow",
-      "legacyApi": "_root.存档系统.flushDurableNow(\"reward_ui.item_panel_close\")",
-      "targetApi": "flushDurableNow",
+      "legacyEntry": "apiRequestSave",
+      "legacyApi": "_root.存档系统.requestSave(\"reward_ui.item_panel_close\",true)",
+      "targetApi": "requestSaveImmediate",
       "reasonId": [
         "reward_ui.item_panel_close"
       ],
@@ -600,7 +521,8 @@
       "wrapper": null,
       "upstream": "物品奖励弹窗关闭 on(release)",
       "migrateSlice": 9,
-      "notes": "关窗即 durable 产品语义冻结。"
+      "notes": "非阻塞、立即请求；确认结果由存档系统处理。",
+      "scope": "Layer 3#0/on(release)"
     },
     {
       "callsiteId": "C3",
@@ -609,9 +531,9 @@
       "sourcePath": "CRAZYFLASHER7MercenaryEmpire/LIBRARY/sprite/奖励物品界面.xml",
       "line": 100,
       "frame": null,
-      "legacyEntry": "apiFlushDurableNow",
-      "legacyApi": "_root.存档系统.flushDurableNow(\"reward_ui.item_panel_close\")",
-      "targetApi": "flushDurableNow",
+      "legacyEntry": "apiRequestSave",
+      "legacyApi": "_root.存档系统.requestSave(\"reward_ui.item_panel_close\",true)",
+      "targetApi": "requestSaveImmediate",
       "reasonId": [
         "reward_ui.item_panel_close"
       ],
@@ -624,7 +546,8 @@
       "wrapper": null,
       "upstream": "主 XFL 同源副本：物品奖励弹窗关闭",
       "migrateSlice": 9,
-      "notes": "见 C1.main notes。"
+      "notes": "非阻塞、立即请求；确认结果由存档系统处理。",
+      "scope": "Layer 3#0/on(release)"
     },
     {
       "callsiteId": "C4",
@@ -633,9 +556,9 @@
       "sourcePath": "flashswf/UI/奖励物品界面/LIBRARY/sprite/奖励物品界面.xml",
       "line": 416,
       "frame": null,
-      "legacyEntry": "apiFlushDurableNow",
-      "legacyApi": "_root.存档系统.flushDurableNow(\"reward_ui.claim_all_close\")",
-      "targetApi": "flushDurableNow",
+      "legacyEntry": "apiRequestSave",
+      "legacyApi": "_root.存档系统.requestSave(\"reward_ui.claim_all_close\",true)",
+      "targetApi": "requestSaveImmediate",
       "reasonId": [
         "reward_ui.claim_all_close"
       ],
@@ -648,7 +571,8 @@
       "wrapper": null,
       "upstream": "一键领取全部成功后关窗（if (_parent.一键领取全部()) 分支内）",
       "migrateSlice": 9,
-      "notes": "主 XFL 副本内无对应第二按钮（callsites.md §2.C），故无 paired 副本，Slice 9 只处理 live 副本。"
+      "notes": "非阻塞、立即请求；确认结果由存档系统处理。",
+      "scope": "图层 2#0/on(release)"
     },
     {
       "callsiteId": "C5",
@@ -657,9 +581,9 @@
       "sourcePath": "flashswf/UI/系统设置UI/LIBRARY/sprite/系统UI.xml",
       "line": 2005,
       "frame": null,
-      "legacyEntry": "apiFlushDurableNow",
-      "legacyApi": "_root.存档系统.flushDurableNow(\"manual_save\")",
-      "targetApi": "flushDurableNow",
+      "legacyEntry": "apiRequestSave",
+      "legacyApi": "_root.存档系统.requestSave(\"manual_save\",true)",
+      "targetApi": "requestSaveImmediate",
       "reasonId": [
         "manual_save"
       ],
@@ -672,42 +596,19 @@
       "wrapper": null,
       "upstream": "手动存档按钮（打开安全退出界面 + 强存）",
       "migrateSlice": 9,
-      "notes": "显式用户承诺，不得 debounce；reasonId manual_save 为裁决 §3.1 C5 给定。"
-    },
-    {
-      "callsiteId": "C5",
-      "physicalId": "C5.main",
-      "layer": "xfl-main",
-      "sourcePath": "CRAZYFLASHER7MercenaryEmpire/LIBRARY/sprite/系统UI.xml",
-      "line": 2013,
-      "frame": null,
-      "legacyEntry": "apiFlushDurableNow",
-      "legacyApi": "_root.存档系统.flushDurableNow(\"manual_save\")",
-      "targetApi": "flushDurableNow",
-      "reasonId": [
-        "manual_save"
-      ],
-      "returnConsumed": false,
-      "duplicateGroup": "C5",
-      "pairRole": "mainCopy",
-      "liveState": "suspect_legacy",
-      "dirtyGuard": false,
-      "expectedSwf": "CRAZYFLASHER7MercenaryEmpire.swf",
-      "wrapper": null,
-      "upstream": "主 XFL 同源副本：手动存档按钮",
-      "migrateSlice": 9,
-      "notes": "见 C1.main notes。"
+      "notes": "非阻塞、立即请求；确认结果由存档系统处理。",
+      "scope": "Layer 43#0/on(release)"
     },
     {
       "callsiteId": "C6",
       "physicalId": "C6",
       "layer": "xfl-live",
       "sourcePath": "flashswf/UI/商城界面/LIBRARY/商城主mc.xml",
-      "line": 422,
+      "line": 420,
       "frame": null,
-      "legacyEntry": "apiFlushDurableNow",
-      "legacyApi": "_root.存档系统.flushDurableNow(\"shop_legacy.close\")",
-      "targetApi": "flushDurableNow",
+      "legacyEntry": "apiRequestSave",
+      "legacyApi": "_root.存档系统.requestSave(\"shop_legacy.close\",true)",
+      "targetApi": "requestSaveImmediate",
       "reasonId": [
         "shop_legacy.close"
       ],
@@ -718,16 +619,17 @@
       "dirtyGuard": false,
       "expectedSwf": "flashswf/UI/商城界面.swf",
       "wrapper": null,
-      "upstream": "旧原生商城 关闭商城()：先 _root.保存购物车() :418 子层 partial flush，再强存",
+      "upstream": "旧商城关闭仅发一次全量保存请求。",
       "migrateSlice": 10,
-      "notes": "单独裁决（裁决 §3.1 C6 / Slice 10）：WebView 商城已接管 shop* 命令，旧 UI 疑似不再实例化但未证实；证实 dead 才删整条旧路径，若 live 保留 partial+full 双行为另开 ADR，R1 中不得偷删第一笔 partial flush。targetApi/reasonId 为 live 情形下的占位提案。"
+      "notes": "非阻塞、立即请求；确认结果由存档系统处理。",
+      "scope": "Script Layer#0/关闭商城"
     },
     {
       "callsiteId": "D1",
       "physicalId": "D1",
       "layer": "scripts",
       "sourcePath": "scripts/逻辑系统分区/商城系统_WebView.as",
-      "line": 217,
+      "line": 219,
       "frame": null,
       "legacyEntry": "apiRequestSave",
       "legacyApi": "_root.存档系统.requestSave(\"shop.panel_close\")",
@@ -740,18 +642,19 @@
       "pairRole": "sole",
       "liveState": "live",
       "dirtyGuard": false,
-      "expectedSwf": "scripts/asLoader.swf",
+      "expectedSwf": "scripts/asLoaderLogic.swf",
       "wrapper": null,
-      "upstream": "gameCommands[\"shopPanelClose\"] 商城关闭兜底（:195-204）",
+      "upstream": "gameCommands[\"shopPanelClose\"] 商城关闭兜底",
       "migrateSlice": 2,
-      "notes": "V1 保持无条件 request；shop 全 mutator 证明标脏前不加全局 guard。2026-09-04 步骤 6 已迁移：_root.自动存盘() → _root.存档系统.requestSave(\"shop.panel_close\")。"
+      "notes": "V1 保持无条件 request；shop 全 mutator 证明标脏前不加全局 guard。2026-09-04 步骤 6 已迁移：_root.自动存盘() → _root.存档系统.requestSave(\"shop.panel_close\")。",
+      "scope": "_root.gameCommands[\"shopPanelClose\"]"
     },
     {
       "callsiteId": "D2",
       "physicalId": "D2.requestSave",
       "layer": "scripts",
       "sourcePath": "scripts/逻辑系统分区/商城系统_WebView.as",
-      "line": 784,
+      "line": 780,
       "frame": null,
       "legacyEntry": "apiRequestSave",
       "legacyApi": "_root.存档系统.requestSave(\"shop.cart_edit\")",
@@ -764,18 +667,19 @@
       "pairRole": "sole",
       "liveState": "live",
       "dirtyGuard": false,
-      "expectedSwf": "scripts/asLoader.swf",
+      "expectedSwf": "scripts/asLoaderLogic.swf",
       "wrapper": "shopSaveCart",
-      "upstream": "购物车保存：前行 :749 canonical markDirty + requestSave（checkout/claim 走 strict fence）",
+      "upstream": "购物车编辑先标脏，再发出请求。结账和领取另走严格确认。",
       "migrateSlice": 2,
-      "notes": "行号自 callsites.md 封包基线 :721 漂移为 :749（专项 A① 合入）。2026-09-04 步骤 6 已迁移：_root.自动存盘() → _root.存档系统.requestSave(\"shop.cart_edit\")；与 D2.markDirty 为同一逻辑调用点的两个物理点。"
+      "notes": "与 D2.markDirty 为同一逻辑调用点的两个物理点。",
+      "scope": "_root.gameCommands[\"shopSaveCart\"]"
     },
     {
       "callsiteId": "D2",
       "physicalId": "D2.markDirty",
       "layer": "scripts",
       "sourcePath": "scripts/逻辑系统分区/商城系统_WebView.as",
-      "line": 783,
+      "line": 779,
       "frame": null,
       "legacyEntry": "apiMarkDirty",
       "legacyApi": "_root.存档系统.markDirty()",
@@ -788,11 +692,12 @@
       "pairRole": "sole",
       "liveState": "live",
       "dirtyGuard": false,
-      "expectedSwf": "scripts/asLoader.swf",
+      "expectedSwf": "scripts/asLoaderLogic.swf",
       "wrapper": "shopSaveCart",
       "upstream": "见 D2.requestSave（同一 shopSaveCart 末尾）",
       "migrateSlice": 2,
-      "notes": "2026-09-04 步骤 6 已迁移：原 :748 直接 dirty setter 收敛 canonical markDirty()；逻辑上属 D2 同一调用点，不计入 strict/debounce 逻辑分类计数。"
+      "notes": "逻辑上属 D2 同一调用点，不重复计入 strict/debounce。",
+      "scope": "_root.gameCommands[\"shopSaveCart\"]"
     },
     {
       "callsiteId": "E1",
@@ -816,7 +721,8 @@
       "wrapper": null,
       "upstream": "淡出动画 frame 16（每次场景切换淡出都经过），if (_root.存档系统.dirtyMark) 守卫",
       "migrateSlice": 8,
-      "notes": "现有 dirty guard 形状原样保留，只替换调用 API；SceneChanged hook（B1）已无条件兜底，本守卫只兜 SceneChanged 后新标脏。"
+      "notes": "现有 dirty guard 形状原样保留，只替换调用 API；SceneChanged hook（B1）已无条件兜底，本守卫只兜 SceneChanged 后新标脏。",
+      "scope": "Script Layer#16"
     },
     {
       "callsiteId": "E2",
@@ -840,7 +746,8 @@
       "wrapper": null,
       "upstream": "旧 Flash 安全退出界面打开按钮",
       "migrateSlice": 8,
-      "notes": "V1 无条件 requestSave；未列入裁决 E3/E11/E12 legacy 嫌疑名单，但属主 XFL 旧界面元件，现行性待 Slice 8 reason probe。"
+      "notes": "V1 无条件 requestSave；未列入裁决 E3/E11/E12 legacy 嫌疑名单，但属主 XFL 旧界面元件，现行性待 Slice 8 reason probe。",
+      "scope": "Layer 43#0/on(release)"
     },
     {
       "callsiteId": "E3",
@@ -868,7 +775,8 @@
       "probe": {
         "flag": "__saveApiReasonProbeEnabled",
         "state": "FIELD_REVALIDATION_PENDING"
-      }
+      },
+      "scope": "Layer 5#0/on(release)"
     },
     {
       "callsiteId": "E4",
@@ -892,7 +800,8 @@
       "wrapper": null,
       "upstream": "仓库/存储金钱界面关闭按钮",
       "migrateSlice": 8,
-      "notes": "V1 无条件 requestSave。"
+      "notes": "V1 无条件 requestSave。",
+      "scope": "Layer 3#5/on(release)"
     },
     {
       "callsiteId": "E5",
@@ -916,18 +825,19 @@
       "wrapper": null,
       "upstream": "存储金钱界面关闭",
       "migrateSlice": 8,
-      "notes": "V1 无条件 requestSave。"
+      "notes": "V1 无条件 requestSave。",
+      "scope": "Layer 5#0/on(release)"
     },
     {
       "callsiteId": "E6",
-      "physicalId": "E6.flushDurableNow",
+      "physicalId": "E6.checkpoint",
       "layer": "scripts",
       "sourcePath": "scripts/类定义/org/flashNight/arki/ui/PlasticSurgeryPanelService.as",
-      "line": 174,
+      "line": 198,
       "frame": null,
-      "legacyEntry": "apiFlushDurableNow",
-      "legacyApi": "_root.存档系统.flushDurableNow(\"ui.plastic_surgery_paid\")",
-      "targetApi": "flushDurableNow",
+      "legacyEntry": "apiCheckpoint",
+      "legacyApi": "SaveManager.getInstance().checkpoint(\"ui.plastic_surgery_paid\",{kind:\"asset\",operationId:s.token,attempt:s.saveAttempt,context:pending,done:saveComplete})",
+      "targetApi": "checkpoint",
       "reasonId": [
         "ui.plastic_surgery_paid"
       ],
@@ -936,46 +846,24 @@
       "pairRole": "sole",
       "liveState": "live",
       "dirtyGuard": false,
-      "expectedSwf": "scripts/asLoader.swf",
+      "expectedSwf": "scripts/asLoaderLogic.swf",
       "wrapper": "savePrepared()",
       "upstream": "整形已应用后的一次严格保存；相同 token 重试仅重新保存",
       "migrateSlice": 8,
-      "notes": "只有 SharedObject.flush() === true 才回 saved；失败保留同一操作，不重复扣费或刷新。"
-    },
-    {
-      "callsiteId": "E6",
-      "physicalId": "E6.markDirty",
-      "layer": "scripts",
-      "sourcePath": "scripts/类定义/org/flashNight/arki/ui/PlasticSurgeryPanelService.as",
-      "line": 145,
-      "frame": null,
-      "legacyEntry": "apiMarkDirty",
-      "legacyApi": "_root.存档系统.markDirty()",
-      "targetApi": "markDirty",
-      "reasonId": [
-        "(none)"
-      ],
-      "returnConsumed": false,
-      "duplicateGroup": null,
-      "pairRole": "sole",
-      "liveState": "live",
-      "dirtyGuard": false,
-      "expectedSwf": "scripts/asLoader.swf",
-      "wrapper": null,
-      "upstream": "整形身份写入前的保存能力预检与 dirty 标记",
-      "migrateSlice": 8,
-      "notes": "Web 整形迁移：调用点从旧 XFL 移至 AS2 领域服务，刷新失败不扣费。"
+      "notes": "已应用业务仅可按原操作重试保存，状态由完成回调更新。",
+      "scope": "savePrepared",
+      "prefix": "if("
     },
     {
       "callsiteId": "U4",
-      "physicalId": "U4.flushDurableNow",
+      "physicalId": "U4.checkpoint",
       "layer": "scripts",
       "sourcePath": "scripts/类定义/org/flashNight/arki/ui/GymTrainingPanelService.as",
-      "line": 235,
+      "line": 276,
       "frame": null,
-      "legacyEntry": "apiFlushDurableNow",
-      "legacyApi": "_root.存档系统.flushDurableNow(\"ui.gym_training_paid\")",
-      "targetApi": "flushDurableNow",
+      "legacyEntry": "apiCheckpoint",
+      "legacyApi": "SaveManager.getInstance().checkpoint(\"ui.gym_training_paid\",{kind:\"asset\",operationId:s.token,attempt:s.saveAttempt,context:pending,done:saveComplete})",
+      "targetApi": "checkpoint",
       "reasonId": [
         "ui.gym_training_paid"
       ],
@@ -984,35 +872,13 @@
       "pairRole": "sole",
       "liveState": "live",
       "dirtyGuard": false,
-      "expectedSwf": "scripts/asLoader.swf",
+      "expectedSwf": "scripts/asLoaderLogic.swf",
       "wrapper": "savePrepared()",
       "upstream": "健身完成后一次性扣费发奖；失败只允许同会话重试保存",
       "migrateSlice": "U4",
-      "notes": "开始与取消零业务写；只有 SharedObject.flush() === true 才报告已完成。"
-    },
-    {
-      "callsiteId": "U4",
-      "physicalId": "U4.markDirty",
-      "layer": "scripts",
-      "sourcePath": "scripts/类定义/org/flashNight/arki/ui/GymTrainingPanelService.as",
-      "line": 188,
-      "frame": null,
-      "legacyEntry": "apiMarkDirty",
-      "legacyApi": "_root.存档系统.markDirty()",
-      "targetApi": "markDirty",
-      "reasonId": [
-        "(none)"
-      ],
-      "returnConsumed": false,
-      "duplicateGroup": null,
-      "pairRole": "sole",
-      "liveState": "live",
-      "dirtyGuard": false,
-      "expectedSwf": "scripts/asLoader.swf",
-      "wrapper": null,
-      "upstream": "完成时重验全部通过后的唯一 dirty 标记",
-      "migrateSlice": "U4",
-      "notes": "同一 sessionToken 的完成重入不会再次扣费或标脏。"
+      "notes": "已应用业务仅可按原操作重试保存，状态由完成回调更新。",
+      "scope": "savePrepared",
+      "prefix": "if("
     },
     {
       "callsiteId": "E7",
@@ -1036,7 +902,8 @@
       "wrapper": null,
       "upstream": "平板电脑关闭（叉）",
       "migrateSlice": 8,
-      "notes": "V1 无条件 requestSave。"
+      "notes": "V1 无条件 requestSave。",
+      "scope": "图层 3#0/on(release)"
     },
     {
       "callsiteId": "E8",
@@ -1060,7 +927,8 @@
       "wrapper": null,
       "upstream": "宠物信息界面关闭",
       "migrateSlice": 8,
-      "notes": "统一战队 Web 面板为现役标准入口，战宠相关界面.swf 属兼容面（testing-guide 矩阵 Team Panel 行）；兼容面不等于 dead，V1 无条件 requestSave，现行性待 Slice 8 reason probe。"
+      "notes": "统一战队 Web 面板为现役标准入口，战宠相关界面.swf 属兼容面（testing-guide 矩阵 Team Panel 行）；兼容面不等于 dead，V1 无条件 requestSave，现行性待 Slice 8 reason probe。",
+      "scope": "关闭按钮#0/on(release)"
     },
     {
       "callsiteId": "E9",
@@ -1084,7 +952,8 @@
       "wrapper": null,
       "upstream": "新版物品栏关闭，if(_root.存档系统.dirtyMark) 守卫",
       "migrateSlice": 8,
-      "notes": "现有 dirty guard 原样保留，只替换调用 API。"
+      "notes": "现有 dirty guard 原样保留，只替换调用 API。",
+      "scope": "关闭#0/on(release)"
     },
     {
       "callsiteId": "E10",
@@ -1108,7 +977,8 @@
       "wrapper": null,
       "upstream": "新版仓库关闭，if(_root.存档系统.dirtyMark) 守卫",
       "migrateSlice": 8,
-      "notes": "现有 dirty guard 原样保留，只替换调用 API。"
+      "notes": "现有 dirty guard 原样保留，只替换调用 API。",
+      "scope": "Layer 11#0/on(release)"
     },
     {
       "callsiteId": "E11",
@@ -1136,7 +1006,8 @@
       "probe": {
         "flag": "__saveApiReasonProbeEnabled",
         "state": "FIELD_REVALIDATION_PENDING"
-      }
+      },
+      "scope": "Layer 11#0/on(release)"
     },
     {
       "callsiteId": "E12",
@@ -1164,7 +1035,8 @@
       "probe": {
         "flag": "__saveApiReasonProbeEnabled",
         "state": "FIELD_REVALIDATION_PENDING"
-      }
+      },
+      "scope": "关闭#0/on(release)"
     },
     {
       "callsiteId": "E13",
@@ -1188,18 +1060,19 @@
       "wrapper": null,
       "upstream": "玩家信息内 \"物品栏界面\" 关闭分支（控制窗体 == \"物品栏界面\"）",
       "migrateSlice": 8,
-      "notes": "V1 无条件 requestSave。"
+      "notes": "V1 无条件 requestSave。",
+      "scope": "按钮碰撞箱#1/on(release)"
     },
     {
       "callsiteId": "U6.1",
       "physicalId": "U6.1",
       "layer": "scripts",
-      "sourcePath": "scripts/类定义/org/flashNight/arki/scene/BookRunService.as",
-      "line": 357,
+      "sourcePath": "scripts/类定义/org/flashNight/arki/ui/BookshelfPanelService.as",
+      "line": 553,
       "frame": null,
-      "legacyEntry": "apiFlushBeforeTransition",
-      "legacyApi": "flushBeforeTransition(\"bookshelf.switch\")",
-      "targetApi": "flushBeforeTransition",
+      "legacyEntry": "apiCheckpoint",
+      "legacyApi": "SaveManager.getInstance().checkpoint(\"bookshelf.switch\",{kind:r.kind==\"play\"?\"create\":\"transition\",operationId:\"start.\"+r.token,attempt:1,context:r,done:started})",
+      "targetApi": "checkpoint",
       "reasonId": [
         "bookshelf.switch"
       ],
@@ -1208,22 +1081,24 @@
       "pairRole": "sole",
       "liveState": "live",
       "dirtyGuard": false,
-      "expectedSwf": "scripts/asLoader.swf",
+      "expectedSwf": "scripts/asLoaderLogic.swf",
       "wrapper": null,
       "upstream": "保存临时角色后进入书中作战地图",
       "migrateSlice": 4,
-      "notes": "未知保存结果阻止换槽和进入地图。进入凭据与 SP 回流共用 A6 完整候选；临时终局数据复用正规返回和换槽全量屏障。"
+      "notes": "首图启动前确认目标角色。",
+      "scope": "prepareBookEntry",
+      "prefix": "return"
     },
     {
       "callsiteId": "U6.2",
       "physicalId": "U6.2",
       "layer": "scripts",
       "sourcePath": "scripts/类定义/org/flashNight/arki/ui/BookshelfPanelService.as",
-      "line": 279,
+      "line": 493,
       "frame": null,
-      "legacyEntry": "apiFlushBeforeTransition",
-      "legacyApi": "flushBeforeTransition(\"bookshelf.switch\")",
-      "targetApi": "flushBeforeTransition",
+      "legacyEntry": "apiCheckpoint",
+      "legacyApi": "sm.checkpoint(\"bookshelf.switch\",{kind:\"transition\",operationId:r.operation,attempt:1,context:r,done:sourceReady})",
+      "targetApi": "checkpoint",
       "reasonId": [
         "bookshelf.switch"
       ],
@@ -1232,59 +1107,91 @@
       "pairRole": "sole",
       "liveState": "live",
       "dirtyGuard": false,
-      "expectedSwf": "scripts/asLoader.swf",
+      "expectedSwf": "scripts/asLoaderLogic.swf",
       "wrapper": null,
       "upstream": "保存原角色及清场迟到修改后才切换角色权威",
       "migrateSlice": 4,
-      "notes": "未知保存结果阻止换槽和进入地图。进入凭据与 SP 回流共用 A6 完整候选；临时终局数据复用正规返回和换槽全量屏障。"
+      "notes": "场景边界确认当前角色的过渡请求，保留原操作号。",
+      "scope": "loadBoundary",
+      "prefix": "if("
     },
     {
       "callsiteId": "U6.3",
       "physicalId": "U6.3",
       "layer": "scripts",
       "sourcePath": "scripts/类定义/org/flashNight/arki/ui/BookshelfPanelService.as",
-      "line": 313,
+      "line": 336,
       "frame": null,
-      "legacyEntry": "apiFlushBeforeTransition",
-      "legacyApi": "flushBeforeTransition(\"bookshelf.switch\")",
-      "targetApi": "flushBeforeTransition",
+      "legacyEntry": "apiCheckpoint",
+      "legacyApi": "SaveManager.getInstance().checkpoint(\"bookshelf.prepare\",{kind:\"asset\",operationId:\"prepare.\"+token,attempt:1,context:r,done:prepared})",
+      "targetApi": "checkpoint",
       "reasonId": [
-        "bookshelf.switch"
+        "bookshelf.prepare"
       ],
       "returnConsumed": true,
       "duplicateGroup": null,
       "pairRole": "sole",
       "liveState": "live",
       "dirtyGuard": false,
-      "expectedSwf": "scripts/asLoader.swf",
+      "expectedSwf": "scripts/asLoaderLogic.swf",
       "wrapper": null,
-      "upstream": "保存原角色及清场迟到修改后才切换角色权威",
+      "upstream": "原角色基线",
       "migrateSlice": 4,
-      "notes": "未知保存结果阻止换槽和进入地图。进入凭据与 SP 回流共用 A6 完整候选；临时终局数据复用正规返回和换槽全量屏障。"
+      "notes": "准备书架切换并保存源角色。",
+      "scope": "execute",
+      "prefix": "elseif("
     },
     {
       "callsiteId": "U6.4",
       "physicalId": "U6.4",
       "layer": "scripts",
       "sourcePath": "scripts/类定义/org/flashNight/arki/ui/BookshelfPanelService.as",
-      "line": 320,
+      "line": 620,
       "frame": null,
-      "legacyEntry": "apiFlushBeforeTransition",
-      "legacyApi": "flushBeforeTransition(\"bookshelf.switch\")",
-      "targetApi": "flushBeforeTransition",
+      "legacyEntry": "stashEnd",
+      "legacyApi": "RewardStashService.end(\"book.refund|\"+r.run.slot,{success:true,refunded:cost},\"bookshelf.reward\")",
+      "targetApi": "end",
       "reasonId": [
-        "bookshelf.switch"
+        "bookshelf.reward"
       ],
       "returnConsumed": true,
       "duplicateGroup": null,
       "pairRole": "sole",
       "liveState": "live",
       "dirtyGuard": false,
-      "expectedSwf": "scripts/asLoader.swf",
+      "expectedSwf": "scripts/asLoaderLogic.swf",
       "wrapper": null,
-      "upstream": "书中首图准备失败后明确返回原角色，仍须确认临时角色保存屏障",
+      "upstream": "恢复报名状态",
       "migrateSlice": 4,
-      "notes": "只由加载失败页显式返回消费；失败保持遮幕，不从未知保存状态强行换回原档。"
+      "notes": "退回报名消耗并撤销登记，由暂存区统一建帧，等待原操作确认。",
+      "scope": "restoreEnrollment",
+      "prefix": "if("
+    },
+    {
+      "callsiteId": "U6.5",
+      "physicalId": "U6.5",
+      "layer": "scripts",
+      "sourcePath": "scripts/类定义/org/flashNight/arki/ui/BookshelfPanelService.as",
+      "line": 482,
+      "frame": null,
+      "legacyEntry": "apiCheckpoint",
+      "legacyApi": "sm.checkpoint(\"bookshelf.prepare\",{kind:\"asset\",operationId:\"baseline.\"+r.token,attempt:1,context:r,done:refreshBaseline})",
+      "targetApi": "checkpoint",
+      "reasonId": [
+        "bookshelf.prepare"
+      ],
+      "returnConsumed": true,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "live",
+      "dirtyGuard": false,
+      "expectedSwf": "scripts/asLoaderLogic.swf",
+      "wrapper": null,
+      "upstream": "场景切换边界",
+      "migrateSlice": 4,
+      "notes": "已有证明未覆盖最新角色时重新确认报名费基线。",
+      "scope": "loadBoundary",
+      "prefix": "elseif("
     },
     {
       "callsiteId": "settings.v2",
@@ -1293,9 +1200,9 @@
       "sourcePath": "scripts/类定义/org/flashNight/arki/ui/GameSettingsPanelService.as",
       "line": 264,
       "frame": null,
-      "legacyEntry": "apiFlushDurableNow",
-      "legacyApi": "manager.flushDurableNow(command == apply ? settings.apply : settings.save)",
-      "targetApi": "flushDurableNow",
+      "legacyEntry": "apiCheckpoint",
+      "legacyApi": "manager.checkpoint(command==\"apply\"?\"settings.apply\":\"settings.save\",{kind:\"settings\",operationId:params.operationToken,attempt:1,patch:'{\"saveAttemptId\":\"'+params.saveAttemptId+'\"}',context:context,settle:finishSettings,done:notifySettings})",
+      "targetApi": "checkpoint",
       "reasonId": [
         "settings.apply",
         "settings.save"
@@ -1305,26 +1212,28 @@
       "pairRole": "sole",
       "liveState": "live",
       "dirtyGuard": false,
-      "expectedSwf": "scripts/asLoader.swf",
+      "expectedSwf": "scripts/asLoaderLogic.swf",
       "wrapper": "executeAuthorityV2",
       "upstream": "v2 设置应用或只保存；setter 提交后或 exact 保存目标，消费同次保存确认",
       "migrateSlice": 3,
-      "notes": "v2 新增共享物理保存点：setter 全部完成后保存；save 分支不调用 apply/键刷新。两种注册 reason 均消费 exact confirmation，通知异常不得降级。旧 B3/B4 只属于未握手的兼容/测试路径；Host v1 协商禁写。"
+      "notes": "仅接收 V2 受理和异步完成。",
+      "scope": "executeAuthorityV2",
+      "prefix": "varaccepted:String="
     },
     {
       "callsiteId": "TaskAutoAccept",
-      "physicalId": "TaskAutoAccept.flushDurableNow",
+      "physicalId": "TaskAutoAccept.requestSave",
       "layer": "scripts",
       "sourcePath": "scripts/类定义/org/flashNight/arki/task/TaskUtil.as",
-      "line": 289,
+      "line": 288,
       "frame": null,
-      "legacyEntry": "apiFlushDurableNow",
-      "legacyApi": "owner.flushDurableNow(\"task.auto_accept\")",
-      "targetApi": "flushDurableNow",
+      "legacyEntry": "apiRequestSave",
+      "legacyApi": "org.flashNight.neur.Server.SaveManager.getInstance().requestSave(\"task.auto_accept\",true)",
+      "targetApi": "requestSaveImmediate",
       "reasonId": [
         "task.auto_accept"
       ],
-      "returnConsumed": true,
+      "returnConsumed": false,
       "duplicateGroup": null,
       "pairRole": "sole",
       "liveState": "live",
@@ -1333,65 +1242,1375 @@
       "wrapper": "requestAutoAcceptAfterFinish()",
       "upstream": "任务奖励提交后，地图准入确认且成功追加下一任务",
       "migrateSlice": "TaskAutoAccept",
-      "notes": "只保存新增活动任务。保存未确认保留脏标记，不重试发奖。"
+      "notes": "自动接续任务仅请求立即保存，原任务奖励由独立候选确认。",
+      "scope": "requestAutoAcceptAfterFinish/<callback>",
+      "prefix": ""
+    },
+    {
+      "callsiteId": "Harness",
+      "physicalId": "Harness.primary",
+      "layer": "scripts",
+      "sourcePath": "scripts/类定义/org/flashNight/neur/Server/AgentHarnessService.as",
+      "line": 315,
+      "frame": null,
+      "legacyEntry": "apiCheckpoint",
+      "legacyApi": "sm.checkpoint(\"manual_save\",{kind:\"manual\",context:{requestId:reqId,slot:slot,epoch:_sessionEpoch},done:saveComplete})",
+      "targetApi": "checkpoint",
+      "reasonId": [
+        "manual_save"
+      ],
+      "returnConsumed": true,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "live",
+      "dirtyGuard": false,
+      "expectedSwf": "scripts/asLoaderShared.swf",
+      "scope": "handleCommand",
+      "notes": "以操作绑定和连接代次核验最终结果，不提供同步兜底。",
+      "prefix": "varresult:String="
+    },
+    {
+      "callsiteId": "CharacterExit",
+      "physicalId": "CharacterExit",
+      "layer": "scripts",
+      "sourcePath": "scripts/类定义/org/flashNight/arki/item/CharacterBuildExit.as",
+      "line": 133,
+      "frame": null,
+      "legacyEntry": "apiCheckpoint",
+      "legacyApi": "sm.checkpoint(\"safe_exit\",{kind:\"transition\",operationId:p.operationId,attempt:1,context:c,done:committed})",
+      "targetApi": "checkpoint",
+      "reasonId": [
+        "safe_exit"
+      ],
+      "returnConsumed": true,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "live",
+      "dirtyGuard": false,
+      "expectedSwf": "scripts/asLoaderLogic.swf",
+      "scope": "status",
+      "notes": "角色退出仅消费原操作及其覆盖证明。",
+      "prefix": "if(sealAmmo(r,x,o)&&",
+      "wrapper": null
+    },
+    {
+      "callsiteId": "Meridian",
+      "physicalId": "Meridian.checkpoint",
+      "layer": "scripts",
+      "sourcePath": "scripts/类定义/org/flashNight/arki/ui/MeridianPanelService.as",
+      "line": 714,
+      "frame": null,
+      "legacyEntry": "apiCheckpoint",
+      "legacyApi": "SaveManager.getInstance().checkpoint(\"ui.meridian_paid\",{kind:\"asset\",operationId:\"meridian.\"+result.nodeId,attempt:result.attempt,context:pending,done:saveComplete})",
+      "targetApi": "checkpoint",
+      "reasonId": [
+        "ui.meridian_paid"
+      ],
+      "returnConsumed": true,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "live",
+      "dirtyGuard": false,
+      "expectedSwf": "scripts/asLoaderLogic.swf",
+      "scope": "retryPendingSave",
+      "notes": "已应用业务仅可按原操作重试保存，状态由完成回调更新。",
+      "prefix": "if("
+    },
+    {
+      "callsiteId": "Sleep",
+      "physicalId": "Sleep",
+      "layer": "scripts",
+      "sourcePath": "scripts/类定义/org/flashNight/arki/ui/SleepPanelService.as",
+      "line": 134,
+      "frame": null,
+      "legacyEntry": "apiCheckpoint",
+      "legacyApi": "manager.checkpoint(\"settings.apply\",{kind:\"settings\",operationId:token,attempt:1,context:context,settle:finishSleep,done:notifySleep,patch:'{\"mode\":\"'+requestedMode+'\",\"targetMinutes\":'+params.targetMinutes+'}'})",
+      "targetApi": "checkpoint",
+      "reasonId": [
+        "settings.apply"
+      ],
+      "returnConsumed": true,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "live",
+      "dirtyGuard": false,
+      "expectedSwf": "scripts/asLoaderLogic.swf",
+      "scope": "execute",
+      "notes": "睡眠候选单次异步确认，不重复应用。",
+      "prefix": "varaccepted:String="
+    },
+    {
+      "callsiteId": "Dirty.Modifier",
+      "physicalId": "Dirty.Modifier.kpoint",
+      "layer": "xfl-live",
+      "sourcePath": "flashswf/UI/修改工具界面/LIBRARY/修改工具界面.xml",
+      "line": 484,
+      "scope": "四界面#0/on(release)",
+      "anchor": "_root.虚拟币+=100000;",
+      "legacyEntry": "apiMarkDirty",
+      "legacyApi": "_root.存档系统.markDirty()",
+      "targetApi": "markDirty",
+      "reasonId": [
+        "(none)"
+      ],
+      "returnConsumed": false,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "unproven",
+      "dirtyGuard": false,
+      "ownerGuard": true,
+      "expectedSwf": "flashswf/UI/修改工具界面.swf"
+    },
+    {
+      "callsiteId": "Dirty.Modifier",
+      "physicalId": "Dirty.Modifier.money",
+      "layer": "xfl-live",
+      "sourcePath": "flashswf/UI/修改工具界面/LIBRARY/修改工具界面.xml",
+      "line": 505,
+      "scope": "四界面#0/on(release)",
+      "anchor": "_root.金钱+=100000;",
+      "legacyEntry": "apiMarkDirty",
+      "legacyApi": "_root.存档系统.markDirty()",
+      "targetApi": "markDirty",
+      "reasonId": [
+        "(none)"
+      ],
+      "returnConsumed": false,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "unproven",
+      "dirtyGuard": false,
+      "ownerGuard": true,
+      "expectedSwf": "flashswf/UI/修改工具界面.swf"
+    },
+    {
+      "callsiteId": "Dirty.Training",
+      "physicalId": "Dirty.Training.8",
+      "layer": "xfl-live",
+      "sourcePath": "flashswf/UI/基地特殊UI合集/LIBRARY/挂机功能菜单.xml",
+      "line": 320,
+      "scope": "Layer 8#0/on(press)/<callback>",
+      "legacyEntry": "apiMarkDirty",
+      "legacyApi": "_root.存档系统.markDirty()",
+      "targetApi": "markDirty",
+      "reasonId": [
+        "(none)"
+      ],
+      "returnConsumed": false,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "unproven",
+      "dirtyGuard": false,
+      "ownerGuard": true,
+      "expectedSwf": "flashswf/UI/基地特殊UI合集.swf"
+    },
+    {
+      "callsiteId": "Dirty.Training",
+      "physicalId": "Dirty.Training.9",
+      "layer": "xfl-live",
+      "sourcePath": "flashswf/UI/基地特殊UI合集/LIBRARY/挂机功能菜单.xml",
+      "line": 402,
+      "scope": "Layer 9#0/on(press)/<callback>",
+      "legacyEntry": "apiMarkDirty",
+      "legacyApi": "_root.存档系统.markDirty()",
+      "targetApi": "markDirty",
+      "reasonId": [
+        "(none)"
+      ],
+      "returnConsumed": false,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "unproven",
+      "dirtyGuard": false,
+      "ownerGuard": true,
+      "expectedSwf": "flashswf/UI/基地特殊UI合集.swf"
+    },
+    {
+      "callsiteId": "Dirty.Training",
+      "physicalId": "Dirty.Training.10",
+      "layer": "xfl-live",
+      "sourcePath": "flashswf/UI/基地特殊UI合集/LIBRARY/挂机功能菜单.xml",
+      "line": 484,
+      "scope": "Layer 10#0/on(press)/<callback>",
+      "legacyEntry": "apiMarkDirty",
+      "legacyApi": "_root.存档系统.markDirty()",
+      "targetApi": "markDirty",
+      "reasonId": [
+        "(none)"
+      ],
+      "returnConsumed": false,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "unproven",
+      "dirtyGuard": false,
+      "ownerGuard": true,
+      "expectedSwf": "flashswf/UI/基地特殊UI合集.swf"
+    },
+    {
+      "callsiteId": "Dirty.Training",
+      "physicalId": "Dirty.Training.11",
+      "layer": "xfl-live",
+      "sourcePath": "flashswf/UI/基地特殊UI合集/LIBRARY/挂机功能菜单.xml",
+      "line": 566,
+      "scope": "Layer 11#0/on(press)/<callback>",
+      "legacyEntry": "apiMarkDirty",
+      "legacyApi": "_root.存档系统.markDirty()",
+      "targetApi": "markDirty",
+      "reasonId": [
+        "(none)"
+      ],
+      "returnConsumed": false,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "unproven",
+      "dirtyGuard": false,
+      "ownerGuard": true,
+      "expectedSwf": "flashswf/UI/基地特殊UI合集.swf"
+    },
+    {
+      "callsiteId": "Dirty.Training",
+      "physicalId": "Dirty.Training.12",
+      "layer": "xfl-live",
+      "sourcePath": "flashswf/UI/基地特殊UI合集/LIBRARY/挂机功能菜单.xml",
+      "line": 648,
+      "scope": "Layer 12#0/on(press)/<callback>",
+      "legacyEntry": "apiMarkDirty",
+      "legacyApi": "_root.存档系统.markDirty()",
+      "targetApi": "markDirty",
+      "reasonId": [
+        "(none)"
+      ],
+      "returnConsumed": false,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "unproven",
+      "dirtyGuard": false,
+      "ownerGuard": true,
+      "expectedSwf": "flashswf/UI/基地特殊UI合集.swf"
+    },
+    {
+      "callsiteId": "Dirty.Training",
+      "physicalId": "Dirty.Training.13",
+      "layer": "xfl-live",
+      "sourcePath": "flashswf/UI/基地特殊UI合集/LIBRARY/挂机功能菜单.xml",
+      "line": 731,
+      "scope": "Layer 13#0/on(press)/<callback>",
+      "legacyEntry": "apiMarkDirty",
+      "legacyApi": "_root.存档系统.markDirty()",
+      "targetApi": "markDirty",
+      "reasonId": [
+        "(none)"
+      ],
+      "returnConsumed": false,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "unproven",
+      "dirtyGuard": false,
+      "ownerGuard": true,
+      "expectedSwf": "flashswf/UI/基地特殊UI合集.swf"
+    },
+    {
+      "callsiteId": "Dirty.Training",
+      "physicalId": "Dirty.Training.14",
+      "layer": "xfl-live",
+      "sourcePath": "flashswf/UI/基地特殊UI合集/LIBRARY/挂机功能菜单.xml",
+      "line": 815,
+      "scope": "Layer 14#0/on(press)/<callback>",
+      "legacyEntry": "apiMarkDirty",
+      "legacyApi": "_root.存档系统.markDirty()",
+      "targetApi": "markDirty",
+      "reasonId": [
+        "(none)"
+      ],
+      "returnConsumed": false,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "unproven",
+      "dirtyGuard": false,
+      "ownerGuard": true,
+      "expectedSwf": "flashswf/UI/基地特殊UI合集.swf"
+    },
+    {
+      "callsiteId": "Dirty.Bounty",
+      "physicalId": "Dirty.Bounty.drink",
+      "layer": "xfl-live",
+      "sourcePath": "flashswf/UI/通缉令界面/DOMDocument.xml",
+      "line": 261,
+      "scope": "Script Layer#0/买一杯酒",
+      "legacyEntry": "markDirtyRequired",
+      "legacyApi": "_root.标记玩家物资存档脏()",
+      "targetApi": "标记玩家物资存档脏",
+      "reasonId": [
+        "(none)"
+      ],
+      "returnConsumed": false,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "live",
+      "dirtyGuard": false,
+      "expectedSwf": "flashswf/UI/通缉令界面.swf"
+    },
+    {
+      "callsiteId": "Dirty.Tablet",
+      "physicalId": "Dirty.Tablet.asset",
+      "layer": "xfl-live",
+      "sourcePath": "flashswf/UI/平板电脑界面/LIBRARY/基建内容整体.xml",
+      "line": 120,
+      "scope": "图标#0/基建升级",
+      "legacyEntry": "markDirtyRequired",
+      "legacyApi": "_root.标记玩家物资存档脏()",
+      "targetApi": "标记玩家物资存档脏",
+      "reasonId": [
+        "(none)"
+      ],
+      "returnConsumed": false,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "suspect_legacy",
+      "dirtyGuard": false,
+      "expectedSwf": "flashswf/UI/平板电脑界面.swf"
+    },
+    {
+      "callsiteId": "Dirty.Reward",
+      "physicalId": "Dirty.Reward.asset",
+      "layer": "xfl-live",
+      "sourcePath": "flashswf/UI/奖励物品界面/LIBRARY/sprite/奖励物品界面.xml",
+      "line": 168,
+      "scope": "Script Layer#0/领取单项",
+      "legacyEntry": "markDirtyRequired",
+      "legacyApi": "_root.标记玩家物资存档脏()",
+      "targetApi": "标记玩家物资存档脏",
+      "reasonId": [
+        "(none)"
+      ],
+      "returnConsumed": false,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "dead",
+      "dirtyGuard": false,
+      "expectedSwf": "flashswf/UI/奖励物品界面.swf"
+    },
+    {
+      "callsiteId": "Dirty.Grenade",
+      "physicalId": "Dirty.Grenade.9",
+      "layer": "xfl-live",
+      "sourcePath": "flashswf/arts/things0/LIBRARY/sprite/手雷攻击.xml",
+      "line": 76,
+      "scope": "Script Layer#9/射击",
+      "legacyEntry": "markDirtyRequired",
+      "legacyApi": "_root.标记玩家物资存档脏()",
+      "targetApi": "标记玩家物资存档脏",
+      "reasonId": [
+        "(none)"
+      ],
+      "returnConsumed": false,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "unproven",
+      "dirtyGuard": false,
+      "expectedSwf": "flashswf/arts/things0.swf"
+    },
+    {
+      "callsiteId": "Dirty.Grenade",
+      "physicalId": "Dirty.Grenade.28",
+      "layer": "xfl-live",
+      "sourcePath": "flashswf/arts/things0/LIBRARY/sprite/手雷攻击.xml",
+      "line": 228,
+      "scope": "Script Layer#28/射击",
+      "legacyEntry": "markDirtyRequired",
+      "legacyApi": "_root.标记玩家物资存档脏()",
+      "targetApi": "标记玩家物资存档脏",
+      "reasonId": [
+        "(none)"
+      ],
+      "returnConsumed": false,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "unproven",
+      "dirtyGuard": false,
+      "expectedSwf": "flashswf/arts/things0.swf"
+    },
+    {
+      "callsiteId": "Dirty.Grenade",
+      "physicalId": "Dirty.Grenade.51",
+      "layer": "xfl-live",
+      "sourcePath": "flashswf/arts/things0/LIBRARY/sprite/手雷攻击.xml",
+      "line": 370,
+      "scope": "Script Layer#51/射击",
+      "legacyEntry": "markDirtyRequired",
+      "legacyApi": "_root.标记玩家物资存档脏()",
+      "targetApi": "标记玩家物资存档脏",
+      "reasonId": [
+        "(none)"
+      ],
+      "returnConsumed": false,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "unproven",
+      "dirtyGuard": false,
+      "expectedSwf": "flashswf/arts/things0.swf"
+    },
+    {
+      "callsiteId": "Dirty.Grenade",
+      "physicalId": "Dirty.Grenade.76",
+      "layer": "xfl-live",
+      "sourcePath": "flashswf/arts/things0/LIBRARY/sprite/手雷攻击.xml",
+      "line": 516,
+      "scope": "Script Layer#76/射击",
+      "legacyEntry": "markDirtyRequired",
+      "legacyApi": "_root.标记玩家物资存档脏()",
+      "targetApi": "标记玩家物资存档脏",
+      "reasonId": [
+        "(none)"
+      ],
+      "returnConsumed": false,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "unproven",
+      "dirtyGuard": false,
+      "expectedSwf": "flashswf/arts/things0.swf"
+    },
+    {
+      "callsiteId": "Dirty.Clock",
+      "physicalId": "Dirty.Clock.xp",
+      "layer": "xfl-live",
+      "sourcePath": "flashswf/levels/基地场景合集/LIBRARY/sprite/计时器.xml",
+      "line": 12,
+      "scope": "Script Layer#0/训练结束加经验值",
+      "legacyEntry": "apiMarkDirty",
+      "legacyApi": "_root.存档系统.markDirty()",
+      "targetApi": "markDirty",
+      "reasonId": [
+        "(none)"
+      ],
+      "returnConsumed": false,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "unproven",
+      "dirtyGuard": false,
+      "ownerGuard": true,
+      "expectedSwf": "flashswf/levels/基地场景合集.swf"
+    },
+    {
+      "callsiteId": "Dirty.Clock",
+      "physicalId": "Dirty.Clock.skill",
+      "layer": "xfl-live",
+      "sourcePath": "flashswf/levels/基地场景合集/LIBRARY/sprite/计时器.xml",
+      "line": 19,
+      "scope": "Script Layer#0/训练结束加技能点",
+      "legacyEntry": "apiMarkDirty",
+      "legacyApi": "_root.存档系统.markDirty()",
+      "targetApi": "markDirty",
+      "reasonId": [
+        "(none)"
+      ],
+      "returnConsumed": false,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "unproven",
+      "dirtyGuard": false,
+      "ownerGuard": true,
+      "expectedSwf": "flashswf/levels/基地场景合集.swf"
+    },
+    {
+      "callsiteId": "Dirty.Clock",
+      "physicalId": "Dirty.Clock.pay",
+      "layer": "xfl-live",
+      "sourcePath": "flashswf/levels/基地场景合集/LIBRARY/sprite/计时器.xml",
+      "line": 120,
+      "scope": "Script Layer#0/虚拟币支付",
+      "legacyEntry": "apiMarkDirty",
+      "legacyApi": "_root.存档系统.markDirty()",
+      "targetApi": "markDirty",
+      "reasonId": [
+        "(none)"
+      ],
+      "returnConsumed": false,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "unproven",
+      "dirtyGuard": false,
+      "ownerGuard": true,
+      "expectedSwf": "flashswf/levels/基地场景合集.swf"
+    },
+    {
+      "callsiteId": "Dirty.Clock",
+      "physicalId": "Dirty.Clock.pay2",
+      "layer": "xfl-live",
+      "sourcePath": "flashswf/levels/基地场景合集/LIBRARY/sprite/计时器.xml",
+      "line": 142,
+      "scope": "Script Layer#0/虚拟币支付2",
+      "legacyEntry": "apiMarkDirty",
+      "legacyApi": "_root.存档系统.markDirty()",
+      "targetApi": "markDirty",
+      "reasonId": [
+        "(none)"
+      ],
+      "returnConsumed": false,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "unproven",
+      "dirtyGuard": false,
+      "ownerGuard": true,
+      "expectedSwf": "flashswf/levels/基地场景合集.swf"
+    },
+    {
+      "callsiteId": "C6.cart",
+      "physicalId": "C6.cart",
+      "layer": "xfl-live",
+      "sourcePath": "flashswf/UI/商城界面/LIBRARY/商城主mc.xml",
+      "line": 109,
+      "frame": null,
+      "legacyEntry": "apiRequestSave",
+      "legacyApi": "_root.存档系统.requestSave(\"shop.cart_edit\")",
+      "targetApi": "requestSave",
+      "reasonId": [
+        "shop.cart_edit"
+      ],
+      "returnConsumed": false,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "suspect_legacy",
+      "dirtyGuard": false,
+      "expectedSwf": "flashswf/UI/商城界面.swf",
+      "wrapper": null,
+      "upstream": "旧商城刷新清单由统一保存队列接手。",
+      "migrateSlice": 10,
+      "notes": "禁止原有单字段写回与关闭时重复保存。",
+      "scope": "Script Layer#0/刷新购物清单"
+    },
+    {
+      "callsiteId": "K.checkout",
+      "physicalId": "K.checkout",
+      "layer": "scripts",
+      "sourcePath": "scripts/逻辑系统分区/商城系统_WebView.as",
+      "line": 720,
+      "frame": null,
+      "legacyEntry": "submitShop",
+      "legacyApi": "this.submitShop(ctx,\"shop.checkout\")",
+      "targetApi": "submitShop",
+      "reasonId": [
+        "shop.checkout"
+      ],
+      "returnConsumed": true,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "live",
+      "dirtyGuard": false,
+      "expectedSwf": "scripts/asLoaderLogic.swf",
+      "wrapper": "submitShop",
+      "upstream": "商城交易，沿用本笔操作和顶层资产事务，未受理时恢复。",
+      "migrateSlice": 2,
+      "notes": "已受理由 settleShop/finishShop 结清，断线后按原操作查据。",
+      "scope": "_root.UI系统.商城WebView.finalizeCheckout",
+      "prefix": "if(Number(_root.虚拟币)!=Number(preview.projectedBalance)||!"
+    },
+    {
+      "callsiteId": "K.claim",
+      "physicalId": "K.claim",
+      "layer": "scripts",
+      "sourcePath": "scripts/逻辑系统分区/商城系统_WebView.as",
+      "line": 885,
+      "frame": null,
+      "legacyEntry": "submitShop",
+      "legacyApi": "view.submitShop(ctx,\"shop.claim\")",
+      "targetApi": "submitShop",
+      "reasonId": [
+        "shop.claim"
+      ],
+      "returnConsumed": true,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "live",
+      "dirtyGuard": false,
+      "expectedSwf": "scripts/asLoaderLogic.swf",
+      "wrapper": "submitShop",
+      "upstream": "商城交易，沿用本笔操作和顶层资产事务，未受理时恢复。",
+      "migrateSlice": 2,
+      "notes": "已受理由 settleShop/finishShop 结清，断线后按原操作查据。",
+      "scope": "_root.gameCommands[\"shopClaim\"]",
+      "prefix": "if("
+    },
+    {
+      "callsiteId": "K.claimBatch",
+      "physicalId": "K.claimBatch",
+      "layer": "scripts",
+      "sourcePath": "scripts/逻辑系统分区/商城系统_WebView.as",
+      "line": 1125,
+      "frame": null,
+      "legacyEntry": "submitShop",
+      "legacyApi": "view.submitShop(ctx,\"shop.claim_batch\")",
+      "targetApi": "submitShop",
+      "reasonId": [
+        "shop.claim_batch"
+      ],
+      "returnConsumed": true,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "live",
+      "dirtyGuard": false,
+      "expectedSwf": "scripts/asLoaderLogic.swf",
+      "wrapper": "submitShop",
+      "upstream": "商城交易，沿用本笔操作和顶层资产事务，未受理时恢复。",
+      "migrateSlice": 2,
+      "notes": "已受理由 settleShop/finishShop 结清，断线后按原操作查据。",
+      "scope": "_root.gameCommands[\"shopClaimBatch\"]",
+      "prefix": "if("
     }
   ],
   "canonicalMarkDirty": [
     {
-      "sourcePath": "scripts/类定义/org/flashNight/arki/skill/SkillLoadoutService.as",
-      "line": 1158,
-      "api": "_root.存档系统.markDirty()",
-      "liveState": "live",
-      "notes": "Slice 1（2026-09-04）已由 installSaveApiShims() 接通为 canonical markDirty()（原 dangling：typeof 守卫恒 no-op，实际标脏由前行 dirtyMark = true 完成）。"
-    },
-    {
-      "sourcePath": "scripts/类定义/org/flashNight/arki/scene/StageRunSession.as",
-      "line": 2211,
-      "api": "_root.存档系统.markDirty()",
-      "liveState": "live",
-      "notes": "同 SkillLoadoutService.as:839；typeof 守卫在 :1344。"
-    },
-    {
-      "sourcePath": "scripts/类定义/org/flashNight/arki/item/ProcurementPlanService.as",
-      "line": 714,
-      "api": "_root.存档系统.markDirty()",
-      "liveState": "live",
-      "notes": "同 SkillLoadoutService.as:839。"
-    },
-    {
       "sourcePath": "scripts/类定义/org/flashNight/arki/scene/BookRunService.as",
-      "line": 453,
+      "line": 458,
+      "scope": "persistOutcome",
       "api": "_root.存档系统.markDirty()",
-      "liveState": "live",
-      "notes": "书中终局数据等待正规返回与书架换槽的严格全量保存；不另占奖励候选。"
+      "liveState": "live"
     },
     {
       "sourcePath": "scripts/类定义/org/flashNight/arki/scene/WastelandRecruitService.as",
-      "line": 23,
+      "line": 157,
+      "scope": "noteAdvance",
       "api": "_root.存档系统.markDirty()",
-      "liveState": "live",
-      "notes": "招募局进入下一段前持久推进 nextMapIndex；沿用场景转换的正规保存栅栏，不创建独立写入通道。"
+      "liveState": "live"
+    },
+    {
+      "sourcePath": "scripts/类定义/org/flashNight/arki/skill/LeeSkillLoadout.as",
+      "line": 114,
+      "scope": "execute",
+      "api": "_root.存档系统.markDirty()",
+      "liveState": "live"
+    },
+    {
+      "sourcePath": "scripts/类定义/org/flashNight/arki/ui/GameSettingsPanelService.as",
+      "line": 1027,
+      "scope": "markDirty",
+      "api": "SaveManager.getInstance().markDirty()",
+      "liveState": "live"
+    },
+    {
+      "sourcePath": "scripts/类定义/org/flashNight/arki/ui/ModifierPanelService.as",
+      "line": 804,
+      "scope": "markDirty",
+      "api": "_root.存档系统.markDirty()",
+      "liveState": "live"
+    },
+    {
+      "sourcePath": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Dual870Controller.as",
+      "line": 61,
+      "scope": "switchForm",
+      "api": "_root.存档系统.markDirty()",
+      "liveState": "live"
+    },
+    {
+      "sourcePath": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/DressupInitializer.as",
+      "line": 1403,
+      "scope": "updateRocketPunchKey",
+      "api": "_root.存档系统.markDirty()",
+      "liveState": "live"
+    },
+    {
+      "sourcePath": "scripts/逻辑/装备函数/烬灭裁决.as",
+      "line": 104,
+      "scope": "_root.装备生命周期函数.烬灭裁决_应用形态",
+      "api": "_root.存档系统.markDirty()",
+      "liveState": "live"
     }
   ],
   "outOfScope": {
-    "note": "以下物理 SOL 写绕过 _doSaveAll 全量内核，不纳入四层 API（裁决九步骤 14：墓碑/迁移 direct flush 不纳入四层），仅作基线锁定防扫描误报。",
-    "xflSaveShopCart": [
+    "note": "旧商城的单字段保存已移除，扫描器仍会拦截新增调用。SaveManager 和兼容层内部调度由专属协议测试覆盖。",
+    "xflSaveShopCart": []
+  },
+  "retiredMainCopies": [
+    {
+      "physicalId": "C1.main",
+      "duplicateGroup": "C1",
+      "sourcePath": "CRAZYFLASHER7MercenaryEmpire/LIBRARY/sprite/获得任务奖励.xml",
+      "expectedSwf": "CRAZYFLASHER7MercenaryEmpire.swf",
+      "removedIn": "6cc48de9f04f80a201f44bddd93a87ae56821531"
+    },
+    {
+      "physicalId": "C2.main",
+      "duplicateGroup": "C2",
+      "sourcePath": "CRAZYFLASHER7MercenaryEmpire/LIBRARY/sprite/获得任务奖励.xml",
+      "expectedSwf": "CRAZYFLASHER7MercenaryEmpire.swf",
+      "removedIn": "6cc48de9f04f80a201f44bddd93a87ae56821531"
+    },
+    {
+      "physicalId": "C5.main",
+      "duplicateGroup": "C5",
+      "sourcePath": "CRAZYFLASHER7MercenaryEmpire/LIBRARY/sprite/系统UI.xml",
+      "expectedSwf": "CRAZYFLASHER7MercenaryEmpire.swf",
+      "removedIn": "6cc48de9f04f80a201f44bddd93a87ae56821531"
+    }
+  ],
+  "supportingCalls": {
+    "markDirtyRequired": [
       {
-        "sourcePath": "flashswf/UI/商城界面/LIBRARY/商城主mc.xml",
-        "line": 109,
-        "notes": "旧原生商城 刷新购物车显示() 尾部子层 flush；C6 关联"
+        "api": "org.flashNight.arki.item.PlayerAssetTransaction.markDirtyRequired(_root.存档系统)",
+        "returnConsumed": false,
+        "locations": {
+          "scripts/引擎/引擎_aka_作弊码.as": [
+            "_root.cheatCode",
+            "_root.cheatCode",
+            "_root.cheatCode"
+          ],
+          "scripts/引擎/引擎_lsy_等级与经验值.as": [
+            "_root.提交经验成长"
+          ],
+          "scripts/引擎/引擎_鸡蛋_lsy_物品系统.as": [
+            "_root.标记玩家物资存档脏"
+          ],
+          "scripts/类定义/org/flashNight/arki/item/BaseItem.as": [
+            "placeFullEquipment"
+          ],
+          "scripts/类定义/org/flashNight/arki/merc/PetPanelService.as": [
+            "handleAdopt",
+            "handleAdvance",
+            "handleExpandSlot",
+            "restoreStaminaSlot",
+            "levelUpSlot",
+            "deletePetSlot",
+            "handleWorldAdopt"
+          ],
+          "scripts/逻辑/单位函数/单位函数_aka_战宠进阶.as": [
+            "单位进阶执行"
+          ],
+          "scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as": [
+            "_root.主角函数.释放主动战技"
+          ],
+          "scripts/逻辑系统分区/商店系统_兼容.as": [
+            "_root.UI系统.NPC商店WebView.executeBuy",
+            "_root.UI系统.NPC商店WebView.executeBatchSell",
+            "_root.UI系统.NPC商店WebView.executeTradeCommit"
+          ]
+        }
       },
       {
-        "sourcePath": "flashswf/UI/商城界面/LIBRARY/商城主mc.xml",
-        "line": 418,
-        "notes": "旧原生商城 关闭商城() 内 partial flush；C6 关联，R1 不得偷删"
+        "api": "PlayerAssetTransaction.markDirtyRequired(_root.存档系统)",
+        "returnConsumed": false,
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/achievement/AchievementService.as": [
+            "handleClaim"
+          ],
+          "scripts/类定义/org/flashNight/arki/item/CraftingPanelService.as": [
+            "executeCommit"
+          ],
+          "scripts/类定义/org/flashNight/arki/item/InventoryPanelService.as": [
+            "executeDiscard"
+          ],
+          "scripts/类定义/org/flashNight/arki/item/ItemUtil.as": [
+            "acquire",
+            "submit",
+            "submit",
+            "submit"
+          ],
+          "scripts/类定义/org/flashNight/arki/item/NpcItemExchangeService.as": [
+            "takeMoney",
+            "takeInformation",
+            "takeEquipment"
+          ],
+          "scripts/类定义/org/flashNight/arki/item/RemoteProcurementService.as": [
+            "commitQuote"
+          ],
+          "scripts/类定义/org/flashNight/arki/merc/ArenaController.as": [
+            "enterArenaCommon"
+          ],
+          "scripts/类定义/org/flashNight/arki/merc/MercPanelService.as": [
+            "handleHire",
+            "handleWorldHire"
+          ],
+          "scripts/类定义/org/flashNight/arki/scene/Cf6SoldierLoot.as": [
+            "freeze"
+          ]
+        }
+      },
+      {
+        "api": "PlayerAssetTransaction.markDirtyRequired(root.存档系统)",
+        "returnConsumed": false,
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/item/DrugHudMutationService.as": [
+            "unequip"
+          ],
+          "scripts/类定义/org/flashNight/arki/unit/Action/Skill/DrugInputService.as": [
+            "tryConsumePhysicalSlot",
+            "consumeBackpackItem"
+          ],
+          "scripts/类定义/org/flashNight/arki/unit/Action/Skill/EmergencyInjectionService.as": [
+            "authorizeItem",
+            "invalidateChangedItem"
+          ]
+        }
+      },
+      {
+        "api": "PlayerAssetTransaction.markDirtyRequired(source.saveOwner)",
+        "returnConsumed": false,
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/unit/Action/PickUp/PickUpManager.as": [
+            "receiveCurrency",
+            "equipPickupItem"
+          ]
+        }
+      },
+      {
+        "api": "PlayerAssetTransaction.markDirtyRequired(snapshot.assets.save)",
+        "returnConsumed": false,
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/item/RewardStashService.as": [
+            "begin"
+          ]
+        }
+      },
+      {
+        "api": "org.flashNight.arki.item.PlayerAssetTransaction.markDirtyRequired(ctx.owner)",
+        "returnConsumed": false,
+        "locations": {
+          "scripts/逻辑系统分区/商城系统_WebView.as": [
+            "_root.UI系统.商城WebView.finalizeCheckout",
+            "_root.gameCommands[\"shopClaim\"]",
+            "_root.gameCommands[\"shopClaimBatch\"]"
+          ]
+        }
+      },
+      {
+        "api": "org.flashNight.arki.item.PlayerAssetTransaction.markDirtyRequired(_root.存档系统)",
+        "returnConsumed": false,
+        "prefix": "",
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/ui/BookshelfPanelService.as": [
+            "enroll"
+          ]
+        }
+      },
+      {
+        "api": "_root.标记玩家物资存档脏()",
+        "returnConsumed": false,
+        "locations": {
+          "scripts/引擎/引擎_lsy_基建系统.as": [
+            "_root.gameCommands[\"tabletInfraUpgrade\"]"
+          ]
+        }
       }
     ],
-    "saveManagerInternal": [
-      "saveShopCart() :2081-2088 / saveShopPurchased() :2098-2105（后者死委托）",
-      "handlePreloadTombstoned() :668-681 墓碑对齐",
-      "preload() :834 / loadAll() :1003 读档迁移顺带持久化",
-      "deleteSlot() :1066 删除墓碑"
+    "requestStrongSave": [
+      {
+        "api": "org.flashNight.arki.item.PlayerAssetTransaction.requestStrongSave()",
+        "returnConsumed": false,
+        "locations": {
+          "scripts/引擎/引擎_lsy_等级与经验值.as": [
+            "_root.主角是否升级"
+          ],
+          "scripts/类定义/org/flashNight/arki/scene/PlayerSceneLifecycle.as": [
+            "commitGrowthCleanup",
+            "prepareScene"
+          ],
+          "scripts/逻辑系统分区/商店系统_兼容.as": [
+            "_root.UI系统.NPC商店WebView.executeTradeCommit"
+          ]
+        }
+      }
+    ],
+    "packGameState": [
+      {
+        "api": "SaveManager.getInstance().packGameState()",
+        "returnConsumed": true,
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/scene/Cf6CheckpointService.as": [
+            "capture"
+          ]
+        }
+      }
+    ],
+    "markDirtyForOwner": [
+      {
+        "api": "org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统)",
+        "returnConsumed": false,
+        "locations": {
+          "scripts/引擎/引擎_aka_作弊码.as": [
+            "_root.cheatFunction.unlockkills",
+            "_root._cheatSetTaskChainProgress",
+            "_root.cheatFunction.completealltasks"
+          ],
+          "scripts/引擎/引擎_lsy_战宠系统.as": [
+            "_root.开宠物格子",
+            "_root.加载宠物",
+            "_root.加载宠物",
+            "_root.战宠UI函数.创建宠物单位",
+            "_root.战宠UI函数.尝试切换宠物出战状态",
+            "_root.宠物减体力"
+          ],
+          "scripts/引擎/引擎_lsy_等级与经验值.as": [
+            "_root.经验值计算",
+            "_root.经验值计算"
+          ],
+          "scripts/引擎/引擎_鸡蛋_lsy_物品系统.as": [
+            "_root.结算健身金币消耗"
+          ],
+          "scripts/类定义/org/flashNight/arki/achievement/AchievementMetrics.as": [
+            "record"
+          ],
+          "scripts/类定义/org/flashNight/arki/achievement/AchievementService.as": [
+            "ensureInit",
+            "scanTick"
+          ],
+          "scripts/类定义/org/flashNight/arki/item/EquipmentTuningService.as": [
+            "markDirty"
+          ],
+          "scripts/类定义/org/flashNight/arki/item/InventoryPanelService.as": [
+            "markDirty"
+          ],
+          "scripts/类定义/org/flashNight/arki/item/ItemUseService.as": [
+            "executeConsume"
+          ],
+          "scripts/类定义/org/flashNight/arki/item/ItemUtil.as": [
+            "moveItemToInventory",
+            "moveItemToEquipment",
+            "moveItemToDrug"
+          ],
+          "scripts/类定义/org/flashNight/arki/item/ProcurementPlanService.as": [
+            "writeStore"
+          ],
+          "scripts/类定义/org/flashNight/arki/lkwdkw/LkwdDieselController.as": [
+            "handleToggleKey"
+          ],
+          "scripts/类定义/org/flashNight/arki/lkwdkw/LkwdLaserChargeController.as": [
+            "handleToggleKey"
+          ],
+          "scripts/类定义/org/flashNight/arki/merc/DogFormService.as": [
+            "change"
+          ],
+          "scripts/类定义/org/flashNight/arki/merc/ManagedLongGunService.as": [
+            "markDirty"
+          ],
+          "scripts/类定义/org/flashNight/arki/merc/MercLoadoutService.as": [
+            "markDirty"
+          ],
+          "scripts/类定义/org/flashNight/arki/merc/MercPanelService.as": [
+            "handleDeploy",
+            "handleDismiss",
+            "handleRevive"
+          ],
+          "scripts/类定义/org/flashNight/arki/merc/PetPanelService.as": [
+            "renamePetSlot"
+          ],
+          "scripts/类定义/org/flashNight/arki/scene/Cf6Type61Service.as": [
+            "emitField"
+          ],
+          "scripts/类定义/org/flashNight/arki/scene/StageRunSession.as": [
+            "writeSettlementStore"
+          ],
+          "scripts/类定义/org/flashNight/arki/stageSelect/StageClearHistory.as": [
+            "pending",
+            "record"
+          ],
+          "scripts/类定义/org/flashNight/arki/task/TaskPanelService.as": [
+            "handleDungeonEnter/<callback>"
+          ],
+          "scripts/类定义/org/flashNight/arki/ui/HairdresserPanelService.as": [
+            "executeCommit"
+          ],
+          "scripts/类定义/org/flashNight/arki/ui/ModifierPanelService.as": [
+            "markDirty"
+          ],
+          "scripts/类定义/org/flashNight/arki/unit/Action/PickUp/PickupEffectService.as": [
+            "claimInternal"
+          ],
+          "scripts/类定义/org/flashNight/arki/unit/Action/PickUp/PickUpManager.as": [
+            "projectCommittedEquipment"
+          ],
+          "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/AmmoSupplyService.as": [
+            "supply"
+          ],
+          "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/BorrowedLongGunShot.as": [
+            "commit"
+          ],
+          "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ReloadManager.as": [
+            "commitMagazine"
+          ],
+          "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponAmmoRuntime.as": [
+            "markDirty"
+          ],
+          "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/D12BastionController.as": [
+            "persistSkillMode"
+          ],
+          "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xl2Controller.as": [
+            "sampleKey"
+          ],
+          "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xpml21Controller.as": [
+            "commitAmmo"
+          ],
+          "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/EventComponent/EnemyKilledEventComponent.as": [
+            "onEnemyKilled"
+          ],
+          "scripts/通信/通信_鸡蛋_任务系统.as": [
+            "_root.修复错位的任务存档",
+            "_root.FinishStage",
+            "_root.AddTask",
+            "_root.DeleteTask",
+            "_root.提交任务完成状态"
+          ],
+          "scripts/逻辑/关卡系统/关卡系统_lsy_关卡回调函数.as": [
+            "_root.关卡回调函数.角斗场获胜",
+            "_root.角斗场拿钱"
+          ]
+        }
+      },
+      {
+        "api": "org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统)",
+        "returnConsumed": true,
+        "locations": {
+          "scripts/通信/通信_鸡蛋_任务系统.as": [
+            "_root.检查任务数据完整性"
+          ]
+        }
+      },
+      {
+        "api": "org.flashNight.neur.Server.SaveManager.markDirtyForOwner(root().存档系统)",
+        "returnConsumed": false,
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/item/CharacterBuildService.as": [
+            "markSaveDirty"
+          ]
+        }
+      },
+      {
+        "api": "org.flashNight.neur.Server.SaveManager.markDirtyForOwner(backup.saveOwner)",
+        "returnConsumed": false,
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/item/CraftingPanelService.as": [
+            "failAndRestore"
+          ]
+        }
+      },
+      {
+        "api": "org.flashNight.neur.Server.SaveManager.markDirtyForOwner(snapshot.save)",
+        "returnConsumed": false,
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/item/ItemUtil.as": [
+            "restorePlayerAssetSnapshot"
+          ]
+        }
+      },
+      {
+        "api": "org.flashNight.neur.Server.SaveManager.markDirtyForOwner(saveOwner)",
+        "returnConsumed": false,
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/unit/Action/PickUp/PickUpManager.as": [
+            "claimOneTimePickup"
+          ]
+        }
+      },
+      {
+        "api": "org.flashNight.neur.Server.SaveManager.markDirtyForOwner(r.存档系统)",
+        "returnConsumed": false,
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/skill/SkillLoadoutService.as": [
+            "markDirty"
+          ]
+        }
+      },
+      {
+        "api": "org.flashNight.neur.Server.SaveManager.markDirtyForOwner(sys)",
+        "returnConsumed": false,
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/GreatswordProtocolController.as": [
+            "markSaveDirty"
+          ]
+        }
+      },
+      {
+        "api": "org.flashNight.neur.Server.SaveManager.markDirtyForOwner(saveOwner)",
+        "returnConsumed": true,
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/item/PlayerAssetTransaction.as": [
+            "markDirtyRequired"
+          ]
+        }
+      },
+      {
+        "api": "SaveManager.markDirtyForOwner(_root.存档系统)",
+        "returnConsumed": true,
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/ui/SleepPanelService.as": [
+            "execute"
+          ]
+        }
+      },
+      {
+        "api": "SaveManager.markDirtyForOwner(s.saveOwner)",
+        "returnConsumed": true,
+        "prefix": "if(!",
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/ui/GaragePurchasePanelService.as": [
+            "commit"
+          ]
+        }
+      },
+      {
+        "api": "SaveManager.markDirtyForOwner(_session.saveOwner)",
+        "returnConsumed": true,
+        "prefix": "if(!",
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/ui/PlasticSurgeryPanelService.as": [
+            "commit"
+          ],
+          "scripts/类定义/org/flashNight/arki/ui/GymTrainingPanelService.as": [
+            "finish"
+          ]
+        }
+      },
+      {
+        "api": "SaveManager.markDirtyForOwner(owner)",
+        "returnConsumed": true,
+        "prefix": "marked=sameCut(c)&&",
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/item/RewardInboxService.as": [
+            "prepareCut"
+          ]
+        }
+      },
+      {
+        "api": "org.flashNight.neur.Server.SaveManager.markDirtyForOwner(owner)",
+        "returnConsumed": true,
+        "prefix": "if(!",
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/task/TaskUtil.as": [
+            "requestAutoAcceptAfterFinish/<callback>"
+          ]
+        }
+      },
+      {
+        "api": "SaveManager.markDirtyForOwner(record.saveOwner)",
+        "returnConsumed": true,
+        "prefix": "return",
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/item/LootContainerService.as": [
+            "dirtyForWrite"
+          ]
+        }
+      }
+    ],
+    "apiCheckpoint": [
+      {
+        "api": "org.flashNight.neur.Server.SaveManager.getInstance().checkpoint(reason,{kind:\"asset\",operationId:ctx.operation.id,attempt:1,transaction:ctx.transaction,context:ctx,settle:this.settleShop,done:this.finishShop})",
+        "returnConsumed": true,
+        "prefix": "varresult:String=",
+        "locations": {
+          "scripts/逻辑系统分区/商城系统_WebView.as": [
+            "_root.UI系统.商城WebView.submitShop"
+          ]
+        }
+      }
+    ],
+    "stashEnd": [
+      {
+        "api": "RewardStashService.end(fingerprint,{success:true,kind:\"choiceOpen\",offerId:offer.offerId,consumed:1,remaining:remaining},\"item_use.choice_open\",true)",
+        "returnConsumed": true,
+        "prefix": "return",
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/item/ChoiceRewardService.as": [
+            "open"
+          ]
+        }
+      },
+      {
+        "api": "RewardStashService.end(fingerprint,{success:true,kind:\"choiceSelect\",offerId:params.offerId,optionId:params.optionId,rewardReady:true},\"item_use.choice_select\",true)",
+        "returnConsumed": true,
+        "prefix": "return",
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/item/ChoiceRewardService.as": [
+            "choose"
+          ]
+        }
+      },
+      {
+        "api": "org.flashNight.arki.item.RewardStashService.end(\"legacy.map.v2|\"+sourceId,{success:true,kind:\"legacy_map\"},\"reward.map_stash\")",
+        "returnConsumed": true,
+        "prefix": "varresult:Object=",
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/item/LootContainerService.as": [
+            "stashLegacyMap"
+          ]
+        }
+      },
+      {
+        "api": "RewardStashService.end(\"map.stash.v2|\"+source,{success:true,kind:\"map_stash\",sourceId:source},\"reward.map_stash\")",
+        "returnConsumed": true,
+        "prefix": "varresult:Object=",
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/item/MapChestStashService.as": [
+            "open"
+          ]
+        }
+      },
+      {
+        "api": "end(\"supply.v2|\"+key+\"|\"+packName,{success:true,duplicate:false,batchId:key,stashed:delivery.hasStash},\"reward.supply_delivery\")",
+        "returnConsumed": true,
+        "prefix": "return",
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/item/RewardStashService.as": [
+            "deliverSupply"
+          ]
+        }
+      },
+      {
+        "api": "end(\"migrate.v2\",migrationResult,\"reward.stash_migration\",true)",
+        "returnConsumed": true,
+        "prefix": "return",
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/item/RewardStashService.as": [
+            "migrate"
+          ]
+        }
+      },
+      {
+        "api": "end(fingerprint,result,\"reward.stash_take\",true)",
+        "returnConsumed": true,
+        "prefix": "return",
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/item/RewardStashService.as": [
+            "take"
+          ]
+        }
+      },
+      {
+        "api": "RewardStashService.end(\"cf6.loot.migrate|\"+ledger.sequence,{success:true,kind:\"legacy_soldier_admission\",count:hits.length},\"reward.cf6_type61\")",
+        "returnConsumed": true,
+        "prefix": "varresult:Object=",
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/scene/Cf6SoldierLoot.as": [
+            "finishLegacy"
+          ]
+        }
+      },
+      {
+        "api": "RewardStashService.end(\"cf6.type61.v1|\"+id,{success:true,mapId:id},\"reward.cf6_type61\")",
+        "returnConsumed": true,
+        "prefix": "varresult:Object=",
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/scene/Cf6Type61Service.as": [
+            "deliver"
+          ]
+        }
+      },
+      {
+        "api": "org.flashNight.arki.item.RewardStashService.end(\"stage.stash.v2|\"+String(_run.settlementId),{success:true,kind:\"stage_stash\",settlementId:String(_run.settlementId)},\"stage.return_base\")",
+        "returnConsumed": false,
+        "prefix": "",
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/scene/StageRunSession.as": [
+            "stashPreparedRewards"
+          ]
+        }
+      },
+      {
+        "api": "RewardStashService.end(\"quest.v2|\"+token,{success:true,kind:\"quest\",taskId:taskId,instanceToken:token},\"reward.quest_finish\")",
+        "returnConsumed": true,
+        "prefix": "varresult:Object=",
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/task/TaskRewardCommit.as": [
+            "finish"
+          ]
+        }
+      },
+      {
+        "api": "RewardStashService.end(\"book.prepare|\"+r.run.slot,{success:true},\"bookshelf.prepare\")",
+        "returnConsumed": true,
+        "prefix": "elseif(",
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/ui/BookshelfPanelService.as": [
+            "execute"
+          ]
+        }
+      },
+      {
+        "api": "RewardStashService.end(\"book.entry|\"+r.run.slot,{success:true},\"bookshelf.switch\")",
+        "returnConsumed": true,
+        "prefix": "varresult:Object=",
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/ui/BookshelfPanelService.as": [
+            "enroll"
+          ]
+        }
+      },
+      {
+        "api": "RewardStashService.end(\"book.reward|\"+result.slot,{success:true,sp:quote.sp},\"bookshelf.reward\")",
+        "returnConsumed": true,
+        "prefix": "if(",
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/ui/BookshelfPanelService.as": [
+            "applyRewards"
+          ]
+        }
+      }
+    ],
+    "apiMarkDirty": [],
+    "getLocal": [
+      {
+        "api": "SharedObject.getLocal(\"cf7-light-bench-\"+comparisonId)",
+        "returnConsumed": true,
+        "prefix": "varreceipt:SharedObject=",
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/render/ProjectileLightBenchmark.as": [
+            "runAllTests"
+          ]
+        }
+      },
+      {
+        "api": "SharedObject.getLocal(\"cf7-light-author-\"+runId)",
+        "returnConsumed": true,
+        "prefix": "varreceipt:SharedObject=",
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/render/DynamicLightProfilesTest.as": [
+            "finish"
+          ]
+        }
+      },
+      {
+        "api": "SharedObject.getLocal(slot)",
+        "returnConsumed": true,
+        "prefix": "varso:SharedObject=",
+        "anchor": "varslot:String=String(parts[2]);if(slot.indexOf(\"cf7_env_probe_\")!=0||slot.length!=30)return;varso:SharedObject=SharedObject.getLocal",
+        "locations": {
+          "scripts/类定义/org/flashNight/neur/Server/test/DogFormStorageProbeTest.as": [
+            "runAllTests/socket.onData"
+          ],
+          "scripts/类定义/org/flashNight/neur/Server/test/FlashStorageProbeTest.as": [
+            "runAllTests/socket.onData"
+          ]
+        }
+      }
+    ],
+    "savePathWrite": [
+      {
+        "api": "_root.savePath=resp.savePath",
+        "returnConsumed": false,
+        "anchor": "if(resp.protocol!==2||resp.settingsAuthority.slot!==resp.savePath||!org.flashNight.neur.Server.SaveManager.getInstance().bindStore(resp.saveStore,resp.savePath)||!org.flashNight.neur.Server.SaveManager.installSettingsAuthorityBootstrap(resp.settingsAuthority)){_root._bootstrapFailed=\"protocol_mismatch\";return;}_root.savePath",
+        "locations": {
+          "scripts/通信/通信_fs_bootstrap.as": [
+            "_root._bootstrap.startHandshake/<callback>"
+          ]
+        }
+      },
+      {
+        "api": "_root.savePath=\"cf6.field.combat.fixture\"",
+        "returnConsumed": false,
+        "anchor": "_root.暂停=false;_root.场景转换中=false;_root.是否阴影=false;_root.savePath",
+        "locations": {
+          "scripts/类定义/org/flashNight/arki/scene/Cf6TurretNativeTargetProbe.as": [
+            "initialize"
+          ]
+        }
+      },
+      {
+        "api": "_root.savePath=slot",
+        "returnConsumed": false,
+        "anchor": "if(!bindStore(admitted,slot))returnfalse;_transfer.adopted=true;",
+        "locations": {
+          "scripts/类定义/org/flashNight/neur/Server/SaveManager.as": [
+            "replacePlayerContext"
+          ]
+        }
+      }
     ]
   }
 }

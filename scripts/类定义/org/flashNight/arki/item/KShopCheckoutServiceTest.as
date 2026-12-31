@@ -1,4 +1,5 @@
 ﻿import org.flashNight.aven.test.*;
+import org.flashNight.neur.Server.test.CheckpointFixture;
 
 import org.flashNight.arki.item.ItemUtil;
 import org.flashNight.arki.item.BaseItem;
@@ -12,8 +13,25 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
     private static var passed:Number = 0;
     private static var failed:Number = 0;
     private static var callSeq:Number = 0;
+    private static var fixture:Object;
+    private static var operationSeq:Number = 0;
+    private static var nextStatus:String;
 
     public static function runAllTests():Void {
+        var admission:Object = org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
+        var originalOwner:Object = _root.存档系统;
+        var originalSlot = _root.savePath;
+        try {
+            fixture = CheckpointFixture.begin();
+            try { runIsolatedTests(); } finally { CheckpointFixture.end(fixture); fixture = null; }
+        } finally {
+            _root.存档系统 = originalOwner;
+            _root.savePath = originalSlot;
+            org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(admission);
+        }
+    }
+
+    private static function runIsolatedTests():Void {
         setup();
         testCatalogProjection();
         testLegacyPurchasedNumericStringProjection();
@@ -39,9 +57,9 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         testMalformedPreviewInvalidatesToken();
         testCheckoutListenerFaultRestoresExactSnapshot();
         testClaimListenerFaultRestoresExactSnapshot();
-        testClaimFlushFailureRestoresAndReturnsCommitPending();
-        testClaimFlushThrowRestoresAndReturnsCommitPending();
-        testCheckoutFlushFailureRestoresAndReturnsCommitPending();
+        testClaimNotCommittedRestoresAssets();
+        testClaimAdmissionRefusalRestoresAssets();
+        testCheckoutNotCommittedRestoresAssets();
         testCheckoutAndClaimCatalogFaultAfterCommit();
         testFingerprintVectorsAndSnapshotProjection();
         testSingleClaimFingerprintMismatchIsZeroWrite();
@@ -53,13 +71,19 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         testClaimBatchAcquireFalseRestoresAndReturnsAcquireFailed();
         testClaimBatchListenerFaultRestoresExactSnapshot();
         testClaimBatchReceiptCutRestoresExactSnapshot();
-        testClaimBatchFlushFailureRestoresAndReturnsCommitPending();
+        testClaimBatchNotCommittedRestoresAssets();
         testClaimBatchPostFenceProjectionFaultKeepsDurableState();
         testClaimBatchReplayAndConflict();
         testClaimBatchReplayOnlyModes();
         testClaimBatchDuplicateTupleOrdinalRebase();
         testClaimBatchRestartKeepsDurableCut();
         testClaimBatchLaneQuarantineOnlyBlocksBatch();
+        testImportedLastReceipt();
+        testUnseenOpRetirementAndDeadlockRecovery();
+        testUnseenShopGuards();
+        testShopContextOpenFaults();
+        testProtectedDispatch();
+        testCheckpointLifecycle();
         trace("KShopCheckoutServiceTest Tests Passed: " + passed);
         trace("KShopCheckoutServiceTest Tests Failed: " + failed);
     }
@@ -127,20 +151,25 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
             attrs[9] = data.data.level;
             return attrs;
         };
-        _root.server = {sent:null};
+        _root.server = {sent:null, replyCount:0};
         _root.server.sendSocketMessage = function(message:String):Boolean {
             this.sent = message;
+            this.replyCount++;
             return true;
         };
         _root.server.sendServerMessage = function(message:String):Void {};
         _root.soundEffectManager = {playSound:function(name:String):Void {}};
-        _root.存档系统 = {dirtyMark:false};
-        _root.强制存盘 = function():Boolean { _root.testKShopSaveCount++; return true; };
-        // R1 步骤 9：A3 已迁 flushDurableNow，默认 double 镜像到新 shim 入口
-        _root.存档系统.flushDurableNow = _root.强制存盘;
+        _root.savePath = "kshop-unit";
+        _root.存档系统 = {dirtyMark:false,markDirty:function():Void {this.dirtyMark = true;},
+            requestSave:function(reason:String):Void {}};
     }
 
     private static function resetState():Void {
+        if (fixture.pending != null || _root.UI系统.商城WebView.pendingShop != null) throw new Error("kshop_pending_leak");
+        nextStatus = "confirmed";
+        _root.UI系统.商城WebView.rejectedShop = null;
+        _root.UI系统.商城WebView.retiredShops = {};
+        _root.UI系统.商城WebView.retiredShopOrder = [];
         _root.物品栏 = {};
         _root.物品栏.背包 = new ArrayInventory(null, 50);
         _root.物品栏.药剂栏 = new ArrayInventory(null, 8);
@@ -539,7 +568,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         _root.收集品栏.情报.add("测试情报", 1);
         var beforePurchased:Number = _root.商城已购买物品.length;
         callSeq++;
-        _root.gameCommands["shopCheckout"]({callId:callSeq, cart:[{idx:3, qty:1}]});
+        dispatchShop("shopCheckout",{callId:callSeq, cart:[{idx:3, qty:1}]});
         var response:Object = new LiteJSON().parse(String(_root.server.sent));
         check(!response.success && response.error == "invalid_quantity"
             && _root.虚拟币 == 1000 && _root.商城已购买物品.length == beforePurchased
@@ -552,7 +581,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         _root.虚拟币 = 80;
         var beforePurchased:Number = _root.商城已购买物品.length;
         callSeq++;
-        _root.gameCommands["shopCheckout"]({callId:callSeq, cart:[{idx:0, qty:2}]});
+        dispatchShop("shopCheckout",{callId:callSeq, cart:[{idx:0, qty:2}]});
         var response:Object = new LiteJSON().parse(String(_root.server.sent));
         var item:Object = _root.物品栏.背包.getItem(0);
         check(response.success && response.newBalance == 0 && item.name == "药剂" && item.value == 2
@@ -566,7 +595,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         _root.物品栏.背包.add(0, BaseItem.create("药剂", 1));
         _root.商城已购买物品 = [["intel", "测试情报", "研究专柜", 100, 1]];
         callSeq++;
-        _root.gameCommands["shopClaim"]({
+        dispatchShop("shopClaim",{
             callId:callSeq,
             v:1,
             purchasedIdx:0,
@@ -625,6 +654,13 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
             "a malformed new preview invalidates the previous checkout token");
     }
 
+    private static function hasRollbackReply(params:Object, beforeReplies:Number):Boolean {
+        if (_root.server.sent == null || _root.server.replyCount != beforeReplies + 1) return false;
+        var reply:Object = lastResponse();
+        return reply.task == "shop_response" && reply.callId === params.callId && reply.success === false
+            && reply.error == "not_committed" && _root.UI系统.商城WebView.sameOperation(reply.shopOperation, params.shopOperation);
+    }
+
     private static function testCheckoutListenerFaultRestoresExactSnapshot():Void {
         resetState();
         _root.存档系统.dirtyMark = false;
@@ -643,20 +679,23 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
             throw "kshop_checkout_added_listener_failed";
         });
 
+        var params:Object = {v:1, callId:++callSeq, expectedCheckoutToken:preview.checkoutToken};
+        var beforeReplies:Number = _root.server.replyCount;
         var fault = null;
         try {
-            requestCommit(preview.checkoutToken);
+            dispatchShop("shopCheckoutCommit", params);
         } catch (error) {
             fault = error;
         }
+        check(hasRollbackReply(params, beforeReplies), "结账监听器异常重抛前仅回复一次原交易未提交");
         check(fault == "kshop_checkout_added_listener_failed"
                 && bag.getItem("0") == null && _root.虚拟币 == 1000
                 && _root.商城购物车.length == 1
-                && _root.存档系统.dirtyMark === false
+                && _root.存档系统.dirtyMark === true
                 && receipts.length == 0
                 && PlayerAssetTransaction.current() == null
                 && Number(EventBus.getInstance()["_dispatchDepth"]) == 0,
-            "KShop checkout listener fault restores delivery/payment/cart/dirty and discards receipt");
+            "KShop checkout listener fault restores delivery/payment/cart, stays dirty and discards receipt");
 
         bag.setDispatcher(null);
         var recoveredPreview:Object = requestPreview([{idx:0, qty:1}]);
@@ -690,25 +729,27 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
             callId:++callSeq, v:1, purchasedIdx:0, expectedPurchasedToken:tokenBefore,
             expectedRowFingerprint:FP_POTION
         };
+        var beforeReplies:Number = _root.server.replyCount;
         var fault = null;
         try {
-            _root.gameCommands["shopClaim"](params);
+            dispatchShop("shopClaim",params);
         } catch (error) {
             fault = error;
         }
+        check(hasRollbackReply(params, beforeReplies), "单项领取监听器异常重抛前仅回复一次原交易未提交");
         check(fault == "kshop_claim_added_listener_failed"
                 && bag.getItem("0") == null
                 && _root.商城已购买物品.length == 1
                 && String(_root.UI系统.商城WebView.purchasedToken) == tokenBefore
-                && _root.存档系统.dirtyMark === false
+                && _root.存档系统.dirtyMark === true
                 && receipts.length == 0
                 && PlayerAssetTransaction.current() == null
                 && Number(EventBus.getInstance()["_dispatchDepth"]) == 0,
-            "KShop claim listener fault restores item/pending/token/dirty and discards receipt");
+            "KShop claim listener fault restores item/pending/token, stays dirty and discards receipt");
 
         bag.setDispatcher(null);
         params.callId = ++callSeq;
-        _root.gameCommands["shopClaim"](params);
+        dispatchShop("shopClaim",params);
         var response:Object = new LiteJSON().parse(String(_root.server.sent));
         check(response.success === true && bag.getItem("0").value == 1
                 && _root.商城已购买物品.length == 0
@@ -719,7 +760,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         PlayerAssetTransaction.resetForTests();
     }
 
-    private static function testClaimFlushFailureRestoresAndReturnsCommitPending():Void {
+    private static function testClaimNotCommittedRestoresAssets():Void {
         resetState();
         _root.存档系统.dirtyMark = false;
         PlayerAssetTransaction.resetForTests();
@@ -728,32 +769,26 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
             receipts.push(receipt);
         });
         var tokenBefore:String = String(_root.UI系统.商城WebView.purchasedToken);
-        var saveAttempts:Number = 0;
-        var oldFlush:Function = _root.存档系统.flushDurableNow;
-        _root.存档系统.flushDurableNow = function(reason):Boolean {
-            saveAttempts++;
-            _root.testKShopSaveCount++;
-            return false;
-        };
+        nextStatus = "not_committed";
         var bag:ArrayInventory = _root.物品栏.背包;
-        _root.gameCommands["shopClaim"]({
+        dispatchShop("shopClaim",{
             callId:++callSeq, v:1, purchasedIdx:0, expectedPurchasedToken:tokenBefore,
             expectedRowFingerprint:FP_POTION
         });
         var response:Object = new LiteJSON().parse(String(_root.server.sent));
-        check(!response.success && response.error == "commit_pending"
+        check(!response.success && response.error == "not_committed"
                 && response.purchasedToken == tokenBefore
                 && bag.getItem("0") == null
                 && _root.商城已购买物品.length == 1
                 && String(_root.UI系统.商城WebView.purchasedToken) == tokenBefore
-                && _root.存档系统.dirtyMark === false
-                && receipts.length == 0 && saveAttempts == 1
+                && _root.存档系统.dirtyMark === true
+                && receipts.length == 0 && _root.testKShopSaveCount == 1
                 && PlayerAssetTransaction.current() == null
                 && Number(EventBus.getInstance()["_dispatchDepth"]) == 0,
-            "claim flush false restores item/pending/token/dirty, withholds receipt and answers commit_pending");
+            "claim negative checkpoint restores item/pending/token, stays dirty, withholds receipt and answers not_committed");
 
-        _root.存档系统.flushDurableNow = oldFlush;
-        _root.gameCommands["shopClaim"]({
+        nextStatus = "confirmed";
+        dispatchShop("shopClaim",{
             callId:++callSeq, v:1, purchasedIdx:0, expectedPurchasedToken:tokenBefore,
             expectedRowFingerprint:FP_POTION
         });
@@ -761,11 +796,11 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         check(retry.success === true && bag.getItem("0").value == 1
                 && _root.商城已购买物品.length == 0 && receipts.length == 1
                 && PlayerAssetTransaction.current() == null,
-            "claim commit_pending keeps the same token valid for one exact retry");
+            "claim not_committed keeps the same token valid for one exact retry");
         PlayerAssetTransaction.resetForTests();
     }
 
-    private static function testClaimFlushThrowRestoresAndReturnsCommitPending():Void {
+    private static function testClaimAdmissionRefusalRestoresAssets():Void {
         resetState();
         PlayerAssetTransaction.resetForTests();
         var receipts:Array = [];
@@ -773,25 +808,24 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
             receipts.push(receipt);
         });
         var tokenBefore:String = String(_root.UI系统.商城WebView.purchasedToken);
-        var oldFlush:Function = _root.存档系统.flushDurableNow;
-        _root.存档系统.flushDurableNow = function(reason):Boolean { throw "kshop_claim_flush_failed"; return false; };
-        _root.gameCommands["shopClaim"]({
+        fixture.reject = true;
+        dispatchShop("shopClaim",{
             callId:++callSeq, v:1, purchasedIdx:0, expectedPurchasedToken:tokenBefore,
             expectedRowFingerprint:FP_POTION
         });
         var response:Object = new LiteJSON().parse(String(_root.server.sent));
-        _root.存档系统.flushDurableNow = oldFlush;
-        check(!response.success && response.error == "commit_pending"
+        fixture.reject = false;
+        check(!response.success && response.error == "not_committed"
                 && _root.物品栏.背包.getItem("0") == null
                 && _root.商城已购买物品.length == 1
                 && String(_root.UI系统.商城WebView.purchasedToken) == tokenBefore
                 && receipts.length == 0
                 && PlayerAssetTransaction.current() == null,
-            "claim flush throw is contained by the durable fence and answers commit_pending");
+            "claim checkpoint admission refusal restores assets and answers not_committed");
         PlayerAssetTransaction.resetForTests();
     }
 
-    private static function testCheckoutFlushFailureRestoresAndReturnsCommitPending():Void {
+    private static function testCheckoutNotCommittedRestoresAssets():Void {
         resetState();
         _root.存档系统.dirtyMark = false;
         PlayerAssetTransaction.resetForTests();
@@ -804,30 +838,25 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         slots[6] = {itemKey:"药剂", lastDepletedSequence:9};
         _root._saveExt.drugLoadout = {version:3, slots:slots, nextDepletedSequence:10};
         var preview:Object = requestPreview([{idx:0, qty:2}]);
-        var oldFlush:Function = _root.存档系统.flushDurableNow;
-        var provisionallyDelivered:Boolean = false;
-        _root.存档系统.flushDurableNow = function(reason):Boolean {
-            _root.testKShopSaveCount++;
+        dispatchShop("shopCheckoutCommit",{v:1, callId:++callSeq, expectedCheckoutToken:preview.checkoutToken}, true);
             var target:Object = _root.物品栏.药剂栏.getItem(6);
-            provisionallyDelivered = target != null && target.name == "药剂" && target.value === 2
+            var provisionallyDelivered:Boolean = target != null && target.name == "药剂" && target.value === 2
                 && _root.物品栏.背包.getIndexes().length == 0
                 && _root.虚拟币 == 920 && _root.商城购物车.length == 0;
-            return false;
-        };
-        var commit:Object = requestCommit(preview.checkoutToken);
-        _root.存档系统.flushDurableNow = oldFlush;
+        CheckpointFixture.complete(fixture,"not_committed",true);
+        var commit:Object = lastResponse();
         trace("[CFN403_K_FENCE] provisionalDrug6=" + provisionallyDelivered
             + " disposition=" + commit.error + " restoredK=" + _root.虚拟币
             + " restoredSequence=" + _root._saveExt.drugLoadout.slots[6].lastDepletedSequence);
-        check(provisionallyDelivered && !commit.success && commit.error == "commit_pending"
+        check(provisionallyDelivered && !commit.success && commit.error == "not_committed"
                 && _root.虚拟币 == 1000 && _root.商城购物车.length == 1
                 && _root.物品栏.背包.getIndexes().length == 0 && _root.物品栏.药剂栏.getItem(6) == null
                 && _root._saveExt.drugLoadout.slots[6].lastDepletedSequence === 9
                 && _root._saveExt.drugLoadout.nextDepletedSequence === 10
-                && _root.存档系统.dirtyMark === false
+                && _root.存档系统.dirtyMark === true
                 && receipts.length == 0 && _root.testKShopSaveCount == 1
                 && PlayerAssetTransaction.current() == null,
-            "checkout flush false restores delivery/payment/cart/dirty, withholds receipt and answers commit_pending");
+            "checkout negative checkpoint restores delivery/payment/cart, stays dirty, withholds receipt and answers not_committed");
 
         var retryPreview:Object = requestPreview([{idx:0, qty:2}]);
         var retry:Object = requestCommit(retryPreview.checkoutToken);
@@ -838,7 +867,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         check(retry.success === true && _root.虚拟币 == 920
                 && _root.物品栏.背包.getIndexes().length == 0 && _root.物品栏.药剂栏.getItem(6).value === 2
                 && receipts.length == 1 && _root.testKShopSaveCount == 2,
-            "checkout commit_pending leaves the cart submittable for one exact retry");
+            "checkout not_committed leaves the cart submittable for one exact retry");
         PlayerAssetTransaction.resetForTests();
     }
 
@@ -859,7 +888,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
                     && checkout.purchasedView.length == 1 && checkout.purchasedToken == tokenBefore
                     && _root.物品栏.背包.getItem(0).value == 1 && _root.testKShopSaveCount == 1,
                 "checkout catalog fault preserves confirmed delivery, balance and purchase list");
-            _root.gameCommands["shopClaim"]({callId:++callSeq, v:1, purchasedIdx:0,
+            dispatchShop("shopClaim",{callId:++callSeq, v:1, purchasedIdx:0,
                 expectedPurchasedToken:tokenBefore, expectedRowFingerprint:FP_POTION});
             var claim:Object = lastResponse();
             check(claim.success === true && claim.refreshDeferred === true && claim.catalog == undefined
@@ -952,7 +981,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         seedTwoClaimRows();
         var tokenBefore:String = currentToken();
         callSeq++;
-        _root.gameCommands["shopClaim"]({
+        dispatchShop("shopClaim",{
             callId:callSeq, v:1, purchasedIdx:0,
             expectedPurchasedToken:tokenBefore,
             expectedRowFingerprint:FP_INTEL
@@ -965,7 +994,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
             "single claim fingerprint mismatch is stale_state with zero write and no rotation");
 
         callSeq++;
-        _root.gameCommands["shopClaim"]({
+        dispatchShop("shopClaim",{
             callId:callSeq, v:1, purchasedIdx:0,
             expectedPurchasedToken:tokenBefore,
             expectedRowFingerprint:FP_POTION
@@ -982,7 +1011,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         resetState();
         var tokenBefore:String = currentToken();
         callSeq++;
-        _root.gameCommands["shopClaim"]({
+        dispatchShop("shopClaim",{
             callId:callSeq, purchasedIdx:0, expectedPurchasedToken:tokenBefore,
             expectedRowFingerprint:FP_POTION
         });
@@ -1003,7 +1032,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
 
         seedTwoClaimRows();
         var requestToken:String = currentToken();
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.test.k1", requestToken, [FP_POTION], false));
         var k1:Object = lastResponse();
         check(k1.success && k1.replayed === false && k1.policy == "atomic"
@@ -1023,7 +1052,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
 
         seedTwoClaimRows();
         requestToken = currentToken();
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.test.k2", requestToken, [FP_POTION, FP_INTEL], false));
         var k2:Object = lastResponse();
         check(k2.success && k2.resultRows.length == 2
@@ -1045,7 +1074,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         }
         _root.商城已购买物品 = rows;
         requestToken = currentToken();
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.test.k40", requestToken, fingerprints, false));
         var k40:Object = lastResponse();
         check(k40.success && k40.resultRows.length == 40
@@ -1067,7 +1096,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         tokenBefore = currentToken();
         var badVersion:Object = batchParams("kcb.bad.v", tokenBefore, [FP_POTION], false);
         badVersion.v = 2;
-        _root.gameCommands["shopClaimBatch"](badVersion);
+        dispatchShop("shopClaimBatch",badVersion);
         response = lastResponse();
         check(!response.success && response.error == "unsupported_version"
             && _root.testKShopSaveCount == 0 && currentToken() == tokenBefore
@@ -1076,7 +1105,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
 
         seedTwoClaimRows();
         tokenBefore = currentToken();
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("bad id!", tokenBefore, [FP_POTION], false));
         response = lastResponse();
         check(!response.success && response.error == "invalid_operation_id"
@@ -1085,7 +1114,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
 
         seedTwoClaimRows();
         tokenBefore = currentToken();
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.bad.token", "bad token!", [FP_POTION], false));
         response = lastResponse();
         check(!response.success && response.error == "invalid_payload"
@@ -1094,7 +1123,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
 
         seedTwoClaimRows();
         tokenBefore = currentToken();
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.bad.unknown", tokenBefore, ["kpr1.00000000000000ff.0"], false));
         response = lastResponse();
         check(!response.success && response.error == "unknown_row"
@@ -1104,7 +1133,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
 
         seedTwoClaimRows();
         tokenBefore = currentToken();
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.bad.dup", tokenBefore, [FP_POTION, FP_POTION], false));
         response = lastResponse();
         check(!response.success && response.error == "row_duplicate"
@@ -1113,7 +1142,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
 
         seedTwoClaimRows();
         tokenBefore = currentToken();
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.bad.order", tokenBefore, [FP_INTEL, FP_POTION], false));
         response = lastResponse();
         check(!response.success && response.error == "row_order_invalid"
@@ -1128,7 +1157,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
             lane.receipts.push(support.buildReceipt("kcb.fill." + fillIndex,
                 "shop.fill", ["kpr1.0000000000000000.0"], "shop.fill.2"));
         }
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.bad.full", tokenBefore, [FP_POTION], false));
         response = lastResponse();
         check(!response.success && response.error == "batch_receipt_ledger_full"
@@ -1155,7 +1184,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         // bulkQuery 入口即铸新 token；batch 的 expected token 必须取 bulk 之后的当前值，
         // 否则撞上的是 stale_state 而非碰撞 fail-closed。
         tokenBefore = currentToken();
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.collision.batch", tokenBefore, [FP_POTION], false));
         var batch:Object = lastResponse();
         supportClass.canonicalTupleDigest = oldDigest;
@@ -1175,7 +1204,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         // 药剂栏容量 0：同名药剂才有处可合并的误布景变成真实 inventory_full。
         _root.物品栏.药剂栏 = new ArrayInventory(null, 0);
         var tokenBefore:String = currentToken();
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.capacity.bag", tokenBefore, [FP_POTION], false));
         var bagFull:Object = lastResponse();
         check(!bagFull.success && bagFull.error == "inventory_full"
@@ -1189,7 +1218,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         seedTwoClaimRows();
         _root.收集品栏.情报.add("测试情报", 1);
         tokenBefore = currentToken();
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.capacity.intel", tokenBefore, [FP_INTEL], false));
         var intelFull:Object = lastResponse();
         check(!intelFull.success && intelFull.error == "destination_full"
@@ -1217,7 +1246,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
             acquireCalls++;
             return false;
         };
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.acquire.false", tokenBefore, [FP_POTION, FP_INTEL], false));
         itemUtilClass.acquire = oldAcquire;
         var response:Object = lastResponse();
@@ -1228,12 +1257,12 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
             && _root.商城已购买物品.length == 2
             && _root.物品栏.背包.getIndexes().length == 0
             && _root.收集品栏.情报.getValue("测试情报") == 0
-            && _root.存档系统.dirtyMark === false
+            && _root.存档系统.dirtyMark === true
             && claimBatchLane().receipts.length == 0
             && receipts.length == 0
             && _root.testKShopSaveCount == 0
             && PlayerAssetTransaction.current() == null,
-            "claimBatch aggregate acquire false: exact restore incl. token, definitive acquire_failed");
+            "claimBatch aggregate acquire false: assets and token restored, stays dirty, definitive acquire_failed");
         PlayerAssetTransaction.resetForTests();
     }
 
@@ -1254,27 +1283,29 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         dispatcher.subscribe("ItemAdded", function():Void {
             throw "kshop_batch_added_listener_failed";
         });
+        var params:Object = batchParams("kcb.listener.fault", tokenBefore, [FP_POTION], false);
+        var beforeReplies:Number = _root.server.replyCount;
         var fault = null;
         try {
-            _root.gameCommands["shopClaimBatch"](
-                batchParams("kcb.listener.fault", tokenBefore, [FP_POTION], false));
+            dispatchShop("shopClaimBatch", params);
         } catch (error) {
             fault = error;
         }
+        check(hasRollbackReply(params, beforeReplies), "批量领取监听器异常重抛前仅回复一次原交易未提交");
         check(fault == "kshop_batch_added_listener_failed"
             && bag.getItem("0") == null
             && _root.商城已购买物品.length == 2
             && currentToken() == tokenBefore
-            && _root.存档系统.dirtyMark === false
+            && _root.存档系统.dirtyMark === true
             && claimBatchLane().receipts.length == 0
             && receipts.length == 0
             && _root.testKShopSaveCount == 0
             && PlayerAssetTransaction.current() == null
             && Number(EventBus.getInstance()["_dispatchDepth"]) == 0,
-            "claimBatch acquire-cut listener fault: assets/list/token/lane/dirty exact restore");
+            "claimBatch acquire-cut listener fault: assets/list/token/lane restored, stays dirty");
 
         bag.setDispatcher(null);
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.listener.retry", tokenBefore, [FP_POTION], false));
         var retry:Object = lastResponse();
         check(retry.success === true && bag.getItem("0").value == 1
@@ -1302,28 +1333,30 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
             throw "kshop_batch_receipt_cut";
             return false;
         };
+        var params:Object = batchParams("kcb.receipt.cut", tokenBefore, [FP_POTION], false);
+        var beforeReplies:Number = _root.server.replyCount;
         var fault = null;
         try {
-            _root.gameCommands["shopClaimBatch"](
-                batchParams("kcb.receipt.cut", tokenBefore, [FP_POTION], false));
+            dispatchShop("shopClaimBatch", params);
         } catch (error) {
             fault = error;
         }
         supportClass.recordReceipt = oldRecord;
+        check(hasRollbackReply(params, beforeReplies), "批量领取回执写入异常重抛前仅回复一次原交易未提交");
         check(fault == "kshop_batch_receipt_cut"
             && _root.物品栏.背包.getIndexes().length == 0
             && _root.商城已购买物品.length == 2
             && currentToken() == tokenBefore
-            && _root.存档系统.dirtyMark === false
+            && _root.存档系统.dirtyMark === true
             && claimBatchLane().receipts.length == 0
             && receipts.length == 0
             && _root.testKShopSaveCount == 0
             && PlayerAssetTransaction.current() == null,
-            "claimBatch receipt-append cut: assets/list/token/lane/dirty exact restore, zero fence");
+            "claimBatch receipt-append cut: assets/list/token/lane restored, stays dirty, zero fence");
         PlayerAssetTransaction.resetForTests();
     }
 
-    private static function testClaimBatchFlushFailureRestoresAndReturnsCommitPending():Void {
+    private static function testClaimBatchNotCommittedRestoresAssets():Void {
         seedTwoClaimRows();
         _root.存档系统.dirtyMark = false;
         PlayerAssetTransaction.resetForTests();
@@ -1332,45 +1365,35 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
             receipts.push(receipt);
         });
         var tokenBefore:String = currentToken();
-        var saveAttempts:Number = 0;
-        var oldFlush:Function = _root.存档系统.flushDurableNow;
-        _root.存档系统.flushDurableNow = function(reason):Boolean {
-            saveAttempts++;
-            _root.testKShopSaveCount++;
-            return false;
-        };
-        _root.gameCommands["shopClaimBatch"](
+        nextStatus = "not_committed";
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.flush.false", tokenBefore, [FP_POTION, FP_INTEL], false));
         var response:Object = lastResponse();
-        check(!response.success && response.error == "commit_pending"
+        check(!response.success && response.error == "not_committed"
             && response.purchasedToken == tokenBefore
             && _root.物品栏.背包.getIndexes().length == 0
             && _root.收集品栏.情报.getValue("测试情报") == 0
             && _root.商城已购买物品.length == 2
             && currentToken() == tokenBefore
-            && _root.存档系统.dirtyMark === false
+            && _root.存档系统.dirtyMark === true
             && claimBatchLane().receipts.length == 0
-            && receipts.length == 0 && saveAttempts == 1
+            && receipts.length == 0 && _root.testKShopSaveCount == 1
             && PlayerAssetTransaction.current() == null
             && Number(EventBus.getInstance()["_dispatchDepth"]) == 0,
-            "claimBatch fence false: one attempt, zero receipts, exact restore, commit_pending");
+            "claimBatch negative checkpoint: one attempt, zero receipts, assets restored, stays dirty, not_committed");
 
-        _root.存档系统.flushDurableNow = function(reason):Boolean {
-            saveAttempts++;
-            throw "kshop_batch_flush_failed";
-            return false;
-        };
-        _root.gameCommands["shopClaimBatch"](
+        fixture.reject = true;
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.flush.throw", tokenBefore, [FP_POTION], false));
         var thrown:Object = lastResponse();
-        _root.存档系统.flushDurableNow = oldFlush;
-        check(!thrown.success && thrown.error == "commit_pending"
+        fixture.reject = false;
+        check(!thrown.success && thrown.error == "not_committed"
             && _root.商城已购买物品.length == 2
             && currentToken() == tokenBefore
             && claimBatchLane().receipts.length == 0
-            && receipts.length == 0 && saveAttempts == 2
+            && receipts.length == 0 && _root.testKShopSaveCount == 2
             && PlayerAssetTransaction.current() == null,
-            "claimBatch fence throw is contained by the durable fence and answers commit_pending");
+            "claimBatch pre-accept rejection restores assets and answers not_committed");
         PlayerAssetTransaction.resetForTests();
     }
 
@@ -1387,7 +1410,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
             throw "kshop_batch_catalog_failed";
             return null;
         };
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.postfence.fault", tokenBefore, [FP_POTION], false));
         var response:Object = lastResponse();
         _root.UI系统.商城WebView.buildCatalog = oldCatalog;
@@ -1407,12 +1430,12 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
     private static function testClaimBatchReplayAndConflict():Void {
         seedTwoClaimRows();
         var requestToken:String = currentToken();
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.replay.base", requestToken, [FP_POTION, FP_INTEL], false));
         var first:Object = lastResponse();
         var savesAfterFirst:Number = _root.testKShopSaveCount;
 
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.replay.base", requestToken, [FP_POTION, FP_INTEL], false));
         var replay:Object = lastResponse();
         check(first.success && replay.success && replay.replayed === true
@@ -1425,7 +1448,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
             && claimBatchLane().receipts.length == 1,
             "same id + exact request: replayed first immutable result, zero fence, zero rotation");
 
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.replay.base", requestToken, [FP_POTION], false));
         var conflictRows:Object = lastResponse();
         check(!conflictRows.success && conflictRows.error == "operation_conflict"
@@ -1433,7 +1456,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
             && _root.商城已购买物品.length == 0,
             "same id + different rows: operation_conflict, zero fence");
 
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.replay.base", currentToken(), [FP_POTION, FP_INTEL], false));
         var conflictToken:Object = lastResponse();
         check(!conflictToken.success && conflictToken.error == "operation_conflict"
@@ -1444,7 +1467,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
     private static function testClaimBatchReplayOnlyModes():Void {
         seedTwoClaimRows();
         var requestToken:String = currentToken();
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.replayonly.miss", "shop.old.epoch", [FP_POTION], true));
         var miss:Object = lastResponse();
         check(!miss.success && miss.error == "stale_state"
@@ -1454,11 +1477,11 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
             && _root.物品栏.背包.getIndexes().length == 0,
             "replayOnly without prior receipt: stale_state, zero write and zero fence");
 
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.replayonly.base", requestToken, [FP_POTION], false));
         var first:Object = lastResponse();
         var savesAfterFirst:Number = _root.testKShopSaveCount;
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.replayonly.base", requestToken, [FP_POTION], true));
         var replay:Object = lastResponse();
         check(first.success && replay.success && replay.replayed === true
@@ -1467,7 +1490,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
             && claimBatchLane().receipts.length == 1,
             "replayOnly with prior receipt: exact replay, zero write");
 
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.replayonly.base", requestToken, [FP_INTEL], true));
         var conflict:Object = lastResponse();
         check(!conflict.success && conflict.error == "operation_conflict"
@@ -1483,7 +1506,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
             ["legacy", "药剂", "消耗品", 40, 1]
         ];
         var requestToken:String = currentToken();
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.rebase.batch", requestToken,
                 ["kpr1.144fe49a5fae01d1.0", "kpr1.144fe49a5fae01d1.1"], false));
         var batch:Object = lastResponse();
@@ -1493,7 +1516,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
             "claiming earlier duplicates rebases survivor ordinal in the new token epoch");
 
         callSeq++;
-        _root.gameCommands["shopClaim"]({
+        dispatchShop("shopClaim",{
             callId:callSeq, v:1, purchasedIdx:0,
             expectedPurchasedToken:currentToken(),
             expectedRowFingerprint:"kpr1.144fe49a5fae01d1.2"
@@ -1504,7 +1527,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
             "old-epoch ordinal fingerprint cannot claim the rebased row");
 
         callSeq++;
-        _root.gameCommands["shopClaim"]({
+        dispatchShop("shopClaim",{
             callId:callSeq, v:1, purchasedIdx:0,
             expectedPurchasedToken:currentToken(),
             expectedRowFingerprint:"kpr1.144fe49a5fae01d1.0"
@@ -1539,14 +1562,10 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         seedTwoClaimRows();
         PlayerAssetTransaction.resetForTests();
         var requestToken:String = currentToken();
-        var oldFlush:Function = _root.存档系统.flushDurableNow;
-        _root.存档系统.flushDurableNow = function(reason):Boolean {
-            _root.testKShopSaveCount++;
-            captureKshopSaveImage();
-            return true;
-        };
-        _root.gameCommands["shopClaimBatch"](
-            batchParams("kcb.restart.base", requestToken, [FP_POTION, FP_INTEL], false));
+        dispatchShop("shopClaimBatch",
+            batchParams("kcb.restart.base", requestToken, [FP_POTION, FP_INTEL], false),true);
+        captureKshopSaveImage();
+        CheckpointFixture.complete(fixture,"confirmed",true);
         var first:Object = lastResponse();
         var savesAfterFirst:Number = _root.testKShopSaveCount;
 
@@ -1568,10 +1587,9 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
             && bulk.success && bulk.purchased.length == 0,
             "restart from durable save image shows only the atomic {0,K}=K cut, never a partial batch");
 
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.restart.base", requestToken, [FP_POTION, FP_INTEL], false));
         var replay:Object = lastResponse();
-        _root.存档系统.flushDurableNow = oldFlush;
         check(replay.success && replay.replayed === true
             && replay.committedPurchasedToken == first.committedPurchasedToken
             && _root.testKShopSaveCount == savesAfterFirst
@@ -1584,11 +1602,11 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         seedTwoClaimRows();
         var requestToken:String = currentToken();
         _root._saveExt.kshopClaimBatch = {v:2, receipts:[]};
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.quarantine.future", requestToken, [FP_POTION], false));
         var future:Object = lastResponse();
         _root._saveExt.kshopClaimBatch = {v:1, receipts:[{broken:true}]};
-        _root.gameCommands["shopClaimBatch"](
+        dispatchShop("shopClaimBatch",
             batchParams("kcb.quarantine.malformed", requestToken, [FP_POTION], false));
         var malformed:Object = lastResponse();
         check(!future.success && future.error == "batch_lane_quarantined"
@@ -1604,7 +1622,7 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
         var preview:Object = requestPreview([{idx:0, qty:1}]);
         var commit:Object = requestCommit(preview.checkoutToken);
         callSeq++;
-        _root.gameCommands["shopClaim"]({
+        dispatchShop("shopClaim",{
             callId:callSeq, v:1, purchasedIdx:0,
             expectedPurchasedToken:currentToken(),
             expectedRowFingerprint:FP_POTION
@@ -1627,10 +1645,439 @@ class org.flashNight.arki.item.KShopCheckoutServiceTest {
     private static function requestCommit(token:String):Object {
         callSeq++;
         _root.server.sent = null;
-        _root.gameCommands["shopCheckoutCommit"]({v:1, callId:callSeq, expectedCheckoutToken:token});
+        dispatchShop("shopCheckoutCommit",{v:1, callId:callSeq, expectedCheckoutToken:token});
         return new LiteJSON().parse(String(_root.server.sent));
     }
 
+
+    // 模拟经 Host 校验后附加的信封。不要在 checkpoint() 调用栈内完成。
+    private static function dispatchShop(command:String, params:Object, hold:Boolean):Void {
+        var op:Object = {slot:_root.savePath, saveId:fixture.saveId,
+            id:"unit." + (++operationSeq), kind:command == "shopClaim" ? "claim" : "checkout"};
+        if (command == "shopClaimBatch") {
+            op.id = params.batchOperationId;
+            op.kind = "claimBatch";
+            op.request = {v:1, expectedPurchasedToken:params.expectedPurchasedToken, rows:params.rows};
+        }
+        params.shopOperation = op;
+        var earlier:Object = fixture.pending;
+        var count:Number = fixture.count;
+        var server:Object = org.flashNight.neur.Server.ServerManager.getInstance();
+        server.handleGameCommand(command, params);
+        _root.testKShopSaveCount += fixture.count - count;
+        if (earlier == null && fixture.pending != null) {
+            var reason:String = op.kind == "claimBatch" ? "shop.claim_batch" : "shop." + op.kind;
+            if (fixture.reason !== reason || fixture.pending.operationId !== op.id
+                    || fixture.pending.attempt !== 1 || fixture.pending.kind !== "asset"
+                    || fixture.pending.transaction.state !== "durable_pending") throw new Error("bad_kshop_checkpoint");
+            if (hold !== true && !CheckpointFixture.complete(fixture, nextStatus, true)) {
+                throw new Error("kshop_settle_failed");
+            }
+        }
+    }
+
+    private static function probe(operation:Object):Object {
+        _root.server.sent = null;
+        var server:Object = org.flashNight.neur.Server.ServerManager.getInstance();
+        server.handleGameCommand("shopBulkQuery", {callId:++callSeq, shopProbe:operation});
+        return lastResponse();
+    }
+
+    private static function testImportedLastReceipt():Void {
+        resetState();
+        var oldOp:Object = {slot:_root.savePath, saveId:"11111111111111111111111111111111",
+            id:"unit." + (++operationSeq), kind:"checkout"};
+        var history:Object = {v:1, operation:oldOp};
+        _root._saveExt.kshopLast = history;
+        var local:Object = {slot:_root.savePath, saveId:fixture.saveId, id:oldOp.id, kind:"checkout"};
+        check(probe(oldOp).error == "commit_pending", "外档回执不能用于当前角色的对账");
+        var localResult:Object = probe(local);
+        check(localResult.success === true && localResult.shopResult.status == "not_committed"
+            && _root.UI系统.商城WebView.isRetiredShop(local) && _root._saveExt.kshopLast === history,
+            "本档同编号的未见交易作废，保留导入的原回执");
+
+        var preview:Object = requestPreview([{idx:0,qty:1}]);
+        var params:Object = {v:1, callId:++callSeq, expectedCheckoutToken:preview.checkoutToken};
+        _root.server.sent = null;
+        dispatchShop("shopCheckoutCommit", params, true);
+        check(_root.server.sent == null && fixture.pending != null && params.shopOperation.id != oldOp.id
+            && CheckpointFixture.complete(fixture, "not_committed", false)
+            && _root._saveExt.kshopLast === history && _root.虚拟币 == 1000
+            && _root.物品栏.背包.getIndexes().length == 0 && _root.商城购物车.length == 1
+            && probe(params.shopOperation).shopResult.status == "not_committed",
+            "a rejected checkout on a restored save restores its original history and all assets");
+
+        preview = requestPreview([{idx:0,qty:1}]);
+        params = {v:1, callId:++callSeq, expectedCheckoutToken:preview.checkoutToken};
+        dispatchShop("shopCheckoutCommit", params);
+        var committed:Object = lastResponse();
+        captureKshopSaveImage();
+        restartFromKshopSaveImage();
+        check(committed.success && _root.虚拟币 == 960 && _root.testKShopSaveCount == 2
+            && _root._saveExt.kshopLast.operation.saveId === fixture.saveId
+            && probe(params.shopOperation).shopResult.status == "confirmed" && probe(oldOp).error == "commit_pending",
+            "a confirmed checkout replaces imported history and proves only the new receipt after reload");
+
+        resetState();
+        _root._saveExt.kshopLast = {v:1, operation:{slot:"old-slot", saveId:fixture.saveId,
+            id:"unit." + (operationSeq + 1), kind:"claim"}};
+        params = {v:1, callId:++callSeq, purchasedIdx:0, expectedPurchasedToken:currentToken(),
+            expectedRowFingerprint:FP_POTION};
+        dispatchShop("shopClaim", params);
+        check(lastResponse().success && _root.商城已购买物品.length == 0 && _root.testKShopSaveCount == 1
+            && _root._saveExt.kshopLast.operation.slot === _root.savePath
+            && probe(params.shopOperation).shopResult.status == "confirmed",
+            "valid history from a different slot does not block one single claim");
+
+        resetState();
+        var bad:Array = [
+            {v:2, operation:local},
+            {v:1, operation:local, extra:true},
+            {v:1, operation:{kind:"checkout", slot:"bad.slot", saveId:fixture.saveId, id:"op"}},
+            {v:1, operation:{kind:"claim", slot:"old-slot", saveId:"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz", id:"op"}},
+            {v:1, operation:{kind:"claim", slot:"old-slot", saveId:"00000000000000000000000000000000", id:"op"}},
+            {v:1, operation:{kind:"claim", slot:"old-slot", saveId:fixture.saveId, id:""}},
+            {v:1, operation:{kind:"unknown", slot:"old-slot", saveId:fixture.saveId, id:"op"}}
+        ];
+        var refused:Boolean = true;
+        for (var i:Number = 0; i < bad.length; i++) {
+            _root._saveExt.kshopLast = bad[i];
+            refused = refused && probe(local).error == "commit_pending"
+                && !_root.UI系统.商城WebView.isRetiredShop(local);
+            preview = requestPreview([{idx:0,qty:1}]);
+            refused = refused && requestCommit(preview.checkoutToken).error == "shop_receipt_invalid"
+                && _root._saveExt.kshopLast === bad[i];
+        }
+        check(refused && _root.虚拟币 == 1000 && _root.testKShopSaveCount == 0,
+            "future or malformed receipts neither prove success nor permit overwriting the saved history");
+    }
+
+    private static function testUnseenOpRetirementAndDeadlockRecovery():Void {
+        seedTwoClaimRows();
+        var view:Object = _root.UI系统.商城WebView;
+        var active:Object = {callId:++callSeq, v:1, purchasedIdx:0, expectedPurchasedToken:currentToken(),
+            expectedRowFingerprint:FP_POTION};
+        dispatchShop("shopClaim", active, true);
+        var blocked:Object = batchParams("kcb.behind", currentToken(), [FP_INTEL], false);
+        dispatchShop("shopClaimBatch", blocked);
+        var refused:Object = lastResponse();
+        check(refused.error == "commit_pending" && view.sameOperation(refused.shopOperation, blocked.shopOperation)
+                && probe(blocked.shopOperation).error == "commit_pending" && view.retiredShopOrder.length == 0
+                && fixture.pending.operationId === active.shopOperation.id,
+            "另一笔商城交易占用期间只报告待确认，不作废被阻挡的操作");
+        if (!CheckpointFixture.complete(fixture, "not_committed", false)) throw new Error("blocked_trade_cleanup");
+        var settled:Object = probe(blocked.shopOperation);
+        check(settled.success === true && settled.shopResult.status == "not_committed"
+                && view.sameOperation(settled.shopResult.operation, blocked.shopOperation)
+                && view.isRetiredShop(blocked.shopOperation),
+            "原笔结清后被阻挡的操作可按其请求查到未提交");
+        _root.gameCommands["shopClaimBatch"](blocked);
+        check(lastResponse().error == "reconcile_required" && fixture.pending == null
+                && _root.testKShopSaveCount == 1 && _root.商城已购买物品.length == 2,
+            "被阻挡的批次作废后，迟到请求不能再次领取");
+
+        seedTwoClaimRows();
+        var checkout:Object = {kind:"checkout", slot:_root.savePath, saveId:fixture.saveId, id:"lost.checkout"};
+        var claim:Object = {kind:"claim", slot:_root.savePath, saveId:fixture.saveId, id:"lost.claim"};
+        var batch:Object = {kind:"claimBatch", slot:_root.savePath, saveId:fixture.saveId, id:"lost.batch",
+            request:{v:1, expectedPurchasedToken:currentToken(), rows:[FP_POTION]}};
+        var before:Number = fixture.count;
+        check(probe(checkout).shopResult.status == "not_committed" && probe(claim).shopResult.status == "not_committed"
+                && probe(batch).shopResult.status == "not_committed" && probe(batch).shopResult.status == "not_committed"
+                && view.retiredShopOrder.length == 3 && view.isRetiredShop(checkout) && view.isRetiredShop(claim)
+                && view.isRetiredShop(batch), "三类未送达交易在空闲时均可作废，重复查询不重复入队");
+        batch.request.rows[0] = FP_INTEL;
+        check(view.shopOutcome(batch) == "" && probe(batch).error == "commit_pending" && view.isRetiredShop(batch),
+            "批次行使用独立副本，改行不能借用或覆写原编号的作废记录");
+        batch.request.rows[0] = FP_POTION;
+        check(view.shopOutcome(batch) == "not_committed",
+            "冲突探测后原批次仍保留首次作废结论");
+        var preview:Object = requestPreview([{idx:0,qty:1}]);
+        _root.gameCommands["shopCheckoutCommit"]({v:1, callId:++callSeq, shopOperation:checkout,
+            expectedCheckoutToken:preview.checkoutToken});
+        check(lastResponse().error == "reconcile_required" && view.checkoutPlan.token === preview.checkoutToken
+                && _root.虚拟币 == 1000 && _root.商城购物车.length == 1,
+            "迟到结账在消费预览或扣款前被拦截");
+        var token:String = currentToken();
+        _root.gameCommands["shopClaim"]({v:1, callId:++callSeq, shopOperation:claim, purchasedIdx:0,
+            expectedPurchasedToken:token, expectedRowFingerprint:FP_POTION});
+        check(lastResponse().error == "reconcile_required" && currentToken() == token
+                && _root.商城已购买物品.length == 2, "迟到的单项领取不消耗令牌或待领项");
+        var late:Object = batchParams(batch.id, batch.request.expectedPurchasedToken, batch.request.rows, false);
+        late.shopOperation = batch;
+        _root.gameCommands["shopClaimBatch"](late);
+        check(lastResponse().error == "reconcile_required" && currentToken() == token
+                && _root.商城已购买物品.length == 2 && _root.物品栏.背包.getIndexes().length == 0
+                && _root._saveExt.kshopClaimBatch == null && _root._saveExt.kshopLast == null
+                && fixture.count == before && view.pendingShop == null,
+            "迟到的批量领取在令牌检查前被拦截，三类请求均未产生资产或存档写入");
+
+        var owner:Object = _root.存档系统;
+        try {
+            _root.存档系统 = {};
+            check(!view.isRetiredShop(batch) && view.shopOutcome(batch) == "",
+                "相同槽位和存档标识的其他 owner 不继承内存拒绝记录");
+        } finally { _root.存档系统 = owner; }
+        for (var i:Number = 0; i < 62; i++) {
+            view.retireUnseenShop({kind:"checkout", slot:_root.savePath, saveId:fixture.saveId, id:"bounded." + i});
+        }
+        check(view.retiredShopOrder.length == 64 && !view.isRetiredShop(checkout)
+                && view.isRetiredShop(claim) && view.isRetiredShop(batch), "第 65 笔作废只淘汰最早一笔");
+    }
+
+    private static function testUnseenShopGuards():Void {
+        resetState();
+        var view:Object = _root.UI系统.商城WebView;
+        var op:Object = {kind:"checkout", slot:_root.savePath, saveId:fixture.saveId, id:"guard.checkout"};
+        var manager:Object = fixture.manager;
+        var oldStatus:Function = manager.saveStatus;
+        var phase:String = "reconnecting";
+        try {
+            fixture.pending = {};
+            check(probe(op).error == "commit_pending" && view.retireUnseenShop(op) == "" && !view.isRetiredShop(op),
+                "其他领域的受保护写入阻止作废");
+            fixture.pending = null;
+            manager.saveStatus = function():Object {
+                var status:Object = oldStatus.call(this);
+                status.phase = phase;
+                return status;
+            };
+            check(probe(op).error == "commit_pending" && !view.isRetiredShop(op), "重连时禁止作废");
+            phase = "transfer";
+            check(probe(op).error == "commit_pending" && !view.isRetiredShop(op), "交接存档时禁止作废");
+        } finally {
+            fixture.pending = null;
+            manager.saveStatus = oldStatus;
+        }
+        var transaction:Object = PlayerAssetTransaction.begin({source:"kshop_purchase", reason:"checkout"});
+        try {
+            check(probe(op).error == "commit_pending" && !view.isRetiredShop(op), "物资事务未退出时禁止作废");
+        } finally { PlayerAssetTransaction.rollback(transaction); }
+
+        var foreign:Object = view.cloneShopOperation(op);
+        foreign.slot = "different-slot";
+        check(probe(foreign).error == "commit_pending" && !view.isRetiredShop(foreign), "异槽请求不能作废");
+        foreign.slot = _root.savePath;
+        foreign.saveId = "11111111111111111111111111111111";
+        check(probe(foreign).error == "commit_pending" && !view.isRetiredShop(foreign), "异档请求不能作废");
+        _root._saveExt.kshopLast = {v:2};
+        check(probe(op).error == "commit_pending" && !view.isRetiredShop(op), "未知版本的商城历史阻止作废");
+        delete _root._saveExt.kshopLast;
+
+        var support = org.flashNight.arki.item.KShopLegacyClaimSupport;
+        var token:String = currentToken();
+        var batch:Object = {kind:"claimBatch", slot:_root.savePath, saveId:fixture.saveId, id:"guard.batch",
+            request:{v:1, expectedPurchasedToken:token, rows:[FP_POTION]}};
+        _root._saveExt.kshopClaimBatch = {v:2, receipts:[]};
+        check(probe(batch).error == "commit_pending" && !view.isRetiredShop(batch),
+            "隔离中的批次账簿不能证明未提交");
+        var receipt:Object = support.buildReceipt(batch.id, token, [FP_INTEL], "shop.committed");
+        _root._saveExt.kshopClaimBatch = {v:1, receipts:[receipt]};
+        check(probe(batch).error == "commit_pending" && !view.isRetiredShop(batch)
+                && _root._saveExt.kshopClaimBatch.receipts[0] === receipt,
+            "同编号不同领取行不得覆盖或作废已保存的批次");
+        batch.request.rows = [FP_INTEL];
+        check(probe(batch).shopResult.status == "confirmed" && !view.isRetiredShop(batch),
+            "同编号原始请求仍按持久回执确认");
+        delete _root._saveExt.kshopClaimBatch;
+
+        var tooMany:Array = [];
+        for (var i:Number = 0; i <= support.MAX_BATCH_ROWS; i++) tooMany.push("kpr1.0123456789abcdef." + i);
+        var malformed:Array = [null, {v:2, expectedPurchasedToken:token, rows:[FP_POTION]},
+            {v:1, expectedPurchasedToken:"", rows:[FP_POTION]}, {v:1, expectedPurchasedToken:token, rows:[]},
+            {v:1, expectedPurchasedToken:token, rows:["bad"]}, {v:1, expectedPurchasedToken:token, rows:tooMany},
+            {v:1, expectedPurchasedToken:token, rows:[FP_POTION, FP_POTION]}];
+        var refused:Boolean = true;
+        for (var j:Number = 0; j < malformed.length; j++) {
+            batch.request = malformed[j];
+            if (probe(batch).error != "commit_pending") refused = false;
+        }
+        op.kind = "other";
+        if (probe(op).error != "commit_pending") refused = false;
+        op.kind = "claim";
+        op.id = "bad id";
+        check(refused && probe(op).error == "commit_pending" && view.retiredShopOrder.length == 0
+                && view.rejectedShop == null, "无效操作、令牌、行数、指纹或重复行均不能形成作废记录");
+    }
+
+    private static function testShopContextOpenFaults():Void {
+        resetState();
+        var items:Object = org.flashNight.arki.item.ItemUtil;
+        var transactions:Object = org.flashNight.arki.item.PlayerAssetTransaction;
+        var capture:Function = items.capturePlayerAssetSnapshot;
+        var beginTransaction:Function = transactions.begin;
+        var params:Object = {callId:++callSeq, v:1, purchasedIdx:0, expectedPurchasedToken:currentToken(),
+            expectedRowFingerprint:FP_POTION};
+        var view:Object = _root.UI系统.商城WebView;
+        try {
+            items.capturePlayerAssetSnapshot = function() { throw "snapshot_failed"; };
+            dispatchShop("shopClaim", params);
+            var reply:Object = lastResponse();
+            check(reply.success === false && reply.error == "busy" && reply.callId === params.callId
+                    && view.sameOperation(reply.shopOperation, params.shopOperation) && view.pendingShop == null,
+                "快照异常释放占用并关联回复 busy");
+            items.capturePlayerAssetSnapshot = capture;
+            transactions.begin = function(context:Object) { throw "begin_failed"; };
+            params.callId = ++callSeq;
+            dispatchShop("shopClaim", params);
+            reply = lastResponse();
+            check(reply.success === false && reply.error == "busy" && reply.callId === params.callId
+                    && view.sameOperation(reply.shopOperation, params.shopOperation) && view.pendingShop == null
+                    && PlayerAssetTransaction.current() == null && _root.testKShopSaveCount == 0
+                    && _root.商城已购买物品.length == 1 && _root.物品栏.背包.getIndexes().length == 0,
+                "开始事务异常回复 busy，保留物品和存档原状");
+        } finally {
+            items.capturePlayerAssetSnapshot = capture;
+            transactions.begin = beginTransaction;
+        }
+    }
+
+    private static function testProtectedDispatch():Void {
+        seedTwoClaimRows();
+        var server:Object = org.flashNight.neur.Server.ServerManager.getInstance();
+        var parked:Object = {};
+        var commands:Array = ["shopCheckout", "shopCheckoutCommit", "shopClaim", "shopClaimBatch"];
+        for (var i:Number = 0; i < commands.length; i++) {
+            var cmd:String = commands[i];
+            var args:Object = cmd == "shopClaimBatch"
+                ? batchParams("kcb.blocked", currentToken(), [FP_POTION], false) : {callId:++callSeq};
+            fixture.pending = parked;
+            _root.server.sent = null;
+            dispatchShop(cmd, args);
+            var reply:Object = _root.server.sent == null ? null : lastResponse();
+            check(reply != null && reply.success === false && reply.callId == args.callId
+                    && reply.error == "busy" && reply.shopOperation.id == args.shopOperation.id
+                    && fixture.pending === parked && _root.testKShopSaveCount == 0,
+                cmd + ": a different protected write gets a correlated refusal before first write");
+            fixture.pending = null;
+            // 模拟拒绝回包丢失。重新读取时只查原笔，不重发请求。
+            var result:Object = probe(args.shopOperation);
+            check(result.success && result.shopResult.status == "not_committed"
+                    && _root.虚拟币 == 1000 && _root.商城已购买物品.length == 2 && _root.物品栏.背包.getIndexes().length == 0,
+                cmd + ": a lost refusal is still queryable without spending or delivering");
+        }
+        var oldPause:Function = _root.gameCommands.webPanelPause;
+        var paused:Boolean = false;
+        fixture.pending = parked;
+        _root.server.sent = null;
+        try {
+            _root.gameCommands.webPanelPause = function():Void { paused = true; };
+            server.handleGameCommand("webPanelPause", {});
+            server.handleGameCommand("shopSaveCart", {callId:++callSeq, cart:[]});
+            check(paused && _root.server.sent == null && fixture.pending === parked,
+                "an opening web panel can take its own pause while cart writes stay blocked");
+        } finally {
+            fixture.pending = null;
+            if (oldPause == undefined) delete _root.gameCommands.webPanelPause;
+            else _root.gameCommands.webPanelPause = oldPause;
+        }
+    }
+
+    private static function testCheckpointLifecycle():Void {
+        seedTwoClaimRows();
+        PlayerAssetTransaction.resetForTests();
+        var receipts:Array = [];
+        PlayerAssetTransaction.setTestSink(function(receipt:Object):Void { receipts.push(receipt); });
+        var token:String = currentToken();
+        var view:Object = _root.UI系统.商城WebView;
+        var params:Object = batchParams("kcb.network", token, [FP_POTION], false);
+        fixture.busy = true;
+        _root.存档系统.dirtyMark = false;
+        dispatchShop("shopClaimBatch", params);
+        check(lastResponse().error == "busy" && _root.testKShopSaveCount == 0 && !_root.存档系统.dirtyMark
+                && currentToken() == token && _root.商城已购买物品.length == 2 && _root._saveExt.kshopClaimBatch == null,
+            "busy before first write leaves items, token, lane and save owner untouched");
+        fixture.busy = false;
+        _root.server.sent = null;
+        dispatchShop("shopClaimBatch", params, true);
+        var frozen:Object = fixture.pending;
+        var operation:Object = params.shopOperation;
+        var proof:Object = fixture.proof;
+        var stagedToken:String = currentToken();
+        check(_root.server.sent == null && frozen != null && frozen.transaction.state == "durable_pending"
+                && PlayerAssetTransaction.current() == null && _root.testKShopSaveCount == 1 && receipts.length == 0,
+            "candidate is parked, with neither a success reply nor a PAT receipt");
+        check(probe(null).error == "commit_pending" && probe(operation).error == "commit_pending"
+                && currentToken() == stagedToken && receipts.length == 0,
+            "neither a plain list nor an exact query exposes unconfirmed business state");
+        dispatchShop("shopClaimBatch", batchParams("kcb.network", token, [FP_POTION], false));
+        check(lastResponse().error == "commit_pending" && fixture.pending === frozen && _root.testKShopSaveCount == 1
+                && _root.商城已购买物品.length == 1 && _root.物品栏.背包.getItem(0).value == 1,
+            "a repeated batch while the reply is missing cannot redeliver");
+        var originalId:String = fixture.saveId;
+        fixture.saveId = "ffffffffffffffffffffffffffffffff";
+        check(!frozen.settle("confirmed", frozen.context) && !CheckpointFixture.complete(fixture,"confirmed",true)
+                && fixture.pending === frozen && receipts.length == 0,
+            "a different save in the same slot cannot release the owner or publish its receipt");
+        fixture.saveId = originalId;
+        var lane:Object = _root._saveExt.kshopClaimBatch;
+        _root._saveExt.kshopClaimBatch = {};
+        check(!CheckpointFixture.complete(fixture,"confirmed",false) && fixture.pending === frozen
+                && !CheckpointFixture.complete(fixture,"not_committed",false) && receipts.length == 0,
+            "a changed candidate holds recovery and never rolls back a confirmed commit");
+        _root._saveExt.kshopClaimBatch = lane;
+        _root.server.sent = null;
+        check(CheckpointFixture.complete(fixture, "confirmed", false) && _root.server.sent == null
+                && receipts.length == 1 && frozen.transaction.state == "committed" && view.pendingShop == null,
+            "disconnected confirmation publishes PAT exactly once without calling the dead connection");
+        proof.replyLive = true;
+        frozen.done("confirmed", proof, frozen.context);
+        check(_root.server.sent == null && receipts.length == 1 && _root.testKShopSaveCount == 1,
+            "late delivery of the same completion is inert");
+        captureKshopSaveImage();
+        restartFromKshopSaveImage();
+        var result:Object = probe(operation);
+        check(result.success && result.shopResult.status == "confirmed" && result.purchased.length == 1,
+            "the saved batch receipt confirms its exact operation after reload");
+        fixture.busy = true;
+        dispatchShop("shopClaimBatch", batchParams("kcb.network", token, [FP_POTION], true));
+        fixture.busy = false;
+        check(lastResponse().error == "reconcile_required" && probe(operation).shopResult.status == "confirmed"
+                && _root.testKShopSaveCount == 1 && _root.商城已购买物品.length == 1,
+            "a replay during a busy checkpoint never turns a saved receipt into a negative result");
+        operation.request.rows = [FP_INTEL];
+        check(probe(operation).error == "commit_pending" && _root.testKShopSaveCount == 1,
+            "a different claim set cannot borrow the original batch receipt");
+
+        resetState();
+        var preview:Object = requestPreview([{idx:0,qty:1}]);
+        fixture.saveId = "11111111111111111111111111111111";
+        check(requestCommit(preview.checkoutToken).error == "stale_state"
+                && _root.testKShopSaveCount == 0 && _root.虚拟币 == 1000,
+            "a checkout preview belongs to its original save identity");
+        fixture.saveId = originalId;
+        preview = requestPreview([{idx:0,qty:1}]);
+        params = {v:1,callId:++callSeq,expectedCheckoutToken:preview.checkoutToken};
+        _root.server.sent = null;
+        dispatchShop("shopCheckoutCommit", params, true);
+        var bag:Object = _root.物品栏.背包;
+        _root.物品栏.背包 = new ArrayInventory(null,50);
+        check(!CheckpointFixture.complete(fixture,"not_committed",true)
+                && fixture.pending != null && _root.server.sent == null && receipts.length == 1,
+            "failed asset restoration keeps the recovery lock and sends no terminal error");
+        _root.物品栏.背包 = bag;
+        check(CheckpointFixture.complete(fixture,"not_committed",false) && _root.server.sent == null
+                && _root.虚拟币 == 1000 && bag.getIndexes().length == 0 && _root.商城购物车.length == 1
+                && _root._saveExt.kshopLast == null && probe(params.shopOperation).shopResult.status == "not_committed",
+            "restoration retry repairs assets first, then releases a definitive negative result");
+
+        resetState();
+        params = {v:1,callId:++callSeq,purchasedIdx:0,expectedPurchasedToken:currentToken(),
+            expectedRowFingerprint:FP_POTION};
+        dispatchShop("shopClaim",params,true);
+        check(_root.server.sent == null && probe(params.shopOperation).error == "commit_pending"
+                && CheckpointFixture.complete(fixture,"confirmed",false), "single claim also waits for confirmation");
+        captureKshopSaveImage();
+        restartFromKshopSaveImage();
+        result = probe(params.shopOperation);
+        check(result.shopResult.status == "confirmed" && result.purchased.length == 0 && receipts.length == 2,
+            "single claim proves the original operation from the restored save");
+        _root.gameCommands["shopClaim"](params);
+        check(lastResponse().error == "reconcile_required" && _root.testKShopSaveCount == 1
+                && _root.物品栏.背包.getItem(0).value == 1 && receipts.length == 2,
+            "replaying a completed operation only requests reconciliation");
+        PlayerAssetTransaction.resetForTests();
+    }
     private static function itemData(name:String, type:String, useName:String, price:Number):Object {
         return {name:name, displayname:name, icon:name, type:type, use:useName, price:price, data:{level:1}};
     }

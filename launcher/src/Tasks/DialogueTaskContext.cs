@@ -8,7 +8,7 @@ namespace CF7Launcher.Tasks
     /// <summary>
     /// 任务插话上下文组装（《协议》4.2 / P4 G4）。
     ///
-    /// 只读既有任务目录与当前影子存档，不让后端反查游戏任务表：
+    /// 只读任务目录与当前角色快照。
     /// - 任务前：upcoming = 本任务；completed = next_task_id 指向本任务的已完成任务，
     ///   没有显式配对时退回“同 chain 的前一个且已完成”；歧义或找不到就省略，不猜。
     /// - 任务后：completed = 本任务（outcome 用目标拼）；upcoming = 本任务 next_task_id 指向的任务。
@@ -24,7 +24,7 @@ namespace CF7Launcher.Tasks
             if (id.Length < 1 || id.Length > 32) return null;
             var task = catalog.Tasks[id] as JObject;
             if (task == null) return null;
-            JObject tasks = SaveTasks(save);
+            JObject tasks = save["tasks"] as JObject;
             if (tasks == null) return null;
             JObject finished = tasks["tasks_finished"] as JObject;
             if (finished == null) finished = new JObject();
@@ -58,15 +58,6 @@ namespace CF7Launcher.Tasks
                 return null;
             }
             return context;
-        }
-
-        /// <summary>存档任务区：优先 mydata.tasks（影子存档），兼容 tasks 直接在根上的旧形状。</summary>
-        private static JObject SaveTasks(JObject save)
-        {
-            var mydata = save["mydata"] as JObject;
-            JObject bundle = (mydata ?? save)["tasks"] as JObject;
-            if (bundle == null && mydata != null) bundle = save["tasks"] as JObject;
-            return bundle;
         }
 
         /// <summary>一段任务摘要；task_id 不是整数（目录不应出现）时整段作废。</summary>

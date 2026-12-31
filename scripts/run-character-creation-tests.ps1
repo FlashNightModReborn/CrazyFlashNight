@@ -17,10 +17,10 @@ $focusedRun = @{
         'org.flashNight.neur.Server.test.CharacterCreationServiceTest'
     )
     ExpectedTracePatterns = @(
-        '(?m)^CharacterCreationServiceTest Tests Passed: 49\r?$'
+        '(?m)^CharacterCreationServiceTest Tests Passed: 55\r?$'
         '(?m)^CharacterCreationServiceTest Tests Failed: 0\r?$'
     )
-    SuccessSummary = '49/49 assertions'
+    SuccessSummary = '55/55 assertions'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }

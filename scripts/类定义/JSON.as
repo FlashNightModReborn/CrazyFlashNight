@@ -1,4 +1,5 @@
-﻿class JSON implements IJSON{
+﻿import org.flashNight.gesh.number.NumberUtil;
+class JSON implements IJSON{
     public var text;
     public var ch = "";
     public var at = 0;
@@ -48,7 +49,7 @@
                         result = "{";
                         var isFirst = true; // 控制逗号的添加
                         for (index in arg) {
-                            if (arg.hasOwnProperty(index)) {
+                            if (Object.prototype.hasOwnProperty.call(arg,index)) {
                                 serializedValue = arg[index];
                                 if (typeof serializedValue != "undefined" && typeof serializedValue != "function") {
                                     if (!isFirst) {
@@ -64,7 +65,7 @@
                 }
                 return "null";
             case "number":
-                return !isFinite(arg) ? "null" : String(arg);
+                return NumberUtil.jsonNumber(arg);
             case "string":
                 return this.stringifyString(arg);
             case "boolean":
@@ -211,31 +212,36 @@
      * @return 解析后的字符串
      */
     public function str() {
-        var resultParts = [];
+        // FP20 joins array elements as separate UTF-8 strings. Keep a UTF-16
+        // pair together even when one or both halves come from a \u escape.
+        var start:Number = this.at;
+        var decoded:String = "";
         var unicodeValue;
 
         if (this.ch == "\"") {
             while (this.next()) {
                 if (this.ch == "\"") {
+                    decoded += this.text.slice(start, this.at - 1);
                     this.next();
-                    return resultParts.join("");
+                    return [decoded].join("");
                 }
                 if (this.ch == "\\") {
+                    decoded += this.text.slice(start, this.at - 1);
                     switch (this.next()) {
                         case "b":
-                            resultParts.push("\b");
+                            decoded += "\b";
                             break;
                         case "f":
-                            resultParts.push("\f");
+                            decoded += "\f";
                             break;
                         case "n":
-                            resultParts.push("\n");
+                            decoded += "\n";
                             break;
                         case "r":
-                            resultParts.push("\r");
+                            decoded += "\r";
                             break;
                         case "t":
-                            resultParts.push("\t");
+                            decoded += "\t";
                             break;
                         case "u":
                             unicodeValue = 0;
@@ -257,20 +263,12 @@
                                 }
                                 unicodeValue = unicodeValue * 16 + hexDigit;
                             }
-                            resultParts.push(String.fromCharCode(unicodeValue));
+                            decoded += String.fromCharCode(unicodeValue);
                             break;
                         default:
-                            resultParts.push(this.ch);
+                            decoded += this.ch;
                     }
-                } else if (this.ch == "") {
-                    // 处理EOF
-                    this.recordError("Unterminated string");
-                    if (!this.lenient)
-                        this.error("Unterminated string");
-                    else
-                        return resultParts.join("");
-                } else {
-                    resultParts.push(this.ch);
+                    start = this.at;
                 }
             }
         }
@@ -278,7 +276,7 @@
         if (!this.lenient)
             this.error("Bad string");
         else
-            return resultParts.join("");
+            return [decoded + this.text.slice(start)].join("");
     }
 
     /**

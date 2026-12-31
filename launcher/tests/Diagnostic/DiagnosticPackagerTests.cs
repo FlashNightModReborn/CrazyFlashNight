@@ -28,6 +28,52 @@ namespace CF7Launcher.Tests.Diagnostic
             catch { }
         }
 
+        [Theory]
+        [InlineData(false, false)]
+        [InlineData(true, false)]
+        [InlineData(false, true)]
+        public void Pack_DoesNotPromoteAShadowOrHistoryToTheCurrentSave(bool head, bool history)
+        {
+            const string slot = "cf7_agent_diag";
+            string legacy = Path.Combine(_root, "saves");
+            Directory.CreateDirectory(legacy);
+            File.WriteAllText(Path.Combine(legacy, slot + ".json"), "shadow");
+            string current = Path.Combine(legacy, "slots-v1");
+            if (history)
+            {
+                var old = Directory.CreateDirectory(Path.Combine(current, ".history", slot));
+                File.WriteAllText(Path.Combine(old.FullName, "prior.json"), "prior");
+            }
+            if (head)
+            {
+                Directory.CreateDirectory(current);
+                File.WriteAllText(Path.Combine(current, slot + ".json"), "current");
+            }
+            var result = DiagnosticPackager.Pack(_root, slot, null, null);
+            Assert.True(result.Ok, result.Error);
+            using var zip = ZipFile.OpenRead(result.ZipPath);
+            var name = "save/" + slot + ".json";
+            if (head) Assert.Equal("current", ReadEntry(zip, name));
+            else
+            {
+                Assert.Null(zip.GetEntry(name));
+                Assert.Contains(result.Warnings, message => message.Contains("slots-v1"));
+            }
+        }
+
+        [Fact]
+        public void Pack_InvalidSlotCannotIncludeADifferentCharacter()
+        {
+            string dir = CF7Launcher.Save.SaveResolutionContext.SavesPath(_root);
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, "old_slot.json"), "another role");
+            var result = DiagnosticPackager.Pack(_root, "old/slot", null, null);
+            Assert.True(result.Ok, result.Error);
+            Assert.Contains("invalid save slot", result.Warnings);
+            using var zip = ZipFile.OpenRead(result.ZipPath);
+            Assert.Null(zip.GetEntry("save/old_slot.json"));
+        }
+
         [Fact]
         public void Pack_IncludesBootstrapAndPerfLogs()
         {

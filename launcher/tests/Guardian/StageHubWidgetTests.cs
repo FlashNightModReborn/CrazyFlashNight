@@ -1087,109 +1087,35 @@ namespace CF7Launcher.Tests.Guardian
             Assert.True(notch.IsOverlayExpanded);
         });
 
-        [Fact]
-        public void SettingsTask_RejectsNewEnterBindingsAndAllowsUnchangedLegacyEnter()
+        [Theory]
+        [InlineData(13)]
+        [InlineData(108)]
+        public void SettingsTask_RejectsNewEnterBindingsAndAllowsUnchangedLegacyEnter(int enterCode)
         {
-            string[] keyIds = {
-                "上键","下键","左键","右键","A键","B键","C键","键1","键2","键3","键4","键5",
-                "药剂组切换键",
-                "快捷物品栏键1","快捷物品栏键2","快捷物品栏键3","快捷物品栏键4",
-                "快捷技能栏键1","快捷技能栏键2","快捷技能栏键3","快捷技能栏键4",
-                "快捷技能栏键5","快捷技能栏键6","快捷技能栏键7","快捷技能栏键8",
-                "快捷技能栏键9","快捷技能栏键10","快捷技能栏键11","快捷技能栏键12",
-                "切换武器键","互动键","武器技能键","飞行键","武器变形键","奔跑键","组合键"
-            };
-            int[] codes = { 87,83,65,68,74,75,82,49,50,51,52,53,54,55,56,57,48,
-                32,85,73,79,80,76,72,71,67,66,78,77,47,69,70,18,81,16,17 };
+            using var h = new CF7Launcher.Tests.Tasks.SettingsAuthorityTaskTests.Harness();
+            var payload = h.ApplyPayload();
+            payload["keys"][0]["keyCode"] = enterCode;
+            h.Request("apply", payload, "web.new.enter");
+            Assert.Empty(h.Flash);
+            Assert.Equal("invalid_payload", (string)Assert.Single(h.Web)["error"]);
 
-            JObject BuildSettings() => new JObject {
-                ["setGlobalVolume"] = 80, ["setBGMVolume"] = 60, ["性能等级上限"] = 1,
-                ["是否阴影"] = true, ["是否视觉元素"] = true, ["cameraZoomToggle"] = true,
-                ["basicZoomScale"] = 1.0, ["开启昼夜系统"] = true, ["暂停昼夜系统"] = false,
-                ["使用滤镜渲染"] = true, ["立绘类型"] = 1, ["jukeboxOverride"] = false,
-                ["jukeboxTrueRandom"] = false, ["jukeboxPlayMode"] = "albumLoop"
-            };
-
-            JObject BuildApply(int firstKeyCode)
-            {
-                var keys = new JArray();
-                for (int i = 0; i < keyIds.Length; i++)
-                    keys.Add(new JObject { ["id"] = keyIds[i], ["keyCode"] = i == 0 ? firstKeyCode : codes[i] });
-                return new JObject {
-                    ["v"] = 1, ["keySchemaVersion"] = 2, ["expectedRevision"] = 0,
-                    ["settings"] = BuildSettings(), ["keys"] = keys
-                };
-            }
-
-            foreach (int enterCode in new[] { 13, 108 })
-            {
-                var flash = new List<string>();
-                var web = new List<JObject>();
-                string prefsDir = Path.Combine(Path.GetTempPath(), "cf7-enter-key-test-" + Guid.NewGuid().ToString("N"));
-                try
-                {
-                    var prefs = new CF7Launcher.Config.UserPrefs(prefsDir, prefsDir);
-                    using var task = new SettingsTask(() => true, wire => { flash.Add(wire); return true; },
-                        prefs, () => true);
-                    task.SetPostToWeb(json => web.Add(JObject.Parse(json)));
-                    Assert.True(task.BindPanelInstance("settings.test.1"));
-
-                    // 未在快照基线中的 Enter 新绑定被 SettingsTask 直接拒绝
-                    var reqNew = new JObject {
-                        ["domain"] = "settings", ["cmd"] = "apply", ["callId"] = "c.new." + enterCode,
-                        ["panelInstanceId"] = "settings.test.1", ["payload"] = BuildApply(enterCode)
-                    };
-                    task.HandleWebRequest("apply", reqNew);
-                    Assert.Empty(flash);
-                    Assert.Equal("invalid_payload", Assert.Single(web).Value<string>("error"));
-                    web.Clear();
-
-                    // 先接收含历史 Enter 绑定的权威快照
-                    var reqSnap = new JObject {
-                        ["domain"] = "settings", ["cmd"] = "snapshot", ["callId"] = "c.snap." + enterCode,
-                        ["panelInstanceId"] = "settings.test.1", ["payload"] = new JObject { ["v"] = 1 }
-                    };
-                    task.HandleWebRequest("snapshot", reqSnap);
-                    int callId = JObject.Parse(Assert.Single(flash).TrimEnd('\0')).Value<int>("callId");
-                    flash.Clear();
-
-                    var projKeys = new JArray();
-                    var defKeys = new JArray();
-                    var allowed = new JArray();
-                    for (int i = 0; i < keyIds.Length; i++)
-                    {
-                        int k = i == 0 ? enterCode : codes[i];
-                        projKeys.Add(new JObject { ["index"] = i, ["label"] = keyIds[i], ["id"] = keyIds[i], ["keyCode"] = k, ["keyName"] = "K" + k });
-                        defKeys.Add(new JObject { ["id"] = keyIds[i], ["keyCode"] = codes[i] });
-                        allowed.Add(new JObject { ["code"] = codes[i], ["name"] = "K" + codes[i] });
-                    }
-                    var snapResp = new JObject {
-                        ["task"] = "settings_response", ["callId"] = callId, ["v"] = 1, ["success"] = true,
-                        ["operation"] = "snapshot", ["keySchemaVersion"] = 2, ["revision"] = 0,
-                        ["settings"] = BuildSettings(), ["keys"] = projKeys, ["defaultKeys"] = defKeys,
-                        ["allowedKeyCodes"] = allowed, ["challengeMode"] = false, ["modeLabel"] = "标准",
-                        ["cheatHelp"] = new JArray(), ["forceControls"] = new JObject {
-                            ["returnBaseAvailable"] = false, ["tryReviveAvailable"] = false, ["resurrectionRestricted"] = false
-                        },
-                        ["previewActive"] = false, ["migrationPending"] = false, ["keyMigrationNotice"] = ""
-                    };
-                    task.HandleFlashResponse(snapResp, delegate { });
-                    web.Clear();
-
-                    // 原样携带历史 Enter 绑定改其他设置：允许放行到 AS2
-                    var reqLegacy = new JObject {
-                        ["domain"] = "settings", ["cmd"] = "apply", ["callId"] = "c.legacy." + enterCode,
-                        ["panelInstanceId"] = "settings.test.1", ["payload"] = BuildApply(enterCode)
-                    };
-                    task.HandleWebRequest("apply", reqLegacy);
-                    Assert.Single(flash);
-                    Assert.Empty(web);
-                }
-                finally
-                {
-                    if (Directory.Exists(prefsDir)) Directory.Delete(prefsDir, true);
-                }
-            }
+            // 只有本角色 v2 快照已经投影过的 Enter 才能随其他设置原样提交。
+            h.Request("snapshot", new JObject { ["v"] = 1 }, "web.read.enter");
+            var read = Assert.Single(h.Flash);
+            Assert.Equal(2, (int)read["v"]);
+            h.Reply(read, "snapshot", false, mutate: r => r["snapshot"]["keys"][0]["keyCode"] = enterCode);
+            Assert.True((bool)h.LastWeb()["success"]);
+            int before = h.Web.Count;
+            h.Request("apply", payload, "web.legacy.enter");
+            Assert.Equal(before, h.Web.Count);
+            Assert.Equal(2, h.Flash.Count);
+            var apply = h.LastFlash();
+            Assert.Equal("settingsApply", (string)apply["action"]);
+            Assert.Equal(2, (int)apply["v"]);
+            Assert.Equal(enterCode, (int)apply["keys"][0]["keyCode"]);
+            h.Reply(apply, "apply", true, mutate: r => r["snapshot"]["keys"][0]["keyCode"] = enterCode);
+            Assert.Equal("Confirmed", h.Record());
+            Assert.True((bool)h.LastWeb()["outcome"]["applied"]);
         }
 
         // ---- 辅助方法 ----

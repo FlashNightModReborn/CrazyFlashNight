@@ -144,6 +144,8 @@ tools/player-stat-refresh/check-writes.js 默认检查 HEAD 到当前树新增/�
 
 整备换装已受理、角色投影明确失败时，原面板会显示 **保留已确认改动并退出**。这个按钮只向 Host 请求终止当前游戏进程。原请求结果未知时，由原写入方完成对账。Host 按面板、会话、连接、物理存档上下文及修订号核对请求，再向 Flash 查询本次操作的角色和保存上下文。
 
-Flash 先核对换装两端的实例和药剂绑定，并确认奖励结算、设置、健身、CF6 掉落与地面领取均已收束。随后封住当前库存，并保护角色和背包里仍可能被旧回调引用的枪械弹药，调用既有的 `flushBeforeTransition("safe_exit")`。只有同一 SharedObject 的本次物理写入返回 `true`，同步通知后的持久数据和写入代次仍与本次写入一致，Host 才消费一次退出回执。投影失败时的 `liveRevision` 和原暂停租约一直保留。丢回包后，面板可以查询同一操作，查询沿用原保存序号。两次实机进程的物理存档对账和拦截用例见 [#334 验收记录](reports/issue334-character-build-persisted-exit-2026-11-23.json)。
+Flash 先核对换装两端的实例和药剂绑定，并确认奖励结算、设置、健身、CF6 掉落与地面领取均已收束。随后封住当前库存，保护角色和背包里仍可能被旧回调引用的枪械弹药。`CharacterBuildExit` 调用 `SaveManager.checkpoint`，以 `safe_exit` 为原因，提交类型为 `transition`，沿用这次退出的操作号，尝试号为 1。受理只表示等待 Host 确认。
+
+只有 Host 确认提交、退出操作和封存仍有效，且保存的完整快照仍覆盖当前状态，才能放行一次退出。投影失败时保留原 `liveRevision` 和暂停租约。若退出答复丢失，面板只能在同一连接代际、写入代际和面板实例内凭原操作号、序号和修订查询。返回退出许可前要重新核对封存和快照。旧版同步保存行为及当时的两次进程对账见 [#334 历史验收记录](reports/issue334-character-build-persisted-exit-2026-11-23.json)。
 
 10 月的限时视觉等待及当时的验收条件见[原修补记录](reports/cf6-instructor-save-rebalance-2026-10-28.json)。其后的隔离候选完成了真实换装、保存与新进程读回，见[10 月 29 日记录](reports/cf6-a05-door-and-save-recheck-2026-10-29.json)。

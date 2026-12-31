@@ -287,11 +287,33 @@
         "cleanup": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["sourceSaveSha256", "sourceSaveUnchanged", "nonTargetSaveUniverseUnchanged", "activeDedicatedSlotArtifacts", "runtimeProcessCount", "cloneLockPresent", "recoveryRecordPresent", "quarantinedDedicatedArtifactHashes"],
+          "required": ["sourceSaveSha256", "sourceSaveUnchanged", "nonTargetSaveUniverseUnchanged", "runtimeProcessCount", "cloneLockPresent", "recoveryRecordPresent"],
+          "oneOf": [
+            { "required": ["activeDedicatedSlotArtifacts", "quarantinedDedicatedArtifactHashes"] },
+            { "required": ["retainedDedicatedSnapshots"] }
+          ],
+          "dependentRequired": {
+            "activeDedicatedSlotArtifacts": ["quarantinedDedicatedArtifactHashes"],
+            "quarantinedDedicatedArtifactHashes": ["activeDedicatedSlotArtifacts"]
+          },
           "properties": {
             "sourceSaveSha256": { "$ref": "#/$defs/sha256" },
             "sourceSaveUnchanged": { "const": true },
             "nonTargetSaveUniverseUnchanged": { "const": true },
+            "retainedDedicatedSnapshots": {
+              "type": "array", "minItems": 1, "maxItems": 2, "uniqueItems": true,
+              "items": {
+                "type": "object", "additionalProperties": false,
+                "required": ["slot", "saveId", "rev", "digest", "sha256"],
+                "properties": {
+                  "slot": { "type": "string", "pattern": "^cf7_agent_[A-Za-z0-9_-]{1,64}$" },
+                  "saveId": { "type": "string", "pattern": "^[a-f0-9]{32}$" },
+                  "rev": { "type": "integer", "minimum": 1 },
+                  "digest": { "type": "string", "pattern": "^[A-F0-9]{64}$" },
+                  "sha256": { "$ref": "#/$defs/sha256" }
+                }
+              }
+            },
             "activeDedicatedSlotArtifacts": { "const": 0 },
             "runtimeProcessCount": { "const": 0 },
             "cloneLockPresent": { "const": false },

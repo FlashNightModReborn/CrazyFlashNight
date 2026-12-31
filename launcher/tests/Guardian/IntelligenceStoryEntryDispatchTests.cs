@@ -44,7 +44,7 @@ namespace CF7Launcher.Tests.Guardian
                 Task.SetPostToWeb(Replies.Add);
                 Set(Overlay, "_intelligenceTask", Task);
                 Bookshelf = new BookshelfTask(() => true, text => { Sent.Add(text); return true; }, 10000, () => new JArray(),
-                    _ => CF7Launcher.Save.SolResolveResult.NewSnapshot(new JObject(), "fixture"));
+                    _ => new JObject());
                 Set(Overlay, "_bookshelfTask", Bookshelf);
                 Set(Overlay, "_leeResponseLeaseProvider", (Func<Action<string>>)(() => Replies.Add));
                 Surface.InboundPanelMessage += m => Overlay.HandleCompositionIntelligenceMessage(m.ToString());

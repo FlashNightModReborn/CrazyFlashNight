@@ -24,7 +24,7 @@ _root._bootstrap.startHandshake = function():Void {
         var sm:Object = _root.server;
         if (sm != undefined && sm.isSocketConnected) {
             sm.sendTaskWithCallback("bootstrap_handshake",
-                { attemptId: attemptId, hello: "from_flash", settingsProtocolVersions:[org.flashNight.neur.Server.SettingsCanonicalSchema.PROTOCOL],
+                { attemptId: attemptId, hello: "from_flash", saveStoreProtocol:1, settingsProtocolVersions:[org.flashNight.neur.Server.SettingsCanonicalSchema.PROTOCOL],
                     settingsReceiptSchema:org.flashNight.neur.Server.SettingsCanonicalSchema.RECEIPT_SCHEMA,
                     settingsCanonicalSchema:org.flashNight.neur.Server.SettingsCanonicalSchema.CANONICAL_SCHEMA,
                     settingsDigestSchema:org.flashNight.neur.Server.SettingsCanonicalSchema.DIGEST_SCHEMA,
@@ -38,7 +38,8 @@ _root._bootstrap.startHandshake = function():Void {
     // asLoader.xml (10s socket 未连上 fail-closed) 不受影响.
     org.flashNight.neur.Server.BootstrapHandshake.start(_root._bootstrapAttemptId,
         function(resp:Object):Void {
-            if (resp.settingsAuthority.slot !== resp.savePath
+            if (resp.protocol !== 2 || resp.settingsAuthority.slot !== resp.savePath
+                    || !org.flashNight.neur.Server.SaveManager.getInstance().bindStore(resp.saveStore,resp.savePath)
                     || !org.flashNight.neur.Server.SaveManager.installSettingsAuthorityBootstrap(resp.settingsAuthority)) {
                 _root._bootstrapFailed = "protocol_mismatch";
                 return;

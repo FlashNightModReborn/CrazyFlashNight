@@ -527,7 +527,6 @@ class org.flashNight.arki.item.CraftingPanelService {
             saveOwner:_root.存档系统,
             materials:materials.toObject(), intelligence:intelligence.toObject(),
             money:Number(_root.金钱), kpoints:Number(_root.虚拟币),
-            dirty:_root.存档系统 == undefined ? undefined : _root.存档系统.dirtyMark,
             procurementPlansExists:procurementPlansExists,
             procurementPlans:procurementPlansExists
                 ? ObjectUtil.clone(saveExt.procurementPlans) : null,
@@ -694,7 +693,6 @@ class org.flashNight.arki.item.CraftingPanelService {
                 || !PersistedSnapshot.sameData(backup.intelOwner.toObject(), backup.intelligence)) {
             throw new Error("craft_restore_readback_failed");
         }
-        if (backup.saveOwner != undefined) backup.saveOwner.dirtyMark = backup.dirty;
     }
 
     // 合成失败始终丢弃暂存回执与强存盘请求；恢复不完整时保留 dirty 以便对账。
@@ -706,7 +704,7 @@ class org.flashNight.arki.item.CraftingPanelService {
         } catch (restoreError) {
             trace("[CraftingPanelService] incomplete restore: " + restoreError);
             try {
-                if (backup.saveOwner != null) backup.saveOwner.dirtyMark = true;
+                if (backup.saveOwner != null) org.flashNight.neur.Server.SaveManager.markDirtyForOwner(backup.saveOwner);
             } catch (dirtyError) {
                 trace("[CraftingPanelService] dirty restore failed: " + dirtyError);
             }

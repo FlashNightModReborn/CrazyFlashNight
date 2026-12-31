@@ -4,26 +4,33 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const sha256 = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').toUpperCase();
 const canonical = file => path.resolve(file).replace(/\\/g, '/').toLowerCase();
-function saveInventory(root, except) {
-  const directory = path.join(root, 'saves');
-  return Object.fromEntries(fs.readdirSync(directory).filter(name => name.endsWith('.json') && name !== except && name !== '.launcher-version-marker.json')
-    .sort().map(name => [name, sha256(path.join(directory, name))]));
-}
-function startupMetadata(root) {
-  const file = path.join(root, 'saves/.launcher-version-marker.json');
-  if (!fs.existsSync(file)) return null;
-  const body = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
-  if (Object.keys(body).sort().join(',') !== 'version,writtenAt' || body.version !== 1
-      || typeof body.writtenAt !== 'string' || !Number.isFinite(Date.parse(body.writtenAt))) {
-    throw new Error('unexpected launcher version marker schema; no blanket save exclusion');
+const Saves = require('../cf7-agent/lib/harness-save-files');
+function saveInventory(root, slot) {
+  Saves.assertAgentSlot(slot);
+  const home = path.join(root, 'saves'), roles = Saves.slotsRoot(root);
+  const exact = new Set([path.join(roles, slot + '.json'), path.join(roles, '.writer.lock'),
+    path.join(home, '.runtime-handoff', slot, 'writer.lock')]);
+  const owned = ['.history', '.legacy-originals'].map(name => path.join(roles, name, slot));
+  const files = [];
+  function visit(folder) {
+    for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+      const file = path.join(folder, entry.name);
+      if (entry.isSymbolicLink()) throw new Error('linked save path');
+      if (entry.isDirectory()) visit(file);
+      else if (!entry.isFile()) throw new Error('unknown save artifact');
+      else if (!exact.has(file) && !owned.includes(folder))
+        files.push([path.relative(home, file), sha256(file)]);
+    }
   }
-  return { sha256: sha256(file), ...body };
+  visit(home);
+  return Object.fromEntries(files.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
 }
 function seal(root, args) {
   const candidateRoot = path.join(root, 'tmp/runtime-candidates/v2', args.candidate);
   const metadata = JSON.parse(fs.readFileSync(path.join(candidateRoot, 'runtime-build-metadata.v2.json'), 'utf8').replace(/^\uFEFF/, ''));
   const processPath = path.join(candidateRoot, 'runtime/CRAZYFLASHER7MercenaryEmpire.Core.exe');
-  const slotFile = path.join(root, 'saves', args.slot + '.json');
+  Saves.assertAgentSlot(args.slot);
+  const { file: slotFile, data } = Saves.readSlot(root, args.slot);
   const products = [
     'scripts/asLoader.swf',
     'scripts/asLoaderShared.swf',
@@ -31,7 +38,6 @@ function seal(root, args) {
     'CRAZYFLASHER7MercenaryEmpire.swf',
   ];
   if (metadata.schema !== 'cf7-runtime-candidate-metadata.v2') throw new Error('candidate metadata schema mismatch');
-  if (!args.slot.startsWith('cf7_agent_')) throw new Error('isolated agent slot required');
   return { projectRoot: root, candidateRoot, processPath, coreSha256: sha256(processPath),
     nativeBinaries: Object.fromEntries(['CRAZYFLASHER7MercenaryEmpire.Core.exe', 'CRAZYFLASHER7MercenaryEmpire.Core.dll']
       .map(file => [file, sha256(path.join(candidateRoot, 'runtime', file))])),
@@ -42,8 +48,7 @@ function seal(root, args) {
       'scripts/逻辑/关卡系统/关卡系统_lsy_场景转换.as'].map(file => [file, sha256(path.join(root, file))])),
     buildIdentity: metadata.buildIdentityHash, payloadClosure: metadata.payloadClosureHash,
     swfs: Object.fromEntries(products.map(file => [file, sha256(path.join(root, file))])),
-    slotFile, initialSlotSha256: sha256(slotFile), otherSaves: saveInventory(root, args.slot + '.json'),
-    startupMetadataBefore: startupMetadata(root),
+    slotFile, initialSlotSha256: sha256(slotFile), initialSaveId: data._store?.saveId, otherSaves: saveInventory(root, args.slot),
     programs: Object.fromEntries(['run.js', 'ui-session.js', 'oracle.js', 'log-tracker.js', 'identity.js', 'cdp-input.js']
       .map(name => ['tools/external-scene-entry/' + name, sha256(path.join(root, 'tools/external-scene-entry', name))])) };
 }
@@ -82,10 +87,13 @@ function verifyAfter(expected, slot) {
   for (const [file, hash] of Object.entries(expected.nativeBinaries)) {
     if (sha256(path.join(expected.candidateRoot, 'runtime', file)) !== hash) throw new Error('native binary changed during live run: ' + file);
   }
-  if (JSON.stringify(saveInventory(expected.projectRoot, slot + '.json')) !== JSON.stringify(expected.otherSaves)) {
+  if (JSON.stringify(saveInventory(expected.projectRoot, slot)) !== JSON.stringify(expected.otherSaves)) {
     throw new Error('non-target save inventory changed');
   }
-  return { finalSlotSha256: sha256(expected.slotFile), otherSavesUnchanged: true, binariesUnchanged: true,
-    programsUnchanged: true, sceneSourcesUnchanged: true, startupMetadataAfter: startupMetadata(expected.projectRoot) };
+  const { file, data } = Saves.readSlot(expected.projectRoot, slot);
+  if (!Saves.isCommit(data._store, slot) || (expected.initialSaveId && expected.initialSaveId !== data._store.saveId))
+    throw new Error('missing or replaced role');
+  return { finalSlotSha256: sha256(file), finalBinding: Saves.commitFields(data._store), otherSavesUnchanged: true,
+    binariesUnchanged: true, programsUnchanged: true, sceneSourcesUnchanged: true };
 }
-module.exports = { seal, validateCompletion, validateNormalExit, verifyAfter, startupMetadata };
+module.exports = { seal, validateCompletion, validateNormalExit, verifyAfter, saveInventory };

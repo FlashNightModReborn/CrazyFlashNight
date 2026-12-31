@@ -599,6 +599,15 @@ test('facade initializes after the documented module load order', () => {
         'KShopClaimBatch', 'Bridge', 'Panels']) delete global[key];
 });
 
+test('trade messages distinguish missing confirmation from a completed rollback', () => {
+    for (const scope of ['claim', 'claimBatch', 'checkout']) {
+        assert.match(Catalog.tradeMessage(scope, 'not_sent'), /未发出/);
+        assert.match(Catalog.tradeMessage(scope, 'commit_pending'), /仍在确认/);
+        assert.match(Catalog.tradeMessage(scope, 'not_committed'), /已恢复/);
+        assert.doesNotMatch(Catalog.tradeMessage(scope, 'timeout'), /已刷新|已完成|已恢复/);
+    }
+});
+
 test('KShop facade stays below the physical slimming gate', () => {
     const source = fs.readFileSync(path.join(__dirname, '..', 'launcher', 'web', 'modules', 'kshop.js'), 'utf8');
     assert.ok(source.split(/\r?\n/).length < 1200);
@@ -736,8 +745,9 @@ test('claimBatch write coordinator stays exclusive and reconciles unknown result
     const coordinator = new Runtime.KShopWriteCoordinator({
         request:(cmd, payload, callback) => {
             calls.push(cmd);
-            if (cmd === 'claimBatch') callback({success:false, error:'stale_state'});
-            else if (cmd === 'bulkQuery') callback(protocolBulk);
+            if (cmd === 'claimBatch') callback({success:false, error:'stale_state'}, undefined, 'web.batch.1');
+            else if (cmd === 'bulkQuery') callback({...protocolBulk,
+                settlement:{cmd:'claimBatch', callId:'web.batch.1', status:'not_committed'}});
             else callback({success:false, error:'unexpected'});
         },
         getPurchasedToken:() => 'shop.unit.1',
@@ -747,7 +757,7 @@ test('claimBatch write coordinator stays exclusive and reconciles unknown result
     const batchRows = [FP_A, FP_B];
     let result = null;
     assert.strictEqual(coordinator.claimBatch('kcb.unit.1', batchRows, r => { result = r; }), true);
-    assert.ok(result && result.reconciled === true && result.error === 'stale_state');
+    assert.ok(result && result.reconciled === true && result.error === 'not_committed');
     assert.deepStrictEqual(calls, ['claimBatch', 'bulkQuery'],
         'unknown batch result must reuse bulkQuery reconcile without replaying the write');
     coordinator.forceClose();

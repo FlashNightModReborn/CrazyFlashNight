@@ -1,9 +1,8 @@
-// 修复主流程：scan → 自参考池构建 → 候选匹配 → 应用 plan → bump lastSaved。
+// 修复主流程：scan → 自参考池构建 → 候选匹配 → 应用 plan。
 
 import { scan, type CorruptionItem, type ScanReport } from './scan.js';
 import { findCandidates, type MatchCandidate } from './matcher.js';
 import { dictBucket, type SaveRepairDict } from './dict-loader.js';
-import { bumpLastSaved } from './timestamp.js';
 import type { Layer, FieldKind } from './layering.js';
 
 export type Action =
@@ -29,13 +28,12 @@ export interface ItemDecision {
 export interface RepairPlan {
   scan: ScanReport;
   decisions: ItemDecision[];
-  /** 修复后是否需要 bump lastSaved（即 decisions 中至少有一条非 manual_required 即 true） */
-  willBumpLastSaved: boolean;
   /** 仍需人工介入的 item 数 */
   manualRequired: number;
 }
 
 export function planRepair(snapshot: any, dict: SaveRepairDict): RepairPlan {
+  if (Object.hasOwn(snapshot, '_store')) throw new Error('bound_snapshot');
   const sc = scan(snapshot);
   const selfRef = buildSelfReferencePool(snapshot);
 
@@ -50,7 +48,6 @@ export function planRepair(snapshot: any, dict: SaveRepairDict): RepairPlan {
   return {
     scan: sc,
     decisions,
-    willBumpLastSaved: decisions.some((d) => d.action.kind !== 'manual_required'),
     manualRequired,
   };
 }
@@ -177,16 +174,16 @@ export interface ApplyResult {
   skippedManual: number;
   drops: number;
   preserves: number;
-  bumpedLastSaved: string | null;
 }
 
-/** 在原 snapshot（可变）上应用 plan。返回统计。
+/** 仅在无存档身份的内存副本上应用 plan。返回统计。
  *
  * 重要：对同一数组的多个 splice 必须按 parentKey 降序执行，否则前一个 splice 会让
  * 后续的 parentKey 索引漂移。把所有 drop_value（数组父）放到最后，按 parentKey 降序处理；
  * 其他动作（fix_value / clear / drop_key / rename_key）不影响索引，正常顺序处理。
  */
-export function applyRepair(snapshot: any, plan: RepairPlan, now: Date = new Date()): ApplyResult {
+export function applyRepair(snapshot: any, plan: RepairPlan): ApplyResult {
+  if (Object.hasOwn(snapshot, '_store')) throw new Error('bound_snapshot');
   let applied = 0,
     skippedManual = 0,
     drops = 0,
@@ -217,6 +214,9 @@ export function applyRepair(snapshot: any, plan: RepairPlan, now: Date = new Dat
         applied++;
         break;
       case 'rename_key': {
+        if (Object.hasOwn(item.parent, action.newKey) || action.newKey === '__proto__') {
+          throw new Error('repair_key_conflict: ' + item.path);
+        }
         const old = item.parent[item.parentKey as string];
         delete item.parent[item.parentKey as string];
         item.parent[action.newKey] = old;
@@ -247,12 +247,7 @@ export function applyRepair(snapshot: any, plan: RepairPlan, now: Date = new Dat
     }
   }
 
-  let bumped: string | null = null;
-  if (plan.willBumpLastSaved) {
-    bumped = bumpLastSaved(snapshot, now);
-  }
-
-  return { applied, skippedManual, drops, preserves, bumpedLastSaved: bumped };
+  return { applied, skippedManual, drops, preserves };
 }
 
 function setAt(parent: any, key: string | number, value: string): void {

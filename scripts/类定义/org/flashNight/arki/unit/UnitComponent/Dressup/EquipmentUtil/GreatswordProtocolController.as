@@ -131,11 +131,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GreatswordPro
     private static function markSaveDirty():Void {
         var sys:Object = _root.存档系统;
         if (sys == null) return;
-        if (typeof sys.markDirty == "function") {
-            sys.markDirty();
-        } else {
-            sys.dirtyMark = true;
-        }
+        org.flashNight.neur.Server.SaveManager.markDirtyForOwner(sys);
     }
 
     private static function notifyPlayer(msg:String):Void {

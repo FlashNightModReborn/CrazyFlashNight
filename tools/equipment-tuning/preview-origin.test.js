@@ -136,16 +136,42 @@ test("both opener and verifier replay the live log, never using the prompt as a 
   append(opening.concat(initial));
   const snapshot = cursor.poll();
   const evidence = opener.selectWorkbenchSnapshotGate(snapshot.after(openLogWatermark));
+  const Saves = require("../cf7-agent/lib/harness-save-files");
+  const fixture = require("../workbench-live-e2e/lib/json-checkpoint-fixture");
+  const slot = opener.DEFAULT_AGENT_SLOT;
+  const { file: input } = Saves.publishClone(root, slot, { version:"3.0" });
+  const seed = fs.readFileSync(input);
+  const hash = crypto.createHash("sha256").update(seed).digest("hex");
+  const dir = path.join(Saves.slotsRoot(root), ".legacy-originals", slot);
+  fs.mkdirSync(dir, { recursive: true });
+  const backup = path.join(dir, hash.toUpperCase() + ".bak");
+  const saveId = "b".repeat(32);
+  const { raw, binding, originals } = fixture.imported(slot, seed, {version:"3.0"}, {
+    saveId, baseRev:0, rev:1, kind:"import", baseDigest:"",
+    commitId:"import." + saveId, operationId:"legacy." + saveId,
+  });
+  const fileName = path.join(Saves.slotsRoot(root), slot + ".json");
+  for (const [name, bytes] of originals) fs.writeFileSync(path.join(dir, name), bytes);
+  fs.writeFileSync(fileName, raw);
+  const sha256 = crypto.createHash("sha256").update(raw).digest("hex");
   const report = {
     startLogWatermark, openLogWatermark, snapshotGate: { evidence },
     runtime: { handoffEvidence: { lineNumber: 1 }, titleFrameEvidence: { lineNumber: 2 } },
     savePreparation: { targetSlot: opener.DEFAULT_AGENT_SLOT,
       targetJson: "saves/" + opener.DEFAULT_AGENT_SLOT + ".json",
-      seededTargetSha256: "a", semanticSha256: "b", role: "role", level: 10 },
+      seededTargetSha256: hash, semanticSha256: "b", role: "role", level: 10 },
   };
   const close = batch => opener.completeCloneGateBaseline(root, report,
-    { sha256: "a", semanticSha256: "b", role: "role", level: 10 }, batch);
+    { binding, sha256, semanticSha256: "b", role: "role", level: 10 }, batch);
   const baseline = report.savePreparation.gateBaseline = close(snapshot);
+  assert.equal(baseline.startupArchiveReceipt, null);
+  fs.writeFileSync(backup, '{"version":"3.1"}');
+  assert.throws(() => close(snapshot), { code: "clone_import_unconfirmed" });
+  fs.writeFileSync(backup, seed);
+  fs.unlinkSync(fileName);
+  assert.throws(() => close(snapshot), { code: "clone_import_unconfirmed" });
+  assert.deepEqual(fs.readFileSync(input), seed);
+  fs.writeFileSync(fileName, raw);
   report.runtime.titleFrameEvidence.lineNumber++;
   assert.throws(() => close(snapshot), { code: "log_runtime_evidence_mismatch" });
   report.runtime.titleFrameEvidence.lineNumber--;

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "One-shot CLI to scan and repair saves/{slot}.json files corrupted by U+FFFD (UTF-8 chunk-boundary truncation). Consumes launcher/data/save_repair_dict.json (single source). Bumps lastSaved per INV-1 so Launcher's SolResolver picks the cleaned shadow.",
+  "description": "Read-only CF7 snapshot diagnostics and detached repair candidates for Host import review.",
   "bin": {
     "cf7-save-repair": "src/index.ts"
   },

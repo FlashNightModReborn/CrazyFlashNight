@@ -1,7 +1,9 @@
 ﻿/** 所有存档 owner 均为内存替身；不访问玩家 SharedObject。 */
+import org.flashNight.neur.Server.test.CheckpointFixture;
 class org.flashNight.arki.ui.MeridianPanelServiceTest {
     private static var passed:Number;
     private static var failed:Number;
+    private static var fixture:Object;
     public static function runAllTests():Void {
         passed = failed = 0;
         var api:Object = org.flashNight.arki.ui.MeridianPanelService;
@@ -9,9 +11,10 @@ class org.flashNight.arki.ui.MeridianPanelServiceTest {
         var apiKeys:Array = ["_config","_nodeIndex","_caps","_cache","_raw","_dirty","_lightResults","_skillMods","_contextOwner","_contextSlot","_contextExt","_contextToken","_contextStatToken","_costModel"];
         var rootBefore:Object = {}; var apiBefore:Object = {};
         var itemApi:Object = org.flashNight.arki.item.ItemUtil;
-        var saveClass:Object = org.flashNight.neur.Server.SaveManager;
+        var admission:Object = org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
+        fixture = CheckpointFixture.begin();
         var oldItemPrice:Function = itemApi.getRawItemData, oldMaterial:Function = itemApi.isMaterial;
-        var oldEquipment:Function = itemApi.isEquipment, oldSaveGet:Function = saveClass.getInstance;
+        var oldEquipment:Function = itemApi.isEquipment;
         var i:Number;
         for (i=0;i<rootKeys.length;i++) rootBefore[rootKeys[i]] = _root[rootKeys[i]];
         for (i=0;i<apiKeys.length;i++) apiBefore[apiKeys[i]] = api[apiKeys[i]];
@@ -21,11 +24,6 @@ class org.flashNight.arki.ui.MeridianPanelServiceTest {
         };
         itemApi.isMaterial = function(name:String):Boolean { return name === "砒霜"; };
         itemApi.isEquipment = function(name:String):Boolean { return false; };
-        saveClass.getInstance = function():Object { return {
-            settingsWriteAllowed:function():Boolean { return true; },
-            fullSaveSerial:function():Number { return 1; },
-            fullSaveConfirmedAfter:function(serial:Number, owner:Object, slot:String):Boolean { return _root.__meridianSaveOk; }
-        }; };
         try {
             installAssets(20,100,20);
             var node:Object = {id:"hp1",name:"HP",cost:100,bonusType:"hp",bonusAmount:50,requiredInfo:[]};
@@ -47,20 +45,44 @@ class org.flashNight.arki.ui.MeridianPanelServiceTest {
             _root._saveExt = undefined;
             check(!api.isNodeLit("hp1") && api.getLitCount("")==0 && _root._saveExt===undefined,
                 "objective reads with no save stay empty and do not create ext state");
-            var owner:Object = {markDirty:function():Void {},flushDurableNow:function():Boolean {
-                _root.__meridianSaves++;
-                if (_root.__meridianSwap) org.flashNight.arki.ui.MeridianPanelServiceTest.replaceContext({meridians:{v:1,nodes:{}}});
-                return _root.__meridianSaveOk;
-            }};
+            var owner:Object = {markDirty:function():Void {this.dirtyMark=true;}};
             _root.存档系统 = owner; _root.savePath = "isolated-meridian-A";
-            var extA:Object = {meridians:{v:1,nodes:{}}}; _root._saveExt = extA; _root.虚拟币 = 1000;
             api.resetContext();
+            check(api.getBonus("hp")==0 && api.buildStateResult().lit.hp1==undefined && _root._saveExt===undefined,
+                "bonus and panel reads cannot create ext before load");
+            var future:Object = {v:2,nodes:{hp1:true},extra:"future"};
+            _root._saveExt={meridians:future};
+            check(api.getBonus("hp")==0 && api.buildStateResult().lit.hp1==undefined
+                    && api.executeLight("hp1").error=="save_unavailable" && _root._saveExt.meridians===future
+                    && future.nodes.hp1===true && fixture.count==0 && _root.收集品栏.材料.getValue("砒霜")==20,
+                "unsupported meridians remain opaque and cannot charge materials");
+            var malformed:Object = {v:1,nodes:[]};
+            _root._saveExt={meridians:malformed};
+            check(api.executeLight("hp1").error=="save_unavailable" && _root._saveExt.meridians===malformed
+                    && fixture.count==0 && _root.物品栏.背包.getItem(0).value==100,
+                "invalid node tables cannot be replaced by lighting a node");
+            var extA:Object = {}; _root._saveExt = extA; _root.虚拟币 = 1000;
+            check(api.getBonus("hp")==0 && api.buildStateResult().lit.hp1==undefined
+                    && !extA.hasOwnProperty("meridians"), "unlit player projections preserve absent meridians");
             var taskDef:Object = {conditions:[{type:"meridianNode",params:{nodeId:"hp1"},target:1,label:"贯通HP"}]};
             var taskEntry:Object = {requirements:{}};
             check(!org.flashNight.arki.task.TaskUtil.checkConditions(taskDef,taskEntry),
                 "task condition starts incomplete on an unlit node");
+            fixture.busy=true;
+            check(api.executeLight("hp1").error=="save_unavailable" && fixture.count==0 && !owner.dirtyMark
+                && _root.收集品栏.材料.getValue("砒霜")==20,"busy meridian does not consume material");
+            fixture.busy=false;
             var result:Object = api.executeLight("hp1");
-            check(result.applied && result.success && _root.虚拟币==1000
+            check(extA.meridians.v===1 && extA.meridians.nodes.hp1===true,
+                "first light creates the node table alongside the debit");
+            check(result.savePending && !result.success && owner.dirtyMark===true && fixture.reason=="ui.meridian_paid"
+                && fixture.pending.operationId=="meridian.hp1" && fixture.pending.attempt===1, "lit state stays provisional until the callback");
+            check(api.executeLight("hp1").savePending && fixture.count==1 && _root.__meridianTaskChecks==1,
+                "duplicate while pending cannot resubmit or rerun projection");
+            CheckpointFixture.complete(fixture,"confirmed",false);
+            _root.__meridianSaves = fixture.count;
+            result = api.executeLight("hp1");
+            check(result.applied && result.success && owner.dirtyMark === false && _root.虚拟币==1000
                     && _root.收集品栏.材料.getValue("砒霜")==19 && _root.物品栏.背包.getItem(0).value==90
                     && result.costItems.length==2 && result.costItems[0].count==1 && result.costItems[1].count==10,
                 "A lights once, consumes one arsenic and ten MP potions without spending K points");
@@ -107,6 +129,8 @@ class org.flashNight.arki.ui.MeridianPanelServiceTest {
             installAssets(20,100,20);
             _root.虚拟币 = 1000; _root.__meridianSaveOk = false;
             result = api.executeLight("hp1");
+            CheckpointFixture.complete(fixture,"not_committed",true);
+            _root.__meridianSaves=fixture.count;
             var saves:Number = _root.__meridianSaves;
             check(result.applied && result.savePending && _root.虚拟币==1000
                     && _root.收集品栏.材料.getValue("砒霜")==19 && _root.物品栏.背包.getItem(0).value==90,
@@ -114,13 +138,22 @@ class org.flashNight.arki.ui.MeridianPanelServiceTest {
             _root._saveExt={meridians:{v:1,nodes:{hp1:true}},rewardInbox:{v:2}};
             _root.__meridianSaveOk = true;
             result = api.executeLight("hp1");
+            check(result.savePending && fixture.pending.attempt===2 && fixture.pending.operationId=="meridian.hp1",
+                "a known negative permits a new save attempt for the same applied light");
+            CheckpointFixture.complete(fixture,"confirmed",true);
+            _root.__meridianSaves=fixture.count;
+            result=api.executeLight("hp1");
             check(result.success && !result.savePending && _root.虚拟币==1000 && _root.__meridianSaves==saves+1,"exact pending retry saves only");
             check(api._config===config,"context changes retain read-only configuration");
             api.resetContext();
             check(api.getBonus("hp")==50 && api.executeLight("hp1").error=="already_lit","explicit reset also discards same-ext receipts");
             replaceContext({meridians:{v:1,nodes:{}}}); _root.虚拟币=1000; _root.__meridianSwap=true;
             result=api.executeLight("hp1");
-            check(result.error=="context_changed" && api.getBonus("hp")==0,"late owner completion cannot publish into replacement context");
+            var stale:Object = fixture.pending;
+            replaceContext({meridians:{v:1,nodes:{}}});
+            CheckpointFixture.complete(fixture,"confirmed",true);
+            check(result.savePending && stale != null && api.getBonus("hp")==0 && api._lightResults.hp1==null,
+                "late owner completion cannot publish into replacement context");
             _root.__meridianSwap=false; _root.虚拟币=0; installAssets(0,0,0);
             check(api.executeLight("hp1").error=="insufficient_items","replacement context has no stale applied receipt");
             _root.savePath="isolated-meridian-C";
@@ -141,9 +174,10 @@ class org.flashNight.arki.ui.MeridianPanelServiceTest {
         } catch (error) { check(false,"unexpected exception: "+error); }
         finally {
             itemApi.getRawItemData=oldItemPrice;itemApi.isMaterial=oldMaterial;itemApi.isEquipment=oldEquipment;
-            saveClass.getInstance=oldSaveGet;
+            org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(admission);
             for (i=0;i<rootKeys.length;i++) _root[rootKeys[i]]=rootBefore[rootKeys[i]];
             for (i=0;i<apiKeys.length;i++) api[apiKeys[i]]=apiBefore[apiKeys[i]];
+            CheckpointFixture.end(fixture); fixture = null;
         }
         trace("MeridianPanelServiceTest Tests Passed: "+passed);
         trace("MeridianPanelServiceTest Tests Failed: "+failed);

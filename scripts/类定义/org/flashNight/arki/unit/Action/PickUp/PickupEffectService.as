@@ -144,7 +144,7 @@ class org.flashNight.arki.unit.Action.PickUp.PickupEffectService {
         }
 
         _root.发布消息(buildAppliedMessage(itemName, benefits));
-        if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
+        if (_root.存档系统 != undefined) org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
         return "applied";
     }
 

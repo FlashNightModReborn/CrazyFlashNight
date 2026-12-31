@@ -41,6 +41,7 @@ class org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCoreTest {
         _root.server={currentFrame:0,gameFrame:0,gameFrameAdvanced:false};
         _root.暂停=false;
         EnhancedCooldownWheel.I().reset();
+        var admission:Object = org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
         try {
         testSubweaponNormalization();
         testPrepaidAmmoConsumption();
@@ -116,6 +117,7 @@ class org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCoreTest {
         } catch(error) {
             assert(false,"unexpected suite exception: "+error);
         } finally {
+            org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(admission);
             EnhancedCooldownWheel.I().reset();
             _root.帧计时器=savedClock;
             _root.server=savedServer;

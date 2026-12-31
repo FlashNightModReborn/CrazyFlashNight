@@ -78,6 +78,44 @@ function forbidText(source, context, forbidden) {
     }
 }
 
+// 直接执行圣诞树的事件体。交付、答复和刷新用不同调用，覆盖重复点击和跨窗口。
+function verifyOnlineSupplyTimeline(tree) {
+    const vm = require('node:vm');
+    const start = tree.indexOf('libraryItemName="NPC/圣诞树"');
+    const script = tree.slice(start, tree.indexOf(']]></script>', start));
+    const events = script.match(/on \(release\) \{([\s\S]*?)\}\s*onClipEvent \(load\) \{([\s\S]*?)\}\s*onClipEvent \(enterFrame\) \{([\s\S]+)\}/);
+    if (!events) return fail('基地1层圣诞树事件体缺失');
+    for (const outcome of ['confirmed', 'not_committed', 'stale', 'next_window']) {
+        let sent = 0, opened = 0, status = 'pending', minutes = 10;
+        const timer = {帧率:30, 当前帧数:0, 获取在线补给帧数:() => minutes * 60 * 30};
+        const facade = {
+            投送在线补给包(packName,sourceKey) {
+                sent++;
+                return {success:false, error:'commit_pending', ticket:{sourceKey}};
+            },
+            在线补给投送状态:() => status,
+            在线补给包已投送:key => key.endsWith('-10m') && status === 'confirmed',
+            打开待领取界面() { opened++; return true; }
+        };
+        const clip = vm.createContext({_root:{主线任务进度:29, 帧计时器:timer, 奖励待领取系统:facade}});
+        const run = index => vm.runInContext(events[index], clip, {timeout:1000});
+        run(2);
+        run(1);
+        run(1);
+        run(3);
+        if (sent !== 1 || opened || clip._visible) fail('在线补给等待中不得重发或提前打开领取界面');
+        if (outcome === 'next_window') minutes = 20;
+        status = outcome === 'next_window' ? 'confirmed' : outcome;
+        for (let i = 0; i < 2; i++) { timer.当前帧数 += 30; run(3); }
+        if (sent !== 1 || opened !== (outcome === 'confirmed' ? 1 : 0)
+                || !!clip._visible !== (outcome !== 'confirmed')) fail('在线补给终态错误 ' + outcome);
+        if (outcome === 'not_committed') {
+            run(1);
+            if (sent !== 2) fail('在线补给明确未保存后须允许手动重试');
+        }
+    }
+}
+
 function validateOnlineSupplyIntegration() {
     const treePath = path.join(ROOT, 'flashswf', 'levels', '基地场景合集',
         'LIBRARY', '地图', '基地1层.xml');
@@ -89,6 +127,7 @@ function validateOnlineSupplyIntegration() {
         'arki', 'item', 'RewardInboxService.as');
     const helpPath = path.join(ROOT, 'launcher', 'web', 'help', 'cheat-codes.md');
     const tree = readText(treePath);
+    verifyOnlineSupplyTimeline(tree);
     const frameTimer = readText(frameTimerPath);
     const cheat = readText(cheatPath);
     const settings = readText(settingsPath);
@@ -158,13 +197,18 @@ function validateOnlineSupplyIntegration() {
             'sourceKey == "christmas_tree:online-' + minutes + 'm" && name == "' + pack + '"');
     });
     const capacityFence = inbox.indexOf('if (remainingCount(feature) >= MAX_OCCURRENCES)');
-    const rollbackSnapshot = inbox.indexOf('var featureBefore:Object = ObjectUtil.clone(feature)');
+    const rollbackSnapshot = inbox.indexOf('var c:Object = prepareCut(null, feature, deliveryKey)');
     const sessionIndexReplacement = inbox.indexOf(
         'if (!containsPrefix(feature.supplyKeys, sessionPrefix)) feature.supplyKeys = []');
     if (!(capacityFence >= 0 && rollbackSnapshot > capacityFence
             && sessionIndexReplacement > rollbackSnapshot)) {
         fail('在线补给幂等探针: capacity must reject before the rollback-covered session-index replacement');
     }
+    ['normalizeFeature(ObjectUtil.clone(source))', 'c.before = c.ext.rewardInbox;',
+        'c.ext.rewardInbox = c.feature;', 'c.ext.rewardInbox = c.before;',
+        'submitCut("supply_delivery", c)', 'ticket.epoch !== _supplyEpoch',
+        'ticket.world !== _root.gameworld', 'ticket.owner !== _root.存档系统']
+        .forEach(required => requireText(inbox, '在线补给异步交付与恢复', required));
     const resetSessionStart = inbox.indexOf('public static function resetSession()');
     const resetSessionEnd = inbox.indexOf('/**', resetSessionStart + 1);
     const resetSessionBody = resetSessionStart >= 0 && resetSessionEnd > resetSessionStart

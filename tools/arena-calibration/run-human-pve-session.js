@@ -5,6 +5,8 @@ const childProcess = require("child_process");
 const fs = require("fs");
 const path = require("path");
 const RuntimeIdentity = require("../lib/runtime-process-identity");
+const { isValidAgentSlot } = require("../cf7-agent/player-save-guard");
+const { readArenaSlot, pveSessionSlot } = require("./lib/isolated-save");
 const CloneSaveGuard = require("../workbench-live-e2e/lib/clone-save-guard");
 const LauncherObservation = require("../workbench-live-e2e/lib/launcher-observation");
 const RuntimeGuard = require("../workbench-live-e2e/lib/runtime-guard");
@@ -125,26 +127,24 @@ function usage() {
 
 function validatePlan(plan, planPath) {
   if (!plan || plan.schema !== "arena-calibration.pve-runtime-plan.v1"
-      || !/^cf7_agent_[A-Za-z0-9_-]+$/.test(String(plan.targetSlot || ""))
+      || !isValidAgentSlot(plan.targetSlot) || plan.seedSlot === plan.targetSlot
       || !/^[A-Za-z0-9_-]+$/.test(String(plan.seedSlot || ""))
       || !path.isAbsolute(String(plan.sourceSavePath || ""))
       || !Array.isArray(plan.encounters) || plan.encounters.length !== 2
-      || !plan.playerBuild || plan.playerBuild.targetSlot !== plan.targetSlot
+      || !plan.playerBuild || plan.playerBuild.clonePolicy !== "business-snapshot-v1"
+      || plan.playerBuild.targetSlot !== plan.targetSlot
       || plan.playerBuild.seedSlot !== plan.seedSlot
       || !plan.runtimeIdentityRequired || plan.runtimeIdentityRequired.runtimeMode !== "formal_runtime"
       || plan.runtimeIdentityRequired.verified !== true) {
     usageError(`PVE runtime plan is incomplete: ${planPath}`);
   }
-  const expectedSave = path.join(ROOT, "saves", `${plan.seedSlot}.json`);
+  const { filePath: expectedSave, bytes: seedBytes, data: seedData } = readArenaSlot(ROOT, plan.seedSlot);
   if (path.resolve(plan.sourceSavePath).toLowerCase() !== path.resolve(expectedSave).toLowerCase()) {
     usageError("PVE runtime plan sourceSavePath does not match seedSlot");
   }
-  const seedBytes = fs.readFileSync(expectedSave);
   if (sha256Bytes(seedBytes) !== String(plan.playerBuild.saveSha256).replace(/^sha256:/, "")) {
     usageError("PVE player-build seed bytes changed after packet freeze");
   }
-  const seedData = JSON.parse(seedBytes.toString("utf8"));
-  if (!isValidSaveData(seedData)) usageError("PVE player-build seed no longer satisfies the clone contract");
   return { plan, seedBytes, seedData, expectedSave };
 }
 
@@ -419,7 +419,8 @@ async function main(argv) {
   if (!args.plan) usageError("--plan is required");
   const validated = validatePlan(readJson(args.plan, "PVE runtime plan"), args.plan);
   const plan = validated.plan;
-  const runDir = exactRunDirectory(plan.targetSlot);
+  const targetSlot = pveSessionSlot(plan.targetSlot, args.startOrder);
+  const runDir = exactRunDirectory(targetSlot);
   const reportPath = path.join(runDir, "report.json");
   const report = {
     schema: "arena-calibration.human-pve-live-session.v1",
@@ -429,7 +430,7 @@ async function main(argv) {
     runId: path.basename(runDir),
     runDir,
     seedSlot: plan.seedSlot,
-    targetSlot: plan.targetSlot,
+    targetSlot,
     startOrder: args.startOrder,
     commandHistory: [],
     seedBefore: { path: validated.expectedSave, bytes: validated.seedBytes.length,
@@ -505,21 +506,24 @@ async function main(argv) {
     if (!process.env.APPDATA) throw new Error("APPDATA is required for PVE clone ownership proof");
     appData = SharedEvidence.assertExactDirectory(path.resolve(process.env.APPDATA), "pve_clone_prepare");
     lock = CloneSaveGuard.acquireCloneLock({
-      root: ROOT, slot: plan.targetSlot, runDir, ownedBaseRelative: OWNED_RELATIVE,
+      root: ROOT, slot: targetSlot, runDir, ownedBaseRelative: OWNED_RELATIVE,
     });
-    collateralBefore = captureSaveUniverse(ROOT, appData, plan.targetSlot);
+    collateralBefore = captureSaveUniverse(ROOT, appData, targetSlot);
     preparation = CloneSaveGuard.prepareDedicatedClone({
       root: ROOT,
       appData,
       runDir,
       ownedBaseRelative: OWNED_RELATIVE,
       seedSlot: plan.seedSlot,
-      targetSlot: plan.targetSlot,
+      targetSlot,
       lock,
       validateSeed: isValidSaveData,
       validateTarget: isValidSaveData,
     });
-    if (preparation.transformId !== "exact-byte-copy") throw new Error("PVE clone was not an exact-byte copy");
+    if (preparation.transformId !== plan.playerBuild.clonePolicy
+        || preparation.targetPrepared.artifacts[0].sha256 !== sha256Bytes(Buffer.from(JSON.stringify(validated.seedData)))) {
+      throw new Error("PVE clone differs from the frozen business snapshot");
+    }
     report.clonePreparation = {
       preparationSha256: preparation.preparationSha256,
       transformId: preparation.transformId,
@@ -563,7 +567,7 @@ async function main(argv) {
       runDir,
       reportPath,
       packetId: plan.packetId,
-      targetSlot: plan.targetSlot,
+      targetSlot,
       runtimeIdentity: report.runtimeIdentity,
       attemptId: runtime.ready.expectedAttemptId,
       arenaOpen: true,

@@ -221,6 +221,9 @@ const AS2_FILES = Object.freeze([
   "scripts/类定义/org/flashNight/arki/item/RewardStashStore.as",
   "scripts/类定义/org/flashNight/arki/item/itemCollection/ArrayInventory.as",
   "scripts/类定义/LiteJSON.as",
+  "scripts/类定义/JSON.as",
+  "scripts/类定义/FastJSON.as",
+  "scripts/类定义/org/flashNight/gesh/number/NumberUtil.as",
   "scripts/逻辑系统分区/商城系统_WebView.as",
   "scripts/逻辑系统分区/商店系统_兼容.as",
 ]);

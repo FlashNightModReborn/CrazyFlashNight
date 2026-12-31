@@ -740,7 +740,17 @@ function verifyBundle(config) {
   const report = reportRead.data;
   if (config.strictOpener) {
     previewGate.validateOpenReport(report);
-    commitGate.validateClonePreparationContract(report);
+    // The only accepted real bundle is dated 2026-08-02. Keep its archived
+    // log format local so this cannot qualify as a current JSON checkpoint.
+    const { baseline, expectedRelative } = commitGate.validateCloneTimeline(report);
+    const receipt = baseline.startupArchiveReceipt;
+    if ((baseline.changedFromSeed && !receipt) || (receipt && (
+      receipt.lineNumber > baseline.snapshot.lineNumber
+      || !Number.isSafeInteger(receipt.archiveChars) || receipt.archiveChars !== baseline.textChars
+      || typeof receipt.targetPath !== "string" || receipt.targetPath.length > 2048
+      || !samePath(receipt.targetPath, path.resolve(root, expectedRelative))))) {
+      fail("frozen_archive_invalid", "the archived startup receipt no longer matches the frozen report");
+    }
   }
   const reportTuple = validateReport(report, expected);
   const paths = resolveArtifactPaths(root, config.reportPath, report);

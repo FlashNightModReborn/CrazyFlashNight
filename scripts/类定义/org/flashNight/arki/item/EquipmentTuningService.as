@@ -174,6 +174,10 @@ class org.flashNight.arki.item.EquipmentTuningService {
         if (getTimer() - Number(plan.createdAt) > 30000) {
             return commitFail("token_expired", transactionId);
         }
+        if (plan.saveOwner !== _root.存档系统 || plan.savePath !== _root.savePath)
+            return commitFail("stale_state", transactionId);
+        if (!org.flashNight.neur.Server.SaveManager.getInstance().canAcceptAssetCommand(plan.saveOwner))
+            return commitFail("busy", transactionId);
 
         _busy = true;
         var commitResult:Object = null;
@@ -1320,6 +1324,8 @@ class org.flashNight.arki.item.EquipmentTuningService {
         plan.sessionPanel = _sessionPanel;
         plan.sessionView = _sessionView;
         plan.sessionGeneration = _sessionGeneration;
+        plan.saveOwner = _root.存档系统;
+        plan.savePath = _root.savePath;
         _plan = plan;
         rememberTokenTransaction(plan.tuningToken, plan.transactionId);
     }
@@ -2143,7 +2149,7 @@ class org.flashNight.arki.item.EquipmentTuningService {
     }
 
     private static function markDirty():Void {
-        if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
+        if (_root.存档系统 != undefined) org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
     }
 
     private static function fail(errorCode:String, detail):Object {

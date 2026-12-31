@@ -1,5 +1,7 @@
 # Equipment Tuning write-journey-v4
 
+当前使用[共享保存合同](../lib/README.md#launcher-observationjs)。目标槽必须为空。既有验收记录仅对应当时版本。
+
 状态（2026-09-28 治理回填，Refs #94）：旧口径 `AUTHOR OFFLINE_VERIFIED / AWAITING_INDEPENDENT_FINAL_REVIEW / LIVE_BLOCKED / NOT_DEPLOYED` 所述的"四域逐轮换作者终审 + 每域额外 live mutation"验收要求已于 2026-08-05 被 [ADR §16.5](../../../docs/双栏工作台-权威数据与交互能力一致性治理-ADR-2026-08-01.md) 裁决撤销；A0–A6 已关闭并完成正式发布（ADR §17 硬停线、§18 闭环，正式入口达 `standard_entry_verified`，仅覆盖正式 Launcher / Help WebOverlay / 可信退出，不代签各域业务写旅程）。本目录工具保留为离线复验与取证用途；仅在出现新的玩家可复现缺陷、业务写入回归或直接消费者变化时按影响面重开。
 
 本目录只提供 A3 Equipment 调制的生产写旅程工具、证据合同和离线负例。它不修改 Host、Web、AS2 或存档业务实现；截至 2026-08-04 未运行真实写旅程，也没有访问或改写真实玩家存档。
@@ -16,7 +18,7 @@
 - candidate 不是靠与 current closure 并列两个摘要建立关系。工具按 `runtime-inputs.v2.json` 精确枚举并用现役 producer 函数重算 artifactSource、producerRecipe、toolchainLock 与 build identity；随后重读候选 `runtime-build-metadata.v2.json`、`cf7-runtime-manifest.tsv` 及 payload 全文件，重算 payload closure、核对 Core DLL，并要求 authenticated `processPath` 在 manifest 与当前 payload 中恰有一个大小写精确、bytes/hash 一致的普通文件行；process 与 Core 的 path/hash 必须相互独立。该 runtime file binding 再同 current inputs、runId 与 candidate identity 一起封闭。当前源码、producer 配方、toolchain、metadata、manifest、payload、process/Core、candidate root 任一漂移都拒绝。
 - Inventory 三次请求都固定为 `背包 / offset=0 / limit=50 / filterKey=all / scope=all`，initial、commit、refresh、restart 四份响应都必须是物理槽 `0..49` 的 canonical 全背包。除版本字段外的 header/facet 必须全程不变；只允许目标物理槽的语义投影变化，所有非目标槽必须逐字段相同。全部 50 个 slotLease 必须在 commit mutation 时轮换、commit 到 refresh 保持稳定、进程重启时再次轮换；不能以 equipment 筛选视图或仅目标槽比较冒充不变量证明。
 - current source 还要求每个 first/restart owner 各有且仅有一条 `event=panel_exact_close_completed panel=workbench panelInstanceId=<exact>`，发生在对应 close input 之后。first/restart 都必须在该 exact-close 之后取得 provider capture、provider completion、ack，并在 terminal observer detach 被 raw script stream 证明之后才形成 loaded closure；first loaded closure 必须早于 SAFEEXIT，restart loaded closure 必须早于 authenticated shutdown。Host 行只允许零个或一个生产格式 `HH:mm:ss.fff ` 前缀并从行首精确解析；错误 owner、重复、缺失或任何 extra relevant record 均失败关闭。
-- 所有跨层边界投影到同一条可比较时间线；每个 control 都要求 `request < operation start <= exact input < trusted capturedAt <= actual PNG fileModifiedAt < provider completion < ack`。全局链进一步固定 close、terminal loaded capture、`SAFEEXIT input < sv:1 < sv:2 < archive < SAFEEXIT capture/completion/ack < disk capture`、EXIT_CONFIRM、首次 residue、restart open、restart close、restart terminal loaded capture、authenticated shutdown 与最终 residue 的严格次序；每一对相邻边界都有逆序负例。重启 shutdown 证据必须绑定 exact PID、authenticated session digest、成功响应和自身摘要；Host 时间只接受一次精确午夜 rollover，普通回退、第二次 rollover、未来或超窗记录均失败关闭。
+- 所有跨层边界投影到同一条可比较时间线；每个 control 都要求 `request < operation start <= exact input < trusted capturedAt <= actual PNG fileModifiedAt < provider completion < ack`。全局链进一步固定 close、terminal loaded capture、`SAFEEXIT input < Current JSON ≤ Router accepted(save) < SAFEEXIT capture/completion/ack < disk capture`、EXIT_CONFIRM、首次 residue、restart open、restart close、restart terminal loaded capture、authenticated shutdown 与最终 residue 的严格次序；每一对相邻边界都有逆序负例。重启 shutdown 证据必须绑定 exact PID、authenticated session digest、成功响应和自身摘要；Host 时间只接受一次精确午夜 rollover，普通回退、第二次 rollover、未来或超窗记录均失败关闭。
 - CDP 输入事件不仅绑定 `isTrusted/button/type`，还绑定可见、可用的 `BUTTON`、步骤唯一 exact selector、viewport、元素 rect、实际 `clientX/clientY` 与 `elementFromPoint` 命中；隐藏、disabled、错标签、错 selector、越界点或非命中目标均拒绝。
 - 上述阻断解除后，仍需维护者明确提供隔离 candidate、专用 `cf7_agent_*` seed/target 和一次性写授权。
 
@@ -54,8 +56,8 @@ commit 控制请求一经签发就按“可能已写入”处理：即使 ack �
 8. Equipment `detach`
 9. 确认 first owner 的唯一 exact Host close-completion receipt
 10. 取得 close capture/completion/ack，执行被 raw script stream 证明的 terminal observer detach，并冻结 first loaded closure
-11. Launcher 原生 `SAFEEXIT`，等待唯一 `sv:1 -> sv:2 -> archive -> disk`
-12. Launcher 原生 `EXIT_CONFIRM`
+11. Launcher 原生 `SAFEEXIT`，等待 `Current JSON → Router accepted(save)` 并核对主档
+12. Launcher 原生 `EXIT_CONFIRM`，退出后复核 `Router accepted(check)` 与终态主档。重启使用[共享提交和读回规则](../lib/README.md)。
 
 第二次进程只读：Equipment `snapshot`、Inventory `snapshot`、Equipment `detach`，确认该 owner 的唯一 exact Host close-completion receipt，取得 close capture/completion/ack，并在 terminal observer detach 后冻结 restart loaded closure；随后才使用受支持的 authenticated `agent_control shutdown`。任何 tooltip、reconcile、重试、额外写命令、跨 panel/view owner、复用 callId/fid 或额外进程都会失败关闭。
 

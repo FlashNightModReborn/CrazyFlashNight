@@ -46,7 +46,28 @@ const ACK_SCHEMA = "workbench-live-e2e.test.ack.v1";
 const TRANSPORTS = ["preferred", "fallback"];
 const RESULTS = ["completed", "unavailable", "failed"];
 
-async function runSelfTests() {
+function fixtureLogs(root) {
+  function sealedSessionEvidence(overrides) {
+    const value = Object.assign({ schema: LauncherObservation.SESSION_SCHEMA,
+      apiVersion: LauncherObservation.RUNTIME_API_VERSION, openedAt: "2026-08-03T00:00:00.000Z",
+      pid: 1, httpPort: 10001, socketPort: 10002,
+      portsFile: "absent-ports.json", portsFileSha256: "1".repeat(64), portsFileBytes: 10,
+      credentialFile: path.join(root, "absent-credential.json"),
+      credentialFileSha256: "2".repeat(64), credentialFileBytes: 10,
+      credentialTokenSha256: "3".repeat(64), credentialHeader: "X-CF7-Automation-Token",
+      processStartUtcTicks: "638900000000000001", lifecycleId: "fixture-life",
+      capabilities: ["legacy.console", "legacy.logs", "legacy.status", "legacy.task"] }, overrides || {});
+    value.sessionEvidenceSha256 = sha256Text(canonicalJson(value));
+    return value;
+  }
+  function normalizeFixtureLog(payload, requestedTailLimit, capturedAt, sessionEvidence) {
+    return LauncherObservation.normalizeLogSnapshot(payload, requestedTailLimit, capturedAt,
+      sessionEvidence || sealedSessionEvidence());
+  }
+  return { sealedSessionEvidence, normalizeFixtureLog };
+}
+
+async function runSaveTests() {
   let passed = 0;
   async function test(_name, body) {
     await body();
@@ -57,15 +78,17 @@ async function runSelfTests() {
   const runDir = path.join(root, ownedBaseRelative, "fixture-run");
   const capturesDir = path.join(runDir, "control", "captures");
   fs.mkdirSync(capturesDir, { recursive: true });
-  fs.mkdirSync(path.join(root, "saves"), { recursive: true });
+  fs.mkdirSync(path.join(root, "saves", "slots-v1"), { recursive: true });
   const appData = path.join(root, "appdata");
   fs.mkdirSync(appData, { recursive: true });
-  const source = path.join(root, "source.png");
-  fs.writeFileSync(source, Buffer.from(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
-    "base64"), { flag: "wx" });
+  const { sealedSessionEvidence, normalizeFixtureLog } = fixtureLogs(root);
+  const fixture = require("./json-checkpoint-fixture");
+  function role(extra) {
+    return { 0: ["fixture", ...Array(13).fill(0)], 1: [], inventory: {}, tasks: {}, pets: {},
+      shop: {}, ...extra, version: "3.0" };
+  }
   function writeSave(slot, value) {
-    fs.writeFileSync(path.join(root, "saves", slot + ".json"), JSON.stringify(value), "utf8");
+    fs.writeFileSync(path.join(root, "saves", slot + ".json"), JSON.stringify(role(value)), "utf8");
   }
   function ownedSolPath(slot) {
     const result = path.join(appData, "Macromedia", "Flash Player", "#SharedObjects", "fixture",
@@ -88,29 +111,711 @@ async function runSelfTests() {
       ? "clone_prepared_release_offline_recovery_required" : "clone_lock_unavailable"));
     return { inspection, recovery };
   }
-  function sealedSessionEvidence(overrides) {
-    const value = Object.assign({ schema: LauncherObservation.SESSION_SCHEMA,
-      apiVersion: LauncherObservation.API_VERSION, openedAt: "2026-08-03T00:00:00.000Z",
-      pid: 1, httpPort: 10001, socketPort: 10002,
-      portsFile: "absent-ports.json", portsFileSha256: "1".repeat(64), portsFileBytes: 10,
-      credentialFile: path.join(root, "absent-credential.json"),
-      credentialFileSha256: "2".repeat(64), credentialFileBytes: 10,
-      credentialTokenSha256: "3".repeat(64), credentialHeader: "X-CF7-Automation-Token",
-      processStartUtcTicks: "638900000000000001", lifecycleId: "fixture-life",
-      capabilities: ["legacy.console", "legacy.logs", "legacy.status", "legacy.task"] }, overrides || {});
-    value.sessionEvidenceSha256 = sha256Text(canonicalJson(value));
-    return value;
+  try {
+    await test("existing target JSON and SOL remain untouched", async () => {
+      const seedSlot = "fixture_seed";
+      const targetSlot = "cf7_agent_clone_existing";
+      writeSave(seedSlot, { version: 1, lastSaved: "seed", payload: { value: 7 } });
+      writeSave(targetSlot, { version: 1, lastSaved: "old", payload: { value: 1 } });
+      fs.writeFileSync(ownedSolPath(targetSlot), Buffer.from("old-sol"), { flag: "wx" });
+      const beforeSeed = CloneGuard.captureSlotArtifactSet({ root, slot: seedSlot, appData });
+      const lock = CloneGuard.acquireCloneLock({ root, slot: targetSlot, runDir,
+        ownedBaseRelative });
+      assert.throws(() => CloneGuard.acquireCloneLock({ root, slot: targetSlot, runDir,
+        ownedBaseRelative }), (error) => error && error.code === "clone_lock_unavailable");
+      const before = CloneGuard.captureSlotArtifactSet({ root, slot: targetSlot, appData });
+      assert.throws(() => CloneGuard.prepareDedicatedClone({ root, appData, runDir,
+        ownedBaseRelative, seedSlot, targetSlot, lock }), { code: "clone_target_occupied" });
+      CloneGuard.assertArtifactSetInvariant(before,
+        CloneGuard.captureSlotArtifactSet({ root, slot: targetSlot, appData }));
+      CloneGuard.assertArtifactSetInvariant(beforeSeed,
+        CloneGuard.captureSlotArtifactSet({ root, slot: seedSlot, appData }));
+      assert.strictEqual(CloneGuard.readCloneRecovery(root, targetSlot, true), null);
+      CloneGuard.releaseCloneLock(lock);
+    });
+
+    await test("business transformation preserves the bound source and drops its identity", async () => {
+      const seedSlot = "fixture_bound_seed";
+      const targetSlot = "cf7_agent_clone_fresh";
+      fs.writeFileSync(CloneGuard.saveJsonPath(root, seedSlot), fixture(seedSlot,
+        role({ payload: { value: 7 } })).raw);
+      const beforeSeed = CloneGuard.captureSlotArtifactSet({ root, slot: seedSlot, appData });
+      const lock = CloneGuard.acquireCloneLock({ root, slot: targetSlot, runDir, ownedBaseRelative });
+      const preparation = CloneGuard.prepareDedicatedClone({ root, appData, runDir,
+        ownedBaseRelative, seedSlot, targetSlot, lock, transformId: "fixture-transform.v1",
+        validateSeed(value) { return value && value.payload && value.payload.value === 7; },
+        transformJson(value) { value.lastSaved = "clone"; return value; },
+        validateTarget(value) { return value.lastSaved === "clone"; } });
+      assert.strictEqual(preparation.targetBefore.artifacts.length, 0);
+      assert.strictEqual(preparation.backups.length, 0);
+      assert.strictEqual(JSON.parse(fs.readFileSync(CloneGuard.seedJsonPath(root, targetSlot), "utf8"))
+        ._store, undefined);
+      assert.strictEqual(CloneGuard.findOwnedSolFiles({ root, slot: targetSlot, appData }).length, 0);
+      assert.strictEqual(JSON.parse(fs.readFileSync(CloneGuard.seedJsonPath(root, targetSlot), "utf8"))
+        .lastSaved, "clone");
+      CloneGuard.assertArtifactSetInvariant(beforeSeed,
+        CloneGuard.captureSlotArtifactSet({ root, slot: seedSlot, appData }));
+      const release = CloneGuard.releaseDedicatedClone({ preparation, lock, appData });
+      assert.strictEqual(release.lockRelease.lockFileAbsent, true);
+      assert.strictEqual(release.recoveryClear.recoveryFileAbsent, true);
+    });
+
+    await test("the bound revision and unbound input are distinct, and lost heads cannot fall back", async () => {
+      const seedSlot = "fixture_dual_seed";
+      const targetSlot = "cf7_agent_clone_dual";
+      const failureRun = path.join(root, ownedBaseRelative, "dual-root");
+      fs.mkdirSync(failureRun, { recursive: true });
+      writeSave(seedSlot, { lastSaved: "seed" });
+      const lock = CloneGuard.acquireCloneLock({ root, slot: targetSlot,
+        runDir: failureRun, ownedBaseRelative });
+      const preparation = CloneGuard.prepareDedicatedClone({ root, appData,
+        runDir: failureRun, ownedBaseRelative, seedSlot, targetSlot, lock });
+      const input = CloneGuard.seedJsonPath(root, targetSlot);
+      const head = CloneGuard.saveJsonPath(root, targetSlot);
+      const seed = fs.readFileSync(input);
+      const current = fixture.imported(targetSlot, seed, role({ lastSaved: "newer" }));
+      const originals = path.join(path.dirname(head), ".legacy-originals", targetSlot);
+      fs.mkdirSync(originals, { recursive: true });
+      for (const [name, bytes] of current.originals) fs.writeFileSync(path.join(originals, name), bytes);
+      const capture = () => CloneGuard.captureSlotArtifactSet({ root, appData, slot: targetSlot });
+      assert.strictEqual(preparation.targetPrepared.artifacts[0].locator, "root:saves/" + targetSlot + ".json");
+      assert.throws(capture, { code: "save_json_unavailable" });
+      fs.writeFileSync(head, current.raw);
+      const bound = capture();
+      assert.strictEqual(bound.artifacts.length, 1);
+      assert.strictEqual(bound.artifacts[0].locator, "root:saves/slots-v1/" + targetSlot + ".json");
+      assert.strictEqual(bound.artifacts[0].sha256, sha256Text(current.raw.toString()));
+      assert.strictEqual(CloneGuard.soleSlotJson(preparation.targetPrepared, targetSlot, "current"), null);
+      assert.strictEqual(CloneGuard.soleSlotJson(bound, targetSlot, "input"), null);
+      assert.strictEqual(CloneGuard.soleSlotJson(bound, targetSlot, "current"), bound.artifacts[0]);
+      const both = { ...bound, artifacts: [...preparation.targetPrepared.artifacts, ...bound.artifacts] };
+      assert.throws(() => CloneGuard.verifyArtifactSet(both), { code: "artifact_set_invalid" });
+      fs.writeFileSync(input, "{}");
+      assert.throws(capture, { code: "save_json_unavailable" });
+      fs.writeFileSync(input, seed);
+      fs.unlinkSync(head);
+      assert.throws(capture, { code: "save_json_unavailable" });
+      assert.throws(() => CloneGuard.releaseDedicatedClone({ preparation, lock, appData }),
+        { code: "clone_release_manual_recovery_required" });
+      assertRetainedCloneFailure(targetSlot, failureRun, "manual_recovery_required");
+      assert.deepStrictEqual(fs.readFileSync(input), seed);
+    });
+
+    await test("seed drift at clone release retains the lock and durable recovery", async () => {
+      const seedSlot = "fixture_release_seed_drift";
+      const targetSlot = "cf7_agent_release_seed_drift";
+      const failureRun = path.join(root, ownedBaseRelative, "release-seed-drift");
+      fs.mkdirSync(failureRun, { recursive: true });
+      writeSave(seedSlot, { version: 1, payload: { value: 11 } });
+      const lock = CloneGuard.acquireCloneLock({ root, slot: targetSlot,
+        runDir: failureRun, ownedBaseRelative });
+      const preparation = CloneGuard.prepareDedicatedClone({ root, appData,
+        runDir: failureRun, ownedBaseRelative, seedSlot, targetSlot, lock });
+      writeSave(seedSlot, { version: 1, payload: { value: 12 } });
+      assert.throws(() => CloneGuard.releaseDedicatedClone({ preparation, lock, appData }),
+        (error) => error && error.code === "clone_release_manual_recovery_required");
+      assertRetainedCloneFailure(targetSlot, failureRun, "manual_recovery_required");
+    });
+
+    await test("missing target at clone release retains the lock and durable recovery", async () => {
+      const seedSlot = "fixture_release_target_missing";
+      const targetSlot = "cf7_agent_release_target_missing";
+      const failureRun = path.join(root, ownedBaseRelative, "release-target-missing");
+      fs.mkdirSync(failureRun, { recursive: true });
+      writeSave(seedSlot, { version: 1, payload: { value: 21 } });
+      const lock = CloneGuard.acquireCloneLock({ root, slot: targetSlot,
+        runDir: failureRun, ownedBaseRelative });
+      const preparation = CloneGuard.prepareDedicatedClone({ root, appData,
+        runDir: failureRun, ownedBaseRelative, seedSlot, targetSlot, lock });
+      fs.unlinkSync(CloneGuard.seedJsonPath(root, targetSlot));
+      assert.throws(() => CloneGuard.releaseDedicatedClone({ preparation, lock, appData }),
+        (error) => error && error.code === "clone_release_manual_recovery_required");
+      assertRetainedCloneFailure(targetSlot, failureRun, "manual_recovery_required");
+    });
+
+    await test("ledger drift at clone release retains the lock and durable recovery", async () => {
+      const seedSlot = "fixture_release_backup_drift";
+      const targetSlot = "cf7_agent_release_backup_drift";
+      const failureRun = path.join(root, ownedBaseRelative, "release-backup-drift");
+      fs.mkdirSync(failureRun, { recursive: true });
+      writeSave(seedSlot, { version: 1, payload: { value: 31 } });
+      const lock = CloneGuard.acquireCloneLock({ root, slot: targetSlot,
+        runDir: failureRun, ownedBaseRelative });
+      const preparation = CloneGuard.prepareDedicatedClone({ root, appData,
+        runDir: failureRun, ownedBaseRelative, seedSlot, targetSlot, lock });
+      const ledger = path.join(root, "tmp", "agent-harness", "clones", targetSlot + ".jsonl");
+      fs.writeFileSync(ledger, "invalid");
+      assert.throws(() => CloneGuard.releaseDedicatedClone({ preparation, lock, appData }),
+        (error) => error && error.code === "clone_release_manual_recovery_required");
+      assertRetainedCloneFailure(targetSlot, failureRun, "manual_recovery_required");
+    });
+
+    await test("recovery transition write failure retains prepared record and lock", async () => {
+      const seedSlot = "fixture_release_recovery_write";
+      const targetSlot = "cf7_agent_release_recovery_write";
+      const failureRun = path.join(root, ownedBaseRelative, "release-recovery-write");
+      fs.mkdirSync(failureRun, { recursive: true });
+      writeSave(seedSlot, { version: 1, payload: { value: 41 } });
+      const lock = CloneGuard.acquireCloneLock({ root, slot: targetSlot,
+        runDir: failureRun, ownedBaseRelative });
+      const preparation = CloneGuard.prepareDedicatedClone({ root, appData,
+        runDir: failureRun, ownedBaseRelative, seedSlot, targetSlot, lock });
+      writeSave(seedSlot, { version: 1, payload: { value: 42 } });
+      const recoveryPath = path.join(root, "tmp", "workbench-live-e2e", "manual-recovery",
+        targetSlot + ".json");
+      const originalWriteFileSync = fs.writeFileSync;
+      fs.writeFileSync = function injectedRecoveryWriteFailure(filePath) {
+        if (String(filePath).startsWith(recoveryPath + ".")) {
+          const error = new Error("injected recovery transition write failure");
+          error.code = "EIO";
+          throw error;
+        }
+        return originalWriteFileSync.apply(fs, arguments);
+      };
+      try {
+        assert.throws(() => CloneGuard.releaseDedicatedClone({ preparation, lock, appData }),
+          (error) => error && error.code === "clone_recovery_record_failed");
+      } finally {
+        fs.writeFileSync = originalWriteFileSync;
+      }
+      assertRetainedCloneFailure(targetSlot, failureRun, "prepared_pending_release");
+    });
+
+    await test("private lock unlink failure retains prepared record and lock", async () => {
+      const seedSlot = "fixture_release_unlink";
+      const targetSlot = "cf7_agent_release_unlink";
+      const failureRun = path.join(root, ownedBaseRelative, "release-unlink");
+      fs.mkdirSync(failureRun, { recursive: true });
+      writeSave(seedSlot, { version: 1, payload: { value: 51 } });
+      const lock = CloneGuard.acquireCloneLock({ root, slot: targetSlot,
+        runDir: failureRun, ownedBaseRelative });
+      const preparation = CloneGuard.prepareDedicatedClone({ root, appData,
+        runDir: failureRun, ownedBaseRelative, seedSlot, targetSlot, lock });
+      const originalUnlinkSync = fs.unlinkSync;
+      fs.unlinkSync = function injectedLockUnlinkFailure(filePath) {
+        if (path.resolve(String(filePath)) === path.resolve(lock.path)) {
+          const error = new Error("injected lock unlink failure");
+          error.code = "EACCES";
+          throw error;
+        }
+        return originalUnlinkSync.apply(fs, arguments);
+      };
+      try {
+        assert.throws(() => CloneGuard.releaseDedicatedClone({ preparation, lock, appData }),
+          (error) => error && error.code === "EACCES");
+      } finally {
+        fs.unlinkSync = originalUnlinkSync;
+      }
+      assertRetainedCloneFailure(targetSlot, failureRun, "prepared_pending_release");
+    });
+
+    await test("recovery clear failure leaves a prepared record for offline rollback", async () => {
+      const seedSlot = "fixture_release_clear";
+      const targetSlot = "cf7_agent_release_clear";
+      const failureRun = path.join(root, ownedBaseRelative, "release-clear");
+      fs.mkdirSync(failureRun, { recursive: true });
+      writeSave(seedSlot, { version: 1, payload: { value: 61 } });
+      const lock = CloneGuard.acquireCloneLock({ root, slot: targetSlot,
+        runDir: failureRun, ownedBaseRelative });
+      const preparation = CloneGuard.prepareDedicatedClone({ root, appData,
+        runDir: failureRun, ownedBaseRelative, seedSlot, targetSlot, lock });
+      const recoveryPath = path.join(root, "tmp", "workbench-live-e2e", "manual-recovery",
+        targetSlot + ".json");
+      const originalUnlinkSync = fs.unlinkSync;
+      fs.unlinkSync = function injectedRecoveryClearFailure(filePath) {
+        if (path.resolve(String(filePath)) === path.resolve(recoveryPath)) {
+          const error = new Error("injected recovery clear failure");
+          error.code = "EACCES";
+          throw error;
+        }
+        return originalUnlinkSync.apply(fs, arguments);
+      };
+      try {
+        assert.throws(() => CloneGuard.releaseDedicatedClone({ preparation, lock, appData }),
+          (error) => error && error.code === "EACCES");
+      } finally {
+        fs.unlinkSync = originalUnlinkSync;
+      }
+      const recovery = CloneGuard.readCloneRecovery(root, targetSlot, false);
+      assert.strictEqual(recovery.status, "prepared_pending_release");
+      const recordOnlyInspection = CloneGuard.inspectCloneLock({ root, slot: targetSlot });
+      assert.strictEqual(recordOnlyInspection.lockPresent, false);
+      assert.strictEqual(recordOnlyInspection.recoveryPresent, true);
+      assert.strictEqual(recordOnlyInspection.recoveryStatus, "prepared_pending_release");
+      assert.strictEqual(recordOnlyInspection.recoveryRecordSha256, recovery.recordSha256);
+      assert.throws(() => CloneGuard.acquireCloneLock({ root, slot: targetSlot,
+        runDir: failureRun, ownedBaseRelative }),
+      (error) => error && error.code === "clone_manual_recovery_required");
+      assert.throws(() => CloneGuard.acquireCloneLock({ root, slot: targetSlot,
+        runDir: failureRun, ownedBaseRelative, recoveryMode: true }),
+      (error) => error && error.code === "clone_prepared_release_offline_recovery_required");
+      const restored = CloneGuard.restoreAbandonedCloneFromRecovery({ root,
+        slot: targetSlot, appData, expectedRecoveryRecordSha256: recovery.recordSha256,
+        expectedRecoveryStatus: "prepared_pending_release", recordOnly: true,
+        assertNoRuntime() { return true; } });
+      assert.strictEqual(restored.recoveryFileAbsent, true);
+      assert.strictEqual(restored.lockFileAbsent, true);
+      assert.strictEqual(restored.recordOnly, true);
+      assert.strictEqual(fs.existsSync(CloneGuard.seedJsonPath(root, targetSlot)), false);
+      const ordinary = CloneGuard.acquireCloneLock({ root, slot: targetSlot,
+        runDir: failureRun, ownedBaseRelative });
+      CloneGuard.releaseCloneLock(ordinary);
+    });
+
+    await test("stable slot artifact capture binds the complete JSON and SOL set", async () => {
+      const slot = "fixture_stable_seed";
+      writeSave(slot, { version: 1, lastSaved: "stable", payload: { value: 8 } });
+      fs.writeFileSync(ownedSolPath(slot), Buffer.from("stable-sol"), { flag: "wx" });
+      const evidence = await CloneGuard.captureStableSlotArtifactSet({ root, appData, slot,
+        stableMs: 2, pollMs: 1, timeoutMs: 3000 });
+      assert.strictEqual(evidence.apiVersion, CloneGuard.API_VERSION);
+      assert.strictEqual(evidence.set.artifacts.length, 2);
+      assert.ok(evidence.samples >= 2);
+      assert.strictEqual(evidence.evidenceSha256,
+        sha256Text(canonicalJson(Object.assign({}, evidence, { evidenceSha256: undefined }))));
+    });
+
+    await test("clone lock inspection is read-only on a pristine root", async () => {
+      const pristineRoot = fs.mkdtempSync(path.join(os.tmpdir(), "cf7-clone-inspect-"));
+      try {
+        fs.mkdirSync(path.join(pristineRoot, "saves"), { recursive: true });
+        const evidence = CloneGuard.inspectCloneLock({ root: pristineRoot,
+          slot: "cf7_agent_pristine_inspection" });
+        assert.strictEqual(evidence.lockPresent, false);
+        assert.strictEqual(fs.existsSync(path.join(pristineRoot, "tmp")), false);
+      } finally {
+        fs.rmSync(pristineRoot, { recursive: true, force: true });
+      }
+    });
+
+    await test("validation failure occurs before target mutation", async () => {
+      const seedSlot = "fixture_seed";
+      const targetSlot = "cf7_agent_validate_fail";
+      writeSave(targetSlot, { version: 1, lastSaved: "old", payload: { value: 2 } });
+      fs.writeFileSync(ownedSolPath(targetSlot), Buffer.from("validate-sol"), { flag: "wx" });
+      const before = CloneGuard.captureSlotArtifactSet({ root, slot: targetSlot, appData });
+      const validateRun = path.join(root, ownedBaseRelative, "validate-run");
+      fs.mkdirSync(validateRun, { recursive: true });
+      const lock = CloneGuard.acquireCloneLock({ root, slot: targetSlot, runDir: validateRun,
+        ownedBaseRelative });
+      assert.throws(() => CloneGuard.prepareDedicatedClone({ root, appData, runDir: validateRun,
+        ownedBaseRelative, seedSlot, targetSlot, lock,
+        transformId: "fixture-invalid.v1", transformJson(value) { return value; },
+        validateTarget() { return false; } }),
+      (error) => error && error.code === "clone_target_contract_invalid");
+      CloneGuard.assertArtifactSetInvariant(before,
+        CloneGuard.captureSlotArtifactSet({ root, slot: targetSlot, appData }));
+      assert.strictEqual(CloneGuard.readCloneRecovery(root, targetSlot, true), null);
+      CloneGuard.releaseCloneLock(lock);
+    });
+
+    await test("noncanonical owned base is rejected before lock creation", async () => {
+      const targetSlot = "cf7_agent_bad_owned_base";
+      const badBase = path.join("tmp", "other-evidence");
+      const badRun = path.join(root, badBase, "run");
+      fs.mkdirSync(badRun, { recursive: true });
+      assert.throws(() => CloneGuard.acquireCloneLock({ root, slot: targetSlot,
+        runDir: badRun, ownedBaseRelative: badBase }));
+      const state = CloneGuard.inspectCloneLock({ root, slot: targetSlot });
+      assert.strictEqual(state.lockPresent, false);
+      assert.strictEqual(state.recoveryPresent, false);
+    });
+
+    await test("a pre-existing SOL alone blocks import", async () => {
+      const seedSlot = "fixture_seed";
+      const targetSlot = "cf7_agent_sol_only";
+      fs.writeFileSync(ownedSolPath(targetSlot), "preserve", { flag: "wx" });
+      const lock = CloneGuard.acquireCloneLock({ root, slot: targetSlot, runDir, ownedBaseRelative });
+      assert.throws(() => CloneGuard.prepareDedicatedClone({ root, appData, runDir,
+        ownedBaseRelative, seedSlot, targetSlot, lock }), { code: "clone_target_occupied" });
+      assert.strictEqual(fs.readFileSync(ownedSolPath(targetSlot), "utf8"), "preserve");
+      assert.strictEqual(fs.existsSync(CloneGuard.seedJsonPath(root, targetSlot)), false);
+      CloneGuard.releaseCloneLock(lock);
+    });
+
+    await test("target JSON created after absent capture is never overwritten unbacked", async () => {
+      const seedSlot = "fixture_target_compare_created";
+      const targetSlot = "cf7_agent_target_compare_created";
+      const compareRun = path.join(root, ownedBaseRelative, "target-compare-created");
+      fs.mkdirSync(compareRun, { recursive: true });
+      writeSave(seedSlot, { version: 1, payload: { value: "C" } });
+      const lock = CloneGuard.acquireCloneLock({ root, slot: targetSlot,
+        runDir: compareRun, ownedBaseRelative });
+      assert.throws(() => CloneGuard.prepareDedicatedClone({ root, appData,
+        runDir: compareRun, ownedBaseRelative, seedSlot, targetSlot, lock,
+        beforeJsonReplace() {
+          writeSave(targetSlot, { version: 1, payload: { value: "B" } });
+        } }),
+      (error) => error && error.code === "clone_prepare_manual_recovery_required");
+      assert.strictEqual(JSON.parse(fs.readFileSync(CloneGuard.seedJsonPath(root, targetSlot), "utf8"))
+        .payload.value, "B");
+      assertRetainedCloneFailure(targetSlot, compareRun, "manual_recovery_required");
+    });
+
+    await test("clone release rejects a copied replacement lock handle", async () => {
+      const seedSlot = "fixture_seed";
+      const targetSlot = "cf7_agent_release_lock_swap";
+      const lockRun = path.join(root, ownedBaseRelative, "lock-swap-run");
+      fs.mkdirSync(lockRun, { recursive: true });
+      const firstLock = CloneGuard.acquireCloneLock({ root, slot: targetSlot, runDir: lockRun,
+        ownedBaseRelative });
+      const preparation = CloneGuard.prepareDedicatedClone({ root, appData, runDir: lockRun,
+        ownedBaseRelative, seedSlot, targetSlot, lock: firstLock });
+      assert.throws(() => CloneGuard.releaseCloneLock(firstLock),
+        (error) => error && error.code === "clone_lock_release_blocked");
+      const replacement = Object.assign({}, firstLock);
+      assert.throws(() => CloneGuard.releaseDedicatedClone({ preparation, lock: replacement, appData }),
+        (error) => error && error.code === "clone_lock_invalid");
+      assert.strictEqual(CloneGuard.inspectCloneLock({ root, slot: targetSlot }).lockPresent, true);
+      assert.strictEqual(CloneGuard.readCloneRecovery(root, targetSlot, false).status,
+        "prepared_pending_release");
+    });
+
+    await test("pre-publication failure retains an active-owner recovery barrier", async () => {
+      const seedSlot = "fixture_seed";
+      const targetSlot = "cf7_agent_manual_recovery";
+      const recoveryRun = path.join(root, ownedBaseRelative, "recovery-run");
+      fs.mkdirSync(recoveryRun, { recursive: true });
+      const lock = CloneGuard.acquireCloneLock({ root, slot: targetSlot, runDir: recoveryRun,
+        ownedBaseRelative });
+      assert.throws(() => CloneGuard.prepareDedicatedClone({ root, appData, runDir: recoveryRun,
+        ownedBaseRelative, seedSlot, targetSlot, lock,
+        beforeJsonReplace() { throw new Error("injected replace failure"); } }),
+      (error) => error && error.code === "clone_prepare_manual_recovery_required");
+      const recovery = CloneGuard.readCloneRecovery(root, targetSlot, false);
+      assert.strictEqual(recovery.status, "manual_recovery_required");
+      assert.strictEqual(recovery.mutationProgress.length, 0);
+      assert.throws(() => CloneGuard.releaseCloneLock(lock),
+        (error) => error && error.code === "clone_lock_release_blocked");
+      const retained = CloneGuard.inspectCloneLock({ root, slot: targetSlot });
+      assert.strictEqual(retained.lockPresent, true);
+      assert.strictEqual(retained.ownerState, "owner_active");
+      assert.throws(() => CloneGuard.acquireCloneLock({ root, slot: targetSlot,
+        runDir: recoveryRun, ownedBaseRelative }),
+      (error) => error && error.code === "clone_manual_recovery_required");
+      assert.throws(() => CloneGuard.restoreAbandonedCloneFromRecovery({ root,
+        slot: targetSlot, appData, expectedLockSha256: retained.recordSha256,
+        expectedRecoveryRecordSha256: recovery.recordSha256,
+        expectedRecoveryStatus: "manual_recovery_required",
+        assertNoRuntime() { return true; } }),
+      (error) => error && error.code === "clone_offline_lock_owner_not_absent");
+    });
+
+    await test("orphaned recoveries only discard this run's pristine seed", async () => {
+      const cases = [
+        { name: "manual", status: "manual_recovery_required", exitCode: 78 },
+        { name: "prepared", status: "prepared_pending_release", exitCode: 79 },
+        { name: "changed", status: "prepared_pending_release", exitCode: 79 },
+        { name: "foreign", status: "prepared_pending_release", exitCode: 79 },
+        { name: "unowned", status: "prepared_pending_release", exitCode: 79 },
+      ];
+      for (const fixture of cases) {
+        const seedSlot = "fixture_offline_" + fixture.name + "_seed";
+        const targetSlot = "cf7_agent_offline_" + fixture.name + "_restore";
+        const childRun = path.join(root, ownedBaseRelative,
+          "offline-" + fixture.name + "-restore");
+        fs.mkdirSync(childRun, { recursive: true });
+        writeSave(seedSlot, { version: 1, payload: { value: "seed-" + fixture.name } });
+        const childSource = [
+          "'use strict';",
+          "const guard=require(process.env.CF7_TEST_CLONE_GUARD_MODULE);",
+          "const options={root:process.env.CF7_TEST_CLONE_ROOT,",
+          " appData:process.env.CF7_TEST_CLONE_APPDATA,",
+          " runDir:process.env.CF7_TEST_CLONE_RUN_DIR,",
+          " ownedBaseRelative:process.env.CF7_TEST_CLONE_OWNED_BASE,",
+          " seedSlot:process.env.CF7_TEST_CLONE_SEED_SLOT,",
+          " targetSlot:process.env.CF7_TEST_CLONE_TARGET_SLOT};",
+          "const lock=guard.acquireCloneLock({root:options.root,slot:options.targetSlot,",
+          " runDir:options.runDir,ownedBaseRelative:options.ownedBaseRelative});",
+          "if(process.env.CF7_TEST_CLONE_MODE==='manual'){",
+          " try{guard.prepareDedicatedClone(Object.assign({},options,{lock,",
+          "   beforeJsonReplace(){throw new Error('injected manual recovery');}}));}",
+          " catch(error){process.exit(error.code==='clone_prepare_manual_recovery_required'?78:88);}",
+          " process.exit(89);",
+          "}",
+          "guard.prepareDedicatedClone(Object.assign({},options,{lock}));",
+          "process.exit(79);",
+        ].join("\n");
+        const child = childProcess.spawnSync(process.execPath, ["-e", childSource], {
+          encoding: "utf8", windowsHide: true, timeout: 30000,
+          env: Object.assign({}, process.env, {
+            CF7_TEST_CLONE_GUARD_MODULE: path.join(__dirname, "clone-save-guard.js"),
+            CF7_TEST_CLONE_ROOT: root,
+            CF7_TEST_CLONE_APPDATA: appData,
+            CF7_TEST_CLONE_RUN_DIR: childRun,
+            CF7_TEST_CLONE_OWNED_BASE: ownedBaseRelative,
+            CF7_TEST_CLONE_SEED_SLOT: seedSlot,
+            CF7_TEST_CLONE_TARGET_SLOT: targetSlot,
+            CF7_TEST_CLONE_MODE: fixture.name,
+          }),
+        });
+        assert.strictEqual(child.status, fixture.exitCode, String(child.stderr || ""));
+        const recovery = CloneGuard.readCloneRecovery(root, targetSlot, false);
+        const inspection = CloneGuard.inspectCloneLock({ root, slot: targetSlot });
+        assert.strictEqual(recovery.status, fixture.status);
+        assert.strictEqual(inspection.ownerState, "owner_absent");
+        const json = CloneGuard.seedJsonPath(root, targetSlot);
+        const ledger = path.join(root, "tmp", "agent-harness", "clones", targetSlot + ".jsonl");
+        if (fixture.name === "changed") writeSave(targetSlot, { payload: { value: "changed" } });
+        if (fixture.name === "foreign") fs.writeFileSync(ownedSolPath(targetSlot), "foreign");
+        if (fixture.name === "unowned") fs.unlinkSync(ledger);
+        const restore = () => CloneGuard.restoreAbandonedCloneFromRecovery({ root, appData,
+          slot: targetSlot, expectedLockSha256: inspection.recordSha256,
+          expectedRecoveryRecordSha256: recovery.recordSha256,
+          expectedRecoveryStatus: fixture.status,
+          assertNoRuntime() { return true; } });
+        if (["changed", "foreign", "unowned"].includes(fixture.name)) {
+          const bytes = fs.readFileSync(json);
+          assert.throws(restore, { code: fixture.name === "unowned"
+            ? "clone_offline_unowned_target" : "clone_offline_target_changed" });
+          assert.deepStrictEqual(fs.readFileSync(json), bytes);
+          if (fixture.name === "foreign") {
+            assert.strictEqual(fs.readFileSync(ownedSolPath(targetSlot), "utf8"), "foreign");
+          }
+          assertRetainedCloneFailure(targetSlot, childRun, fixture.status);
+          continue;
+        }
+        const restored = restore();
+        assert.strictEqual(restored.lockFileAbsent, true);
+        assert.strictEqual(restored.recoveryFileAbsent, true);
+        assert.strictEqual(fs.existsSync(json), false);
+        assert.strictEqual(fs.existsSync(ledger), false);
+      }
+    });
+
+    await test("hard crash fail-closes until exact stale lock evidence is handled offline", async () => {
+      const seedSlot = "fixture_seed";
+      const targetSlot = "cf7_agent_hard_crash_recovery";
+      const crashRun = path.join(root, ownedBaseRelative, "hard-crash-run");
+      fs.mkdirSync(crashRun, { recursive: true });
+      const childSource = [
+        "'use strict';",
+        "const guard=require(process.env.CF7_TEST_CLONE_GUARD_MODULE);",
+        "const root=process.env.CF7_TEST_CLONE_ROOT;",
+        "const appData=process.env.CF7_TEST_CLONE_APPDATA;",
+        "const runDir=process.env.CF7_TEST_CLONE_RUN_DIR;",
+        "const ownedBaseRelative=process.env.CF7_TEST_CLONE_OWNED_BASE;",
+        "const seedSlot=process.env.CF7_TEST_CLONE_SEED_SLOT;",
+        "const targetSlot=process.env.CF7_TEST_CLONE_TARGET_SLOT;",
+        "const lock=guard.acquireCloneLock({root,slot:targetSlot,runDir,ownedBaseRelative});",
+        "guard.prepareDedicatedClone({root,appData,runDir,ownedBaseRelative,seedSlot,targetSlot,lock,",
+        "  beforeJsonReplace(){process.exit(73);}});",
+        "process.exit(72);",
+      ].join("\n");
+      const crashed = childProcess.spawnSync(process.execPath, ["-e", childSource], {
+        encoding: "utf8", windowsHide: true, timeout: 30000,
+        env: Object.assign({}, process.env, {
+          CF7_TEST_CLONE_GUARD_MODULE: path.join(__dirname, "clone-save-guard.js"),
+          CF7_TEST_CLONE_ROOT: root,
+          CF7_TEST_CLONE_APPDATA: appData,
+          CF7_TEST_CLONE_RUN_DIR: crashRun,
+          CF7_TEST_CLONE_OWNED_BASE: ownedBaseRelative,
+          CF7_TEST_CLONE_SEED_SLOT: seedSlot,
+          CF7_TEST_CLONE_TARGET_SLOT: targetSlot,
+        }),
+      });
+      assert.strictEqual(crashed.status, 73,
+        "hard-crash child did not stop at the mutation boundary: " + String(crashed.stderr || ""));
+      const recovery = CloneGuard.readCloneRecovery(root, targetSlot, false);
+      assert.strictEqual(recovery.status, "mutation_in_progress");
+      assert.strictEqual(CloneGuard.findOwnedSolFiles({ root, slot: targetSlot, appData }).length, 0);
+      assert.throws(() => CloneGuard.acquireCloneLock({ root, slot: targetSlot,
+        runDir: crashRun, ownedBaseRelative }),
+      (error) => error && error.code === "clone_manual_recovery_required");
+      assert.throws(() => CloneGuard.acquireCloneLock({ root, slot: targetSlot,
+        runDir: crashRun, ownedBaseRelative, recoveryMode: true }),
+      (error) => error && error.code === "clone_lock_unavailable");
+      const inspection = CloneGuard.inspectCloneLock({ root, slot: targetSlot });
+      assert.strictEqual(inspection.lockPresent, true);
+      assert.strictEqual(inspection.ownerState, "owner_absent");
+      assert.strictEqual(inspection.recoveryRecordSha256, recovery.recordSha256);
+      const exactStaleBytes = fs.readFileSync(inspection.lockPath);
+      assert.strictEqual(sha256Bytes(exactStaleBytes), inspection.recordSha256);
+      const exactStaleRecord = JSON.parse(exactStaleBytes.toString("utf8"));
+      assert.strictEqual(exactStaleRecord.pid, inspection.ownerPid);
+      assert.strictEqual(exactStaleRecord.ownerProcessStartUtcTicks,
+        inspection.ownerProcessStartUtcTicks);
+      const restored = CloneGuard.restoreAbandonedCloneFromRecovery({ root, appData,
+        slot: targetSlot, expectedLockSha256: inspection.recordSha256,
+        expectedRecoveryRecordSha256: recovery.recordSha256,
+        expectedRecoveryStatus: "mutation_in_progress",
+        assertNoRuntime() { return true; } });
+      assert.strictEqual(restored.recoveryFileAbsent, true);
+      assert.strictEqual(restored.lockFileAbsent, true);
+      assert.strictEqual(fs.existsSync(CloneGuard.seedJsonPath(root, targetSlot)), false);
+      const ordinary = CloneGuard.acquireCloneLock({ root, slot: targetSlot,
+        runDir: crashRun, ownedBaseRelative });
+      CloneGuard.releaseCloneLock(ordinary);
+    });
+
+    await test("archive receipt binds exact fresh tail order and disk bytes", async () => {
+      const slot = "cf7_agent_archive_fixture";
+      const frame = fixture(slot);
+      const jsonPath = CloneGuard.saveJsonPath(root, slot);
+      fs.writeFileSync(jsonPath, frame.raw);
+      const first = normalizeFixtureLog({ success: true, total: 1, lines: ["baseline"] }, 10,
+        "2026-08-03T00:00:00.000Z");
+      const boundary = LauncherObservation.createTerminalLogBoundary(first);
+      const observed = (...tail) => ({ root, slot,
+        boundary, snapshot: normalizeFixtureLog({ success: true, total: tail.length + 1,
+          lines: ["baseline", ...tail] }, 10, "2026-08-03T00:00:04.000Z") });
+      const verify = (...tail) => LauncherObservation.verifyArchiveSaveEvidence(observed(...tail));
+      const accepted = fixture.accepted("save");
+      const evidence = verify(frame.line, accepted);
+      assert.ok(verify(frame.line, fixture.accepted("save", 2, 15000)));
+      assert.throws(() => verify(frame.line, fixture.accepted("save", 2, 15001)),
+        { code: "archive_router_acceptance_invalid" });
+      assert.strictEqual(evidence.positions.archive.lineNumber, 2);
+      assert.strictEqual(evidence.positions.accepted.lineNumber, 3);
+      assert.ok(verify("[Frame:UI] sample sv:3", frame.line, frame.line, accepted));
+      assert.throws(() => verify(frame.line, accepted, fixture(slot + "_other").line),
+        { code: "archive_save_record_count_invalid" });
+      assert.throws(() => verify(frame.line, "[Frame:UI] sample sv:1|sv:2"),
+        { code: "archive_router_acceptance_invalid" });
+      assert.throws(() => verify(frame.line, fixture.accepted("save", 3)),
+        { code: "archive_router_acceptance_invalid" });
+      assert.throws(() => verify(accepted, frame.line), { code: "archive_save_order_invalid" });
+      assert.throws(() => verify(fixture(slot, undefined, { operationId: "e".repeat(32) }).line, accepted),
+        { code: "archive_commit_mismatch" });
+      const captured = { ...observed(frame.line, accepted), diskEvidence: evidence.disk };
+      assert.deepStrictEqual(LauncherObservation.verifyCapturedArchive(captured, evidence), evidence);
+      assert.throws(() => LauncherObservation.verifyCapturedArchive(captured, {
+        ...evidence, archive: { ...evidence.archive, kind: "asset" },
+      }), { code: "archive_evidence_invalid" });
+      const replaced = fixture(slot, { value: "confirmed again" }, {
+        rev: 3, baseRev: 2, baseDigest: frame.binding.digest, attempt: 2, commitId: "fixture.3",
+      });
+      fs.writeFileSync(jsonPath, replaced.raw);
+      assert.throws(() => verify(replaced.line, fixture.accepted("save", 3)),
+        { code: "archive_save_record_count_invalid" });
+      assert.throws(() => LauncherObservation.verifyArchiveSaveEvidence(captured),
+        { code: "archive_disk_evidence_mismatch" });
+      fs.writeFileSync(jsonPath, frame.raw.toString().replace("persisted", "different"));
+      assert.throws(() => verify(frame.line, accepted), { code: "archive_disk_json_invalid" });
+    });
+
+    await test("EXIT_CONFIRM and a restarted autosave must independently prove their direct parent", async () => {
+      const slot = "cf7_agent_exit_fixture";
+      const jsonPath = CloneGuard.saveJsonPath(root, slot);
+      const logPath = path.join(root, "logs", "launcher.log");
+      fs.mkdirSync(path.dirname(logPath), { recursive: true });
+      const sessionEvidence = sealedSessionEvidence();
+      const restartSession = sealedSessionEvidence({ lifecycleId: "restart-life", pid: 2,
+        processStartUtcTicks: "638900000000000002" });
+      const snapshot = (lines, session) =>
+        normalizeFixtureLog({ success: true, lines, total: lines.length }, 2000, undefined, session);
+      const roleAt = flowMinutes => ({ money: 35, ext: { dayNight: { v: 1, flowMinutes } } });
+      const first = fixture(slot, roleAt(20));
+      fs.writeFileSync(jsonPath, first.raw);
+      const firstLines = [first.line, fixture.accepted("save")];
+      const firstSnapshot = snapshot(firstLines, sessionEvidence);
+      const archive = LauncherObservation.verifyArchiveSaveEvidence({ root, slot, snapshot: firstSnapshot,
+        boundary: LauncherObservation.createTerminalLogBoundary(snapshot([], sessionEvidence)) });
+      const close = (target, ...tail) => {
+        fs.writeFileSync(jsonPath, target.raw);
+        fs.writeFileSync(logPath, "\ufeff" + [...firstLines, ...tail, ""].join("\r\n"));
+        return LauncherObservation.captureClosedExit({ root, archive, firstSnapshot, sessionEvidence });
+      };
+      const restartBoundary = LauncherObservation.createTerminalLogBoundary(snapshot([], restartSession));
+      const capture = (closed, target, ...lines) => {
+        fs.writeFileSync(jsonPath, target.raw);
+        return { archive, firstSnapshot, closed, restartBoundary,
+          restartReady: fixture.restartReady(closed.disk.binding, restartSession),
+          restartSnapshot: snapshot(lines, restartSession),
+          restartDisk: LauncherObservation.captureDiskSaveEvidence({ root, slot }) };
+      };
+      const readback = (...args) => LauncherObservation.verifyExitReadback(capture(...args));
+      readback(close(first, fixture.accepted("check", 2, 15000)), first);
+      assert.throws(() => close(first, fixture.accepted("check", 2, 15001)),
+        { code: "archive_router_acceptance_invalid" });
+      const attempt = { rev: 3, baseRev: 2, baseDigest: first.binding.digest,
+        attempt: 2, commitId: "fixture.3" };
+      const next = fixture(slot, roleAt(21), attempt);
+      const check = fixture.accepted("check", 3);
+      const closed = close(next, next.line, check);
+      readback(closed, next);
+      assert.throws(() => close(next, check, next.line), { code: "archive_save_order_invalid" });
+      assert.throws(() => close(next, check), { code: "archive_save_record_count_invalid" });
+      for (const invalid of [
+        fixture(slot, roleAt(21), { ...attempt, operationId: "b".repeat(32) }),
+        fixture(slot, roleAt(21), { ...attempt, baseDigest: "E".repeat(64) }),
+        fixture(slot, { ...roleAt(21), money: 36 }, attempt),
+        fixture(slot, roleAt(20), attempt),
+      ]) assert.throws(() => close(invalid, invalid.line, check), { code: "archive_revision_unlinked" });
+      const auto = { rev: 4, baseRev: 3, baseDigest: next.binding.digest, kind: "background",
+        commitId: "fixture.4", operationId: "fixture.4" };
+      const fresh = fixture(slot, roleAt(22), auto);
+      readback(closed, fresh, fresh.line);
+      for (const target of [next, fresh]) {
+        const proof = () => capture(closed, target, ...(target === next ? [] : [target.line]));
+        const reject = (edit, code = "archive_restart_admission_mismatch") => {
+          const evidence = proof();
+          edit(evidence, evidence.restartReady.status.save);
+          assert.throws(() => LauncherObservation.verifyExitReadback(evidence), { code });
+        };
+        reject(e => { delete e.restartReady; }, "archive_restart_admission_missing");
+        reject(e => { delete e.restartReady.status; }, "runtime_ready_status_invalid");
+        reject(e => { e.restartReady.expectedAttemptId = "other"; }, "runtime_ready_status_invalid");
+        reject(e => { e.restartReady.terminalSnapshot = firstSnapshot; }, "log_lifecycle_changed_after_boundary");
+        reject((e, save) => { save.source = "sol"; });
+        reject((e, save) => { delete save.admitted; });
+        for (const key of ["saveId", "rev", "commitId", "digest"]) {
+          reject((e, save) => { save.admitted[key] = key === "rev" ? 2 : "b".repeat(32); });
+        }
+        reject((e, save) => { save.admitted = first.binding; });
+        reject((e, save) => { save.admitted = fresh.binding; });
+      }
+      const reused = fixture(slot, roleAt(22), { ...auto,
+        operationId: next.binding.operationId, commitId: next.binding.operationId });
+      assert.throws(() => readback(closed, reused, reused.line), { code: "archive_revision_unlinked" });
+      const staleCommit = fixture(slot, roleAt(22), { ...auto,
+        operationId: first.binding.commitId, commitId: first.binding.commitId });
+      assert.throws(() => readback(closed, staleCommit, staleCommit.line), { code: "archive_restart_unproven" });
+      assert.throws(() => readback(closed, fresh), { code: "archive_restart_unproven" });
+      const stale = fixture(slot, roleAt(22), { ...auto, commitId: "other", operationId: "other" });
+      assert.throws(() => readback(closed, fresh, stale.line), { code: "archive_restart_unproven" });
+      for (const invalid of [
+        fixture(slot, roleAt(22), { ...auto, kind: "manual" }),
+        fixture(slot, roleAt(22), { ...auto, rev: 5, baseRev: 4 }),
+        fixture(slot, roleAt(22), { ...auto, baseDigest: "A".repeat(64) }),
+        fixture(slot, { ...roleAt(22), money: 36 }, auto),
+      ]) assert.throws(() => readback(closed, invalid, invalid.line), { code: "archive_revision_unlinked" });
+    });
+
+    return { passed };
+  } finally {
+    if (path.dirname(root) === path.resolve(os.tmpdir())
+        && path.basename(root).startsWith("cf7-live-e2e-lib-")) {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
   }
-  function normalizeFixtureLog(payload, requestedTailLimit, capturedAt, sessionEvidence) {
-    return LauncherObservation.normalizeLogSnapshot(payload, requestedTailLimit, capturedAt,
-      sessionEvidence || sealedSessionEvidence());
+}
+
+async function runSelfTests() {
+  let passed = 0;
+  async function test(_name, body) {
+    await body();
+    passed += 1;
   }
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "cf7-live-e2e-lib-"));
+  const ownedBaseRelative = "tmp/workbench-live-e2e";
+  const runDir = path.join(root, ownedBaseRelative, "fixture-run");
+  const capturesDir = path.join(runDir, "control", "captures");
+  fs.mkdirSync(capturesDir, { recursive: true });
+  fs.mkdirSync(path.join(root, "saves", "slots-v1"), { recursive: true });
+  const appData = path.join(root, "appdata");
+  fs.mkdirSync(appData, { recursive: true });
+  const source = path.join(root, "source.png");
+  fs.writeFileSync(source, Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+    "base64"), { flag: "wx" });
+  const { sealedSessionEvidence, normalizeFixtureLog } = fixtureLogs(root);
   try {
     await test("admitted modules expose their exact frozen API markers", async () => {
       [require("./evidence-artifact"), require("./control-contract"),
-        require("./runtime-guard"), require("./clone-save-guard"),
-        require("./launcher-observation")]
+        require("./runtime-guard"), require("./clone-save-guard")]
         .forEach((moduleApi) => assert.strictEqual(moduleApi.API_VERSION, "FROZEN-v1"));
+      assert.strictEqual(LauncherObservation.API_VERSION, "FROZEN-v3");
       assert.strictEqual(require("./runtime-module-journal").API_VERSION, "FROZEN-v2");
       assert.strictEqual(RuntimeModuleJournal.ADMISSION_STATUS, "ADMITTED");
       assert.strictEqual(SourceFingerprint.ADMISSION_STATUS, "DIAGNOSTIC_ONLY");
@@ -777,548 +1482,7 @@ async function runSelfTests() {
       assert.strictEqual(CloneGuard.inspectCloneLock({ root, slot: targetSlot }).lockPresent, false);
     });
 
-    await test("existing target JSON and SOL are backed up and replaced under one lock", async () => {
-      const seedSlot = "fixture_seed";
-      const targetSlot = "cf7_agent_clone_existing";
-      writeSave(seedSlot, { version: 1, lastSaved: "seed", payload: { value: 7 } });
-      writeSave(targetSlot, { version: 1, lastSaved: "old", payload: { value: 1 } });
-      fs.writeFileSync(ownedSolPath(targetSlot), Buffer.from("old-sol"), { flag: "wx" });
-      const beforeSeed = CloneGuard.captureSlotArtifactSet({ root, slot: seedSlot, appData });
-      const lock = CloneGuard.acquireCloneLock({ root, slot: targetSlot, runDir,
-        ownedBaseRelative });
-      assert.throws(() => CloneGuard.acquireCloneLock({ root, slot: targetSlot, runDir,
-        ownedBaseRelative }), (error) => error && error.code === "clone_lock_unavailable");
-      const preparation = CloneGuard.prepareDedicatedClone({ root, appData, runDir,
-        ownedBaseRelative, seedSlot, targetSlot, lock, transformId: "fixture-transform.v1",
-        validateSeed(value) { return value && value.payload && value.payload.value === 7; },
-        transformJson(value) { value.lastSaved = "clone"; return value; },
-        validateTarget(value) { return value.lastSaved === "clone"; } });
-      assert.strictEqual(preparation.targetBefore.artifacts.length, 2);
-      assert.strictEqual(preparation.backups.length, 2);
-      assert.strictEqual(CloneGuard.findOwnedSolFiles({ root, slot: targetSlot, appData }).length, 0);
-      assert.strictEqual(JSON.parse(fs.readFileSync(CloneGuard.saveJsonPath(root, targetSlot), "utf8"))
-        .lastSaved, "clone");
-      CloneGuard.assertArtifactSetInvariant(beforeSeed,
-        CloneGuard.captureSlotArtifactSet({ root, slot: seedSlot, appData }));
-      const release = CloneGuard.releaseDedicatedClone({ preparation, lock, appData });
-      assert.strictEqual(release.lockRelease.lockFileAbsent, true);
-      assert.strictEqual(release.recoveryClear.recoveryFileAbsent, true);
-    });
-
-    await test("seed drift at clone release retains the lock and durable recovery", async () => {
-      const seedSlot = "fixture_release_seed_drift";
-      const targetSlot = "cf7_agent_release_seed_drift";
-      const failureRun = path.join(root, ownedBaseRelative, "release-seed-drift");
-      fs.mkdirSync(failureRun, { recursive: true });
-      writeSave(seedSlot, { version: 1, payload: { value: 11 } });
-      writeSave(targetSlot, { version: 1, payload: { value: 1 } });
-      const lock = CloneGuard.acquireCloneLock({ root, slot: targetSlot,
-        runDir: failureRun, ownedBaseRelative });
-      const preparation = CloneGuard.prepareDedicatedClone({ root, appData,
-        runDir: failureRun, ownedBaseRelative, seedSlot, targetSlot, lock });
-      writeSave(seedSlot, { version: 1, payload: { value: 12 } });
-      assert.throws(() => CloneGuard.releaseDedicatedClone({ preparation, lock, appData }),
-        (error) => error && error.code === "clone_release_manual_recovery_required");
-      assertRetainedCloneFailure(targetSlot, failureRun, "manual_recovery_required");
-    });
-
-    await test("missing target at clone release retains the lock and durable recovery", async () => {
-      const seedSlot = "fixture_release_target_missing";
-      const targetSlot = "cf7_agent_release_target_missing";
-      const failureRun = path.join(root, ownedBaseRelative, "release-target-missing");
-      fs.mkdirSync(failureRun, { recursive: true });
-      writeSave(seedSlot, { version: 1, payload: { value: 21 } });
-      writeSave(targetSlot, { version: 1, payload: { value: 2 } });
-      const lock = CloneGuard.acquireCloneLock({ root, slot: targetSlot,
-        runDir: failureRun, ownedBaseRelative });
-      const preparation = CloneGuard.prepareDedicatedClone({ root, appData,
-        runDir: failureRun, ownedBaseRelative, seedSlot, targetSlot, lock });
-      fs.unlinkSync(CloneGuard.saveJsonPath(root, targetSlot));
-      assert.throws(() => CloneGuard.releaseDedicatedClone({ preparation, lock, appData }),
-        (error) => error && error.code === "clone_release_manual_recovery_required");
-      assertRetainedCloneFailure(targetSlot, failureRun, "manual_recovery_required");
-    });
-
-    await test("backup drift at clone release retains the lock and durable recovery", async () => {
-      const seedSlot = "fixture_release_backup_drift";
-      const targetSlot = "cf7_agent_release_backup_drift";
-      const failureRun = path.join(root, ownedBaseRelative, "release-backup-drift");
-      fs.mkdirSync(failureRun, { recursive: true });
-      writeSave(seedSlot, { version: 1, payload: { value: 31 } });
-      writeSave(targetSlot, { version: 1, payload: { value: 3 } });
-      const lock = CloneGuard.acquireCloneLock({ root, slot: targetSlot,
-        runDir: failureRun, ownedBaseRelative });
-      const preparation = CloneGuard.prepareDedicatedClone({ root, appData,
-        runDir: failureRun, ownedBaseRelative, seedSlot, targetSlot, lock });
-      const backupPath = path.resolve(failureRun,
-        preparation.backups[0].backupRelativePath.replace(/\//g, path.sep));
-      fs.writeFileSync(backupPath, Buffer.from("tampered-backup"));
-      assert.throws(() => CloneGuard.releaseDedicatedClone({ preparation, lock, appData }),
-        (error) => error && error.code === "clone_release_manual_recovery_required");
-      assertRetainedCloneFailure(targetSlot, failureRun, "manual_recovery_required");
-    });
-
-    await test("recovery transition write failure retains prepared record and lock", async () => {
-      const seedSlot = "fixture_release_recovery_write";
-      const targetSlot = "cf7_agent_release_recovery_write";
-      const failureRun = path.join(root, ownedBaseRelative, "release-recovery-write");
-      fs.mkdirSync(failureRun, { recursive: true });
-      writeSave(seedSlot, { version: 1, payload: { value: 41 } });
-      writeSave(targetSlot, { version: 1, payload: { value: 4 } });
-      const lock = CloneGuard.acquireCloneLock({ root, slot: targetSlot,
-        runDir: failureRun, ownedBaseRelative });
-      const preparation = CloneGuard.prepareDedicatedClone({ root, appData,
-        runDir: failureRun, ownedBaseRelative, seedSlot, targetSlot, lock });
-      writeSave(seedSlot, { version: 1, payload: { value: 42 } });
-      const recoveryPath = path.join(root, "tmp", "workbench-live-e2e", "manual-recovery",
-        targetSlot + ".json");
-      const originalWriteFileSync = fs.writeFileSync;
-      fs.writeFileSync = function injectedRecoveryWriteFailure(filePath) {
-        if (String(filePath).startsWith(recoveryPath + ".")) {
-          const error = new Error("injected recovery transition write failure");
-          error.code = "EIO";
-          throw error;
-        }
-        return originalWriteFileSync.apply(fs, arguments);
-      };
-      try {
-        assert.throws(() => CloneGuard.releaseDedicatedClone({ preparation, lock, appData }),
-          (error) => error && error.code === "clone_recovery_record_failed");
-      } finally {
-        fs.writeFileSync = originalWriteFileSync;
-      }
-      assertRetainedCloneFailure(targetSlot, failureRun, "prepared_pending_release");
-    });
-
-    await test("private lock unlink failure retains prepared record and lock", async () => {
-      const seedSlot = "fixture_release_unlink";
-      const targetSlot = "cf7_agent_release_unlink";
-      const failureRun = path.join(root, ownedBaseRelative, "release-unlink");
-      fs.mkdirSync(failureRun, { recursive: true });
-      writeSave(seedSlot, { version: 1, payload: { value: 51 } });
-      writeSave(targetSlot, { version: 1, payload: { value: 5 } });
-      const lock = CloneGuard.acquireCloneLock({ root, slot: targetSlot,
-        runDir: failureRun, ownedBaseRelative });
-      const preparation = CloneGuard.prepareDedicatedClone({ root, appData,
-        runDir: failureRun, ownedBaseRelative, seedSlot, targetSlot, lock });
-      const originalUnlinkSync = fs.unlinkSync;
-      fs.unlinkSync = function injectedLockUnlinkFailure(filePath) {
-        if (path.resolve(String(filePath)) === path.resolve(lock.path)) {
-          const error = new Error("injected lock unlink failure");
-          error.code = "EACCES";
-          throw error;
-        }
-        return originalUnlinkSync.apply(fs, arguments);
-      };
-      try {
-        assert.throws(() => CloneGuard.releaseDedicatedClone({ preparation, lock, appData }),
-          (error) => error && error.code === "EACCES");
-      } finally {
-        fs.unlinkSync = originalUnlinkSync;
-      }
-      assertRetainedCloneFailure(targetSlot, failureRun, "prepared_pending_release");
-    });
-
-    await test("recovery clear failure leaves a prepared record for offline rollback", async () => {
-      const seedSlot = "fixture_release_clear";
-      const targetSlot = "cf7_agent_release_clear";
-      const failureRun = path.join(root, ownedBaseRelative, "release-clear");
-      fs.mkdirSync(failureRun, { recursive: true });
-      writeSave(seedSlot, { version: 1, payload: { value: 61 } });
-      writeSave(targetSlot, { version: 1, payload: { value: 6 } });
-      const lock = CloneGuard.acquireCloneLock({ root, slot: targetSlot,
-        runDir: failureRun, ownedBaseRelative });
-      const preparation = CloneGuard.prepareDedicatedClone({ root, appData,
-        runDir: failureRun, ownedBaseRelative, seedSlot, targetSlot, lock });
-      const recoveryPath = path.join(root, "tmp", "workbench-live-e2e", "manual-recovery",
-        targetSlot + ".json");
-      const originalUnlinkSync = fs.unlinkSync;
-      fs.unlinkSync = function injectedRecoveryClearFailure(filePath) {
-        if (path.resolve(String(filePath)) === path.resolve(recoveryPath)) {
-          const error = new Error("injected recovery clear failure");
-          error.code = "EACCES";
-          throw error;
-        }
-        return originalUnlinkSync.apply(fs, arguments);
-      };
-      try {
-        assert.throws(() => CloneGuard.releaseDedicatedClone({ preparation, lock, appData }),
-          (error) => error && error.code === "EACCES");
-      } finally {
-        fs.unlinkSync = originalUnlinkSync;
-      }
-      const recovery = CloneGuard.readCloneRecovery(root, targetSlot, false);
-      assert.strictEqual(recovery.status, "prepared_pending_release");
-      const recordOnlyInspection = CloneGuard.inspectCloneLock({ root, slot: targetSlot });
-      assert.strictEqual(recordOnlyInspection.lockPresent, false);
-      assert.strictEqual(recordOnlyInspection.recoveryPresent, true);
-      assert.strictEqual(recordOnlyInspection.recoveryStatus, "prepared_pending_release");
-      assert.strictEqual(recordOnlyInspection.recoveryRecordSha256, recovery.recordSha256);
-      assert.throws(() => CloneGuard.acquireCloneLock({ root, slot: targetSlot,
-        runDir: failureRun, ownedBaseRelative }),
-      (error) => error && error.code === "clone_manual_recovery_required");
-      assert.throws(() => CloneGuard.acquireCloneLock({ root, slot: targetSlot,
-        runDir: failureRun, ownedBaseRelative, recoveryMode: true }),
-      (error) => error && error.code === "clone_prepared_release_offline_recovery_required");
-      const restored = CloneGuard.restoreAbandonedCloneFromRecovery({ root,
-        slot: targetSlot, appData, expectedRecoveryRecordSha256: recovery.recordSha256,
-        expectedRecoveryStatus: "prepared_pending_release", recordOnly: true,
-        assertNoRuntime() { return true; } });
-      assert.strictEqual(restored.recoveryFileAbsent, true);
-      assert.strictEqual(restored.lockFileAbsent, true);
-      assert.strictEqual(restored.recordOnly, true);
-      assert.strictEqual(JSON.parse(fs.readFileSync(CloneGuard.saveJsonPath(root, targetSlot), "utf8"))
-        .payload.value, 6);
-      const ordinary = CloneGuard.acquireCloneLock({ root, slot: targetSlot,
-        runDir: failureRun, ownedBaseRelative });
-      CloneGuard.releaseCloneLock(ordinary);
-    });
-
-    await test("stable slot artifact capture binds the complete JSON and SOL set", async () => {
-      const slot = "fixture_stable_seed";
-      writeSave(slot, { version: 1, lastSaved: "stable", payload: { value: 8 } });
-      fs.writeFileSync(ownedSolPath(slot), Buffer.from("stable-sol"), { flag: "wx" });
-      const evidence = await CloneGuard.captureStableSlotArtifactSet({ root, appData, slot,
-        stableMs: 2, pollMs: 1, timeoutMs: 100 });
-      assert.strictEqual(evidence.apiVersion, CloneGuard.API_VERSION);
-      assert.strictEqual(evidence.set.artifacts.length, 2);
-      assert.ok(evidence.samples >= 2);
-      assert.strictEqual(evidence.evidenceSha256,
-        sha256Text(canonicalJson(Object.assign({}, evidence, { evidenceSha256: undefined }))));
-    });
-
-    await test("clone lock inspection is read-only on a pristine root", async () => {
-      const pristineRoot = fs.mkdtempSync(path.join(os.tmpdir(), "cf7-clone-inspect-"));
-      try {
-        fs.mkdirSync(path.join(pristineRoot, "saves"), { recursive: true });
-        const evidence = CloneGuard.inspectCloneLock({ root: pristineRoot,
-          slot: "cf7_agent_pristine_inspection" });
-        assert.strictEqual(evidence.lockPresent, false);
-        assert.strictEqual(fs.existsSync(path.join(pristineRoot, "tmp")), false);
-      } finally {
-        fs.rmSync(pristineRoot, { recursive: true, force: true });
-      }
-    });
-
-    await test("validation failure occurs before target mutation", async () => {
-      const seedSlot = "fixture_seed";
-      const targetSlot = "cf7_agent_validate_fail";
-      writeSave(targetSlot, { version: 1, lastSaved: "old", payload: { value: 2 } });
-      fs.writeFileSync(ownedSolPath(targetSlot), Buffer.from("validate-sol"), { flag: "wx" });
-      const before = CloneGuard.captureSlotArtifactSet({ root, slot: targetSlot, appData });
-      const validateRun = path.join(root, ownedBaseRelative, "validate-run");
-      fs.mkdirSync(validateRun, { recursive: true });
-      const lock = CloneGuard.acquireCloneLock({ root, slot: targetSlot, runDir: validateRun,
-        ownedBaseRelative });
-      assert.throws(() => CloneGuard.prepareDedicatedClone({ root, appData, runDir: validateRun,
-        ownedBaseRelative, seedSlot, targetSlot, lock,
-        transformId: "fixture-invalid.v1", transformJson(value) { return value; },
-        validateTarget() { return false; } }),
-      (error) => error && error.code === "clone_target_contract_invalid");
-      CloneGuard.assertArtifactSetInvariant(before,
-        CloneGuard.captureSlotArtifactSet({ root, slot: targetSlot, appData }));
-      assert.strictEqual(CloneGuard.readCloneRecovery(root, targetSlot, true), null);
-      CloneGuard.releaseCloneLock(lock);
-    });
-
-    await test("noncanonical owned base is rejected before lock creation", async () => {
-      const targetSlot = "cf7_agent_bad_owned_base";
-      const badBase = path.join("tmp", "other-evidence");
-      const badRun = path.join(root, badBase, "run");
-      fs.mkdirSync(badRun, { recursive: true });
-      assert.throws(() => CloneGuard.acquireCloneLock({ root, slot: targetSlot,
-        runDir: badRun, ownedBaseRelative: badBase }));
-      const state = CloneGuard.inspectCloneLock({ root, slot: targetSlot });
-      assert.strictEqual(state.lockPresent, false);
-      assert.strictEqual(state.recoveryPresent, false);
-    });
-
-    await test("target JSON changed after backup is never overwritten unbacked", async () => {
-      const seedSlot = "fixture_target_compare_changed";
-      const targetSlot = "cf7_agent_target_compare_changed";
-      const compareRun = path.join(root, ownedBaseRelative, "target-compare-changed");
-      fs.mkdirSync(compareRun, { recursive: true });
-      writeSave(seedSlot, { version: 1, payload: { value: "C" } });
-      writeSave(targetSlot, { version: 1, payload: { value: "A" } });
-      const lock = CloneGuard.acquireCloneLock({ root, slot: targetSlot,
-        runDir: compareRun, ownedBaseRelative });
-      assert.throws(() => CloneGuard.prepareDedicatedClone({ root, appData,
-        runDir: compareRun, ownedBaseRelative, seedSlot, targetSlot, lock,
-        beforeJsonReplace() {
-          writeSave(targetSlot, { version: 1, payload: { value: "B" } });
-        } }),
-      (error) => error && error.code === "clone_prepare_manual_recovery_required");
-      assert.strictEqual(JSON.parse(fs.readFileSync(CloneGuard.saveJsonPath(root, targetSlot), "utf8"))
-        .payload.value, "B");
-      assertRetainedCloneFailure(targetSlot, compareRun, "manual_recovery_required");
-    });
-
-    await test("target JSON created after absent capture is never overwritten unbacked", async () => {
-      const seedSlot = "fixture_target_compare_created";
-      const targetSlot = "cf7_agent_target_compare_created";
-      const compareRun = path.join(root, ownedBaseRelative, "target-compare-created");
-      fs.mkdirSync(compareRun, { recursive: true });
-      writeSave(seedSlot, { version: 1, payload: { value: "C" } });
-      const lock = CloneGuard.acquireCloneLock({ root, slot: targetSlot,
-        runDir: compareRun, ownedBaseRelative });
-      assert.throws(() => CloneGuard.prepareDedicatedClone({ root, appData,
-        runDir: compareRun, ownedBaseRelative, seedSlot, targetSlot, lock,
-        beforeJsonReplace() {
-          writeSave(targetSlot, { version: 1, payload: { value: "B" } });
-        } }),
-      (error) => error && error.code === "clone_prepare_manual_recovery_required");
-      assert.strictEqual(JSON.parse(fs.readFileSync(CloneGuard.saveJsonPath(root, targetSlot), "utf8"))
-        .payload.value, "B");
-      assertRetainedCloneFailure(targetSlot, compareRun, "manual_recovery_required");
-    });
-
-    await test("clone release rejects a copied replacement lock handle", async () => {
-      const seedSlot = "fixture_seed";
-      const targetSlot = "cf7_agent_release_lock_swap";
-      writeSave(targetSlot, { version: 1, lastSaved: "old", payload: { value: 4 } });
-      const lockRun = path.join(root, ownedBaseRelative, "lock-swap-run");
-      fs.mkdirSync(lockRun, { recursive: true });
-      const firstLock = CloneGuard.acquireCloneLock({ root, slot: targetSlot, runDir: lockRun,
-        ownedBaseRelative });
-      const preparation = CloneGuard.prepareDedicatedClone({ root, appData, runDir: lockRun,
-        ownedBaseRelative, seedSlot, targetSlot, lock: firstLock });
-      assert.throws(() => CloneGuard.releaseCloneLock(firstLock),
-        (error) => error && error.code === "clone_lock_release_blocked");
-      const replacement = Object.assign({}, firstLock);
-      assert.throws(() => CloneGuard.releaseDedicatedClone({ preparation, lock: replacement, appData }),
-        (error) => error && error.code === "clone_lock_invalid");
-      assert.strictEqual(CloneGuard.inspectCloneLock({ root, slot: targetSlot }).lockPresent, true);
-      assert.strictEqual(CloneGuard.readCloneRecovery(root, targetSlot, false).status,
-        "prepared_pending_release");
-    });
-
-    await test("post-SOL JSON failure retains an active-owner recovery barrier", async () => {
-      const seedSlot = "fixture_seed";
-      const targetSlot = "cf7_agent_manual_recovery";
-      writeSave(targetSlot, { version: 1, lastSaved: "old", payload: { value: 3 } });
-      fs.writeFileSync(ownedSolPath(targetSlot), Buffer.from("recovery-sol"), { flag: "wx" });
-      const recoveryRun = path.join(root, ownedBaseRelative, "recovery-run");
-      fs.mkdirSync(recoveryRun, { recursive: true });
-      const lock = CloneGuard.acquireCloneLock({ root, slot: targetSlot, runDir: recoveryRun,
-        ownedBaseRelative });
-      assert.throws(() => CloneGuard.prepareDedicatedClone({ root, appData, runDir: recoveryRun,
-        ownedBaseRelative, seedSlot, targetSlot, lock,
-        beforeJsonReplace() { throw new Error("injected replace failure"); } }),
-      (error) => error && error.code === "clone_prepare_manual_recovery_required");
-      const recovery = CloneGuard.readCloneRecovery(root, targetSlot, false);
-      assert.strictEqual(recovery.status, "manual_recovery_required");
-      assert.strictEqual(recovery.mutationProgress.filter((entry) => entry.operation === "sol_removed").length, 1);
-      assert.throws(() => CloneGuard.releaseCloneLock(lock),
-        (error) => error && error.code === "clone_lock_release_blocked");
-      const retained = CloneGuard.inspectCloneLock({ root, slot: targetSlot });
-      assert.strictEqual(retained.lockPresent, true);
-      assert.strictEqual(retained.ownerState, "owner_active");
-      assert.throws(() => CloneGuard.acquireCloneLock({ root, slot: targetSlot,
-        runDir: recoveryRun, ownedBaseRelative }),
-      (error) => error && error.code === "clone_manual_recovery_required");
-      assert.throws(() => CloneGuard.restoreAbandonedCloneFromRecovery({ root,
-        slot: targetSlot, appData, expectedLockSha256: retained.recordSha256,
-        expectedRecoveryRecordSha256: recovery.recordSha256,
-        expectedRecoveryStatus: "manual_recovery_required",
-        assertNoRuntime() { return true; } }),
-      (error) => error && error.code === "clone_offline_lock_owner_not_absent");
-    });
-
-    await test("orphaned manual and prepared recoveries restore exact target bytes", async () => {
-      const cases = [
-        { name: "manual", status: "manual_recovery_required", exitCode: 78 },
-        { name: "prepared", status: "prepared_pending_release", exitCode: 79 },
-      ];
-      for (const fixture of cases) {
-        const seedSlot = "fixture_offline_" + fixture.name + "_seed";
-        const targetSlot = "cf7_agent_offline_" + fixture.name + "_restore";
-        const childRun = path.join(root, ownedBaseRelative,
-          "offline-" + fixture.name + "-restore");
-        fs.mkdirSync(childRun, { recursive: true });
-        writeSave(seedSlot, { version: 1, payload: { value: "seed-" + fixture.name } });
-        writeSave(targetSlot, { version: 1, payload: { value: "target-" + fixture.name } });
-        fs.writeFileSync(ownedSolPath(targetSlot),
-          Buffer.from("sol-" + fixture.name), { flag: "wx" });
-        const childSource = [
-          "'use strict';",
-          "const guard=require(process.env.CF7_TEST_CLONE_GUARD_MODULE);",
-          "const options={root:process.env.CF7_TEST_CLONE_ROOT,",
-          " appData:process.env.CF7_TEST_CLONE_APPDATA,",
-          " runDir:process.env.CF7_TEST_CLONE_RUN_DIR,",
-          " ownedBaseRelative:process.env.CF7_TEST_CLONE_OWNED_BASE,",
-          " seedSlot:process.env.CF7_TEST_CLONE_SEED_SLOT,",
-          " targetSlot:process.env.CF7_TEST_CLONE_TARGET_SLOT};",
-          "const lock=guard.acquireCloneLock({root:options.root,slot:options.targetSlot,",
-          " runDir:options.runDir,ownedBaseRelative:options.ownedBaseRelative});",
-          "if(process.env.CF7_TEST_CLONE_MODE==='manual'){",
-          " try{guard.prepareDedicatedClone(Object.assign({},options,{lock,",
-          "   beforeJsonReplace(){throw new Error('injected manual recovery');}}));}",
-          " catch(error){process.exit(error.code==='clone_prepare_manual_recovery_required'?78:88);}",
-          " process.exit(89);",
-          "}",
-          "guard.prepareDedicatedClone(Object.assign({},options,{lock}));",
-          "process.exit(79);",
-        ].join("\n");
-        const child = childProcess.spawnSync(process.execPath, ["-e", childSource], {
-          encoding: "utf8", windowsHide: true, timeout: 30000,
-          env: Object.assign({}, process.env, {
-            CF7_TEST_CLONE_GUARD_MODULE: path.join(__dirname, "clone-save-guard.js"),
-            CF7_TEST_CLONE_ROOT: root,
-            CF7_TEST_CLONE_APPDATA: appData,
-            CF7_TEST_CLONE_RUN_DIR: childRun,
-            CF7_TEST_CLONE_OWNED_BASE: ownedBaseRelative,
-            CF7_TEST_CLONE_SEED_SLOT: seedSlot,
-            CF7_TEST_CLONE_TARGET_SLOT: targetSlot,
-            CF7_TEST_CLONE_MODE: fixture.name,
-          }),
-        });
-        assert.strictEqual(child.status, fixture.exitCode, String(child.stderr || ""));
-        const recovery = CloneGuard.readCloneRecovery(root, targetSlot, false);
-        const inspection = CloneGuard.inspectCloneLock({ root, slot: targetSlot });
-        assert.strictEqual(recovery.status, fixture.status);
-        assert.strictEqual(inspection.ownerState, "owner_absent");
-        const restored = CloneGuard.restoreAbandonedCloneFromRecovery({ root, appData,
-          slot: targetSlot, expectedLockSha256: inspection.recordSha256,
-          expectedRecoveryRecordSha256: recovery.recordSha256,
-          expectedRecoveryStatus: fixture.status,
-          assertNoRuntime() { return true; } });
-        assert.strictEqual(restored.lockFileAbsent, true);
-        assert.strictEqual(restored.recoveryFileAbsent, true);
-        assert.strictEqual(JSON.parse(fs.readFileSync(
-          CloneGuard.saveJsonPath(root, targetSlot), "utf8")).payload.value,
-        "target-" + fixture.name);
-        assert.strictEqual(fs.readFileSync(ownedSolPath(targetSlot), "utf8"),
-          "sol-" + fixture.name);
-        const ordinary = CloneGuard.acquireCloneLock({ root, slot: targetSlot,
-          runDir: childRun, ownedBaseRelative });
-        CloneGuard.releaseCloneLock(ordinary);
-      }
-    });
-
-    await test("backup drift retains orphan lock, recovery record, and retry path", async () => {
-      const seedSlot = "fixture_offline_backup_seed";
-      const targetSlot = "cf7_agent_offline_backup_drift";
-      const childRun = path.join(root, ownedBaseRelative, "offline-backup-drift");
-      fs.mkdirSync(childRun, { recursive: true });
-      writeSave(seedSlot, { version: 1, payload: { value: "seed-backup" } });
-      writeSave(targetSlot, { version: 1, payload: { value: "target-backup" } });
-      const childSource = [
-        "'use strict';",
-        "const guard=require(process.env.CF7_TEST_CLONE_GUARD_MODULE);",
-        "const root=process.env.CF7_TEST_CLONE_ROOT;",
-        "const appData=process.env.CF7_TEST_CLONE_APPDATA;",
-        "const runDir=process.env.CF7_TEST_CLONE_RUN_DIR;",
-        "const ownedBaseRelative=process.env.CF7_TEST_CLONE_OWNED_BASE;",
-        "const seedSlot=process.env.CF7_TEST_CLONE_SEED_SLOT;",
-        "const targetSlot=process.env.CF7_TEST_CLONE_TARGET_SLOT;",
-        "const lock=guard.acquireCloneLock({root,slot:targetSlot,runDir,ownedBaseRelative});",
-        "guard.prepareDedicatedClone({root,appData,runDir,ownedBaseRelative,seedSlot,targetSlot,lock});",
-        "process.exit(80);",
-      ].join("\n");
-      const child = childProcess.spawnSync(process.execPath, ["-e", childSource], {
-        encoding: "utf8", windowsHide: true, timeout: 30000,
-        env: Object.assign({}, process.env, {
-          CF7_TEST_CLONE_GUARD_MODULE: path.join(__dirname, "clone-save-guard.js"),
-          CF7_TEST_CLONE_ROOT: root,
-          CF7_TEST_CLONE_APPDATA: appData,
-          CF7_TEST_CLONE_RUN_DIR: childRun,
-          CF7_TEST_CLONE_OWNED_BASE: ownedBaseRelative,
-          CF7_TEST_CLONE_SEED_SLOT: seedSlot,
-          CF7_TEST_CLONE_TARGET_SLOT: targetSlot,
-        }),
-      });
-      assert.strictEqual(child.status, 80, String(child.stderr || ""));
-      const recovery = CloneGuard.readCloneRecovery(root, targetSlot, false);
-      const inspection = CloneGuard.inspectCloneLock({ root, slot: targetSlot });
-      const backupPath = path.resolve(childRun,
-        recovery.backups[0].backupRelativePath.replace(/\//g, path.sep));
-      const originalBackup = fs.readFileSync(backupPath);
-      fs.writeFileSync(backupPath, Buffer.from("tampered-offline-backup"));
-      assert.throws(() => CloneGuard.restoreAbandonedCloneFromRecovery({ root, appData,
-        slot: targetSlot, expectedLockSha256: inspection.recordSha256,
-        expectedRecoveryRecordSha256: recovery.recordSha256,
-        expectedRecoveryStatus: "prepared_pending_release",
-        assertNoRuntime() { return true; } }),
-      (error) => error && error.code === "clone_backup_digest_mismatch");
-      const retained = CloneGuard.inspectCloneLock({ root, slot: targetSlot });
-      assert.strictEqual(retained.recordSha256, inspection.recordSha256);
-      assert.strictEqual(retained.recoveryRecordSha256, recovery.recordSha256);
-      fs.writeFileSync(backupPath, originalBackup);
-      const restored = CloneGuard.restoreAbandonedCloneFromRecovery({ root, appData,
-        slot: targetSlot, expectedLockSha256: inspection.recordSha256,
-        expectedRecoveryRecordSha256: recovery.recordSha256,
-        expectedRecoveryStatus: "prepared_pending_release",
-        assertNoRuntime() { return true; } });
-      assert.strictEqual(restored.lockFileAbsent, true);
-      assert.strictEqual(restored.recoveryFileAbsent, true);
-    });
-
-    await test("hard crash fail-closes until exact stale lock evidence is handled offline", async () => {
-      const seedSlot = "fixture_seed";
-      const targetSlot = "cf7_agent_hard_crash_recovery";
-      writeSave(targetSlot, { version: 1, lastSaved: "old", payload: { value: 5 } });
-      fs.writeFileSync(ownedSolPath(targetSlot), Buffer.from("hard-crash-sol"), { flag: "wx" });
-      const crashRun = path.join(root, ownedBaseRelative, "hard-crash-run");
-      fs.mkdirSync(crashRun, { recursive: true });
-      const childSource = [
-        "'use strict';",
-        "const guard=require(process.env.CF7_TEST_CLONE_GUARD_MODULE);",
-        "const root=process.env.CF7_TEST_CLONE_ROOT;",
-        "const appData=process.env.CF7_TEST_CLONE_APPDATA;",
-        "const runDir=process.env.CF7_TEST_CLONE_RUN_DIR;",
-        "const ownedBaseRelative=process.env.CF7_TEST_CLONE_OWNED_BASE;",
-        "const seedSlot=process.env.CF7_TEST_CLONE_SEED_SLOT;",
-        "const targetSlot=process.env.CF7_TEST_CLONE_TARGET_SLOT;",
-        "const lock=guard.acquireCloneLock({root,slot:targetSlot,runDir,ownedBaseRelative});",
-        "guard.prepareDedicatedClone({root,appData,runDir,ownedBaseRelative,seedSlot,targetSlot,lock,",
-        "  beforeJsonReplace(){process.exit(73);}});",
-        "process.exit(72);",
-      ].join("\n");
-      const crashed = childProcess.spawnSync(process.execPath, ["-e", childSource], {
-        encoding: "utf8", windowsHide: true, timeout: 30000,
-        env: Object.assign({}, process.env, {
-          CF7_TEST_CLONE_GUARD_MODULE: path.join(__dirname, "clone-save-guard.js"),
-          CF7_TEST_CLONE_ROOT: root,
-          CF7_TEST_CLONE_APPDATA: appData,
-          CF7_TEST_CLONE_RUN_DIR: crashRun,
-          CF7_TEST_CLONE_OWNED_BASE: ownedBaseRelative,
-          CF7_TEST_CLONE_SEED_SLOT: seedSlot,
-          CF7_TEST_CLONE_TARGET_SLOT: targetSlot,
-        }),
-      });
-      assert.strictEqual(crashed.status, 73,
-        "hard-crash child did not stop at the mutation boundary: " + String(crashed.stderr || ""));
-      const recovery = CloneGuard.readCloneRecovery(root, targetSlot, false);
-      assert.strictEqual(recovery.status, "mutation_in_progress");
-      assert.strictEqual(CloneGuard.findOwnedSolFiles({ root, slot: targetSlot, appData }).length, 0);
-      assert.throws(() => CloneGuard.acquireCloneLock({ root, slot: targetSlot,
-        runDir: crashRun, ownedBaseRelative }),
-      (error) => error && error.code === "clone_manual_recovery_required");
-      assert.throws(() => CloneGuard.acquireCloneLock({ root, slot: targetSlot,
-        runDir: crashRun, ownedBaseRelative, recoveryMode: true }),
-      (error) => error && error.code === "clone_lock_unavailable");
-      const inspection = CloneGuard.inspectCloneLock({ root, slot: targetSlot });
-      assert.strictEqual(inspection.lockPresent, true);
-      assert.strictEqual(inspection.ownerState, "owner_absent");
-      assert.strictEqual(inspection.recoveryRecordSha256, recovery.recordSha256);
-      const exactStaleBytes = fs.readFileSync(inspection.lockPath);
-      assert.strictEqual(sha256Bytes(exactStaleBytes), inspection.recordSha256);
-      const exactStaleRecord = JSON.parse(exactStaleBytes.toString("utf8"));
-      assert.strictEqual(exactStaleRecord.pid, inspection.ownerPid);
-      assert.strictEqual(exactStaleRecord.ownerProcessStartUtcTicks,
-        inspection.ownerProcessStartUtcTicks);
-      const restored = CloneGuard.restoreAbandonedCloneFromRecovery({ root, appData,
-        slot: targetSlot, expectedLockSha256: inspection.recordSha256,
-        expectedRecoveryRecordSha256: recovery.recordSha256,
-        expectedRecoveryStatus: "mutation_in_progress",
-        assertNoRuntime() { return true; } });
-      assert.strictEqual(restored.recoveryFileAbsent, true);
-      assert.strictEqual(restored.lockFileAbsent, true);
-      assert.strictEqual(fs.readFileSync(ownedSolPath(targetSlot), "utf8"), "hard-crash-sol");
-      const ordinary = CloneGuard.acquireCloneLock({ root, slot: targetSlot,
-        runDir: crashRun, ownedBaseRelative });
-      CloneGuard.releaseCloneLock(ordinary);
-    });
+    passed += (await runSaveTests()).passed;
 
     await test("one authenticated Guardian permits only its exact same-Core HotkeyGuard child", async () => {
       const corePath = "C:\\candidate\\runtime\\CRAZYFLASHER7MercenaryEmpire.Core.exe";
@@ -1532,38 +1696,6 @@ async function runSelfTests() {
         (error) => error && error.code === "log_overlap_missing_after_boundary");
     });
 
-    await test("archive receipt binds exact fresh tail order and disk bytes", async () => {
-      const slot = "cf7_agent_archive_fixture";
-      writeSave(slot, { version: 1, value: "persisted" });
-      const jsonPath = CloneGuard.saveJsonPath(root, slot);
-      const characters = fs.readFileSync(jsonPath, "utf8").length;
-      const first = normalizeFixtureLog({ success: true, total: 1,
-        lines: ["baseline"] }, 10, "2026-08-03T00:00:00.000Z");
-      const boundary = LauncherObservation.createTerminalLogBoundary(first);
-      const final = normalizeFixtureLog({ success: true, total: 3,
-        lines: ["baseline", "00:00:01.000 [Frame:UI] sample count=1 q:1|sv:1|q:1|sv:2|q:1",
-          "00:00:02.000 [ArchiveTask] Shadow saved: " + slot + " (" + characters
-            + " chars) path=" + jsonPath] }, 10, "2026-08-03T00:00:04.000Z");
-      const evidence = LauncherObservation.verifyArchiveSaveEvidence({ root, slot,
-        boundary, snapshot: final, requiredOrder: ["sv1", "sv2", "archive"] });
-      assert.strictEqual(evidence.disk.textCharacters, characters);
-      assert.strictEqual(evidence.positions.sv1.lineNumber, evidence.positions.sv2.lineNumber);
-      assert.ok(evidence.positions.sv1.offset < evidence.positions.sv2.offset);
-      const extra = normalizeFixtureLog({ success: true, total: 4,
-        lines: final.records.map((entry) => entry.line).concat(
-          "00:00:03.000 [ArchiveTask] Shadow saved: " + slot + " (" + characters
-            + " chars) path=" + jsonPath) }, 10);
-      assert.throws(() => LauncherObservation.verifyArchiveSaveEvidence({ root, slot,
-        boundary, snapshot: extra, requiredOrder: ["sv1", "sv2", "archive"] }),
-      (error) => error && error.code === "archive_save_record_count_invalid");
-      const failedSave = normalizeFixtureLog({ success: true, total: 4,
-        lines: final.records.map((entry) => entry.line).concat(
-          "00:00:03.000 [Frame:UI] sample count=1 sv:3") }, 10);
-      assert.throws(() => LauncherObservation.verifyArchiveSaveEvidence({ root, slot,
-        boundary, snapshot: failedSave, requiredOrder: ["sv1", "sv2", "archive"] }),
-      (error) => error && error.code === "archive_save_record_count_invalid");
-    });
-
     await test("runtime readiness is bound to terminal tail, slot, attempt, and one fixed enter", async () => {
       const empty = normalizeFixtureLog({ success: true, total: 0, lines: [] }, 2000,
         "2026-08-03T00:00:00.000Z");
@@ -1740,7 +1872,12 @@ async function runSelfTests() {
         phase: "freeze_before", entrypoints });
       const after = SourceFingerprint.buildTransitiveSourceFingerprint({ root: projectRoot,
         phase: "freeze_after", entrypoints });
-      assert.strictEqual(before.files.length, 9);
+      assert.deepStrictEqual(before.files.map(file => file.relativePath).sort(), [
+        "tools/cf7-agent/lib/harness-save-files.js", "tools/cf7-agent/player-save-guard.js",
+        "tools/cf7-agent/save-manager.js", "tools/lib/legacy-http-auth.js",
+        "tools/lib/legacy-http-client.js", "tools/lib/runtime-process-identity.js",
+        ...entrypoints.map(file => file.split(path.sep).join("/")),
+      ].sort());
       assert.strictEqual(before.externalArtifacts.length, 0);
       assert.strictEqual(before.admissionEligible, false);
       assert.strictEqual(SourceFingerprint.verifySourceFingerprintPhases({ root: projectRoot,
@@ -2012,7 +2149,7 @@ async function runSelfTests() {
   }
 }
 
-module.exports = { runSelfTests };
+module.exports = { runSelfTests, runSaveTests };
 
 if (require.main === module) {
   runSelfTests().then((result) => {

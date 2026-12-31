@@ -57,7 +57,7 @@ namespace CF7Launcher.Config
         {
             // Startup diagnostics can run before the dev admission check.
             if (Environment.GetEnvironmentVariable("CF7_DEV_MAIN_BACKEND") == DevSwfBackend.Mode)
-                return new JObject { ["mode"] = "isolated-dev", ["flashQuotaApplicable"] = false };
+                return new JObject { ["mode"] = "isolated-dev" };
             var result = new JObject
             {
                 ["processTemp"] = Environment.GetEnvironmentVariable("TEMP"),
@@ -76,8 +76,6 @@ namespace CF7Launcher.Config
                 result["networkPath"] = roaming.StartsWith(@"\\", StringComparison.Ordinal);
                 try { result["storageAvailableBytes"] = new DriveInfo(root).AvailableFreeSpace; }
                 catch (Exception ex) { result["spaceQueryError"] = ex.GetType().Name; }
-                try { result["localStorageQuota"] = FlashLocalStorageSettings.ReadStatus(roaming).ToJson(); }
-                catch (Exception ex) { result["localStorageQuotaError"] = ex.GetType().Name; }
                 lock (Gate) result["preparedFlashTemp"] = lastPreparedTemp;
             }
             catch (Exception ex) { result["pathError"] = ex.GetType().Name; }

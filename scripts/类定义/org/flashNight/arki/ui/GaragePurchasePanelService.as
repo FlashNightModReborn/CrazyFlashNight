@@ -11,6 +11,7 @@ class org.flashNight.arki.ui.GaragePurchasePanelService {
     private static var _last:Object;
     private static var _lastOwner:Object;
     private static var _lastSlot:String;
+    private static var _lastSaveId:String;
     private static var _json:LiteJSON;
 
     public static function install():Void {
@@ -33,16 +34,25 @@ class org.flashNight.arki.ui.GaragePurchasePanelService {
     public static function openPanel(vehicleId:String):Boolean {
         if (vehicleName(vehicleId) == "" || typeof _root.server.sendSocketMessage != "function") return false;
         _opened = {vehicleId:vehicleId, worldIdentity:StageReturnFlow.worldIdentity(_root.gameworld),
-            saveOwner:_root.存档系统, slotKey:String(_root.savePath)};
+            saveId:SaveManager.getInstance().saveStatus().saveId, saveOwner:_root.存档系统, slotKey:String(_root.savePath)};
         var sent:Boolean = _root.server.sendSocketMessage(PanelRequestEnvelope.build("garage", "world_garage_purchase", [], [{name:"vehicleId", value:vehicleId}]));
         if (!sent) _opened = null;
         return sent;
     }
 
     public static function handle(command:String, params:Object):Void {
+        var previous:Object = _session == null ? null : _session.saving;
         var result:Object = execute(command, params);
+        if ((command == "commit") && _session != null && _session.saving != null && _session.saving !== previous) {
+            _session.saving.callId = Number(params.callId);
+            return;
+        }
+        sendResult(result,Number(params.callId));
+    }
+
+    private static function sendResult(result:Object, callId:Number):Void {
         result.task = "garage_purchase_response";
-        result.callId = Number(params.callId);
+        result.callId = callId;
         if (_json == undefined) _json = new LiteJSON();
         if (typeof _root.server.sendSocketMessage == "function") _root.server.sendSocketMessage(_json.stringifySafe(result));
     }
@@ -53,7 +63,7 @@ class org.flashNight.arki.ui.GaragePurchasePanelService {
         if (command == "snapshot") return snapshot(params.vehicleId);
         if (typeof params.token != "string") return fail("invalid_payload");
         if (_last != null && params.token === _last.token) {
-            if (_lastOwner !== _root.存档系统 || _lastSlot !== String(_root.savePath)) return fail("context_changed");
+            if (_lastSaveId !== SaveManager.getInstance().saveStatus().saveId || _lastOwner !== _root.存档系统 || _lastSlot !== String(_root.savePath)) return fail("context_changed");
             if (command == "commit" && params.draft.vehicleId !== _last.vehicleId) return fail("token_conflict");
             return copyResult(_last, command);
         }
@@ -94,7 +104,7 @@ class org.flashNight.arki.ui.GaragePurchasePanelService {
         if (_root.基建系统.infrastructure == undefined) return "infrastructure_unavailable";
         if (typeof _root.金钱 != "number" || isNaN(_root.金钱) || _root.金钱 < 0
                 || _root.金钱 > 9007199254740991 || Math.floor(_root.金钱) != _root.金钱) return "invalid_balance";
-        if (typeof _root.存档系统.markDirty != "function" || typeof _root.存档系统.flushDurableNow != "function") return "save_unavailable";
+        if (typeof _root.存档系统.markDirty != "function" || typeof SaveManager.getInstance().checkpoint != "function") return "save_unavailable";
         if (typeof _root.记录玩家货币变化 != "function") return "currency_unavailable";
         return "";
     }
@@ -109,7 +119,8 @@ class org.flashNight.arki.ui.GaragePurchasePanelService {
             _root.基建系统.infrastructure, String(source.vehicle.name));
     }
     private static function sameContext():Boolean {
-        return _session != null && _session.saveOwner === _root.存档系统 && _session.slotKey === String(_root.savePath)
+        return _session != null && _session.saveId === SaveManager.getInstance().saveStatus().saveId
+            && _session.saveOwner === _root.存档系统 && _session.slotKey === String(_root.savePath)
             && (_session.phase == "save_pending" || _session.phase == "apply_unknown" || _session.worldIdentity === StageReturnFlow.worldIdentity(_root.gameworld));
     }
 
@@ -119,14 +130,15 @@ class org.flashNight.arki.ui.GaragePurchasePanelService {
             return state("snapshot");
         }
         if (typeof id != "string" || vehicleName(id) == "") return fail("invalid_vehicle");
-        if (_opened == null || _opened.vehicleId !== id || _opened.saveOwner !== _root.存档系统
+        if (_opened == null || _opened.saveId !== SaveManager.getInstance().saveStatus().saveId
+                || _opened.vehicleId !== id || _opened.saveOwner !== _root.存档系统
                 || _opened.slotKey !== String(_root.savePath) || _opened.worldIdentity !== StageReturnFlow.worldIdentity(_root.gameworld)) return fail("context_changed");
         var invalid:String = contextError();
         if (invalid != "") return fail(invalid);
         var vehicle:Object = readVehicle(id);
         if (vehicle == null) return fail("catalog_invalid");
         _session = {token:"garage." + getTimer() + "." + (++_sequence), vehicle:vehicle,
-            worldIdentity:_opened.worldIdentity, saveOwner:_root.存档系统, slotKey:String(_root.savePath), phase:"editing"};
+            worldIdentity:_opened.worldIdentity, saveId:_opened.saveId, saveOwner:_root.存档系统, slotKey:String(_root.savePath), phase:"editing"};
         if (owned()) _session.phase = "owned";
         return state("snapshot");
     }
@@ -161,7 +173,10 @@ class org.flashNight.arki.ui.GaragePurchasePanelService {
         if (current.cost != _session.vehicle.cost || current.required != _session.vehicle.required) return fail("catalog_changed");
         if (drivingLevel() < current.required) return fail("driving_required");
         if (_root.金钱 < current.cost) return fail("insufficient_funds");
-        _root.存档系统.markDirty();
+        if (!SaveManager.getInstance().canBeginCheckpoint()) return fail("save_unavailable");
+        try { if (!SaveManager.markDirtyForOwner(s.saveOwner)) return fail("context_changed"); }
+        catch (dirtyError) { return fail("save_unavailable"); }
+        if (_session !== s || !sameContext()) return fail("context_changed");
         s.phase = "apply_unknown";
         try {
             _root.金钱 -= current.cost;
@@ -177,19 +192,36 @@ class org.flashNight.arki.ui.GaragePurchasePanelService {
 
     private static function savePrepared(session:Object):Object {
         var s:Object = session == null ? _session : session;
-        if (s == null || s.saveOwner !== _root.存档系统 || s.slotKey !== String(_root.savePath) || !owned(s)) return fail("context_changed");
-        if (!SaveManager.getInstance().settingsWriteAllowed()) return state("commit", s);
-        var serial:Number = SaveManager.getInstance().fullSaveSerial();
-        var saved:Boolean = false;
-        try { saved = s.saveOwner.flushDurableNow("ui.garage_purchase_paid") === true; }
-        catch (saveError) { saved = SaveManager.getInstance().fullSaveConfirmedAfter(serial, s.saveOwner, s.slotKey); }
-        if (saved) { s.phase = "applied"; return finish(s); }
+        if (s == null || _session !== s || !sameContext() || s.saveOwner !== _root.存档系统 || s.slotKey !== String(_root.savePath) || !owned(s)) return fail("context_changed");
+        if (s.saving == null && SaveManager.getInstance().canBeginCheckpoint()) {
+            var pending:Object = {session:s, operation:"commit"};
+            s.saveAttempt = s.saveAttempt == undefined ? 1 : s.saveAttempt + 1;
+            s.saving = pending;
+            if (SaveManager.getInstance().checkpoint("ui.garage_purchase_paid", {kind:"asset", operationId:s.token,
+                    attempt:s.saveAttempt, context:pending, done:saveComplete}) != "pending") s.saving = null;
+        }
         return state("commit", s);
     }
+
+    private static function saveComplete(status:String, proof:Object, pending:Object):Void {
+        var s:Object = pending.session;
+        if (_session !== s || proof == null || (status !== "confirmed" && status !== "not_committed")
+                || proof.slot !== s.slotKey || proof.saveId !== s.saveId || s.saveId !== SaveManager.getInstance().saveStatus().saveId
+                 || s.saving !== pending || proof.operationId !== s.token || proof.attempt !== s.saveAttempt) return;
+        s.saving = null;
+        if (!sameContext()) return;
+        var result:Object;
+        if (status === "confirmed") {
+            s.phase = "applied";
+            result = finish(s);
+        } else result = state("commit", s);
+        if (pending.callId != undefined && proof.replyLive === true) sendResult(result, pending.callId);
+    }
+
     private static function finish(session:Object):Object {
         var s:Object = session == null ? _session : session;
         var result:Object = state("commit", s);
-        _last = copyResult(result, "commit"); _lastOwner = s.saveOwner; _lastSlot = s.slotKey;
+        _last = copyResult(result, "commit"); _lastOwner = s.saveOwner; _lastSaveId = s.saveId; _lastSlot = s.slotKey;
         if (_session === s) _session = null;
         return result;
     }
@@ -200,5 +232,5 @@ class org.flashNight.arki.ui.GaragePurchasePanelService {
         return result;
     }
     private static function fail(error:String):Object { return {success:false, v:1, error:error}; }
-    public static function _resetForTests():Void { _opened = null; _session = null; _last = null; _lastOwner = null; _lastSlot = null; }
+    public static function _resetForTests():Void { _opened = null; _session = null; _last = null; _lastOwner = null; _lastSlot = null; _lastSaveId = null; }
 }

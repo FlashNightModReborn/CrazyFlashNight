@@ -18,7 +18,6 @@ class org.flashNight.arki.ui.BookshelfPanelService {
     private static var _lastAccepted:Object;
     private static var _arrivalOpen:Object;
     private static var _json:LiteJSON;
-    private static var _boundaryFallback:String = "";
 
     public static function install():Void {
         if (_installed) return;
@@ -40,6 +39,7 @@ class org.flashNight.arki.ui.BookshelfPanelService {
             _root.UI系统.商城WebView.sendResponse(result);
         };
         EventBus.getInstance().subscribe("SceneReady", onSceneReady, null);
+        EventBus.getInstance().subscribe("SceneTransitionCancelled", onTransitionCancelled, null);
         org.flashNight.arki.scene.BookRunService.install();
         org.flashNight.arki.scene.BookDefinition.load();
         org.flashNight.arki.scene.BookDefinition.load("cf6-sting","historical");
@@ -156,7 +156,21 @@ class org.flashNight.arki.ui.BookshelfPanelService {
     }
     public static function handle(cmd:String, p:Object):Void {
         var result:Object = execute(cmd, p);
-        result.task = "bookshelf_response"; result.callId = Number(p.callId);
+        if (cmd == "commit" && result.phase == "save_pending" && _job === _records[p.token]
+                && _job != null && _job.reply == null) {
+            _job.reply = Number(p.callId);
+            return;
+        }
+        send(result,Number(p.callId));
+    }
+    private static function reply(r:Object):Void {
+        if (r.reply == null) return;
+        var call:Number = r.reply;
+        r.reply = null;
+        send(project(r,"commit"),call);
+    }
+    private static function send(result:Object,call:Number):Void {
+        result.task = "bookshelf_response"; result.callId = call;
         if (_json == undefined) _json = new LiteJSON();
         _root.server.sendSocketMessage(_json.stringifySafe(result));
     }
@@ -169,6 +183,17 @@ class org.flashNight.arki.ui.BookshelfPanelService {
         if (!validPayload(cmd, p) || token == "") return fail(cmd, token, "invalid_payload");
         var r:Object = _records[token];
         if (r == null) return fail(cmd, token, "stale_token");
+        // During a protected write a query may only read its in-flight job.
+        // Do not expire a token, reconcile outcomes or create a successor here.
+        if (cmd == "query") {
+            var save:SaveManager = SaveManager.getInstance();
+            if (save.hasProtectedCommit() || save.hasRewardCommitPending()) {
+                if (r !== _job || (r.phase != "save_pending" && r.phase != "switching")
+                    || (p.reconcileKind != undefined && (p.reconcileKind !== r.kind || p.reconcileTarget !== r.target))
+                    || (p.reconcileTarget != undefined && p.reconcileKind == undefined)) return fail(cmd, token, "busy");
+                return project(r, cmd);
+            }
+        }
         if (r.phase == "editing" && (!same(r) || r !== _active)) r.phase = "expired";
         if (cmd == "snapshot" && r !== _active) return fail(cmd, token, "stale_token");
         if (cmd == "query") {
@@ -178,7 +203,6 @@ class org.flashNight.arki.ui.BookshelfPanelService {
                 r.phase = "expired"; r.error = "not_executed";
             }
             org.flashNight.arki.scene.BookRunService.reconcileOutcome();
-            if (r === _job && r.phase == "save_pending") resume(r);
             completeRetainedReturn(r);
             return project(r, cmd);
         }
@@ -253,10 +277,8 @@ class org.flashNight.arki.ui.BookshelfPanelService {
                 var checkpointRun:Object = org.flashNight.arki.scene.WastelandRecruitRules.checkpointRun(recruitFeature.active, savedRun);
                 if (checkpointRun == null) return fail(cmd, token, "invalid_target");
                 r.snapshot = PersistedSnapshot.cloneData(p.snapshot);
-                r.snapshot.ext.bookRun.startedAt = checkpointRun.startedAt;
                 r.run = checkpointRun;
                 r.destination = p.runSlot;
-                r.wastelandResume = null;
             } else {
                 if (run!=null || r.leeEntry===true || feature.active.originSlot!==r.slot || p.runSlot!==feature.active.slot
                         || !org.flashNight.arki.scene.Cf6CheckpointRules.sameEnrollment(feature.active,savedRun)
@@ -273,23 +295,19 @@ class org.flashNight.arki.ui.BookshelfPanelService {
         } else if (kind == "switch") {
             if (run != null || feature.active != null || p.target == r.slot || p.snapshot == null
                 || String(p.target).indexOf("bookrun_") == 0 || p.snapshot.ext.bookRun != null) return fail(cmd, token, "invalid_target");
-            r.destination = p.target; r.snapshot = PersistedSnapshot.clone(p.snapshot);
+            r.destination = p.target;
         } else if (kind == "return") {
             var returnActive:Object = org.flashNight.arki.scene.WastelandRecruitService.isBook(run.bookId)
                 ? p.snapshot.ext.wastelandRecruit.active : p.snapshot.ext.bookshelf.active;
             if (run == null || run.originSlot !== p.target || returnActive.slot !== run.slot
                 || returnActive.originSlot !== p.target || returnActive.bookId !== run.bookId
                 || (run.bookId === "cf6-sting" && (!org.flashNight.arki.scene.BookDefinition.isCf6Route(run.routeId) || returnActive.routeId !== run.routeId))) return fail(cmd, token, "invalid_target");
-            org.flashNight.arki.scene.BookRunService.abandonIfActive();
             r.fromStage = StageRunSession.canReturnBookContext();
             r.result = PersistedSnapshot.clone(_root._saveExt.bookRun);
-            r.destination = p.target; r.snapshot = PersistedSnapshot.clone(p.snapshot);
+            r.destination = p.target;
         } else if (kind == "settle") {
             var recovered:Object = p.snapshot.ext.bookRun;
             var settleFeature:Object = r.wastelandEntry === true ? recruitFeature : feature;
-            if (p.missingRun === true && settleFeature.active.slot === p.target) {
-                recovered = PersistedSnapshot.clone(settleFeature.active); recovered.outcome = "abandoned";
-            }
             if (run != null || settleFeature.active.slot !== p.target || recovered.slot !== p.target
                 || recovered.originSlot !== r.slot || recovered.seed !== settleFeature.active.seed
                 || recovered.bookId !== settleFeature.active.bookId
@@ -304,11 +322,71 @@ class org.flashNight.arki.ui.BookshelfPanelService {
                     || !SaveManager.registerSettingsDestination(p.settingsRollbackAuthority, r.slot)) return fail(cmd, token, "settings_recovery_required");
         }
         r.kind = kind; r.target = p.target; _job = r; _lastAccepted = r;
-        if (kind == "play" || kind == "checkpoint") {
-            r.phase = "save_pending"; r.waitFor = "entry";
-            if (!RewardStashService.begin(token + ".entry", {source:"bookshelf", reason:"book_enter"}, entryResolved, r)) {
-                _job = null; r.phase = "editing"; return fail(cmd, token, "busy");
+        r.operation = "entry." + token;
+        r.phase = "save_pending";
+        if (kind == "settle") settle(r);
+        else if (kind == "play" && RewardStashService.peek() == null) {
+            // Establish the v2 stash before taking the fee baseline.
+            if (!RewardStashService.begin("prepare."+token,{source:"bookshelf",reason:"book_prepare"},
+                    null,r,prepared)) {
+                if (!RewardStashService.hasPendingCompletion(r)) expire(r,"busy");
             }
+            else if (RewardStashService.end("book.prepare|"+r.run.slot,{success:true},"bookshelf.prepare").error
+                    != "commit_pending") expire(r,"save_failed");
+        } else if (SaveManager.getInstance().checkpoint("bookshelf.prepare",{kind:"asset",
+                operationId:"prepare."+token,attempt:1,context:r,done:prepared}) != "pending") expire(r,"busy");
+        return project(r,cmd);
+    }
+
+    private static function expire(r:Object,error:String):Void {
+        if (r !== _job) return;
+        r.error=error; r.phase="expired";
+        _job=null;
+        reply(r);
+    }
+
+    // Cleanup may commit growth or replenish ammunition. Until the exact fade has
+    // cleared the old scene, never charge, abandon a run, or mark a checkpoint read.
+    private static function prepared(status:String,proof:Object,r:Object):Void {
+        if (r !== _job) return;
+        var sm:SaveManager=SaveManager.getInstance();
+        if (status != "confirmed" || !same(r) || !sm.reserveTransfer(r.kind,r.destination,proof)) {
+            expire(r,"save_failed"); return;
+        }
+        r.phase="switching";
+        r.source=proof;
+        r.fade=_root.淡出动画;
+        r.frame=(r.kind=="play" || r.kind=="checkpoint") ? "wuxianguotu_1" : "房间";
+        var startedFade:Boolean=false;
+        try { startedFade=r.fade.淡出跳转帧(r.frame) === true; }
+        catch (fadeError) { trace("[Bookshelf] fade rejected: "+fadeError); }
+        if (!startedFade) { sm.endTransfer(); expire(r,"transition_rejected"); return; }
+        r.identity=r.fade.__transitionProjectionIdentity;
+        reply(r);
+    }
+    private static function onTransitionCancelled(identity:Object):Void {
+        var r:Object=_job;
+        if (r == null || r.phase != "switching" || r.crossed || identity == null
+            || identity !== r.identity || r.adopted || r.entryPrepared || r.arrived) return;
+        SaveManager.getInstance().endTransfer();
+        expire(r,"transition_rejected");
+    }
+    private static function refreshBaseline(status:String,proof:Object,r:Object):Void {
+        if (r !== _job) return;
+        if (status != "confirmed" || proof.covered !== true || r.slot !== String(_root.savePath)) {
+            sourceFailed(r,"save_failed"); return;
+        }
+        enroll(r);
+    }
+    private static function enroll(r:Object):Void {
+        if (!(Number(_root.金钱) >= Number(r.entryCost || 0))) {
+            sourceFailed(r,"insufficient_gold"); return;
+        }
+        if (!RewardStashService.begin(r.operation,{source:"bookshelf",reason:"book_enter",
+                operationId:r.operation},null,r,sourceReady)) {
+            sourceFailed(r,"busy"); return;
+        }
+        try {
             if (Number(r.entryCost) > 0) {
                 var moneyBeforeEntry:Number = Number(_root.金钱), entryCost:Number = Number(r.entryCost);
                 var entryAssetContext:Object = {source:"wasteland_recruit", reason:"recruit_entry", mergeScope:"operation"};
@@ -321,53 +399,48 @@ class org.flashNight.arki.ui.BookshelfPanelService {
                     }
                 } catch (entryChargeError) {
                     org.flashNight.arki.item.RewardStashService.cancel("entry_charge_failed");
-                    _job = null; r.phase = "editing"; return fail(cmd, token, "entry_charge_failed");
+                    sourceFailed(r,"entry_charge_failed"); return;
                 }
             }
-            if (org.flashNight.arki.scene.WastelandRecruitService.isBook(r.run.bookId)) {
-                if (_root._saveExt.wastelandRecruit == null) _root._saveExt.wastelandRecruit = {v:1, graduates:[]};
-                if (kind == "checkpoint") {
-                    _root._saveExt.wastelandRecruit.active = PersistedSnapshot.clone(r.run);
-                    _root._saveExt.wastelandRecruit.active.reloaded=true;
-                } else _root._saveExt.wastelandRecruit.active = PersistedSnapshot.clone(r.run);
-            } else {
-                if (_root._saveExt.bookshelf == null) _root._saveExt.bookshelf = {};
-                if (kind == "checkpoint") _root._saveExt.bookshelf.active.reloaded=true;
-                else _root._saveExt.bookshelf.active = PersistedSnapshot.clone(r.run);
-            }
-            RewardStashService.end((kind == "checkpoint" ? "book.reload|" + token : "book.entry|" + r.run.slot), {success:true}, "bookshelf.switch");
-            if (r.entrySaved === true) beginFade(r);
-        } else if (kind == "settle") settle(r);
-        else beginFade(r);
-        return project(r, cmd);
-    }
-    private static function entryResolved(committed:Boolean, r:Object):Boolean {
-        r.entrySaved = committed;
-        if (!committed) { r.phase = "expired"; r.error = "save_failed"; _job = null; }
-        return true;
-    }
-    private static function resume(r:Object):Void {
-        var save:SaveManager = SaveManager.getInstance();
-        var op:String = save.rewardCommitOperationId();
-        if (op != "") {
-            if (op !== r.token + ".entry" && op !== r.token + ".reward") return;
-            save.resolveRewardCommit(op);
+            var recruit:Boolean=org.flashNight.arki.scene.WastelandRecruitService.isBook(r.run.bookId);
+            if (recruit && _root._saveExt.wastelandRecruit == null) _root._saveExt.wastelandRecruit={v:1,graduates:[]};
+            if (!recruit && _root._saveExt.bookshelf == null) _root._saveExt.bookshelf={};
+            var feature:Object=recruit ? _root._saveExt.wastelandRecruit : _root._saveExt.bookshelf;
+            if (feature.active != null) throw new Error("entry_conflict");
+            feature.active=PersistedSnapshot.cloneData(r.run);
+            feature.active.entryOperation=r.operation;
+            feature.active.entryCost=Number(r.entryCost || 0);
+            var result:Object=RewardStashService.end("book.entry|" + r.run.slot,{success:true},"bookshelf.switch");
+            if (result.error != "commit_pending") sourceFailed(r,"save_failed");
+        } catch (error) {
+            RewardStashService.cancel("entry_charge_failed");
+            sourceFailed(r,"entry_charge_failed");
         }
-        if (r.phase != "save_pending" || save.hasRewardCommitPending()) return;
-        if (r.waitFor == "entry" && r.entrySaved === true) beginFade(r);
-        else if (r.waitFor == "fence") beginFade(r);
-        else if (r.waitFor == "reward" && r.rewardSaved !== true) settle(r);
     }
-    private static function beginFade(r:Object):Void {
+
+    private static function sourceFailed(r:Object,error:String):Void {
+        if (r !== _job || RewardStashService.hasPendingCompletion(r)) return;
+        if (r.previousRun != null) {
+            _root._saveExt.bookRun = r.previousRun;
+            r.previousRun = null;
+        }
+        r.frame="房间";
+        expire(r,error);
+        completeBoundary(r,true);
+    }
+    private static function sourceReady(status:String,proof:Object,r:Object):Void {
         if (r !== _job) return;
-        if (!SaveManager.getInstance().flushBeforeTransition("bookshelf.switch")) {
-            r.phase = "save_pending"; r.waitFor = "fence"; return;
+        if (status != "confirmed") { sourceFailed(r,"save_failed"); return; }
+        r.previousRun=null;
+        var sm:SaveManager=SaveManager.getInstance();
+        if (r.slot !== String(_root.savePath) || !sm.reserveTransfer(r.kind,r.destination,proof)
+                || !sm.transfer(false,r,transferred)) {
+            sm.endTransfer();
+            restoreEnrollment(r);
         }
-        r.phase = "switching";
-        var frame:String = (r.kind == "play" || r.kind == "checkpoint") ? "wuxianguotu_1" : "房间";
-        if (_root.淡出动画.淡出跳转帧(frame) !== true) {
-            r.phase = "save_pending"; r.waitFor = "fence";
-        } else if (r.fromStage === true) {
+    }
+    private static function finishReturn(r:Object):Void {
+        if (r.fromStage === true) {
             // 淡出接纳后才释放旧关卡；临时战报由返回后的书籍结果替代。
             StageRunSession.dismissParallelReport(String(StageRunSession.getRunAuthority().runId));
             StageRunSession.completeReturnAttempt();
@@ -385,68 +458,183 @@ class org.flashNight.arki.ui.BookshelfPanelService {
             catch (bgmError) { trace("[Bookshelf] BGM transition failed: " + bgmError); }
         }
     }
-    /** 在根跳图函数内、旧世界已销毁后调用。绝不在旧 actor 的 onUnload 之前换槽。 */
-    public static function applyAtSceneBoundary(targetFrame):Boolean {
-        var r:Object = _job;
-        if (r == null || r.phase != "switching") return true;
-        var save:SaveManager = SaveManager.getInstance();
-        if (r.adopted === true) {
-            if ((r.kind != "play" && r.kind != "checkpoint") || r.entryPrepared === true) return true;
-            // 加载失败页的明确返回才恢复原角色；重试只继续这一次接纳，不再次换档。
-            if (targetFrame == "房间") {
-                if (!save.flushBeforeTransition("bookshelf.switch")
-                        || !save.replacePlayerContext(r.slot, r.before, null)) return false;
-                r.phase = "expired"; r.error = "entry_cancelled"; r.before = null; _job = null;
-                return true;
+    /** 旧场景已销毁。保留唯一后继，等待切换收据，子档首存成功前不放行战斗。 */
+    public static function loadBoundary(frame, next:Function):Void {
+        var r:Object=_job;
+        if (r != null && r.next != null) return;
+        if (r == null || r.phase != "switching" || r.entryPrepared === true || r.arrived === true) {
+            next(frame,true); return;
+        }
+        if (r.crossed) return;
+        if (r.fade !== _root.淡出动画 || r.identity == null || r.identity !== r.fade.__transitionProjectionIdentity
+            || frame !== r.frame || r.slot !== String(_root.savePath)) {
+            SaveManager.getInstance().endTransfer();
+            expire(r,"context_changed"); next(frame,false); return;
+        }
+        r.crossed=true; r.next=next; r.fadeFrame=r.fade._currentframe;
+        r.fade.stop();
+        var sm:SaveManager=SaveManager.getInstance();
+        sm.endTransfer();
+        try {
+            finishReturn(r);
+            if (r.kind == "play") {
+                if (sm.coversCurrent(r.source)) enroll(r);
+                else if (sm.checkpoint("bookshelf.prepare",{kind:"asset",operationId:"baseline."+r.token,
+                         attempt:1,context:r,done:refreshBaseline})!="pending") sourceFailed(r,"busy");
+                return;
             }
-            return prepareBookEntry(r);
-        }
-        if (String(_root.savePath) !== r.slot || !save.flushBeforeTransition("bookshelf.switch")) {
-            r.phase = "save_pending"; r.waitFor = "fence"; return false;
-        }
-        r.before = PersistedSnapshot.clone(save.packGameState());
-        if (!save.replacePlayerContext(r.destination, r.snapshot, r.kind == "play" ? r.run : null)) {
-            // 当前旧世界已经销毁；恢复的仍是刚刚持久化的原档，重新加载房间。
-            if (!save.replacePlayerContext(r.slot, r.before, null)) {
-                _root.允许存档 = false;
-                r.phase = "save_pending"; r.waitFor = "restore"; r.error = "context_load_failed";
-                return false;
+            if (r.kind == "return") {
+                if (_root._saveExt.bookRun.outcome === "active") {
+                    r.previousRun=PersistedSnapshot.cloneData(_root._saveExt.bookRun);
+                    org.flashNight.arki.scene.BookRunService.abandonIfActive();
+                }
+                r.result=PersistedSnapshot.cloneData(_root._saveExt.bookRun);
             }
-            r.error = "context_load_failed";
-            if (r.kind == "return") { r.restored = true; r.adopted = true; r.phase = "switching"; }
-            else { r.phase = "expired"; _job = null; }
-            _boundaryFallback = "房间";
-            return true;
-        }
-        r.adopted = true; r.snapshot = null;
-        if (r.kind == "play" || r.kind == "checkpoint") return prepareBookEntry(r);
-        r.before = null;
-        if (r.kind == "return") {
-            if (r.result.bookId === "cf6-sting") r.retainedRun=true;
-            else settle(r);
-        }
-        return true;
+            if (sm.checkpoint("bookshelf.switch",{kind:"transition",operationId:r.operation,
+                    attempt:1,context:r,done:sourceReady})!="pending") sourceFailed(r,"busy");
+        } catch (sourceError) { sourceFailed(r,"save_failed"); }
     }
-    /** 接纳失败恢复原档时只改本次目的地，不能带原角色误入书中战场。 */
-    public static function takeBoundaryFrame(fallback) {
-        if (_boundaryFallback == "") return fallback;
-        var frame:String = _boundaryFallback; _boundaryFallback = "";
-        return frame;
+
+    public static function boundaryPending():Boolean { return _job != null && _job.next != null; }
+
+    private static function completeBoundary(r:Object,ready:Boolean):Void {
+        var next:Function=r.next; r.next=null;
+        if (typeof next != "function") return;
+        var fade:Object=r.fade;
+        if (fade !== _root.淡出动画 || r.identity !== fade.__transitionProjectionIdentity
+                || fade._currentframe !== r.fadeFrame) return;
+        try { next(r.frame,ready); }
+        catch (error) {
+            trace("[Bookshelf] map load failed: "+error);
+            if (fade === _root.淡出动画 && fade.__transitionProjectionIdentity === r.identity)
+                fade.gotoAndStop("加载失败");
+            return;
+        }
+        if (ready && fade === _root.淡出动画 && r.identity === fade.__transitionProjectionIdentity
+                && fade._currentframe === r.fadeFrame) fade.play();
     }
+
+    private static function transferred(status:String, snapshot:Object, r:Object):Void {
+        if (r !== _job) return;
+        var sm:SaveManager=SaveManager.getInstance();
+        if (status != "ready") { restoreEnrollment(r); return; }
+        var target:Object=r.kind == "checkpoint" ? r.snapshot : snapshot;
+        try {
+            if (sm.replacePlayerContext(r.destination,target,r.kind == "play" ? r.run : null)) {
+                r.adopted=true;
+                r.snapshot=null;
+                if (r.kind == "play" || r.kind == "checkpoint") {
+                    if (prepareBookEntry(r)) return;
+                } else {
+                    sm.endTransfer();
+                    if (r.kind == "return") {
+                        if (r.result.bookId === "cf6-sting") r.retainedRun=true;
+                        else { settle(r); return; }
+                    }
+                    completeBoundary(r,true); return;
+                }
+            }
+        } catch (error) { trace("[Bookshelf] destination failed: "+error); }
+        undoDestination(r);
+    }
+
     private static function prepareBookEntry(r:Object):Boolean {
         if (r.kind == "checkpoint" && org.flashNight.arki.scene.WastelandRecruitService.isBook(r.run.bookId)) {
             if (_root._saveExt.bookRun == null
                     || !org.flashNight.arki.scene.WastelandRecruitRules.sameRun(r.run, _root._saveExt.bookRun)) return false;
-            _root._saveExt.bookRun.reloaded = true;
         } else if (r.kind == "checkpoint" && !org.flashNight.arki.scene.Cf6CheckpointService.admit(_root._saveExt.bookRun,r.entry)) {
             return false;
         }
+        if (r.kind == "checkpoint") _root._saveExt.bookRun.reloaded = true;
         r.preparingEntry = true;
-        var ready:Boolean = org.flashNight.arki.scene.BookRunService.prepareAtSceneBoundary();
-        r.preparingEntry = false;
-        if (!ready) return false;
-        r.entryPrepared = true; r.before = null;
-        return true;
+        try { r.startToken=org.flashNight.arki.scene.BookRunService.prepareAtSceneBoundary(); }
+        finally { r.preparingEntry=false; }
+        if (!r.startToken) return false;
+        return SaveManager.getInstance().checkpoint("bookshelf.switch",{kind:r.kind=="play"?"create":"transition",
+            operationId:"start."+r.token,attempt:1,context:r,done:started}) == "pending";
+    }
+
+    private static function started(status:String,proof:Object,r:Object):Void {
+        if (r !== _job) return;
+        if (status != "confirmed") { undoDestination(r); return; }
+        SaveManager.getInstance().endTransfer();
+        r.wastelandResume=null;
+        r.entryPrepared=true;
+        completeBoundary(r,true);
+    }
+
+    private static function undoDestination(r:Object):Void {
+        if (r.startToken) {
+            try { org.flashNight.arki.scene.StageManager.getInstance().abortPreparedStage(r.startToken); }
+            catch (abortError) { trace("[Bookshelf] aborting prepared destination: "+abortError); }
+            StageRunSession.cancelStageStart(r.startToken);
+            r.startToken=null;
+        }
+        if (!SaveManager.getInstance().transfer(true,r,restored)) failedRestore(r);
+    }
+
+    private static function restored(status:String,snapshot:Object,r:Object):Void {
+        if (r !== _job) return;
+        var sm:SaveManager=SaveManager.getInstance();
+        var ok:Boolean=false;
+        try { ok=status == "ready" && sm.replacePlayerContext(r.slot,snapshot,null); }
+        catch (restoreError) { trace("[Bookshelf] origin restore failed: "+restoreError); }
+        if (!ok) { failedRestore(r); return; }
+        sm.endTransfer();
+        restoreEnrollment(r);
+    }
+
+    private static function failedRestore(r:Object):Void {
+        _root.允许存档=false;
+        _root._saveRestoreError=true;
+        try { expire(r,"context_load_failed"); }
+        finally { completeBoundary(r,false); }
+    }
+
+    private static function restoreEnrollment(r:Object):Void {
+        r.frame="房间";
+        if (r.kind != "play") {
+            if (r.kind=="return" && r.next!=null) {
+                r.restored=true; r.adopted=true; r.phase="switching"; r.error="context_load_failed";
+            } else expire(r,"transition_rejected");
+            completeBoundary(r,true);
+            return;
+        }
+        var recruit:Boolean=org.flashNight.arki.scene.WastelandRecruitService.isBook(r.run.bookId);
+        var state:Object=recruit ? _root._saveExt.wastelandRecruit : _root._saveExt.bookshelf;
+        var registration:Object=state.active;
+        var cost:Number=Number(r.entryCost || 0);
+        var operation:String="refund."+r.operation;
+        if (r.slot!==String(_root.savePath) || registration.entryOperation!==r.operation
+            || registration.slot!==r.run.slot || registration.entryCost!==cost
+            || !RewardStashService.begin(operation,{source:"bookshelf",reason:"book_refund",
+                operationId:operation},null,r,refunded)) { refunded("not_committed",null,r); return; }
+        try {
+            state=recruit ? _root._saveExt.wastelandRecruit : _root._saveExt.bookshelf;
+            delete state.active;
+            var balance:Number=Number(_root.金钱);
+            _root.金钱=balance+cost;
+            if (Number(_root.金钱)!==balance+cost || state.active!=null) throw new Error("refund_rejected");
+            if (cost > 0) PlayerAssetTransaction.recordCurrencyDeltas(cost,0,
+                {source:"bookshelf",reason:"book_refund",operationId:operation,mergeScope:"operation"});
+            if (RewardStashService.end("book.refund|"+r.run.slot,{success:true,refunded:cost},
+                    "bookshelf.reward").error=="commit_pending") return;
+        } catch (refundError) {
+            if (RewardStashService.pendingOperationId()===operation) RewardStashService.cancel("refund_failed");
+        }
+        refunded("not_committed",null,r);
+    }
+    private static function refunded(status:String,proof:Object,r:Object):Void {
+        if (r !== _job || RewardStashService.hasPendingCompletion(r)) return;
+        // A cold read can still verify and refund the published enrollment against
+        // its previous version. Never let an unrelated save consume that evidence.
+        var ok:Boolean=status=="confirmed";
+        if (!ok) {
+            _root.允许存档=false;
+            _root._saveRestoreError=true;
+        }
+        expire(r,ok ? "transition_rejected" : "save_failed");
+        completeBoundary(r,ok);
     }
     /** 只在同步准备窗口内授予转场中 admission；不是可由面板传入的 allow 标志。 */
     public static function isPreparingBookEntry(slot:String):Boolean {
@@ -460,25 +648,34 @@ class org.flashNight.arki.ui.BookshelfPanelService {
             && _root.gameworld._parent == undefined;
     }
     private static function settle(r:Object):Void {
+        try { applyRewards(r); }
+        catch (error) {
+            if (RewardStashService.pendingOperationId()===r.token+".reward") RewardStashService.cancel("book_reward_failed");
+            rewardFailed(r,"save_failed");
+        }
+    }
+    private static function applyRewards(r:Object):Void {
         var result:Object = r.result;
         var recruitResult:Boolean = org.flashNight.arki.scene.WastelandRecruitService.isBook(result.bookId);
         var state:Object = recruitResult ? _root._saveExt.wastelandRecruit : _root._saveExt.bookshelf;
         if (state.active.slot !== result.slot || result.originSlot !== String(_root.savePath)
             || state.active.seed !== result.seed || state.active.bookId !== result.bookId
-            || (result.bookId === "cf6-sting" && (!org.flashNight.arki.scene.BookDefinition.isCf6Route(result.routeId) || state.active.routeId !== result.routeId))) { r.phase = "expired"; r.error = "context_changed"; _job = null; return; }
+            || (result.bookId === "cf6-sting" && (!org.flashNight.arki.scene.BookDefinition.isCf6Route(result.routeId) || state.active.routeId !== result.routeId))) { rewardFailed(r,"context_changed"); return; }
         if (org.flashNight.arki.scene.WastelandRecruitService.isBook(result.bookId)
                 && result.graduate === true && org.flashNight.arki.scene.WastelandRecruitService.graduateDefinition(result) == null) {
-            r.waitFor = "reward"; r.phase = "save_pending"; r.error = "graduate_invalid"; return;
+            rewardFailed(r,"graduate_invalid"); return;
         }
         r.waitFor = "reward"; r.phase = "save_pending";
         r.previousFeature = PersistedSnapshot.clone(state);
         if (!RewardStashService.begin(r.token + ".reward", {source:"level_reward", reason:"book_reward",
-                operationId:"book.reward." + result.slot, mergeScope:"operation"}, rewardResolved, r)) return;
+                operationId:"book.reward." + result.slot, mergeScope:"operation"}, null, r, rewardDone)) {
+            rewardFailed(r,"busy"); return;
+        }
         state = recruitResult ? _root._saveExt.wastelandRecruit : _root._saveExt.bookshelf;
         if (org.flashNight.arki.scene.WastelandRecruitService.isBook(result.bookId) && result.graduate === true
                 && !org.flashNight.arki.scene.WastelandRecruitService.settleGraduate(result)) {
             org.flashNight.arki.item.RewardStashService.cancel("graduate_rejected");
-            r.error = "graduate_rejected"; return;
+            rewardFailed(r,"graduate_rejected"); return;
         }
         var trial:Boolean = result.bookId === "lee-trial" || result.bookId === "cowboy-test";
         var recordState:Object=state;
@@ -487,7 +684,7 @@ class org.flashNight.arki.ui.BookshelfPanelService {
             var recordKey:String="cf6-sting."+result.routeId;
             if (state.routes[recordKey] == null) state.routes[recordKey]={};
             recordState=state.routes[recordKey];
-            if (state.active.reloaded===true) {
+            if (result.reloaded===true || state.active.reloaded===true) {
                 if (recordState.reloaded==null) recordState.reloaded={};
                 recordState=recordState.reloaded;
             }
@@ -522,11 +719,11 @@ class org.flashNight.arki.ui.BookshelfPanelService {
             if (result.outcome == "victory") {
                 var lootContext:Object = {source:"wasteland_recruit", reason:"sortie_reward", operationId:"book.reward." + result.slot, mergeScope:"operation"};
                 if (Number(result.lootMoney) > 0 && !org.flashNight.arki.item.ItemUtil.acquire([{name:"金币", value:Number(result.lootMoney)}], lootContext)) {
-                    org.flashNight.arki.item.RewardStashService.cancel("loot_transfer_failed"); r.error = "loot_transfer_failed"; return;
+                    org.flashNight.arki.item.RewardStashService.cancel("loot_transfer_failed"); rewardFailed(r,"loot_transfer_failed"); return;
                 }
                 if (result.lootItems instanceof Array && result.lootItems.length > 0
                         && !org.flashNight.arki.item.RewardStashService.admit(result.lootItems, true, true, lootContext, null)) {
-                    org.flashNight.arki.item.RewardStashService.cancel("loot_transfer_failed"); r.error = "loot_transfer_failed"; return;
+                    org.flashNight.arki.item.RewardStashService.cancel("loot_transfer_failed"); rewardFailed(r,"loot_transfer_failed"); return;
                 }
             }
         }
@@ -535,19 +732,35 @@ class org.flashNight.arki.ui.BookshelfPanelService {
         if (quote.sp > 0) PlayerAssetTransaction.recordEffect("gain", "skillpoint", "技能点", quote.sp,
             {source:"level_reward", reason:"book_reward", operationId:"book.reward." + result.slot, mergeScope:"operation"});
         r.reward = quote.sp;
-        RewardStashService.end("book.reward|" + result.slot, {success:true, sp:quote.sp}, "bookshelf.reward");
+        if (RewardStashService.end("book.reward|" + result.slot, {success:true, sp:quote.sp},
+                "bookshelf.reward").error != "commit_pending") rewardFailed(r,"save_failed");
     }
-    private static function rewardResolved(committed:Boolean, r:Object):Boolean {
-        r.rewardSaved = committed;
-        if (committed) { r.phase = r.adopted === true ? "switching" : "applied"; if (r.phase == "applied") _job = null; }
-        return true;
+    private static function rewardFailed(r:Object,error:String):Void {
+        if (r !== _job || RewardStashService.hasPendingCompletion(r)) return;
+        if (r.kind == "return" && r.adopted === true) {
+            // 原角色已接纳。保留尚未结算的子档，返回后只能由新意图重试。
+            r.rewardFailed=true; r.phase="switching"; r.error=error;
+            completeBoundary(r,true);
+        } else expire(r,error);
+    }
+    private static function rewardDone(status:String,proof:Object,r:Object):Void {
+        if (r !== _job) return;
+        if (status != "confirmed") { rewardFailed(r,"save_failed"); return; }
+        r.rewardSaved=true;
+        if (r.adopted === true) {
+            r.phase="switching";
+            completeBoundary(r,true);
+        } else {
+            r.phase="applied"; _job=null;
+            reply(r);
+        }
     }
     private static function completeRetainedReturn(r:Object):Void {
-        if (r !== _job || r.kind != "return" || (r.rewardSaved !== true && r.retainedRun !== true && r.restored !== true) || r.arrived !== true
+        if (r !== _job || r.kind != "return" || (r.rewardSaved !== true && r.retainedRun !== true && r.restored !== true && r.rewardFailed !== true) || r.arrived !== true
             || (r.restored === true ? r.slot : r.destination) !== String(_root.savePath) || r.arrivalOwner !== StageReturnFlow.worldIdentity(_root.gameworld)
             || org.flashNight.arki.ui.SceneTransitionService.isPresentationPending()
             || _root.淡出动画.__returnFadeActive === true || _root.场景转换中 === true) return;
-        r.phase = r.restored === true ? "expired" : "applied"; _job = null;
+        r.phase = (r.restored === true || r.rewardFailed === true) ? "expired" : "applied"; _job = null;
     }
     private static function onSceneReady(world:Object, token:String, identity:Object):Void {
         if (world !== _root.gameworld || identity == null || identity !== StageReturnFlow.worldIdentity(world)) return;
@@ -581,9 +794,8 @@ class org.flashNight.arki.ui.BookshelfPanelService {
         return !isNaN(Number(_root.tasks_finished[21])) && Number(_root.tasks_finished[21]) >= 1;
     }
     private static function canSwitch():Boolean {
-        return SaveManager.getInstance().settingsWriteAllowed() && _root.允许存档 === true && (StageRunSession.canNavigateAwayFromStage() || StageRunSession.canReturnBookContext())
+        return SaveManager.getInstance().canBeginCheckpoint() && _root.允许存档 === true && (StageRunSession.canNavigateAwayFromStage() || StageRunSession.canReturnBookContext())
             && !org.flashNight.arki.scene.BookRunService.hasUnsettledOutcome()
-            && !SaveManager.getInstance().hasRewardCommitPending() && PlayerAssetTransaction.current() == null
             && !org.flashNight.arki.ui.SceneTransitionService.isPresentationPending()
             && _root.淡出动画.__returnFadeActive !== true && _root.场景转换中 !== true;
     }
@@ -626,7 +838,7 @@ class org.flashNight.arki.ui.BookshelfPanelService {
         if (_job != null && _job.waitFor == "reward" && _job.rewardSaved !== true
                 && _job.previousFeature != null) feature = _job.previousFeature;
         // 终态回执仍归旧 token；新的编辑能力独立签发，不能把已完成 token 重新变可写。
-        var returned:Boolean = r.kind == "return" && (r.phase == "applied" || r.restored === true && r.phase == "expired")
+        var returned:Boolean = r.kind == "return" && (r.phase == "applied" || (r.restored === true || r.rewardFailed === true) && r.phase == "expired")
             && (r.restored === true ? r.slot : r.destination) === String(_root.savePath)
             && r.arrivalOwner === StageReturnFlow.worldIdentity(_root.gameworld);
         if ((r.phase == "applied" || r.phase == "expired") && _job == null && r === _active && (same(r) || returned)) {
@@ -679,8 +891,7 @@ class org.flashNight.arki.ui.BookshelfPanelService {
                 }
             }
             else if (p.kind == "checkpoint") { allowed.runSlot=true; allowed.snapshot=true; allowed.entry=true; }
-            else if (p.kind == "switch" || p.kind == "return") allowed.snapshot = true;
-            else if (p.kind == "settle") { allowed.snapshot = true; allowed.missingRun = true; }
+            else if (p.kind == "switch" || p.kind == "return" || p.kind == "settle") allowed.snapshot = true;
             else return false;
         }
         for (var key:String in p) if (allowed[key] !== true) return false;
@@ -688,7 +899,6 @@ class org.flashNight.arki.ui.BookshelfPanelService {
     }
     public static function _resetForTests():Void {
         _active = null; _records = {}; _order = []; _job = null; _lastAccepted = null; _arrivalOpen = null;
-        _boundaryFallback = "";
     }
     private static function fail(cmd:String, token:String, error:String):Object {
         return {v:1, operation:cmd, token:token, success:false, error:error};

@@ -1,16 +1,3 @@
-// SaveSettlementInboxRegressionTests — synthetic regression fixture for the
-// 2026-09-11 tester incident shape (worker 06-save-regression). The fixture is
-// anonymized and minimal on purpose: it is NOT the real player save and must
-// not be presented as real-save E2E evidence.
-//
-// Real-shape facts reproduced here (verified via runtime sol_parser on the
-// supplied SOL, see tmp/focus-recovery-20260912/tester-settlement-manifest.json):
-//  - pending v1 settlement persists in `prepared` with remainingCount == 0 and
-//    manifest/remainingManifest/receipts as AMF0 empty objects {}
-//  - ext.rewardInbox is still v1 with three unclaimed legacy batches,
-//    supplyKeys, committed receipts and activeClaimRoot == null
-//  - C# only repairs known-empty arrays; v1 inbox and non-empty malformed
-//    containers must pass through untouched for AS2-side authority
 using CF7Launcher.Save;
 using Newtonsoft.Json.Linq;
 using Xunit;
@@ -19,60 +6,6 @@ namespace CF7Launcher.Tests.Save
 {
     public class SaveSettlementInboxRegressionTests
     {
-        private const string SLOT = "cf7_regress_settlement";
-        private const string SWF = @"E:\game\fake.swf";
-        private const string FAKE_SOL = @"E:\game\fake.swf\cf7_regress_settlement.sol";
-
-        // ─────────────── test doubles (same contract as SolResolverTests) ────
-
-        private sealed class StubLocator : ISolFileLocator
-        {
-            public string Result;
-            public string FindSolFile(string slot, string swfPath) { return Result; }
-        }
-
-        private sealed class StubArchive : IArchiveStateProbe
-        {
-            public bool Tombstoned;
-            public JObject Shadow;
-            public string ShadowErr;
-
-            public bool IsTombstoned(string slot) { return Tombstoned; }
-
-            public bool TryLoadShadowSync(string slot, out JObject data, out string error)
-            {
-                data = Shadow;
-                error = ShadowErr;
-                return Shadow != null && ShadowErr == null;
-            }
-        }
-
-        private sealed class StubShadowWriter : IArchiveShadowWriter
-        {
-            public int Calls;
-            public JObject LastData;
-
-            public bool TrySeedShadowSync(string slot, JObject data, out string targetPath, out string error)
-            {
-                Calls++;
-                LastData = data != null ? (JObject)data.DeepClone() : null;
-                targetPath = @"E:\shadow\slot.json";
-                error = null;
-                return true;
-            }
-        }
-
-        private sealed class StubParser : ISolParser
-        {
-            public int ReturnCode = SolParseResult.RC_OK;
-            public JObject Data;
-
-            public SolParseResult Parse(string path)
-            {
-                return new SolParseResult { ReturnCode = ReturnCode, Data = Data };
-            }
-        }
-
         // ─────────────── synthetic fixture ───────────────
 
         /// <summary>
@@ -222,29 +155,15 @@ namespace CF7Launcher.Tests.Save
             return so;
         }
 
-        private static SolResolver Resolver(StubLocator locator, StubArchive archive,
-            StubParser parser, StubShadowWriter writer)
-        {
-            return new SolResolver(locator, archive, parser, writer);
-        }
-
-        // ─────────────── tests ───────────────
-
         [Fact]
         public void IncidentShape_SolSource_PendingEmptiesNormalizedAndInboxUntouched()
         {
-            var locator = new StubLocator { Result = FAKE_SOL };
-            var archive = new StubArchive();
-            var parser = new StubParser { Data = IncidentSoData() };
-            var writer = new StubShadowWriter();
+            var so = IncidentSoData();
+            var data = (JObject)so["test"];
+            Assert.True(SaveMigrator.TryNormalizeFlushed(so));
+            Assert.True(SaveMigrator.ValidateResolvedSnapshot(data));
 
-            SolResolveResult r = Resolver(locator, archive, parser, writer).Resolve(SLOT, SWF);
-
-            Assert.Equal(DecisionKind.Snapshot, r.Kind);
-            Assert.Equal("sol", r.Source);
-            Assert.True(SaveMigrator.ValidateResolvedSnapshot(r.Snapshot));
-
-            JObject pending = r.Snapshot["ext"]["stageSettlement"]["pending"] as JObject;
+            JObject pending = data["ext"]["stageSettlement"]["pending"] as JObject;
             Assert.NotNull(pending);
             Assert.Equal("prepared", pending.Value<string>("state"));
             Assert.Equal(0, pending.Value<int>("remainingCount"));
@@ -255,7 +174,7 @@ namespace CF7Launcher.Tests.Save
             Assert.Empty((JArray)pending["report"]["itemFlows"]);
 
             // v1 inbox is AS2 authority — C# must not migrate or normalize it.
-            JObject inbox = r.Snapshot["ext"]["rewardInbox"] as JObject;
+            JObject inbox = data["ext"]["rewardInbox"] as JObject;
             Assert.NotNull(inbox);
             Assert.Equal(1, inbox.Value<int>("v"));
             Assert.Equal(3, ((JArray)inbox["batches"]).Count);
@@ -264,25 +183,16 @@ namespace CF7Launcher.Tests.Save
             Assert.Equal(JTokenType.Null, inbox["activeClaimRoot"].Type);
             Assert.Equal(1, ((JArray)inbox["supplyKeys"]).Count);
 
-            Assert.Equal(1, writer.Calls);
             Assert.Equal("stage.settlement.3",
-                writer.LastData["ext"]["stageSettlement"]["pending"].Value<string>("settlementId"));
+                data["ext"]["stageSettlement"]["pending"].Value<string>("settlementId"));
         }
 
         [Fact]
-        public void IncidentShape_ShadowSource_SameNormalizationApplied()
+        public void IncidentShape_LegacyJsonSource_SameNormalizationApplied()
         {
-            var locator = new StubLocator { Result = null };
-            var archive = new StubArchive { Shadow = IncidentMydata() };
-            var parser = new StubParser();
-            var writer = new StubShadowWriter();
-
-            SolResolveResult r = Resolver(locator, archive, parser, writer).Resolve(SLOT, SWF);
-
-            Assert.Equal(DecisionKind.Snapshot, r.Kind);
-            Assert.Equal("json_shadow", r.Source);
-            Assert.Empty((JArray)r.Snapshot["ext"]["stageSettlement"]["pending"]["manifest"]);
-            Assert.Equal(0, writer.Calls); // shadow source never re-seeds itself
+            JObject data = IncidentMydata();
+            LegacySaveImporter.NormalizeMaps(data);
+            Assert.Empty((JArray)data["ext"]["stageSettlement"]["pending"]["manifest"]);
         }
 
         [Fact]
@@ -292,18 +202,8 @@ namespace CF7Launcher.Tests.Save
             JObject pending = so["test"]["ext"]["stageSettlement"]["pending"] as JObject;
             pending["manifest"] = JObject.Parse("{'slot':0}"); // non-empty: real corruption
 
-            var locator = new StubLocator { Result = FAKE_SOL };
-            var archive = new StubArchive();
-            var parser = new StubParser { Data = so };
-            var writer = new StubShadowWriter();
-
-            SolResolveResult r = Resolver(locator, archive, parser, writer).Resolve(SLOT, SWF);
-
-            // ext is outside ValidateResolvedSnapshot's 28-field contract: the
-            // resolver still hands the snapshot to AS2, which fail-closes on
-            // decode. C# must preserve the evidence byte-for-byte.
-            Assert.Equal(DecisionKind.Snapshot, r.Kind);
-            JObject manifest = r.Snapshot["ext"]["stageSettlement"]["pending"]["manifest"] as JObject;
+            Assert.True(SaveMigrator.TryNormalizeFlushed(so));
+            JObject manifest = so["test"]["ext"]["stageSettlement"]["pending"]["manifest"] as JObject;
             Assert.NotNull(manifest);
             Assert.Equal(0, manifest.Value<int>("slot"));
         }
@@ -316,15 +216,8 @@ namespace CF7Launcher.Tests.Save
             inbox["batches"] = new JObject();   // v1 empty-object: AS2's problem, not C#'s
             inbox["supplyKeys"] = new JObject();
 
-            var locator = new StubLocator { Result = FAKE_SOL };
-            var archive = new StubArchive();
-            var parser = new StubParser { Data = so };
-            var writer = new StubShadowWriter();
-
-            SolResolveResult r = Resolver(locator, archive, parser, writer).Resolve(SLOT, SWF);
-
-            Assert.Equal(DecisionKind.Snapshot, r.Kind);
-            JObject resolvedInbox = r.Snapshot["ext"]["rewardInbox"] as JObject;
+            Assert.True(SaveMigrator.TryNormalizeFlushed(so));
+            JObject resolvedInbox = so["test"]["ext"]["rewardInbox"] as JObject;
             Assert.IsType<JObject>(resolvedInbox["batches"]);
             Assert.IsType<JObject>(resolvedInbox["supplyKeys"]);
             Assert.Equal(1, resolvedInbox.Value<int>("v"));

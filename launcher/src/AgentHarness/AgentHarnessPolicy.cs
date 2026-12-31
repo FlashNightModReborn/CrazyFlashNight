@@ -19,7 +19,7 @@ namespace CF7Launcher.AgentHarness
     internal sealed class AgentHarnessPolicy : IDisposable
     {
         private static readonly Regex AgentSlotRegex = new(
-            @"^cf7_agent_[A-Za-z0-9_-]{1,64}$",
+            @"\Acf7_agent_[A-Za-z0-9_-]{1,64}\z",
             RegexOptions.Compiled);
 
         private static readonly Regex PipeNameRegex = new(

@@ -16,7 +16,7 @@ namespace CF7Launcher.Tasks
         private static bool Opaque(JToken value)=>value?.Type==JTokenType.String && SettingsCanonical.IsOpaque((string)value);
         private static bool Digest(JToken value)=>value?.Type==JTokenType.String && SettingsCanonical.IsDigest((string)value);
         private static bool Null(JToken value)=>value?.Type==JTokenType.Null;
-        private static bool Confirmation(JToken value)=>Enum(value,"none","flush_true","cold_read_exact","cold_read_current");
+        private static bool Confirmation(JToken value)=>Enum(value,"none","archive_confirmed","cold_read_current");
         internal static bool TryParse(JObject input,string operation,out SettingsV2Response result)
             =>TryParse(input,operation,out result,out _);
         internal static bool TryParse(JObject input,string operation,out SettingsV2Response result,out string error)

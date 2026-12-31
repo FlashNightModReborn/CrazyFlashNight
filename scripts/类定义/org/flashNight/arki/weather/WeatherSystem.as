@@ -57,6 +57,7 @@ class org.flashNight.arki.weather.WeatherSystem {
     public var pauseDayNightCycle:Boolean;
     // 场景临时冻结覆盖层（如李突袭房间），不进入设置权威或存档。
     public var sceneClockHold:Boolean;
+    private var _exitClockHold:Boolean = false;
     public var timeMultiplierStartLevel:Number;
     public var currentTime:Number;
     public var currentFrame:Number;
@@ -260,10 +261,14 @@ class org.flashNight.arki.weather.WeatherSystem {
 
     // ==================== 核心方法 ====================
 
-    /**
-     * 获取当前游戏内时间（0-24 小时制）。
-     * @return 当前时间（浮点数）
-     */
+    /** 面板、定格记录和存档按同一显示分钟取整。 */
+    public static function minuteOfDay(time:Number):Number {
+        if (typeof time != "number" || !isFinite(time)) return -1;
+        // AS2 双精度下 123 / 60 * 60 可能是 122.99999999999999。
+        var minutes:Number = Math.floor(time * 60 + 0.000000001) % 1440;
+        return minutes < 0 ? minutes + 1440 : minutes;
+    }
+
     /** 睡眠只设定运行态时刻；同步帧基准，避免刷新时补上旧时间差。 */
     public function setSleepTime(targetMinutes:Number):Boolean {
         var frameCount:Number = _root.帧计时器.当前帧数;
@@ -280,16 +285,23 @@ class org.flashNight.arki.weather.WeatherSystem {
         return true;
     }
 
-    /** 时钟是否停走：玩家偏好冻结 ∨ 场景覆盖冻结。 */
     public function isClockFrozen():Boolean {
-        return this.pauseDayNightCycle === true || this.sceneClockHold === true;
+        return this.pauseDayNightCycle === true || this.sceneClockHold === true || this._exitClockHold === true;
+    }
+
+    /** 系统帧在暂停中仍推进。退出等待只停这段时间，不改玩家偏好、场景或存档。 */
+    public function setExitClockHold(value:Boolean):Void {
+        if (value === this._exitClockHold) return;
+        // 按旧状态结算。解除时仍处于停走状态，只对齐帧基准，不补算等待时间。
+        this.getCurrentTime();
+        this._exitClockHold = value;
     }
 
     /** 停走或关闭期间也推进帧基准；解冻、重开时不再把期间帧数一次补算。 */
     public function getCurrentTime():Number {
         var frameCount:Number = _root.帧计时器.当前帧数;
         var validFrame:Boolean = typeof frameCount == "number" && isFinite(frameCount);
-        if (!this.enableDayNightCycle || this.pauseDayNightCycle === true || this.sceneClockHold === true) {
+        if (!this.enableDayNightCycle || this.isClockFrozen()) {
             if (validFrame) this.currentFrame = frameCount;
             return this.enableDayNightCycle ? this.currentTime : 7;
         }
@@ -349,11 +361,11 @@ class org.flashNight.arki.weather.WeatherSystem {
         if (this.enableDayNightCycle !== true || this.pauseDayNightCycle !== true) return;
         var ext:Object = _root._saveExt;
         if (ext == undefined || typeof ext != "object") ext = _root._saveExt = {};
-        var minutes:Number = Math.floor(this.currentTime * 60 + 0.5) % 1440;
-        if (isNaN(minutes) || minutes < 0) return;
-        var prevFlow:Number = ext.dayNight.v === 1 ? _validMinute(ext.dayNight.flowMinutes) : -1;
-        var next:Object = {v:1, frozenMinutes:minutes};
-        if (prevFlow >= 0) next.flowMinutes = prevFlow;
+        var minutes:Number = minuteOfDay(this.currentTime);
+        if (minutes < 0) return;
+        if (ext.dayNight != null && ext.dayNight.v !== 1) return;
+        var next:Object = ext.dayNight == null ? {v:1} : org.flashNight.gesh.object.PersistedSnapshot.cloneData(ext.dayNight);
+        next.frozenMinutes = minutes;
         ext.dayNight = next;
     }
 
@@ -362,8 +374,9 @@ class org.flashNight.arki.weather.WeatherSystem {
      * 恒昼模式保留已有记录；帧计时器不可用时沿用 currentTime。
      */
     public function exportClockExt(existing:Object):Object {
-        var next:Object = {v:1};
-        var hasAny:Boolean = false;
+        if (existing != null && existing.v !== 1) return org.flashNight.gesh.object.PersistedSnapshot.cloneData(existing);
+        var next:Object = existing == null ? {v:1} : org.flashNight.gesh.object.PersistedSnapshot.cloneData(existing);
+        var hasAny:Boolean = existing != null;
         if (existing != undefined && existing.v === 1) {
             var oldFrozen:Number = _validMinute(existing.frozenMinutes);
             var oldFlow:Number = _validMinute(existing.flowMinutes);
@@ -380,8 +393,7 @@ class org.flashNight.arki.weather.WeatherSystem {
                 }
             }
             if (typeof time == "number" && !isNaN(time) && isFinite(time)) {
-                var minutes:Number = Math.floor(time * 60) % 1440;
-                if (minutes < 0) minutes += 1440;
+                var minutes:Number = minuteOfDay(time);
                 next.flowMinutes = minutes;
                 if (this.pauseDayNightCycle === true) next.frozenMinutes = minutes;
                 hasAny = true;

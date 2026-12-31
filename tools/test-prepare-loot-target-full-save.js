@@ -10,6 +10,8 @@ const os = require("os");
 const path = require("path");
 const LegacyHttpAuth = require("./lib/legacy-http-auth");
 const Tool = require("./prepare-loot-target-full-save.js");
+const snapshotFixture = require("./workbench-live-e2e/lib/json-checkpoint-fixture");
+const boundJson = (slot, data) => snapshotFixture(slot, data).raw.toString("utf8");
 
 let checks = 0;
 function equal(actual, expected, message) { assert.deepStrictEqual(actual, expected, message); checks += 1; }
@@ -25,7 +27,7 @@ async function rejectedAsync(callback, code) {
 function listen(server) {
   return new Promise((resolve, reject) => {
     server.once("error", reject);
-    server.listen(0, () => resolve(server.address().port));
+    server.listen(0, "localhost", () => resolve(server.address().port));
   });
 }
 function close(server) {
@@ -49,45 +51,88 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), "cf7-loot-target-full-"));
 (async () => {
 try {
   const saves = path.join(root, "saves");
-  fs.mkdirSync(saves, { recursive: true });
-  const seedPath = path.join(saves, "crazyflasher7_saves.json");
+  const roles = require("./cf7-agent/lib/harness-save-files").slotsRoot(root);
+  fs.mkdirSync(roles, { recursive: true });
+  const seedPath = path.join(roles, "crazyflasher7_saves.json");
   const seed = fixtureSave({
     "1": { name: "测试步枪", value: { level: 3, mods: ["测试配件"] }, lastUpdate: 101 },
     "7": { name: "抗生素", value: 12, lastUpdate: 103 },
     "48": { name: "测试弹药", value: 20, lastUpdate: 102 },
   });
-  const seedRaw = JSON.stringify(seed);
+  const lastRun = "bookrun_" + "1".repeat(24);
+  seed.ext = { bookshelf: { lastRun, history: [{ runId: lastRun, outcome: "victory" }] }, future: { note: "retain" } };
+  const seedRaw = boundJson("crazyflasher7_saves", seed);
   fs.writeFileSync(seedPath, seedRaw, "utf8");
 
   const slot = Tool.DEFAULT_TARGET_SLOT;
   const targetPath = path.join(saves, slot + ".json");
-  const tombstone = path.join(saves, slot + ".tombstone");
-  fs.writeFileSync(targetPath, JSON.stringify(fixtureSave({ "0": { name: "旧物品", value: 1 } })), "utf8");
+  const preexisting = slot + "_used";
+  const previousPath = path.join(saves, preexisting + ".json");
+  const tombstone = path.join(saves, preexisting + ".tombstone");
+  const previous = JSON.stringify(fixtureSave({ "0": { name: "旧物品", value: 1 } }));
+  fs.writeFileSync(previousPath, previous, "utf8");
   fs.writeFileSync(tombstone, "deleted", "utf8");
   const shared = path.join(root, "fake-shared");
-  const ownedSol = path.join(shared, "hash-a", Tool.solOwnershipSuffix(root, slot));
+  const ownedSol = path.join(shared, "hash-a", Tool.solOwnershipSuffix(root, preexisting));
   fs.mkdirSync(path.dirname(ownedSol), { recursive: true });
   fs.writeFileSync(ownedSol, Buffer.from([1, 2, 3]));
   const foreignSol = path.join(shared, "hash-b", "localhost", "other", "CRAZYFLASHER7MercenaryEmpire.swf", slot + ".sol");
   fs.mkdirSync(path.dirname(foreignSol), { recursive: true });
   fs.writeFileSync(foreignSol, Buffer.from([4, 5, 6]));
 
-  const backupDir = path.join(root, "backups");
+  const args = { seedSlot: "crazyflasher7_saves", slot };
+  const prepare = (key, source = args.seedSlot) => Tool.prepareTarget(root, { slot: key, seedSlot: source }, { sharedObjectsRoot: shared });
+  rejected(() => prepare(preexisting), "target_legacy_exists");
+  equal(fs.readFileSync(previousPath, "utf8"), previous, "existing JSON preserved");
+  equal(fs.readFileSync(tombstone, "utf8"), "deleted", "deletion marker preserved");
+  equal([...fs.readFileSync(ownedSol)], [1, 2, 3], "old SOL preserved");
+  const peer = path.join(root, "tmp", "swf2es-dev", "profile");
+  for (const [kind, location] of [
+    ["peer", path.join(peer, "saves", slot + "_peer.json")],
+    ["retired", path.join(saves, slot + "_retired.tombstone")],
+    ["history", path.join(roles, ".history", slot + "_history", "prior.json")],
+    ["handoff", path.join(saves, ".runtime-handoff", slot + "_handoff", "state.json")],
+    ["ledger", path.join(root, "tmp", "agent-harness", "clones", slot + "_ledger.jsonl")],
+  ]) {
+    fs.mkdirSync(path.dirname(location), { recursive: true });
+    fs.writeFileSync(location, "preserve");
+    rejected(() => prepare(slot + "_" + kind), "target_publish_failed");
+    equal(fs.readFileSync(location, "utf8"), "preserve", kind + " unchanged");
+    ok(!fs.existsSync(path.join(saves, slot + "_" + kind + ".json")), kind + " blocks a new seed");
+  }
+  const alternate = path.join(peer, "SharedObjects", "SWF2ES71", Tool.solOwnershipSuffix(root, slot + "_es").replace(".swf", ".exe"));
+  fs.mkdirSync(path.dirname(alternate), { recursive: true });
+  fs.writeFileSync(alternate, "preserve");
+  rejected(() => prepare(slot + "_es"), "target_legacy_exists");
+  equal(fs.readFileSync(alternate,"utf8"), "preserve", "legacy player copy preserved");
+  const invalidSeed = (key, raw, error) => {
+    const file = path.join(raw.includes('"_store"') ? roles : saves, key + ".json");
+    fs.writeFileSync(file, raw);
+    rejected(() => prepare(slot + "_bad", key), error);
+    equal(fs.readFileSync(file, "utf8"), raw, "unusable seed preserved");
+    ok(!fs.existsSync(path.join(saves, slot + "_bad.json")), "bad seed produced no clone");
+  };
+  invalidSeed("wrong_slot", seedRaw, "invalid_seed_json");
+  invalidSeed("drift", boundJson("drift", seed).replace("retain", "change"), "invalid_seed_json");
+  invalidSeed("active", JSON.stringify({...seed, ext:{bookshelf:{active:{slot:lastRun}}}}), "unsafe_seed");
+  invalidSeed("unresolved", JSON.stringify({...seed, ext:{bookshelf:{lastRun}}}), "unsafe_seed");
   const prepared = Tool.prepareTarget(root, { seedSlot: "crazyflasher7_saves", slot }, {
-    backupDir, sharedObjectsRoot: shared, nowMs: 1700000000000, now: new Date("2026-07-19T12:34:56Z"),
+    sharedObjectsRoot: shared, nowMs: 1700000000000, now: new Date("2026-07-19T12:34:56Z"),
   });
-  equal(fs.readFileSync(seedPath, "utf8"), seedRaw, "seed shadow remains byte-for-byte untouched");
+  equal(fs.readFileSync(seedPath, "utf8"), seedRaw, "read-only JSON seed remains byte-for-byte untouched");
   equal(prepared.before.occupied, [1, 7, 48], "occupied slots are read dynamically before filling");
   equal(prepared.after.occupied, Array.from({ length: 50 }, (_, index) => index), "all 50 target slots are occupied");
   equal(prepared.insertedSlots.length, 47, "only empty slots are filled");
   ok(Object.values(prepared.assertions).every(Boolean), "all preparation assertions hold");
-  equal(prepared.backups.length, 3, "JSON, tombstone, and exact-owned SOL are backed up");
-  ok(!fs.existsSync(ownedSol), "owned stale SOL is removed after verbatim backup");
+  rejected(() => prepare(slot), "target_publish_failed");
   ok(fs.existsSync(foreignSol), "foreign-installation SOL is never touched");
-  ok(!fs.existsSync(tombstone), "target tombstone is removed after backup");
   const targetRaw = fs.readFileSync(targetPath, "utf8");
   equal(targetRaw, JSON.stringify(JSON.parse(targetRaw)), "target JSON is minified UTF-8 JSON");
   const target = JSON.parse(targetRaw);
+  ok(!Object.hasOwn(target, "_store"), "a clone does not copy a source binding");
+  ok(!Object.hasOwn(target.ext.bookshelf, "lastRun"), "a clone cannot retire the source's run");
+  equal(target.ext.future, seed.ext.future, "unrelated extensions preserved");
+  rejected(() => Tool.verifyPreparedContent(root, slot, shared), "unbound_target");
   ok(target.inventory["背包"]["0"] !== seed.inventory["背包"]["1"], "inserted entry is a deep clone, not the seed object");
   equal(target.inventory["背包"]["0"].lastUpdate, 1700000000001, "inserted item gets an independent lastUpdate");
   const verification = Tool.verifyPreparedTarget(root, slot, shared);
@@ -104,7 +149,6 @@ try {
     slot: rewardFixtureSlot,
     fixture: Tool.REWARD_ROOT_ACCEPTANCE_FIXTURE,
   }, {
-    backupDir: path.join(root, "reward-fixture-backups"),
     sharedObjectsRoot: shared,
     nowMs: 1700000100000,
     now: new Date("2026-07-19T12:36:36Z"),
@@ -139,14 +183,30 @@ try {
   ok(Object.values(rewardVerification.assertions).every(Boolean), "strict verification accepts the exact reward-root fixture before launch");
   equal(fs.readFileSync(seedPath, "utf8"), seedRaw, "reward-root preparation also leaves the seed byte-for-byte untouched");
 
-  fs.writeFileSync(ownedSol, Buffer.from([7, 8, 9]));
+  const changed = targetRaw.replace("retain", "change");
+  fs.writeFileSync(targetPath, changed);
+  rejected(() => Tool.verifyPreparedTarget(root, slot, shared), "invalid_target_json");
+  fs.writeFileSync(targetPath, targetRaw);
+  const collision = path.join(shared, "hash-a", Tool.solOwnershipSuffix(root,slot));
+  fs.writeFileSync(collision, Buffer.from([7, 8, 9]));
   rejected(() => Tool.verifyPreparedTarget(root, slot, shared), "target_verification_failed");
+  const boundPath = path.join(roles, slot + ".json");
+  const imported = snapshotFixture.imported(slot, Buffer.from(targetRaw), target);
+  const originals = path.join(roles, ".legacy-originals", slot);
+  fs.mkdirSync(originals,{recursive:true});
+  for (const [name, bytes] of imported.originals) fs.writeFileSync(path.join(originals, name), bytes);
+  fs.writeFileSync(boundPath, imported.raw);
+  rejected(() => Tool.verifyPreparedTarget(root, slot, shared), "invalid_target_json");
   const postLaunchVerification = Tool.verifyPreparedContent(root, slot, shared);
-  equal(postLaunchVerification.verificationScope, "shadow-content-only", "post-launch mode declares its limited verification scope");
-  equal(postLaunchVerification.observations.targetSolAbsent, false, "post-launch mode reports the generated SOL without rejecting it");
+  equal(postLaunchVerification.verificationScope, "json-content-only", "post-launch mode declares its limited verification scope");
+  equal(postLaunchVerification.observations.targetSolAbsent, false, "post-launch mode reports the legacy SOL without rejecting it");
   equal(postLaunchVerification.runtimeSolContentInspected, false, "content-only mode never implies that runtime SOL content was inspected");
   ok(!Object.prototype.hasOwnProperty.call(postLaunchVerification.assertions, "targetSolAbsent"), "SOL absence is not a required content-only assertion");
-  ok(Object.values(postLaunchVerification.assertions).every(Boolean), "content-only assertions remain green after a legitimate runtime SOL appears");
+  ok(Object.values(postLaunchVerification.assertions).every(Boolean), "content-only mode checks the bound JSON");
+  equal(postLaunchVerification.binding.slot, slot, "same slot binding");
+  fs.writeFileSync(boundPath, imported.raw.toString("utf8").replace("retain","change"));
+  equal(fs.readFileSync(targetPath, "utf8"), targetRaw, "original seed stays unchanged after import");
+  rejected(() => Tool.verifyPreparedContent(root, slot, shared), "invalid_target_json");
 
   equal(Tool.parseArgs(["--verify-content-only"]).verifyContentOnly, true, "content-only CLI mode parses explicitly");
   equal(Tool.parseArgs(["--fixture", Tool.REWARD_ROOT_ACCEPTANCE_FIXTURE]).fixture,
@@ -155,6 +215,8 @@ try {
 
   rejected(() => Tool.assertSafeArgs({ seedSlot: "crazyflasher7_saves", slot: "crazyflasher7_saves2" }), "unsafe_target_slot");
   rejected(() => Tool.assertSafeArgs({ seedSlot: slot, slot }), "seed_equals_target");
+  rejected(() => Tool.assertSafeArgs({ seedSlot: slot.toUpperCase(), slot }), "seed_equals_target");
+  rejected(() => prepare("crazyflasher7_saves2"), "unsafe_target_slot");
   rejected(() => Tool.assertSafeArgs({ seedSlot: "crazyflasher7_saves", slot, fixture: "unknown" }), "unsupported_fixture");
   rejected(() => Tool.assertTargetSlotNotInUse({ save: { slot }, saveRuntime: { savePath: "another" } }, slot), "target_slot_in_use");
   rejected(() => Tool.assertTargetSlotNotInUse({ save: { slot: slot.toUpperCase() } }, slot, root), "target_slot_in_use");
@@ -252,7 +314,7 @@ try {
     "0": { name: "测试步枪", value: { level: 1 } },
   })), "utf8");
   rejected(() => Tool.prepareTarget(root, { seedSlot: "seed_without_antibiotic", slot: "cf7_agent_missing_antibiotic" }, {
-    backupDir: path.join(root, "missing-antibiotic-backups"), sharedObjectsRoot: shared,
+    sharedObjectsRoot: shared,
   }), "antibiotic_stack_missing");
   rejected(() => Tool.assertExactScenario(fixtureSave({
     "0": { name: "加强抗生素药剂", value: 1 },

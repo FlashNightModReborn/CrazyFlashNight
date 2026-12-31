@@ -139,13 +139,8 @@ _root.gameCommands["openTabletWeb"] = function():Void {
 // 兼容旧命令名，同时让平板入口统一使用当前面板。
 _root.gameCommands["toggleTablet"] = _root.gameCommands["openTabletWeb"];
 
-_root.gameCommands["safeExit"] = function() {
-    // 安全退出界面已迁移到 Launcher Web 侧
-    // 只触发存盘，sv:1/sv:2/sv:3 分别通知存盘中/成功/失败
-    _root.仓库标志 = 0;
-    _root.存盘标志 = 0;
-    // R1 步骤 8：safeExit transition barrier，Host 只认本轮 sv:1→sv:2 成功门
-    _root.存档系统.flushBeforeTransition("safe_exit");
+_root.gameCommands["safeExit"] = function(params:Object):Void {
+    org.flashNight.neur.Server.SaveManager.getInstance().safeExit(params);
 };
 
 _root.gameCommands["openTaskMap"] = function() {

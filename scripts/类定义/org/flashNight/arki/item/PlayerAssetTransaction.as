@@ -38,7 +38,6 @@ class org.flashNight.arki.item.PlayerAssetTransaction {
             effectIndex:{},
             authorityWriteObserved:false,
             strongSaveRequested:false,
-            strongSaveFlushed:false,
             recoverDispatch:EventBus.getInstance().createDispatchRecoveryToken(),
             startedAt:nowMilliseconds()
         };
@@ -48,7 +47,7 @@ class org.flashNight.arki.item.PlayerAssetTransaction {
 
     /** 未决奖励候选不能占用普通回执栈；资产写互斥由保存候选持有。 */
     public static function parkForDurable(transaction:Object):Boolean {
-        if (!isTopOpen(transaction)) return false;
+        if (transaction == null || !canCapture(transaction)) return false;
         _stack.pop();
         transaction.state = "durable_pending";
         return true;
@@ -63,6 +62,12 @@ class org.flashNight.arki.item.PlayerAssetTransaction {
         // 升级的强存盘要求已经包含在同一个完整候选中，不得再写第二次。
         transaction.strongSaveRequested = false;
         settleAfterException(transaction, committed);
+    }
+
+    /** 只允许无事务的普通快照，或由唯一外层事务自己提交的最终镜像。 */
+    public static function canCapture(transaction:Object):Boolean {
+        if (transaction == null) return _stack.length == 0;
+        return _stack.length == 1 && isTopOpen(transaction);
     }
 
     public static function current():Object {
@@ -87,14 +92,17 @@ class org.flashNight.arki.item.PlayerAssetTransaction {
      * 再写入并读回确认；任一失败都必须发生在玩家资产首写之前。
      */
     public static function markDirtyRequired(saveOwner:Object):Void {
+        if (org.flashNight.neur.Server.SaveManager.getInstance().assetWritesBlocked())
+            throw new Error("save_pending");
         if (!org.flashNight.neur.Server.SaveManager.getInstance().settingsWriteAllowed()) throw new Error("settings_recovery_required");
         if (saveOwner == undefined || saveOwner == null) {
             throw new Error("player_asset_save_owner_missing");
         }
-        saveOwner.dirtyMark = true;
-        if (saveOwner.dirtyMark !== true) {
+        if (!org.flashNight.neur.Server.SaveManager.markDirtyForOwner(saveOwner)) {
             throw new Error("player_asset_dirty_mark_failed");
         }
+        if (!org.flashNight.neur.Server.SaveManager.getInstance().settingsWriteAllowed()
+                || saveOwner !== _root.存档系统) throw new Error("player_asset_save_owner_changed");
     }
 
     /**
@@ -193,35 +201,14 @@ class org.flashNight.arki.item.PlayerAssetTransaction {
         }
     }
 
-    /**
-     * 请求一次升级后的强制存盘。显式资产事务存在时只记录请求，由最外层
-     * commit 在领域状态已经完成后执行；无事务时保持旧行为，立即强制存盘。
-     */
+    /** 根事务结束立即申请完整保存。回执只报告资产变更，持久结果由需要确认的调用方等待。 */
     public static function requestStrongSave():Void {
         var transaction:Object = current();
         if (transaction != null && transaction.state == "open") {
             transaction.strongSaveRequested = true;
             return;
         }
-        performStrongSave();
-    }
-
-    /**
-     * 显式 durable fence：立即执行一次强制存盘并只返回真实 durable 结果。
-     *
-     * 需要在回执发布之前确认 durable 的命令车道（K 店 checkout/claim）在所有权威写
-     * 完成、commit 之前调用；false 与异常都按未 durable 处理，由调用方 exact restore
-     * 或 preserve。与 requestStrongSave 不同，本方法不经事务的延迟请求队列，调用方
-     * 因此能在发布成功 receipt 之前否决命令 finality（存盘风暴止血专项 A①）。
-     */
-    public static function flushStrongSaveNow():Boolean {
-        try {
-            return performStrongSave() === true;
-        } catch (flushError) {
-            trace("[PlayerAssetTransaction] explicit strong save fence failed: "
-                + flushError);
-            return false;
-        }
+        requestAssetSave();
     }
 
     private static function addSignedCurrency(transaction:Object, kind:String,
@@ -261,14 +248,8 @@ class org.flashNight.arki.item.PlayerAssetTransaction {
 
         var receipt:Object = detachedReceipt(transaction);
         if (transaction.strongSaveRequested === true) {
-            // false 表示 SaveManager 保留 dirty 等待后续重试；资产仍已在内存提交，
-            // 所以回执照常发布，但不得把尝试误标成 durable success。
-            try {
-                transaction.strongSaveFlushed = performStrongSave();
-            } catch (strongSaveError) {
-                transaction.strongSaveFlushed = false;
-                trace("[PlayerAssetTransaction] strong save failed: " + strongSaveError);
-            }
+            transaction.strongSaveRequested = false;
+            requestAssetSave();
         }
         _lastCommittedReceipt = receipt;
         publish(receipt);
@@ -454,13 +435,11 @@ class org.flashNight.arki.item.PlayerAssetTransaction {
         }
     }
 
-    private static function performStrongSave():Boolean {
-        if (_testStrongSaveSink != null) {
-            return _testStrongSaveSink() === true;
-        }
-        // R1 步骤 9：durable fence 内核换 flushDurableNow；true 仍仅代表本地 SOL flush true
-        if (_root.存档系统 != null && typeof _root.存档系统.flushDurableNow == "function") return _root.存档系统.flushDurableNow("asset_tx.commit") === true;
-        return false;
+    private static function requestAssetSave():Void {
+        try {
+            if (_testStrongSaveSink != null) _testStrongSaveSink();
+            else org.flashNight.neur.Server.SaveManager.getInstance().requestSave("asset_tx.commit", true);
+        } catch (saveError) { trace("[PlayerAssetTransaction] save request failed: " + saveError); }
     }
 
     private static function normalizeContext(context:Object):Object {

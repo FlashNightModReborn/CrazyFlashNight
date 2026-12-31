@@ -31,6 +31,7 @@
     }
 
     var WRITE_ERRORS = {
+        commit_pending:true,
         client_timeout:true,
         not_sent:true,
         disconnected:true,
@@ -120,6 +121,7 @@
                     && data.panel === 'workbench' && data.domain === 'item_use'
                     && data.cmd === entry.cmd && data.callId === entry.callId
                     && data.panelInstanceId === session.panelInstanceId
+                    && (data.sessionGeneration === undefined || data.sessionGeneration === session.sessionGeneration)
                     && typeof data.success === 'boolean';
             },
             createSynthetic:function(context) {
@@ -137,6 +139,9 @@
     function Controller(options) {
         options = options || {};
         this._mux = options.mux || createMux(options);
+        this._setTimer = options.setTimer || function(fn, ms) { return setTimeout(fn, ms); };
+        this._clearTimer = options.clearTimer || function(id) { clearTimeout(id); };
+        this._stashTimer = null;
         this._onState = typeof options.onState === 'function'
             ? options.onState : function() {};
         this._onSettled = typeof options.onSettled === 'function'
@@ -166,6 +171,7 @@
         if (this._panelInstanceId === panelInstanceId
                 && this._sessionGeneration === sessionGeneration
                 && this._state !== 'closed') return true;
+        this._cancelStashRetry();
         this._mux.closeSession();
         this._panelInstanceId = panelInstanceId;
         this._sessionGeneration = sessionGeneration;
@@ -238,7 +244,10 @@
     Controller.prototype._settleWrite = function(response) {
         var pending = this._pending;
         if (!pending) return;
-        if (isAmbiguous(response)) {
+        if (response && response.error === 'reconcile_required' && response.recovery
+                && response.recovery.operationId !== pending.operationId && this._adoptStash(response.recovery, pending)) return;
+        if (isAmbiguous(response) || pending.v === 2 && response && response.success === true
+                && (response.operationId !== pending.operationId || !response.data || response.data.success !== true)) {
             this._state = 'needs_reconcile';
             this._emit('write_unknown');
             this.reconcile();
@@ -295,6 +304,7 @@
     Controller.prototype.cooldownLanes = function() { return this._cooldownLanes; };
     Controller.prototype.close = function() {
         if (this._destroyed) return false;
+        this._cancelStashRetry();
         this._mux.closeSession();
         this._panelInstanceId = '';
         this._sessionGeneration = null;

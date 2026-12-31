@@ -22,7 +22,7 @@ _root.开宠物格子 = function(){
 	_root.宠物领养限制 += 1;
 	_root.宠物信息.push([]);
 	// Plan A audit: 开宠物格子 写 宠物领养限制 + 宠物信息，必须标脏
-	_root.存档系统.dirtyMark = true;
+	org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
 }
 
 _root.加载宠物 = function(地点X, 地点Y){
@@ -50,13 +50,13 @@ _root.加载宠物 = function(地点X, 地点Y){
 				if(_root.战宠UI函数.设置宠物出战(i, true, 地点X, 地点Y) !== true){
 					// 存档宣称出战、运行态却未创建成功时，以可恢复的休息态闭环；
 					// 否则后续退场按钮找不到 mc，又会把 flag 回滚为 1，形成永久假出战。
-					_root.存档系统.dirtyMark = true;
+					org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
 					当前宠物信息[4] = 0;
 					出战谓词改变=true;
 					全部加载 = false;
 				}
 			}else{
-				_root.存档系统.dirtyMark = true;
+				org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
 				当前宠物信息[4] = 0;
 				出战谓词改变=true;
 				全部加载 = false;
@@ -307,7 +307,7 @@ _root.战宠UI函数.创建宠物单位 = function(id:Number, 地点X:Number, �
 	}else{
 		// 旧档曾把 [5] 留成 number；先进入存档队列再正规化，避免向 primitive
 		// 静默写属性后由 readiness 拒绝，导致“存档出战但场景无单位”。
-		_root.存档系统.dirtyMark = true;
+		org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
 		当前宠物信息[5] = {};
 		宠物属性 = 当前宠物信息[5];
 	}
@@ -438,7 +438,7 @@ _root.战宠UI函数.尝试切换宠物出战状态 = function(id:Number, 是否
 	var 原状态 = 当前宠物信息[4];
 	// 这是旧 Flash UI 的持久化写入口；先确认存档队列可用，再做同步 provisional
 	// 写与场景操作。失败即使回滚也允许多一次 save，不能留下未标脏的成功切换。
-	_root.存档系统.dirtyMark = true;
+	org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
 	当前宠物信息[4] = 是否出战 ? 1 : 0;
 	var success:Boolean = _root.战宠UI函数.设置宠物出战(id, 是否出战, 地点X, 地点Y);
 	if(!success) 当前宠物信息[4] = 原状态;
@@ -516,7 +516,7 @@ _root.宠物减体力 = function(){
 		if(Number(当前宠物信息[2]) <= 0) continue;
 		if(!已标记体力存档){
 			// 场景载入是低频路径；在第一笔真实体力写前一次性进入存档队列。
-			_root.存档系统.dirtyMark = true;
+			org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
 			已标记体力存档 = true;
 		}
 		当前宠物信息[2] -= 2;
@@ -542,12 +542,6 @@ _root.删除场景宠物 = function():Boolean{
 	return 全部移除;
 }
 
-// 读取/存盘战宠已折入 SaveManager.loadAll() / saveAll()
-// 保留空壳防止外部调用报错
-_root.读取本地存盘战宠 = function(){};
-_root.本地存盘战宠 = function(){};
-
 _root.最大宠物格子数 = 80;
 _root.最大宠物出战数 = 5;
 _root.宠物信息 = [];
-_root.读取本地存盘战宠();

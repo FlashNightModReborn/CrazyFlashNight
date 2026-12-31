@@ -19,14 +19,14 @@ namespace CF7Launcher.Save
             ("melee", "刀"), ("grenade", "手雷")
         };
 
-        internal static JObject ReadArchiveFields(string jsonPath, string slot, bool hasShadow, ArchiveTask archive)
-            => ReadShadowFields(jsonPath, slot, archive, archiveListHasShadow: hasShadow);
+        internal static JObject ReadArchiveFields(string jsonPath, string slot, bool hasJson, JObject preview)
+            => ReadFields(jsonPath, slot, null, hasJson, preview);
 
-        internal static JObject ReadProfile(
-            string savesDir, string slot, string resolvedDisplayName, string lastPlayedIso, ArchiveTask archive)
+        internal static JObject ReadProfile(ArchiveTask archive, string slot, string resolvedDisplayName)
         {
-            string jsonPath = Path.Combine(savesDir, slot + ".json");
-            var fields = ReadShadowFields(jsonPath, slot, archive);
+            string jsonPath = Path.Combine(archive.SavesDir, slot + ".json");
+            var fields = ReadFields(jsonPath, slot, archive);
+            if (fields == null) return null;
             var appearance = fields.Value<bool>("corrupt") ? null : fields["appearance"] as JObject;
             if (appearance != null)
                 appearance["equipment"] ??= new JObject();
@@ -41,50 +41,52 @@ namespace CF7Launcher.Save
                 ["difficulty"] = fields["difficulty"],
                 ["gender"] = fields["gender"],
                 ["corrupt"] = fields["corrupt"],
-                ["hasShadow"] = fields["hasShadow"],
+                ["hasJson"] = fields["hasJson"],
                 ["size"] = fields["size"],
                 ["lastModified"] = fields["lastModified"],
-                ["lastPlayed"] = lastPlayedIso,
                 ["appearance"] = appearance
             };
         }
 
-        private static JObject ReadShadowFields(string jsonPath, string slot, ArchiveTask archive, bool? archiveListHasShadow = null)
+        private static JObject ReadFields(string jsonPath, string slot, ArchiveTask archive, bool? archiveListHasJson = null, JObject preview = null)
         {
-            bool archiveList = archiveListHasShadow.HasValue;
-            string peer = archive.Handoff?.Preview(slot);
-            if (peer != null) jsonPath = peer;
-            bool hasShadow = peer != null || (archiveListHasShadow ?? true);
+            bool archiveList = archiveListHasJson.HasValue;
+            bool hasJson = archiveListHasJson ?? File.Exists(jsonPath);
             bool corrupt = false;
             string mainProgress = null, characterName = null, lastModified = null, readError = null;
             long size = 0;
             var fields = new JObject();
 
-            if (hasShadow)
+            if (!archiveList || preview != null)
             {
                 try
                 {
-                    var file = new FileInfo(jsonPath);
-                    size = file.Length;
-                    lastModified = file.LastWriteTimeUtc.ToString("o");
-                    JObject data = peer == null ? null : JObject.Parse(File.ReadAllText(peer));
-                    if (data != null || archive.TryLoadShadowSync(slot, out data, out readError))
+                    if (!archiveList && archive.HasTombstoneFile(slot)) return null;
+                    if (hasJson)
                     {
-                        SaveMigrator.NormalizeResolvedSnapshot(data);
-                        corrupt = !SaveMigrator.ValidateResolvedSnapshot(data);
-                        // The archive retains details from parseable snapshots for its repair UI.
-                        if (!corrupt || archiveList)
-                        {
-                            characterName = DeriveCharacterName(data);
-                            mainProgress = DeriveMainProgress(data);
-                            AddAppearanceFields(fields, data);
-                        }
+                        var file = new FileInfo(jsonPath);
+                        size = file.Length;
+                        lastModified = file.LastWriteTimeUtc.ToString("o");
                     }
-                    else corrupt = true;
+                    if (!archiveList)
+                    {
+                        // One current head determines both deletion and display.
+                        var view = archive.PreviewJsonSlot(slot, includeDeleted: true);
+                        if (view.Current?.Deleted == true) return null;
+                        preview = view.Data;
+                    }
+                    JObject data = preview;
+                    corrupt = SaveCorruptionScanner.Scan(data).Total > 0;
+                    if (!corrupt || archiveList)
+                    {
+                        characterName = DeriveCharacterName(data);
+                        mainProgress = DeriveMainProgress(data);
+                        AddAppearanceFields(fields, data);
+                    }
                 }
                 catch (Exception ex) when (!archiveList && (ex is FileNotFoundException || ex is DirectoryNotFoundException))
                 {
-                    hasShadow = false;
+                    hasJson = false;
                 }
                 catch (Exception ex)
                 {
@@ -101,7 +103,7 @@ namespace CF7Launcher.Save
             fields["lastModified"] = lastModified;
             fields["mainProgress"] = mainProgress;
             fields["characterName"] = characterName;
-            if (!archiveList) fields["hasShadow"] = hasShadow;
+            if (!archiveList) fields["hasJson"] = hasJson;
             return fields;
         }
 

@@ -264,7 +264,7 @@ namespace CF7Launcher.Tasks
                         entry.ReconcileRequest, out JObject receipt)) return false;
                     clean["result"] = receipt;
                 }
-                reconciled = true;
+                reconciled = state != "stale";
             }
             else
             {

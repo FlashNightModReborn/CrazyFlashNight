@@ -38,14 +38,6 @@ namespace CF7Launcher.Guardian
             // Phase D: prewarm 模式下 handshake 已到达但 user 未选槽, held callback 等 StartGame 消费.
             PrewarmHandshakeHeld,
             Embedding,
-            // C2-β: SolResolver 决议 Repairable 时 OnEmbedResult 进入此态. 不武装 timer,
-            // bootstrap_ready 提前到达只 cache 不 transition. 用户在 BootstrapPanel 修复卡片
-            // 上点 apply / force 后, RepairCommandHandler 调 PushRepairResolved → 锁内
-            // SetState(WaitingGameReady) + 如果 _cachedReady 命中立即 TransitionToReady,
-            // 锁外推 task=repair_resolved 给 AS2.
-            //   即便 AS2 端 (旧 asLoader) 不识别 saveDecision="repairable" 即刻 send
-            //   bootstrap_ready, launcher 端这层 gate 也确保用户决策完成前游戏不会进 Ready.
-            RepairPending,
             WaitingGameReady,
             Ready,
             Error,
@@ -86,6 +78,7 @@ namespace CF7Launcher.Guardian
         private readonly Action _readyWiring;
         private readonly Action _hotkeyGuardSpawn;
         private readonly CF7Launcher.Save.SaveResolutionContext _saveCtx;
+        private JsonSaveSnapshot _admittedSnapshot;
         private readonly Action<string> _persistLastPlayedSlot;
         private readonly IFrontdoorBgmLease _frontdoorBgmLease;
 
@@ -134,9 +127,6 @@ namespace CF7Launcher.Guardian
         private static int WAIT_HANDSHAKE_MS => CF7Launcher.Config.DevSwfBackend.Enabled ? 45000 : 8000;     // 连上后 bootstrap_handshake 到达
         private static int WAIT_GAME_READY_MS => CF7Launcher.Config.DevSwfBackend.Enabled ? 45000 : 8000;    // embed 完后 bootstrap_ready 到达
 
-        // 存档决议：Phase C protocol v2。StartGame 锁外解析后设置，HandleBootstrapHandshake 响应读取。
-        // 每次 StartGame 重置；每次 attempt 一份。
-        private CF7Launcher.Save.SolResolveResult _resolvedSave;
         private string _agentRuntimeSaveSignature;
 
         // ==================== Phase D: prewarm / Reset coalescing 字段 ====================
@@ -214,14 +204,11 @@ namespace CF7Launcher.Guardian
         {
             internal string Mode;
             internal string OpenRequestId;
-            internal JObject RebuildSnapshot;
-            internal string RebuildSource;
-            internal string SubmittedCharacterName;
+            internal JsonSaveSnapshot Replacing;
         }
 
         private CharacterCreateOpenContext _characterCreateContext;
         private bool _characterCreateSnapshotReceived;
-        private bool _characterCreatePreparingSubmit;
         private bool _characterCreateDurable;
         private bool _characterCreateDisplayNameCustomized;
         private string _characterCreateDisplayName;
@@ -381,29 +368,16 @@ namespace CF7Launcher.Guardian
 
         internal static string ComputeAgentRuntimeSaveSignature(
             string slot,
-            CF7Launcher.Save.SolResolveResult resolvedSave)
+            JsonSaveSnapshot snapshot)
         {
-            if (string.IsNullOrEmpty(slot)
-                || resolvedSave == null)
-            {
-                return null;
-            }
-
+            if (string.IsNullOrEmpty(slot)) return null;
             var payload = new JObject
             {
                 ["slot"] = slot,
-                ["decision"] =
-                    resolvedSave.WireDecision != null
-                        ? (JToken)resolvedSave.WireDecision
-                        : JValue.CreateNull(),
-                ["source"] =
-                    resolvedSave.Source != null
-                        ? (JToken)resolvedSave.Source
-                        : JValue.CreateNull(),
-                ["snapshot"] =
-                    resolvedSave.Snapshot != null
-                        ? resolvedSave.Snapshot.DeepClone()
-                        : JValue.CreateNull()
+                ["decision"] = snapshot == null ? "empty" : "snapshot",
+                ["saveId"] = snapshot?.SaveId,
+                ["rev"] = snapshot?.Rev,
+                ["snapshot"] = snapshot?.BusinessData()
             };
             JToken canonical =
                 CanonicalizeSaveSignatureToken(payload);
@@ -456,21 +430,21 @@ namespace CF7Launcher.Guardian
                 status["attemptId"] = _currentAttemptId != null ? (JToken)_currentAttemptId : JValue.CreateNull();
                 status["slot"] = _pendingSlot != null ? (JToken)_pendingSlot : JValue.CreateNull();
 
-                if (_resolvedSave != null)
+                bool selected = _pendingSlot != null;
+                bool exists = selected && _admittedSnapshot != null;
+                status["decision"] = !selected ? JValue.CreateNull() : (JToken)(exists ? "snapshot" : "empty");
+                status["kind"] = !selected ? JValue.CreateNull() : (JToken)(exists ? "Snapshot" : "Empty");
+                status["source"] = exists ? (JToken)"json" : JValue.CreateNull();
+                // This is the cold entry, never a claim about the current head
+                // after gameplay saves or a transfer into a book.
+                status["admitted"] = exists ? new JObject
                 {
-                    status["decision"] = _resolvedSave.WireDecision != null ? (JToken)_resolvedSave.WireDecision : JValue.CreateNull();
-                    status["kind"] = _resolvedSave.Kind.ToString();
-                    status["source"] = _resolvedSave.Source != null ? (JToken)_resolvedSave.Source : JValue.CreateNull();
-                    status["corruptDetail"] = _resolvedSave.CorruptDetail != null ? (JToken)_resolvedSave.CorruptDetail : JValue.CreateNull();
-                }
-                else
-                {
-                    status["decision"] = JValue.CreateNull();
-                    status["kind"] = JValue.CreateNull();
-                    status["source"] = JValue.CreateNull();
-                    status["corruptDetail"] = JValue.CreateNull();
-                }
-
+                    ["saveId"] = _admittedSnapshot.SaveId,
+                    ["rev"] = _admittedSnapshot.Rev,
+                    ["commitId"] = _admittedSnapshot.Request.CommitId,
+                    ["digest"] = _admittedSnapshot.Digest
+                } : JValue.CreateNull();
+                status["corruptDetail"] = JValue.CreateNull();
                 return status;
             }
         }
@@ -576,17 +550,22 @@ namespace CF7Launcher.Guardian
             _readyWiring = readyWiring;
             _hotkeyGuardSpawn = hotkeyGuardSpawn;
             _saveCtx = saveCtx;
+            if (saveCtx?.Archive != null)
+            {
+                saveCtx.Archive.MayCreateCharacter = MayCreateCharacter;
+                saveCtx.Archive.CharacterPublished = OnCharacterPublished;
+            }
             _persistLastPlayedSlot = persistLastPlayedSlot;
             _frontdoorBgmLease = frontdoorBgmLease;
             _flashRevealWatchdogMs = CF7Launcher.Config.DevSwfBackend.Enabled ? Math.Max(45000, flashRevealWatchdogMs) : flashRevealWatchdogMs;
 
             // Phase D Step D4: bootstrap_handshake 改 RegisterAsync 以支持 prewarm 模式的 held callback.
             // Async handler: 锁内判 prewarm/legacy 分支 → 锁外 respond() 同步写 socket (respond 本身 gen-bound).
-            _router.RegisterAsync("bootstrap_handshake", HandleBootstrapHandshakeAsync);
+            _router.RegisterAsyncForGeneration("bootstrap_handshake", HandleBootstrapHandshakeAsync);
             _router.RegisterSyncForGeneration("bootstrap_ready", HandleBootstrapReady);
             // Phase 2b-ext: Flash 帧 81 "封面" 发来的 reveal 信号, 清 _revealWaitingFlash
             _router.RegisterSyncForGeneration("bootstrap_reveal_ready", HandleBootstrapRevealReady);
-            _router.RegisterSync("character_create_response", HandleCharacterCreateResponse);
+            _router.RegisterSyncForGeneration("character_create_response", HandleCharacterCreateResponse);
             _router.RegisterSync("scene_initialization_failed", HandleSceneInitializationFailed);
             LogManager.Log("[LaunchFlow] bootstrap_handshake registered (async)");
             LogManager.Log("[LaunchFlow] bootstrap_ready registered");
@@ -609,9 +588,7 @@ namespace CF7Launcher.Guardian
         public void StartGame(string slot) { StartGame(slot, false, false); }
 
         /// <summary>
-        /// Explicit fresh path retained for AgentControl callers. It supplies an
-        /// empty resolution override only; it never deletes SOL, shadow JSON, or
-        /// tombstones. Bootstrap character creation uses OpenCharacterCreate.
+        /// The caller may request a new slot. The archive must still verify vacancy.
         /// </summary>
         public void StartFreshGame(string slot, bool deferJsReveal, bool requireFlashReveal)
         {
@@ -619,7 +596,6 @@ namespace CF7Launcher.Guardian
                 slot,
                 deferJsReveal,
                 requireFlashReveal,
-                SolResolveResult.NewEmpty(),
                 true,
                 null,
                 null);
@@ -628,16 +604,17 @@ namespace CF7Launcher.Guardian
         public void StartGameFromBootstrap(
             string slot,
             bool deferJsReveal,
-            bool requireFlashReveal)
+            bool requireFlashReveal,
+            Action<string> refused = null)
         {
             StartGameInternal(
                 slot,
                 deferJsReveal,
                 requireFlashReveal,
-                null,
                 false,
                 "load",
-                null);
+                null,
+                refused: refused);
         }
 
         /// <summary>
@@ -652,7 +629,6 @@ namespace CF7Launcher.Guardian
                 slot,
                 deferJsReveal,
                 requireFlashReveal,
-                null,
                 false,
                 null,
                 null);
@@ -662,17 +638,11 @@ namespace CF7Launcher.Guardian
             string slot,
             bool deferJsReveal,
             bool requireFlashReveal,
-            SolResolveResult resolvedOverride,
-            bool useResolvedOverride,
+            bool fresh,
             string frontdoorMode,
             CharacterCreateOpenContext characterCreateContext,
-            bool settingsRecoveryChecked=false)
-            => StartWithRecoveryCommand(slot, deferJsReveal, requireFlashReveal, resolvedOverride,
-                useResolvedOverride, frontdoorMode, characterCreateContext, settingsRecoveryChecked, null);
-
-        private void StartWithRecoveryCommand(string slot, bool deferJsReveal, bool requireFlashReveal,
-            SolResolveResult resolvedOverride, bool useResolvedOverride, string frontdoorMode,
-            CharacterCreateOpenContext characterCreateContext, bool settingsRecoveryChecked, RecoveryCommand recovery)
+            bool settingsRecoveryChecked=false,
+            Action<string> refused=null)
         {
             LaunchChoice choice;
             lock (_stateLock)
@@ -680,45 +650,38 @@ namespace CF7Launcher.Guardian
                 if (_launchChoice != null || _resolvingChoice != null || !ChoiceAvailableLocked())
                 {
                     LogManager.Log("[LaunchFlow] StartGame ignored before save admission: state=" + _state);
+                    refused?.Invoke("not_idle");
                     return;
                 }
-                _launchChoice = choice = new LaunchChoice { Slot = slot, Recovery = recovery };
+                _launchChoice = choice = new LaunchChoice { Slot = slot, Refused = refused };
             }
-            ContinueGameChoice(choice, slot, deferJsReveal, requireFlashReveal, resolvedOverride,
-                useResolvedOverride, frontdoorMode, characterCreateContext, settingsRecoveryChecked);
+            ContinueGameChoice(choice, slot, deferJsReveal, requireFlashReveal, fresh,
+                frontdoorMode, characterCreateContext, settingsRecoveryChecked);
         }
 
         private void ContinueGameChoice(LaunchChoice choice, string slot,
-            bool deferJsReveal, bool requireFlashReveal, SolResolveResult resolvedOverride,
-            bool useResolvedOverride, string frontdoorMode, CharacterCreateOpenContext characterCreateContext,
+            bool deferJsReveal, bool requireFlashReveal, bool fresh,
+            string frontdoorMode, CharacterCreateOpenContext characterCreateContext,
             bool settingsRecoveryChecked)
         {
-            void Resume() => ContinueGameChoice(choice, slot, deferJsReveal, requireFlashReveal, resolvedOverride,
-                useResolvedOverride, frontdoorMode, characterCreateContext, settingsRecoveryChecked);
+            void Resume() => ContinueGameChoice(choice, slot, deferJsReveal, requireFlashReveal, fresh,
+                frontdoorMode, characterCreateContext, settingsRecoveryChecked);
             lock (_stateLock) if (!AdmitChoiceLocked(choice, Resume)) return;
-            if (_saveCtx?.Archive?.Handoff?.Allowed(slot) == false)
+            if (CF7Launcher.Config.DevSwfBackend.TrialActive && slot != CF7Launcher.Config.DevSwfBackend.TrialSlot)
             {
-                FailChoice(choice, "runtime_handoff_conflict");
-                return;
-            }
-            if(!settingsRecoveryChecked && _saveCtx?.SettingsRecovery!=null) {
-                BeginSettingsRecovery(choice,slot,()=>ContinueGameChoice(choice,slot,deferJsReveal,requireFlashReveal,resolvedOverride,
-                    useResolvedOverride,frontdoorMode,characterCreateContext,true),useResolvedOverride && resolvedOverride?.Kind==DecisionKind.Empty);
+                FailChoice(choice, "trial_slot_only");
                 return;
             }
             PerfTrace.Mark("launch.start_game",
                 "slot=" + slot
                 + " deferJsReveal=" + deferJsReveal
                 + " requireFlashReveal=" + requireFlashReveal);
-            // Phase C protocol v2: 锁外解析存档决议。避免在握手状态锁里做文件 I/O。
-            // SolResolver 自身线程安全（使用 ArchiveTask 的 _lock）。
-            CF7Launcher.Save.SolResolveResult resolved = useResolvedOverride
-                ? resolvedOverride
-                : null;
+            // Select and validate the role off the state lock. The same immutable
+            // image supplies both the runtime identity and the handshake payload.
             string resolvedSaveSignature = null;
             bool configureAudioGate = false;
             bool armAudioGate = false;
-            if (!useResolvedOverride && _saveCtx != null)
+            if (_saveCtx?.Archive != null)
             {
                 lock (_stateLock)
                 {
@@ -727,50 +690,53 @@ namespace CF7Launcher.Guardian
                 }
                 try
                 {
-                    if (!CanCommitLaunchChoice()) return;
-                    resolved = ResolveWithRecovery(ref slot);
-                    if (resolved == null)
+                    if (!choice.StoreAdmitted)
                     {
-                        ReturnToPicker(choice);
-                        return;
+                        if (!CanCommitLaunchChoice()) return;
+                        if (characterCreateContext?.Replacing is JsonSaveSnapshot replacing)
+                        {
+                            if (slot != replacing.Slot) throw new InvalidOperationException("rebuild_slot_changed");
+                            _saveCtx.Archive.AdmitJsonRebuild(replacing);
+                            choice.Snapshot = null;
+                        }
+                        else
+                        {
+                            choice.Snapshot = _saveCtx.Archive.AdmitJsonSlot(slot, 0, fresh);
+                            if (fresh && choice.Snapshot != null) throw new InvalidOperationException("slot_already_exists");
+                        }
+                        choice.StoreAdmitted = true;
                     }
-                    LogManager.Log("[LaunchFlow] save resolved: wire=" + resolved.WireDecision
-                        + " kind=" + resolved.Kind
-                        + " source=" + (resolved.Source != null ? resolved.Source : "n/a"));
                 }
                 catch (Exception ex)
                 {
-                    if (ex is InvalidOperationException && _saveCtx.Archive?.Handoff != null)
-                    {
-                        LogManager.Log("[LaunchFlow] handoff rejected: " + ex);
-                        FailChoice(choice, "runtime_handoff_conflict");
-                        return;
-                    }
-                    LogManager.Log("[LaunchFlow] SolResolver EXCEPTION: " + ex);
-                    resolved = CF7Launcher.Save.SolResolveResult.CorruptFromException(ex);
+                    // Only a stable reason code can leave the storage boundary.
+                    string reason = ex is (System.IO.InvalidDataException or InvalidOperationException)
+                        && System.Text.RegularExpressions.Regex.IsMatch(ex.Message, @"\A[a-z][a-z0-9_]{0,63}\z")
+                        ? ex.Message : ex.GetType().Name;
+                    LogManager.Log("[LaunchFlow] role blocked before admission: " + reason);
+                    FailChoice(choice, "save_recovery_required");
+                    return;
                 }
                 finally
                 {
                     lock (_stateLock) if (ReferenceEquals(_resolvingChoice, choice)) _resolvingChoice = null;
                 }
-                if (!string.Equals(slot, choice.Slot, StringComparison.Ordinal))
-                {
-                    // The recovery chooser opened a distinct, already committed role.
-                    // Inspect its settings context without replaying the recovery or Begin.
-                    choice.Slot = slot;
-                    ContinueGameChoice(choice, slot, deferJsReveal, requireFlashReveal, resolved, true,
-                        frontdoorMode, characterCreateContext, false);
-                    return;
-                }
+            }
+            // Legacy import can change the settings and their accompanying receipt.
+            // Always compare with the exact role selected above, including its receipt.
+            if(!settingsRecoveryChecked && _saveCtx?.SettingsRecovery!=null) {
+                BeginSettingsRecovery(choice,slot,()=>ContinueGameChoice(choice,slot,deferJsReveal,requireFlashReveal,
+                    fresh,frontdoorMode,characterCreateContext,true),fresh);
+                return;
             }
             void ResumePrepared() => ContinueGameChoice(choice, slot, deferJsReveal, requireFlashReveal,
-                resolved, true, frontdoorMode, characterCreateContext, true);
+                fresh, frontdoorMode, characterCreateContext, true);
             try
             {
                 resolvedSaveSignature =
                     ComputeAgentRuntimeSaveSignature(
                         slot,
-                        resolved);
+                        choice.Snapshot);
             }
             catch (Exception ex)
             {
@@ -781,12 +747,8 @@ namespace CF7Launcher.Guardian
 
             Action<string> heldCbToInvoke = null;
             string heldJsonToSend = null;
-            CF7Launcher.Save.SolResolveResult resolvedToSeedOnHeld = null;
-            string slotToSeedOnHeld = null;
-            // C2-β: prewarm consume 路径下若 saveDecision="repairable", 锁外通知 JS 打开修复卡片.
-            JObject repairNotifyForJs = null;
-            string repairNotifySlotPrewarm = null;
             bool requireHeldTransitionFence = false;
+            bool heldAdmissionFailed = false;
 
             lock (_stateLock)
             {
@@ -815,7 +777,7 @@ namespace CF7Launcher.Guardian
                         _pendingSlot = slot;
                         _currentAttemptId = Guid.NewGuid().ToString("N");
                         _acceptedTitleAttemptId = null;
-                        _resolvedSave = resolved;
+                        _admittedSnapshot = choice.Snapshot;
                         _agentRuntimeSaveSignature =
                             resolvedSaveSignature;
                         _cachedReady.Clear();
@@ -827,10 +789,10 @@ namespace CF7Launcher.Guardian
                     }
                     else if (_state == State.WaitingConnect || _state == State.WaitingHandshake)
                     {
-                        // prewarm 进行中, 握手尚未到达: 只存 slot/resolved, 不改 state, 不 bump attemptId,
+                        // prewarm 进行中, 握手尚未到达: 只存 slot 和已核对的角色, 不改 state, 不 bump attemptId,
                         // 待 handshake 到达时 HandleBootstrapHandshakeAsync 走 _pendingSlot != null 快路径.
                         _pendingSlot = slot;
-                        _resolvedSave = resolved;
+                        _admittedSnapshot = choice.Snapshot;
                         _agentRuntimeSaveSignature =
                             resolvedSaveSignature;
                         CancelPrewarmDeadlineLocked();
@@ -874,7 +836,7 @@ namespace CF7Launcher.Guardian
                                 frontdoorMode,
                                 characterCreateContext);
                             _pendingSlot = slot;
-                            _resolvedSave = resolved;
+                            _admittedSnapshot = choice.Snapshot;
                             _agentRuntimeSaveSignature =
                                 resolvedSaveSignature;
                             CancelPrewarmDeadlineLocked();
@@ -906,24 +868,12 @@ namespace CF7Launcher.Guardian
 
                             heldCbToInvoke = _heldHandshakeCallback;
                             _heldHandshakeCallback = null;
+                            heldAdmissionFailed = !TryBuildHandshakeLocked(_heldHandshakeGeneration, out heldJsonToSend);
                             _heldHandshakeGeneration = 0;
-                            heldJsonToSend = BuildHandshakeResponseJsonLocked();
-                            if (_resolvedSave != null && _resolvedSave.DeferredShadowSeed)
-                            {
-                                resolvedToSeedOnHeld = _resolvedSave;
-                                slotToSeedOnHeld = _pendingSlot;
-                            }
-                            if (_resolvedSave != null
-                                && _resolvedSave.Kind == CF7Launcher.Save.DecisionKind.Repairable
-                                && _resolvedSave.CorruptionReport != null)
-                            {
-                                repairNotifyForJs = (JObject)_resolvedSave.CorruptionReport.DeepClone();
-                                repairNotifySlotPrewarm = _pendingSlot;
-                            }
                             long heldMs = Environment.TickCount64 - _heldHandshakeReceivedMs;
                             _heldHandshakeReceivedMs = 0;
                             LogManager.Log("[Prewarm] normal_flush held_ms=" + heldMs);
-                            TransitionToEmbedding();
+                            if (!heldAdmissionFailed) TransitionToEmbedding();
                             sendHeld = true;
                         }
 
@@ -932,14 +882,17 @@ namespace CF7Launcher.Guardian
                         // and the state recheck above retains the slot for its new handshake.
                         if (sendHeld)
                         {
-                            if (resolvedToSeedOnHeld != null && _saveCtx != null && _saveCtx.Resolver != null)
-                                _saveCtx.Resolver.CommitDeferredShadowSeed(slotToSeedOnHeld, resolvedToSeedOnHeld);
                             Action beforeHeldSend = BeforeHeldCallbackSendForTests;
                             if (beforeHeldSend != null) beforeHeldSend();
                             SendHeldCallback(heldCbToInvoke, heldJsonToSend, "normal_flush");
                         }
                         return true;
                     });
+                if (heldAdmissionFailed)
+                {
+                    TransitionToErrorCore("save_changed_during_launch", allowPrewarmDegrade: false);
+                    return;
+                }
                 if (!accepted)
                 {
                     LogManager.Log("[LaunchFlow] StartGame held flush rejected after transition recheck");
@@ -962,9 +915,6 @@ namespace CF7Launcher.Guardian
                         (frontdoorMode ?? "legacy"));
                 }
             }
-            // C2-β: prewarm consume 路径下若 saveDecision="repairable", 通知 JS 打开修复卡片.
-            if (repairNotifyForJs != null && _bootstrapPanel != null)
-                NotifyRepairRequiredToJs(repairNotifySlotPrewarm, repairNotifyForJs);
         }
 
         private void ConfigureFrontdoorAttemptLocked(
@@ -984,7 +934,6 @@ namespace CF7Launcher.Guardian
             _lastPlayedPersistedForAttempt = false;
             _characterCreateContext = characterCreateContext;
             _characterCreateSnapshotReceived = false;
-            _characterCreatePreparingSubmit = false;
             _characterCreateDurable = false;
             _characterCreateDisplayNameCustomized = false;
             _characterCreateDisplayName = null;
@@ -1008,7 +957,6 @@ namespace CF7Launcher.Guardian
             _lastPlayedPersistedForAttempt = false;
             _characterCreateContext = null;
             _characterCreateSnapshotReceived = false;
-            _characterCreatePreparingSubmit = false;
             _characterCreateDurable = false;
             _characterCreateDisplayNameCustomized = false;
             _characterCreateDisplayName = null;
@@ -1025,7 +973,8 @@ namespace CF7Launcher.Guardian
             out string slotKey,
             out string error,
             bool settingsRecoveryChecked=false,
-            string generatedSlot=null)
+            string generatedSlot=null,
+            string saveToken=null)
         {
             attemptId = null;
             slotKey = null;
@@ -1075,9 +1024,6 @@ namespace CF7Launcher.Guardian
                 if(generatedSlot!=null)slotKey=generatedSlot;
                 else if (!TryCreateUnusedSlotKey(out slotKey, out error))
                     return false;
-                if (_saveCtx?.Archive?.Handoff?.Allowed(slotKey) == false) { error = "trial_slot_only"; return false; }
-                try { _saveCtx?.Archive?.Handoff?.Begin(slotKey, creating: true); }
-                catch (InvalidOperationException) { error = "runtime_handoff_conflict"; return false; }
             }
             else
             {
@@ -1088,143 +1034,20 @@ namespace CF7Launcher.Guardian
                         : "invalid_slot_key";
                     return false;
                 }
-                if (_saveCtx == null || _saveCtx.Resolver == null)
+                if (_saveCtx?.Archive == null)
                 {
-                    error = "save_resolver_unavailable";
+                    error = "archive_unavailable";
                     return false;
                 }
-
-                if (_saveCtx.Archive?.Handoff?.Allowed(slotKey) == false || _saveCtx.Archive?.Handoff?.Protected(slotKey) == true)
-                {
-                    error = "runtime_handoff_protected";
-                    return false;
-                }
-                bool archiveDiscovered = false;
+                if (!_saveCtx.CanMutate(slotKey)) { error="settings_recovery_required"; return false; }
                 try
                 {
-                    archiveDiscovered = _saveCtx.Archive != null
-                        && _saveCtx.Archive.SlotExistsSync(slotKey);
+                    context.Replacing = _saveCtx.Archive.InspectRebuild(slotKey,saveToken);
                 }
+                catch (System.IO.FileNotFoundException) { error = "slot_not_found"; return false; }
                 catch (Exception ex)
                 {
-                    LogManager.Log("[CharacterCreate] rebuild discovery failed: " + ex.Message);
-                    error = "rebuild_snapshot_unavailable";
-                    return false;
-                }
-
-                SolResolveResult rebuildResolved;
-                if(!_saveCtx.CanMutate(slotKey)) { error="settings_recovery_required";return false; }
-                try
-                {
-                    rebuildResolved = _saveCtx.Resolver.Resolve(
-                        slotKey,
-                        _saveCtx.SwfPath);
-                }
-                catch (Exception ex)
-                {
-                    LogManager.Log("[CharacterCreate] rebuild resolve failed: " + ex.Message);
-                    error = "rebuild_snapshot_unavailable";
-                    return false;
-                }
-
-                if (rebuildResolved != null
-                    && (rebuildResolved.Kind == DecisionKind.Snapshot
-                        || rebuildResolved.Kind == DecisionKind.Repairable)
-                    && rebuildResolved.Snapshot != null)
-                {
-                    JObject snapshot = rebuildResolved.Snapshot.DeepClone() as JObject;
-                    SaveMigrator.NormalizeResolvedSnapshot(snapshot);
-                    if (!SaveMigrator.ValidateResolvedSnapshot(snapshot)
-                        || string.IsNullOrEmpty(rebuildResolved.Source))
-                    {
-                        error = "rebuild_snapshot_unverifiable";
-                        return false;
-                    }
-                    context.RebuildSnapshot = snapshot;
-                    context.RebuildSource = rebuildResolved.Source;
-                }
-                else if (rebuildResolved != null
-                    && rebuildResolved.Kind == DecisionKind.Deleted)
-                {
-                    // A tombstone is the logical authority: a tombstone-only
-                    // slot can be rebuilt without resurrecting the old SOL.
-                    // If an inconsistent shadow is also present, it must first
-                    // become the verified rotating backup used by submit.
-                    if (!archiveDiscovered)
-                    {
-                        error = "slot_not_found";
-                        return false;
-                    }
-                    JObject priorShadow;
-                    string priorShadowError;
-                    bool priorLoaded = _saveCtx.Archive.TryLoadShadowSync(
-                        slotKey,
-                        out priorShadow,
-                        out priorShadowError);
-                    if (priorLoaded)
-                    {
-                        SaveMigrator.NormalizeResolvedSnapshot(priorShadow);
-                        if (!SaveMigrator.ValidateResolvedSnapshot(priorShadow))
-                        {
-                            error = "rebuild_snapshot_unverifiable";
-                            return false;
-                        }
-                        context.RebuildSnapshot = priorShadow.DeepClone() as JObject;
-                        context.RebuildSource = "json_shadow_tombstoned";
-                    }
-                    else if (!string.Equals(
-                            priorShadowError,
-                            "not_found",
-                            StringComparison.Ordinal))
-                    {
-                        error = "rebuild_snapshot_unverifiable";
-                        return false;
-                    }
-                }
-                else if (rebuildResolved != null
-                    && rebuildResolved.Kind == DecisionKind.Empty)
-                {
-                    // Empty is admissible only when no unverified prior data
-                    // would be destroyed. A malformed/invalid discovered shadow
-                    // must not be relabelled as an empty slot by the resolver.
-                    if (archiveDiscovered)
-                    {
-                        JObject priorShadow;
-                        string priorShadowError;
-                        bool priorLoaded = _saveCtx.Archive.TryLoadShadowSync(
-                            slotKey,
-                            out priorShadow,
-                            out priorShadowError);
-                        if (priorLoaded)
-                        {
-                            SaveMigrator.NormalizeResolvedSnapshot(priorShadow);
-                            if (!SaveMigrator.ValidateResolvedSnapshot(priorShadow))
-                            {
-                                error = "rebuild_snapshot_unverifiable";
-                                return false;
-                            }
-                            context.RebuildSnapshot = priorShadow.DeepClone() as JObject;
-                            context.RebuildSource = "json_shadow";
-                        }
-                        else if (!string.Equals(
-                                priorShadowError,
-                                "not_found",
-                                StringComparison.Ordinal))
-                        {
-                            error = "rebuild_snapshot_unverifiable";
-                            return false;
-                        }
-                    }
-                    else
-                    {
-                        // Rebuild never allocates caller-chosen identities.
-                        // New slots must use the Host-generated new-mode key.
-                        error = "slot_not_found";
-                        return false;
-                    }
-                }
-                else
-                {
+                    LogManager.Log("[CharacterCreate] rebuild admission failed: " + ex.GetType().Name);
                     error = "rebuild_snapshot_unverifiable";
                     return false;
                 }
@@ -1234,7 +1057,6 @@ namespace CF7Launcher.Guardian
                 slotKey,
                 false,
                 true,
-                SolResolveResult.NewEmpty(),
                 true,
                 "create",
                 context,
@@ -1305,7 +1127,6 @@ namespace CF7Launcher.Guardian
                 return false;
             }
 
-            CharacterCreateOpenContext context;
             string createCallId = null;
             lock (_stateLock)
             {
@@ -1327,86 +1148,15 @@ namespace CF7Launcher.Guardian
                     error = "snapshot_not_ready";
                     return false;
                 }
-                if (_characterCreatePreparingSubmit || _characterCreateCallId != null
-                    || _characterCreateDurable)
+                if (_characterCreateCallId != null || _characterCreateDurable)
                 {
                     error = "submit_already_pending";
                     return false;
                 }
-                _characterCreatePreparingSubmit = true;
-                context = _characterCreateContext;
-            }
-
-            if (string.Equals(context.Mode, "rebuild", StringComparison.Ordinal)
-                && context.RebuildSnapshot != null)
-            {
-                string backupPath;
-                string backupError;
-                string backupDisplayName = ResolveRebuildBackupDisplayName(
-                    exactSlot,
-                    context.RebuildSnapshot,
-                    normalizedDisplayName);
-                if (!_saveCtx.Archive.RebuildBackups.TryWriteLatest(
-                        exactSlot,
-                        backupDisplayName,
-                        context.RebuildSnapshot,
-                        context.RebuildSource,
-                        out backupPath,
-                        out backupError))
-                {
-                    lock (_stateLock)
-                    {
-                        if (ReferenceEquals(_characterCreateContext, context)
-                            && string.Equals(_currentAttemptId, attemptId, StringComparison.Ordinal))
-                            _characterCreatePreparingSubmit = false;
-                    }
-                    error = "backup_failed:" + (backupError ?? "unknown");
-                    return false;
-                }
-            }
-
-            lock (_stateLock)
-            {
-                bool stillExact = ReferenceEquals(_characterCreateContext, context)
-                    && _frontdoorMode == "create"
-                    && string.Equals(_currentAttemptId, attemptId, StringComparison.Ordinal)
-                    && string.Equals(_pendingSlot, exactSlot, StringComparison.Ordinal)
-                    && _characterCreatePreparingSubmit
-                    && _characterCreateCallId == null
-                    && !_characterCreateDurable;
-                if (!stillExact)
-                {
-                    error = "stale_attempt";
-                    return false;
-                }
-                _characterCreatePreparingSubmit = false;
                 _characterCreateDisplayNameCustomized = displayNameCustomized;
                 _characterCreateDisplayName = normalizedDisplayName;
-                context.SubmittedCharacterName = draft.Value<string>("characterName");
                 createCallId = Guid.NewGuid().ToString("N");
                 _characterCreateCallId = createCallId;
-            }
-
-            if (string.Equals(context.Mode, "rebuild", StringComparison.Ordinal))
-            {
-                try
-                {
-                    string priorHash = _saveCtx.Resolver.CurrentSolHash(exactSlot, _saveCtx.SwfPath);
-                    _saveCtx.Archive.PrepareRebuildSync(exactSlot, createCallId, priorHash);
-                }
-                catch (Exception ex)
-                {
-                    lock (_stateLock)
-                    {
-                        if (ReferenceEquals(_characterCreateContext, context)
-                            && string.Equals(_currentAttemptId, attemptId, StringComparison.Ordinal))
-                        {
-                            _characterCreateCallId = null;
-                        }
-                    }
-                    error = "reset_failed:" + ex.GetType().Name;
-                    return false;
-                }
             }
 
             JObject command = new JObject
@@ -1423,11 +1173,28 @@ namespace CF7Launcher.Guardian
             {
                 if (string.Equals(_characterCreateCallId, createCallId, StringComparison.Ordinal)
                     && string.Equals(_currentAttemptId, attemptId, StringComparison.Ordinal))
-                    ArmCharacterCreateDefinitiveTimerLocked(attemptId, exactSlot);
+                    ArmCharacterCreateDefinitiveTimerLocked(attemptId, exactSlot, createCallId);
             }
             PostCharacterCreateState(
-                "submitting", attemptId, exactSlot, null, null, null);
-            PushFrontdoorCommand(command);
+                "submitting", attemptId, exactSlot, null, null, new JObject { ["submissionId"]=createCallId });
+            if (CharacterCreateAs2PushForTests != null) PushFrontdoorCommand(command);
+            else
+            {
+                bool started = false;
+                if (_socketServer == null || !_socketServer.TryGetReadyGeneration(out int generation)
+                    || !_socketServer.TrySendIfGen(command.ToString(Formatting.None) + "\0", generation, out started))
+                {
+                    if (started) return true;
+                    lock (_stateLock)
+                    {
+                        if (_characterCreateCallId != createCallId || _characterCreateDurable) return true;
+                        CancelCharacterCreateDefinitiveTimerLocked();
+                        _characterCreateCallId = null;
+                    }
+                    PostCharacterCreateState("rejected", attemptId, exactSlot, "save_failed", true,
+                        new JObject { ["submissionId"]=createCallId, ["unpublished"]=true });
+                }
+            }
             return true;
         }
 
@@ -1476,21 +1243,19 @@ namespace CF7Launcher.Guardian
             out string error)
         {
             slotKey = null;
+            if (_saveCtx?.Archive == null)
+            {
+                error = "archive_unavailable";
+                return false;
+            }
             error = null;
             for (int i = 0; i < 16; i++)
             {
                 string candidate = SaveSlotKey.CreateNew();
                 try
                 {
-                    bool archiveExists = _saveCtx != null
-                        && _saveCtx.Archive != null
-                        && _saveCtx.Archive.SlotExistsSync(candidate);
-                    bool solExists = _saveCtx != null
-                        && _saveCtx.Locator != null
-                        && _saveCtx.Locator.FindSolFile(
-                            candidate,
-                            _saveCtx.SwfPath) != null;
-                    if (!archiveExists && !solExists)
+                    // The archive checks reserved names and legacy sources on both players.
+                    if (!_saveCtx.Archive.SlotExistsSync(candidate))
                     {
                         slotKey = candidate;
                         return true;
@@ -1507,29 +1272,6 @@ namespace CF7Launcher.Guardian
             return false;
         }
 
-        private string ResolveRebuildBackupDisplayName(
-            string slotKey,
-            JObject snapshot,
-            string fallbackDisplayName)
-        {
-            string characterName = null;
-            JArray player = snapshot != null ? snapshot["0"] as JArray : null;
-            if (player != null && player.Count > 0
-                && player[0] != null
-                && player[0].Type != JTokenType.Null)
-                characterName = player[0].ToString();
-            string resolved = _saveCtx.Archive.SlotCatalog.ResolveDisplayName(
-                slotKey,
-                characterName);
-            string normalized;
-            string ignored;
-            return SaveSlotCatalog.TryNormalizeDisplayName(
-                    resolved,
-                    out normalized,
-                    out ignored)
-                ? normalized
-                : fallbackDisplayName;
-        }
 
         private static bool TryValidateCharacterCreateOpenRequestId(
             string value,
@@ -1624,20 +1366,13 @@ namespace CF7Launcher.Guardian
             }
         }
 
-        private void ArmCharacterCreateDefinitiveTimerLocked(
-            string attemptId,
-            string slotKey)
+        private void ArmCharacterCreateDefinitiveTimerLocked(string attemptId, string slotKey, string callId)
         {
             CancelCharacterCreateDefinitiveTimerLocked();
             _characterCreateDefinitiveTimedOut = false;
             _characterCreateDefinitiveTimer = new System.Threading.Timer(
-                delegate(object _)
-                {
-                    OnCharacterCreateDefinitiveTimeout(attemptId, slotKey);
-                },
-                null,
-                CHARACTER_CREATE_DEFINITIVE_TIMEOUT_MS,
-                System.Threading.Timeout.Infinite);
+                _ => OnCharacterCreateDefinitiveTimeout(attemptId,slotKey,callId),
+                null, CHARACTER_CREATE_DEFINITIVE_TIMEOUT_MS, 3000);
         }
 
         private void CancelCharacterCreateDefinitiveTimerLocked()
@@ -1710,30 +1445,78 @@ namespace CF7Launcher.Guardian
                 null);
         }
 
-        private void OnCharacterCreateDefinitiveTimeout(
-            string attemptId,
-            string slotKey)
+        private void OnCharacterCreateDefinitiveTimeout(string attemptId, string slotKey, string callId)
         {
+            bool first;
             lock (_stateLock)
             {
-                if (_characterCreateCallId == null || _characterCreateDurable
-                    || _characterCreateDefinitiveTimedOut
-                    || !string.Equals(_currentAttemptId, attemptId, StringComparison.Ordinal)
-                    || !string.Equals(_pendingSlot, slotKey, StringComparison.Ordinal))
+                if (_characterCreateCallId == null || _characterCreateCallId != callId || _characterCreateDurable
+                    || _state is State.Error or State.Resetting || _frontdoorMode != "create"
+                    || _currentAttemptId != attemptId || _pendingSlot != slotKey)
                     return;
-                CancelCharacterCreateDefinitiveTimerLocked();
+                first = !_characterCreateDefinitiveTimedOut;
                 _characterCreateDefinitiveTimedOut = true;
             }
-            PostCharacterCreateState(
-                "unknown",
-                attemptId,
-                slotKey,
-                "definitive_response_timeout",
-                false,
-                null);
+            if (first)
+                PostCharacterCreateState("unknown", attemptId, slotKey, "definitive_response_timeout", false,
+                    new JObject { ["submissionId"]=callId });
+            // A lost status response may only trigger another read of this exact draft.
+            PushFrontdoorCommand(new JObject { ["task"]="cmd", ["action"]="characterCreateStatus",
+                ["v"]=1, ["callId"]=callId, ["attemptId"]=attemptId, ["slotKey"]=slotKey });
         }
 
-        private string HandleCharacterCreateResponse(JObject message)
+        private bool PendingDraft(JsonSaveRequest request) =>
+            _state is not (State.Error or State.Resetting) && _frontdoorMode == "create"
+            && !_characterCreateDurable && !string.IsNullOrEmpty(_currentAttemptId)
+            && _characterCreateCallId != null && request.OperationId == _characterCreateCallId
+            && request.Slot == _pendingSlot && request.BaseRev == 0 && request.Kind == "create";
+
+        private bool MayCreateCharacter(JsonSaveRequest request)
+        {
+            lock (_stateLock) return PendingDraft(request);
+        }
+
+        private void OnCharacterPublished(JsonSaveRequest request)
+        {
+            string slotKey = request.Slot;
+            string attemptId, displayName;
+            bool displayNameCustomized;
+            lock (_stateLock)
+            {
+                if (!PendingDraft(request)) return;
+                attemptId = _currentAttemptId;
+                _characterCreateDurable = true;
+                CancelCharacterCreateDefinitiveTimerLocked();
+                MaybeArmFrontdoorSceneWatchdogLocked();
+                displayName = _characterCreateDisplayName;
+                displayNameCustomized = _characterCreateDisplayNameCustomized;
+            }
+
+            string normalized;
+            string metadataError = null;
+            bool metadataSaved = _saveCtx != null
+                && _saveCtx.Archive != null
+                && (displayNameCustomized
+                    ? _saveCtx.Archive.SlotCatalog.TrySetDisplayName(
+                        slotKey,
+                        displayName,
+                        out normalized,
+                        out metadataError)
+                    : _saveCtx.Archive.SlotCatalog.TryRemoveDisplayName(
+                        slotKey,
+                        out metadataError));
+            JObject extra = new JObject
+            {
+                ["metadataSaved"] = metadataSaved,
+                ["displayNameCustomized"] = displayNameCustomized
+            };
+            if (!metadataSaved)
+                extra["warning"] = metadataError ?? "metadata_save_failed";
+            PostCharacterCreateState(
+                "durable", attemptId, slotKey, null, null, extra);
+        }
+
+        private string HandleCharacterCreateResponse(JObject message, int generation)
         {
             if (message == null || message.Value<int?>("v") != 1)
                 return null;
@@ -1851,77 +1634,11 @@ namespace CF7Launcher.Guardian
 
             if (!string.Equals(operation, "create", StringComparison.Ordinal))
                 return null;
-            if (string.Equals(phase, "durable", StringComparison.Ordinal))
-            {
-                bool accepted = message["success"]?.Type == JTokenType.Boolean && (bool)message["success"]
-                    && message["localFlush"]?.Type == JTokenType.Boolean && (bool)message["localFlush"]
-                    && (message["durable"] == null || message["durable"].Type == JTokenType.Boolean && (bool)message["durable"]);
-                string displayName;
-                bool displayNameCustomized;
-                CharacterCreateOpenContext creation;
-                lock (_stateLock)
-                {
-                    if (!accepted
-                        || _state == State.Error
-                        || _state == State.Resetting
-                        || _frontdoorMode != "create"
-                        || _characterCreateDurable
-                        || string.IsNullOrEmpty(callId)
-                        || !string.Equals(_characterCreateCallId, callId, StringComparison.Ordinal)
-                        || !string.Equals(_currentAttemptId, attemptId, StringComparison.Ordinal)
-                        || !string.Equals(_pendingSlot, slotKey, StringComparison.Ordinal))
-                        return null;
-                    _characterCreateDurable = true;
-                    CancelCharacterCreateDefinitiveTimerLocked();
-                    MaybeArmFrontdoorSceneWatchdogLocked();
-                    displayName = _characterCreateDisplayName;
-                    displayNameCustomized = _characterCreateDisplayNameCustomized;
-                    creation = _characterCreateContext;
-                }
-
-                bool receiptRecorded = true, shadowReady = true;
-                if (creation?.Mode == "rebuild")
-                {
-                    receiptRecorded = shadowReady = false;
-                    try
-                    {
-                        _saveCtx.Archive.ConfirmRebuildSync(slotKey, callId, creation.SubmittedCharacterName);
-                        receiptRecorded = true;
-                        shadowReady = _saveCtx.Archive.PublishConfirmedRebuild(slotKey, _saveCtx.Resolver, _saveCtx.SwfPath);
-                    }
-                    catch (Exception ex) { LogManager.Log("[CharacterCreate] rebuild remains protected: " + ex.Message); }
-                }
-                string normalized;
-                string metadataError = null;
-                bool metadataSaved = receiptRecorded && _saveCtx != null
-                    && _saveCtx.Archive != null
-                    && (displayNameCustomized
-                        ? _saveCtx.Archive.SlotCatalog.TrySetDisplayName(
-                            slotKey,
-                            displayName,
-                            out normalized,
-                            out metadataError)
-                        : _saveCtx.Archive.SlotCatalog.TryRemoveDisplayName(
-                            slotKey,
-                            out metadataError));
-                JObject extra = new JObject
-                {
-                    ["metadataSaved"] = metadataSaved,
-                    ["displayNameCustomized"] = displayNameCustomized
-                };
-                if (!metadataSaved)
-                    extra["warning"] = metadataError ?? "metadata_save_failed";
-                if (!shadowReady)
-                    extra["detail"] = receiptRecorded
-                        ? "新角色已写入游戏存档。副本仍受保护，下次刷新目录时会重新核验。"
-                        : "新角色已写入游戏存档，原槽的删除保护已变更或无法更新。请检查已删除列表。";
-                PostCharacterCreateState(
-                    "durable", attemptId, slotKey, null, null, extra);
-                return null;
-            }
-
             if (string.Equals(phase, "rejected", StringComparison.Ordinal))
             {
+                bool unpublished = message["success"]?.Type == JTokenType.Boolean && !(bool)message["success"]
+                    && message["durable"]?.Type == JTokenType.Boolean && !(bool)message["durable"]
+                    && _saveCtx?.Archive?.IsUnpublishedCreate(generation,slotKey)==true;
                 lock (_stateLock)
                 {
                     if (_state == State.Error
@@ -1944,20 +1661,17 @@ namespace CF7Launcher.Guardian
                                 ?? "character_create_stage_rejected");
                         return null;
                     }
-                    else
-                    {
-                        CancelCharacterCreateDefinitiveTimerLocked();
-                        _characterCreatePreparingSubmit = false;
-                        _characterCreateCallId = null;
-                    }
+                    if (!unpublished) return null;
+                    CancelCharacterCreateDefinitiveTimerLocked();
+                    _characterCreateCallId = null;
                 }
                 PostCharacterCreateState(
                     "rejected",
                     attemptId,
                     slotKey,
                     message.Value<string>("error") ?? "create_rejected",
-                    message.Value<bool?>("retryable") ?? true,
-                    null);
+                    message.Value<bool?>("retryable") ?? false,
+                    new JObject { ["submissionId"]=callId, ["unpublished"]=true });
             }
             // A flat AS2 scene_ready envelope is diagnostic only. The reveal
             // authority is the exact UiData s:1 + ga packet observed below.
@@ -2135,7 +1849,7 @@ namespace CF7Launcher.Guardian
                 _currentAttemptId = Guid.NewGuid().ToString("N");
                 _acceptedTitleAttemptId = null;
                 _pendingSlot = null;       // 明确标记 prewarm 模式
-                _resolvedSave = null;
+                _admittedSnapshot = null;
                 _agentRuntimeSaveSignature = null;
                 _cachedReady.Clear();
                 CancelWaitTimerLocked();
@@ -2419,7 +2133,6 @@ namespace CF7Launcher.Guardian
                 else
                 {
                     _launchChoice = null;
-                    _recoveryTicket = null;
                     _recyclingPrewarm = false;
                 }
                 if (onIdle != null) _pendingIdleCallbacks.Add(onIdle);
@@ -2439,8 +2152,10 @@ namespace CF7Launcher.Guardian
                     _acceptedTitleAttemptId = null;
                     _pendingSlot = null;
                     _currentFlashProcess = null;
-                    _resolvedSave = null;
+                    _admittedSnapshot = null;
                     _agentRuntimeSaveSignature = null;
+                    // A slot inspection can be in progress before a projector exists.
+                    if (reason == "user_cancel") SetState(State.Idle, "");
                     idleFlushIfAlready = new List<Action>(_pendingIdleCallbacks);
                     _pendingIdleCallbacks.Clear();
                 }
@@ -2601,11 +2316,11 @@ namespace CF7Launcher.Guardian
                         if (!devStopPending && !fpStopPending && _currentFlashProcess == oldProc) _currentFlashProcess = null;
                         // Phase D Step D8: Reset 完成即清 abort latch (若因 prewarm 进来的)
                         _prewarmAborting = false;
-                        // Phase D Step D11-R: 清 _pendingSlot / _resolvedSave, 让 onIdle 里的 StartGame
+                        // Phase D Step D11-R: 清 _pendingSlot / _admittedSnapshot, 让 onIdle 里的 StartGame
                         // 能通过 D5 的 "_pendingSlot != null 防重复点击" 门闩进入 legacy 路径.
                         // (Retry → Reset(StartGame, "retry") → Idle → flush StartGame(slot) 必须能跑)
                         _pendingSlot = null;
-                        _resolvedSave = null;
+                        _admittedSnapshot = null;
                         _agentRuntimeSaveSignature = null;
                         // Phase 2b-ext: 清 defer reveal flags, 下一 attempt 全新开始
                         _revealWaitingJs = false;
@@ -2884,6 +2599,7 @@ namespace CF7Launcher.Guardian
             string attemptId,
             int scheduleGeneration)
         {
+            string createdSlot = null;
             lock (_stateLock)
             {
                 if (!_revealScheduled
@@ -2911,6 +2627,7 @@ namespace CF7Launcher.Guardian
                 _revealScheduled = false;
                 _revealScheduledAttemptId = null;
                 _revealPerformed = true;
+                if (_frontdoorMode == "create" && _characterCreateDurable) createdSlot = _pendingSlot;
                 CancelFlashRevealWatchdogLocked();
                 CancelFrontdoorSceneWatchdogLocked();
                 PerfTrace.Mark(
@@ -2919,6 +2636,10 @@ namespace CF7Launcher.Guardian
                 LogManager.Log("[LaunchFlow] performing reveal (panel swap)");
             }
 
+            // The scene packet can precede the actual next-tick handoff. Until
+            // that callback commits, a player exit still needs a recovery view.
+            if (createdSlot != null)
+                PostCharacterCreateState("scene_ready", attemptId, createdSlot, null, null, null);
             try { DoPerformReveal(attemptId, scheduleGeneration); }
             catch (Exception ex)
             {
@@ -3107,7 +2828,6 @@ namespace CF7Launcher.Guardian
                 return;
 
             string slotKey;
-            string mode;
             lock (_stateLock)
             {
                 if (_state != State.Ready
@@ -3130,22 +2850,11 @@ namespace CF7Launcher.Guardian
                 }
                 _revealWaitingScene = false;
                 slotKey = _pendingSlot;
-                mode = _frontdoorMode;
                 CancelFrontdoorSceneWatchdogLocked();
                 TryPerformRevealLocked();
             }
 
             PersistLastPlayedOnce(observedAttemptId, slotKey);
-            if (mode == "create")
-            {
-                PostCharacterCreateState(
-                    "scene_ready",
-                    observedAttemptId,
-                    slotKey,
-                    null,
-                    null,
-                    null);
-            }
         }
 
         /// <summary>Flash 帧 81 bootstrap_reveal_ready task handler. attemptId 校验防 stale attempt 干扰.
@@ -3362,7 +3071,7 @@ namespace CF7Launcher.Guardian
 
         /// <summary>
         /// Frontdoor 的场景 deadline 只能从真实入场动作开始计时：普通读档是
-        /// frontdoorEnterResolvedSave 已决定派发；新建角色是 durable/localFlush 已被 Host 采信。
+        /// frontdoorEnterResolvedSave 已决定派发；新建角色是 首次角色提交 已被 Host 采信。
         /// snapshot 与玩家编辑草稿期间绝不武装此 timer。
         /// </summary>
         private void MaybeArmFrontdoorSceneWatchdogLocked()
@@ -3452,6 +3161,8 @@ namespace CF7Launcher.Guardian
             string attemptId = null;
             string pendingSlot = null;
             bool notifyDurableSceneError = false;
+            bool notifyInterrupted = false;
+            string interruptedCall = null;
             bool restoreFrontdoorBgm = false;
             lock (_stateLock)
             {
@@ -3488,9 +3199,12 @@ namespace CF7Launcher.Guardian
                 CancelPrewarmDeadlineLocked();
                 restoreFrontdoorBgm =
                     ShouldRestoreFrontdoorBgmLocked();
-                notifyDurableSceneError = _frontdoorMode == "create"
-                    && _characterCreateDurable
-                    && _revealWaitingScene;
+                if (_frontdoorMode == "create" && !_revealPerformed && previousState != State.Error)
+                {
+                    notifyDurableSceneError = _characterCreateDurable;
+                    notifyInterrupted = !_characterCreateDurable;
+                    interruptedCall = _characterCreateCallId;
+                }
                 // Finding C fix: 进 Error 时同步 kill Flash, 关掉 "launcher 已报 Error 但 Flash 还在
                 // 按自己的 60s timeout 等响应" 的 zombie 窗口. 原 Flash 侧 5s timeout 时这个窗口 3s 内
                 // 自行收口, 抬到 60s 后不 kill 会留 Flash 持续运行到用户点 Retry 才关.
@@ -3521,6 +3235,13 @@ namespace CF7Launcher.Guardian
                     null,
                     true,
                     detail);
+            }
+            else if (notifyInterrupted)
+            {
+                // A terminal launch failure ends status queries. Do not imply
+                // that a possibly published draft was rejected or can be replayed.
+                PostCharacterCreateState("interrupted", attemptId, pendingSlot, null, false,
+                    interruptedCall == null ? null : new JObject { ["submissionId"] = interruptedCall });
             }
             string failureReason = "launchflow_error:" + msg;
             string failureDetail = "state=" + previousState
@@ -3580,16 +3301,10 @@ namespace CF7Launcher.Guardian
         /// 锁边界约束: respond() 不可在 _stateLock 内调用 (它是同步网络写).
         /// TransitionToEmbedding() 必须锁内调 (原子 cancel WAIT_HANDSHAKE + 改 state), 要在 respond 之前发生.
         /// </summary>
-        private void HandleBootstrapHandshakeAsync(JObject msg, Action<string> respond)
+        private void HandleBootstrapHandshakeAsync(JObject msg, int generation, Action<string> respond)
         {
             string syncJsonToSend = null;
-            bool protocolMismatch = false;
-            CF7Launcher.Save.SolResolveResult resolvedToSeed = null;
-            string slotToSeed = null;
-            // C2-β: 同步快路径下若 saveDecision="repairable", 锁外 push repair_required 给 BootstrapPanel JS,
-            // 让前端打开修复卡片. 锁内 snapshot 字段, 锁外 PostToWeb (避免 reentrancy).
-            JObject repairNotifyForJs = null;
-            string repairNotifySlot = null;
+            string rejection = null;
             lock (_stateLock)
             {
                 if (_prewarmAborting || _state != State.WaitingConnect && _state != State.WaitingHandshake)
@@ -3597,9 +3312,14 @@ namespace CF7Launcher.Guardian
                     LogManager.Log("[LaunchFlow] bootstrap_handshake rejected: state=" + _state);
                     syncJsonToSend = "{\"task\":\"bootstrap_handshake\",\"success\":false,\"error\":\"invalid_state\"}";
                 }
+                else if (_saveCtx?.Archive != null
+                    && (generation <= 0 || !_socketServer.TryGetReadyGeneration(out int incoming) || incoming != generation))
+                {
+                    syncJsonToSend = "{\"task\":\"bootstrap_handshake\",\"success\":false,\"error\":\"stale_connection\"}";
+                }
                 else if (!ReadSettingsCapabilities(msg))
                 {
-                    // Reject before returning a save snapshot, seeding JSON shadow, entering preload,
+                    // Reject before granting a role, returning its snapshot, entering preload,
                     // or holding a prewarm callback. A settings-only read-only fallback cannot protect XP.
                     _heldHandshakeCallback = null;
                     _heldHandshakeReceivedMs = 0;
@@ -3607,26 +3327,14 @@ namespace CF7Launcher.Guardian
                     CancelWaitTimerLocked();
                     CancelPrewarmDeadlineLocked();
                     syncJsonToSend = "{\"task\":\"bootstrap_handshake\",\"success\":false,\"error\":\"protocol_mismatch\"}";
-                    protocolMismatch = true;
+                    rejection = "protocol_mismatch";
                 }
                 else if (_pendingSlot != null)
                 {
                     // legacy / prewarm-fast-path: StartGame 已发生 (或 slot 在 handshake 前到达).
-                    // 锁内构造 JSON + TransitionToEmbedding, 锁外先提交延迟 shadow 再 respond.
-                    syncJsonToSend = BuildHandshakeResponseJsonLocked();
-                    if (_resolvedSave != null && _resolvedSave.DeferredShadowSeed)
-                    {
-                        resolvedToSeed = _resolvedSave;
-                        slotToSeed = _pendingSlot;
-                    }
-                    if (_resolvedSave != null
-                        && _resolvedSave.Kind == CF7Launcher.Save.DecisionKind.Repairable
-                        && _resolvedSave.CorruptionReport != null)
-                    {
-                        repairNotifyForJs = (JObject)_resolvedSave.CorruptionReport.DeepClone();
-                        repairNotifySlot = _pendingSlot;
-                    }
-                    TransitionToEmbedding();
+                    // 锁内构造 JSON + TransitionToEmbedding, 锁外发送响应.
+                    if (TryBuildHandshakeLocked(generation, out syncJsonToSend)) TransitionToEmbedding();
+                    else rejection = "save_changed_during_launch";
                 }
                 else
                 {
@@ -3634,10 +3342,7 @@ namespace CF7Launcher.Guardian
                     // 显式 cancel WAIT_HANDSHAKE (held 期间可能跑超时, 一直到 Prewarm deadline 接管).
                     _heldHandshakeCallback = respond;
                     _heldHandshakeReceivedMs = Environment.TickCount64;
-                    int heldGeneration;
-                    _heldHandshakeGeneration = _socketServer != null
-                        && _socketServer.TryGetReadyGeneration(out heldGeneration)
-                            ? heldGeneration : 0;
+                    _heldHandshakeGeneration = generation;
                     CancelWaitTimerLocked();
                     SetState(State.PrewarmHandshakeHeld, "");
                     ArmHeldDeadlineLocked();
@@ -3645,40 +3350,28 @@ namespace CF7Launcher.Guardian
                     // syncJsonToSend 保持 null → 锁外不 invoke (callback 留 held, deadline / consume 时 fire)
                 }
             }
-            if (resolvedToSeed != null && _saveCtx != null && _saveCtx.Resolver != null)
-                _saveCtx.Resolver.CommitDeferredShadowSeed(slotToSeed, resolvedToSeed);
             // 锁外 send: state 已经是 Embedding (同步快路径) 或 PrewarmHandshakeHeld (hold 路径),
             // 或已取消超时等待并即将进入 Error (protocol_mismatch 路径).
             if (syncJsonToSend != null && respond != null)
                 respond(syncJsonToSend);
-            if (protocolMismatch)
+            if (rejection != null)
             {
-                TransitionToErrorCore("protocol_mismatch", allowPrewarmDegrade: false);
+                TransitionToErrorCore(rejection, allowPrewarmDegrade: false);
                 return;
             }
-            if (repairNotifyForJs != null && _bootstrapPanel != null)
-                NotifyRepairRequiredToJs(repairNotifySlot, repairNotifyForJs);
         }
 
-        /// <summary>
-        /// C2-β: 把 SolResolver 的 corruptionReport 通过 BootstrapPanel.PostToWeb 推给 JS,
-        /// JS 收到 repair_required 后打开修复卡片 modal, modal 自身再发 cmd=repair_detect 拉完整 plan.
-        /// </summary>
-        private void NotifyRepairRequiredToJs(string slot, JObject report)
+        private bool TryBuildHandshakeLocked(int generation, out string response)
         {
             try
             {
-                JObject msg = new JObject();
-                msg["type"] = "bootstrap";
-                msg["cmd"] = "repair_required";
-                msg["slot"] = slot;
-                msg["summary"] = report;
-                _bootstrapPanel.PostToWeb(msg.ToString(Newtonsoft.Json.Formatting.None));
-                LogManager.Log("[LaunchFlow] repair_required posted to JS slot=" + slot);
+                response = BuildHandshakeResponseJsonLocked(generation);
+                return true;
             }
-            catch (Exception ex)
+            catch (InvalidOperationException e) when (e.Message is "json_slot_not_admitted" or "save_changed_during_launch")
             {
-                LogManager.Log("[LaunchFlow] NotifyRepairRequiredToJs threw: " + ex.Message);
+                response = "{\"task\":\"bootstrap_handshake\",\"success\":false,\"error\":\"save_changed_during_launch\"}";
+                return false;
             }
         }
 
@@ -3686,15 +3379,21 @@ namespace CF7Launcher.Guardian
         /// 必须在 _stateLock 内调用. 原 HandleBootstrapHandshake L374-L392 JSON 组装抽成 helper,
         /// 由同步快路径 (handshake + slot 都已到达) 和 prewarm consume 路径 (StartGame 消费 held) 复用.
         /// </summary>
-        private string BuildHandshakeResponseJsonLocked()
+        private string BuildHandshakeResponseJsonLocked(int generation)
         {
-            if (_saveCtx?.Archive?.Handoff != null)
-                _processManager.MarkSaveDispatch(_currentFlashProcess, _pendingSlot);
             JObject resp = new JObject();
             resp["task"] = "bootstrap_handshake";
             resp["success"] = true;
             resp["attemptId"] = _currentAttemptId;
             resp["savePath"] = _pendingSlot != null ? _pendingSlot : "default";
+            if (_saveCtx?.Archive != null)
+            {
+                var binding = _saveCtx.Archive.BindJsonSlot(_pendingSlot, generation);
+                if (_admittedSnapshot == null ? (long)binding["rev"] != 0
+                    : _admittedSnapshot.SaveId != (string)binding["saveId"] || _admittedSnapshot.Rev != (long)binding["rev"])
+                    throw new InvalidOperationException("save_changed_during_launch");
+                resp["saveStore"] = binding;
+            }
             if(_settingsAdmission!=null && _settingsBackendV2) {
                 resp["settingsProtocol"]=SettingsCanonicalSchema.Protocol;
                 resp["settingsAuthority"]=_settingsAdmission.BootstrapMetadata();
@@ -3705,22 +3404,11 @@ namespace CF7Launcher.Guardian
 
             // Phase C protocol v2: 携带存档决议 + snapshot 下传给 Flash 侧 preload
             resp["protocol"] = 2;
-            if (_resolvedSave != null)
+            resp["saveDecision"] = _admittedSnapshot == null ? "empty" : "snapshot";
+            if (_admittedSnapshot != null)
             {
-                resp["saveDecision"] = _resolvedSave.WireDecision;
-                if (_resolvedSave.Snapshot != null)
-                    resp["snapshot"] = _resolvedSave.Snapshot;
-                if (_resolvedSave.Source != null)
-                    resp["snapshotSource"] = _resolvedSave.Source;
-                if (_resolvedSave.CorruptDetail != null)
-                    resp["corruptDetail"] = _resolvedSave.CorruptDetail;
-                // C2-β: saveDecision="repairable" 时携带 corruption 报告.
-                //   AS2 据此进 RepairPending 挂起态, 不走 loadAll, 等 launcher 后续 push
-                //   task=repair_resolved (载荷 {success, cleanedSnapshot?, forced?}) 再进游戏.
-                //   报告字段稳定: { totalFffd, byLayer:{L0,L1,L2,L3},
-                //                  items:[{path:[],broken,layer,kind,spot}] }.
-                if (_resolvedSave.CorruptionReport != null)
-                    resp["corruptionReport"] = _resolvedSave.CorruptionReport;
+                resp["snapshot"] = new JRaw(_admittedSnapshot.Data);
+                resp["snapshotSource"] = "json";
             }
             return resp.ToString(Newtonsoft.Json.Formatting.None);
         }
@@ -3831,12 +3519,6 @@ namespace CF7Launcher.Guardian
         {
             LogManager.Log("[LaunchFlow] OnEmbedResult=True");
             PerfTrace.Mark("launch.embed_result", "success=true");
-            if (_resolvedSave != null && _resolvedSave.Kind == CF7Launcher.Save.DecisionKind.Repairable)
-            {
-                SetState(State.RepairPending, "");
-                LogManager.Log("[LaunchFlow] repair pending: gate armed, awaiting user repair decision");
-                return;
-            }
             SetState(State.WaitingGameReady, "");
             if (HasCachedReadyLocked()) TransitionToReady(_cachedReady[_currentAttemptId]);
             else ArmWaitTimeoutLocked(WAIT_GAME_READY_MS, "game_ready_timeout");
@@ -3847,80 +3529,6 @@ namespace CF7Launcher.Guardian
             LogManager.Log("[LaunchFlow] OnEmbedResult=False reason=" + reason);
             PerfTrace.Mark("launch.embed_result", "success=false reason=" + reason);
             TransitionToError(reason);
-        }
-
-        /// <summary>
-        /// C2-β: BootstrapPanel 修复卡片走完后, RepairCommandHandler 调本方法 push
-        /// task=repair_resolved 给 AS2 (载荷 {success, cleanedSnapshot?, forced?}).
-        /// AS2 收到后退出 RepairPending 挂起态, 走 loadFromMydata 进游戏 → 自然发 bootstrap_ready
-        /// → 状态机自然过 Ready. 本方法不改 launchFlow 状态.
-        ///
-        /// 调用约束: 需在 RepairPending 等价态 (state=WaitingGameReady, _resolvedSave.Kind=Repairable)
-        ///          下调用; 其他 state 下被忽略 (返回 false).
-        /// 网络写在锁外完成 (XmlSocketServer.PushToClient 自带 _clientLock).
-        /// </summary>
-        public bool PushRepairResolved(string taskJson)
-        {
-            if(_saveCtx?.SettingsRecovery!=null && !_saveCtx.SettingsRecovery.MayWriteCached(_pendingSlot))return false;
-            if (string.IsNullOrEmpty(taskJson)) return false;
-            // 状态合法性检查 (snapshot, 锁外 write 容忍 _state 在两步之间 race; ReadLoop disconnect
-            // 时 PushToClient 内部自检 client 已断 → 静默 false).
-            //
-            // 状态机转移: RepairPending → WaitingGameReady. 如果 bootstrap_ready 在 RepairPending
-            // 期间已被 AS2 抢先发出 (旧 asLoader 不认 saveDecision="repairable") → cache 命中 → 立刻
-            // TransitionToReady. 否则武装 WAIT_GAME_READY_MS 超时等 AS2 加载完成.
-            bool transitionToReadyImmediately = false;
-            int connection;
-            string attempt;
-            lock (_stateLock)
-            {
-                bool legal = (_state == State.RepairPending)
-                    && _resolvedSave != null
-                    && _resolvedSave.Kind == CF7Launcher.Save.DecisionKind.Repairable;
-                if (!legal)
-                {
-                    LogManager.Log("[LaunchFlow] PushRepairResolved rejected: state=" + _state
-                        + " saveKind=" + (_resolvedSave != null ? _resolvedSave.Kind.ToString() : "null"));
-                    return false;
-                }
-                connection = _passiveLaunchConnection;
-                attempt = _currentAttemptId;
-                SetState(State.WaitingGameReady, "");
-                if (HasCachedReadyLocked())
-                {
-                    transitionToReadyImmediately = true;
-                }
-                else
-                {
-                    ArmWaitTimeoutLocked(WAIT_GAME_READY_MS, "game_ready_timeout_after_repair");
-                }
-            }
-            if (connection > 0 && !_socketServer.TrySendIfGen(taskJson + "\0", connection))
-            {
-                lock (_stateLock)
-                    if (_state == State.WaitingGameReady && _currentAttemptId == attempt && _passiveLaunchConnection == connection)
-                        TransitionToError("embed_socket_disconnected");
-                return false;
-            }
-            if (connection == 0 && _socketServer != null) _socketServer.PushToClient(taskJson);
-            if (transitionToReadyImmediately)
-            {
-                bool CompleteCachedRepair()
-                {
-                    lock (_stateLock)
-                    {
-                        if (_state != State.WaitingGameReady || _currentAttemptId != attempt
-                            || _passiveLaunchConnection != connection || (connection > 0
-                            && (!_socketServer.TryGetReadyGeneration(out int current) || current != connection))
-                            || !HasCachedReadyLocked()) return false;
-                        TransitionToReady(_cachedReady[attempt]);
-                        return true;
-                    }
-                }
-                if (connection > 0) _socketServer.RunWithConnectionTransitionFence(CompleteCachedRepair);
-                else CompleteCachedRepair();
-            }
-            return true;
         }
 
         /// <summary>
@@ -4091,7 +3699,7 @@ namespace CF7Launcher.Guardian
         }
 
         private static bool IsAwaitingLaunchReady(State state) =>
-            state is State.Embedding or State.WaitingGameReady or State.RepairPending;
+            state is State.Embedding or State.WaitingGameReady;
 
         internal static SocketDisconnectDisposition ClassifySocketDisconnect(
             int closedGeneration, int currentGeneration, State state,

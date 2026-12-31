@@ -2,7 +2,7 @@
 //
 // L0：阻塞修复，必须人工介入
 //   - $[0][N] 角色固定槽位（含等级/累计经验/SP/身价；禁止 splice 移位）
-//   - $.lastSaved（时间戳）
+//   - $.lastSaved（时间戳）与 $.ext（含回执、书架和未知业务数据）
 // L1：字典对齐；命中即修，不命中保留占位 + 提示人工
 //   - $.inventory.{背包,装备栏,药剂栏,仓库,战备箱}.*.name
 //   - $.inventory.装备栏.*.value.mods[*]（mod 名）
@@ -54,7 +54,7 @@ const RULES: Array<{ test: (path: string[]) => boolean; rule: FieldRule }> = [
   // 角色行是固定 tuple；任一直接槽位删除都会移位成长事实。嵌套键位标签仍走 Clear。
   { test: (p) => p.length === 2 && p[0] === '0',
     rule: { layer: 'L0', kind: 'free_text', fallbackWhenDictMiss: 'manual' } },
-  { test: (p) => p.length === 1 && p[0] === 'lastSaved',
+  { test: (p) => p[0] === 'ext' || (p.length === 1 && p[0] === 'lastSaved'),
     rule: { layer: 'L0', kind: 'free_text', fallbackWhenDictMiss: 'manual' } },
 
   // L1: inventory 物品名

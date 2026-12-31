@@ -42,7 +42,7 @@ const required = [
   "launcher/scripts/dist/tooltip-bundle.js", "launcher/scripts/dist/tooltip-catalog-compiler.js",
   "data/combat_visuals/bullet_styles.v2.json", "data/combat_visuals/bullets-atlas.v2.png", "data/combat_visuals/effects.v1.json",
   "launcher/web/modules/minigames/warlord/runtime/main.js",
-  "launcher/data/save_repair_dict.json", "launcher/data/save_schema.json", "launcher/data/guidance-catalog.json",
+  "launcher/data/save_repair_dict.json", "launcher/data/guidance-catalog.json",
   "launcher/data/tutorial-journeys.json", "launcher/data/scene-transition/catalog.manifest.json",
   "launcher/data/world-lighting/preset.json", "launcher/data/world-lighting/render-schedule.json",
   "launcher/agent-assets/lore/public-companion.v1.json", "fonts/fonts.xml", "fonts/fonts.xsd", "sounds/bgm_list.xml",
@@ -130,6 +130,7 @@ function copyOfficial(root: string) {
     write(root, "tools/" + name, fs.readFileSync(path.join(repo, "tools", name)));
   }
   for (const name of ["launcher/contracts/settings-authority.v2.json", "launcher/src/Save/SettingsCanonical.Schema.cs",
+    "launcher/src/Guardian/GameLaunchFlow.SettingsRecovery.cs",
     "scripts/类定义/org/flashNight/neur/Server/SettingsCanonicalSchema.as", "scripts/通信/通信_fs_bootstrap.as"]) write(root, name, fs.readFileSync(path.join(repo, name)));
 }
 function fixtureGit(source: string, args: string[]) {
@@ -232,7 +233,11 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
     bootstrap = fs.readFileSync(exe);
     const dll = path.join(scratch, "fixture-core.dll");
     const settingsSchema = fs.readFileSync(path.join(repo, "launcher/src/Save/SettingsCanonical.Schema.cs"), "utf8");
-    ok(ps(`Add-Type -TypeDefinition ${q(settingsSchema)} -OutputAssembly ${q(dll)} -OutputType Library`));
+    const handshake = fs.readFileSync(path.join(repo, "launcher/src/Guardian/GameLaunchFlow.SettingsRecovery.cs"), "utf8");
+    const constant = handshake.match(/internal\s+const\s+int\s+SaveStoreProtocol\s*=\s*[1-9]\d*\s*;/g);
+    expect(constant).toHaveLength(1);
+    const core = settingsSchema + "\nnamespace CF7Launcher.Guardian { internal class GameLaunchFlow { " + constant![0] + " } }";
+    ok(ps(`Add-Type -TypeDefinition ${q(core)} -OutputAssembly ${q(dll)} -OutputType Library`));
     managedCore = fs.readFileSync(dll);
   }, 60_000);
   // 同步 PowerShell 探针连续阻塞事件循环时，给 Vitest 留出处理 worker 回执的机会。

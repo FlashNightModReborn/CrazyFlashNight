@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('assert');
 const {observeVerifiedReturn}=require('./verified-return-observation');
-const origin='cf7_agent_cf6_sting_20261021',slot='bookrun_'+'a'.repeat(24);
+const origin=require('./route-config').resolveRoute().slot,slot='bookrun_'+'a'.repeat(24);
 function fixture(){
     const before={'0':['Andy','男',500,60,157526193,175,0],inventory:{bag:{name:'kept'}}};
     const after=JSON.parse(JSON.stringify(before));

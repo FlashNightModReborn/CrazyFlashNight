@@ -1,4 +1,5 @@
 ﻿import org.flashNight.arki.scene.*;
+import org.flashNight.neur.Server.test.ArchiveFixture;
 import org.flashNight.arki.unit.Action.PickUp.PickUpManager;
 import org.flashNight.neur.Event.LifecycleEventDispatcher;
 import org.flashNight.neur.Event.EventBus;
@@ -12,11 +13,11 @@ import org.flashNight.gesh.depth.DepthManager;
 import org.flashNight.neur.Server.SaveManager;
 import org.flashNight.naki.RandomNumberEngine.LinearCongruentialEngine;
 
-/** Real AVM1 actors, RewardStashService and SaveManager; nonce-owned storage.
+/** Real AVM1 actors, RewardStashService and SaveManager; isolated asynchronous transport.
  * Controlled random input and explicit save faults do not touch player saves. */
 class org.flashNight.arki.scene.Cf6SoldierLootTest {
     private static var passed:Number,failed:Number,rolls:Number,caseIndex:Number;
-    private static var slot:String,config:Object,world:MovieClip,sm:SaveManager,storage:SharedObject;
+    private static var slot:String,config:Object,world:MovieClip,sm:SaveManager,archive:Object;
     private static var fixtureDepth:DepthManager;
     private static var sourceRoll:Function,sourceRandom:Function,sourceUi:Function,saveStates:Array,gateHit:Boolean,choice:Number;
     private static function check(ok:Boolean,label:String):Void {
@@ -34,7 +35,7 @@ class org.flashNight.arki.scene.Cf6SoldierLootTest {
         var result:Boolean=sourceRoll(prefix,item,luck,prd);engine.nextFloat=previous;return result;
     }
     private static function cleanState():Void {
-        sm._configureSaveFlowForTest({saveInFlight:false,flushResult:true,beforeRewardExposure:null,beforeLocalCommit:null});
+        if (archive.sm._active != null) throw new Error("previous archive candidate not settled");
         if(RewardStashService.pendingOperationId()!="")throw new Error("previous fixture still has an unknown write");
         _root._saveExt={bookRun:{bookId:"cf6-sting",routeId:"type61",slot:slot,
             seed:101,startedAt:++caseIndex,planSeed:42,outcome:"active"},retained:{__future:{kept:9}}};
@@ -121,7 +122,7 @@ class org.flashNight.arki.scene.Cf6SoldierLootTest {
         var receipts:Array=[],picked:Array=[];
         world.dispatcher.subscribe("Pickup",function(name:String):Void {picked.push(name);});
         PlayerAssetTransaction.setTestSink(function(receipt:Object):Void { receipts.push(receipt); });
-        var physical:Number=sm._getSavePhysicalStatsForTest().flushAttempt;
+        var physical:Number=archive.count;
         check(Cf6SoldierLoot.combatDeath(unit),"real actor death yields world loot");
         unit.长枪.value.shot=99;
         var gun:MovieClip=groundItems("G1111")[0],ammo:MovieClip=groundItems("步枪弹药")[0];
@@ -132,7 +133,7 @@ class org.flashNight.arki.scene.Cf6SoldierLootTest {
             && ledger().records["u.CF6-M-XX"].items===undefined && ledger().eligibleDeaths===1,
             "v3 records only eligible identity and category");
         check(RewardStashService.peek()==null && bagQuantity("G1111")===0 && bagQuantity("步枪弹药")===0
-            && receipts.length===0 && sm._getSavePhysicalStatsForTest().flushAttempt===physical,
+            && receipts.length===0 && archive.count===physical,
             "death adds zero owned assets, gain receipts and dedicated saves");
         check(Cf6SoldierLoot.combatDeath(unit) && rolls===1 && groundItems("G1111").length===1,"duplicate death does not reroll");
 
@@ -156,9 +157,10 @@ class org.flashNight.arki.scene.Cf6SoldierLootTest {
             && receipts[0].effects[0].count===1 && receipts[1].effects[0].name==="步枪弹药"
             && picked.join("|")==="G1111|步枪弹药",
             "only actual pickups publish one gain and one correctly named Pickup event per asset");
-        check(sm._getSavePhysicalStatsForTest().flushAttempt===physical && sm.flushBeforeTransition("safe_exit"),
+        check(archive.count===physical && sm.checkpoint("safe_exit",{kind:"transition"})=="pending"
+            && !sawSaveSuccess() && archive.count==physical+1 && ArchiveFixture.complete(archive,"confirmed"),
             "normal save and exit need no Soldier-specific reward commit");
-        check(storage.data.test.ext.bookRun.cf6SoldierLoot.v===3 && sawSaveSuccess(),
+        check(archive.image.ext.bookRun.cf6SoldierLoot.v===3 && sawSaveSuccess(),
             "ordinary save emits success and contains v3 summary");
         PlayerAssetTransaction.setTestSink(null);
     }
@@ -453,21 +455,21 @@ class org.flashNight.arki.scene.Cf6SoldierLootTest {
         return old;
     }
 
-    private static function rejectStaleSol(image:Object, version:Number):Void {
-        var retained:Object=storage.data[SaveManager.SAVE_KEY], prior:Object=_root.mydata;
-        var flushes:Number=sm._getSavePhysicalStatsForTest().flushAttempt;
-        storage.data[SaveManager.SAVE_KEY]=image;
+    private static function rejectStaleImage(image:Object,version:Number):Void {
+        var prior:Object=_root.mydata, api:Object=sm;
+        var count:Number=archive.count, cached:Object=api._bootstrapSnapshot;
+        var consumed:Object=api._protocol2Consumed, restoreError:Object=_root._saveRestoreError;
         try {
-            check(!sm.loadAll() && ledger().v===version && _root.mydata===prior,
-                "direct SOL reader protects the current book ledger v"+version);
+            api._bootstrapSnapshot=image;api._protocol2Consumed=true;
+            check(!sm.loadAll() && ledger().v===version && _root.mydata===prior && _root._saveRestoreError===true,
+                "bound snapshot reader protects the current book ledger v"+version);
             sm.preload();
-            check(_root.mydata===prior && sm._getSavePhysicalStatsForTest().flushAttempt===flushes,
-                "preload does not project or physically migrate the stale SOL");
+            check(api._bootstrapSnapshot==null && _root.mydata===prior && archive.count===count,
+                "second preload cannot project or rewrite a stale snapshot");
             check(!sm.unpackGameState(image) && ledger().v===version,
                 "direct public unpack cannot bypass the book ledger reader");
-        }finally{
-            if(retained===undefined)delete storage.data[SaveManager.SAVE_KEY];
-            else storage.data[SaveManager.SAVE_KEY]=retained;
+        } finally {
+            api._bootstrapSnapshot=cached;api._protocol2Consumed=consumed;_root._saveRestoreError=restoreError;
         }
     }
 
@@ -476,29 +478,35 @@ class org.flashNight.arki.scene.Cf6SoldierLootTest {
         var old:Object=seedLegacy("DECIDED_HIT",unit);
         var missing:Object=PersistedSnapshot.cloneData(sm.packGameState());
         missing.ext.bookRun.cf6SoldierLoot=Cf6SoldierLootRules.create(config.version,config.lootPolicy.version);
-        rejectStaleSol(missing,2);
-        sm._configureSaveFlowForTest({beforeRewardExposure:function():Void {throw new Error("legacy_exposure_fixture");}});
-        var refusal:Object=sm.prepareNewCharacter(null,"fixture");
-        check(!refusal.success && refusal.error==="reward_commit_pending" && ledger().v===2
+        rejectStaleImage(missing,2);
+        var refusal:Object=sm.prepareNewCharacter({characterName:"测试角色"});
+        check(!refusal.success && refusal.error==="creation_not_admitted" && ledger().v===2
             && ledger().records["u.fixed-old"].state==="DECIDED_HIT" && RewardStashService.pendingOperationId()=="",
             "replacement refuses to overwrite an old hit before its migration becomes durable");
         var stale:Object=PersistedSnapshot.cloneData(sm.packGameState());
-        sm._configureSaveFlowForTest({beforeRewardExposure:null,flushResult:"pending"});
+        var count:Number=archive.count;
+        archive.failCapture=true;
+        check(!Cf6SoldierLoot.settleLegacyBeforeReplacement() && ArchiveFixture.complete(archive,"not_committed")
+            && archive.count===count && ledger().v===2 && ledger().records["u.fixed-old"].state==="DECIDED_HIT"
+            && RewardStashService.peek()==null && bagQuantity("步枪弹药")===0,
+            "failed capture restores the original entitlement before any other save");
         tickFrames(90);
         var op:String=RewardStashService.pendingOperationId();
-        check(op!="" && !Cf6SoldierLoot.settleLegacyBeforeReplacement() && ledger().v===3,
+        ArchiveFixture.loseReply(archive);
+        check(op!="" && !Cf6SoldierLoot.settleLegacyBeforeReplacement() && ledger().v===3
+            && sm.prepareNewCharacter({characterName:"测试角色"}).error==="save_busy" && archive.count===count+1,
             "unknown migration keeps the same candidate and prevents destructive replacement");
-        sm._configureSaveFlowForTest({flushResult:true});
-        check(RewardStashService.resume(op).success && Cf6SoldierLoot.settleLegacyBeforeReplacement()
+        if (!ArchiveFixture.complete(archive,"confirmed")) throw new Error("migration_unsettled");
+        check(RewardStashService.resume(op).success && archive.count===count+1 && archive.queries===1 && Cf6SoldierLoot.settleLegacyBeforeReplacement()
             && ledger().records["u.fixed-old"].kind==="longgun" && rolls===0,
             "legacy entitlement resolves exactly once before the compact state is usable");
         check(RewardStashStore.ownedQuantity(RewardStashService.peek(),"G1111")===1 && bagQuantity("步枪弹药")===1
-            && groundItems("G1111").length===0 && storage.data.test.ext.bookRun.cf6SoldierLoot.v===3,
+            && groundItems("G1111").length===0 && archive.image.ext.bookRun.cf6SoldierLoot.v===3,
             "old weapon and ammo use their original asset destinations in the migration save");
         check(!sm.loadFromMydata(stale,"legacy_stale_fixture") && ledger().v===3
             && RewardStashStore.ownedQuantity(RewardStashService.peek(),"G1111")===1,
             "a captured v2 snapshot cannot revive a confirmed migration");
-        rejectStaleSol(stale,3);
+        rejectStaleImage(stale,3);
 
         cleanState();unit=actor("oldOwned");seedLegacy("OWNED",unit);gateHit=false;
         Cf6SoldierLoot.combatDeath(unit);
@@ -531,10 +539,9 @@ class org.flashNight.arki.scene.Cf6SoldierLootTest {
         ui.pushUiState=function(value:String):Void {Cf6SoldierLootTest.saveStates.push(value);};
         var roller:Object=DropLuckRoller;roller.rollDropWithContext=gate;LinearCongruentialEngine.instance.nextFloat=random;
         slot="cf7_env_cf6_fixed_loot_"+new Date().getTime()+"_"+Math.floor(Math.random()*1000000000);
-        sm=SaveManager.getInstance();storage=SharedObject.getLocal(slot);var owns:Boolean=false;
+        sm=SaveManager.getInstance();archive=null;
         var settingsAdmission:Object=org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
         try {
-            for(var occupied:String in storage.data)throw new Error("owned_fixture_collision");owns=true;
             trace("[CF6_LOOT_FIXTURE] nonceSlot="+slot+" playerSavesOpened=false");
             _root.savePath=slot;_root.允许存档=true;_root.角色名="FixedLootFixture";_root.等级=1;_root.基础身价值=1000;_root.身价=1000;
             _root.金钱=_root.虚拟币=_root.经验值=_root.技能点数=0;_root.商城已购买物品=[];_root.主角被动技能={};_root.存档系统={dirtyMark:false};
@@ -554,6 +561,7 @@ class org.flashNight.arki.scene.Cf6SoldierLootTest {
             for(var i:Number=0;i<items.length;i++)ItemUtil.itemDataDict[items[i]]={name:items[i],displayname:items[i],icon:"a",
                 type:i<2?"武器":i==4?"收集品":"消耗品",use:i<2?"长枪":i==4?"材料":"弹夹",data:{level:1,weight:0}};
             config=Cf6FixedActionsFixture.config();config.lootPolicy=Cf6SoldierLootFixture.policy();
+            archive=ArchiveFixture.begin();
             // No prior player run is bound in this isolated test process.
             loot.context=null;loot.queue=[];loot.captured={};loot.legacyOperation="";
             nativePickupCase();remainingWorldCases();listenerFaultCase();pickupWriteBoundaries();keyboardPickupCases();quickEquipmentCases();historicalCases();
@@ -561,8 +569,6 @@ class org.flashNight.arki.scene.Cf6SoldierLootTest {
                 && WeaponAmmoRuntime.quoteInventoryPacks(40,80,40)==0,"ordinary paid reload quote is shared with real spend");
         }catch(error){check(false,"unexpected exception: "+error);}
         finally {
-            sm._configureSaveFlowForTest({flushResult:true,beforeRewardExposure:null,beforeLocalCommit:null});
-            if(RewardStashService.pendingOperationId()!="")RewardStashService.resume(RewardStashService.pendingOperationId());
             PlayerAssetTransaction.setTestSink(null);
             check(RewardStashService.pendingOperationId()=="","fixture leaves no unknown write lock");
             if(loot.watcher!=null)loot.watcher.removeMovieClip();loot.watcher=null;
@@ -572,13 +578,14 @@ class org.flashNight.arki.scene.Cf6SoldierLootTest {
             ui.pushUiState=sourceUi;
             roller.rollDropWithContext=sourceRoll;LinearCongruentialEngine.instance.nextFloat=sourceRandom;
             ItemUtil.itemDataDict=oldData;ItemUtil.equipmentDict=oldEquipment;ItemUtil.materialDict=oldMaterial;ItemUtil.informationMaxValueDict=oldInfo;
-            sm._configureSaveFlowForTest({flushResult:undefined,saveInFlight:false});
             for(k=0;k<keys.length;k++)if(present[keys[k]])_root[keys[k]]=previous[keys[k]];else delete _root[keys[k]];
             loot.context=null;loot.queue=[];loot.captured={};loot.legacyOperation="";
-            if(owns)storage.clear();RewardInboxService.resetForTests();
-            org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(settingsAdmission);
+            RewardInboxService.resetForTests();
+            try {if(archive!=null)ArchiveFixture.end(archive);} finally {
+                archive=null;org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(settingsAdmission);
+            }
         }
-        trace("Cf6SoldierLootTest: "+passed+" passed, "+failed+" failed; isolated real save boundary");
+        trace("Cf6SoldierLootTest: "+passed+" passed, "+failed+" failed; isolated archive transport");
         if(failed>0)trace("[TEST_FAIL] Cf6SoldierLootTest failed");return failed==0;
     }
 }

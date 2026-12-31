@@ -1,16 +1,32 @@
 ﻿import org.flashNight.arki.item.*;
 import org.flashNight.gesh.object.PersistedSnapshot;
-import org.flashNight.neur.Server.SaveManager;
+import org.flashNight.neur.Server.test.ArchiveFixture;
 import org.flashNight.arki.skill.SkillLoadoutService;
 
 class org.flashNight.arki.item.ChoiceRewardServiceTest {
     private static var passed:Number;
     private static var failed:Number;
     private static var sequence:Number;
-    private static function rejectBeforeExposure():Void {throw new Error("choice_test_before_exposure");}
-    private static function rejectPaidBeforeExposure():Void {
-        _root._saveExt.rewardRollbackProbe={value:"candidate"};
-        throw new Error("choice_paid_before_exposure");
+    private static var archive:Object;
+
+    private static function settleArchive(status:String):Void {
+        if (!ArchiveFixture.complete(archive,status)) throw new Error("choice_archive_unsettled_" + status);
+    }
+
+    // 先让原调用退出，再交付凭据并通过公开查询取回结果。不得用第二次开包代替查询。
+    private static function resolveWrite(cmd:String,p:Object,status:String):Object {
+        var offered:Object = ItemUseService.execute(cmd,p);
+        if (offered.success || offered.error != "commit_pending" || RewardStashService.pendingOperationId() !== p.operationId)
+            throw new Error("missing_choice_pending_" + cmd + "_" + offered.error);
+        if (status == "not_committed" && _root._saveExt.rewardRollbackProbe != null)
+            _root._saveExt.rewardRollbackProbe = {value:"candidate"};
+        settleArchive(status);
+        var answer:Object = ItemUseService.execute("stashQuery",{task:"cmd",action:"itemUseStashQuery",
+            callId:++sequence,v:2,panelInstanceId:"choice.test",sessionGeneration:1,operationId:p.operationId,
+            storeId:p.storeId,expectedRevision:p.expectedRevision});
+        if (!answer.success || answer.data.state !== (status == "confirmed" ? "committed" : status))
+            throw new Error("missing_choice_receipt_" + cmd + "_" + answer.error);
+        return answer;
     }
     private static function check(ok:Boolean, label:String):Void {
         if (ok) { passed++; trace("[PASS] " + label); }
@@ -49,9 +65,7 @@ class org.flashNight.arki.item.ChoiceRewardServiceTest {
         var keys:Array=["savePath","允许存档","角色名","等级","基础身价值","身价","存档系统","mydata","_saveExt","暂停","UpdateTaskProgress","物品栏","收集品栏","金钱","虚拟币","经验值","技能点数","gameworld","主角被动技能","商城已购买物品","主角技能表","技能表对象","动态更新技能冷却领域","_技能原始数值"];
         var before:Object={}; for(var k:Number=0;k<keys.length;k++) before[keys[k]]=_root[keys[k]];
         var meta:Object=ItemUtil.itemDataDict, equipment:Object=ItemUtil.equipmentDict, materials:Object=ItemUtil.materialDict, info:Object=ItemUtil.informationMaxValueDict;
-        var sm:SaveManager=SaveManager.getInstance();
         var slot:String="CF7_ChoiceReward_Isolated_Test";
-        var so:SharedObject=SharedObject.getLocal(slot); so.clear();
         _root.savePath=slot; _root.允许存档=true; _root.角色名="ChoiceTest"; _root.等级=9; _root.基础身价值=1000;
         _root.金钱=0; _root.虚拟币=0; _root.经验值=0; _root.技能点数=0; _root.商城已购买物品=[];
         _root.存档系统={dirtyMark:false}; _root.主角被动技能={}; _root.UpdateTaskProgress=function():Void {};
@@ -69,7 +83,7 @@ class org.flashNight.arki.item.ChoiceRewardServiceTest {
         RewardInboxService.resetForTests();
         var settingsAdmission:Object=org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
         try {
-            sm._configureSaveFlowForTest({saveInFlight:false,flushResult:true,beforeRewardExposure:null});
+            archive = ArchiveFixture.begin();
             _root.物品栏.背包.add(0,BaseItem.create("选择测试礼包",5));
             var capability:Object=ItemUseService.buildCandidateUseAction(_root.物品栏.背包.getItem(0),ItemUtil.itemDataDict["选择测试礼包"],0,"lease",0);
             check(capability.useAction.command=="openChoice","choice pack has a distinct non-bulk capability");
@@ -84,11 +98,9 @@ class org.flashNight.arki.item.ChoiceRewardServiceTest {
             check(!ItemUseService.execute("stashOpen",bad).success,"stale source is rejected");
             bad=openRequest();bad.panelInstanceId="other";
             check(!ItemUseService.execute("stashOpen",bad).success,"foreign panel cannot open");
-            sm._configureSaveFlowForTest({flushResult:true,beforeRewardExposure:rejectBeforeExposure});
-            var rejectedOpen:Object=ItemUseService.execute("stashOpen",openRequest());
-            check(!rejectedOpen.success&&rejectedOpen.error=="save_not_committed","failed durable open is rejected at the save boundary");
+            var rejectedOpen:Object=resolveWrite("stashOpen",openRequest(),"not_committed");
+            check(rejectedOpen.success&&rejectedOpen.data.state=="not_committed","failed durable open is rejected at the save boundary");
             check(_root.物品栏.背包.getItem(0).value==5&&snap().offers.length==0,"failed open restores pack and no choices leak");
-            sm._configureSaveFlowForTest({flushResult:"pending",beforeRewardExposure:null});
             ChoiceRewardService.setRandomValuesForTests([0,0,0.99]);
             var opening:Object=openRequest();
             var result:Object=ItemUseService.execute("stashOpen",opening);
@@ -99,7 +111,14 @@ class org.flashNight.arki.item.ChoiceRewardServiceTest {
             check(!ItemUseService.execute("stashOpen",openRequest()).success,"pending open blocks another draw");
             var query:Object={task:"cmd",action:"itemUseStashQuery",callId:++sequence,v:2,panelInstanceId:"choice.test",sessionGeneration:1,
                 operationId:opening.operationId,storeId:opening.storeId,expectedRevision:opening.expectedRevision};
-            sm._configureSaveFlowForTest({flushResult:true,beforeRewardExposure:null});
+            var commits:Number=archive.count;
+            ArchiveFixture.loseReply(archive);
+            result=ItemUseService.execute("stashQuery",query);
+            check(!result.success && result.error=="commit_pending" && snap().offers.length==0,
+                "unknown opening stays hidden while the original commit is queried");
+            settleArchive("confirmed");
+            check(archive.count==commits && archive.queries==1,"lost receipt resolves without another candidate");
+            query.callId=++sequence;
             result=ItemUseService.execute("stashQuery",query);
             check(result.success&&result.data.state=="committed"&&result.data.result.kind=="choiceOpen","exact query resolves the opening receipt");
             check(new LiteJSON().stringify(RewardStashService.peek().choiceOffers)==frozen,"query preserves exact frozen candidates");
@@ -123,7 +142,7 @@ class org.flashNight.arki.item.ChoiceRewardServiceTest {
             check(offer.options.length==3&&offer.options[0].optionId=="bundle.0"&&offer.options[1].optionId=="bundle.1"&&offer.options[2].optionId=="bundle.3","group guarantee and weighted draw are without replacement");
             check(offer.options[0].grade=="low"&&offer.options[1].grade=="medium"&&offer.options[2].grade=="special","frozen options project their declared grades");
             check(RewardStashService.peek().entries.length==0,"opening grants no unselected inventory");
-            var saved:Object=so.data[SaveManager.SAVE_KEY].ext;
+            var saved:Object=archive.image.ext;
             check(saved.rewardInbox.choiceOffers.offers[0].offerId==offer.offerId,"full-save payload owns the frozen offer");
             _root._saveExt=PersistedSnapshot.clone(saved);
             check(new LiteJSON().stringify(snap().offers[0])==new LiteJSON().stringify(offer),"serialized reload reproduces identical visible options");
@@ -145,27 +164,25 @@ class org.flashNight.arki.item.ChoiceRewardServiceTest {
                 &&_root.物品栏.背包.getItem(0).value==4&&snap().offers.length==1,"invalid catalog grade fails closed without consuming the pack or shadowing the pending offer");
             ChoiceRewardService.setPoolsForTests(catalog());
             for(var fill:Number=1;fill<50;fill++) _root.物品栏.背包.add(fill,BaseItem.create("选择测试刀",1));
-            sm._configureSaveFlowForTest({flushResult:true,beforeRewardExposure:rejectBeforeExposure});
-            check(!ItemUseService.execute("stashChoose",choiceRequest(offer,"bundle.0")).success,"failed selection does not claim success");
+            check(resolveWrite("stashChoose",choiceRequest(offer,"bundle.0"),"not_committed").data.state=="not_committed","failed selection does not claim success");
             check(snap().offers.length==1&&RewardStashService.peek().entries.length==0,"failed selection restores offer and stock together");
-            sm._configureSaveFlowForTest({flushResult:"pending",beforeRewardExposure:null});
             var selecting:Object=choiceRequest(offer,"bundle.0");
             result=ItemUseService.execute("stashChoose",selecting);
             check(!result.success&&result.error=="commit_pending","pending selection retains the write fence");
             check(snap().offers.length==1,"pending selection only projects committed choices");
             check(!ItemUseService.execute("stashChoose",choiceRequest(offer,"bundle.1")).success,"another choice cannot race an unknown result");
-            sm._configureSaveFlowForTest({flushResult:true,beforeRewardExposure:null});
+            settleArchive("confirmed");
             query.operationId=selecting.operationId;query.storeId=selecting.storeId;query.expectedRevision=selecting.expectedRevision;query.callId=++sequence;
             result=ItemUseService.execute("stashQuery",query);
             check(result.success&&result.data.result.kind=="choiceSelect","selection query returns the original receipt");
             check(snap().offers.length==0&&RewardStashService.peek().entries.length==1,"full backpack keeps only overflowing equipment in stash");
             check(_root.收集品栏.材料.getValue("选择测试弹")==10,"frozen ammunition routes directly to materials even with a full backpack");
             check(ItemUseService.execute("stashChoose",selecting).success&&RewardStashService.peek().entries.length==1&&_root.收集品栏.材料.getValue("选择测试弹")==10,"duplicate selection does not grant twice");
-            check(so.data[SaveManager.SAVE_KEY].ext.rewardInbox.choiceOffers.offers.length==0,"selected offer removal is in the same saved payload as rewards");
+            check(archive.image.ext.rewardInbox.choiceOffers.offers.length==0,"selected offer removal is in the same saved payload as rewards");
             ChoiceRewardService.setPoolsForTests(catalog());
             var nextOpening:Object=openRequest();
-            result=ItemUseService.execute("stashOpen",nextOpening);
-            check(result.success&&result.data.offerId!=offer.offerId,"next pack gets a new durable offer identity");
+            result=resolveWrite("stashOpen",nextOpening,"confirmed");
+            check(result.success&&result.data.result.offerId!=offer.offerId,"next pack gets a new durable offer identity");
             check(ItemUseService.execute("stashOpen",nextOpening).success&&snap().offers.length==1,"existing-store duplicate opening replays the same receipt without reroll");
             check(!ItemUseService.execute("stashChoose",selecting).success&&_root.收集品栏.材料.getValue("选择测试弹")==10,"old receipt after another write never regrants rewards");
             var corrupt:Object=PersistedSnapshot.clone(RewardStashService.peek());corrupt.choiceOffers.v=2;
@@ -189,19 +206,17 @@ class org.flashNight.arki.item.ChoiceRewardServiceTest {
             paidPools[0].groups[0].entries[0]={id:"skill.1",weight:1,title:"战技",description:"直接授予2级",entries:[],skills:[{skillKey:"测试战技",level:2}],kCost:300};
             ChoiceRewardService.setPoolsForTests(paidPools);
             _root.虚拟币=400;
-            result=ItemUseService.execute("stashOpen",openRequest());
+            result=resolveWrite("stashOpen",openRequest(),"confirmed");
             var paidOffer:Object=snap().offers[snap().offers.length-1];
             check(result.success&&paidOffer.options[0].skills[0].level==2&&paidOffer.options[0].items.length==0&&paidOffer.options[0].kCost==300,"skill-only offer freezes exact skill level and price");
             _root.虚拟币=200;
             result=ItemUseService.execute("stashChoose",choiceRequest(paidOffer,"skill.1"));
             check(!result.success&&result.error=="insufficient_kpoints"&&_root.虚拟币==200&&_root.主角技能表.length==0,"insufficient K neither teaches nor consumes the offer");
             _root.虚拟币=400;_root._saveExt.rewardRollbackProbe={value:"before"};
-            sm._configureSaveFlowForTest({flushResult:true,beforeRewardExposure:rejectPaidBeforeExposure});
-            result=ItemUseService.execute("stashChoose",choiceRequest(paidOffer,"skill.1"));
-            check(!result.success&&_root.虚拟币==400&&_root.主角技能表.length==0,"rejected save rolls back paid skill and K together");
+            result=resolveWrite("stashChoose",choiceRequest(paidOffer,"skill.1"),"not_committed");
+            check(result.data.state=="not_committed"&&_root.虚拟币==400&&_root.主角技能表.length==0,"rejected save rolls back paid skill and K together");
             check(ChoiceRewardStore.find(RewardStashService.peek().choiceOffers,paidOffer.offerId)!=null,"rejected paid selection restores the consumed offer in authoritative ext");
             check(_root._saveExt.rewardRollbackProbe.value==="before","skill rollback cannot replace the already restored whole-save ext with its candidate reference");
-            sm._configureSaveFlowForTest({flushResult:"pending",beforeRewardExposure:null});
             var paidRequest:Object=choiceRequest(paidOffer,"skill.1");
             result=ItemUseService.execute("stashChoose",paidRequest);
             check(!result.success&&result.error=="commit_pending"&&snap().kpoints==400,"unknown commit projects the committed K balance");
@@ -209,7 +224,7 @@ class org.flashNight.arki.item.ChoiceRewardServiceTest {
                 "actual prepared reward skill closes the cross-domain numerical read gate");
             check(!SkillLoadoutService.buildSnapshot("manage",null).success,"uncommitted skill grant is not exposed as a learned skill snapshot");
             check(SkillLoadoutService.commitLearn("测试战技",3,20,SkillLoadoutService.getRevision()).error=="commit_pending","ordinary skill edits cannot race a pending paid grant");
-            sm._configureSaveFlowForTest({flushResult:true,beforeRewardExposure:null});
+            settleArchive("confirmed");
             query.operationId=paidRequest.operationId;query.storeId=paidRequest.storeId;query.expectedRevision=paidRequest.expectedRevision;query.callId=++sequence;
             result=ItemUseService.execute("stashQuery",query);
             check(result.success&&_root.虚拟币==100&&_root.主角技能表[0][1]==2&&_root.技能点数==0,"exact query commits the named level once without SP cost or trainer unlock");
@@ -218,55 +233,51 @@ class org.flashNight.arki.item.ChoiceRewardServiceTest {
             check(_root.主角技能表[0][2]===false&&_root.主角技能表[0][4]===false,"active reward skill does not overwrite player quick slots");
             check(ItemUseService.execute("stashChoose",paidRequest).success&&_root.虚拟币==100,"duplicate paid selection cannot charge twice");
             _root.物品栏.背包.addValue("0",3);
-            result=ItemUseService.execute("stashOpen",openRequest());
+            result=resolveWrite("stashOpen",openRequest(),"confirmed");
             var filtered:Object=snap().offers[snap().offers.length-1];
             check(result.success&&filtered.options.length==2&&filtered.options[0].optionId!="skill.1","owned skill at the reward level is removed before drawing");
             paidPools[0].groups[0].entries[0].skills[0].level=3;
             ChoiceRewardService.setPoolsForTests(paidPools);_root.虚拟币=700;
-            result=ItemUseService.execute("stashOpen",openRequest());
+            result=resolveWrite("stashOpen",openRequest(),"confirmed");
             var upgraded:Object=snap().offers[snap().offers.length-1];
             check(result.success&&upgraded.options[0].skills[0].currentLevel==2&&upgraded.options[0].skills[0].level==3,"higher fixed-level reward remains eligible");
-            sm._configureSaveFlowForTest({flushResult:true,beforeRewardExposure:rejectBeforeExposure});
-            result=ItemUseService.execute("stashChoose",choiceRequest(upgraded,"skill.1"));
-            check(!result.success&&_root.虚拟币==700&&_root.主角技能表[0][1]==2,"upgrade rejection preserves previous skill level");
-            sm._configureSaveFlowForTest({flushResult:true,beforeRewardExposure:null});
-            result=ItemUseService.execute("stashChoose",choiceRequest(upgraded,"skill.1"));
+            result=resolveWrite("stashChoose",choiceRequest(upgraded,"skill.1"),"not_committed");
+            check(result.data.state=="not_committed"&&_root.虚拟币==700&&_root.主角技能表[0][1]==2,"upgrade rejection preserves previous skill level");
+            result=resolveWrite("stashChoose",choiceRequest(upgraded,"skill.1"),"confirmed");
             check(result.success&&_root.虚拟币==400&&_root.主角技能表[0][1]==3,"upgrade replaces level instead of adding levels or refunding SP");
             corrupt=PersistedSnapshot.clone(RewardStashService.peek());corrupt.choiceOffers.offers[0].options[0].kCost=-1;
             check(!RewardStashStore.normalize(corrupt).ok,"negative frozen prices fail closed");
             var dualPools:Array=catalog();
             dualPools[0].groups[0].entries[0].entries=[{itemName:"选择测试短枪",quantity:1},{itemName:"选择测试短枪",quantity:1},{itemName:"选择测试弹",quantity:24}];
             ChoiceRewardService.setPoolsForTests(dualPools);_root.物品栏.背包.addValue("0",1);
-            result=ItemUseService.execute("stashOpen",openRequest());
+            result=resolveWrite("stashOpen",openRequest(),"confirmed");
             var dualOffer:Object=snap().offers[snap().offers.length-1];
             var dualItems:Array=RewardStashService.peek().choiceOffers.offers[RewardStashService.peek().choiceOffers.offers.length-1].options[0].items;
             check(result.success&&dualItems[0].name=="选择测试短枪"&&dualItems[1].name=="选择测试短枪"&&dualItems[0]!==dualItems[1]&&dualItems[0].value!==dualItems[1].value,"dual short guns freeze as two independent equipment instances");
             var dualRequest:Object=choiceRequest(dualOffer,"bundle.0");
             _root.物品栏.背包.remove(49);
             var ammoBefore:Number=_root.收集品栏.材料.getValue("选择测试弹");
-            sm._configureSaveFlowForTest({flushResult:true,beforeRewardExposure:rejectBeforeExposure});
-            result=ItemUseService.execute("stashChoose",dualRequest);
-            check(!result.success&&RewardStashStore.ownedQuantity(RewardStashService.peek(),"选择测试短枪")==0&&_root.物品栏.背包.getItem(49)==null&&_root.收集品栏.材料.getValue("选择测试弹")==ammoBefore,"failed split delivery restores backpack, stash and materials together");
-            sm._configureSaveFlowForTest({flushResult:true,beforeRewardExposure:null});
+            result=resolveWrite("stashChoose",dualRequest,"not_committed");
+            check(result.data.state=="not_committed"&&RewardStashStore.ownedQuantity(RewardStashService.peek(),"选择测试短枪")==0&&_root.物品栏.背包.getItem(49)==null&&_root.收集品栏.材料.getValue("选择测试弹")==ammoBefore,"failed split delivery restores backpack, stash and materials together");
             dualRequest=choiceRequest(dualOffer,"bundle.0");
-            result=ItemUseService.execute("stashChoose",dualRequest);
+            result=resolveWrite("stashChoose",dualRequest,"confirmed");
             check(result.success&&RewardStashStore.ownedQuantity(RewardStashService.peek(),"选择测试短枪")==1&&_root.物品栏.背包.getItem(49).name=="选择测试短枪","one free slot receives one gun; only the second gun overflows");
             var characterPools:Array=catalog();characterPools[0].scope={kind:"character"};
             ChoiceRewardService.setPoolsForTests(characterPools);delete _root._saveExt.bookRun;
-            result=ItemUseService.execute("stashOpen",openRequest());
+            result=resolveWrite("stashOpen",openRequest(),"confirmed");
             check(result.success&&snap().offers.length==1,"generic character choice works outside a book and hides old book offers");
             _root.物品栏.背包.remove(48);
             var characterOffer:Object=snap().offers[0];
             var stashCount:Number=RewardStashService.peek().entries.length;
             var directRequest:Object=choiceRequest(characterOffer,"bundle.0");
-            result=ItemUseService.execute("stashChoose",directRequest);
+            result=resolveWrite("stashChoose",directRequest,"confirmed");
             check(result.success&&_root.物品栏.背包.getItem(48).name=="选择测试刀"&&RewardStashService.peek().entries.length==stashCount,"available backpack space receives the complete equipment instance without new stash rows");
-            check(so.data[SaveManager.SAVE_KEY].ext.rewardInbox.choiceOffers.offers.length==RewardStashService.peek().choiceOffers.offers.length,"direct inventory delivery and offer retirement share one durable save");
-            testCf6Routes(sm,so,slot);
-            testCf6NovelMain(sm,so,slot);
+            check(archive.image.ext.rewardInbox.choiceOffers.offers.length==RewardStashService.peek().choiceOffers.offers.length,"direct inventory delivery and offer retirement share one durable save");
+            testCf6Routes(slot);
+            testCf6NovelMain(slot);
         } finally {
-            if(RewardStashService.pendingOperationId()!="") {sm._configureSaveFlowForTest({flushResult:true,beforeRewardExposure:null});RewardStashService.resume(RewardStashService.pendingOperationId());}
-            sm._configureSaveFlowForTest({flushResult:undefined,saveInFlight:false,beforeRewardExposure:null});so.clear();
+            if (archive != null) ArchiveFixture.end(archive);
+            archive = null;
             ItemUseService.setContextValidator(null);ChoiceRewardService.setPoolsForTests(null);ChoiceRewardService.setRandomValuesForTests(null);
             ItemUtil.itemDataDict=meta;ItemUtil.equipmentDict=equipment;ItemUtil.materialDict=materials;ItemUtil.informationMaxValueDict=info;
             for(var r:Number=0;r<keys.length;r++) _root[keys[r]]=before[keys[r]];
@@ -278,12 +289,12 @@ class org.flashNight.arki.item.ChoiceRewardServiceTest {
         trace("ChoiceRewardServiceTest Tests Failed: "+failed);
         return failed==0;
     }
-    private static function testCf6Routes(sm:SaveManager,so:SharedObject,slot:String):Void {
+    private static function testCf6Routes(slot:String):Void {
         _root._saveExt.bookRun={slot:slot,bookId:"cf6-sting",routeId:"historical",seed:17,startedAt:100,outcome:"active"};
         _root.物品栏.背包.addValue("0",6);
         var pools:Array=catalog();pools[0].scope={kind:"book",bookId:"cf6-sting"};
         ChoiceRewardService.setPoolsForTests(pools);
-        var result:Object=ItemUseService.execute("stashOpen",openRequest());
+        var result:Object=resolveWrite("stashOpen",openRequest(),"confirmed");
         check(result.success && snap().offers.length==1,"legacy CF6 pool without route keeps historical ownership");
         var historical:Object=snap().offers[0];
         var saved:Array=RewardStashService.peek().choiceOffers.offers;
@@ -303,18 +314,18 @@ class org.flashNight.arki.item.ChoiceRewardServiceTest {
         result=ItemUseService.execute("stashOpen",openRequest());
         check(!result.success && result.error=="choice_context_unavailable" && _root.物品栏.背包.getItem(0).value==packs,"historical actor cannot consume a Type61 pool");
         _root._saveExt.bookRun.routeId="type61";
-        result=ItemUseService.execute("stashOpen",openRequest());
+        result=resolveWrite("stashOpen",openRequest(),"confirmed");
         saved=RewardStashService.peek().choiceOffers.offers;
         check(result.success && snap().offers.length==1 && saved[saved.length-1].routeId==="type61","Type61 draw freezes an independent route identity");
         var type61:Object=snap().offers[0];
-        _root._saveExt=PersistedSnapshot.clone(so.data[SaveManager.SAVE_KEY].ext);
+        _root._saveExt=PersistedSnapshot.clone(archive.image.ext);
         check(snap().offers.length==1 && snap().offers[0].offerId==type61.offerId,"serialized Type61 candidates restore without crossing into historical offers");
         _root._saveExt.bookRun.routeId="historical";
         check(snap().offers.length==1 && snap().offers[0].offerId==historical.offerId,"switching route only exposes its own committed candidates");
         result=ItemUseService.execute("stashChoose",choiceRequest(type61,"bundle.0"));
         check(!result.success && result.error=="choice_context_unavailable","historical actor cannot claim Type61 candidates");
         _root._saveExt.bookRun.routeId="type61";
-        result=ItemUseService.execute("stashChoose",choiceRequest(type61,"bundle.0"));
+        result=resolveWrite("stashChoose",choiceRequest(type61,"bundle.0"),"confirmed");
         check(result.success && snap().offers.length==0,"exact Type61 actor can commit the frozen selection once");
         var mods:Array=catalog();mods[0].id="cf6.type61.mods.medium";mods[0].scope={kind:"book",bookId:"cf6-sting",routeId:"type61"};
         ItemUtil.itemDataDict["选择测试礼包"].data.rewardPack.poolId=mods[0].id;
@@ -344,9 +355,8 @@ class org.flashNight.arki.item.ChoiceRewardServiceTest {
     private static function novelEntry(id:String,name:String):Object {
         return {id:id,weight:1,title:name,description:"A04 test",grade:"medium",skills:[],kCost:0,entries:[{itemName:name,quantity:1}]};
     }
-    private static function novelSetup(sm:SaveManager,slot:String):Array {
+    private static function novelSetup(slot:String):Array {
         if (RewardStashService.pendingOperationId()!="") throw new Error("novel_setup_has_pending_write");
-        sm._configureSaveFlowForTest({flushResult:true,beforeRewardExposure:null,saveInFlight:false});
         _root._saveExt={bookRun:{slot:slot,bookId:"cf6-sting",routeId:"type61",seed:17,startedAt:100,outcome:"active"}};
         var containers:Array=["背包","药剂栏","装备栏","仓库","战备箱"];
         for(var c:Number=0;c<containers.length;c++) _root.物品栏[containers[c]]=new org.flashNight.arki.item.itemCollection.ArrayInventory(null,50);
@@ -383,13 +393,13 @@ class org.flashNight.arki.item.ChoiceRewardServiceTest {
         for(var i:Number=0;i<offer.options.length;i++)if(offer.options[i].optionId===id)return offer.options[i];
         return null;
     }
-    private static function testCf6NovelMain(sm:SaveManager,so:SharedObject,slot:String):Void {
-        var pools:Array=novelSetup(sm,slot), result:Object=ItemUseService.execute("stashOpen",openRequest()), offer:Object=novelOffer();
+    private static function testCf6NovelMain(slot:String):Void {
+        var pools:Array=novelSetup(slot), result:Object=resolveWrite("stashOpen",openRequest(),"confirmed"), offer:Object=novelOffer();
         check(result.success && novelOption(offer,"a04.original").items[0].name=="主枪原型" && novelOption(offer,"a04.open").items[0].name=="主枪开放","A04 leaves unowned original choices unchanged");
         var containers:Array=["背包","装备栏","仓库","战备箱","暂存"];
         for(var c:Number=0;c<containers.length;c++) {
-            pools=novelSetup(sm,slot);novelOwn("主枪原型",containers[c],1);
-            result=ItemUseService.execute("stashOpen",openRequest());offer=novelOffer();
+            pools=novelSetup(slot);novelOwn("主枪原型",containers[c],1);
+            result=resolveWrite("stashOpen",openRequest(),"confirmed");offer=novelOffer();
             check(result.success && offer.options.length==2 && novelOption(offer,"a04.original").items[0].name=="主枪平价"
                 && novelOption(offer,"a04.open").items[0].name=="主枪开放","A04 substitutes owned main from "+containers[c]+" while reserving the other novel choice");
         }
@@ -400,50 +410,49 @@ class org.flashNight.arki.item.ChoiceRewardServiceTest {
         var frozenSnapshot:Object=PersistedSnapshot.clone(offer);
         var frozen:String=new LiteJSON().stringify(offer);
         novelOwn("主枪平价","装备栏",1);pools[1].groups[0].entries[0]=novelEntry("a04.changed","主枪备选");ChoiceRewardService.setRandomValuesForTests([0.99,0.99]);
-        _root._saveExt=PersistedSnapshot.clone(so.data[SaveManager.SAVE_KEY].ext);
+        _root._saveExt=PersistedSnapshot.clone(archive.image.ext);
         check(org.flashNight.gesh.object.ObjectUtil.deepEquals(PersistedSnapshot.clone(novelOffer()),frozenSnapshot),"reload and changed ownership/catalog do not replace an already frozen offer");
-        var selection:Object=choiceRequest(offer,"a04.original");result=ItemUseService.execute("stashChoose",selection);
+        var selection:Object=choiceRequest(offer,"a04.original");result=resolveWrite("stashChoose",selection,"confirmed");
         check(result.success && _root.物品栏.背包.getItem(1).name=="主枪平价" && snap().offers.length==0,"frozen choice remains claimable after the same main gun is acquired elsewhere");
         check(ItemUseService.execute("stashChoose",selection).success && _root.物品栏.背包.getItem(2)==null,"duplicate selection cannot grant a second replacement");
-        pools=novelSetup(sm,slot);novelOwn("主枪原型","背包",1);novelOwn("主枪平价","仓库",1);
-        result=ItemUseService.execute("stashOpen",openRequest());selected=novelOption(novelOffer(),"a04.original");
+        pools=novelSetup(slot);novelOwn("主枪原型","背包",1);novelOwn("主枪平价","仓库",1);
+        result=resolveWrite("stashOpen",openRequest(),"confirmed");selected=novelOption(novelOffer(),"a04.original");
         check(result.success && selected.items[0].name=="主枪备选","next closest sale value wins after excluding owned, cheaper and over-level candidates");
-        pools=novelSetup(sm,slot);novelOwn("主枪原型","背包",1);ItemUtil.itemDataDict["主枪备选"].price=100;
+        pools=novelSetup(slot);novelOwn("主枪原型","背包",1);ItemUtil.itemDataDict["主枪备选"].price=100;
         pools[1].groups[0].entries.push(novelEntry("a04.same-copy","主枪平价"));ChoiceRewardService.setRandomValuesForTests([0.75,0,0]);
-        result=ItemUseService.execute("stashOpen",openRequest());
+        result=resolveWrite("stashOpen",openRequest(),"confirmed");
         check(result.success && novelOption(novelOffer(),"a04.original").items[0].name=="主枪备选","equal-value draw uses distinct weapon names instead of repeated catalog references");
-        pools=novelSetup(sm,slot);novelOwn("主枪原型","背包",1);novelOwn("主枪开放","装备栏",1);
-        result=ItemUseService.execute("stashOpen",openRequest());offer=novelOffer();
+        pools=novelSetup(slot);novelOwn("主枪原型","背包",1);novelOwn("主枪开放","装备栏",1);
+        result=resolveWrite("stashOpen",openRequest(),"confirmed");offer=novelOffer();
         check(result.success && novelOption(offer,"a04.original").items[0].name=="主枪平价" && novelOption(offer,"a04.open").items[0].name=="主枪备选","two owned main choices resolve to distinct new candidates");
-        pools=novelSetup(sm,slot);var names:Array=["主枪原型","主枪开放","主枪平价","主枪备选"];
+        pools=novelSetup(slot);var names:Array=["主枪原型","主枪开放","主枪平价","主枪备选"];
         for(var n:Number=0;n<names.length;n++)novelOwn(names[n],"背包",n+1);
-        result=ItemUseService.execute("stashOpen",openRequest());offer=novelOffer();
+        result=resolveWrite("stashOpen",openRequest(),"confirmed");offer=novelOffer();
         check(result.success && novelOption(offer,"a04.original").items[0].name=="主枪原型" && novelOption(offer,"a04.open").items[0].name=="主枪开放","exhausted eligible pool preserves both original rewards instead of shrinking value or emptying the box");
-        pools=novelSetup(sm,slot);pools[0].groups[0].entries[0].entries=[{itemName:"选择测试短枪",quantity:1},{itemName:"选择测试短枪",quantity:1}];novelOwn("选择测试短枪","背包",1);
-        result=ItemUseService.execute("stashOpen",openRequest());selected=novelOption(novelOffer(),"a04.original");
+        pools=novelSetup(slot);pools[0].groups[0].entries[0].entries=[{itemName:"选择测试短枪",quantity:1},{itemName:"选择测试短枪",quantity:1}];novelOwn("选择测试短枪","背包",1);
+        result=resolveWrite("stashOpen",openRequest(),"confirmed");selected=novelOption(novelOffer(),"a04.original");
         check(result.success && selected.items.length==2 && selected.items[0].name=="选择测试短枪" && selected.items[1].name=="选择测试短枪","A04 keeps an owned dual-pistol reward intact");
         check(selected.items[0]!==selected.items[1] && selected.items[0].value!==selected.items[1].value,"dual-pistol fallback remains two independent equipment instances");
-        pools=novelSetup(sm,slot);pools[0].id="test.non-a04";ItemUtil.itemDataDict["选择测试礼包"].data.rewardPack.poolId=pools[0].id;
+        pools=novelSetup(slot);pools[0].id="test.non-a04";ItemUtil.itemDataDict["选择测试礼包"].data.rewardPack.poolId=pools[0].id;
         pools[0].groups[0].entries[0].entries.push({itemName:"选择测试弹",quantity:8});novelOwn("主枪原型","背包",1);
-        result=ItemUseService.execute("stashOpen",openRequest());
+        result=resolveWrite("stashOpen",openRequest(),"confirmed");
         check(result.success && novelOption(novelOffer(),"a04.original").items[0].name=="主枪原型","other pools retain their existing mixed-bundle policy");
-        pools=novelSetup(sm,slot);novelOwn("主枪原型","背包",1);sm._configureSaveFlowForTest({flushResult:true,beforeRewardExposure:rejectBeforeExposure});
-        result=ItemUseService.execute("stashOpen",openRequest());
-        check(!result.success && result.error=="save_not_committed","novel A04 open still requires durable commit");
+        pools=novelSetup(slot);novelOwn("主枪原型","背包",1);
+        result=resolveWrite("stashOpen",openRequest(),"not_committed");
+        check(result.data.state=="not_committed","novel A04 open still requires durable commit");
         check(_root.物品栏.背包.getItem(0).value==10 && snap().offers.length==0 && RewardStashService.pendingOperationId()=="","definitive save failure restores box and candidates without an unknown fence");
-        sm._configureSaveFlowForTest({flushResult:"pending",beforeRewardExposure:null});
         var opening:Object=openRequest();result=ItemUseService.execute("stashOpen",opening);
         check(!result.success && result.error=="commit_pending" && snap().offers.length==0,"unknown novel draw stays hidden behind the same write fence");
         frozen=new LiteJSON().stringify(RewardStashService.peek().choiceOffers);
         frozenSnapshot=PersistedSnapshot.clone(RewardStashService.peek().choiceOffers);
         check(!ItemUseService.execute("stashOpen",openRequest()).success,"unknown novel draw cannot be replayed as another open");
         pools[1].groups[0].entries[0]=novelEntry("a04.changed","主枪备选");ChoiceRewardService.setRandomValuesForTests([0.99,0.99]);
-        sm._configureSaveFlowForTest({flushResult:true,beforeRewardExposure:null});
+        settleArchive("confirmed");
         var query:Object={task:"cmd",action:"itemUseStashQuery",callId:++sequence,v:2,panelInstanceId:"choice.test",sessionGeneration:1,
             operationId:opening.operationId,storeId:opening.storeId,expectedRevision:opening.expectedRevision};
         result=ItemUseService.execute("stashQuery",query);
         check(result.success && result.data.state=="committed" && new LiteJSON().stringify(RewardStashService.peek().choiceOffers)==frozen && _root.物品栏.背包.getItem(0).value==9,"exact query saves the original novel draw once without consulting new RNG or catalog");
-        _root._saveExt=PersistedSnapshot.clone(so.data[SaveManager.SAVE_KEY].ext);
+        _root._saveExt=PersistedSnapshot.clone(archive.image.ext);
         check(org.flashNight.gesh.object.ObjectUtil.deepEquals(PersistedSnapshot.clone(RewardStashService.peek().choiceOffers),frozenSnapshot),"durable roundtrip preserves the exact replacement candidates");
     }
 }

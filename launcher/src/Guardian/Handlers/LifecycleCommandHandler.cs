@@ -27,18 +27,9 @@ namespace CF7Launcher.Guardian.Handlers
             BootstrapCommandHelpers.PostPong(bootForm, payload);
         }
 
-        /// <summary>
-        /// Phase B Step B2: 启动中用户主动取消。仅非 Idle 有效，Idle 下 no-op + log。
-        /// </summary>
-        internal static void HandleCancelLaunch(GameLaunchFlow launchFlow)
-        {
-            if (launchFlow == null) return;
-            if (launchFlow.CurrentState == "Idle")
-            {
-                LogManager.Log("[BMH] cancel_launch ignored: state=Idle");
-                return;
-            }
-            launchFlow.Reset(null, "user_cancel");
-        }
+        // Idle may still own a pending character or settings inspection.
+        internal static void HandleCancelLaunch(GameLaunchFlow launchFlow) =>
+            launchFlow?.Reset(null, "user_cancel");
+
     }
 }

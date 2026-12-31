@@ -2,13 +2,16 @@
 "use strict";
 
 // Prepare a disposable, full-backpack save for the map-loot target_full path.
-// It intentionally works only on cf7_agent_* shadows; live saves are read-only seeds.
+// Publish one unbound business-only seed in a new cf7_agent_* slot. The Host owns the first revision.
 
 const crypto = require("crypto");
 const fs = require("fs");
 const http = require("http");
 const path = require("path");
 const LegacyHttpClient = require("./lib/legacy-http-client");
+const Saves = require("./cf7-agent/lib/harness-save-files");
+const { prepareSeed } = require("./cf7-agent/save-manager");
+const { isValidAgentSlot } = require("./cf7-agent/player-save-guard");
 
 const DEFAULT_SEED_SLOT = "crazyflasher7_saves";
 const DEFAULT_TARGET_SLOT = "cf7_agent_loot_target_full_v1";
@@ -16,9 +19,7 @@ const REWARD_ROOT_ACCEPTANCE_FIXTURE = "reward-root-partial-v1";
 const REWARD_ROOT_FIXTURE_PACK = "感恩节礼包";
 const REWARD_ROOT_FIXTURE_SLOT = 49;
 const REWARD_ROOT_FIXTURE_CHARACTER_NAME = "A1奖励根事务验收档";
-const AGENT_SLOT_RE = /^cf7_agent_[A-Za-z0-9_-]+$/;
 const SAFE_SLOT_RE = /^[A-Za-z0-9_-]+$/;
-const LIVE_SLOT_RE = /^crazyflasher7_saves\d*$/;
 const SLOT_COUNT = 50;
 
 class PrepareError extends Error {
@@ -77,27 +78,27 @@ function printHelp() {
   console.log([
     "Usage: node tools/prepare-loot-target-full-save.js [options]",
     "",
-    "Clones a valid shadow into a dedicated cf7_agent_* slot and fills its 0..49 backpack slots.",
-    "The seed is never changed. A running Launcher/Flash must prove the target slot is not active.",
+    "Creates a new cf7_agent_* JSON seed and fills backpack slots 0..49.",
+    "Close the game and Launcher. Existing saves and legacy artifacts are never replaced.",
     "",
     "Options:",
-    "  --seed-slot <slot>  Read-only source shadow. Default: " + DEFAULT_SEED_SLOT,
+    "  --seed-slot <slot>  Read-only source JSON. Default: " + DEFAULT_SEED_SLOT,
     "  --slot <slot>       Dedicated target. Default: " + DEFAULT_TARGET_SLOT,
     "  --fixture <name>    Optional exact fixture: " + REWARD_ROOT_ACCEPTANCE_FIXTURE,
-    "  --verify-only       Strict pre-launch gate: verifies content and requires no target SOL; never writes.",
-    "  --verify-content-only  Post-launch diagnostic: verifies shadow JSON content but does not inspect or reject a target SOL; never writes.",
+    "  --verify-only       Verify the original unpublished seed and its ownership record.",
+    "  --verify-content-only  Check the current Host-bound JSON content without writing.",
     "  --root <path>       Project root (mainly useful for isolated tests).",
   ].join("\n"));
 }
 
 function assertSafeArgs(args) {
-  if (!AGENT_SLOT_RE.test(String(args.slot || "")) || LIVE_SLOT_RE.test(String(args.slot || ""))) {
+  if (!isValidAgentSlot(args.slot)) {
     fail("unsafe_target_slot", "target slot must be a dedicated cf7_agent_* slot and can never be a live save slot");
   }
   if (!SAFE_SLOT_RE.test(String(args.seedSlot || "")) || String(args.seedSlot).includes("..")) {
     fail("unsafe_seed_slot", "seed slot must contain only letters, digits, underscore, or hyphen");
   }
-  if (args.seedSlot === args.slot) {
+  if (args.seedSlot.toLowerCase() === args.slot.toLowerCase()) {
     fail("seed_equals_target", "seed slot must differ from the dedicated target slot");
   }
   if (args.fixture != null && args.fixture !== REWARD_ROOT_ACCEPTANCE_FIXTURE) {
@@ -153,29 +154,20 @@ function sha256Buffer(buffer) {
   return crypto.createHash("sha256").update(buffer).digest("hex");
 }
 
-function sha256File(filePath) {
-  return fs.existsSync(filePath) ? sha256Buffer(fs.readFileSync(filePath)) : null;
-}
-
 function saveJsonPath(root, slot) {
   return path.join(root, "saves", String(slot) + ".json");
 }
 
-function tombstonePath(root, slot) {
-  return path.join(root, "saves", String(slot) + ".tombstone");
-}
-
-function readValidSave(filePath, code) {
-  let raw;
-  let data;
+function readValidSave(root, slot, code, read = Saves.readSlot) {
   try {
-    raw = fs.readFileSync(filePath, "utf8");
-    data = JSON.parse(raw);
+    const { file, data, bytes } = read(root, slot);
+    if (!isValidSaveData(data) || (data._store && !Saves.isCommit(data._store, slot))) {
+      throw new Error("invalid character schema or save identity");
+    }
+    return { file, data, sha256: sha256Buffer(bytes) };
   } catch (error) {
-    fail(code, "could not read valid shadow JSON: " + filePath, { cause: error.message });
+    fail(code, "could not validate JSON for " + slot, { cause: error.message });
   }
-  if (!isValidSaveData(data)) fail(code, "shadow JSON has an unsupported or invalid save schema: " + filePath);
-  return { raw, data, sha256: sha256Buffer(Buffer.from(raw, "utf8")) };
 }
 
 function localTimestamp(date) {
@@ -358,12 +350,34 @@ function findSolFiles(root, slot, sharedObjectsRoot) {
   return found.sort();
 }
 
-function backupFile(filePath, backupDir, label) {
-  if (!fs.existsSync(filePath)) return null;
-  fs.mkdirSync(backupDir, { recursive: true });
-  const destination = path.join(backupDir, label + "-" + path.basename(filePath));
-  fs.copyFileSync(filePath, destination);
-  return destination;
+// Read-only collision check, including executable and SWF2ES locations.
+// Keep isOwnedSolPath narrower for historical consumers that can move files.
+function legacyConflicts(root, slot, sharedObjectsRoot) {
+  const absolute = path.resolve(root);
+  const drive = path.parse(absolute).root;
+  const suffix = path.relative(drive, absolute);
+  const locations = [sharedObjectsRoot || (process.env.APPDATA && path.join(process.env.APPDATA,
+    "Macromedia", "Flash Player", "#SharedObjects")), path.join(root, "tmp", "swf2es-dev", "profile", "SharedObjects")];
+  const files = new Set();
+  for (const shared of locations) {
+    if (!shared || !fs.existsSync(shared)) continue;
+    for (const hash of fs.readdirSync(shared, { withFileTypes: true })) {
+      if (!hash.isDirectory()) continue;
+      const scoped = path.join(shared, hash.name, "localhost");
+      for (const dir of /^[A-Za-z]:/.test(drive)
+        ? [path.join(scoped, suffix), path.join(scoped, drive[0], suffix)] : [path.join(scoped, suffix)]) {
+        if (!fs.existsSync(dir)) continue;
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true, recursive: true })) {
+          const name = entry.name.toLowerCase();
+          if (name !== slot.toLowerCase() + ".sol" && name !== slot.toLowerCase() + ".sol.intent") continue;
+          const parent = entry.parentPath || entry.path;
+          if (/^CRAZYFLASHER7MercenaryEmpire\.(swf|exe)$/i.test(path.basename(parent)))
+            files.add(relativeOrAbsolute(root, path.join(parent, entry.name)));
+        }
+      }
+    }
+  }
+  return [...files].sort();
 }
 
 function relativeOrAbsolute(root, filePath) {
@@ -559,53 +573,36 @@ async function assertTargetNotRunning(root, targetSlot, options) {
   };
 }
 
-function defaultBackupDir(root, slot) {
-  const stamp = new Date().toISOString().replace(/[-:.]/g, "");
-  return path.join(root, "tmp", "loot-target-full-save", stamp + "-" + process.pid + "-" + slot, "backups");
-}
-
-function writeMinifiedJsonAtomic(targetPath, data) {
-  const payload = Buffer.from(JSON.stringify(data), "utf8");
-  const temporary = targetPath + ".tmp-" + process.pid + "-" + Date.now();
-  fs.mkdirSync(path.dirname(targetPath), { recursive: true });
-  fs.writeFileSync(temporary, payload);
-  try { fs.renameSync(temporary, targetPath); } catch (error) {
-    try { fs.unlinkSync(temporary); } catch (_ignored) { /* best-effort cleanup */ }
-    throw error;
-  }
-  return sha256Buffer(payload);
-}
-
 function verifyPreparedTarget(root, slot, sharedObjectsRoot, options) {
   const opts = options || {};
-  const requireTargetSolAbsent = opts.requireTargetSolAbsent !== false;
-  const targetPath = saveJsonPath(root, slot);
-  const tombstone = tombstonePath(root, slot);
-  const solFiles = findSolFiles(root, slot, sharedObjectsRoot).map((filePath) => relativeOrAbsolute(root, filePath));
+  if (!isValidAgentSlot(slot)) fail("unsafe_target_slot", "verify an agent slot only");
+  const prelaunch = opts.requireTargetSolAbsent !== false;
+  const target = readValidSave(root, slot, "invalid_target_json", prelaunch ? Saves.verifyCloneSeed : Saves.readSlot);
+  if (!prelaunch && !target.data._store) fail("unbound_target", "expected an imported JSON save");
+  const solFiles = legacyConflicts(root, slot, sharedObjectsRoot);
   const targetSolAbsent = solFiles.length === 0;
   const report = {
-    verificationScope: requireTargetSolAbsent ? "pre-launch-ready" : "shadow-content-only",
+    verificationScope: prelaunch ? "pre-launch-ready" : "json-content-only",
     runtimeSolContentInspected: false,
-    targetPath: relativeOrAbsolute(root, targetPath),
-    before: { sha256: sha256File(targetPath) },
-    after: { sha256: sha256File(targetPath) },
+    targetPath: relativeOrAbsolute(root, target.file),
+    before: { sha256: target.sha256 },
+    after: { sha256: target.sha256 },
+    binding: prelaunch ? null : Saves.commitFields(target.data._store),
     occupied: { before: [], after: [] },
     assertions: {},
     observations: { targetSolAbsent },
     solFiles,
   };
-  if (fs.existsSync(tombstone)) fail("target_tombstoned", "target has a tombstone and is not loadable: " + tombstone);
-  const target = readValidSave(targetPath, "invalid_target_shadow");
   const inspected = inspectBackpack(target.data);
   report.occupied.before = inspected.occupied;
   report.occupied.after = inspected.occupied;
   report.assertions = {
-    targetValidShadow: true,
+    targetValidJson: true,
     targetTombstoneAbsent: true,
     slots0To49Full: inspected.occupied.length === SLOT_COUNT && inspected.occupied.every((slotNumber, index) => slotNumber === index),
     allEntriesLegal: inspected.donors.every(isLegalInventoryEntry),
   };
-  if (requireTargetSolAbsent) report.assertions.targetSolAbsent = targetSolAbsent;
+  if (prelaunch) report.assertions.targetSolAbsent = targetSolAbsent;
   Object.assign(report.assertions, exactScenarioAssertions(target.data));
   Object.assign(report.assertions, exactFixtureAssertions(target.data, opts.fixture));
   if (!Object.values(report.assertions).every(Boolean)) fail("target_verification_failed", "target does not satisfy target_full save assertions", report);
@@ -619,50 +616,34 @@ function verifyPreparedContent(root, slot, sharedObjectsRoot, options) {
 
 function prepareTarget(root, args, options) {
   const opts = options || {};
-  const seedPath = saveJsonPath(root, args.seedSlot);
-  const targetPath = saveJsonPath(root, args.slot);
-  const targetTombstone = tombstonePath(root, args.slot);
-  const seed = readValidSave(seedPath, "invalid_seed_shadow");
-  const beforeSha = sha256File(targetPath);
-  const backupDir = opts.backupDir || defaultBackupDir(root, args.slot);
-  const solFiles = findSolFiles(root, args.slot, opts.sharedObjectsRoot);
+  assertSafeArgs(args);
+  const seed = readValidSave(root, args.seedSlot, "invalid_seed_json");
   const clone = deepClone(seed.data);
+  try { prepareSeed(clone); }
+  catch (error) { fail("unsafe_seed", error.message); }
+  const conflicts = legacyConflicts(root, args.slot, opts.sharedObjectsRoot);
+  if (conflicts.length) fail("target_legacy_exists", "choose a new slot", { conflicts });
   const fill = fillBackpack(clone, opts.nowMs);
   const fixture = args.fixture === REWARD_ROOT_ACCEPTANCE_FIXTURE
     ? installRewardRootAcceptanceFixture(clone, opts.nowMs)
     : args.fixture == null ? null : exactFixtureAssertions(clone, args.fixture);
   const exactAssertions = assertExactScenario(clone);
   clone.lastSaved = localTimestamp(opts.now || new Date());
-  const backups = [];
-  const backupTargets = [
-    [targetPath, "target-json"],
-    [targetTombstone, "target-tombstone"],
-  ].concat(solFiles.map((filePath, index) => [filePath, "target-sol-" + String(index + 1)]));
-  backupTargets.forEach(([filePath, label]) => {
-    const backup = backupFile(filePath, backupDir, label);
-    if (backup) backups.push(relativeOrAbsolute(root, backup));
-  });
-
-  // A stale target SOL or tombstone must not win over the newly prepared shadow.
-  // Files are never parsed or edited: target-only artifacts are first copied verbatim.
-  solFiles.forEach((filePath) => fs.unlinkSync(filePath));
-  if (fs.existsSync(targetTombstone)) fs.unlinkSync(targetTombstone);
-  const afterSha = writeMinifiedJsonAtomic(targetPath, clone);
+  // publishClone holds the offline writer gate, checks primary/peer/history, and creates a no-replace seed.
+  try { Saves.publishClone(root, args.slot, clone); }
+  catch (error) { fail("target_publish_failed", error.message); }
   const verification = verifyPreparedTarget(root, args.slot, opts.sharedObjectsRoot,
     { fixture: args.fixture });
   return {
-    targetPath: relativeOrAbsolute(root, targetPath),
-    seedPath: relativeOrAbsolute(root, seedPath),
-    before: { sha256: beforeSha, occupied: fill.beforeOccupied },
-    after: { sha256: afterSha, occupied: fill.afterOccupied },
+    targetPath: verification.targetPath,
+    seedPath: relativeOrAbsolute(root, seed.file),
+    before: { sha256: null, occupied: fill.beforeOccupied },
+    after: { sha256: verification.after.sha256, occupied: fill.afterOccupied },
     insertedSlots: fill.insertedSlots,
     fixture,
-    backups,
-    removedTargetSolFiles: solFiles.map((filePath) => relativeOrAbsolute(root, filePath)),
-    removedTargetTombstone: backupTargets.some(([filePath]) => filePath === targetTombstone && fs.existsSync(path.join(backupDir, "target-tombstone-" + path.basename(targetTombstone)))),
     assertions: Object.assign({
-      seedUnchanged: sha256File(seedPath) === seed.sha256,
-      targetJsonMinifiedUtf8: fs.readFileSync(targetPath, "utf8") === JSON.stringify(JSON.parse(fs.readFileSync(targetPath, "utf8"))),
+      seedUnchanged: readValidSave(root, args.seedSlot, "invalid_seed_json").sha256 === seed.sha256,
+      targetJsonMinifiedUtf8: verification.after.sha256 === sha256Buffer(Buffer.from(JSON.stringify(clone))),
     }, fill.assertions, exactAssertions, fixture == null ? {} : fixture.assertions,
     verification.assertions),
     verification,
@@ -709,6 +690,7 @@ module.exports = {
   fillBackpack,
   exactScenarioAssertions,
   findSolFiles,
+  legacyConflicts,
   installRewardRootAcceptanceFixture,
   isLegalInventoryEntry,
   isOwnedSolPath,

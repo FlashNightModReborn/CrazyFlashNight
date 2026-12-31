@@ -5,13 +5,16 @@ import org.flashNight.arki.unit.Action.PickUp.PickUpManager;
 import org.flashNight.neur.Event.LifecycleEventDispatcher;
 import org.flashNight.gesh.object.PersistedSnapshot;
 import org.flashNight.neur.Server.SaveManager;
+import org.flashNight.neur.Server.test.ArchiveFixture;
+import org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture;
+import JSON;
 import org.flashNight.naki.RandomNumberEngine.LinearCongruentialEngine;
 
-/** Standalone fresh-process probe. Only nonce-owned cf7_env_cf6_loot slots.
- * Real SaveManager/RewardStash/SharedObject; controlled gate, equipment inputs. */
+/** Independent AVM1 processes exchange the original packed JSON via a nonce-bound local fixture.
+ * Exercises SaveManager packing, RewardStash callbacks and cold restore, without opening player data. */
 class org.flashNight.arki.scene.Cf6SoldierLootColdProbeTest {
     private static var socket:XMLSocket,slot:String,nonce:String,phase:String,kind:String;
-    private static var storage:SharedObject,sm:SaveManager,config:Object,rolls:Number;
+    private static var archive:Object,inputImage:String,outputImage:String,sm:SaveManager,config:Object,rolls:Number;
     private static function require(ok:Boolean,label:String):Void {if(!ok)throw new Error(label);}
     public static function runAllTests():Void {
         System.security.loadPolicyFile("xmlsocket://127.0.0.1:47184");
@@ -30,16 +33,17 @@ class org.flashNight.arki.scene.Cf6SoldierLootColdProbeTest {
             ? phase==="seed_v2" || phase==="read_v2" || phase==="migrate_v2" || phase==="read_v3"
             : (kind==="longgun" || kind==="sidearm_pair" || kind==="none" || kind==="guarantee" || kind==="unpicked")
                 && (phase==="pick_save" || phase==="read");
-        if(parts.length!=4 || nonce.length!=16 || slot!=="cf7_env_cf6_loot_"+nonce || !validPhase)return;
+        if(parts.length<5 || nonce.length!=16 || slot!=="cf7_env_cf6_loot_"+nonce || !validPhase)return;
         for(var h:Number=0;h<nonce.length;h++)if("0123456789abcdef".indexOf(nonce.charAt(h))<0)return;
+        inputImage=parts.slice(4).join("|");outputImage="";
         var outcome:String="ok";
         try {execute();}catch(error){outcome="failed:"+String(error);}
         // Freeze this process at the reported phase, including the read-only v2 phase.
         var service:Object=Cf6SoldierLoot;if(service.watcher!=null)delete service.watcher.onEnterFrame;
-        socket.send(phase+"|"+nonce+"|"+slot+"|"+kind+"|"+outcome+"|"+rolls);
+        socket.send(phase+"|"+nonce+"|"+slot+"|"+kind+"|"+outcome+"|"+rolls+"|"+(outcome=="ok"?outputImage:""));
     }
     private static function setup():Void {
-        rolls=0;sm=SaveManager.getInstance();storage=SharedObject.getLocal(slot);
+        rolls=0;sm=SaveManager.getInstance();
         _root.savePath=slot;_root.允许存档=true;_root.角色名="FixedLootColdFixture";
         _root.性别="男";_root.等级=1;_root.身高=175;_root.基础身价值=1000;_root.身价=1000;
         _root.金钱=_root.虚拟币=_root.经验值=_root.技能点数=0;_root.玩家称号="";_root.difficultyMode=0;_root.easterEgg=false;
@@ -61,8 +65,6 @@ class org.flashNight.arki.scene.Cf6SoldierLootColdProbeTest {
         for(i=0;i<names.length;i++)_root.物品栏[names[i]]=new ArrayInventory(null,50);
         _root.收集品栏={材料:new DictCollection(null),情报:new InformationCollection(null)};
         config=Cf6FixedActionsFixture.config();config.lootPolicy=Cf6SoldierLootFixture.policy();
-        // No flush override: the ordinary save and each legacy migration must reach the physical SOL.
-        sm._configureSaveFlowForTest({flushResult:undefined,saveInFlight:false});
         RewardInboxService.resetForTests();
     }
     private static function makeActor():MovieClip {
@@ -83,7 +85,7 @@ class org.flashNight.arki.scene.Cf6SoldierLootColdProbeTest {
         require(Cf6SoldierActions.register(unit)!=null,"actor bind");return unit;
     }
     private static function newRun():Void {
-        for(var occupied:String in storage.data)throw new Error("nonce slot already exists");
+        require(inputImage==="","fresh nonce must have no source image");
         _root._saveExt={bookRun:{bookId:"cf6-sting",routeId:"type61",slot:slot,seed:101,startedAt:42,planSeed:42,outcome:"active"},
             retained:{__future:{kept:9}}};
     }
@@ -169,9 +171,9 @@ class org.flashNight.arki.scene.Cf6SoldierLootColdProbeTest {
             };
             require(Cf6SoldierLoot.bind(config),"initial v2/v3 binding");
             var actor:MovieClip=makeActor(),fixture:Object=ordinaryWorld();
-            var flushBefore:Number=sm._getSavePhysicalStatsForTest().flushAttempt;
+            var writesBefore:Number=archive.count;
             require(Cf6SoldierLoot.combatDeath(actor) && rolls===1,"one death gate");
-            require(sm._getSavePhysicalStatsForTest().flushAttempt===flushBefore,"death made no save attempt");
+            require(archive.count===writesBefore && archive.packs===0,"death made no save attempt");
             require(_root.物品栏.背包.getIndexes().length===0 && RewardStashService.peek()==null,
                 "death leaves the asset containers empty");
             if(kind!=="unpicked"){
@@ -180,8 +182,7 @@ class org.flashNight.arki.scene.Cf6SoldierLootColdProbeTest {
                 for(i=0;i<objects.length;i++)fixture.manager.pickup(objects[i],fixture.player,false);
             }
             checkNewState();
-            require(sm.flushBeforeTransition("safe_exit") && sm._getSavePhysicalStatsForTest().flushSuccess>0,
-                "normal pickup saved to physical SOL without a Soldier reward operation");
+            saveForExit();
         }else{
             readStorage();
             config.lootPolicy.groundDropsEnabled=false;
@@ -191,9 +192,15 @@ class org.flashNight.arki.scene.Cf6SoldierLootColdProbeTest {
         }
     }
 
+    private static function saveForExit():Void {
+        require(sm.checkpoint("safe_exit",{kind:"transition"})==="pending" && archive.count===1,
+            "ordinary exit returns pending and sends exactly one image");
+        require(ArchiveFixture.complete(archive,"confirmed") && outputImage.length>0,"exit receipt confirms the packed image");
+    }
     private static function readStorage():Void {
-        require(storage.data.test!=null,"saved image exists in a new process");
-        require(sm.loadFromMydata(storage.data.test,"cf6_owned_cold_probe"),"canonical cold read");
+        require(inputImage.length>0,"saved image exists in a new process");
+        var snapshot:Object=new JSON(false).parse(inputImage);
+        require(snapshot.ext.bookRun.slot===slot && sm.loadFromMydata(snapshot,"json"),"canonical cold read");
         require(_root._saveExt.retained.__future.kept===9,"unrelated extension survived");
     }
 
@@ -204,7 +211,7 @@ class org.flashNight.arki.scene.Cf6SoldierLootColdProbeTest {
             var unit:MovieClip=makeActor();
             seedV2("old-owned","OWNED",unit);
             seedV2("old-hit","DECIDED_HIT",unit);
-            require(sm.flushBeforeTransition("safe_exit"),"save that preserves an unstarted v2 hit");
+            saveForExit();
             return;
         }
         readStorage();
@@ -215,7 +222,13 @@ class org.flashNight.arki.scene.Cf6SoldierLootColdProbeTest {
                 && RewardStashService.peek()==null,"v2 still readable without applying its promise on read");
             return;
         }
-        if(phase==="migrate_v2")require(Cf6SoldierLoot.settleLegacyBeforeReplacement(),"one confirmed old admission");
+        if(phase==="migrate_v2"){
+            require(!Cf6SoldierLoot.settleLegacyBeforeReplacement() && archive.count===1, "migration awaits proof");
+            ArchiveFixture.loseReply(archive);
+            require(!Cf6SoldierLoot.settleLegacyBeforeReplacement() && ArchiveFixture.complete(archive,"confirmed")
+                && archive.queries===1 && archive.count===1 && outputImage.length>0
+                && Cf6SoldierLoot.settleLegacyBeforeReplacement(),"one confirmed old admission after exact lookup");
+        }
         var ledger:Object=currentLedger(),stash:Object=RewardStashService.peek();
         require(ledger.v===3 && ledger.records["u.old-owned"].kind==="longgun" && ledger.records["u.old-hit"].kind==="longgun"
             && ledger.packages===2 && stash.entries.length===1 && exactRifle(stash.entries[0].item),
@@ -226,7 +239,19 @@ class org.flashNight.arki.scene.Cf6SoldierLootColdProbeTest {
 
     private static function execute():Void {
         setup();
-        if(kind==="legacy")executeLegacy();
-        else executeNew();
+        var admission:Object=LegacySettingsAdmissionFixture.begin();
+        try {
+            archive=ArchiveFixture.begin();
+            archive.onCapture=function(attempt:Object):Void {
+                Cf6SoldierLootColdProbeTest.outputImage=attempt.data;
+            };
+            if(kind==="legacy")executeLegacy();
+            else executeNew();
+            var writing:Boolean=phase==="migrate_v2" || phase==="pick_save" || phase==="seed_v2";
+            require(archive.count===(writing?1:0) && archive.packs===archive.count, "phase write count");
+        } finally {
+            try { if(archive!=null)ArchiveFixture.end(archive); }
+            finally { archive=null; LegacySettingsAdmissionFixture.end(admission); }
+        }
     }
 }

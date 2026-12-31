@@ -93,8 +93,8 @@ function checkSyntaxAndSelfCheck() {
   if (commitJourney.ok !== true
       || commitJourney.gate !== "PG-TUNE-E2E"
       || commitJourney.scope !== "offline_contract_only_no_save_or_runtime_access"
-      || commitJourney.positive !== 8
-      || commitJourney.negative !== 78) {
+      || commitJourney.positive !== 9
+      || commitJourney.negative !== 92) {
     throw new Error("commit journey verifier self-check returned an unexpected contract");
   }
 }
@@ -382,7 +382,9 @@ function checkNoUiBusinessControlBackdoor() {
     "verifyRuntimeIdentity",
     "waiting_for_computer_use_safe_commit",
     "waiting_for_clone_archive_and_exit",
-    "[ArchiveTask] Shadow saved:",
+    "parseArchiveReceipt(",
+    "sameCommit(",
+    "archive_commit_mismatch",
     "readFinalLogSnapshotFromDisk",
     "reload_launcher_already_running",
     "waiting_for_reload_source_selection",
@@ -421,25 +423,43 @@ function checkCloneFilesystemSafety() {
         }))) {
       throw new Error("file-handle identity change fixture was not rejected");
     }
-    const written = runner.writeAtomicRegularFile(checkRoot, target, "new", "check_fs");
-    if (written.raw.toString("utf8") !== "new"
-        || fs.readFileSync(target, "utf8") !== "new") {
-      throw new Error("exclusive target replacement fixture failed");
+    const fullSeed = {
+      version: "3.0", lastSaved: "2026-08-02 08:00:00",
+      0: ["test", 0, 0, 1, ...Array(10).fill(0)], 1: Array(28).fill(0),
+      4: [0, 0], 5: [], 7: Array(5).fill(0),
+      inventory: { "背包": {} }, collection: {}, infrastructure: {},
+      tasks: { tasks_to_do: [], tasks_finished: {}, task_chains_progress: {} },
+      pets: { "宠物信息": Array(5).fill(0), "宠物领养限制": 0 },
+      shop: { "商城已购买物品": [], "商城购物车": [] },
+    };
+    const args = { slot: runner.DEFAULT_AGENT_SLOT, seedSlot: "fixture" };
+    const seed = path.join(saves, "fixture.json");
+    fs.writeFileSync(seed, JSON.stringify(fullSeed), { flag: "wx" });
+    expectRejected("existing clone", () => runner.prepareDedicatedSave(checkRoot, args));
+    if (fs.readFileSync(target, "utf8") !== "old") throw new Error("replaced an existing clone");
+    fs.unlinkSync(target);
+    const prep = runner.prepareDedicatedSave(checkRoot, args);
+    const input = runner.readRegularFileSnapshot(target, false, "check_fs");
+    if (prep.semanticContract !== "startup_normalization.v2"
+        || prep.seededTargetSha256 !== prep.seedSha256
+        || prep.targetSlot !== args.slot || !input.raw.equals(fs.readFileSync(seed))
+        || runner.readCloneBaselineSample(checkRoot, prep) !== null) {
+      throw new Error("clone ownership, byte identity or seed separation was lost");
     }
-    const leftovers = fs.readdirSync(saves).filter((name) => name !== path.basename(target));
-    if (leftovers.length !== 0) {
-      throw new Error("exclusive target replacement left temporary files behind");
+    const fixture = require("../workbench-live-e2e/lib/json-checkpoint-fixture");
+    const current = fixture.imported(args.slot, input.raw, fullSeed);
+    const head = path.join(saves, "slots-v1", args.slot + ".json");
+    const originals = path.join(path.dirname(head), ".legacy-originals", args.slot);
+    fs.mkdirSync(originals, { recursive: true });
+    for (const [name, bytes] of current.originals) fs.writeFileSync(path.join(originals, name), bytes);
+    fs.writeFileSync(head, current.raw, { flag: "wx" });
+    const baselineFile = runner.readRegularFileSnapshot(head, false, "check_fs");
+    const sample = runner.readCloneBaselineSample(checkRoot, prep);
+    if (sample?.binding.digest !== current.binding.digest || !input.raw.equals(fs.readFileSync(target))) {
+      throw new Error("Host revision selected the wrong root or replaced the source");
     }
-
-    const baselineText = JSON.stringify({ lastSaved: "2026-08-02 08:00:00" });
-    const baselineFile = runner.writeAtomicRegularFile(
-      checkRoot,
-      target,
-      baselineText,
-      "check_fs"
-    );
     const baseline = {
-      path: target,
+      path: head,
       sha256: crypto.createHash("sha256").update(baselineFile.raw).digest("hex"),
       utf8Bytes: baselineFile.raw.length,
       deviceId: String(baselineFile.stat.dev),
@@ -451,7 +471,7 @@ function checkCloneFilesystemSafety() {
       lastSaved: "2026-08-02 08:00:00",
     };
     commitVerifier.assertCloneMatchesBaseline(baseline, "check_fs");
-    fs.writeFileSync(target, JSON.stringify({
+    fs.writeFileSync(head, JSON.stringify({
       lastSaved: "2026-08-02 08:00:01",
     }), "utf8");
     expectRejected(

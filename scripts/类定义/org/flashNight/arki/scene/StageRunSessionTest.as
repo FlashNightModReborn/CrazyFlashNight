@@ -1,6 +1,10 @@
 ﻿import org.flashNight.arki.stageSelect.StageAdmissionHostTestFixture;
 import org.flashNight.arki.item.RewardStashStore;
+import JSON;
+import org.flashNight.neur.Server.ArchiveCommitWire;
 import org.flashNight.neur.Server.SaveManager;
+import org.flashNight.neur.Server.SaveSnapshotSchema;
+import org.flashNight.neur.Server.test.ArchiveFixture;
 import org.flashNight.arki.item.RewardStashService;
 import org.flashNight.aven.test.*;
 
@@ -37,6 +41,7 @@ import org.flashNight.neur.Event.EventDispatcher;
 class org.flashNight.arki.scene.StageRunSessionTest {
 
     private static var _calibrationContextSeq:Number = 0;
+    private static var _archive:Object;
 
     private static function calibrationContext(params:Object):Object {
         params.callId = ++_calibrationContextSeq;
@@ -100,10 +105,11 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         testSettlementDirectVsFullBagFallback();
         testRestoredInformationOverflow();
         testPreparedSettlementPersistsWithoutReroll();
-        testReturnRequiresDurableSettlementFlush();
+        testDurableReturnReceipt();
+        testReturnReceiptIsolation();
         testPersistedSettlementProgressAndRestartRestore();
         testPersistedSettlementVersionsFailClosed();
-        testStageSettlementEmptyArrayShapeRepair();
+        testStageSettlementWireShape();
         testTaskAndPetEmptyArrayShapeRepair();
         testPersistedSettlementTerminalCleanup();
         testStashSaveFailurePreservesAuthority();
@@ -127,9 +133,11 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         testFailedReturnKeepsExactRetry();
         testRetreatCompletionIsolation();
         testMapNavigationAuthority();
+        releaseArchive();
         StageAdmissionHostTestFixture.install();
         testStageSelectLifecycleAuthority();
         testTaskDeferredEntryAuthority();
+        releaseArchive();
         StageAdmissionHostTestFixture.restore();
         testArenaDeferredLoadAuthority();
         testSoftlockObservationOwnerIsReadOnly();
@@ -153,7 +161,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         assertTrue(StageRunSession.claimVictoryCompletion() && !StageClearHistory.snapshot("地铁站").cleared
                 && _root._saveExt.stageAdmissionPending["stage:地铁站"] != null,
             "the victory screen keeps the first clear pending until the return transaction commits");
-        var durable:Boolean = StageRunSession.onReturnBaseStarted();
+        var durable:Boolean = attemptReturn(true);
         var state:Object = StageClearHistory.snapshot("地铁站");
         assertTrue(durable && state.cleared && _root._saveExt.stageAdmissionPending["stage:地铁站"] == null, "durable settlement publishes the clear");
         assertEquals("修罗", state.difficulties.join(","), "only actual difficulty is recorded");
@@ -177,7 +185,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         assertFalse(StageClearHistory.snapshot("失败测试").cleared, "failure grants no intel");
         StageRunSession.testOnlyReset();
         StageRunSession.begin("撤退测试", "冒险");
-        StageRunSession.onReturnBaseStarted();
+        attemptReturn(true);
         assertFalse(StageRunSession.claimVictoryCompletion(), "retreat rejects completion");
         assertFalse(StageClearHistory.snapshot("撤退测试").cleared, "retreat grants no intel");
         var future:Object = {version:2, stages:{}};
@@ -653,7 +661,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         var token:String = StageRunSession.reserveStageStart(
             "focused_test", "准入关卡", "困难");
         assertTrue(token != "", "first asynchronous stage start obtains a reservation");
-        assertFalse(StageRunSession.onReturnBaseStarted(),
+        assertFalse(attemptReturn(true),
             "canonical return fails closed while a stage start is pending");
         StageManager.getInstance().clear();
         assertTrue(StageRunSession.isStageStartReservationValid(token),
@@ -711,7 +719,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
             "victory remains nonterminal until canonical return and settlement");
         assertFalse(StageRunSession.canNavigateAwayFromStage(),
             "victory cannot bypass the canonical return lifecycle");
-        assertTrue(StageRunSession.onReturnBaseStarted(),
+        assertTrue(attemptReturn(true),
             "canonical return freezes the victory settlement");
         assertTrue(StageRunSession.canStartStage(),
             "durably stashed stock alone does not block a new run");
@@ -864,7 +872,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         }};
         _root.返回基地 = function():Boolean {
             setupReturnCalls++;
-            if (!StageRunSession.onReturnBaseStarted()) return false;
+            if (!StageRunSessionTest.attemptReturn(true)) return false;
             _root.淡出动画.淡出跳转帧("基地门口");
             manager.clear();
             _root.当前为战斗地图 = false;
@@ -912,7 +920,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         }};
         _root.返回基地 = function():Boolean {
             emptyReturnCalls++;
-            if (!StageRunSession.onReturnBaseStarted()) return false;
+            if (!StageRunSessionTest.attemptReturn(true)) return false;
             _root.淡出动画.淡出跳转帧("基地门口");
             manager.clear();
             _root.当前为战斗地图 = false;
@@ -952,7 +960,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         }};
         _root.返回基地 = function():Boolean {
             commitThrowReturnCalls++;
-            if (!StageRunSession.onReturnBaseStarted()) return false;
+            if (!StageRunSessionTest.attemptReturn(true)) return false;
             _root.淡出动画.淡出跳转帧("基地门口");
             manager.clear();
             _root.当前为战斗地图 = false;
@@ -999,7 +1007,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         _root.淡出动画 = retryFade;
         _root.返回基地 = function():Boolean {
             retryReturnCalls++;
-            if (!StageRunSession.onReturnBaseStarted()) return false;
+            if (!StageRunSessionTest.attemptReturn(true)) return false;
             try {
                 _root.淡出动画.淡出跳转帧("基地门口");
             } catch (fadeError) {
@@ -1694,8 +1702,11 @@ class org.flashNight.arki.scene.StageRunSessionTest {
                 var failed:Object;
                 try { failed = StageRunSession.requestReturnBaseLocal("retry-test", {frame:chosenFrame}); }
                 finally { saveWriter.packGameState = originalPack; }
+            if (StageRunSession.isReturnSavePending()) {
+                ArchiveFixture.complete(_archive, kinds[i] == "pack" ? "not_committed" : "confirmed");
+            }
                 var prepared:Object = StageRunSession.testOnlySnapshot();
-                assertTrue(failed.success === false && failed.error === reasons[i]
+            assertTrue((kinds[i] == "prepare" ? failed.success === false && failed.error === reasons[i] : failed.success === true)
                         && prepared.returnFailure === reasons[i] && prepared.canRetryReturn,
                     kinds[i] + " failure exposes its exact reason and retry capability");
                 assertTrue(_root.__returnRetryProjection.returnFailure === reasons[i]
@@ -1731,6 +1742,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
                     runId:prepared.runId, expectedRevision:prepared.revision,
                     intent:"return_base", intentId:"retry.exact"};
                 _root.gameCommands.stageOutcomeAction(exact);
+            confirmPendingReturn();
                 var recovered:Object = StageRunSession.testOnlySnapshot();
                 assertTrue(recovered.returnRequested && !recovered.canRetryReturn
                         && recovered.returnFailure === "" && _root.当前为战斗地图 === false
@@ -1842,6 +1854,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         }};
         _root.返回基地 = productionReturnBase;
         var projectionAccepted:Boolean = _root.返回基地();
+        confirmPendingReturn();
         assertTrue(projectionAccepted && projectionCounts.hp == 1
                 && projectionCounts.restriction == 1 && projectionCounts.bgm == 1
                 && projectionCounts.fade == 1 && projectionCounts.frame === 37
@@ -1861,6 +1874,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
             var bc:Object = bookReturnCases[bookCase];
             var bookHero:MovieClip = installHero("success"); bookHero.hp = bc.dead ? -1 : 50;
             _root.savePath = "book_return_fixture";
+            _archive.sm._store.slot = _root.savePath;
             _root._saveExt = {};
             _root.当前关卡名 = bc.book ? org.flashNight.arki.scene.BookDefinition.get().stageName : "普通关卡";
             if (bc.book) _root._saveExt.bookRun = {slot:bc.foreign ? "foreign" : _root.savePath,
@@ -1874,6 +1888,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
             _root.淡出动画 = {lastFrame:"", 淡出跳转帧:function(frame):Boolean { this.lastFrame = frame; return true; }};
             _root.返回基地 = productionReturnBase;
             var acceptedBookReturn:Boolean = _root.返回基地() === true;
+            confirmPendingReturn();
             assertTrue(acceptedBookReturn && _root.淡出动画.lastFrame === bc.frame
                     && (!(bc.book && !bc.foreign) || (StageRunSession.canReturnBookContext()
                         && _root.savePath == "book_return_fixture" && _root.当前为战斗地图 === true
@@ -1910,7 +1925,13 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         _root.淡出动画 = productionFade;
         _root.返回基地 = productionReturnBase;
         var firstAccepted:Boolean = _root.返回基地();
-        assertTrue(!firstAccepted && productionFade.calls == 1
+        assertTrue(firstAccepted && StageRunSession.isReturnSavePending()
+                && _root.返回基地() === false && productionFade.calls == 0
+                && manager.isActive && manager.isFailed && _root.当前为战斗地图 === true
+                && _archive.count == 1,
+            "a repeated click before the receipt cannot fade, clear the manager or resubmit");
+        confirmPendingReturn();
+        assertTrue(firstAccepted && productionFade.calls == 1 && StageRunSession.canRetryReturnBase()
                 && manager.isActive && manager.isFailed
                 && _root.当前为战斗地图 === true
                 && _root.新出生 === false
@@ -1919,6 +1940,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
             "production fade throw preserves manager and rolls back all three transition globals");
         productionFade.throwNext = false;
         var secondAccepted:Boolean = _root.返回基地();
+        confirmPendingReturn();
         assertTrue(secondAccepted && productionFade.calls == 2
                 && !manager.isActive && _root.当前为战斗地图 === false
                 && _root.新出生 === true
@@ -2063,6 +2085,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         _root.返回基地 = _backup.returnBase;
         assertTrue(_root.返回基地() === true,
             "retreat " + trigger + " uses the production return entry");
+            confirmPendingReturn();
         assertTrue(!spawner.isActive && counts.wheelCleared,
             "retreat " + trigger + " stops spawning before timeline unload");
         assertTrue(counts.eventsCleared,
@@ -2118,6 +2141,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         StageRunSession.onHeroDeath();
         assertTrue(_root.返回基地() === true,
             "post-victory death still permits the production return entry");
+        confirmPendingReturn();
         _root.关卡结束();
         assertEquals(1, effects, "returned victory cannot replay completion");
         StageRunSession.onSettlementState("CONSUMED", 0);
@@ -2144,7 +2168,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         StageRunSession.finish("victory"); result = {};
         MapPanelService.navigateToHotspot("forged_target", callback);
         assertFalse(result.ok, "victory still rejects navigation before canonical return");
-        StageRunSession.onReturnBaseStarted(); StageRunSession.onSettlementState("ABANDONED", 0);
+        attemptReturn(true); StageRunSession.onSettlementState("ABANDONED", 0);
         _root.当前为战斗地图 = false; result = {};
         assertTrue(StageRunSession.canNavigateAwayFromStage(), "terminal return releases the lifecycle gate");
         // 这里没有 C# 会话，终态放行本身不能伪造地图准入；实际 RPC 新鲜度另由 MapDomainBridgeTest 覆盖。
@@ -3582,7 +3606,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         StageRunSession.finish("victory");
         StageRunSession.onHeroDeath();
         _root.返回基地 = function():Boolean {
-            return StageRunSession.onReturnBaseStarted();
+            return StageRunSessionTest.attemptReturn(true);
         };
         var returned:Object = StageRunSession.requestReturnBaseLocal("focused_test");
         assertTrue(returned.success === true, "dead post-victory actor can return to base");
@@ -3621,7 +3645,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         assertEquals("LOOT_SUSPENDED", expiry.state,
             "base settlement survives unrelated scene cleanup");
         StageRunSession.onSettlementState("CONSUMED", 0);
-        assertTrue(StageRunSession.onReturnBaseStarted(),
+        assertTrue(attemptReturn(true),
             "repeated return after a terminal settlement remains idempotent");
         state = StageRunSession.testOnlySnapshot();
         assertTrue(state.settlement == "stashed" && state.inventory == null,
@@ -3650,20 +3674,15 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         StageRunSession.prepareSettlement();
         assertEquals(0, StageRunSession.testOnlySnapshot().report.totalItemGains,
             "rolling a reward does not claim a committed gain " + saveResult);
-        _root.__reportSaveResult = saveResult;
-        _root.存档系统.flushBeforeTransition = function() { return _root.__reportSaveResult; };
-        assertEquals(saveResult === true, StageRunSession.onReturnBaseStarted(),
-            "only confirmed save admits return " + saveResult);
+        assertEquals(saveResult === true, attemptReturn(saveResult),
+            "only confirmed save advances return " + saveResult);
         if (saveResult !== true) {
             assertEquals(0, StageRunSession.testOnlySnapshot().report.totalItemGains,
                 "failed or unknown save leaves reward report unchanged " + saveResult);
             assertEquals(0, RewardStashStore.ownedQuantity(RewardStashService.committedFeature(), REWARD),
                 "failed or unknown save exposes no committed reward " + saveResult);
-            _root.__reportSaveResult = true;
-            // false 与 pending 都发生在冻结映像已暴露之后，只确认同一候选，不能重开事务。
-            SaveManager.getInstance()._configureSaveFlowForTest({flushResult:true});
-            RewardStashService.resume(RewardStashService.pendingOperationId());
-            StageRunSession.onReturnBaseStarted();
+            if (saveResult == "pending") confirmPendingReturn();
+            else attemptReturn(true);
         }
         var report:Object = StageRunSession.testOnlySnapshot().report;
         assertEquals(1, report.totalItemGains, "committed reward enters final report " + saveResult);
@@ -3671,11 +3690,10 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         assertEquals("stage_settlement", report.itemFlows[0].source, "row retains reward source " + saveResult);
         assertTrue(ItemUtil.getTotal(REWARD) == 1 && RewardStashStore.ownedQuantity(RewardStashService.peek(), REWARD) == 0,
             "report count matches directly delivered reward " + saveResult);
-        StageRunSession.onReturnBaseStarted();
+        attemptReturn(true);
         assertEquals(1, StageRunSession.testOnlySnapshot().report.totalItemGains,
             "repeated return does not duplicate report or reward " + saveResult);
         org.flashNight.arki.item.PlayerAssetTransaction.setTestSink(null);
-        delete _root.__reportSaveResult;
     }
 
     private static function releaseCurtainCamera():Void {
@@ -3717,7 +3735,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         var flow:Object = org.flashNight.arki.scene.StageReturnFlow;
         assertTrue(StageRunSession.begin("过场结算交接" + outcome, "简单"), "curtain handoff begins " + outcome);
         if (outcome != "retreat") StageRunSession.finish(outcome);
-        assertTrue(StageRunSession.onReturnBaseStarted(), "curtain handoff freezes " + outcome);
+        assertTrue(attemptReturn(true), "curtain handoff freezes " + outcome);
         var stashed:Number = ownedRewardTotal(REWARD);
         assertEquals(rewardCount, stashed, "return delivers rewards before any presentation " + outcome);
         var token:String = flow.prepareTransition("地图-联合大学");
@@ -3785,7 +3803,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         var flow:Object = org.flashNight.arki.scene.StageReturnFlow;
         StageRunSession.begin("并行战报" + outcome,"简单");
         if (outcome != "retreat") StageRunSession.finish(outcome);
-        assertTrue(StageRunSession.onReturnBaseStarted(),"parallel return has durable stash " + mode + outcome);
+        assertTrue(attemptReturn(true),"parallel return has durable stash " + mode + outcome);
         assertTrue(StageRunSession.parallelReturnReport("foreign") == null,"foreign return cannot borrow a report " + mode + outcome);
         var token:String = flow.prepareTransition("地图-联合大学");
         fade.__stageReturnToken = token;
@@ -3896,7 +3914,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         _root.关卡可获得奖励品 = [[REWARD,1,1]];
         assertTrue(StageRunSession.begin("提前关闭业务结算","简单"),"early close begins one stage owner");
         StageRunSession.finish("victory");
-        assertTrue(StageRunSession.onReturnBaseStarted(),"early close durably stashes the single reward");
+        assertTrue(attemptReturn(true),"early close durably stashes the single reward");
         var fade:Object = {_currentframe:5,play:function():Void {},stop:function():Void {}};
         _root.淡出动画 = fade;
         fade.__stageReturnToken = flow.prepareTransition("地图-联合大学");
@@ -3948,7 +3966,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
             "alive active run cannot use the outcome return action");
         StageRunSession.onHeroDeath();
         _root.返回基地 = function():Boolean {
-            return StageRunSession.onReturnBaseStarted();
+            return StageRunSessionTest.attemptReturn(true);
         };
         var returned:Object = StageRunSession.requestReturnBaseLocal("focused_test");
         assertTrue(returned.success === true, "dead active run may retreat to base");
@@ -3973,7 +3991,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         assertTrue(StageRunSession.begin("结算情报上限", "简单"),
             "settlement intel-cap stage run begins");
         StageRunSession.finish("victory");
-        assertTrue(StageRunSession.onReturnBaseStarted(),
+        assertTrue(attemptReturn(true),
             "victory return prepares the settlement");
         var state:Object = StageRunSession.testOnlySnapshot();
         assertEquals(0, RewardStashService.peek().entries.length,
@@ -3988,7 +4006,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         assertTrue(StageRunSession.begin("结算情报放行", "简单"),
             "settlement intel-accept stage run begins");
         StageRunSession.finish("victory");
-        assertTrue(StageRunSession.onReturnBaseStarted(),
+        assertTrue(attemptReturn(true),
             "victory return prepares the second settlement");
         state = StageRunSession.testOnlySnapshot();
         assertEquals(0, RewardStashService.peek().entries.length,
@@ -4030,7 +4048,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
             assertTrue(StageRunSession.begin("混合直发与暂存", "简单"),
                 "full-bag mixed settlement run begins");
             StageRunSession.finish("victory");
-            assertTrue(StageRunSession.onReturnBaseStarted(),
+            assertTrue(attemptReturn(true),
                 "full-bag mixed settlement commits cleanly");
             assertTrue(_root.收集品栏.情报.getValue(intel) == 1
                     && _root.收集品栏.材料.getValue(mat) == 2,
@@ -4059,7 +4077,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
             StageRunSession.finish("victory");
             saveWriter.packGameState = function() { throw new Error("full_bag_pack_fail"); };
             try {
-                assertFalse(StageRunSession.onReturnBaseStarted(),
+                assertFalse(attemptReturn(false),
                     "pack failure rolls back mixed full-bag settlement");
             } finally {
                 saveWriter.packGameState = originalPack;
@@ -4069,17 +4087,14 @@ class org.flashNight.arki.scene.StageRunSessionTest {
                         || RewardStashStore.ownedQuantity(RewardStashService.peek(), equip) == 0),
                 "not_committed rollback reverts both direct intel and stashed equipment");
 
-            _root.强制存盘 = function() { return "pending"; };
-            _root.存档系统.flushBeforeTransition = _root.强制存盘;
-            assertFalse(StageRunSession.onReturnBaseStarted(),
+            assertFalse(attemptReturn("pending"),
                 "unknown save parks mixed full-bag candidate");
             var pendingOp:String = RewardStashService.pendingOperationId();
             assertTrue(pendingOp != ""
                     && (RewardStashService.committedFeature() == null
                         || RewardStashStore.ownedQuantity(RewardStashService.committedFeature(), equip) == 0),
                 "unknown save hides unconfirmed stashed equipment from committedFeature");
-            SaveManager.getInstance()._configureSaveFlowForTest({flushResult:true});
-            assertTrue(RewardStashService.resume(pendingOp).success
+            assertTrue(ArchiveFixture.complete(_archive, "confirmed") && _archive.queries == 1
                     && _root.收集品栏.情报.getValue(intel) == 1
                     && RewardStashStore.ownedQuantity(RewardStashService.peek(), equip) == 1,
                 "resuming unknown mixed settlement lands both intel and stashed equipment once");
@@ -4109,6 +4124,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         var world:Object = {场景名:"基地门口"};
         _root.gameworld = world;
         StageRunSession.onSceneReady(world, "", org.flashNight.arki.scene.StageReturnFlow.worldIdentity(world));
+        confirmPendingReturn();
         assertTrue(StageRunSession.isCurrentRewardStashed() && RewardStashStore.ownedQuantity(RewardStashService.peek(),name) == 20
             && Number(_root.金钱) == coins, "historical priced information moves intact without selling excess");
     }
@@ -4119,7 +4135,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         assertTrue(StageRunSession.begin("零奖励失败结算", "简单"),
             "zero-reward production splice begins a real stage run");
         StageRunSession.finish("failure");
-        assertTrue(StageRunSession.onReturnBaseStarted(),
+        assertTrue(attemptReturn(true),
             "zero-reward failure enters the canonical return lifecycle");
         _root.当前为战斗地图 = false;
         StageRunSession.onSceneReady();
@@ -4208,46 +4224,93 @@ class org.flashNight.arki.scene.StageRunSessionTest {
             "prepare retry reuses the same id and immutable manifest");
     }
 
-    private static function testReturnRequiresDurableSettlementFlush():Void {
+    private static function testDurableReturnReceipt():Void {
         resetWorld(0);
         _root.关卡可获得奖励品 = [[REWARD, 1, 1]];
-        _root.__stageRunSessionTestFlushCalls = 0;
-        _root.强制存盘 = function():Boolean {
-            _root.__stageRunSessionTestFlushCalls++;
-            return _root.__stageRunSessionTestFlushCalls >= 2;
-        };
-        // R1 步骤 8：A6 已迁 flushBeforeTransition，同一 double 镜像到新 shim 入口
-        _root.存档系统.flushBeforeTransition = _root.强制存盘;
         assertTrue(StageRunSession.begin("持久化退场门", "困难"),
             "durable return fixture begins from an ordinary stage run");
         StageRunSession.finish("victory");
-        var flushBefore:Number = SaveManager.getInstance()._getSavePhysicalStatsForTest().flushAttempt;
-        assertFalse(StageRunSession.onReturnBaseStarted(),
-            "return is denied when the first durable save reports false");
+        var advanced:Number = 0;
+        var ready:Function = function():Boolean {
+            advanced++;
+            StageRunSession.completeReturnAttempt();
+            return true;
+        };
+        assertTrue(StageRunSession.beginReturnAttempt() && StageRunSession.onReturnBaseStarted(ready)
+                && StageRunSession.isReturnSavePending() && advanced == 0 && _archive.count == 1,
+            "the command is accepted without advancing before a durable receipt");
         var first:Object = StageRunSession.testOnlySnapshot();
         var inventory:Object = first.inventory;
         var settlementId:String = String(first.settlementId);
-        assertTrue(first.returnRequested === false && inventory != null
-                && inventory.size() == 1
+        assertTrue(first.returnRequested === false && inventory != null && inventory.size() == 1
                 && RewardStashService.pendingOperationId() == settlementId + ".stash"
                 && RewardStashStore.ownedQuantity(RewardStashService.committedFeature(), REWARD) == 0,
-            "unconfirmed flush preserves the exact prepared reward and held save before transition");
-
+            "pending save preserves the exact prepared reward and held candidate");
+        StageRunSession.completeReturnAttempt();
+        assertTrue(!StageRunSession.beginReturnAttempt() && !StageRunSession.onReturnBaseStarted(ready)
+                && !StageRunSession.failReturnAttempt("transition_failed") && StageRunSession.isReturnSavePending(),
+            "duplicate intent and stale completion cannot release the pending save");
         _root.关卡可获得奖励品 = [];
-        SaveManager.getInstance()._configureSaveFlowForTest({flushResult:true});
-        RewardStashService.resume(RewardStashService.pendingOperationId());
-        assertTrue(StageRunSession.onReturnBaseStarted(),
-            "same return request succeeds after the durable save retry reports true");
+        ArchiveFixture.loseReply(_archive);
+        assertTrue(advanced == 0 && StageRunSession.isReturnSavePending()
+                && _archive.count == 1 && _archive.sm._active.phase == "unknown",
+            "a lost response retains a single unresolved operation without a second capture");
+        assertTrue(ArchiveFixture.complete(_archive, "confirmed") && advanced == 1
+                && _archive.queries == 1 && _archive.count == 1 && _archive.packs == 1,
+            "matching status advances exactly once without resubmitting the settlement");
         var second:Object = StageRunSession.testOnlySnapshot();
-        assertTrue(_root.__stageRunSessionTestFlushCalls == 1
-                && SaveManager.getInstance()._getSavePhysicalStatsForTest().flushAttempt == flushBefore + 2
-                && second.returnRequested === true
+        assertTrue(second.returnRequested === true && !StageRunSession.isReturnSavePending()
                 && second.inventory == null && inventory.size() == 1
                 && String(second.settlementId) == settlementId
                 && ownedRewardTotal(REWARD) == 1
                 && RewardStashStore.ownedQuantity(RewardStashService.peek(),REWARD) == 0,
-            "durable retry reuses one settlement id and reward object without rerolling");
-        delete _root.__stageRunSessionTestFlushCalls;
+            "durable resolution reuses one settlement id and reward object without rerolling");
+    }
+
+    private static function testReturnReceiptIsolation():Void {
+        resetWorld(0);
+        _root.关卡可获得奖励品 = [[REWARD, 1, 1]];
+        StageRunSession.begin("回执隔离", "修罗");
+        StageRunSession.claimVictoryCompletion();
+        var advanced:Number = 0;
+        var ready:Function = function():Boolean {
+            advanced++;
+            StageRunSession.completeReturnAttempt();
+            return true;
+        };
+        assertTrue(StageRunSession.beginReturnAttempt() && StageRunSession.onReturnBaseStarted(ready),
+            "victory admits one candidate");
+        var before:Object = StageRunSession.testOnlySnapshot();
+        var stage:Object = StageRunSession;
+        var old:Object = stage._returnAttempt;
+        var proof:Object = {operationId:old.operationId, slot:old.slot, saveId:old.saveId, attempt:2};
+        stage.stashDone("confirmed", proof, old);
+        assertTrue(advanced == 0 && StageRunSession.isReturnSavePending()
+                && StageRunSession.testOnlySnapshot().settlement == "prepared",
+            "a different attempt cannot complete this return");
+        assertTrue(ArchiveFixture.complete(_archive, "not_committed")
+                && advanced == 0 && StageRunSession.canRetryReturnBase()
+                && !StageClearHistory.snapshot("回执隔离").cleared
+                && _root._saveExt.stageAdmissionPending["stage:回执隔离"] != null
+                && ownedRewardTotal(REWARD) == 0,
+            "denied receipt restores player items and the pending first clear");
+        var rollback:Object = StageRunSession.testOnlySnapshot();
+        assertTrue(rollback.inventory === before.inventory && rollback.report === before.report
+                && rollback.settlementId === before.settlementId && rollback.returnRequested === false,
+            "rejection keeps the prepared inventory, report and settlement identity");
+        _root.关卡可获得奖励品 = [];
+        assertTrue(StageRunSession.beginReturnAttempt() && StageRunSession.onReturnBaseStarted(ready)
+                && _archive.count == 2 && _archive.last.operationId === old.operationId,
+            "explicit retry reuses the same frozen settlement");
+        proof.attempt = 1;
+        stage.stashDone("confirmed", proof, old);
+        assertTrue(advanced == 0 && StageRunSession.isReturnSavePending() && !StageRunSession.isCurrentRewardStashed(),
+            "a stale observer for the same operation cannot advance the retry");
+        _root.gameworld.__stageReturnWorldIdentity = {};
+        assertTrue(ArchiveFixture.complete(_archive, "confirmed") && advanced == 0
+                && !StageRunSession.isReturnSavePending() && StageRunSession.isCurrentRewardStashed()
+                && StageClearHistory.snapshot("回执隔离").cleared && ownedRewardTotal(REWARD) == 1,
+            "same clip with a new scene identity receives no stale navigation on commit");
     }
 
     private static function testPersistedSettlementProgressAndRestartRestore():Void {
@@ -4346,10 +4409,14 @@ class org.flashNight.arki.scene.StageRunSessionTest {
             "malformed store remains untouched for diagnosis and recovery");
     }
 
-    private static function testStageSettlementEmptyArrayShapeRepair():Void {
+    private static function roundTripSnapshot(data:Object):Object {
+        var parser:JSON = new JSON(false);
+        return parser.parse(ArchiveCommitWire.encodeSnapshot(data));
+    }
+
+    private static function testStageSettlementWireShape():Void {
         resetWorld(0);
-        // 复刻 AMF0 现场：0 击杀/0 物品流向的撤退 + 空奖励池，五个数组字段全被
-        // 磨成空对象 {} 落盘（manifest/remainingManifest/receipts + kills/itemFlows）。
+        // Host SaveMigrator 修复历史 AMF0。这里验证其标准 wire 形状在接收端保真。
         var mydata:Object = makeShapeRepairMydata();
         mydata.ext.stageSettlement = {v:1, nextSeq:2, pending:{
             v:1, settlementId:"stage.settlement.1", runId:"run.amf0.empty.arrays",
@@ -4359,22 +4426,21 @@ class org.flashNight.arki.scene.StageRunSessionTest {
                 difficulty:"简单", outcome:"retreat", activeFrames:0, totalKills:0,
                 omittedKillTypes:0, totalItemGains:0, totalItemLosses:0,
                 omittedItemFlowTypes:0, rewardRollOmissions:0,
-                kills:{}, itemFlows:{}},
-            manifest:{}, remainingManifest:{}, remainingCount:0,
-            receipts:{}, deliverAfterSettlement:false}};
-        var changed:Boolean = SaveManager.getInstance().migrate(mydata, {});
+                kills:[], itemFlows:[]},
+            manifest:[], remainingManifest:[], remainingCount:0,
+            receipts:[], deliverAfterSettlement:false}};
+        mydata = roundTripSnapshot(mydata);
         var repaired:Object = mydata.ext.stageSettlement.pending;
-        assertTrue(changed === true
-                && repaired.manifest instanceof Array
+        assertTrue(repaired.manifest instanceof Array
                 && repaired.remainingManifest instanceof Array
                 && repaired.receipts instanceof Array
                 && repaired.report.kills instanceof Array
                 && repaired.report.itemFlows instanceof Array,
-            "migrate 把结算持久态五个被磨成空对象的数组字段修复回 []");
+            "Host 归一化的结算数组经 JSON 传输仍为数组");
         assertTrue(repaired.manifest.length == 0 && repaired.receipts.length == 0
                 && repaired.report.kills.length == 0
                 && repaired.report.itemFlows.length == 0,
-            "形状修复只换容器，不捏造任何结算内容");
+            "空数组往返不捏造任何结算内容");
 
         // 修复后的持久态在生产读档路径上可解码、可恢复、可正常收敛。
         _root._saveExt.stageSettlement = mydata.ext.stageSettlement;
@@ -4391,7 +4457,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         assertTrue(StageRunSession.begin("修复后开新关", "简单"),
             "终态收敛后新关卡准入恢复，软锁解除");
 
-        // 带键非数组是真损坏：migrate 不得吞掉，decode 侧继续 fail closed。
+        // 带键的非数组必须原样保留，解码时拒绝。
         StageRunSession.testOnlyReset();
         var corrupt:Object = makeShapeRepairMydata();
         corrupt.ext.stageSettlement = {v:1, nextSeq:2, pending:{
@@ -4402,10 +4468,10 @@ class org.flashNight.arki.scene.StageRunSessionTest {
                 difficulty:"简单", outcome:"retreat", activeFrames:0, totalKills:0,
                 omittedKillTypes:0, totalItemGains:0, totalItemLosses:0,
                 omittedItemFlowTypes:0, rewardRollOmissions:0,
-                kills:{ghost:1}, itemFlows:{}},
-            manifest:{slot:0}, remainingManifest:{}, remainingCount:0,
-            receipts:{}, deliverAfterSettlement:false}};
-        SaveManager.getInstance().migrate(corrupt, {});
+                kills:{ghost:1}, itemFlows:[]},
+            manifest:{slot:0}, remainingManifest:[], remainingCount:0,
+            receipts:[], deliverAfterSettlement:false}};
+        corrupt = roundTripSnapshot(corrupt);
         var corruptPending:Object = corrupt.ext.stageSettlement.pending;
         assertTrue(!(corruptPending.manifest instanceof Array)
                 && corruptPending.manifest.slot == 0
@@ -4419,8 +4485,6 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         assertTrue(StageRunSession.hasPersistedSettlementPending()
                 && !StageRunSession.canStartStage(),
             "真损坏结算继续阻止新关卡覆盖，保留诊断现场");
-        SaveManager.getInstance().clearPendingDrugLoadoutMigration();
-        SaveManager.getInstance().clearPendingRewardInboxMigration();
     }
 
     private static function testTaskAndPetEmptyArrayShapeRepair():Void {
@@ -4430,19 +4494,18 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         var mydata:Object = makeShapeRepairMydata();
         mydata.tasks.tasks_to_do = {};
         mydata.pets.宠物信息 = [{}, {}, {}, {}, {}];
-        var soData:Object = {};
-        var changed:Boolean = SaveManager.getInstance().migrate(mydata, soData);
+        var changed:Boolean = SaveSnapshotSchema.normalizeTaskAndPetShapes(mydata);
         assertTrue(changed === true
                 && mydata.tasks.tasks_to_do instanceof Array
                 && mydata.tasks.tasks_to_do.length == 0,
-            "migrate 把被磨成空对象的 tasks_to_do 修复回空数组");
+            "normalizeTaskAndPetShapes 把被磨成空对象的 tasks_to_do 修复回空数组");
         var info:Object = mydata.pets.宠物信息;
         var slotsOk:Boolean = info instanceof Array && info.length == 5;
         for (var i:Number = 0; i < 5; i++) {
             if (!(info[i] instanceof Array) || info[i].length != 0) slotsOk = false;
         }
         assertTrue(slotsOk,
-            "migrate 把宠物信息五个被磨成空对象的内层空槽修复回 []");
+            "normalizeTaskAndPetShapes 把宠物信息五个被磨成空对象的内层空槽修复回 []");
         // 修复后的形状经受得住消费方操作：push/splice 与空槽判定不再静默失败。
         mydata.tasks.tasks_to_do.push({id:"shape.repair.task"});
         mydata.tasks.tasks_to_do.splice(0, 1);
@@ -4454,16 +4517,16 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         }
         assertEquals(5, emptyCount,
             "修复后的宠物内层槽按 length==0 全部判为空槽");
-        // SOL 通道生产流程：migrate 变更经 syncTopLevelFromMydata 同步到顶层 key。
-        SaveManager.getInstance().syncTopLevelFromMydata(mydata, soData);
-        assertTrue(soData.tasks_to_do instanceof Array
-                && soData.战宠 instanceof Array && soData.战宠[0] instanceof Array,
-            "修复结果经 syncTopLevelFromMydata 同步到顶层 tasks_to_do / 战宠");
+        var image:Object = roundTripSnapshot(mydata);
+        assertTrue(image.tasks.tasks_to_do instanceof Array
+                && image.pets.宠物信息 instanceof Array && image.pets.宠物信息[0] instanceof Array
+                && image.tasks.task_chains_progress.主线 === 0,
+            "完整快照保留任务、宠物空槽和主线进度");
         // 既有任务与带键占用槽不被修复触碰。
         var occupied:Object = makeShapeRepairMydata();
         occupied.tasks.tasks_to_do = [{id:"keep.me"}];
         occupied.pets.宠物信息 = [["战宠甲"], {}, ["战宠乙"], {}, {}];
-        SaveManager.getInstance().migrate(occupied, {});
+        SaveSnapshotSchema.normalizeTaskAndPetShapes(occupied);
         assertTrue(occupied.tasks.tasks_to_do.length == 1
                 && occupied.tasks.tasks_to_do[0].id == "keep.me"
                 && occupied.pets.宠物信息[0][0] == "战宠甲"
@@ -4471,8 +4534,6 @@ class org.flashNight.arki.scene.StageRunSessionTest {
                 && occupied.pets.宠物信息[1] instanceof Array
                 && occupied.pets.宠物信息[1].length == 0,
             "占用槽与既有任务原样保留，仅空槽 {} 被修复");
-        SaveManager.getInstance().clearPendingDrugLoadoutMigration();
-        SaveManager.getInstance().clearPendingRewardInboxMigration();
     }
 
     private static function testPersistedSettlementTerminalCleanup():Void {
@@ -4480,7 +4541,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         _root.关卡可获得奖励品 = [[REWARD, 1, 1]];
         StageRunSession.begin("终态清理一", "简单");
         StageRunSession.finish("victory");
-        StageRunSession.onReturnBaseStarted();
+        attemptReturn(true);
         var settlementId:String = String(StageRunSession.testOnlySnapshot().settlementId);
         var cleared:Object = StageRunSession.clearPersistedSettlement(
             settlementId, "stashed", {
@@ -4528,7 +4589,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
             "failed-save fixture begins an ordinary stage run");
         StageRunSession.finish("victory");
         try {
-            assertFalse(StageRunSession.onReturnBaseStarted(),
+            assertFalse(attemptReturn(false),
                 "unexposed pack failure still denies the return transition");
         } finally {
             saveWriter.packGameState = originalPack;
@@ -4558,9 +4619,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
                 "result=not_committed") != "",
             "stash not_committed produces a bounded diagnostic record");
 
-        _root.强制存盘 = function() { return true; };
-        _root.存档系统.flushBeforeTransition = _root.强制存盘;
-        assertTrue(StageRunSession.onReturnBaseStarted(),
+        assertTrue(attemptReturn(true),
             "return retry succeeds once the durable save reports true");
         assertEquals(settlementId, String(StageRunSession.testOnlySnapshot().settlementId),
             "successful retry reuses the same settlement identity without reroll");
@@ -4572,12 +4631,16 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         resetWorld(0);
         _root.关卡可获得奖励品 = [[REWARD, 1, 1]];
         StageRunSession._captureSettlementDiagForTest();
-        _root.强制存盘 = function() { return "pending"; };
-        _root.存档系统.flushBeforeTransition = _root.强制存盘;
         StageRunSession.begin("存盘未知保权", "困难");
         StageRunSession.finish("victory");
-        assertFalse(StageRunSession.onReturnBaseStarted(),
-            "unknown stash save still denies the return transition");
+        var advanced:Number = 0;
+        var accepted:Boolean = StageRunSession.beginReturnAttempt() && StageRunSession.onReturnBaseStarted(function():Boolean {
+            advanced++;
+            return StageRunSession.failReturnAttempt("transition_failed");
+        });
+        ArchiveFixture.loseReply(_archive);
+        assertTrue(accepted && advanced == 0 && StageRunSession.isReturnSavePending(),
+            "unknown stash save retains the admitted intent without transition");
         var settlementId:String = String(StageRunSession.testOnlySnapshot().settlementId);
         var operationId:String = settlementId + ".stash";
         assertEquals(operationId, RewardStashService.pendingOperationId(),
@@ -4595,15 +4658,15 @@ class org.flashNight.arki.scene.StageRunSessionTest {
             "read-only diagnostics expose the held reward commit owner");
         assertEquals("stage_run_active", snap.exitBlockReason,
             "unknown save leaves the active run as the truthful exit blocker");
-        assertTrue(findDiagLine(StageRunSession._getSettlementDiagForTest(),
-                "result=unknown") != "",
-            "unknown stash outcome produces a bounded diagnostic record");
+        assertTrue(findDiagLine(StageRunSession._getSettlementDiagForTest(), "result=pending") != ""
+                && SaveManager.getInstance().saveStatus().phase == "unknown",
+            "the stage records a pending request and the save owner reports unknown");
 
-        SaveManager.getInstance()._configureSaveFlowForTest({flushResult:true});
-        var resumed:Object = RewardStashService.resume(operationId);
-        assertTrue(resumed != null && resumed.success === true
-                && resumed.state == "settled",
-            "explicit resolve commits the held candidate without a new domain write");
+        // 保存未决时死亡。确认后返回已接管，迟到的死亡通知不能再改变原关卡的生死状态。
+        StageRunSession.onHeroDeath();
+        assertTrue(ArchiveFixture.complete(_archive, "confirmed")
+                && _archive.queries == 1 && _archive.count == 1 && advanced == 1,
+            "matching status advances the held return without a new domain write");
         assertTrue(StageRunSession.isCurrentRewardStashed(),
             "committed candidate releases the run to stashed terminal state");
         assertEquals("", RewardStashService.pendingOperationId(),
@@ -4611,8 +4674,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         assertTrue(ownedRewardTotal(REWARD) == 1
                 && RewardStashStore.ownedQuantity(RewardStashService.peek(), REWARD) == 0,
             "resolved candidate lands the exact reward in backpack");
-        // 外部 resolve 后依然保留 save_failed。即便此时死亡且有币，唯一恢复入口也是
-        // 原返回事务；不得向 Host 发同时可复活的矛盾投影，也不得经设置再次扣币。
+        // 转场失败后只允许重试原返回。即使持有复活币，也不能再授权复活。
         var previousServer:Object = _root.server;
         var stageType:Object = StageRunSession;
         var previousVersion:Number = stageType._projectionVersion;
@@ -4629,7 +4691,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
             _root.gameCommands.stageOutcomeSync({task:"cmd", action:"stageOutcomeSync", v:5});
             StageRunSession.onHeroDeath();
             assertTrue(projected.life == "dead" && projected.settlement == "stashed"
-                    && projected.returnFailure == "save_failed" && projected.canReturnBase === true
+                    && projected.returnFailure == "transition_failed" && projected.canReturnBase === true
                     && projected.reviveCoins > 0 && projected.reviveAllowed === false,
                 "resolved pending stash projects a retry without authorizing a second transaction");
             assertTrue(!StageRunSession.canRequestRevive() && !StageRunSession.requestReviveLocal("settings_recovery").success
@@ -4644,8 +4706,8 @@ class org.flashNight.arki.scene.StageRunSessionTest {
             _root.server = previousServer;
             _root.当前为战斗地图 = previousCombat;
         }
-        assertTrue(StageRunSession.onReturnBaseStarted(),
-            "resolved stash lets the same return request proceed");
+        assertTrue(attemptReturn(true),
+            "a failed transition retries after confirmation without a new settlement");
 
         // pending 恢复 + 候选仍持有：地图 pending 细节必须如实报 save_unknown。
         StageRunSession.testOnlyReset();
@@ -4684,7 +4746,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         StageRunSession._captureSettlementDiagForTest();
         StageRunSession.begin("报告失败不堵门", "困难");
         StageRunSession.finish("victory");
-        assertTrue(StageRunSession.onReturnBaseStarted(),
+        assertTrue(attemptReturn(true),
             "return commits the stash save before arrival");
         assertTrue(StageRunSession.isCurrentRewardStashed(),
             "stash is durable before the report attempt");
@@ -4850,7 +4912,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         _root.server.sendServerMessage = sink;
         _root.返回基地 = function():Boolean {
             calls++;
-            if (!StageRunSession.onReturnBaseStarted()) return false;
+            if (!StageRunSessionTest.attemptReturn(true)) return false;
             StageRunSession.onSceneReady();
             return true;
         };
@@ -5219,7 +5281,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
 
         resetWorld(1);hero=installHero("success");sceneCapture();
         StageRunSession.begin("保留上一场结算","普通");StageRunSession.finish("victory");
-        _root.返回基地=function():Boolean{return StageRunSession.onReturnBaseStarted();};
+        _root.返回基地=function():Boolean{return StageRunSessionTest.attemptReturn(true);};
         StageRunSession.requestReturnBaseLocal("focused_test");
         var battle:Object=StageRunSession.getRunAuthority();var settlement:String=battle.settlement;
         assertEquals("return_in_progress",StageRunSession.requestReviveLocal("late_before_arrival").error,"returning stage cannot be mistaken for a fresh base death");
@@ -5272,7 +5334,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         return hero;
     }
 
-    /** AMF0 形状修复夹具：最小但完整的 3.0 mydata（drug/reward 归一化所需字段齐备）。 */
+    /** 最小 3.0 快照，覆盖任务、宠物和结算的数组形状。 */
     private static function makeShapeRepairMydata():Object {
         var md:Object = {};
         md.version = "3.0";
@@ -5290,6 +5352,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
     }
 
     private static function resetWorld(reviveCoins:Number):Void {
+        releaseArchive();
         releaseCurtainCamera();
         if (_testHero != undefined) {
             _testHero.removeMovieClip();
@@ -5312,20 +5375,12 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         if (reviveCoins > 0) _root.收集品栏.材料.add(REVIVE, reviveCoins);
         _root.存档系统 = {dirtyMark:false};
         _root._saveExt = {};
-        _root.强制存盘 = function():Boolean { return true; };
-        // R1 步骤 8：A6 已迁 flushBeforeTransition，默认 double 同步镜像
-        _root.存档系统.flushBeforeTransition = _root.强制存盘;
-        // The return fence now exercises the complete candidate and keeps the existing fault injector.
         _root.savePath = "CF7_StageStash_Regression_Test";
         _root.允许存档 = true; _root.角色名 = "StageStashRegression"; _root.基础身价值 = 1000; _root.身价 = 1000;
         _root.mydata = null; _root.tasks_to_do = []; _root.tasks_finished = []; _root.task_chains_progress = {};
         _root.商城已购买物品 = []; _root.商城购物车 = []; _root.主角被动技能 = {};
         _root.物品栏.装备栏 = new ArrayInventory(null, 50); _root.物品栏.药剂栏 = new ArrayInventory(null, 8);
         _root.UpdateTaskProgress = function():Void {};
-        SaveManager.getInstance()._configureSaveFlowForTest({flushResult:true, beforeLocalCommit:function():Void {
-            var result:Object = _root.存档系统.flushBeforeTransition("stage.return_base");
-            SaveManager.getInstance()._configureSaveFlowForTest({flushResult:result});
-        }});
         _root.金钱 = 0;
         _root.虚拟币 = 0;
         _root.经验值 = 0;
@@ -5342,6 +5397,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         _root.server = {isSocketConnected:false};
         _root.返回基地 = function():Boolean { return true; };
         _root.主角是否升级 = function():Void {};
+        _archive = ArchiveFixture.begin();
     }
 
     private static function installMetadata():Void {
@@ -5385,7 +5441,6 @@ class org.flashNight.arki.scene.StageRunSessionTest {
             collection:_root.收集品栏,
             saveSystem:_root.存档系统,
             saveExt:_root._saveExt,
-            forceSave:_root.强制存盘,
             money:_root.金钱,
             virtualCurrency:_root.虚拟币,
             experience:_root.经验值,
@@ -5406,10 +5461,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
 
     private static function restoreWorld():Void {
         releaseCurtainCamera();
-        SaveManager.getInstance()._configureSaveFlowForTest({beforeLocalCommit:null, flushResult:true});
-        if (RewardStashService.pendingOperationId() != "") RewardStashService.resume(RewardStashService.pendingOperationId());
-        SaveManager.getInstance()._configureSaveFlowForTest({flushResult:undefined});
-        SharedObject.getLocal("CF7_StageStash_Regression_Test").clear();
+        releaseArchive();
         var keys:Array = stashKeys();
         for(var k:Number=0;k<keys.length;k++) _root[keys[k]] = _stashBackup[keys[k]];
         if (_testHero != undefined) {
@@ -5429,7 +5481,6 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         _root.收集品栏 = _backup.collection;
         _root.存档系统 = _backup.saveSystem;
         _root._saveExt = _backup.saveExt;
-        _root.强制存盘 = _backup.forceSave;
         _root.金钱 = _backup.money;
         _root.虚拟币 = _backup.virtualCurrency;
         _root.经验值 = _backup.experience;
@@ -5485,13 +5536,13 @@ class org.flashNight.arki.scene.StageRunSessionTest {
                 difficulty:"困难", outcome:"retreat", activeFrames:0, totalKills:0,
                 omittedKillTypes:0, totalItemGains:0, totalItemLosses:0,
                 omittedItemFlowTypes:0, rewardRollOmissions:0,
-                kills:{}, itemFlows:{}},
+                kills:[], itemFlows:[]},
             manifest:[{slot:0, item:item0}, {slot:1, item:item1}],
             remainingManifest:[{slot:1, item:item1}], remainingCount:1,
             receipts:[{operationId:"claim.amf0.1", kind:"claim",
                 fingerprint:"loot|bag|0", authorityRevision:2, remainingCount:1}],
             deliverAfterSettlement:false}};
-        SaveManager.getInstance().migrate(mydata, {});
+        mydata = roundTripSnapshot(mydata);
         _root._saveExt.stageSettlement = mydata.ext.stageSettlement;
         var storeRef:Object = _root._saveExt.stageSettlement;
         var restored:Object = StageRunSession.restorePendingSettlement();
@@ -5521,9 +5572,37 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         _root.gameworld = org.flashNight.arki.scene.StageReturnFlow.sceneInit("基地场景-医务室");
         StageRunSession.onSceneReady(_root.gameworld, undefined,
             org.flashNight.arki.scene.StageReturnFlow.worldIdentity(_root.gameworld));
+        StageRunSession.onSceneReady(_root.gameworld, undefined,
+            org.flashNight.arki.scene.StageReturnFlow.worldIdentity(_root.gameworld));
+        assertTrue(StageRunSession.isReturnSavePending() && _archive.count == 1
+                && StageRunSession.hasUnpresentedSettlementReport()
+                && StageRunSession.getSceneExitBlockReason() == "pending_stage_settlement",
+            "repeat arrival cannot open a report or resubmit before the restored receipt");
+        var denied:Boolean = ArchiveFixture.complete(_archive, "not_committed");
+        MapPanelService.install();
+        var retry:Object = MapPanelService.getReturnBaseState();
+        assertTrue(denied && retry.mode == "retry_return" && retry.available === true
+                && ownedRewardTotal(REWARD) == 0
+                && _root._saveExt.stageSettlement.pending.remainingCount == 1
+                && _root._saveExt.stageSettlement.pending.receipts.length == 1,
+            "a rejected restored save preserves the partial claim and offers an explicit map retry");
+        StageRunSession.onSceneReady(_root.gameworld, undefined,
+            org.flashNight.arki.scene.StageReturnFlow.worldIdentity(_root.gameworld));
+        assertTrue(_archive.count == 1 && !StageRunSession.isReturnSavePending()
+                && StageRunSession.canRetryReturnBase(),
+            "a late arrival event cannot retry a rejected operation");
+        _root.返回基地 = _backup.returnBase;
+        _root.server.sendSocketMessage = function(message:String):Void {};
+        MapPanelService.handleReturnBase({v:1, callId:71, token:retry.token});
+        MapPanelService.handleReturnBase({v:1, callId:72, token:retry.token});
+        assertTrue(_archive.count == 2 && StageRunSession.isReturnSavePending()
+                && _archive.last.operationId == "stage.settlement.1.stash"
+                && StageRunSession.hasUnpresentedSettlementReport(),
+            "the same map token retries only once and waits for the original settlement");
+        confirmPendingReturn();
         var state:Object = StageRunSession.testOnlySnapshot();
-        assertEquals("stashed", state.settlement,
-            "restored partial settlement stashes durably on arrival");
+        assertTrue(state.settlement == "stashed" && ownedRewardTotal(REWARD) == 1,
+            "restored partial settlement commits only the remaining item on retry");
         assertFalse(StageRunSession.hasUnpresentedSettlementReport(),
             "admitted partial report releases the pre-report tutorial hold");
         assertTrue(findDiagLine(StageRunSession._getSettlementDiagForTest(),
@@ -5561,6 +5640,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         _root.gameworld = org.flashNight.arki.scene.StageReturnFlow.sceneInit("基地场景-医务室");
         StageRunSession.onSceneReady(_root.gameworld, undefined,
             org.flashNight.arki.scene.StageReturnFlow.worldIdentity(_root.gameworld));
+        confirmPendingReturn();
         assertTrue(StageRunSession.isCurrentRewardStashed()
                 && StageRunSession.getSceneExitBlockReason() == "",
             "zero-reward stash commits and releases the exit gate");
@@ -5591,5 +5671,30 @@ class org.flashNight.arki.scene.StageRunSessionTest {
                 "result=inspect_failed").indexOf("future_settlement_store_version") >= 0,
             "future schema emits a distinct bounded diagnostic");
         StageRunSession._resetSettlementDiagForTest();
+    }
+    private static function releaseArchive():Void {
+        if (_archive == null) return;
+        var previous:Object = _archive;
+        _archive = null;
+        ArchiveFixture.end(previous);
+    }
+
+    private static function confirmPendingReturn():Void {
+        if (StageRunSession.isReturnSavePending()) ArchiveFixture.complete(_archive, "confirmed");
+    }
+
+    /** 场景夹具按指定顺序开门、送达回执；返回值描述后继是否已执行。 */
+    private static function attemptReturn(result):Boolean {
+        var advanced:Boolean = false;
+        if (!StageRunSession.beginReturnAttempt() || !StageRunSession.onReturnBaseStarted(function():Boolean {
+            advanced = true;
+            StageRunSession.completeReturnAttempt();
+            return true;
+        })) return false;
+        if (StageRunSession.isReturnSavePending()) {
+            if (result === "pending") ArchiveFixture.loseReply(_archive);
+            else ArchiveFixture.complete(_archive, result === true ? "confirmed" : "not_committed");
+        }
+        return advanced;
     }
 }

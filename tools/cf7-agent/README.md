@@ -675,9 +675,36 @@ and malformed notification reports go to stderr.
 provides deterministic, background & Windows lock-screen (`Win+L`) compatible end-to-end game flow
 orchestration without requiring desktop Computer Use:
 
-- **Strict save isolation (`player-save-guard.js` & `save-manager.js`)**:
-  only `cf7_agent_*` slots (`^cf7_agent_[A-Za-z0-9_-]{1,64}$`) may be written, cloned, entered, or
-  deleted; real player saves and `crazyflasher7_saves*.sol` remain untouched.
+- **Isolated JSON saves**. Use a new `cf7_agent_*` slot for each run. Clone reads a
+  3.0 character snapshot, keeps settled rewards and book history, and removes references to
+  completed child saves. An active book blocks cloning. The Host imports the business snapshot
+  on first entry and assigns its own save identity. Keep `fresh` false for that entry.
+  The unbound input remains at `saves/<slot>.json`. The authoritative
+  file lives at `saves/slots-v1/<slot>.json` after import. Use `slotsRoot(projectRoot)`
+  from [`lib/harness-save-files.js`](lib/harness-save-files.js) for the current directory and
+  `readSlot(projectRoot, slot)` for a verified snapshot. Missing, changed or
+  unbound heads with prior admission evidence block readback. Neither cloning
+  nor cleanup replaces player files or updates Flash SOLs.
+- **Book runs**. The player-file guard accepts a new retirement marker only after a confirmed exit of the admitted clone. It checks the marker checksum, parent settlement, outcome and revision history. Existing markers, active child saves and incomplete checkpoints remain protected.
+- **Controlled exit**. `cf7_session_save_and_exit` checks the current manual JSON checkpoint
+  before shutdown. The game must be idle, with no dirty changes or queued request. The Host
+  checks the connection generation, slot, save ID, revision, commit ID and digest against its
+  confirmed manual checkpoint. After shutdown the harness checks the file against the same
+  receipt. A successful save reports
+  `saveAndExitResult.commitConfirmed` and `exitedCleanly`. If the save is denied or its response is
+  lost, inspect the current session before continuing. Automatic restart stops. An explicit
+  `flushSave: false` requests a controlled close without saving and cannot certify cleanup.
+- **Restart readback**. With an active slot, `cf7_session_restart` requires the same role.
+  The new process must report a loaded world on the current launch attempt. Its `save.admitted`
+  identity, revision, commit and digest must match the previous exit receipt. A later background
+  save cannot supply that proof. On `save_admission_mismatch` inspect the running session.
+- **Clone cleanup**. `cf7_save_delete` accepts the original unchanged seed or a verified clean
+  exit from the clone observed at session entry. Keep the ownership record in
+  `tmp/agent-harness/clones/` until cleanup.
+  The original seed, its archived bytes and the current generation must agree.
+  After checking both directories the tool removes the input before the current
+  file, then its exact sidecars. Unrecognized files, conflicting history and
+  tombstones are retained. Use a new slot if the evidence is incomplete.
 - **Persistent Host control plane (`launcher/src/AgentHarness/`)**:
   in-process `CoreWebView2` DOM snapshot/action/capture bridge, live D3D11 WorldCompositor capture (`cf7_world_screenshot` with `composite: true` final backbuffer or `composite: false` ungraded source + optional Replay `.bgra`, plus read-only `visualState` in `session.status`), native `ModifierOverlay` semantic snapshot/action bridge,
   monotonic watermarked `events.wait_for` & `logs.query`, panel opener across `WebOverlayForm` / `CompositionHelpSurface` /
@@ -718,6 +745,16 @@ orchestration without requiring desktop Computer Use:
   where applicable, a trail attachment or SBC charge, phase, age and contact count.
   `visibleBeams` counts active, visible, nonzero-length clips in the local beam pool.
   It cannot establish occlusion, final screen pixels or native fallback visibility.
+
+Run offline CLI commands from the destination resource root. The optional `sourceProjectRoot`
+selects a separate read-only source. For a live sequence, keep one MCP server or
+`HarnessOrchestrator` instance throughout startup, actions, exit and readback.
+
+```powershell
+node tools/cf7-agent/harness-cli.js save-clone '{"sourceProjectRoot":"C:/sample/resources","fromSlot":"cf7_sample","toSlot":"cf7_agent_trial_01"}'
+node tools/cf7-agent/harness-cli.js save-inspect '{"slot":"cf7_agent_trial_01"}'
+node tools/cf7-agent/harness-cli.js save-delete '{"slot":"cf7_agent_trial_01"}'
+```
 
 Register into Codex (`[mcp_servers.cf7_harness]`):
 

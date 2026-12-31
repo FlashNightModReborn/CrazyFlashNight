@@ -780,7 +780,7 @@ class org.flashNight.arki.merc.MercLoadoutService {
     }
 
     private static function markDirty():Void {
-        if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
+        if (_root.存档系统 != undefined) org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
     }
 
     /** 领域写已完成；通知失败不得把已提交的所有权转移误报为失败。 */

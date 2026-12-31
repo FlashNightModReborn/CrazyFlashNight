@@ -69,7 +69,7 @@ namespace CF7Launcher.Tests.Save
         }
 
         [Fact]
-        public void DeleteAllSolFiles_DeletesOnlyCurrentRuntimeRoot()
+        public void CollectSolCandidates_ReadsOnlyCurrentRuntimeRootWithoutMutation()
         {
             string hashDir = CreateHashDir("HASH_A");
             string resourcesSwfHit = CreateDirectCandidate(hashDir, ResourcesSwf, false);
@@ -78,11 +78,15 @@ namespace CF7Launcher.Tests.Save
 
             SolFileLocator locator = new SolFileLocator(_shareRoot);
 
-            int deleted = locator.DeleteAllSolFiles(Slot, ResourcesSwf);
-
-            Assert.InRange(deleted, 2, 4);
-            Assert.False(File.Exists(resourcesSwfHit));
-            Assert.False(File.Exists(resourcesExeHit));
+            var hits = locator.CollectSolCandidates(Slot, ResourcesSwf);
+            var found = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var hit in hits) found.Add(Path.GetFullPath(hit));
+            Assert.Equal(2, found.Count);
+            Assert.Contains(Path.GetFullPath(resourcesSwfHit), found);
+            Assert.Contains(Path.GetFullPath(resourcesExeHit), found);
+            Assert.DoesNotContain(Path.GetFullPath(devHit), found);
+            Assert.True(File.Exists(resourcesSwfHit));
+            Assert.True(File.Exists(resourcesExeHit));
             Assert.True(File.Exists(devHit));
         }
 

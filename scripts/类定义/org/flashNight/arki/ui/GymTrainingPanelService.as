@@ -9,10 +9,6 @@ class org.flashNight.arki.ui.GymTrainingPanelService {
     private static var _open:Object = null;
     private static var _session:Object = null;
     private static var _last:Object = null;
-    private static var _lastOwner:Object = null;
-    private static var _lastSlot:String = null;
-    private static var _lastExt:Object;
-    private static var _lastStatContext:Object;
     private static var _lastProjectionSession:Object;
     private static var _json:LiteJSON;
     private static var _testNow:Number = -1;
@@ -32,9 +28,12 @@ class org.flashNight.arki.ui.GymTrainingPanelService {
 
     public static function prepareOpen(stationId:String):Object {
         installReadGate();
+        // 显式重读已淘汰旧代际；临时切换入口或存档不可用仍保留原会话。
+        if (_session != null && _session.statContext !== org.flashNight.arki.unit.PlayerStatRefreshCoordinator.getInstance().contextToken())
+            _session = null;
         var pending:Boolean = _session != null && _session.phase == "save_pending";
-        if (pending && !sameSaveContext()) return fail("open", "context_changed", null);
-        var projectionPending:Boolean=_lastProjectionSession!=null && sameProjectionContext(_lastProjectionSession)
+        if (pending && !sameSaveContext(_session)) return fail("open", "context_changed", null);
+        var projectionPending:Boolean = sameSaveContext(_lastProjectionSession)
             && needsProjectionRecovery(_lastProjectionSession.projection);
         // 完成后的待保存结果属于原器材；别的器材入口也回到该结果，避免玩家失去重试入口。
         var effectiveStation:String = pending ? _session.stationId : projectionPending ? _lastProjectionSession.stationId : stationId;
@@ -46,8 +45,8 @@ class org.flashNight.arki.ui.GymTrainingPanelService {
             token:token, stationId:effectiveStation, world:_root.gameworld,
             worldToken:org.flashNight.arki.scene.StageReturnFlow.worldIdentity(_root.gameworld),
             actor:_root.gameworld[_root.控制目标], actorKey:String(_root.控制目标),
-            saveOwner:_root.存档系统, slotKey:String(_root.savePath),
-            statContext:org.flashNight.arki.unit.PlayerStatRefreshCoordinator.production().contextToken(),sourceExt:_root._saveExt,
+            saveId:SaveManager.getInstance().saveStatus().saveId, saveOwner:_root.存档系统, slotKey:String(_root.savePath),
+            statContext:org.flashNight.arki.unit.PlayerStatRefreshCoordinator.production().contextToken(),
             actorBody:_root.gameworld[_root.控制目标].__playerStatBody,
             sceneEpoch:org.flashNight.arki.map.MapDomainBridge.getSceneEpoch(),
             sceneStamp:sceneStamp()
@@ -75,9 +74,17 @@ class org.flashNight.arki.ui.GymTrainingPanelService {
     }
 
     public static function handle(operation:String, params:Object):Void {
+        var previous:Object = _session == null ? null : _session.saving;
         var result:Object = execute(operation, params);
+        if ((operation == "finish" || operation == "retrySave") && _session != null && _session.saving != null && _session.saving !== previous) {
+            _session.saving.callId = Number(params.callId);
+            return;
+        }
+        sendResult(result,Number(params.callId));
+    }
+
+    private static function sendResult(result:Object, callId:Number):Void {
         result.task = "gym_training_response";
-        var callId:Number = params == null ? NaN : Number(params.callId);
         result.callId = !isNaN(callId) && isFinite(callId) ? callId : 0;
         if (_json == undefined) _json = new LiteJSON();
         if (_root.server != undefined && typeof _root.server.sendSocketMessage == "function") {
@@ -96,14 +103,15 @@ class org.flashNight.arki.ui.GymTrainingPanelService {
             return fail(operation, "invalid_payload", params);
         }
         if (_last != null && params.sessionToken === _last.sessionToken) {
-            if (_lastOwner !== _root.存档系统 || _lastSlot !== String(_root.savePath) || _lastExt!==_root._saveExt
-                    || _lastStatContext!==org.flashNight.arki.unit.PlayerStatRefreshCoordinator.production().contextToken()) return fail(operation, "context_changed", params);
+            if (!sameSaveContext(_lastProjectionSession) || _lastProjectionSession.token !== params.sessionToken)
+                return fail(operation, "context_changed", params);
             if(params.recoverProjection===true) return retryProjection(_lastProjectionSession);
             return copyResult(_last, operation);
         }
         if (_session == null || params.sessionToken !== _session.token) {
             return fail(operation, "stale_token", params);
         }
+        if (_session.phase == "save_pending" && !sameSaveContext(_session)) return fail(operation, "context_changed", params);
         if(params.recoverProjection===true) return fail(operation,"projection_not_pending",params);
         if (operation == "query") return query();
         if (operation == "cancel") return cancel();
@@ -117,7 +125,7 @@ class org.flashNight.arki.ui.GymTrainingPanelService {
         if (_open == null || params.openToken !== _open.token
                 || params.stationId !== _open.stationId) return fail("start", "stale_open", params);
         if (_session != null && _session.phase == "save_pending") return fail("start", "save_pending", params);
-        if(_lastProjectionSession!=null && sameProjectionContext(_lastProjectionSession)
+        if (sameSaveContext(_lastProjectionSession)
                 && needsProjectionRecovery(_lastProjectionSession.projection)) return fail("start","busy",params);
         if (_session != null && _session.phase == "running") {
             if (_session.openToken === params.openToken && _session.projectId === params.projectId) {
@@ -125,7 +133,7 @@ class org.flashNight.arki.ui.GymTrainingPanelService {
             }
             return fail("start", "already_running", params);
         }
-        if (!sameOpenContext()) return fail("start", "context_changed", params);
+        if (!sameTrainingContext(_open)) return fail("start", "context_changed", params);
         if (!saveAvailable()) return fail("start", "save_unavailable", params);
         var project:Object = currentProject(params.stationId, params.projectId);
         if (project == null) return fail("start", "project_unavailable", params);
@@ -141,8 +149,8 @@ class org.flashNight.arki.ui.GymTrainingPanelService {
             openToken:_open.token, stationId:_open.stationId, projectId:project.id,
             world:_open.world, actor:_open.actor, actorKey:_open.actorKey,
             worldToken:_open.worldToken,
-            saveOwner:_open.saveOwner, slotKey:_open.slotKey,
-            statContext:_open.statContext,sourceExt:_open.sourceExt,
+            saveId:_open.saveId, saveOwner:_open.saveOwner, slotKey:_open.slotKey,
+            statContext:_open.statContext,
             actorBody:_open.actorBody,
             sceneEpoch:_open.sceneEpoch, sceneStamp:_open.sceneStamp,
             project:copyProject(project), phase:"running", startMs:now(),
@@ -152,7 +160,7 @@ class org.flashNight.arki.ui.GymTrainingPanelService {
     }
 
     private static function query():Object {
-        if (_session.phase == "running" && !sameSessionContext()) retireRunning();
+        if (_session.phase == "running" && !sameTrainingContext(_session)) retireRunning();
         return resultFor(_session, "query");
     }
 
@@ -165,7 +173,7 @@ class org.flashNight.arki.ui.GymTrainingPanelService {
     private static function finish():Object {
         if (_session.phase == "save_pending") return resultFor(_session, "finish");
         if (_session.phase != "running") return resultFor(_session, "finish");
-        if (!sameSessionContext()) { retireRunning(); return resultFor(_session, "finish"); }
+        if (!sameTrainingContext(_session)) { retireRunning(); return resultFor(_session, "finish"); }
         var elapsed:Number = now() - _session.startMs;
         if (elapsed < 0 || elapsed < _session.durationMs) {
             return fail("finish", "not_ready", {sessionToken:_session.token});
@@ -209,12 +217,18 @@ class org.flashNight.arki.ui.GymTrainingPanelService {
             retireRunning();
             return fail("finish", "state_unavailable", {sessionToken:_session.token});
         }
-        try { _root.存档系统.markDirty(); }
+        if (!SaveManager.getInstance().canBeginCheckpoint()) {
+            retireRunning();
+            return fail("finish", "save_unavailable", {sessionToken:_session.token});
+        }
+        var originalSession:Object = _session;
+        try { if (!SaveManager.markDirtyForOwner(_session.saveOwner)) throw new Error("context_changed"); }
         catch (dirtyError) {
             retireRunning();
             return fail("finish", "save_unavailable", {sessionToken:_session.token});
         }
 
+        if (_session !== originalSession || !sameTrainingContext(_session)) return fail("finish","context_changed",{sessionToken:originalSession.token});
         _session.phase = "save_pending";
         _session.award = award;
         _session.levelBefore = Number(_root.等级);
@@ -251,37 +265,44 @@ class org.flashNight.arki.ui.GymTrainingPanelService {
     }
 
     private static function savePrepared(operation:String):Object {
-        if (!sameSaveContext()) return fail(operation, "context_changed", {sessionToken:_session.token});
+        if (!sameSaveContext(_session)) return fail(operation, "context_changed", {sessionToken:_session.token});
         var s:Object = _session;
-        if (!SaveManager.getInstance().settingsWriteAllowed()) return resultFor(s, operation);
-        var serial:Number = SaveManager.getInstance().fullSaveSerial();
-        var saved:Boolean = false;
-        try { saved = s.saveOwner.flushDurableNow("ui.gym_training_paid") === true; }
-        catch (saveError) { saved = SaveManager.getInstance().fullSaveConfirmedAfter(serial, s.saveOwner, s.slotKey); }
+        if (s.saving == null && SaveManager.getInstance().canBeginCheckpoint()) {
+            var pending:Object = {session:s, operation:operation};
+            s.saveAttempt = s.saveAttempt == undefined ? 1 : s.saveAttempt + 1;
+            s.saving = pending;
+            if (SaveManager.getInstance().checkpoint("ui.gym_training_paid", {kind:"asset", operationId:s.token,
+                    attempt:s.saveAttempt, context:pending, done:saveComplete}) != "pending") s.saving = null;
+        }
+        return resultFor(s,operation);
+    }
+
+    private static function saveComplete(status:String, proof:Object, pending:Object):Void {
+        var s:Object = pending.session;
+        if (_session !== s || proof == null || (status !== "confirmed" && status !== "not_committed")
+                || proof.slot !== s.slotKey || proof.saveId !== s.saveId || s.saveId !== SaveManager.getInstance().saveStatus().saveId
+                 || s.saving !== pending || proof.operationId !== s.token || proof.attempt !== s.saveAttempt) return;
+        s.saving = null;
+        if (!sameSaveContext(_session)) return;
+        var saved:Boolean = status === "confirmed";
+        var operation:String = pending.operation;
         if (saved) {
             s.phase = "applied";
         }
         var response:Object = resultFor(s, operation);
         if (saved) {
-            _lastOwner = s.saveOwner; _lastSlot = s.slotKey;
-            _lastExt=s.sourceExt;_lastStatContext=s.statContext;
             if (_session === s) _session = null;
             s.projection={status:"pending",reason:"projecting"};_lastProjectionSession=s;
             s.projection=projectSavedState(s);response.projection=copyProjection(s.projection);
             _last = copyResult(response, "finish");
         }
-        return response;
+        if (pending.callId != undefined && proof.replyLive === true) sendResult(response, pending.callId);
     }
 
-    private static function sameProjectionContext(session:Object):Boolean {
-        return session!=null && session.saveOwner===_root.存档系统 && session.slotKey===String(_root.savePath)
-            && session.sourceExt===_root._saveExt
-            && session.statContext===org.flashNight.arki.unit.PlayerStatRefreshCoordinator.production().contextToken();
-    }
     private static function copyProjection(p:Object):Object {return {status:String(p.status),reason:String(p.reason==undefined ? "" : p.reason).substr(0,160)};}
     private static function needsProjectionRecovery(p:Object):Boolean {return p.status=="failed" || (p.status=="pending" && p.reason!="pending_actor");}
     private static function retryProjection(session:Object):Object {
-        if(session==null || !sameProjectionContext(session)) return fail("query","context_changed",{sessionToken:session.token});
+        if (!sameSaveContext(session)) return fail("query","context_changed",{sessionToken:session.token});
         var p:Object;
         if(session.applied.level>session.levelBefore) {
             p=_root.玩家属性投影.恢复已提交成长(session.growthOwner);
@@ -291,9 +312,7 @@ class org.flashNight.arki.ui.GymTrainingPanelService {
         return copyResult(_last,"query");
     }
     private static function projectSavedState(session:Object):Object {
-        if(session.saveOwner!==_root.存档系统 || session.slotKey!==String(_root.savePath)
-                || session.sourceExt!==_root._saveExt
-                || session.statContext!==org.flashNight.arki.unit.PlayerStatRefreshCoordinator.production().contextToken()) return {status:"failed",reason:"context_changed"};
+        if (!sameSaveContext(session)) return {status:"failed",reason:"context_changed"};
         try {
             if (session.applied.level > session.levelBefore
                     && typeof _root.投影已提交任务成长 == "function") {
@@ -303,8 +322,7 @@ class org.flashNight.arki.ui.GymTrainingPanelService {
                 return growth==undefined ? copyProjection(org.flashNight.arki.unit.PlayerStatRefreshCoordinator.production().flush("gym_growth")) : copyProjection(growth);
             } else {
                 // 完成保存后，同场景的普通属性训练立即重算当前角色；升级已走成长投影。
-                if (session.award.kind == "stat" && session.saveOwner === _root.存档系统
-                        && session.slotKey === String(_root.savePath) && session.sourceExt===_root._saveExt) {
+                if (session.award.kind == "stat") {
                     var c:org.flashNight.arki.unit.PlayerStatRefreshCoordinator=org.flashNight.arki.unit.PlayerStatRefreshCoordinator.production();
                     if(c.contextToken()===session.statContext) {
                         c.invalidate(1,"gym",session.statContext);c.flush("gym_durable");
@@ -400,36 +418,32 @@ class org.flashNight.arki.ui.GymTrainingPanelService {
         return org.flashNight.arki.unit.PlayerGrowthRules.plan(nextExperience, true);
     }
 
-    private static function sameOpenContext():Boolean {
-        return _open != null && _open.world === _root.gameworld
-            && _open.actorKey === String(_root.控制目标)
-            && _open.actor === _root.gameworld[_root.控制目标]
-            && _open.actorBody===_open.actor.__playerStatBody && _open.sourceExt===_root._saveExt
-            && _open.saveOwner === _root.存档系统
-            && _open.slotKey === String(_root.savePath)
-            && _open.sceneEpoch === org.flashNight.arki.map.MapDomainBridge.getSceneEpoch()
-            && _open.sceneStamp === sceneStamp();
+    // 奖励结算及回滚都能替换整份 ext。同角色的回执和未确认成长跟随明确换档时生成的上下文。
+    private static function sameSaveContext(session:Object):Boolean {
+        if (session == null || session.saveOwner == null || session.saveOwner !== _root.存档系统
+                || session.slotKey !== String(_root.savePath) || session.statContext == null
+                || session.statContext !== org.flashNight.arki.unit.PlayerStatRefreshCoordinator.getInstance().contextToken()) return false;
+        var status:Object = SaveManager.getInstance().saveStatus();
+        return status.slot === session.slotKey && typeof session.saveId == "string" && session.saveId !== ""
+            && status.saveId === session.saveId;
     }
 
-    private static function sameSessionContext():Boolean {
-        return _session != null && _session.world === _root.gameworld
-            && _session.actorKey === String(_root.控制目标)
-            && _session.actor === _root.gameworld[_root.控制目标]
-            && _session.actorBody===_session.actor.__playerStatBody
-            && _session.sceneEpoch === org.flashNight.arki.map.MapDomainBridge.getSceneEpoch()
-            && _session.sceneStamp === sceneStamp()
-            && sameSaveContext();
-    }
-
-    private static function sameSaveContext():Boolean {
-        return _session != null && _session.saveOwner === _root.存档系统
-            && _session.slotKey === String(_root.savePath) && _session.sourceExt===_root._saveExt;
+    // 付费前还需同一世界与演员。已扣费后重试仅保存该角色，不能重新执行训练。
+    private static function sameTrainingContext(session:Object):Boolean {
+        return sameSaveContext(session) && session.world === _root.gameworld
+            && session.worldToken != null
+            && session.worldToken === org.flashNight.arki.scene.StageReturnFlow.worldIdentity(_root.gameworld)
+            && session.actorKey === String(_root.控制目标)
+            && session.actor === _root.gameworld[_root.控制目标]
+            && session.actorBody === session.actor.__playerStatBody
+            && session.sceneEpoch === org.flashNight.arki.map.MapDomainBridge.getSceneEpoch()
+            && session.sceneStamp === sceneStamp();
     }
 
     private static function saveAvailable():Boolean {
         return SaveManager.getInstance().settingsWriteAllowed() && _root.允许存档 === true && _root.存档系统 != undefined
             && typeof _root.存档系统.markDirty == "function"
-            && typeof _root.存档系统.flushDurableNow == "function"
+            && typeof SaveManager.getInstance().checkpoint == "function"
             && typeof _root.记录玩家货币变化 == "function";
     }
 
@@ -440,8 +454,7 @@ class org.flashNight.arki.ui.GymTrainingPanelService {
         });
     }
     public static function hasUnconfirmedGrowth():Boolean {
-        return _session!=null && _session.phase=="save_pending" && sameSaveContext()
-            && _session.sourceExt===_root._saveExt;
+        return _session != null && _session.phase == "save_pending" && sameSaveContext(_session);
     }
 
     private static function sameProjectTerms(a:Object, b:Object):Boolean {
@@ -509,8 +522,7 @@ class org.flashNight.arki.ui.GymTrainingPanelService {
 
     public static function _setNowForTests(value:Number):Void { _testNow = value; }
     public static function _resetForTests():Void {
-        _open = null; _session = null; _last = null; _lastOwner = null; _lastSlot = null; _testNow = -1;
-        _lastExt=undefined;_lastStatContext=undefined;
+        _open = null; _session = null; _last = null; _testNow = -1;
         _lastProjectionSession=null;
     }
 }

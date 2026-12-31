@@ -4,6 +4,8 @@ import org.flashNight.neur.Server.CharacterCreationService;
 import org.flashNight.arki.ui.HairdresserPanelService;
 import org.flashNight.arki.item.ItemUtil;
 import JSON;
+import org.flashNight.neur.Server.test.CheckpointFixture;
+import org.flashNight.neur.Server.SaveManager;
 
 /** 启动前门建角 focused 契约。 */
 class org.flashNight.neur.Server.test.CharacterCreationServiceTest {
@@ -13,9 +15,9 @@ class org.flashNight.neur.Server.test.CharacterCreationServiceTest {
     private static var failedCount:Number = 0;
     private static var sent:Array;
     private static var events:Array;
-    private static var flushResults:Array;
+    private static var fixture:Object;
+    private static var service:Object;
     private static var prepareCalls:Number;
-    private static var flushCalls:Number;
     private static var startCalls:Number;
     private static var reserveCalls:Number;
     private static var notifyCalls:Number;
@@ -23,12 +25,13 @@ class org.flashNight.neur.Server.test.CharacterCreationServiceTest {
     private static var capturedAccepted:Function;
     private static var capturedFailed:Function;
     private static var capturedInitialState:Object;
-    private static var capturedSynthetic:Boolean;
 
     public static function runAllTests():Void {
         trace("========== CharacterCreationServiceTest START ==========");
         testCount = 0; passedCount = 0; failedCount = 0;
         var itemCatalogReceipt:Object = beginAppearanceItemCatalogFixture();
+        service = CharacterCreationService;
+        fixture = CheckpointFixture.begin();
         try {
             test_snapshot_contract_and_real_catalog_projection();
             test_catalog_fail_closed();
@@ -39,7 +42,11 @@ class org.flashNight.neur.Server.test.CharacterCreationServiceTest {
             test_scene_initialization_failure();
         } finally {
             endAppearanceItemCatalogFixture(itemCatalogReceipt);
-            CharacterCreationService._resetForTests();
+            service.resetState();
+            delete fixture.manager.prepareNewCharacter;
+            delete fixture.manager.reserveNewCharacterTutorial;
+            delete fixture.manager.startNewCharacterTutorial;
+            CheckpointFixture.end(fixture);
             trace("CharacterCreationServiceTest Tests Passed: " + passedCount);
             trace("CharacterCreationServiceTest Tests Failed: " + failedCount);
         }
@@ -52,12 +59,12 @@ class org.flashNight.neur.Server.test.CharacterCreationServiceTest {
     }
 
     private static function setUp():Void {
-        CharacterCreationService._resetForTests();
+        service.resetState();
+        fixture.count = 0;
+        fixture.rev = 0;
         sent = [];
         events = [];
-        flushResults = [];
         prepareCalls = 0;
-        flushCalls = 0;
         startCalls = 0;
         reserveCalls = 0;
         notifyCalls = 0;
@@ -65,7 +72,6 @@ class org.flashNight.neur.Server.test.CharacterCreationServiceTest {
         capturedAccepted = null;
         capturedFailed = null;
         capturedInitialState = null;
-        capturedSynthetic = true;
 
         _root._bootstrapAttemptId = "attempt-A";
         _root.savePath = "slot-A";
@@ -87,23 +93,17 @@ class org.flashNight.neur.Server.test.CharacterCreationServiceTest {
 
         installHairCatalog();
         CharacterCreationService.install();
-        CharacterCreationService._setHooksForTests(
-            function(initialState:Object):Object {
-                return org.flashNight.neur.Server.test.CharacterCreationServiceTest.recordPrepare(
-                    initialState);
-            },
-            function():Boolean {
-                return org.flashNight.neur.Server.test.CharacterCreationServiceTest.recordFlush();
-            },
-            function(token:String, synthetic:Boolean,
-                    accepted:Function, failed:Function):Boolean {
-                return org.flashNight.neur.Server.test.CharacterCreationServiceTest.recordStart(
-                    token, synthetic, accepted, failed);
-            },
-            function():Object {
-                return org.flashNight.neur.Server.test.CharacterCreationServiceTest.recordReserve();
-            }
-        );
+        fixture.manager.prepareNewCharacter = function(initialState:Object):Object {
+            return org.flashNight.neur.Server.test.CharacterCreationServiceTest.recordPrepare(initialState);
+        };
+        fixture.manager.startNewCharacterTutorial = function(token:String,
+                accepted:Function, failed:Function):Boolean {
+            return org.flashNight.neur.Server.test.CharacterCreationServiceTest.recordStart(
+                token, accepted, failed);
+        };
+        fixture.manager.reserveNewCharacterTutorial = function():Object {
+            return org.flashNight.neur.Server.test.CharacterCreationServiceTest.recordReserve();
+        };
     }
 
     private static function installHairCatalog():Void {
@@ -199,17 +199,15 @@ class org.flashNight.neur.Server.test.CharacterCreationServiceTest {
         return {success:true, startToken:"token-1"};
     }
 
-    public static function recordFlush():Boolean {
-        flushCalls++;
-        events.push("flush");
-        if (flushResults.length > 0) return flushResults.shift() === true;
-        return true;
+    private static function complete(status:String):Void {
+        fixture.proof.commitId = "first." + fixture.count;
+        events.push("archive:" + status);
+        if (!CheckpointFixture.complete(fixture,status,true)) throw new Error("creation_did_not_settle");
     }
 
-    public static function recordStart(token:String, synthetic:Boolean,
+    public static function recordStart(token:String,
             accepted:Function, failed:Function):Boolean {
         startCalls++;
-        capturedSynthetic = synthetic;
         capturedAccepted = accepted;
         capturedFailed = failed;
         events.push("start:" + token);
@@ -422,7 +420,7 @@ class org.flashNight.neur.Server.test.CharacterCreationServiceTest {
         var pricing:Object = lastResponse();
         assert(!pricing.success && pricing.error == "pricing_unsupported",
             "non-free Hairdresser data blocks character creation projection");
-        assert(prepareCalls == 0 && flushCalls == 0 && startCalls == 0,
+        assert(prepareCalls == 0 && fixture.count == 0 && startCalls == 0,
             "catalog failures never touch the creation transaction");
     }
 
@@ -470,78 +468,100 @@ class org.flashNight.neur.Server.test.CharacterCreationServiceTest {
         assert(lastResponse().error == "invalid_upper",
             "gender clothing allowlists are enforced authoritatively");
 
-        var state:Object = CharacterCreationService._stateForTests();
-        assert(prepareCalls == 0 && flushCalls == 0 && startCalls == 0
-                && reserveCalls == 0 && state.phase == "idle"
+        assert(prepareCalls == 0 && fixture.count == 0 && startCalls == 0
+                && reserveCalls == 0 && service._phase == "idle"
                 && _root.角色名 == "旧角色",
             "invalid requests leave root, reservation, initialization and save untouched");
     }
 
     private static function test_durable_retry_idempotence_and_stage_only_retry():Void {
         setUp();
-        flushResults = [false, true];
+        var statusRequest:Object=snapshotRequest(41);
+        statusRequest.action="characterCreateStatus";
+        CharacterCreationService.handle("status",statusRequest);
+        assert(lastResponse().error=="not_started" && lastResponse().retryable && fixture.count==0
+            && prepareCalls==0,"an ordered query can retire a command that never reached the empty draft");
+        sent=[]; events=[];
         var quotedName:String = "阿\"七";
         var draft:Object = maleDraft(quotedName);
         CharacterCreationService.handle("create", createRequest(41, draft));
+        assert(sent.length == 0 && startCalls == 0 && service._phase == "saving"
+            && fixture.pending.kind == "create" && fixture.pending.operationId == "call-41", "no acknowledgement before first durable save");
+        CharacterCreationService.handle("create", createRequest(41, draft));
+        CharacterCreationService.handle("status",statusRequest);
+        assert(fixture.count == 1 && prepareCalls == 1 && sent.length == 0, "in-flight replay and status never reject or send twice");
+        complete("not_committed");
         var first:Object = lastResponse();
         assert(!first.success && first.phase == "rejected" && !first.durable
-                && first.localFlush === false
                 && first.error == "save_failed" && first.retryable,
-            "flush false emits no durable success and leaves a retryable save failure");
-        assert(prepareCalls == 1 && flushCalls == 1 && startCalls == 0
-                && CharacterCreationService._stateForTests().phase == "prepared",
-            "first failed flush initializes exactly once and starts no XML");
+            "known failure emits no durable success and leaves a retryable save failure");
+        assert(prepareCalls == 1 && fixture.count == 1 && startCalls == 0
+                && service._phase == "prepared",
+            "first failed save initializes exactly once and starts no XML");
         assert(capturedInitialState.characterName == quotedName
                 && capturedInitialState.genderText == "男"
                 && capturedInitialState.height == 175
                 && capturedInitialState.difficultyText == "平衡模式（困难）",
             "validated draft maps to the current Chinese root fields");
 
+        statusRequest.callId = "call-41-lost-retry";
+        fixture.rev = 1;
+        CharacterCreationService.handle("status", statusRequest);
+        assert(sent.length == 1, "preparation alone cannot reject after publication");
+        fixture.rev = 0;
+        CharacterCreationService.handle("status", statusRequest);
+        assert(lastResponse().callId === statusRequest.callId && lastResponse().error == "save_failed"
+            && lastResponse().retryable && !lastResponse().durable && service._callId == "call-41"
+            && fixture.count == 1 && prepareCalls == 1 && service._phase == "prepared",
+            "a lost retry can be retired without reinitializing or replacing the prepared draft");
+
         CharacterCreationService.handle("create", createRequest(42, draft));
-        var second:Object = parseSent(1);
-        assert(prepareCalls == 1 && flushCalls == 2 && startCalls == 1,
-            "same attempt and draft retries flush without duplicate initialization");
+        assert(fixture.pending.attempt == 2 && startCalls == 0, "only a known rejection admits the next creation attempt");
+        complete("confirmed");
+        assert(prepareCalls == 1 && fixture.count == 2 && startCalls == 1,
+            "same attempt and draft retries the save without duplicate initialization");
         assert(events.join("|")
-                == "prepare|flush|send:rejected:false|flush|send:durable:true|start:token-1",
-            "transaction order is reserve-initialize then flush true then durable response then XML start");
-        assert(second.success && second.durable && second.localFlush === true
-                && second.callId == "call-42"
-                && second.characterName == quotedName
-                && String(sent[1]).indexOf("\\\"") >= 0,
-            "LiteJSON stringifySafe preserves a quoted Unicode character name");
-        assert(capturedSynthetic === false,
-            "Web creation explicitly disables the legacy synthetic SceneReady");
+            == "prepare|archive:not_committed|send:rejected:false|send:rejected:false|archive:confirmed|start:token-1",
+            "the archive acknowledgement alone starts the tutorial");
+        statusRequest.callId = "call-42";
+        CharacterCreationService.handle("status", statusRequest);
+        assert(startCalls == 1 && sent.length == 2 && capturedInitialState.characterName == quotedName,
+            "a late status query cannot issue a second success, alter the draft or replay entry");
+        assert(service._phase == "transitioning" && notifyCalls == 0
+                && typeof capturedAccepted == "function" && typeof capturedFailed == "function",
+            "tutorial entry needs a real SceneReady after accepting the transition");
 
         CharacterCreationService.handle("create", createRequest(43, draft));
-        assert(prepareCalls == 1 && flushCalls == 2 && startCalls == 1
-                && lastResponse().phase == "durable",
-            "duplicate create while transitioning only replays durable state");
+        assert(prepareCalls == 1 && fixture.count == 2 && startCalls == 1
+                && sent.length == 2,
+            "duplicate create while transitioning has no second effect");
 
         CharacterCreationService.handle("create", createRequest(44, maleDraft("另一个角色")));
         assert(lastResponse().error == "attempt_conflict"
-                && prepareCalls == 1 && flushCalls == 2 && startCalls == 1,
+                && prepareCalls == 1 && fixture.count == 2 && startCalls == 1,
             "same attempt with a different draft is a zero-write conflict");
 
         capturedFailed("stage_load_failed");
         var stageFailure:Object = lastResponse();
         assert(stageFailure.phase == "rejected" && !stageFailure.success
                 && stageFailure.durable && stageFailure.error == "stage_load_failed"
-                && CharacterCreationService._stateForTests().phase == "durable",
+                && service._phase == "durable",
             "stage load failure preserves the already durable character");
 
         CharacterCreationService.handle("create", createRequest(45, draft));
-        assert(prepareCalls == 1 && flushCalls == 2 && reserveCalls == 1
+        assert(prepareCalls == 1 && fixture.count == 2 && reserveCalls == 1
                 && startCalls == 2
-                && CharacterCreationService._stateForTests().phase == "transitioning",
+                && service._phase == "transitioning",
             "durable stage retry only re-reserves and restarts the tutorial");
     }
 
     private static function test_create_scene_ready_requires_exact_live_actor():Void {
         setUp();
         CharacterCreationService.handle("create", createRequest(51, maleDraft("场景角色")));
+        complete("confirmed");
         _root.当前关卡名 = "其他关卡";
         CharacterCreationService.onSceneReady();
-        assert(notifyCalls == 0 && CharacterCreationService._stateForTests().phase == "transitioning",
+        assert(notifyCalls == 0 && service._phase == "transitioning",
             "wrong-stage SceneReady cannot complete character creation");
 
         _root.当前关卡名 = "教学关卡";
@@ -561,11 +581,8 @@ class org.flashNight.neur.Server.test.CharacterCreationServiceTest {
             "SceneReady is fenced to the exact current bootstrap attempt");
         _root._bootstrapAttemptId = "attempt-A";
         CharacterCreationService.onSceneReady();
-        var scene:Object = lastResponse();
-        assert(notifyCalls == 1 && scene.success && scene.phase == "scene_ready"
-                && scene.durable && scene.callId == "call-51"
-                && scene.characterName == "场景角色",
-            "exact attempt tutorial SceneReady with a live hero notifies then responds");
+        assert(notifyCalls == 1 && sent.length == 0 && service._phase == "scene_ready",
+            "the tutorial scene uses only the shared actor-ready notification");
 
         var sentBefore:Number = sent.length;
         CharacterCreationService.onSceneReady();
@@ -587,12 +604,13 @@ class org.flashNight.neur.Server.test.CharacterCreationServiceTest {
             && response.slotKey=="slot-A" && response.reason=="fixture_numeric","failure receipt carries exact entry identity");
         assert(!CharacterCreationService.onSceneInitializationFailed("duplicate") && sent.length==1,"failure receipt is one-shot");
         _root.gameworld.主角={是否为敌人:false};CharacterCreationService.onSceneReady();
-        assert(notifyCalls==0 && prepareCalls==0 && flushCalls==0,"failed entry emits no ready and retries no save");
-        setUp();flushResults=[true];
+        assert(notifyCalls==0 && prepareCalls==0 && fixture.count==0,"failed entry emits no ready and retries no save");
+        setUp();
         CharacterCreationService.handle("create",createRequest(72,maleDraft("失败后保留存档")));
+        complete("confirmed");
         assert(CharacterCreationService.onSceneInitializationFailed("fixture_scene"),"durable create reports scene failure");
         var api:Object=org.flashNight.neur.Server.CharacterCreationService;
-        assert(api.isDurablePhase() && prepareCalls==1 && flushCalls==1,"scene failure does not downgrade an already durable character");
+        assert(api.isDurablePhase() && prepareCalls==1 && fixture.count==1,"scene failure does not downgrade an already durable character");
     }
 
     private static function test_resolved_save_waits_for_real_scene_ready():Void {
@@ -610,7 +628,7 @@ class org.flashNight.neur.Server.test.CharacterCreationServiceTest {
         _root.gameworld.主角 = {是否为敌人:false};
         CharacterCreationService.onSceneReady();
         assert(notifyCalls == 1 && sent.length == 0
-                && CharacterCreationService._stateForTests().phase == "scene_ready",
+                && service._phase == "scene_ready",
             "resolved save completes only through exact actor-ready s:1 without a create response");
 
         CharacterCreationService.handle("resolved_save", resolvedRequest(62));

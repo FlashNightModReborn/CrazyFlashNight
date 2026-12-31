@@ -1615,8 +1615,7 @@ class org.flashNight.arki.task.TaskPanelService {
                     todoRef:todoRef,
                     todoSnapshot:todoSnapshot,
                     money:Number(_root.金钱),
-                    virtualCurrency:Number(_root.虚拟币),
-                    dirtyMark:_root.存档系统.dirtyMark
+                    virtualCurrency:Number(_root.虚拟币)
                 };
                 try {
                     _root.AddTask(taskData.id);
@@ -1633,7 +1632,7 @@ class org.flashNight.arki.task.TaskPanelService {
                 }
                 _root.金钱 -= deposit;
                 if (kDeposit > 0) _root.虚拟币 -= kDeposit;
-                _root.存档系统.dirtyMark = true;
+                org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
             },
             function():Void {
                 if (dungeonCommitSnapshot == null) return;
@@ -1649,7 +1648,6 @@ class org.flashNight.arki.task.TaskPanelService {
                 }
                 _root.金钱 = dungeonCommitSnapshot.money;
                 _root.虚拟币 = dungeonCommitSnapshot.virtualCurrency;
-                _root.存档系统.dirtyMark = dungeonCommitSnapshot.dirtyMark;
                 dungeonCommitSnapshot = null;
             });
     }

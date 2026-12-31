@@ -91,22 +91,13 @@ class org.flashNight.arki.scene.WastelandRecruitRules {
         return run.outcome == "active" || run.outcome == "victory" || run.outcome == "failure"
             || run.outcome == "defeat" || run.outcome == "retreat" || run.outcome == "abandoned";
     }
-    /** Host 分别从原槽和独立子槽读档。旧版首次进场会改写子槽时刻，恢复时只修正读出的副本。 */
+    /** 旧时刻修复只属于 Host 首次导入。运行时只接收与原槽登记完全一致的子槽。 */
     public static function checkpointRun(enrolled:Object, saved:Object):Object {
         if (!validRun(enrolled) || !validRun(saved) || enrolled.v !== saved.v
                 || enrolled.outcome !== "active" || saved.outcome !== "active"
                 || !PersistedSnapshot.sameData(enrolled.route, saved.route)
                 || !PersistedSnapshot.sameData(enrolled.actor, saved.actor)) return null;
-        if (sameRun(enrolled, saved)) return PersistedSnapshot.cloneData(saved);
-        if (enrolled.v !== 1
-                || enrolled.debug !== false || saved.debug !== false
-                || enrolled.graduate !== false || saved.graduate !== false
-                || saved.started !== true || saved.clockVersion !== 1
-                || !whole(saved.playTimeMs, 0, 9007199254740991)
-                || saved.startedAt <= enrolled.startedAt) return null;
-        var restored:Object = PersistedSnapshot.cloneData(saved);
-        restored.startedAt = enrolled.startedAt;
-        return sameRun(enrolled, restored) ? restored : null;
+        return sameRun(enrolled, saved) ? PersistedSnapshot.cloneData(saved) : null;
     }
     private static function experienceTo(level:Number):Number {
         var total:Number = 0;

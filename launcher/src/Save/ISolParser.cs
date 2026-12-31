@@ -1,5 +1,4 @@
-// 依赖注入接口：把 SolResolver 对 SolParserNative 的静态依赖抽成契约，
-// 允许测试替换为 mock 实现。生产实现是 NativeSolParser。
+// 旧存档导入只读入口。生产环境使用 NativeSolParser，测试可注入受控样本。
 
 namespace CF7Launcher.Save
 {

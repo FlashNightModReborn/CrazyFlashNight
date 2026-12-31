@@ -1,4 +1,5 @@
 "use strict";
+const checkpointFixture = require("../../lib/json-checkpoint-fixture");
 
 const fs = require("fs");
 const os = require("os");
@@ -487,7 +488,7 @@ function buildTranscript(phase) {
 function session(pid, port, ticks, lifecycle, marker) {
   const value = {
     schema: LauncherObservation.SESSION_SCHEMA,
-    apiVersion: "FROZEN-v1",
+    apiVersion: LauncherObservation.RUNTIME_API_VERSION,
     openedAt: "2026-08-03T00:00:00.000Z",
     pid, httpPort: port, socketPort: port + 100, portsFile: "tmp/ports-" + marker + ".json",
     portsFileSha256: marker.repeat(64).slice(0, 64), portsFileBytes: 64,
@@ -570,7 +571,7 @@ function prepareFixtureCandidate(closure) {
 }
 
 function processContract(identityValue, sessionValue, marker) {
-  const value = { schema: "workbench-live-e2e.launcher-process-contract.v1", apiVersion: "FROZEN-v1",
+  const value = { schema: "workbench-live-e2e.launcher-process-contract.v1", apiVersion: LauncherObservation.RUNTIME_API_VERSION,
     observedAt: "2026-08-03T00:00:00.000Z", pid: identityValue.pid,
     processPath: path.resolve(identityValue.processPath),
     processStartUtcTicks: sessionValue.processStartUtcTicks,
@@ -973,10 +974,7 @@ function hostLines(transcript) {
   lines.push("event=panel_exact_close_completed panel=workbench panelInstanceId="
     + encodeURIComponent(ownerRequest.message.panelInstanceId));
   if (firstLifecycle) {
-    lines.push("save sv:1");
-    lines.push("save sv:2");
-    lines.push("[ArchiveTask] Shadow saved: " + TARGET_SLOT + " (990 chars) path="
-      + path.join(ROOT, "fixture-target.json"));
+    lines.push(checkpointFixture(TARGET_SLOT).line, checkpointFixture.accepted("save"));
   }
   let normalIndex = 0;
   let detachIndex = 0;
@@ -987,10 +985,9 @@ function hostLines(transcript) {
       + pad(value.getSeconds(), 2) + "." + pad(value.getMilliseconds(), 3) + " " + line;
   }
   return lines.map((line) => {
-    if (line.includes("sv:1")) return stamp("2026-08-03T00:10:16.000Z", line);
-    if (line.includes("sv:2")) return stamp("2026-08-03T00:10:16.200Z", line);
-    if (line.startsWith("[ArchiveTask] Shadow saved:")) {
-      return stamp("2026-08-03T00:10:16.400Z", line);
+    if (line.startsWith("[Router] SAFEEXIT ")) return stamp("2026-08-03T00:10:16.200Z", line);
+    if (line.startsWith("[ArchiveTask] Current JSON ")) {
+      return stamp("2026-08-03T00:10:16.100Z", line);
     }
     if (line.startsWith("event=panel_exact_close_completed ")) {
       return stamp(firstLifecycle ? "2026-08-03T00:10:01.500Z"
@@ -1007,12 +1004,14 @@ function hostLines(transcript) {
   });
 }
 
-function artifactSet(slot, appDataRoot, jsonHash, solHash, capturedAt) {
+function artifactSet(slot, appDataRoot, jsonHash, solHash, capturedAt, bytes = 1024) {
   const artifacts = [];
   if (solHash) artifacts.push({ kind: "sol", locator: "appdata:Macromedia/Flash Player/#SharedObjects/FIXTURE/localhost/"
     + slot + ".sol", sha256: solHash, bytes: 32, regularFile: true, exactRealPath: true });
-  artifacts.push({ kind: "json", locator: "root:saves/" + slot + ".json",
-    sha256: jsonHash, bytes: 1024, regularFile: true, exactRealPath: true });
+  const root = slot === TARGET_SLOT ? "root:saves/slots-v1/" : "root:saves/";
+  artifacts.push({ kind: "json", locator: root + slot + ".json",
+    sha256: jsonHash, bytes,
+    regularFile: true, exactRealPath: true });
   artifacts.sort((left, right) => left.locator.localeCompare(right.locator));
   const payload = { schema: CloneGuard.ARTIFACT_SET_SCHEMA, slot,
     appDataRoot, artifacts };
@@ -1039,14 +1038,21 @@ function disk(equipmentValue, materials, marker) {
       recordSha256: (marker === "3" ? "c" : "d").repeat(64) };
   const semanticProjection = { equipment: equipmentProjection,
     materials: clone(materials), persistedSource };
-  return { sha256: marker.repeat(64),
+  return { schema: LauncherObservation.DISK_SCHEMA, slot: TARGET_SLOT,
+    path: path.join(ROOT, "saves", "slots-v1", TARGET_SLOT + ".json"),
+    baseDigest: "C".repeat(64), legacyStamp: null, flowMinutes: null, businessSha256: marker.repeat(64),
+    capturedAt: "2026-08-03T00:10:19.500Z", sha256: marker.repeat(64),
+    binding: marker === "3" ? checkpointFixture(TARGET_SLOT, undefined, {
+      rev: 1, baseRev: 0, kind: "import", commitId: "import." + "f".repeat(32),
+      operationId: "legacy." + "f".repeat(32),
+    }).binding : checkpointFixture(TARGET_SLOT).binding,
     semanticSha256: Evidence.sha256Text(Evidence.canonicalJson(semanticProjection)),
     bytes: marker === "3" ? 1000 : 1100, textCharacters: marker === "3" ? 900 : 990,
     equipment: equipmentProjection, materials: clone(materials), persistedSource };
 }
 
 function residue(identityValue, sessionValue, marker) {
-  const value = { schema: LauncherObservation.RESIDUE_SCHEMA, apiVersion: "FROZEN-v1",
+  const value = { schema: LauncherObservation.RESIDUE_SCHEMA, apiVersion: LauncherObservation.RUNTIME_API_VERSION,
     observedAt: marker === "a" ? "2026-08-03T00:10:26.000Z"
       : "2026-08-03T00:10:56.500Z", expectedPid: identityValue.pid,
     expectedProcessPath: path.resolve(identityValue.processPath), pidAbsent: true,
@@ -1235,28 +1241,19 @@ function buildValidBundle() {
     Evidence.canonicalJson(shutdownEvidence));
   const appData = path.join(ROOT, "fixture-appdata");
   const seed = artifactSet(SEED_SLOT, appData, "1".repeat(64), "2".repeat(64));
-  const prepared = artifactSet(TARGET_SLOT, appData, "3".repeat(64), null);
-  const committed = artifactSet(TARGET_SLOT, appData, "6".repeat(64), "7".repeat(64),
-    "2026-08-03T00:15:00.000Z");
+  const prepared = artifactSet(TARGET_SLOT, appData, "3".repeat(64), null, undefined, 1000);
+  const committed = artifactSet(TARGET_SLOT, appData, "6".repeat(64), null,
+    "2026-08-03T00:15:00.000Z", 1100);
   const beforeEquipment = equipment([], 100);
   const afterEquipment = equipment([CANDIDATE_B.itemName], 200);
   const initialDisk = disk(beforeEquipment,
     { [CANDIDATE_A.itemName]: 3, [CANDIDATE_B.itemName]: 4 }, "3");
   const committedDisk = disk(afterEquipment,
     { [CANDIDATE_A.itemName]: 3, [CANDIDATE_B.itemName]: 3 }, "6");
-  const archive = { schema: LauncherObservation.ARCHIVE_SCHEMA, apiVersion: "FROZEN-v1",
-    boundary: emptyBoundary(firstSession), finalSnapshotSha256: firstLog.tailSha256,
-    requiredOrder: ["sv1", "sv2", "archive"],
-    positions: { sv1: { lineNumber: firstLog.total - 2, offset: 5 },
-      sv2: { lineNumber: firstLog.total - 1, offset: 5 },
-      archive: { lineNumber: firstLog.total, offset: 0 } },
-    archive: { lineNumber: firstLog.total, offset: 0, characters: committedDisk.textCharacters,
-      path: path.join(ROOT, "fixture-target.json") },
-    disk: { schema: "workbench-live-e2e.disk-save-evidence.v1", slot: TARGET_SLOT,
-      path: path.join(ROOT, "fixture-target.json"), sha256: committedDisk.sha256,
-      bytes: committedDisk.bytes, textCharacters: committedDisk.textCharacters,
-      capturedAt: "2026-08-03T00:10:19.500Z" } };
-  archive.evidenceSha256 = Evidence.sha256Text(Evidence.canonicalJson(archive));
+  const archive = LauncherObservation.archiveSaveEvidence({
+    root: ROOT, slot: TARGET_SLOT, boundary: emptyBoundary(firstSession), snapshot: firstLog,
+    diskEvidence: clone(committedDisk),
+  });
   const release = { schema: CloneGuard.RELEASE_SCHEMA, apiVersion: "FROZEN-v1",
     releasedAt: "2026-08-03T00:20:00.000Z", seedEnd: clone(seed), targetEnd: clone(committed),
     backupsVerified: true, preparedRecoveryRecordSha256: "8".repeat(64),
@@ -1286,6 +1283,7 @@ function buildValidBundle() {
         loadedProduction: loadedProduction(closure, binding, firstIdentity, "first"),
         startBoundary: emptyBoundary(firstSession), finalLogSnapshot: firstLog },
       restart: { identity: restartIdentity, attemptId: "attempt_fixture_restart",
+        ready: checkpointFixture.restartReady(archive.disk.binding, restartSession),
         sessionEvidence: restartSession, processContract: restartContract,
         cdpBinding: cdpBinding(19223, 4200, 5200, "b"),
         loadedProduction: loadedProduction(closure, binding, restartIdentity, "restart"),
@@ -1296,7 +1294,7 @@ function buildValidBundle() {
     persistence: { seedBegin: seed, seedEnd: clone(seed), targetPrepared: prepared,
       afterCommit: committed, afterRestart: clone(committed), diskInitial: initialDisk,
       diskAfterCommit: committedDisk, diskAfterRestart: clone(committedDisk),
-      archiveEvidence: archive, release,
+      archiveEvidence: archive, closedExit: checkpointFixture.closedExit(firstSession, firstLog, archive), release,
       stability: { targetPrepared: stableArtifactSet(prepared, "05"),
         afterCommit: stableArtifactSet(committed, "15"),
         afterRestart: stableArtifactSet(committed, "19") } },

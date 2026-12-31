@@ -494,7 +494,11 @@ namespace Launcher.Tests.Tasks
                 "case \"EXIT_CONFIRM\":",
                 launcherRouter);
             Assert.Contains(
-                "if (ConsumeSafeExitConfirmCapability())",
+                "if (readyExit?.Phase == \"ready\" && ConsumeSafeExitConfirmCapability())",
+                launcherRouter);
+            Assert.Contains("IsCurrentExitCommit?.Invoke(generation,request.Operation,commit,saveId,rev)", launcherRouter);
+            Assert.Contains(
+                "if (final) ForceExit();",
                 launcherRouter);
             Assert.DoesNotContain(
                 "case \"EXIT_CONFIRM\": ForceExit();",

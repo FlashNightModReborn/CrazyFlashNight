@@ -24,6 +24,15 @@ class org.flashNight.arki.item.PlayerAssetTransactionTest {
     }
 
     public static function runAllTests():Void {
+        var admission:Object = org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
+        try {
+            runIsolatedTests();
+        } finally {
+            org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(admission);
+        }
+    }
+
+    private static function runIsolatedTests():Void {
         var suite:PlayerAssetTransactionTest = new PlayerAssetTransactionTest();
         trace("=== PlayerAssetTransactionTest start ===");
         suite.testImplicitCommit();
@@ -45,6 +54,7 @@ class org.flashNight.arki.item.PlayerAssetTransactionTest {
         suite.testImplicitExceptionDoesNotPoisonStack();
         suite.testAcquireExceptionOwnsOnlyImplicitFrame();
         suite.testSubmitMissingSaveFailsBeforeWrite();
+        suite.testForeignOwnersFailBeforeWrite();
         suite.testSubmitListenerFaultCommitsExactPartialAndRecovers();
         suite.testAcquireItemAddedFaultRecoversDispatchAndFrame();
         suite.testAchievementListenerFaultLatchesClaimAndRecovers();
@@ -364,8 +374,8 @@ class org.flashNight.arki.item.PlayerAssetTransactionTest {
         assert(sequence.length == 2 && sequence[0] == "save"
                 && sequence[1] == "receipt",
             "升级强存盘先于可选消费者回执");
-        assert(transaction.strongSaveFlushed === true,
-            "事务记录强存盘已经完成");
+        assert(transaction.state === "committed" && transaction.strongSaveRequested === false,
+                "根事务只兑现请求，不将普通申请冒充提交证明");
 
         var rolledBack:Object = PlayerAssetTransaction.begin(
             {source:"quest_reward", reason:"invalid_reward"});
@@ -395,8 +405,8 @@ class org.flashNight.arki.item.PlayerAssetTransactionTest {
         PlayerAssetTransaction.requestStrongSave();
         PlayerAssetTransaction.recordEffect("gain", "money", "金钱", 1, null);
         PlayerAssetTransaction.commit(failedSave);
-        assert(failedSave.strongSaveFlushed === false,
-            "flushNow false 不会被误标为 durable success");
+        assert(failedSave.state === "committed" && failedSave.strongSaveRequested === false,
+                "保存出口拒绝不重新执行或逆转已经发生的资产变更");
         assert(saveCount == 4,
             "强存盘失败只执行一次并交给既有 dirty 重试链");
 
@@ -412,8 +422,8 @@ class org.flashNight.arki.item.PlayerAssetTransactionTest {
         PlayerAssetTransaction.commit(thrownSave);
         assert(PlayerAssetTransaction.current() == null,
             "强存盘异常不泄漏事务栈");
-        assert(thrownSave.strongSaveFlushed === false,
-            "强存盘异常保留为未耐久状态");
+        assert(thrownSave.state === "committed" && thrownSave.strongSaveRequested === false,
+                "请求异常不改变事务结果也不留下二次请求");
         assert(receipts.length == 1 && receipts[0].effects[0].count == 2,
             "强存盘异常不吞掉已经提交的资产回执");
     }
@@ -425,24 +435,32 @@ class org.flashNight.arki.item.PlayerAssetTransactionTest {
             saveCount++;
             return true;
         });
-        assert(PlayerAssetTransaction.flushStrongSaveNow() === true && saveCount == 1,
-            "显式 durable fence 立即兑现一次强存盘并返回真实 durable 结果");
-
-        PlayerAssetTransaction.setTestStrongSaveSink(function():Boolean {
-            saveCount++;
-            return false;
-        });
-        assert(PlayerAssetTransaction.flushStrongSaveNow() === false && saveCount == 2,
-            "显式 durable fence 把 flush false 按未 durable 返回");
-
-        PlayerAssetTransaction.setTestStrongSaveSink(function() {
-            saveCount++;
-            throw "fence_save_failed";
-        });
-        assert(PlayerAssetTransaction.flushStrongSaveNow() === false && saveCount == 3,
-            "显式 durable fence 隔离存盘异常并返回未 durable");
-        assert(PlayerAssetTransaction.current() == null,
-            "显式 durable fence 不创建也不泄漏事务栈");
+        var outer:Object = PlayerAssetTransaction.begin({source:"test", reason:"outer"});
+        var inner:Object = PlayerAssetTransaction.begin({source:"test", reason:"inner"});
+        var denied:Boolean = !PlayerAssetTransaction.canCapture(null) && !PlayerAssetTransaction.canCapture(outer)
+            && !PlayerAssetTransaction.canCapture(inner) && !PlayerAssetTransaction.parkForDurable(inner);
+        PlayerAssetTransaction.rollback(inner);
+        assert(denied && !PlayerAssetTransaction.canCapture(null) && !PlayerAssetTransaction.canCapture(inner)
+                && PlayerAssetTransaction.canCapture(outer) && saveCount == 0 && PlayerAssetTransaction.current() === outer,
+                "只有唯一的根事务能交出候选，错误请求没有副作用");
+        var committed:Array = [];
+        PlayerAssetTransaction.setTestSink(captureInto(committed));
+        PlayerAssetTransaction.requestStrongSave();
+        PlayerAssetTransaction.recordEffect("gain","money","金钱",10,null);
+        assert(PlayerAssetTransaction.parkForDurable(outer) && PlayerAssetTransaction.current() == null
+                && committed.length == 0 && saveCount == 0, "等待期间不发布资产回执");
+        PlayerAssetTransaction.finishDurable(outer,true);
+        PlayerAssetTransaction.finishDurable(outer,true);
+        assert(committed.length == 1 && committed[0].effects[0].count == 10 && saveCount == 0,
+            "重复确认只结束原事务一次，根请求已被本次完整快照覆盖");
+        var discarded:Object = PlayerAssetTransaction.begin({source:"test",reason:"rejected"});
+        PlayerAssetTransaction.recordEffect("loss","money","金钱",8,null);
+        PlayerAssetTransaction.parkForDurable(discarded);
+        PlayerAssetTransaction.finishDurable(discarded,false);
+        assert(discarded.state == "rolled_back" && committed.length == 1 && saveCount == 0,
+            "确定拒绝时只撤销回执，领域另行还原资产");
+        assert(PlayerAssetTransaction.current() == null && PlayerAssetTransaction.canCapture(null),
+            "候选完成后恢复普通保存资格");
     }
 
     private function testConsumerFailureIsolated():Void {
@@ -639,6 +657,47 @@ class org.flashNight.arki.item.PlayerAssetTransactionTest {
             _root.物品栏 = oldInventory;
             _root.收集品栏 = oldCollections;
             _root.存档系统 = oldSave;
+        }
+    }
+
+    private function testForeignOwnersFailBeforeWrite():Void {
+        var hadSaveOwner:Boolean = Object.prototype.hasOwnProperty.call(_root, "存档系统");
+        var savedOwner:Object = _root.存档系统;
+        var receipts:Array = [];
+        var bag:ArrayInventory = new ArrayInventory({}, 4);
+        bag.add(0, new BaseItem("存档归属扣除物", 2, 1));
+        var previous:Object = {dirtyMark:false};
+        var active:Object = {dirtyMark:false};
+        var unrelated:Object = {dirtyMark:false};
+        PlayerAssetTransaction.resetForTests();
+        PlayerAssetTransaction.setTestSink(captureInto(receipts));
+        try {
+            _root.存档系统 = previous;
+            PlayerAssetTransaction.markDirtyRequired(previous);
+            _root.存档系统 = active;
+            var manager:Object = org.flashNight.neur.Server.SaveManager.getInstance();
+            var generation:Number = manager["_dirtyGeneration"];
+            var candidates:Array = [previous, unrelated];
+            for (var i:Number = 0; i < candidates.length; i++) {
+                var reason:String = "";
+                try {
+                    PlayerAssetTransaction.markDirtyRequired(candidates[i]);
+                    bag.addValue("0", -1);
+                } catch (error) {
+                    reason = String(error.message);
+                }
+                assert(reason == "player_asset_dirty_mark_failed"
+                        && previous.dirtyMark === true && unrelated.dirtyMark === false
+                        && _root.存档系统 === active && active.dirtyMark === false
+                        && manager["_dirtyGeneration"] == generation
+                        && bag.getItem("0").value == 2 && receipts.length == 0
+                        && PlayerAssetTransaction.current() == null,
+                    (i == 0 ? "已标脏的旧 owner" : "无关 owner") + "在首个资产写前拒绝且不污染当前存档");
+            }
+        } finally {
+            if (hadSaveOwner) _root.存档系统 = savedOwner;
+            else delete _root.存档系统;
+            PlayerAssetTransaction.resetForTests();
         }
     }
 
@@ -906,12 +965,37 @@ class org.flashNight.arki.item.PlayerAssetTransactionTest {
                 prewriteError = error;
             }
             _root.物品栏 = validInventory;
-            assert(prewriteError != null
+            assert(prewriteError != null && prewriteError.message == "achievement_asset_authority_missing"
                     && _root._saveExt.成就.claimed["asset.listener"] == undefined
-                    && _root.存档系统.dirtyMark === false
+                    && _root.存档系统.dirtyMark === false && receipts.length == 0
+                    && PlayerAssetTransaction.current() == null,
+                "缺少背包在领取预检阶段失败，不能写 claimed 或创建待存请求");
+
+            // Exercise the distinct failure after the one-shot is set but
+            // before the first inventory write, not a preflight rejection.
+            var itemClass:Object = ItemUtil;
+            var acquireReward:Function = itemClass.acquireReward;
+            var sawClaim:Boolean = false;
+            prewriteError = null;
+            try {
+                itemClass.acquireReward = function(items:Array, context:Object):Void {
+                    sawClaim = _root._saveExt.成就.claimed["asset.listener"] == 1
+                        && PlayerAssetTransaction.current() != null && _root.存档系统.dirtyMark === true;
+                    throw "achievement_before_inventory_write";
+                };
+                AchievementService.handleClaim({callId:3, achievementId:"asset.listener"});
+            } catch (injected) {
+                prewriteError = injected;
+            } finally {
+                itemClass.acquireReward = acquireReward;
+            }
+            assert(prewriteError === "achievement_before_inventory_write" && sawClaim
+                    && _root._saveExt.成就.claimed["asset.listener"] == undefined
+                    && bag.getItem("0") == null && _root.存档系统.dirtyMark === true
                     && receipts.length == 0
                     && PlayerAssetTransaction.current() == null,
-                "成就奖励首个资产写前异常撤销 one-shot/dirty 并先清理 frame");
+                "成就奖励异常撤销已写的 one-shot 并清理 frame，保留待存状态");
+            _root.存档系统.dirtyMark = false;
 
             var claimError = null;
             try {

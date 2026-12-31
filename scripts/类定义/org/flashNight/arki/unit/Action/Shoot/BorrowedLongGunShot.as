@@ -29,7 +29,7 @@ class org.flashNight.arki.unit.Action.Shoot.BorrowedLongGunShot {
             var stacked:Boolean = !isNaN(grenade.value) && grenade.value > 1;
             if (stacked) grenade.value -= 1;
             else { equipment.remove("手雷"); scope.refreshDressup = true; }
-            if (_root.存档系统) _root.存档系统.dirtyMark = true;
+            if (_root.存档系统) org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
             PlayerAssetTransaction.recordEffect("loss", !stacked && ItemUtil.isEquipment(name) ? "equip" : "item",
                 name, 1, {source:"weapon_cost", reason:"alternate_ammo"});
         }

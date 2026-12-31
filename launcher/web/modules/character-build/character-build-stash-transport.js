@@ -7,6 +7,43 @@
 })(typeof window !== 'undefined' ? window : globalThis, function() {
     'use strict';
     function install(Controller) {
+        Controller.prototype._cancelStashRetry = function() {
+            if (this._stashTimer !== null) this._clearTimer(this._stashTimer);
+            this._stashTimer = null;
+        };
+        Controller.prototype._waitForStash = function(pending, response) {
+            if (this._pending !== pending) return;
+            this._state = 'needs_reconcile';
+            this._emit('query_failed');
+            // Preserve the manual query action after the automatic budget is spent.
+            var delays = [150, 300, 600, 1000, 1500, 2000, 3000, 4000];
+            var attempt = pending.polls || 0;
+            if (this._state !== 'needs_reconcile' || this._pending !== pending
+                    || attempt >= delays.length || response && response.data && response.data.state === 'stale') return;
+            pending.polls = attempt + 1;
+            var self = this;
+            this._stashTimer = this._setTimer(function() {
+                if (self._pending !== pending || self._state !== 'needs_reconcile' || self._destroyed) return;
+                self._stashTimer = null;
+                self.reconcile();
+            }, delays[attempt]);
+        };
+        Controller.prototype._adoptStash = function(hint, denied) {
+            if (!hint || this._destroyed || this._state === 'closed'
+                    || (this._pending && denied !== this._pending)
+                    || ['stashOpen','stashOpenMany','stashChoose','stashTake','stashMigrate'].indexOf(hint.command) < 0
+                    || typeof hint.operationId !== 'string' || !/^[A-Za-z0-9._~-]{1,128}$/.test(hint.operationId)
+                    || typeof hint.storeId !== 'string' || !/^[A-Za-z0-9._~-]{0,128}$/.test(hint.storeId)
+                    || !Number.isSafeInteger(hint.expectedRevision) || hint.expectedRevision < 0) return false;
+            this._cancelStashRetry();
+            this._pending = {v:2, recovered:true, operationId:hint.operationId, wireCommand:hint.command,
+                command:hint.command, storeId:hint.storeId, expectedRevision:hint.expectedRevision};
+            this._state = 'needs_reconcile';
+            this._emit('write_unknown');
+            this.reconcile();
+            if (denied && denied.stashCallback) denied.stashCallback({success:false,error:'reconcile_required'}, false);
+            return true;
+        };
         Controller.prototype._acceptInbox = function(response) {
             var hasAuthority = response && Object.prototype.hasOwnProperty.call(
                 response, 'rewardAuthority');
@@ -24,6 +61,7 @@
                 summary:response.inboxSummary,
                 authority:authority || null
             };
+            if (response.recovery && this._state === 'idle') this._adoptStash(response.recovery);
             this._onInbox(this._inbox, response);
             return true;
         };
@@ -87,9 +125,12 @@
                 candidate:candidate, stashCallback:callback, v:2};
             this._state = 'write_pending'; this._emit('write_issued');
             var self = this;
-            return this._mux.request(command, payload, {kind:'write', singleFlight:true, write:true}, function(response) { self._settleWrite(response); });
+            var pending = this._pending;
+            return this._mux.request(command, payload, {kind:'write', singleFlight:true, write:true}, function(response) { if (self._pending === pending) self._settleWrite(response); });
         };
         Controller.prototype._finishStash = function(response, data, committed, pending) {
+            if (this._pending !== pending) return;
+            this._cancelStashRetry();
             this._pending = null; this._state = 'idle';
             this._emit(committed ? 'write_committed' : 'write_rejected');
             this.refreshInbox();
@@ -110,6 +151,7 @@
             }, null, candidate);
         };
         Controller.prototype._reconcileStash = function() {
+            this._cancelStashRetry();
             var pending = this._pending;
             var payload = this._base();
             payload.v = 2;
@@ -122,13 +164,16 @@
             return this._mux.request('stashQuery', payload, {
                 kind:'query', singleFlight:true
             }, function(response) {
-                if (!self._pending || self._pending.operationId !== pending.operationId) return;
-                var result = response && response.success === true && response.data;
-                if (!result || ['committed','not_committed','stale'].indexOf(result.state) < 0) {
-                    self._state = 'needs_reconcile'; self._emit('query_failed'); return;
+                if (self._pending !== pending) return;
+                var result = response && response.success === true && response.operationId === pending.operationId
+                    && response.requiresReconcile !== true && response.data;
+                var committed = result && result.state === 'committed';
+                if (!result || result.success !== true || (committed ? !result.result || result.result.success !== true
+                        : result.state !== 'not_committed')) {
+                    self._waitForStash(pending, response);
+                    return;
                 }
-                self._finishStash({success:false, error:result.state === 'stale' ? 'stale_stash' : 'not_committed'},
-                    result.result, result.state === 'committed', pending);
+                self._finishStash({success:false, error:'not_committed'}, result.result, committed, pending);
             });
         };
     }

@@ -14,7 +14,8 @@ import org.flashNight.arki.component.Damage.CritResolver;
  * v1 开放：全局分类窗口 snapshot、lease-bound tooltip、背包 discard、背包↔仓库/战备箱 whole-slot
  * move/merge/swap，以及背包/仓库整容器、战备箱已解锁前缀的 sortAndMerge。战备箱只暴露剧情当前
  * 解锁的槽位窗口，物理容量不等于可访问容量。所有写入都在同一重入守卫内完成：双端 lease 校验 →
- * 领域预检 → 无事件提交/失败回滚 → dirtyMark → 统一生命周期事件 → snapshot。
+ * 领域预检 → 无事件提交/失败回滚 → 统一生命周期事件 → snapshot。
+ * 丢弃在扣物前核实并标脏，容器内重排与转移在原子操作成功后标脏。
  */
 class org.flashNight.arki.item.InventoryPanelService {
     private static var _json:LiteJSON;
@@ -117,14 +118,23 @@ class org.flashNight.arki.item.InventoryPanelService {
 
         if (commandName == "snapshot") return executeSnapshot(params);
         if (commandName == "tooltip") return executeTooltip(params);
-        if (commandName == "discard") return executeDiscard(params);
-        if (commandName == "move" || commandName == "merge" || commandName == "swap") {
-            return executeTransfer(commandName, params);
+        var saves:org.flashNight.neur.Server.SaveManager = org.flashNight.neur.Server.SaveManager.getInstance();
+        if (!saves.canAcceptAssetCommand(_root.存档系统)) return fail("busy");
+
+        var result:Object;
+        _busy = true;
+        try {
+            if (commandName == "discard") result = executeDiscard(params);
+            else if (commandName == "move" || commandName == "merge" || commandName == "swap") {
+                result = executeTransfer(commandName, params);
+            } else if (commandName == "autoTransfer") result = executeAutoTransfer(params);
+            else if (commandName == "autoTransferBatch") result = executeAutoTransferBatch(params);
+            else if (commandName == "sortAndMerge") result = executeSortAndMerge(params);
+            else result = fail("unsupported_cmd");
+        } finally {
+            _busy = false;
         }
-        if (commandName == "autoTransfer") return executeAutoTransfer(params);
-        if (commandName == "autoTransferBatch") return executeAutoTransferBatch(params);
-        if (commandName == "sortAndMerge") return executeSortAndMerge(params);
-        return fail("unsupported_cmd");
+        return result;
     }
 
     /**
@@ -270,21 +280,20 @@ class org.flashNight.arki.item.InventoryPanelService {
         if (sourceCheck.containerId != "背包") return fail("discard_forbidden");
         if (!confirmProjectionMatches(sourceCheck)) return fail("stale_state");
 
-        _busy = true;
         var oldItem:Object = sourceCheck.item;
-        if (!commitSlot(sourceCheck.containerId, sourceCheck.inventory, sourceCheck.slot, null)) {
-            _busy = false;
-            return fail("commit_failed");
+        try {
+            PlayerAssetTransaction.markDirtyRequired(_root.存档系统);
+        } catch (denied) {
+            return fail("busy");
         }
+        if (!commitSlot(sourceCheck.containerId, sourceCheck.inventory, sourceCheck.slot, null)) return fail("commit_failed");
 
         invalidateSlot(sourceCheck.containerId, sourceCheck.slot);
-        markDirty();
         PlayerAssetTransaction.recordItems("loss", [oldItem], {
             source:"inventory_discard", reason:"discard", mergeScope:"operation"
         });
         sourceCheck.inventory.publishTransactionChange(sourceCheck.slot, "removed");
         var snapshots:Array = [buildSnapshot("背包", sourceCheck.inventory, 0, Math.min(50, sourceCheck.inventory.capacity), "all")];
-        _busy = false;
         return {success: true, v: 1, operation: "discard", discarded: buildItemProjection(oldItem), snapshots: snapshots};
     }
 
@@ -324,7 +333,6 @@ class org.flashNight.arki.item.InventoryPanelService {
             }
         }
 
-        _busy = true;
         var committed:Boolean;
         if (commandName == "move") {
             committed = partial ? commitMovePartial(sourceCheck, targetCheck, quantity.count).success === true
@@ -335,7 +343,6 @@ class org.flashNight.arki.item.InventoryPanelService {
         } else committed = commitSwap(sourceCheck, targetCheck);
 
         if (!committed) {
-            _busy = false;
             return fail("commit_failed");
         }
 
@@ -350,7 +357,6 @@ class org.flashNight.arki.item.InventoryPanelService {
             publishTransferEvents(commandName, sourceCheck, targetCheck);
         }
         var snapshots:Array = buildAffectedSnapshots(sourceCheck, targetCheck);
-        _busy = false;
         return {success: true, v: 1, operation: commandName, snapshots: snapshots};
     }
 
@@ -437,14 +443,12 @@ class org.flashNight.arki.item.InventoryPanelService {
             slot: targetSlot,
             item: targetItem
         };
-        _busy = true;
         var committed:Boolean = operation == "merge"
             ? (partial ? commitMergePartial(sourceCheck, targetCheck, quantity.count).success === true
                 : commitMerge(sourceCheck, targetCheck))
             : (partial ? commitMovePartial(sourceCheck, targetCheck, quantity.count).success === true
                 : commitMove(sourceCheck, targetCheck));
         if (!committed) {
-            _busy = false;
             return fail("commit_failed");
         }
 
@@ -459,7 +463,6 @@ class org.flashNight.arki.item.InventoryPanelService {
             publishTransferEvents(operation, sourceCheck, targetCheck);
         }
         var snapshots:Array = buildWindowSnapshots(windowCheck.normalized);
-        _busy = false;
         return {
             success: true,
             v: 1,
@@ -499,11 +502,9 @@ class org.flashNight.arki.item.InventoryPanelService {
         }
 
         var commitStarted:Number = getTimer();
-        _busy = true;
         var commitResult:Object = commitAutoTransferBatch(requestCheck, plan);
         var commitElapsed:Number = getTimer() - commitStarted;
         if (!commitResult.success) {
-            _busy = false;
             recordAutoTransferBatchPerf(
                 requestCheck.requestedCount, 0, scan.targetScanned,
                 planElapsed, commitElapsed, 0, getTimer() - totalStarted
@@ -523,7 +524,6 @@ class org.flashNight.arki.item.InventoryPanelService {
         var snapshotStarted:Number = getTimer();
         var snapshots:Array = buildWindowSnapshots(requestCheck.windows);
         var snapshotElapsed:Number = getTimer() - snapshotStarted;
-        _busy = false;
         recordAutoTransferBatchPerf(
             requestCheck.requestedCount, plan.completedCount, scan.targetScanned,
             planElapsed, commitElapsed, snapshotElapsed, getTimer() - totalStarted
@@ -881,10 +881,8 @@ class org.flashNight.arki.item.InventoryPanelService {
             if (slot < sortCapacity && current != null) scopeItems.push(current);
         }
 
-        _busy = true;
         var working:ArrayInventory = new ArrayInventory(null, sortCapacity);
         if (!working.transactionReplaceAll(scopeItems)) {
-            _busy = false;
             return fail("sort_failed");
         }
         var planned:Array;
@@ -892,15 +890,12 @@ class org.flashNight.arki.item.InventoryPanelService {
             org.flashNight.arki.item.ItemSortUtil.sortInventory(working, methodName, null);
             planned = working.getItemArray();
         } catch (error) {
-            _busy = false;
             return fail("sort_failed");
         }
         if (!sameInventoryMass(scopeItems, planned)) {
-            _busy = false;
             return fail("sort_failed");
         }
         if (!commitReplacePrefix(containerId, inventory, planned, sortCapacity)) {
-            _busy = false;
             return fail("commit_failed");
         }
 
@@ -909,7 +904,6 @@ class org.flashNight.arki.item.InventoryPanelService {
         markDirty();
         publishRebuildEvents(inventory, oldSlots);
         var snapshots:Array = [buildSnapshot(containerId, inventory, offset, limit, filterKey, filterSpec)];
-        _busy = false;
         return {
             success: true,
             v: 1,
@@ -2395,7 +2389,7 @@ class org.flashNight.arki.item.InventoryPanelService {
     }
 
     private static function markDirty():Void {
-        if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
+        if (_root.存档系统 != undefined) org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
     }
 
     private static function isWholeNumber(value):Boolean {

@@ -52,7 +52,7 @@ function fixture(name, groupId, workerId, start, options = {}) {
   const workerRoot = path.join(testRoot, "runtime-roots", workerId);
   const owner = { hostPid: workerId === "w1" ? 11 : 22,
     projectRoot: workerRoot, stateRoot: path.join(workerRoot, "tmp", name),
-    saveRoot: path.join(workerRoot, "saves"), outputRoot: path.join(workerRoot, "tmp", "arena-calibration"),
+    saveRoot: path.join(workerRoot, "saves", "slots-v1"), outputRoot: path.join(workerRoot, "tmp", "arena-calibration"),
     swfOrigin: path.join(workerRoot, "CRAZYFLASHER7MercenaryEmpire.swf"),
     httpPort: workerId === "w1" ? 15001 : 15003, socketPort: workerId === "w1" ? 15002 : 15004 };
   fs.writeFileSync(resultPath, `${JSON.stringify(row)}\n`);

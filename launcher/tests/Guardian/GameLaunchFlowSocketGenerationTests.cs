@@ -19,6 +19,7 @@ namespace CF7Launcher.Tests.Guardian
         private static string Handshake(int callId)
         {
             var message=SettingsCanonicalTests.LiveCapabilities();
+            message["saveStoreProtocol"]=1;
             message["task"]="bootstrap_handshake";message["callId"]=callId;
             return message.ToString(Newtonsoft.Json.Formatting.None);
         }
@@ -36,13 +37,10 @@ namespace CF7Launcher.Tests.Guardian
             var flow = new GameLaunchFlow(server, router, processManager, new WindowManager(), null, null, null, null, null);
             SetPrivateField(flow, "_state", state);
             SetPrivateField(flow, "_pendingSlot", hasSlot ? "cf7_agent_protocol" : null);
-            var resolved = CF7Launcher.Save.SolResolveResult.NewSnapshot(new JObject { ["version"] = "3.0" }, "sol");
-            resolved.DeferredShadowSeed = true;
-            SetPrivateField(flow, "_resolvedSave", hasSlot ? resolved : null);
             SetPrivateField(flow, "_settingsBackendV2", true);
             string response = null;
             typeof(GameLaunchFlow).GetMethod("HandleBootstrapHandshakeAsync", BindingFlags.Instance | BindingFlags.NonPublic)
-                .Invoke(flow, new object[] { new JObject { ["settingsProtocolVersions"] = new JArray(2) },
+                .Invoke(flow, new object[] { new JObject { ["settingsProtocolVersions"] = new JArray(2) }, 1,
                     new Action<string>(value => response = value) });
             var reply = JObject.Parse(response);
             Assert.False(reply.Value<bool>("success"));
@@ -54,7 +52,7 @@ namespace CF7Launcher.Tests.Guardian
             Assert.Null(reply["saveDecision"]);
             Assert.Null(reply["snapshotSource"]);
             Assert.Null(reply["settingsAuthority"]);
-            if (hasSlot) Assert.True(resolved.DeferredShadowSeed);
+            Assert.Null(reply["saveStore"]);
         }
 
         [Fact]
@@ -68,7 +66,7 @@ namespace CF7Launcher.Tests.Guardian
             SetPrivateField(flow, "_settingsBackendV2", true);
             string response = null;
             typeof(GameLaunchFlow).GetMethod("HandleBootstrapHandshakeAsync", BindingFlags.Instance | BindingFlags.NonPublic)
-                .Invoke(flow, new object[] { new JObject(), new Action<string>(value => response = value) });
+                .Invoke(flow, new object[] { new JObject(), 1, new Action<string>(value => response = value) });
             Assert.Equal("invalid_state", JObject.Parse(response).Value<string>("error"));
             Assert.True(GetPrivateField<bool>(flow, "_settingsBackendV2"));
             Assert.Equal(nameof(GameLaunchFlow.State.Ready), flow.CurrentState);
@@ -130,8 +128,6 @@ namespace CF7Launcher.Tests.Guardian
         [InlineData(GameLaunchFlow.State.Embedding, true)]
         [InlineData(GameLaunchFlow.State.WaitingGameReady, false)]
         [InlineData(GameLaunchFlow.State.WaitingGameReady, true)]
-        [InlineData(GameLaunchFlow.State.RepairPending, false)]
-        [InlineData(GameLaunchFlow.State.RepairPending, true)]
         public void ExactSocketEofOrReplacementTerminatesPendingPassiveLaunch(GameLaunchFlow.State state, bool replace)
         {
             int port = GetFreePort();

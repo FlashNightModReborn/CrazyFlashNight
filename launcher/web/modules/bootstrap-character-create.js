@@ -19,6 +19,7 @@
     var previewChoice = null;
     var submitSent = false;
     var submittedPayload = null;
+    var submissionId = null;
     var durable = false;
     var composing = false;
     var manifest = null;
@@ -1003,6 +1004,7 @@
         }
         clearErrors();
         if (global.PanelTooltip && typeof global.PanelTooltip.hide === 'function') global.PanelTooltip.hide();
+        submissionId = null;
         submitSent = true;
         phase = 'submitting';
         flashPreviewSwap();
@@ -1032,6 +1034,7 @@
 
     function retrySubmittedPayload() {
         if (!submittedPayload || phase !== 'rejected' || submitSent || durable) return false;
+        submissionId = null;
         submitSent = true;
         phase = 'submitting';
         refreshUi();
@@ -1056,6 +1059,8 @@
         }
         cue('playCancel');
         var cancelledToken = activeOpenRequestId;
+        var savedSlot = durable && snapshot && snapshot.slotKey;
+        var interruptedSlot = phase === 'interrupted' && snapshot && snapshot.slotKey;
         phase = 'closed';
         recoverySent = false;
         previewGeneration++;
@@ -1064,7 +1069,7 @@
         detachScale();
         clearOpenIdentity();
         disposeAppearanceTooltip();
-        if (config && config.onCancel) config.onCancel(cancelledToken);
+        if (config && config.onCancel) config.onCancel(cancelledToken, savedSlot, interruptedSlot);
         return true;
     }
 
@@ -1074,7 +1079,7 @@
     }
 
     function isLocked() {
-        return isCancellationLocked() || phase === 'starting' || phase === 'preparing';
+        return isCancellationLocked() || phase === 'starting' || phase === 'preparing' || phase === 'cancel_only' || phase === 'interrupted';
     }
 
     function isRetryOnly() {
@@ -1103,14 +1108,14 @@
     }
 
     var STATE_ERROR_MESSAGES = {
-        save_failed:'存档保存失败（可能是 Flash 存储已满），可取消回首页在「设置」设为无限制。',
+        save_failed:'新角色尚未保存。请检查磁盘空间及存档目录的写入权限，可重试或取消。',
         settings_recovery_required:'检测到未完成的设置恢复，请先完成恢复后再建立角色。',
         reward_commit_pending:'当前有尚未确认的奖励保存，请稍后重试。',
         transition_unavailable:'游戏场景正在切换中，请稍后重试。',
         stage_busy:'游戏场景正忙，请稍后重试。',
         initialization_failed:'角色初始化失败，请取消后重新开始。',
         snapshot_response_timeout:'等待角色资料超时，请取消后重试。',
-        definitive_response_timeout:'等待存档确认超时，请暂勿重复创建，可返回后核对存档列表。',
+        definitive_response_timeout:'仍在等待保存结果，请勿重复创建或退出。',
         snapshot_projection_invalid:'角色资料校验未通过，请取消后重试。',
         snapshot_rejected:'无法读取角色资料，请取消后重试。',
         create_rejected:'角色创建请求未通过，请重试或取消。',
@@ -1179,6 +1184,8 @@
         if (phase === 'submitting') return ['loading', '正在保存角色...'];
         if (phase === 'durable') return ['ready', '角色已保存，正在进入游戏...'];
         if (phase === 'scene_ready') return ['ready', '角色已创建，正在进入游戏...'];
+        if (phase === 'interrupted') return ['error', '启动中断，请返回存档列表核对进度'];
+        if (phase === 'cancel_only') return ['error', '角色初始化失败，请取消后重新建立'];
         if (phase === 'rejected' && isRetryOnly()) return ['error', '角色尚未保存；可重试或取消'];
         if (phase === 'rejected') return ['error', '角色创建未能继续；请重试或取消'];
         if (phase === 'unknown') return ['warning', '保存结果仍在确认；暂时不能再次创建'];
@@ -1264,7 +1271,7 @@
         var draftLocked = locked || isRetryOnly() || durableRecovery;
         byId('cc-back').disabled = draftLocked || step === 0;
         byId('cc-cancel').disabled = isCancellationLocked();
-        byId('cc-cancel').textContent = durableRecovery ? '返回存档列表' : '取消';
+        byId('cc-cancel').textContent = durableRecovery || phase === 'interrupted' ? '返回存档列表' : '取消';
         byId('cc-next').disabled = durableRecovery ? recoverySent : locked;
         byId('cc-next').textContent = durableRecovery
             ? (recoverySent ? '正在载入…' : '载入已创建存档')
@@ -1627,6 +1634,7 @@
         step = 0;
         submitSent = false;
         submittedPayload = null;
+        submissionId = null;
         durable = false;
         recoverySent = false;
         rendererIssue = '';
@@ -1651,8 +1659,12 @@
             mode:mode,
             openRequestId:activeOpenRequestId
         };
-        if (mode === 'rebuild') request.slotKey = expectedSlot;
-        if (!expectedSlot && mode === 'rebuild') {
+        if (mode === 'rebuild') {
+            request.slotKey = expectedSlot;
+            var slotMeta = global.BootstrapApp.getSlotMeta(expectedSlot);
+            request.saveToken = slotMeta && slotMeta.saveToken;
+        }
+        if (mode === 'rebuild' && (!expectedSlot || !request.saveToken)) {
             phase = 'rejected';
             setAlert('没有找到要重建的存档，请返回后重试。');
             refreshUi();
@@ -1707,6 +1719,7 @@
         step = 0;
         submitSent = false;
         submittedPayload = null;
+        submissionId = null;
         durable = false;
         clearErrors();
         rebuildAppearance();
@@ -1741,7 +1754,7 @@
             pendingAttemptId = next.attemptId;
             pendingSlotKey = next.slotKey;
             if (next.phase === 'starting') return true;
-            if (next.phase !== 'rejected') return false;
+            if (next.phase !== 'rejected' && next.phase !== 'interrupted') return false;
             phase = 'rejected';
             submitSent = false;
             setAlert(next.detail || '无法开始角色创建。');
@@ -1750,44 +1763,40 @@
             return true;
         }
         if (!next || !Runtime.matchesIdentity(snapshot, next)) return false;
+        // Only admission may bind a new call. A timer from the previous call
+        // can arrive between a local retry and this call's admission.
+        if (next.phase === 'submitting') {
+            if (phase !== 'submitting' || !submitSent || !next.submissionId) return false;
+            if (!submissionId) submissionId = next.submissionId;
+        }
+        if (next.submissionId && next.submissionId !== submissionId
+            && !(next.phase === 'interrupted' && !submissionId)) return false;
         var wasPreparing = phase === 'preparing';
-        if (phase === 'scene_ready' || phase === 'durable_scene_error') {
-            return false;
-        } else if (durable) {
-            if (next.phase === 'scene_ready') phase = 'scene_ready';
-            else if (next.phase === 'durable_scene_error') phase = 'durable_scene_error';
-            else return false;
-        } else if (phase === 'unknown') {
-            if (next.phase === 'durable') {
-                durable = true;
-                phase = 'durable';
-            } else if (next.phase === 'scene_ready') {
-                durable = true;
-                phase = 'scene_ready';
-            } else if (next.phase === 'durable_scene_error') {
-                durable = true;
-                phase = 'durable_scene_error';
-            } else return false;
-        } else if (next.phase === 'durable') {
+        if (phase === 'scene_ready' || phase === 'durable_scene_error'
+            || phase === 'cancel_only' || phase === 'interrupted') return false;
+
+        if (next.phase === 'scene_ready' || next.phase === 'durable_scene_error') {
+            // Publication is a Host fact. The failure after publication may
+            // reach us before its separate display-name notification.
+            if (!durable && !submitSent) return false;
+            durable = true;
+            phase = next.phase;
+        } else if (durable) return false;
+        else if (next.phase === 'durable') {
+            if (!submitSent) return false;
             durable = true;
             phase = 'durable';
-        } else if (next.phase === 'scene_ready') {
-            durable = true;
-            phase = 'scene_ready';
-        } else if (next.phase === 'unknown') {
-            phase = 'unknown';
+        } else if (next.phase === 'interrupted') {
+            submitSent = false;
+            phase = 'interrupted';
         } else if (next.phase === 'rejected') {
+            if (submissionId && (!next.submissionId || !next.unpublished)) return false;
             submitSent = false;
-            phase = 'rejected';
-        } else if (next.phase === 'submitting') {
-            submitSent = true;
-            phase = 'submitting';
-        } else if (next.phase === 'durable_scene_error') {
-            return false;
-        } else {
-            phase = 'rejected';
-            submitSent = false;
-        }
+            phase = submissionId && !next.retryable ? 'cancel_only' : 'rejected';
+        } else if (next.phase === 'unknown') {
+            if (!next.submissionId || !submitSent || !submittedPayload) return false;
+            phase = 'unknown';
+        } else if (next.phase !== 'submitting') return false;
         if (next.detail) setAlert(next.detail);
         else if (phase !== 'rejected') setAlert('');
         if (phase === 'scene_ready' || phase === 'durable_scene_error') {
@@ -1798,7 +1807,7 @@
             detachScale();
         }
         refreshUi();
-        if (wasPreparing && phase === 'rejected') revealPreparationFailure(activeOpenRequestId);
+        if (wasPreparing && (phase === 'rejected' || phase === 'interrupted')) revealPreparationFailure(activeOpenRequestId);
         return true;
     }
 

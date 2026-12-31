@@ -7,6 +7,7 @@ const path = require('path');
 const { execFileSync, spawn } = require('child_process');
 const { assertAgentSlot } = require('./player-save-guard');
 const { inspectSave } = require('./save-manager');
+const { admittedClone, confirmClosedSlot, matchesAdmission } = require('./lib/harness-save-files');
 
 function findRepoRoot(startDir) {
   let cur = path.resolve(startDir || __dirname);
@@ -262,7 +263,7 @@ class HarnessOrchestrator {
     if (slot) assertAgentSlot(slot);
 
     if (this.activeSession) {
-      await this.shutdownSession({ forceOnTimeout: true });
+      return { ok: false, error: 'active_session_exists', corePid: this.activeSession.corePid };
     }
 
     const bin = resolveRuntimeExecutable(this.projectRoot, runtimeMode);
@@ -369,6 +370,7 @@ class HarnessOrchestrator {
         };
       }
       this.activeSession.slot = slot;
+      this.activeSession.cloneAtEntry = admittedClone(this.projectRoot, slot);
     }
 
     return {
@@ -400,62 +402,51 @@ class HarnessOrchestrator {
   }
 
   async saveAndExit(options = {}) {
-    if (!this.activeSession) {
-      return { ok: true, alreadyExited: true };
-    }
     const sess = this.activeSession;
+    if (!sess) return { ok: false, alreadyExited: true, error: 'no_active_session' };
+    if (sess.exiting) return { ok: false, error: 'exit_in_progress' };
+    const flush = options.flushSave !== false;
     const timeoutMs = options.timeoutMs || 15000;
-    let res;
+    const report = { ok: false, exitedCleanly: false, corePid: sess.corePid, slot: sess.slot };
+    sess.exiting = true;
+    // Keep the session available for diagnostics even if the RPC times out.
+    // A later explicit flushSave:false may request a controlled close.
+    sess.exitBlocked = true;
     try {
-      res = await this._rpc('session.save_and_exit', options, timeoutMs);
-    } finally {
+      const result = await this._rpc('session.save_and_exit', options, timeoutMs + 10000);
+      report.saveAndExitResult = result;
+      if (result?.ok !== true || result.commitConfirmed !== flush ||
+        (flush && (result.slot !== sess.slot || result.flush?.ok !== true))) {
+        return { ...report, error: result?.error || 'save_not_confirmed' };
+      }
+      const deadline = Date.now() + 12000;
+      while (Date.now() < deadline && isPidAlive(sess.corePid)) await sleep(100);
+      if (isPidAlive(sess.corePid)) return { ...report, error: 'exit_unconfirmed' };
+      report.exitedCleanly = true;
       sess.client.close();
       this.activeSession = null;
+      if (flush) {
+        confirmClosedSlot(this.projectRoot, sess.slot, result.flush.data, sess.cloneAtEntry);
+        if (sess.cloneAtEntry) report.cloneAtEntry = sess.cloneAtEntry;
+        report.saveSummary = inspectSave({ projectRoot: this.projectRoot, slot: sess.slot }).summary;
+      }
+      return { ...report, ok: true };
+    } catch (err) {
+      return { ...report, error: report.exitedCleanly ? 'checkpoint_readback_failed' : 'exit_unconfirmed',
+        message: err.message };
+    } finally {
+      sess.exiting = false;
     }
-
-    const exitDeadline = Date.now() + 12000;
-    while (Date.now() < exitDeadline && isPidAlive(sess.corePid)) {
-      await sleep(100);
-    }
-    const exitedCleanly = !isPidAlive(sess.corePid);
-
-    let saveSummary = null;
-    if (sess.slot) {
-      try {
-        saveSummary = inspectSave({ projectRoot: this.projectRoot, slot: sess.slot }).summary;
-      } catch (_) {}
-    }
-
-    return {
-      ok: !!(res && res.ok === true && exitedCleanly),
-      exitedCleanly,
-      corePid: sess.corePid,
-      slot: sess.slot,
-      saveAndExitResult: res,
-      saveSummary
-    };
   }
 
-  async shutdownSession(options = {}) {
+  async shutdownSession() {
     if (!this.activeSession) return { ok: true, alreadyExited: true };
-    const sess = this.activeSession;
-    try {
-      await this._rpc('session.shutdown', {}, 5000);
-    } catch (_) {}
-    sess.client.close();
-    this.activeSession = null;
-
-    const deadline = Date.now() + 8000;
-    while (Date.now() < deadline && isPidAlive(sess.corePid)) {
-      await sleep(100);
-    }
-    if (isPidAlive(sess.corePid) && options.forceOnTimeout !== false) {
-      try { process.kill(sess.corePid, 'SIGKILL'); } catch (_) {}
-    }
-    return { ok: !isPidAlive(sess.corePid), corePid: sess.corePid };
+    if (this.activeSession.exitBlocked) return { ok: false, error: 'previous_exit_unconfirmed' };
+    return this.saveAndExit({ flushSave: false, closePanelsFirst: false });
   }
 
-  async restart(options = {}) {
+  async restart(options = {}, verifyClose) {
+    if (this.activeSession?.exitBlocked) return { ok: false, error: 'previous_exit_unconfirmed' };
     const prevSlot = options.slot || (this.activeSession && this.activeSession.slot);
     const prevMode = options.runtimeMode || (this.activeSession && this.activeSession.runtimeMode) || 'auto';
     if (!prevSlot) {
@@ -463,8 +454,12 @@ class HarnessOrchestrator {
     }
     let saveExitRes = null;
     if (this.activeSession) {
+      if (options.fresh || prevSlot !== this.activeSession.slot) {
+        return { ok: false, error: 'restart_requires_same_slot' };
+      }
       saveExitRes = await this.saveAndExit({ timeoutMs: options.exitTimeoutMs || 15000 });
-      await sleep(300);
+      if (verifyClose) verifyClose(saveExitRes);
+      if (!saveExitRes.ok) return { ok: false, error: saveExitRes.error, saveAndExit: saveExitRes };
     }
     const startRes = await this.startSession({
       slot: prevSlot,
@@ -474,11 +469,18 @@ class HarnessOrchestrator {
       bootTimeoutMs: options.bootTimeoutMs,
       enterTimeoutMs: options.enterTimeoutMs
     });
-    return {
-      ok: !!startRes.ok,
-      saveAndExit: saveExitRes,
-      started: startRes
-    };
+    const result = { ok: !!startRes.ok, saveAndExit: saveExitRes, started: startRes };
+    if (!result.ok || !saveExitRes) return result;
+    const status = startRes.status;
+    const attempt = status?.gameEnteredAttemptId;
+    const runtime = status?.saveRuntime;
+    if (startRes.slot !== prevSlot || status?.readyForRuntimeAutomation !== true
+        || status.gameEnteredObserved !== true || !attempt || status.save?.attemptId !== attempt
+        || runtime?.attemptId !== attempt || runtime.loaded !== true || runtime.savePath !== prevSlot
+        || !matchesAdmission(status.save, saveExitRes.saveAndExitResult.flush.data)) {
+      return { ...result, ok: false, error: 'save_admission_mismatch' };
+    }
+    return result;
   }
 
   async panelOpen(options) {

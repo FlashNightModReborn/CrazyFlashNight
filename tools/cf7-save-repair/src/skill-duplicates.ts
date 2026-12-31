@@ -1,12 +1,10 @@
 // 重复技能行修复核心。
 //
-// 该修复只面向 launcher JSON shadow 的 mydata["5"] 技能表：
+// 该修复只面向 无身份业务副本 的 mydata["5"] 技能表：
 // - 扫描永不改动输入；
 // - 每个重复 skillKey 必须由操作者显式选定唯一保留行；
 // - 其余重复行原位清成标准空行，不 splice、不重排；
 // - apply 前后都校验计划绑定的行，防止对过期报告施工。
-
-import { bumpLastSaved } from './timestamp.js';
 
 export const EMPTY_SKILL_ROW: readonly [string, number, boolean, string, boolean] = [
   '',
@@ -44,7 +42,6 @@ export interface DuplicateSkillRepairPlan {
 export interface DuplicateSkillApplyResult {
   clearedRows: number;
   keptRows: number[];
-  bumpedLastSaved: string | null;
 }
 
 function requireSkillTable(snapshot: unknown): unknown[] {
@@ -161,8 +158,8 @@ export function planDuplicateSkillRepair(
 export function applyDuplicateSkillRepair(
   snapshot: unknown,
   plan: DuplicateSkillRepairPlan,
-  now: Date = new Date(),
 ): DuplicateSkillApplyResult {
+  if (snapshot && typeof snapshot === 'object' && Object.hasOwn(snapshot, '_store')) throw new Error('bound_snapshot');
   const table = requireSkillTable(snapshot);
   if (table.length !== plan.tableLength) {
     throw new Error(`stale_plan: skill table length changed (${plan.tableLength} -> ${table.length})`);
@@ -184,15 +181,10 @@ export function applyDuplicateSkillRepair(
     table[removal.clearRowIndex] = [...EMPTY_SKILL_ROW];
   }
 
-  const bumped = plan.removals.length > 0
-    ? bumpLastSaved(snapshot as Record<string, unknown>, now)
-    : null;
-
   const keptRows = [...new Set(plan.removals.map((item) => item.keepRowIndex))]
     .sort((a, b) => a - b);
   return {
     clearedRows: plan.removals.length,
     keptRows,
-    bumpedLastSaved: bumped,
   };
 }

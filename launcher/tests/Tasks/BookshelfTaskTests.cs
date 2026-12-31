@@ -1,4 +1,5 @@
-﻿using System;
+﻿using System.Linq;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using CF7Launcher.Tasks;
@@ -19,13 +20,13 @@ namespace Launcher.Tests.Tasks
             const string slot = "slot_a";
             fixture.SetDisplayName(slot, "夜巡档");
             fixture.Task.SetLastPlayedLookup(key => key == slot ? SlotProfileFixture.LastPlayed : null);
-            var snapshot = RebuildBackupStoreTests.BuildSnapshot("巡逻员", 17);
+            var snapshot = TestSaveData.BuildSnapshot("巡逻员", 17);
             snapshot["0"][11] = 2;
             snapshot["1"][0] = "男变装-基本脸型";
             snapshot["1"][1] = "发型-男式-Andy发型";
             snapshot["3"] = 54;
-            snapshot["tasks"]["tasks_finished"] = new JArray(1);
-            Assert.False(SaveMigrator.ValidateResolvedSnapshot(snapshot));
+            snapshot["tasks"]["tasks_finished"] = new JObject { ["1"] = 1 };
+            Assert.True(SaveMigrator.ValidateResolvedSnapshot(snapshot));
 
             var expectedEquipment = new JObject();
             var equipped = (JObject)snapshot["inventory"]["装备栏"];
@@ -41,9 +42,10 @@ namespace Launcher.Tests.Tasks
                 expectedEquipment[field] = item;
             }
             equipped["其他"] = new JObject { ["name"] = "不在画像内" };
-            string shadow = snapshot.ToString(Formatting.None);
-            string shadowPath = fixture.WriteShadow(slot, shadow);
-            var file = new FileInfo(shadowPath);
+            string data = snapshot.ToString(Formatting.None);
+            string slotPath = fixture.WriteSlot(slot, data);
+            var file = new FileInfo(slotPath);
+            string originalBytes = File.ReadAllText(slotPath);
             string lastModified = file.LastWriteTimeUtc.ToString("o");
 
             var response = fixture.RequestSnapshot();
@@ -71,7 +73,7 @@ namespace Launcher.Tests.Tasks
             Assert.Equal("挑战模式（自限）", profile.Value<string>("difficulty"));
             Assert.Equal("男", profile.Value<string>("gender"));
             Assert.False(profile.Value<bool>("corrupt"));
-            Assert.True(profile.Value<bool>("hasShadow"));
+            Assert.True(profile.Value<bool>("hasJson"));
             Assert.Equal(file.Length, profile.Value<long>("size"));
             Assert.Equal(lastModified, profile.Value<string>("lastModified"));
             Assert.Equal(SlotProfileFixture.LastPlayed, profile.Value<string>("lastPlayed"));
@@ -82,20 +84,20 @@ namespace Launcher.Tests.Tasks
             Assert.Equal("胸甲", appearance.Value<string>("upper"));
             Assert.Equal("工装裤", appearance.Value<string>("lower"));
             Assert.Equal("皮鞋", appearance.Value<string>("footwear"));
-            Assert.Equal(shadow, File.ReadAllText(shadowPath));
-            Assert.Equal(lastModified, File.GetLastWriteTimeUtc(shadowPath).ToString("o"));
+            Assert.Equal(originalBytes, File.ReadAllText(slotPath));
+            Assert.Equal(lastModified, File.GetLastWriteTimeUtc(slotPath).ToString("o"));
         }
 
         [Fact]
-        public void SlotProfilesHandlesCorruptAndMissingShadowGracefully()
+        public void SlotProfilesHandleCorruptAndMissingFiles()
         {
             using var fixture = new SlotProfileFixture();
-            var snapshot = RebuildBackupStoreTests.BuildSnapshot("正常角色", 9);
-            fixture.WriteShadow("valid", snapshot.ToString(Formatting.None));
-            string lockedPath = fixture.WriteShadow("locked", snapshot.ToString(Formatting.None));
-            fixture.WriteShadow("broken_json", "{ invalid");
+            var snapshot = TestSaveData.BuildSnapshot("正常角色", 9);
+            fixture.WriteSlot("valid", snapshot.ToString(Formatting.None));
+            string lockedPath = fixture.WriteSlot("locked", snapshot.ToString(Formatting.None));
+            fixture.WriteSlot("broken_json", "{ invalid");
             snapshot.Remove("shop");
-            fixture.WriteShadow("invalid_snapshot", snapshot.ToString(Formatting.None));
+            fixture.WriteSlot("invalid_snapshot", snapshot.ToString(Formatting.None));
             fixture.SetDisplayName("catalog_only", "旧档案");
             fixture.Task.SetLastPlayedLookup(slot => slot == "catalog_only" ? SlotProfileFixture.LastPlayed : null);
             using var fileLock = File.Open(lockedPath, FileMode.Open, FileAccess.Read, FileShare.None);
@@ -110,13 +112,13 @@ namespace Launcher.Tests.Tasks
             {
                 var damaged = Assert.IsType<JObject>(profiles[slot]);
                 Assert.True(damaged.Value<bool>("corrupt"));
-                Assert.True(damaged.Value<bool>("hasShadow"));
+                Assert.True(damaged.Value<bool>("hasJson"));
                 Assert.Equal(JTokenType.Null, damaged["appearance"].Type);
             }
 
             var missing = Assert.IsType<JObject>(profiles["catalog_only"]);
             Assert.False(missing.Value<bool>("corrupt"));
-            Assert.False(missing.Value<bool>("hasShadow"));
+            Assert.False(missing.Value<bool>("hasJson"));
             Assert.Equal("catalog_only", missing.Value<string>("slot"));
             Assert.Equal("旧档案", missing.Value<string>("displayName"));
             Assert.Equal(SlotProfileFixture.LastPlayed, missing.Value<string>("lastPlayed"));
@@ -127,18 +129,35 @@ namespace Launcher.Tests.Tasks
 
             var valid = Assert.IsType<JObject>(profiles["valid"]);
             Assert.False(valid.Value<bool>("corrupt"));
-            Assert.True(valid.Value<bool>("hasShadow"));
+            Assert.True(valid.Value<bool>("hasJson"));
             Assert.Equal("正常角色 Lv.9", valid.Value<string>("mainProgress"));
             Assert.IsType<JObject>(valid["appearance"]);
+        }
+
+        [Fact]
+        public void ProfilesRecheckTheCurrentHeadOnceAndOmitARoleDeletedAfterListing()
+        {
+            using var fixture = new SlotProfileFixture();
+            var data = TestSaveData.BuildSnapshot("测试角色", 5).ToString(Formatting.None);
+            fixture.WriteSlot("visible", data);
+            fixture.WriteSlot("removed", data);
+            var response = fixture.RequestSnapshot();
+            fixture.Archive.DeleteJsonSlot(fixture.Archive.PreviewJsonSlot("removed").Current);
+            var checks = new List<string>();
+            fixture.RecordProfileReads(checks);
+            fixture.Task.HandleFlashResponse(response, null);
+            var profiles = Assert.IsType<JObject>(Assert.Single(fixture.Posted)["slotProfiles"]);
+            Assert.Equal("visible", Assert.Single(profiles.Properties()).Name);
+            Assert.Equal(new[] { "removed", "visible" }, checks.OrderBy(s => s));
         }
 
         [Fact]
         public void SlotProfilesExcludesTombstonedBookrunAndUnauthorizedSlots()
         {
             using var fixture = new SlotProfileFixture();
-            string shadow = RebuildBackupStoreTests.BuildSnapshot("测试角色", 5).ToString(Formatting.None);
+            string data = TestSaveData.BuildSnapshot("测试角色", 5).ToString(Formatting.None);
             foreach (string slot in new[] { "admitted", "deleted", "bookrun_internal", "unauthorized" })
-                fixture.WriteShadow(slot, shadow);
+                fixture.WriteSlot(slot, data);
             File.WriteAllText(Path.Combine(fixture.Archive.SavesDir, "deleted.tombstone"), "{}");
             fixture.Task.SetAutomationSlotAdmission(slot => slot != "unauthorized");
             var preferenceReads = new List<string>();
@@ -157,7 +176,7 @@ namespace Launcher.Tests.Tasks
             var profiles = Assert.IsType<JObject>(reply["slotProfiles"]);
             Assert.Equal("admitted", Assert.Single(profiles.Properties()).Name);
             Assert.Equal("admitted", Assert.Single(preferenceReads));
-            Assert.True(fixture.Archive.IsTombstoned("deleted"));
+            Assert.True(fixture.Archive.HasTombstoneFile("deleted"));
             Assert.True(File.Exists(Path.Combine(fixture.Archive.SavesDir, "deleted.json")));
         }
 
@@ -180,6 +199,8 @@ namespace Launcher.Tests.Tasks
                     response["token"] = "bookshelf.other";
                     break;
                 case "invalid_payload":
+                    // Explicit AS2 pre-admission refusals have no state projection.
+                    response.Remove("phase");
                     response["success"] = false;
                     response["error"] = fault;
                     break;
@@ -201,6 +222,80 @@ namespace Launcher.Tests.Tasks
             Assert.Empty(preferenceReads);
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void SwitchCommitAndQueryKeepSlotsWithoutReadingOrTrustingProfiles(bool observeAfterClose)
+        {
+            using var fixture = new SlotProfileFixture();
+            fixture.WriteSlot("slot_a", TestSaveData.BuildSnapshot("A", 5).ToString(Formatting.None));
+            fixture.WriteSlot("slot_b", TestSaveData.BuildSnapshot("B", 6).ToString(Formatting.None));
+            var snapshot = fixture.RequestSnapshot();
+            snapshot["activeSlot"] = "slot_a";
+            snapshot["role"] = "A";
+            var slots = Assert.IsType<JArray>(snapshot["slots"]);
+            Assert.Equal(2, slots.Count);
+            fixture.Task.HandleFlashResponse(snapshot, null);
+            Assert.Equal(2, Assert.IsType<JObject>(Assert.Single(fixture.Posted)["slotProfiles"]).Count);
+
+            fixture.Task.HandleWebRequest("commit", Request("commit", "call.2"));
+            // Resolving the switch target is legitimate. Only measure work after dispatch.
+            var reads = new List<string>();
+            fixture.RecordProfileReads(reads);
+            fixture.Task.SetLastPlayedLookup(slot => { reads.Add(slot); return null; });
+
+            void CheckResponse(string operation, string phase, string active)
+            {
+                var response = Response(fixture.Sent.Last(), phase, active);
+                response["slots"] = slots.DeepClone();
+                response["slotProfiles"] = new JObject { ["slot_b"] = new JObject { ["characterName"] = "伪造" } };
+                int before = fixture.Posted.Count;
+                fixture.Task.HandleFlashResponse(response, null);
+                Assert.Equal(before + 1, fixture.Posted.Count);
+                var reply = fixture.Posted.Last();
+                Assert.True(reply.Value<bool>("success"));
+                Assert.Equal(operation, reply.Value<string>("operation"));
+                Assert.Equal(phase, reply.Value<string>("phase"));
+                Assert.Equal(active, reply.Value<string>("activeSlot"));
+                Assert.Equal(phase == "switching", reply.Value<bool>("requiresReconcile"));
+                Assert.True(JToken.DeepEquals(slots, reply["slots"]));
+                Assert.Null(reply["slotProfiles"]);
+                Assert.Empty(reads);
+            }
+
+            CheckResponse("commit", "switching", "slot_a");
+            if (observeAfterClose)
+            {
+                fixture.Task.ClearPending();
+                fixture.Task.ObservePendingContext();
+            }
+            else fixture.Task.HandleWebRequest("query", Request("query", "call.3"));
+            CheckResponse("query", "applied", "slot_b");
+        }
+
+        [Fact]
+        public void EditingQueryRestoresTrustedProfilesAfterReconciliation()
+        {
+            using var fixture = new SlotProfileFixture();
+            fixture.WriteSlot("slot_b", TestSaveData.BuildSnapshot("巡逻员", 5).ToString(Formatting.None));
+            var snapshot = fixture.RequestSnapshot();
+            fixture.Task.HandleFlashResponse(snapshot, null);
+            fixture.Task.HandleWebRequest("query", Request("query", "call.2"));
+            var query = Response(fixture.Sent.Last(), "editing", kind: "", target: "");
+            query["canSwitch"] = true;
+            query["slots"] = snapshot["slots"].DeepClone();
+            query["slotProfiles"] = new JObject { ["untrusted"] = new JObject() };
+
+            fixture.Task.HandleFlashResponse(query, null);
+
+            Assert.Equal(2, fixture.Posted.Count);
+            var reply = fixture.Posted.Last();
+            Assert.Equal("query", reply.Value<string>("operation"));
+            var profiles = Assert.IsType<JObject>(reply["slotProfiles"]);
+            Assert.Single(profiles.Properties());
+            Assert.Equal("巡逻员", profiles["slot_b"].Value<string>("characterName"));
+        }
+
         [Fact]
         public void LeeSnapshotDoesNotAttachSlotProfiles()
         {
@@ -211,11 +306,16 @@ namespace Launcher.Tests.Tasks
             JObject leeReply = null;
             fixture.Task.HandleLeeWebRequest("snapshot", request, text => leeReply = Read(text));
             var response = SlotProfileFixture.SnapshotResponse(Assert.Single(fixture.Sent));
+            response["slotProfiles"] = new JObject { ["untrusted"] = new JObject() };
+            var reads = new List<string>();
+            fixture.Task.SetLastPlayedLookup(slot => { reads.Add(slot); return null; });
 
             fixture.Task.HandleFlashResponse(response, null);
+            Assert.Empty(reads);
             Assert.Empty(fixture.Posted);
             Assert.Equal("intelligence", leeReply.Value<string>("panel"));
             Assert.True(leeReply.Value<bool>("success"));
+            Assert.True(JToken.DeepEquals(response["slots"], leeReply["slots"]));
             Assert.Null(leeReply["slotProfiles"]);
         }
 
@@ -224,15 +324,17 @@ namespace Launcher.Tests.Tasks
             internal const string LastPlayed = "2026-12-04T07:05:06.0000000Z";
             private readonly string _root = Path.Combine(Path.GetTempPath(), "cf7-bookshelf-profiles-" + Guid.NewGuid().ToString("N"));
             internal readonly ArchiveTask Archive;
+            private readonly JsonSaveStore _store;
             internal readonly BookshelfTask Task;
             internal readonly List<JObject> Sent = new();
             internal readonly List<JObject> Posted = new();
 
             internal SlotProfileFixture()
             {
-                Archive = new ArchiveTask(_root);
+                _store = new JsonSaveStore(Path.Combine(_root,"saves"));
+                Archive = new ArchiveTask(_store);
                 Task = new BookshelfTask(() => true, text => { Sent.Add(Read(text)); return true; });
-                Task.SetSaveContext(new SaveResolutionContext(null, null, Archive, null));
+                Task.SetSaveContext(new SaveResolutionContext(null, Archive, null));
                 Task.SetPostToWeb(text =>
                 {
                     using var reader = new JsonTextReader(new StringReader(text)) { DateParseHandling = DateParseHandling.None };
@@ -243,10 +345,19 @@ namespace Launcher.Tests.Tasks
             internal void SetDisplayName(string slot, string name)
                 => Assert.True(Archive.SlotCatalog.TrySetDisplayName(slot, name, out _, out string error), error);
 
-            internal string WriteShadow(string slot, string json)
+            internal void RecordProfileReads(List<string> reads) =>
+                _store.LegacySourceMatches = (slot, _, _) => { reads.Add(slot); return true; };
+
+            internal string WriteSlot(string slot, string json)
             {
                 string path = Path.Combine(Archive.SavesDir, slot + ".json");
-                File.WriteAllText(path, json);
+                if (slot is "broken_json" or "invalid_snapshot") File.WriteAllText(path, json);
+                else
+                {
+                    var request = new JsonSaveRequest(slot, JsonSaveStore.NewSaveId(), 0, Guid.NewGuid().ToString("N"),
+                        "create", "profile", 1, "", json);
+                    Assert.Equal("confirmed", _store.Create(request, () => true).Status);
+                }
                 return path;
             }
 
@@ -268,6 +379,7 @@ namespace Launcher.Tests.Tasks
             public void Dispose()
             {
                 Task.Dispose();
+                Assert.True(Archive.CloseJsonStore(10000));
                 Directory.Delete(_root, recursive: true);
             }
         }
@@ -353,8 +465,8 @@ namespace Launcher.Tests.Tasks
             try
             {
                 var university = new JObject { ["slot"] = "bookrun_university_existing", ["originSlot"] = "slot_a", ["bookId"] = "repair-campus", ["outcome"] = "active" };
-                using var task = Create(sent, posted, slot => SolResolveResult.NewSnapshot(new JObject { ["version"] = "3.0",
-                    ["ext"] = new JObject { ["bookshelf"] = new JObject { ["active"] = university } } }, "sol"));
+                using var task = Create(sent, posted, slot => new JObject { ["version"] = "3.0",
+                    ["ext"] = new JObject { ["bookshelf"] = new JObject { ["active"] = university } } });
                 task.HandleWastelandRequest(new JObject { ["type"] = "panel", ["panel"] = "tasks",
                     ["cmd"] = "wastelandRecruitStart", ["callId"] = "recruit.1", ["panelInstanceId"] = "tasks.panel.1",
                     ["token"] = "bookshelf.recruit.1", ["route"] = new JArray("m0", "m1", "m2", "m3", "m4", "m5"),
@@ -382,13 +494,13 @@ namespace Launcher.Tests.Tasks
             var sent = new List<JObject>(); var posted = new List<JObject>();
             string previous = CF7Launcher.RagTerminal.AgentSaveContext.CurrentSlotKey;
             CF7Launcher.RagTerminal.AgentSaveContext.Set("slot_a");
-            var active = new JObject { ["slot"] = "bookrun_recruit_existing", ["originSlot"] = "slot_a", ["bookId"] = "wasteland-recruit", ["startedAt"] = 1000, ["nextMapIndex"] = 0 };
-            var savedRun = (JObject)active.DeepClone(); savedRun["startedAt"] = 1400; savedRun["nextMapIndex"] = 2;
+            var active = new JObject { ["slot"] = "bookrun_recruit_existing", ["originSlot"] = "slot_a", ["bookId"] = "wasteland-recruit", ["startedAt"] = 1000, ["nextMapIndex"] = 0, ["outcome"] = "active" };
+            var savedRun = (JObject)active.DeepClone(); savedRun["nextMapIndex"] = 2;
             try
             {
-                using var task = Create(sent, posted, slot => SolResolveResult.NewSnapshot(new JObject { ["version"] = "3.0",
+                using var task = Create(sent, posted, slot => new JObject { ["version"] = "3.0",
                     ["ext"] = slot == "slot_a" ? new JObject { ["wastelandRecruit"] = new JObject { ["active"] = active } }
-                        : new JObject { ["bookRun"] = savedRun } }, "sol"));
+                        : new JObject { ["bookRun"] = savedRun } });
                 task.HandleWastelandRequest(new JObject { ["type"] = "panel", ["panel"] = "tasks", ["cmd"] = "wastelandRecruitStart",
                     ["callId"] = "recruit.resume", ["panelInstanceId"] = "tasks.panel.1", ["token"] = "bookshelf.recruit.1",
                     ["resume"] = true, ["runSlot"] = "bookrun_recruit_existing" });
@@ -403,6 +515,7 @@ namespace Launcher.Tests.Tasks
                     ["route"] = new JArray("m0", "m1") });
                 Assert.Equal(count, sent.Count);
                 Assert.Equal("invalid_route", posted[posted.Count - 1].Value<string>("error"));
+                Assert.Equal("tasks", posted[posted.Count - 1].Value<string>("panel"));
             }
             finally { if (previous == null) CF7Launcher.RagTerminal.AgentSaveContext.Clear(); else CF7Launcher.RagTerminal.AgentSaveContext.Set(previous); }
         }
@@ -416,9 +529,9 @@ namespace Launcher.Tests.Tasks
             var savedRun = (JObject)active.DeepClone();
             try
             {
-                using var task = Create(sent, posted, slot => SolResolveResult.NewSnapshot(new JObject { ["version"] = "3.0",
+                using var task = Create(sent, posted, slot => new JObject { ["version"] = "3.0",
                     ["ext"] = slot == "slot_a" ? new JObject { ["wastelandRecruit"] = new JObject { ["active"] = active } }
-                        : new JObject { ["bookRun"] = savedRun } }, "sol"));
+                        : new JObject { ["bookRun"] = savedRun } });
                 task.HandleWastelandDelete(new JObject { ["type"] = "panel", ["panel"] = "tasks", ["cmd"] = "wastelandRecruitDelete",
                     ["callId"] = "recruit.delete", ["panelInstanceId"] = "tasks.panel.1", ["token"] = "bookshelf.recruit.1",
                     ["runSlot"] = "bookrun_recruit_existing" });
@@ -434,6 +547,7 @@ namespace Launcher.Tests.Tasks
                     ["runSlot"] = "bookrun_forged" });
                 Assert.Equal(count, sent.Count);
                 Assert.Equal("invalid_target", posted[posted.Count - 1].Value<string>("error"));
+                Assert.Equal("tasks", posted[posted.Count - 1].Value<string>("panel"));
             }
             finally { if (previous == null) CF7Launcher.RagTerminal.AgentSaveContext.Clear(); else CF7Launcher.RagTerminal.AgentSaveContext.Set(previous); }
         }
@@ -500,6 +614,147 @@ namespace Launcher.Tests.Tasks
             finally { if (previous == null) CF7Launcher.RagTerminal.AgentSaveContext.Clear(); else CF7Launcher.RagTerminal.AgentSaveContext.Set(previous); }
         }
 
+        private static JObject RecruitStart(string key = "start") => new JObject {
+            ["type"] = "panel", ["panel"] = "tasks", ["cmd"] = "wastelandRecruitStart",
+            ["callId"] = "recruit." + key, ["panelInstanceId"] = "tasks.panel.1", ["token"] = "bookshelf.recruit." + key,
+            ["route"] = new JArray("m0", "m1", "m2", "m3", "m4", "m5"),
+            ["skills"] = RecruitSkills(2), ["quickSkills"] = EmptyQuickSkills()
+        };
+
+        [Theory]
+        [InlineData("invalid_route")]
+        [InlineData("invalid_loadout")]
+        [InlineData("invalid_skills")]
+        [InlineData("invalid_quick_skills")]
+        [InlineData("insufficient_gold")]
+        [InlineData("level_locked")]
+        [InlineData("settings_recovery_required")]
+        public void ExplicitRecruitRefusalReleasesOnlyItsOwnIntent(string error)
+        {
+            var sent = new List<JObject>(); var posted = new List<JObject>();
+            string previous = CF7Launcher.RagTerminal.AgentSaveContext.CurrentSlotKey;
+            CF7Launcher.RagTerminal.AgentSaveContext.Set("slot_a");
+            try
+            {
+                using var task = Create(sent, posted);
+                task.HandleWastelandRequest(RecruitStart());
+                var first = Assert.Single(sent);
+                task.HandleFlashResponse(new JObject { ["v"] = 1, ["operation"] = "commit",
+                    ["token"] = first["token"], ["callId"] = first["callId"], ["success"] = false,
+                    ["error"] = error }, _ => { });
+                var reply = Assert.Single(posted);
+                Assert.Equal("tasks", reply.Value<string>("panel"));
+                Assert.Equal(error, reply.Value<string>("error"));
+                Assert.False(reply.Value<bool>("requiresReconcile"));
+                task.ObservePendingContext();
+                task.HandleWastelandRequest(RecruitStart("retry"));
+                Assert.Equal(2, sent.Count);
+                Assert.Equal("bookshelfCommit", sent[1].Value<string>("action"));
+            }
+            finally { if (previous == null) CF7Launcher.RagTerminal.AgentSaveContext.Clear(); else CF7Launcher.RagTerminal.AgentSaveContext.Set(previous); }
+        }
+
+        [Fact]
+        public void DuplicateAndOverflowRecruitRowsAreRejectedBeforeDispatch()
+        {
+            var sent = new List<JObject>(); var posted = new List<JObject>();
+            string previous = CF7Launcher.RagTerminal.AgentSaveContext.CurrentSlotKey;
+            CF7Launcher.RagTerminal.AgentSaveContext.Set("slot_a");
+            try
+            {
+                using var task = Create(sent, posted);
+                var duplicate = RecruitStart("duplicate");
+                duplicate["skills"][2]["name"] = "小跳";
+                task.HandleWastelandRequest(duplicate);
+                var large = RecruitStart("large");
+                large["skills"][2]["level"] = long.MaxValue;
+                task.HandleWastelandRequest(large);
+                var loadout = RecruitStart("loadout");
+                loadout["loadout"] = new JArray(new JObject { ["name"] = "普通hp药剂", ["count"] = long.MaxValue });
+                task.HandleWastelandRequest(loadout);
+                Assert.Empty(sent);
+                Assert.Equal(3, posted.Count);
+                Assert.All(posted, p => Assert.Equal("tasks", p.Value<string>("panel")));
+                Assert.Equal("invalid_skills", posted[0].Value<string>("error"));
+                Assert.Equal("invalid_skills", posted[1].Value<string>("error"));
+                Assert.Equal("invalid_loadout", posted[2].Value<string>("error"));
+            }
+            finally { if (previous == null) CF7Launcher.RagTerminal.AgentSaveContext.Clear(); else CF7Launcher.RagTerminal.AgentSaveContext.Set(previous); }
+        }
+
+        [Theory]
+        [InlineData("victory")]
+        [InlineData("defeat")]
+        [InlineData("retreat")]
+        public void ResumeOfFinishedRecruitSettlesWithoutLaunchingOrDiscarding(string outcome)
+        {
+            var sent = new List<JObject>(); var posted = new List<JObject>();
+            string previous = CF7Launcher.RagTerminal.AgentSaveContext.CurrentSlotKey;
+            CF7Launcher.RagTerminal.AgentSaveContext.Set("slot_a");
+            try
+            {
+                const string target = "bookrun_recruit_existing";
+                var active = new JObject { ["slot"] = target, ["originSlot"] = "slot_a",
+                    ["bookId"] = "wasteland-recruit", ["outcome"] = "active" };
+                var savedRun = (JObject)active.DeepClone(); savedRun["outcome"] = outcome;
+                using var task = Create(sent, posted, slot => new JObject { ["version"] = "3.0",
+                    ["ext"] = slot == "slot_a" ? new JObject { ["wastelandRecruit"] = new JObject { ["active"] = active } }
+                    : new JObject { ["bookRun"] = savedRun } });
+                var resume = RecruitStart("resume");
+                resume["resume"] = true; resume["runSlot"] = target;
+                task.HandleWastelandRequest(resume);
+                var commit = Assert.Single(sent);
+                Assert.Equal("settle", commit.Value<string>("kind"));
+                Assert.Null(commit["runSlot"]);
+                Assert.Equal(outcome, commit["snapshot"]["ext"]["bookRun"].Value<string>("outcome"));
+                task.HandleFlashResponse(Response(commit, "applied", "slot_a", "settle", target), _ => { });
+                var reply = Assert.Single(posted);
+                Assert.Equal("tasks", reply.Value<string>("panel"));
+                Assert.False(reply.Value<bool>("requiresReconcile"));
+                Assert.True(reply.Value<bool>("success"));
+            }
+            finally { if (previous == null) CF7Launcher.RagTerminal.AgentSaveContext.Clear(); else CF7Launcher.RagTerminal.AgentSaveContext.Set(previous); }
+        }
+
+        [Theory]
+        [InlineData("disconnect")]
+        [InlineData("save_pending")]
+        [InlineData("malformed")]
+        [InlineData("wrong_token")]
+        public void UnknownCommitOnlyObservesExactIntentUntilTerminal(string scenario)
+        {
+            var sent = new List<JObject>(); var posted = new List<JObject>();
+            using var task = Create(sent, posted);
+            task.HandleWebRequest("commit", Request("commit"));
+            task.ObservePendingContext();
+            var first = Assert.Single(sent);
+            if (scenario == "disconnect") task.ClearPending();
+            else
+            {
+                var reply = Response(first, "save_pending", "slot_a");
+                if (scenario != "save_pending") {
+                    reply["error"] = "insufficient_gold";
+                    if (scenario == "malformed") reply["phase"] = "unknown";
+                    else { reply.Remove("phase"); reply["token"] = "bookshelf.foreign"; }
+                }
+                task.HandleFlashResponse(reply, _ => { });
+                Assert.True(Assert.Single(posted).Value<bool>("requiresReconcile"));
+            }
+            task.ObservePendingContext();
+            var query = sent[1];
+            Assert.Equal("bookshelfQuery", query.Value<string>("action"));
+            Assert.Equal(first["token"],query["token"]);
+            task.HandleFlashResponse(new JObject { ["v"] = 1, ["operation"] = "query", ["token"] = first["token"],
+                ["callId"] = query["callId"], ["success"] = false, ["error"] = "busy" }, _ => {});
+            Assert.True(posted[posted.Count - 1].Value<bool>("requiresReconcile"));
+            task.ObservePendingContext();
+            Assert.Equal("bookshelfQuery", sent[2].Value<string>("action"));
+            task.HandleFlashResponse(Response(sent[2]), _ => {});
+            task.ObservePendingContext();
+            Assert.Equal(3, sent.Count);
+            Assert.False(posted[posted.Count - 1].Value<bool>("requiresReconcile"));
+        }
+
         private static JArray RecruitSkills(int jumpLevel = 0) => new JArray(
             new JObject { ["name"] = "小跳", ["level"] = jumpLevel },
             new JObject { ["name"] = "兴奋剂", ["level"] = 0 },
@@ -513,11 +768,11 @@ namespace Launcher.Tests.Tasks
             return new JObject { ["type"] = "panel", ["panel"] = "bookshelf", ["domain"] = "bookshelf", ["cmd"] = cmd,
                 ["panelInstanceId"] = "bookshelf.panel.1", ["callId"] = call, ["payload"] = payload };
         }
-        private static BookshelfTask Create(List<JObject> sent, List<JObject> posted, Func<string, SolResolveResult> resolve = null)
+        private static BookshelfTask Create(List<JObject> sent, List<JObject> posted, Func<string, JObject> resolve = null)
         {
             var task = new BookshelfTask(() => true, text => { sent.Add(Read(text)); return true; }, 10000,
                 () => new JArray(new JObject { ["slot"] = "slot_b", ["name"] = "B" }),
-                resolve ?? (_ => SolResolveResult.NewSnapshot(new JObject { ["version"] = "3.0" }, "sol")));
+                resolve ?? (_ => new JObject { ["version"] = "3.0" }));
             task.SetPostToWeb(text => posted.Add(Read(text)));
             return task;
         }
@@ -545,9 +800,9 @@ namespace Launcher.Tests.Tasks
             using var task = Create(sent, posted, slot =>
             {
                 resolutions.Add(slot);
-                return SolResolveResult.NewSnapshot(permanent, "sol");
+                return permanent;
             });
-            task.SetSaveContext(new SaveResolutionContext(null, null, files.Archive, null, root));
+            task.SetSaveContext(new SaveResolutionContext(null, files.Archive, null, root));
             task.SetAutomationSlotAdmission(slot => admitted && slot == origin);
             task.HandleWebRequest("snapshot", Request("snapshot"));
             var response = SlotProfileFixture.SnapshotResponse(Assert.Single(sent));
@@ -630,22 +885,25 @@ namespace Launcher.Tests.Tasks
             Assert.Equal("bookshelfCommit", sent[0].Value<string>("action"));
         }
         [Theory]
-        [InlineData(DecisionKind.Empty)][InlineData(DecisionKind.Deleted)][InlineData(DecisionKind.Corrupt)]
-        [InlineData(DecisionKind.Repairable)][InlineData(DecisionKind.NeedsMigration)]
-        public void SwitchNeverAdoptsUnresolvedSave(DecisionKind kind)
+        [InlineData("switch", "slot_b", "absent")]
+        [InlineData("switch", "slot_b", "unreadable")]
+        [InlineData("switch", "slot_b", "deleted")]
+        [InlineData("switch", "slot_b", "empty")]
+        [InlineData("settle", "bookrun_missing", "absent")]
+        public void UnavailableSnapshotsNeverReachSwitchOrSettlement(string kind, string target, string reason)
         {
             var sent = new List<JObject>(); var posted = new List<JObject>();
-            using var task = Create(sent, posted, _ => new SolResolveResult { Kind = kind, WireDecision = kind.ToString() });
-            task.HandleWebRequest("commit", Request("commit")); Assert.Empty(sent);
+            using var task = Create(sent, posted, _ => reason switch
+            {
+                "absent" => throw new System.IO.FileNotFoundException("slot_absent"),
+                "unreadable" => throw new System.IO.InvalidDataException("legacy_damaged"),
+                "deleted" => throw new System.IO.InvalidDataException("deleted"),
+                _ => null
+            });
+            task.HandleWebRequest("commit", Request("commit", kind:kind, target:target));
+            Assert.Empty(sent);
             Assert.False(posted[0].Value<bool>("requiresReconcile"));
-        }
-        [Fact]
-        public void MissingTemporaryResultHasExplicitRecoveryProof()
-        {
-            var sent = new List<JObject>(); var posted = new List<JObject>();
-            using var task = Create(sent, posted, _ => SolResolveResult.NewEmpty());
-            task.HandleWebRequest("commit", Request("commit", kind:"settle", target:"bookrun_missing"));
-            Assert.True(sent[0].Value<bool>("missingRun")); Assert.Null(sent[0]["snapshot"]);
+            Assert.Equal("save_unavailable", posted[0].Value<string>("error"));
         }
         [Theory]
         [InlineData("repair-campus")][InlineData("lee-trial")][InlineData("cf6-sting")][InlineData("cf6-sting.type61")]

@@ -403,21 +403,20 @@ async function waitForClose(state, panelInstanceId, afterSequence) {
   fail("panel_close_visual_timeout", "panel_close", "KShop remained visually active after close request");
 }
 
-async function waitForSafeArchive(runtime, slot, args) {
+async function waitForSafeArchive(runtime, slot, args, boundary) {
   const deadline = Date.now() + args.evidenceTimeoutMs;
   let lastError = null;
   while (Date.now() <= deadline) {
     const snapshot = await runtime.session.readTerminalLogSnapshot(2000);
-    const diskEvidence = LauncherObservation.captureDiskSaveEvidence({ root: ROOT, slot });
     try {
+      const diskEvidence = LauncherObservation.captureDiskSaveEvidence({ root: ROOT, slot });
       const evidence = LauncherObservation.verifyArchiveSaveEvidence({ root: ROOT, slot,
-        boundary: runtime.startBoundary, snapshot, diskEvidence,
-        requiredOrder: ["sv1", "sv2", "archive"] });
+        boundary, snapshot, diskEvidence });
       return { evidence, snapshot };
     } catch (error) { lastError = error; }
     await sleep(args.pollMs);
   }
-  fail("safe_archive_timeout", "safe_exit", "exact sv:1→sv:2→archive evidence was not observed", {
+  fail("safe_archive_timeout", "safe_exit", "a matching JSON commit and SAFEEXIT evidence was not observed", {
     lastCode: lastError && lastError.code,
     lastMessage: lastError && lastError.message,
   });
@@ -608,13 +607,15 @@ async function execute(args, admission) {
       expectedIndependentEvidence: ["exact first-instance close", "KShop no longer visible"],
     });
     await waitForClose(state, firstPanel.open.message.panelInstanceId, firstCloseSeq);
+    const safeBoundary = LauncherObservation.createTerminalLogBoundary(
+      await firstRuntime.session.readTerminalLogSnapshot(2000));
     await controlStep(state, "safe_exit", {
       requiresCaptureSha256: true,
       instructions: "Click the native HUD SAFEEXIT control once. Wait until the native safe-exit panel reports save complete. Supply a capture SHA-256 in the acknowledgement.",
       selectors: ["native HUD SAFEEXIT"],
-      expectedIndependentEvidence: ["sv:1", "sv:2", "exact clone archive"],
+      expectedIndependentEvidence: ["Current JSON transition", "SAFEEXIT accepted phase=save"],
     });
-    const safeExitLog = await waitForSafeArchive(firstRuntime, args.slot, args);
+    const safeExitLog = await waitForSafeArchive(firstRuntime, args.slot, args, safeBoundary);
     bundle.safeExitEvidence = safeExitLog.evidence;
     bundle.cloneLifecycle.phases.afterSafeExit = await CloneSaveGuard.captureStableSlotArtifactSet({
       root: ROOT, appData: firstRuntime.appData, slot: args.slot, requireJson: true,
@@ -637,10 +638,13 @@ async function execute(args, admission) {
         runtimeIdentity: firstRuntime.identity, sessionEvidence: firstRuntime.sessionEvidence,
         cdpBinding: firstRuntime.cdpBinding, timeoutMs: args.evidenceTimeoutMs,
         pollMs: args.pollMs, stableSamples: 3 }), "SAFEEXIT_UI");
+    bundle.closedExit = LauncherObservation.captureClosedExit({ root: ROOT, archive: bundle.safeExitEvidence,
+      firstSnapshot: safeExitLog.snapshot, sessionEvidence: firstRuntime.sessionEvidence });
     safeExitCompleted = true;
 
     const restartRuntime = await restartGenericRuntime(ROOT, args,
       firstRuntime.preparation, firstRuntime.expectedIdentity, firstRuntime);
+    LauncherObservation.assertRestartAdmission(bundle.closedExit, restartRuntime.startBoundary, restartRuntime.ready);
     bundle.runtime.restart = {
       identity: restartRuntime.identity,
       identityVerified: true,
@@ -686,7 +690,11 @@ async function execute(args, admission) {
       detachedAt: new Date().toISOString(),
       journeyComplete: true,
     });
+    bundle.restartDisk = LauncherObservation.captureDiskSaveEvidence({ root: ROOT, slot: args.slot });
     const restartTerminalSnapshot = await restartRuntime.session.readTerminalLogSnapshot(2000);
+    LauncherObservation.verifyExitReadback({ archive: bundle.safeExitEvidence, firstSnapshot: safeExitLog.snapshot,
+      closed: bundle.closedExit, restartBoundary: restartRuntime.startBoundary, restartReady: restartRuntime.ready,
+      restartSnapshot: restartTerminalSnapshot, restartDisk: bundle.restartDisk });
     bundle.hostLog = { schema: "workbench-live-e2e.kshop.host-lifecycles.v1",
       lifecycles: [{ label: "first", sessionEvidence: firstRuntime.sessionEvidence,
         boundary: firstRuntime.startBoundary, terminalSnapshot: safeExitLog.snapshot },

@@ -8,6 +8,7 @@
         passed=0; failed=0;
         var levels:Array=[0,0,1,4,7,7,7,7,7,7,7,7,9,7,7,7,7,7,7,4,1,0,0,0];
         var ws:Object={enableDayNightCycle:true,pauseDayNightCycle:false,currentTime:2,currentFrame:0,hourFrames:100,dayNightLightLevels:levels,minLight:0,maxLight:9};
+        ws.isClockFrozen = org.flashNight.arki.weather.WeatherSystem.getInstance().isClockFrozen;
         check(Math.abs(org.flashNight.arki.weather.WorldLightingBridge.visualLight(ws,1)-1.03)<0.00001,"continuous without 0.1 quantization");
         check(ws.currentTime===2 && ws.currentFrame===0,"does not mutate clock");
         ws.pauseDayNightCycle=true;

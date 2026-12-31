@@ -81,12 +81,12 @@ $focusedRun = @{
         'org.flashNight.arki.item.InventoryPanelServiceTest'
     )
     ExpectedTracePatterns = @(
-        '(?m)^EquipmentTuningServiceTest Tests Passed: 136\r?$'
+        '(?m)^EquipmentTuningServiceTest Tests Passed: 139\r?$'
         '(?m)^EquipmentTuningServiceTest Tests Failed: 0\r?$'
-        '(?m)^InventoryPanelServiceTest Tests Passed: 198\r?$'
+        '(?m)^InventoryPanelServiceTest Tests Passed: 199\r?$'
         '(?m)^InventoryPanelServiceTest Tests Failed: 0\r?$'
     )
-    SuccessSummary = 'Equipment 136/136, Inventory 198/198'
+    SuccessSummary = 'Equipment 139/139, Inventory 199/199'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }

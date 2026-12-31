@@ -111,7 +111,7 @@ try {
     if (-not $FixtureFile) { $FixtureFile = Join-Path $PSScriptRoot 'WheelProbe.swf' }
     Copy-Input 'fixture' $FixtureFile $fixture
     $manifest.fixtureContentSha256 = Get-RebuildDigest $fixture
-    if ($manifest.fixtureContentSha256 -cne 'bb35bf33330cb8380402b2348abaf740b3a57df3bfc12be626763e563beb8ff6') {
+    if ($manifest.fixtureContentSha256 -cne '7cc12e5fb21a92c7ddc28cb920bfe3ad32e7aa9418929fb953968f46a8e62710') {
         throw 'Fixture movie content differs from the qualified build.'
     }
     Copy-Input 'player' (Join-Path $base 'Adobe Flash Player 20.exe') $exe
@@ -157,6 +157,7 @@ try {
     $checks.complete = ($rows[0] -ceq 'WHEEL_PROBE candidate begin' -and $rows[-1] -ceq 'WHEEL_PROBE candidate complete')
     $checks.clockSurvives = Has-Tokens (Get-Row 'authored-3-tick3') @('clock=_level0._cdWheel','65533=注释框','frameFn=function')
     $canvas = Get-Row initial
+    $checks.initialCadence = Has-Tokens $canvas @('shots=1','lock=true','semiShots=1')
     # Two clips created in the same millisecond may share an AVM1 target name.
     # Under the same parent, their numeric depths and distinct blend modes are unambiguous.
     $plane = [regex]::Match($canvas, 'ordinaryDepth=(\d+) additiveDepth=(\d+) ')
@@ -165,9 +166,9 @@ try {
     $checks.heldSemiFiresOnce = Has-Tokens (Get-Row semi-held-t5) @('shots=1')
     $checks.firstSemiRepress = Has-Tokens (Get-Row semi-retap-t15) @('shots=2')
     $checks.secondSemiRepress = Has-Tokens (Get-Row semi-retap-t23) @('shots=3')
-    $checks.debouncedSaveCallback = (Has-Tokens (Get-Row debounce-start) @('accepted=true')) -and (Has-Tokens (Get-Row semi-retap-t15) @('callback=1')) -and (Has-Tokens (Get-Row semi-retap-t23) @('callback=1'))
-    $checks.autoRelease = Has-Tokens (Get-Row 'measure t=16') @('shots=6','lock=false','shooting=false','heldTask=undefined')
-    $checks.autoRepress = Has-Tokens (Get-Row 'measure t=24') @('shots=11')
+    $checks.debouncedSaveCallback = (Has-Tokens (Get-Row debounce-start) @('accepted=true')) -and (Has-Tokens (Get-Row semi-retap-t15) @('callback=1')) -and (Has-Tokens (Get-Row semi-retap-t23) @('callback=1','after300=true','pending=false'))
+    $checks.autoRelease = Has-Tokens (Get-Row 'measure t=16') @('gameFrame=16','shots=6','lock=false','shooting=false','heldTask=undefined')
+    $checks.autoRepress = Has-Tokens (Get-Row 'measure t=24') @('gameFrame=24','shots=11')
     $checks.trailsHiddenAndCleared = Has-Tokens (Get-Row 'measure t=24') @('normal.visible=false','add.visible=false','normal.bounds=0','add.bounds=0','normal.cycle=5','add.cycle=3')
     $checks.wheelTasks = Has-Tokens (Get-Row 'measure t=24') @('plain=1','repeats=3','sameDriver=true')
     $failed = @($checks.GetEnumerator() | Where-Object { -not $_.Value } | ForEach-Object { $_.Key })

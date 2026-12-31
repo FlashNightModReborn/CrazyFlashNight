@@ -24,7 +24,8 @@ class org.flashNight.arki.ui.SleepPanelService {
     }
 
     public static function openPanel():Boolean {
-        if (typeof _root.server.sendSocketMessage != "function" || _root.gameworld == undefined) return false;
+        if (typeof _root.server.sendSocketMessage != "function" || _root.gameworld == undefined
+                || (_active != null && _active.phase == "saving")) return false;
         retireActive();
         var weather:WeatherSystem = WeatherSystem.getInstance();
         var time:Number = weather.getCurrentTime();
@@ -36,7 +37,7 @@ class org.flashNight.arki.ui.SleepPanelService {
         var bed:String = scene == "地图-大学宿舍" ? "university" : (progress > 19 ? "deluxe" : "normal");
         _active = {
             token:"sleep." + getTimer() + "." + (++_sequence), phase:"editing",
-            currentMinutes:Math.floor(time * 60) % 1440, targetMinutes:Math.floor(time * 60) % 1440,
+            currentMinutes:WeatherSystem.minuteOfDay(time), targetMinutes:WeatherSystem.minuteOfDay(time),
             owner:owner, slot:String(_root.savePath), scene:scene,
             cycleEnabled:weather.enableDayNightCycle === true, cyclePaused:weather.isClockFrozen(),
             mode:prefMode(weather), modeChanged:false, modeSaved:false,
@@ -56,8 +57,11 @@ class org.flashNight.arki.ui.SleepPanelService {
 
     public static function handle(command:String, params:Object):Void {
         var response:Object = execute(command, params);
+        if (response != null) send(response, Number(params.callId));
+    }
+    private static function send(response:Object, id:Number):Void {
         response.task = "sleep_response";
-        response.callId = Number(params.callId);
+        response.callId = id;
         if (_json == undefined) _json = new LiteJSON();
         if (typeof _root.server.sendSocketMessage == "function") _root.server.sendSocketMessage(_json.stringifySafe(response));
     }
@@ -75,6 +79,7 @@ class org.flashNight.arki.ui.SleepPanelService {
         if (command == "commit" && params.mode !== undefined && !validMode(params.mode)) return fail(command, token, "invalid_payload");
         if (record.phase == "editing" && !sameContext(record)) { record.phase = "expired"; record.reason = "context_changed"; }
         if (command == "snapshot" && record !== _active) return fail(command, token, "stale_token");
+        if (record.phase == "saving") return fail(command, token, "save_pending");
         if (command != "commit") return project(record, command);
         if (record.phase == "applied") {
             var replayMode:String = params.mode !== undefined ? String(params.mode) : record.mode;
@@ -92,8 +97,9 @@ class org.flashNight.arki.ui.SleepPanelService {
                 && (typeof frameCount != "number" || isNaN(frameCount) || !isFinite(frameCount)))
             return fail(command, token, "clock_unavailable");
         var manager:SaveManager = SaveManager.getInstance();
-        if (modeChanged && !canWriteMode(manager)) return fail(command, token, "settings_unavailable");
-        var modeSaved:Boolean = false;
+        // 同模式睡眠也写入游戏时钟；旧快照不能确认这次选择。
+        if (!canWriteMode(manager) || !SaveManager.markDirtyForOwner(_root.存档系统))
+            return fail(command, token, "settings_unavailable");
         var targetChanged:Boolean = requestedMode != "always_day" && params.targetMinutes !== record.currentMinutes;
         if (modeChanged) {
             var nextEnable:Boolean = requestedMode != "always_day";
@@ -111,11 +117,6 @@ class org.flashNight.arki.ui.SleepPanelService {
                     return fail(command, token, "clock_unavailable");
                 }
             }
-            if (manager.settingsProtocolV2()) manager.captureSettingsAuthority();
-            if (manager.settingsProtocolV2() || typeof _root.存档系统.flushDurableNow == "function") {
-                try { modeSaved = manager.flushDurableNow("settings.apply") === true; }
-                catch (saveError) { modeSaved = false; }
-            }
         } else {
             if (!weather.setSleepTime(params.targetMinutes)) return fail(command, token, "clock_unavailable");
         }
@@ -125,11 +126,31 @@ class org.flashNight.arki.ui.SleepPanelService {
         record.cyclePaused = weather.isClockFrozen();
         record.mode = requestedMode;
         record.modeChanged = modeChanged;
-        record.modeSaved = modeSaved;
-        record.phase = "applied";
+        record.modeSaved = false;
+        record.phase = modeChanged ? "saving" : "applied";
         record.owner = null;
-        announceWake(weather, params.targetMinutes, requestedMode, modeChanged, modeSaved, targetChanged);
+        if (modeChanged) {
+            var context:Object = {record:record, callId:params.callId, targetChanged:targetChanged};
+            var accepted:String = manager.checkpoint("settings.apply", {kind:"settings",
+                operationId:token, attempt:1, context:context, settle:finishSleep, done:notifySleep,
+                patch:'{"mode":"' + requestedMode + '","targetMinutes":' + params.targetMinutes + '}'});
+            if (accepted == "pending") return null;
+            finishSleep("not_committed", context);
+        }
+        announceWake(weather, params.targetMinutes, requestedMode, modeChanged, false, targetChanged);
         return project(record, command);
+    }
+    private static function finishSleep(status:String, context:Object):Boolean {
+        context.record.modeSaved = status == "confirmed";
+        context.record.phase = "applied";
+        return true;
+    }
+    private static function notifySleep(status:String, proof:Object, context:Object):Void {
+        var record:Object = context.record;
+        if (!proof.replyLive || context.callId == undefined) return;
+        send(project(record, "commit"), Number(context.callId));
+        if (_active === record) announceWake(WeatherSystem.getInstance(), record.targetMinutes,
+            record.mode, true, record.modeSaved, context.targetChanged);
     }
 
     private static function sameContext(record:Object):Boolean {
@@ -190,17 +211,10 @@ class org.flashNight.arki.ui.SleepPanelService {
     }
     /** 床上改模式写前门禁：设置权威锁定、未知、预览中或存在未落盘设置变更时拒绝。 */
     private static function canWriteMode(manager:SaveManager):Boolean {
-        if (manager == undefined) return false;
-        if (manager.settingsProtocolV2()) {
-            if (_root.允许存档 !== true || !manager.canBeginSettingsWrite()) return false;
-            var authority:SettingsAuthority = manager.getSettingsAuthority();
-            if (authority == null || authority.isUnknown() || authority.hasHostHold() || authority.hasPreview()) return false;
-            var pendingOp:Object = authority.operation();
-            if (pendingOp != null && pendingOp.applyState == "applied" && pendingOp.durable !== true) return false;
-            return true;
-        }
-        if (_root.存档系统 != undefined) return _root.允许存档 === true && manager.canBeginSettingsWrite();
-        return true;
+        if (manager == null || _root.允许存档 !== true || !manager.canBeginSettingsWrite()) return false;
+        var authority:SettingsAuthority = manager.getSettingsAuthority();
+        return authority != null && !authority.isUnknown() && !authority.hasHostHold()
+            && !authority.hasPreview() && !authority.requiresSave();
     }
     private static function round2(value:Number):Number {
         return isNaN(value) ? 0 : Math.round(value * 100) / 100;

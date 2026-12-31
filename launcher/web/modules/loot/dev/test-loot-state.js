@@ -1181,7 +1181,7 @@ test('reward response loss reconciles by the same root query and never replays t
     wire.respond(2,rewardRoot(active(2,[slot(0)]),rootId,
         'committed','all_applied'));
 
-    assert.strictEqual(model.debugState().phase,'active');
+    assert.strictEqual(model.debugState().phase,'write_pending');
     assert.strictEqual(wire.calls.filter(call=>call.cmd==='claim').length,1);
     assert.strictEqual(wire.calls.filter(call=>call.cmd==='query').length,2);
     assert.strictEqual(wire.calls[3].fields.rootOperationId,rootId);
@@ -1189,6 +1189,7 @@ test('reward response loss reconciles by the same root query and never replays t
     wire.respond(3,rewardRoot(active(2,[slot(0)]),rootId,
         'committed','all_applied'));
     assert.strictEqual(model.debugState().rewardRoot.recoveryRequired,false);
+    assert.strictEqual(model.debugState().phase, 'active');
 });
 
 test('reward partial capacity commit survives lease rotation and presents organizer', () => {
@@ -1219,12 +1220,10 @@ test('reward partial capacity commit survives lease rotation and presents organi
     wire.respond(1,partial);
     const state=model.debugState();
     assert.strictEqual(settled,true);
-    assert.strictEqual(state.phase,'active');
+    assert.strictEqual(state.phase,'write_pending');
     assert.strictEqual(state.remainingCount,2);
     assert.strictEqual(state.blockReason,'target_full');
     assert.strictEqual(state.rewardRoot.exact.resultKind,'partial_applied');
-    assert.strictEqual(LootView.commitPresentation(
-        state,false,false,false,true,true).label,'整理背包');
     assert.strictEqual(wire.calls[2].fields.acknowledgeTerminalRootOperationId,rootId);
     wire.respond(2,rewardRoot(active(2,after,{lastAppliedOperationId:rootId}),rootId,
         'committed','partial_applied',{
@@ -1237,6 +1236,9 @@ test('reward partial capacity commit survives lease rotation and presents organi
             stopReason:'capacity_limited'
         }));
     assert.strictEqual(model.debugState().blockReason,'target_full');
+    assert.strictEqual(model.debugState().phase, 'active');
+    assert.strictEqual(LootView.commitPresentation(
+        model.debugState(),false,false,false,true,true).label,'整理背包');
     assert.strictEqual(model.debugState().rewardRoot.recoveryRequired,false);
 });
 
@@ -1308,9 +1310,11 @@ test('reward recovery-only discovery queries the exact root before any write', (
     assert.strictEqual(wire.calls.filter(call=>call.cmd==='claim'||call.cmd==='claimBatch').length,0);
     wire.respond(1,rewardRoot(active(2,[slot(0)]),'reward.recovery.pending',
         'committed','all_applied'));
-    assert.strictEqual(model.debugState().phase,'active');
+    assert.strictEqual(model.debugState().phase,'write_pending');
     assert.strictEqual(wire.calls[2].fields.acknowledgeTerminalRootOperationId,
         'reward.recovery.pending');
+    wire.respond(2,rewardRoot(active(2,[slot(0)]),'reward.recovery.pending','committed','all_applied'));
+    assert.strictEqual(model.debugState().phase,'active');
 });
 
 test('reward pending root never applies a mixed asset projection', () => {
@@ -1330,8 +1334,10 @@ test('reward pending root never applies a mixed asset projection', () => {
     assert(model.query());
     wire.respond(2,rewardRoot(active(2,[slot(0)]),'reward.mixed.pending',
         'committed','all_applied'));
-    assert.strictEqual(model.debugState().phase,'active');
+    assert.strictEqual(model.debugState().phase,'write_pending');
     assert.strictEqual(model.projection().authorityRevision,2);
+    wire.respond(3,rewardRoot(active(2,[slot(0)]),'reward.mixed.pending','committed','all_applied'));
+    assert.strictEqual(model.debugState().phase,'active');
 });
 
 test('runtime exact-key and command allowlists ignore prototype properties', () => {
@@ -1584,15 +1590,18 @@ function slicedRewardFixture(command) {
     assert.deepStrictEqual(f.wire.calls[2].fields,{rootOperationId:f.rootId});
     f.wire.respond(2,f.finish());
     assert.deepStrictEqual(f.settled,[true]);
-    assert.strictEqual(f.model.debugState().phase,'active');
+    assert.strictEqual(f.model.debugState().phase,'write_pending');
     assert.strictEqual(f.timers.size,0);
     assert.strictEqual(f.wire.calls.filter(c=>c.cmd===command).length,1);
     assert.strictEqual(f.wire.calls[3].fields.acknowledgeTerminalRootOperationId,f.rootId);
+    f.wire.respond(3,f.finish());
+    assert.strictEqual(f.model.debugState().phase,'active');
+    assert.strictEqual(f.model.debugState().rewardRoot.recoveryRequired,false);
 }));
 
 test('healthy continuation has a bounded no-progress fallback',()=>{
     const f=slicedRewardFixture(); f.wire.respond(1,f.pending(1));
-    for(let i=0;i<3;i++) { f.next(); f.wire.respond(2+i,f.pending(1)); }
+    for(let i=0;i<8;i++) { f.next(); f.wire.respond(2+i,f.pending(1)); }
     assert.strictEqual(f.model.debugState().phase,'reconcile_required');
     assert.strictEqual(f.timers.size,0);
     assert.deepStrictEqual(f.settled,[false]);
@@ -1646,6 +1655,53 @@ test('regressing root progress stops continuation without publishing a projectio
     assert.strictEqual(f.timers.size,0);
     assert.deepStrictEqual(f.model.projection(),before);
     assert.deepStrictEqual(f.settled,[false]);
+});
+
+test('terminal ACK only releases a matching receipt after its own asynchronous confirmation',()=>{
+    const f=slicedRewardFixture();
+    f.wire.respond(1,f.finish());
+    assert.strictEqual(f.model.debugState().phase,'write_pending');
+    f.wire.respond(2,Object.assign(f.pending(0),{success:true}));
+    assert.strictEqual(f.model.debugState().rewardRoot.recoveryRequired,true);
+    assert.strictEqual(f.model.claimBatch(f.model.projection().loot.slots),false);
+    f.next();
+    assert.deepStrictEqual(f.wire.calls[3].fields,
+        {rootOperationId:f.rootId,acknowledgeTerminalRootOperationId:f.rootId});
+    f.wire.respond(3,f.finish());
+    assert.strictEqual(f.model.debugState().phase,'active');
+    assert.strictEqual(f.model.debugState().rewardRoot.recoveryRequired,false);
+    assert.deepStrictEqual(f.settled,[true]);
+    assert.strictEqual(f.wire.calls.filter(c=>c.cmd==='claimBatch').length,1);
+});
+
+test('failed or foreign terminal ACK leaves recovery visible and never repeats the business write',()=>{
+    ['rejected','foreign','lost','mismatched'].forEach(reason=>{
+        const f=slicedRewardFixture();
+        f.wire.respond(1,f.finish());
+        const reply = reason==='rejected' ? Object.assign(f.pending(0,'commit_pending'),{success:true}) : f.finish();
+        if (reason==='foreign') reply.rootOperationId='another.root';
+        if (reason==='lost') reply.clientSynthetic=true;
+        if (reason==='mismatched') reply.result.appliedEntryIds[0]='alien';
+        f.wire.respond(2,reply);
+        assert.strictEqual(f.model.debugState().phase,'reconcile_required');
+        assert.strictEqual(f.timers.size,0);
+        assert.deepStrictEqual(f.settled,[true]);
+        assert(f.model.query());
+        f.wire.respond(3,f.finish());
+        f.wire.respond(4,f.finish());
+        assert.strictEqual(f.model.debugState().phase,'active');
+        assert.strictEqual(f.wire.calls.filter(c=>c.cmd==='claimBatch').length,1);
+    });
+});
+
+test('detaching a reward ACK timer stops further requests',()=>{
+    const f=slicedRewardFixture();
+    f.wire.respond(1,f.finish()); f.wire.respond(2,Object.assign(f.pending(0),{success:true}));
+    const late=[...f.timers.values()][0];
+    f.model.forceDetach();
+    assert.strictEqual(f.timers.size,0);
+    late.fn();
+    assert.strictEqual(f.wire.calls.length,3);
 });
 
 test('loot diagnostic envelope is a fixed bounded scalar shape', () => {

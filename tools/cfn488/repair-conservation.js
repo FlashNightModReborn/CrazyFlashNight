@@ -6,7 +6,7 @@ const crypto=require('node:crypto'),assert=require('node:assert/strict');
 const {stripTypeScriptTypes}=require('node:module');
 const {pathToFileURL}=require('node:url');
 const root=path.resolve(__dirname,'../..'),base='9ea2a04af6b508eedc337e793954f28b1d137cc8';
-const sourceDir='tools/cf7-save-repair/src',names=['repair','scan','layering','matcher','dict-loader','timestamp'];
+const sourceDir='tools/cf7-save-repair/src',names=['repair','scan','layering','matcher','dict-loader'];
 const dict={schemaVersion:1,generated:{at:'2026-12-19T00:00:00Z'},items:['黑色功夫装'],mods:[],enemies:[],hairstyles:[],skills:[],taskChains:[],stages:[]};
 const results=[],sources=[];
 function fixture(){return {version:'3.0',lastSaved:'2026-12-19 00:00:00',
@@ -18,7 +18,7 @@ async function main(){
     const temporary=fs.mkdtempSync(path.join(os.tmpdir(),'cfn488-repair-'));
     async function load(kind){
         const dir=path.join(temporary,kind);fs.mkdirSync(dir);
-        for(const name of names){
+        for(const name of kind==='baseline'?[...names,'timestamp']:names){
             const relative=sourceDir+'/'+name+'.ts';
             const bytes=kind==='baseline'?cp.execFileSync('git',['show',base+':'+relative],{cwd:root}):fs.readFileSync(path.join(root,relative));
             if(kind==='candidate') sources.push({path:relative,sha256:crypto.createHash('sha256').update(bytes).digest('hex')});
@@ -41,7 +41,7 @@ async function main(){
             const plan=candidate.planRepair(data,dict);assert.equal(plan.manualRequired,1);
             assert.equal(plan.decisions[0].action.kind,'manual_required');
             const result=candidate.applyRepair(data,plan);assert.equal(result.applied,0);assert.equal(result.skippedManual,1);
-            assert.equal(result.bumpedLastSaved,null);assert.equal(JSON.stringify(data[0]),before);assert.equal(data[0].length,14);
+            assert.equal(data.lastSaved,'2026-12-19 00:00:00');assert.equal(JSON.stringify(data[0]),before);assert.equal(data[0].length,14);
         });
         check('nested_keys_and_equipment_still_repair_without_growth_change',()=>{
             const data=fixture();data[0][10]=[['上�','上�',87]];data.inventory.装备栏.上装装备.name='黑色�夫装';
@@ -49,6 +49,7 @@ async function main(){
             const plan=candidate.planRepair(data,dict);assert.equal(plan.manualRequired,0);candidate.applyRepair(data,plan);
             assert.deepEqual([data[0][3],data[0][4],data[0][6],data[0][8]],[40,40000000,123,40000]);
             assert.equal(data[0].length,14);assert.deepEqual(data[0][10],[['','',87]]);
+            assert.equal(data.lastSaved,'2026-12-19 00:00:00');
             assert.equal(data.inventory.装备栏.上装装备.name,'黑色功夫装');
             assert.deepEqual(data.others.物品来源缓存.discoveredEnemies,['unbroken']);
         });

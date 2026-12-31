@@ -710,8 +710,7 @@ class org.flashNight.arki.item.ProcurementPlanService {
         if (_root._saveExt == undefined || _root._saveExt == null) _root._saveExt = {};
         _root._saveExt.procurementPlans = store;
         if (_root.存档系统 != undefined) {
-            _root.存档系统.dirtyMark = true;
-            if (typeof _root.存档系统.markDirty == "function") _root.存档系统.markDirty();
+            org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
         }
     }
 

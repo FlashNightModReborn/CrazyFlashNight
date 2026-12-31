@@ -49,6 +49,8 @@ namespace CF7Launcher.Tests.Guardian
             Assert.Equal(Path.Combine(roaming, "Macromedia", "Flash Player", "#SharedObjects"),
                 snapshot.Value<string>("sharedObjectsRoot"));
             Assert.NotNull(snapshot["storageAvailableBytes"]);
+            Assert.Null(snapshot["localStorageQuota"]);
+            Assert.False(Directory.Exists(Path.Combine(roaming, "Macromedia")));
         }
 
         [Theory]

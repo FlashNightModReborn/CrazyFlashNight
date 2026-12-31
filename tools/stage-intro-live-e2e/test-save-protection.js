@@ -3,15 +3,41 @@ const assert=require('assert/strict'),path=require('path');
 const {verifyPilotSaveUniverse,verifyRuntimeSlot}=require('./run-candidate');
 const {canonicalJson,sha256Text}=require('../workbench-live-e2e/kshop/common');
 const slot='bookrun_0123456789abcdef01234567';
-const entry=(name,sha='a')=>({kind:'json',locator:'root:saves/'+name+'.json',sha256:sha.repeat(64),bytes:10,regularFile:true,exactRealPath:true});
+const entry=(name,sha='a')=>({kind:'json',locator:'root:saves/slots-v1/'+name+'.json',sha256:sha.repeat(64),bytes:10,regularFile:true,exactRealPath:true});
 function universe(artifacts){
-    const payload={schema:'workbench-live-e2e.kshop.save-universe.v1',root:path.resolve(__dirname,'../..'),appDataRoot:path.resolve(__dirname),excludedTargetSlot:'cf7_agent_intro_prologue_1107',artifacts:artifacts.slice().sort((a,b)=>a.locator.localeCompare(b.locator))};
+    const payload={schema:'workbench-live-e2e.kshop.save-universe.v2',root:path.resolve(__dirname,'../..'),appDataRoot:path.resolve(__dirname),excludedTargetSlot:'cf7_agent_intro_prologue_1107',artifacts:artifacts.slice().sort((a,b)=>a.locator.localeCompare(b.locator))};
     return {...payload,capturedAt:new Date().toISOString(),setSha256:sha256Text(canonicalJson(payload))};
 }
 const before=universe([entry('real')]);
-assert.equal(verifyPilotSaveUniverse(before,universe([entry('real'),entry(slot)]),slot).artifactCount,1);
-assert.throws(()=>verifyPilotSaveUniverse(before,universe([entry('real','b'),entry(slot)]),slot),/non-target/);
-assert.throws(()=>verifyPilotSaveUniverse(before,universe([entry('real'),entry(slot),entry('foreign')]),slot),/non-target/);
+const verified=(...slots)=>({ok:true,allowedCreated:slots.map(slot=>({
+    slot,exactOrigin:before.excludedTargetSlot,path:path.join(before.root,'saves','slots-v1',slot+'.json'),sha256:'a'.repeat(64)
+}))});
+assert.throws(()=>verifyPilotSaveUniverse(before,universe([entry('real'),entry(slot)]),slot),/verified child/);
+assert.throws(()=>verifyPilotSaveUniverse(before,universe([entry('real'),entry(slot,'c')]),slot,verified(slot)),{code:'save_universe_collateral_changed'});
+for(const relative of [slot+'.tombstone','.history/'+slot+'/receipt.json','book-checkpoints/'+slot+'/A01.ckpt']) {
+    const extra={...entry(slot),kind:'save',locator:'root:saves/slots-v1/'+relative};
+    const evidence=verified(slot);
+    const after=universe([entry('real'),extra]);
+    assert.throws(()=>verifyPilotSaveUniverse(before,after,slot,evidence),{code:'save_universe_collateral_changed'});
+    evidence.allowedCreated.push({...evidence.allowedCreated[0],path:path.join(before.root,'saves','slots-v1',relative)});
+    assert.equal(verifyPilotSaveUniverse(before,after,slot,evidence).affiliatedNewArtifacts.length,1);
+    assert.throws(()=>verifyPilotSaveUniverse(after,after,slot,evidence),/existed before/);
+    evidence.allowedCreated[1].sha256='b'.repeat(64);
+    assert.throws(()=>verifyPilotSaveUniverse(before,after,slot,evidence),{code:'save_universe_collateral_changed'});
+}
+// A matching filename, digest and even a forged exemption cannot admit a legacy path.
+for(const relative of [slot+'.json',slot+'.tombstone','.history/'+slot+'/receipt.json','book-checkpoints/'+slot+'/A01.ckpt']) {
+    const old={...entry(slot),kind:relative===slot+'.json'?'json':'save',locator:'root:saves/'+relative};
+    const inventory=universe([entry('real'),old]), evidence=verified(slot);
+    evidence.allowedCreated[0].path=path.join(before.root,'saves',relative);
+    assert.throws(()=>verifyPilotSaveUniverse(before,inventory,slot,evidence),{code:'save_universe_collateral_changed'});
+    assert.throws(()=>verifyPilotSaveUniverse(inventory,inventory,slot,evidence),/existed before/);
+}
+const sol={...entry(slot),kind:'sol',locator:'appdata:objects/'+slot+'.sol'};
+assert.throws(()=>verifyPilotSaveUniverse(before,universe([entry('real'),sol]),slot,verified(slot)),{code:'save_universe_collateral_changed'});
+assert.equal(verifyPilotSaveUniverse(before,universe([entry('real'),entry(slot)]),slot,verified(slot)).artifactCount,1);
+assert.throws(()=>verifyPilotSaveUniverse(before,universe([entry('real','b'),entry(slot)]),slot,verified(slot)),{code:'save_universe_collateral_changed'});
+assert.throws(()=>verifyPilotSaveUniverse(before,universe([entry('real'),entry(slot),entry('foreign')]),slot,verified(slot)),{code:'save_universe_collateral_changed'});
 assert.throws(()=>verifyPilotSaveUniverse(universe([entry('real'),entry(slot)]),universe([entry('real'),entry(slot)]),slot),/existed before/);
 const corrupted=universe([entry('real'),entry(slot)]);corrupted.artifacts[0].bytes++;
 assert.throws(()=>verifyPilotSaveUniverse(before,corrupted,slot),/digest changed/);
@@ -34,7 +60,7 @@ assert.throws(()=>verifyRuntimeSlot({saveRuntime:{loaded:false,savePath:'cf7_age
 console.log('Runtime observation/shutdown refuses a foreign or unloaded save slot.');
 const second='bookrun_abcdef0123456789abcdef01';
 const twoSlots=[slot,second];
-assert.equal(verifyPilotSaveUniverse(before,universe([entry('real'),entry(slot),entry(second)]),twoSlots).artifactCount,1);
+assert.equal(verifyPilotSaveUniverse(before,universe([entry('real'),entry(slot),entry(second)]),twoSlots,verified(...twoSlots)).artifactCount,1);
 assert.throws(()=>verifyPilotSaveUniverse(before,universe([entry('real'),entry(slot)]),[slot,slot]),/Malformed/);
 assert.throws(()=>verifyPilotSaveUniverse(before,universe([entry('real'),entry(slot)]),[slot,'real']),/Malformed/);
 assert.throws(()=>verifyPilotSaveUniverse(universe([entry('real'),entry(second)]),universe([entry('real'),entry(slot),entry(second)]),twoSlots),/existed before/);
@@ -42,6 +68,7 @@ assert.equal(verifyRuntimeSlot({saveRuntime:{loaded:true,savePath:second}},'cf7_
 assert.throws(()=>verifyRuntimeSlot({saveRuntime:{loaded:true,savePath:'bookrun_111111111111111111111111'}},'cf7_agent_fixture',twoSlots),/outside/);
 const parse=require('./run-candidate').parse;
 const baseArgs=['--execute-isolated-candidate','--allow-clone-book-writes','--candidate-root',root,'--expected-asloader-sha256',loaderHash,'--seed-slot','cf7_agent_fixture'];
+assert.notEqual(parse(baseArgs).slot,parse(baseArgs).slot);
 assert.equal(parse([...baseArgs,'--book-target','cf6-sting.type61']).routeId,'type61');
 assert.throws(()=>parse([...baseArgs,'--book-target','__proto__']),/reviewed/);
 console.log('Bounded reentry inventory rejects duplicate, existing and foreign slots; route selection remains closed.');

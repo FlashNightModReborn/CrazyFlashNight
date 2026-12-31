@@ -36,15 +36,12 @@
   var fontPackProgressBox = document.getElementById('welcome-fontpack-progress');
   var fontPackBarFill = document.getElementById('welcome-fontpack-bar-fill');
   var fontPackBytesEl = document.getElementById('welcome-fontpack-bytes');
-  var storageAlertEl = document.getElementById('welcome-storage-alert');
-  var storageAlertTitleEl = document.getElementById('welcome-storage-title');
-  var storageAlertDetailEl = document.getElementById('welcome-storage-detail');
-  var storageAlertFixBtn = document.getElementById('welcome-storage-fix');
 
   // ── Phase D Step D12: launch-in-flight 本地状态 ──
   var _launchInFlight = false;
   function setLaunchInFlight(flag) {
     _launchInFlight = flag;
+    if (!flag) pendingStart = null;
     refreshBackendSwitch();
     if (flag) document.body.classList.add('launch-in-flight');
     else document.body.classList.remove('launch-in-flight');
@@ -92,7 +89,7 @@
     // Keep the visual limitation visible even while locked, switching or reporting an error.
     visualWarning.hidden = backend !== 'swf2es-0.1.75-visual';
     interpolationBox.hidden = backend === 'fp20';
-    var profile = trialLocked ? '试验槽 · 主片已锁定' : '角色进度互通 · SOL 独立';
+    var profile = trialLocked ? '试验槽 · 主片已锁定' : '两种渲染模式共用本机存档';
     if (backend !== 'fp20') profile += ' · 插帧关';
     var memory = trialLocked ? '' : rememberChoice ? ' · 预热或启动成功后记住选择' : ' · 仅本次';
     backendNote.textContent = busy ? '正在校验并重启…' : error || backendNotice || profile;
@@ -117,7 +114,6 @@
     trialLocked = msg.trialLocked === true;
     rememberChoice = msg.remember === true;
     backendNotice = typeof msg.notice === 'string' ? msg.notice : '';
-    setFlashStorageApplicable(backend === 'fp20');
     showBackendState(msg.busy, error);
     if (failed && window.BootstrapAlert) window.BootstrapAlert(error, {title:'主片切换未完成'});
   }
@@ -128,7 +124,7 @@
       var target = button.dataset.player, from = backend;
       var ok = await window.BootstrapConfirm('主片将从 ' + labels[from] + ' 切换至 ' + labels[target] + '。', {
         title:'切换主运行时并重启',
-        detail:'FP20 与 swf2es 角色进度互通 · SOL 独立。'
+        detail:'两种渲染模式共用本机存档。'
           + (rememberChoice ? '预热或启动成功后，本机将记住此项目的选择。' : '本次切换不会修改已记住的选择。')
           + (target === 'swf2es-0.1.75-visual' ? '直显仍在实验中，世界特效尚不完整。' : '')
           + '校验期间请勿重复启动。',
@@ -148,15 +144,12 @@
   var _replayMessages = {};
   var _renamePending = '';
   var _deletePending = '';
-  var _deleteRequestId, _deleteOp;
-  var _archiveRequestIds = false;
-  var _archiveFileDeletion = false;
+  var _deleteRequestId;
   var _archiveSequence = 0;
-  function nextArchiveRequestId() { return _archiveRequestIds ? ++_archiveSequence : undefined; }
+  function nextArchiveRequestId() { return ++_archiveSequence; }
   var saveManager = window.BootstrapSaveManager.create({
     primaryName: slotPrimaryName, displayName: slotDisplayName,
-    formatBytes: fmtBytes, run: runSlotAction, canDeleteFiles: function () { return _archiveFileDeletion; },
-    canCleanResidue: function () { return _archiveRequestIds; }
+    formatBytes: fmtBytes, run: runSlotAction
   });
 
   // Phase 2b: UserPrefs 字段, 初次 list_resp 前是未初始化占位 —
@@ -432,8 +425,8 @@
 
   function openCharacterCreate(mode, slotKey) {
     if (!window.BootstrapCharacterCreate) return false;
-    if (mode === 'rebuild' && window.BootstrapApp.getSlotMeta(slotKey)?.runtimeHandoffProtected === true) {
-      window.BootstrapAlert(window.BootstrapSaveManager.handoffNotice);
+    if (mode === 'rebuild' && !window.BootstrapApp.getSlotMeta(slotKey)?.saveToken) {
+      window.BootstrapAlert('无法核实当前角色。请刷新后重试。');
       return false;
     }
     createOrigin = activeView();
@@ -614,7 +607,7 @@
       .join('<span class="slot-meta-sep" aria-hidden="true">&middot;</span>');
     welcomeSlotTimeEl.title = exactTime ? ((s.lastPlayed ? '最近游玩 ' : '最近保存 ') + exactTime) : '';
     if (mode === 'fresh') {
-      welcomeSlotTimeEl.innerHTML = '<span class="slot-warn-tag">原数据将丢弃</span>'
+      welcomeSlotTimeEl.innerHTML = '<span class="slot-warn-tag">将备份并替换当前角色</span>'
         + (metaHtml ? '<span class="slot-meta-sep" aria-hidden="true">&middot;</span><span class="slot-meta-line">' + metaHtml + '</span>' : '');
     } else if (metaHtml) {
       welcomeSlotTimeEl.innerHTML = metaHtml;
@@ -715,7 +708,6 @@
   }
 
   function resetLoadingCopy() {
-    document.getElementById('recovery-notice').hidden = true;
     clearTimeout(loadingSlowTimer);
     loadingSlow.hidden = true;
     var preparing = !!_characterCreatePrepToken;
@@ -776,8 +768,7 @@
     } catch (e) {}
     // 立即 send 启动命令 + defer flags, 让视频播放与 Flash 加载并行。
     // 新建/重建已由独立建角协议接管，本路径只加载已有存档。
-    setLaunchInFlight(true);
-    send({ cmd: 'start_game', slot: slot.slot, deferReveal: true, requireFlashReveal: true });
+    if (!sendStart(slot.slot, true)) return;
     var fired = false;
     function onVideoDone(reason) {
       if (fired || !_introActive || skipBtn.onclick !== skipIntro) return;
@@ -897,51 +888,95 @@
     lastLaunchSlotMeta = slot || null;
     if (chkIntro.checked) { playIntroThenStart(slot); return; }
     showLoadingOverlay();
-    setLaunchInFlight(true);
-    send({cmd:'start_game', slot:slot.slot, requireFlashReveal:true});
+    sendStart(slot.slot, false);
   }
+
+  var pendingStart, pendingHistory, focusAfterRefresh;
+  function sendStart(slot, intro) {
+    var request = {cmd:'start_game', slot:slot, requestId:nextArchiveRequestId(), requireFlashReveal:true};
+    if (intro) request.deferReveal = true;
+    setLaunchInFlight(true);
+    pendingStart = request;
+    if (send(request)) return true;
+    setLaunchInFlight(false);
+    hideLaunchOverlay();
+    window.BootstrapAlert('无法联系启动器，未发送启动请求。');
+    return false;
+  }
+
   function saveNotice(text) { document.getElementById('save-notice').textContent = text; }
 
+  function reloadSlotList(slot, text) {
+    showSlots();
+    focusAfterRefresh = slot;
+    saveNotice(text);
+    if (!send({cmd:'list'})) {
+      focusAfterRefresh = null;
+      saveNotice('无法刷新，请重新打开存档库核对。');
+    }
+  }
+
+  function receiveStartRefusal(msg) {
+    if (!pendingStart || msg.slot !== pendingStart.slot || msg.requestId !== pendingStart.requestId
+        || msg.ok !== false) return;
+    setLaunchInFlight(false);
+    hideLaunchOverlay();
+    var text = msg.error === 'slot_not_found' ? '选中的角色已不在存档库，请重新选择。'
+      : msg.error === 'not_idle' ? '启动器尚未空闲，请稍后再选。'
+      : msg.error === 'flash_start_failed' ? '播放器无法启动，请查看诊断日志。'
+      : friendlyErrorSummary('save_recovery_required');
+    reloadSlotList(msg.slot, text);
+    window.BootstrapAlert(text, {title:'未能进入角色'});
+  }
+
+  // History is a slot operation. A prewarmed player may return to Idle before the
+  // archive replies, and that event says nothing about whether the edit succeeded.
   function requestRecovery(slot, selection) {
-    if (_launchInFlight || backendBusy) return;
-    lastLaunchSlotKey = slot;
-    lastLaunchSlotMeta = null;
-    lastLaunchTitle = selection ? '正在建立恢复副本' : '正在检查可用版本';
-    showLoadingOverlay();
-    setLaunchInFlight(true);
-    if (!send(Object.assign({cmd:'start_game', slot:slot, requireFlashReveal:true}, selection || {recoveryView:true}))) {
-      hideLaunchOverlay();
-      setLaunchInFlight(false);
+    if (_launchInFlight || backendBusy || pendingHistory) return;
+    var dialog = document.getElementById('save-recovery');
+    pendingHistory = Object.assign({cmd:selection ? 'history_restore' : 'history_list',
+      slot:slot, requestId:nextArchiveRequestId()}, selection);
+    document.getElementById('recovery-title').textContent = selection ? '正在恢复存档' : '正在检查可用版本';
+    document.getElementById('recovery-note').textContent = selection ? '请等待启动器确认写入结果。' : '';
+    document.getElementById('recovery-list').replaceChildren();
+    document.getElementById('recovery-continue').disabled = true;
+    var cancel = document.getElementById('recovery-cancel');
+    cancel.disabled = !!selection;
+    dialog.oncancel = function (e) {
+      if (cancel.disabled) { e.preventDefault(); return; }
+      pendingHistory = null;
+      showSlots();
+    };
+    cancel.onclick = function () { pendingHistory = null; dialog.close(); showSlots(); };
+    if (!dialog.open) dialog.showModal();
+    if (!send(pendingHistory)) {
+      pendingHistory = null;
+      dialog.close();
       window.BootstrapAlert('无法联系启动器，未发送恢复请求。');
     }
   }
 
   function receiveRecovery(msg) {
-    if (msg.applied === true) {
-      var notice = document.getElementById('recovery-notice');
-      notice.textContent = msg.reason === 'copy' ? '已建立独立副本，原角色保留' :
-        msg.reason === 'settings_confirmed' ? '已备份原件，按确认的设置恢复存档' :
-        '角色进度一致，已备份原件并修复交接记录';
-      notice.hidden = false;
-      lastLaunchSlotKey = msg.slot;
-      paintLoadingSignature(msg.slot);
+    var request = pendingHistory;
+    if (!request || request.slot !== msg.slot || request.requestId !== msg.requestId
+        || msg.cmd !== request.cmd + '_resp') return;
+    pendingHistory = null;
+    var dialog = document.getElementById('save-recovery');
+    if (request.cmd === 'history_restore' || msg.ok !== true || !Array.isArray(msg.versions) || !msg.ticket) {
+      dialog.close();
+      var confirmed = request.cmd === 'history_restore' && msg.ok === true && !!msg.saveToken;
+      reloadSlotList(msg.slot, confirmed ? '已恢复所选版本。请确认角色进度后进入。'
+        : '版本未获确认。请刷新列表并重新核对。');
       return;
     }
-    if (!Array.isArray(msg.versions) || typeof msg.ticket !== 'string') return;
-    hideLaunchOverlay();
-    setLaunchInFlight(false);
-    var dialog = document.getElementById('save-recovery');
     var list = document.getElementById('recovery-list');
     var next = document.getElementById('recovery-continue');
     var chosen = -1;
     next.disabled = true;
     list.replaceChildren();
-    document.getElementById('recovery-title').textContent = !msg.versions.length ? '没有通过校验的版本' :
-      msg.reason === 'history_only' ? '当前存档无法读取，请选择备份' :
-      msg.reason === 'one_copy' ? '上次交接未完成，仍有可用存档' :
-      msg.reason === 'browse' ? '查看存档版本' : '发现不同的角色进度';
+    document.getElementById('recovery-title').textContent = !msg.versions.length ? '没有通过校验的版本' : '查看存档版本';
     document.getElementById('recovery-note').textContent = msg.versions.length ?
-      '核对角色和进度后选择一个版本。启动器会保留原件，在独立槽位创建恢复副本。' :
+      '确认后，所选进度将替换当前进度。启动器会先备份当前版本。' :
       '原始文件仍保留。请从「关于与帮助」查看诊断信息，保留本地备份。';
     msg.versions.forEach(function (version, index) {
       var row = document.createElement('label');
@@ -965,32 +1000,22 @@
     next.onclick = function () {
       if (chosen < 0 || next.disabled || !dialog.open) return;
       next.disabled = true;
-      dialog.close('continue');
-      requestRecovery(msg.slot, {recoveryTicket:msg.ticket, recoveryVersion:chosen});
+      requestRecovery(msg.slot, {ticket:msg.ticket, version:chosen});
     };
-    document.getElementById('recovery-cancel').onclick = function () { dialog.close('cancel'); };
-    dialog.returnValue = '';
-    dialog.onclose = function () {
-      if (dialog.returnValue !== 'continue') { showSlots(); send({cmd:'list'}); }
-    };
-    if (!dialog.open) dialog.showModal();
   }
 
   var pendingUndo = null;
 
   function runSlotAction(action, s, catalogLabel) {
-    if ((action === 'delete' || action === 'rebuild' || action === 'reset') && s.runtimeHandoffProtected === true) {
-      saveNotice(window.BootstrapSaveManager.handoffNotice);
-      return;
-    }
     var isDeleted = window.BootstrapSaveManager.isDeleted;
     var name = isDeleted(s) && catalogLabel ? catalogLabel : slotDisplayName(s);
-    if (action === 'recovery' && s.runtimeRecovery && !isDeleted(s)) requestRecovery(s.slot);
+    if (action === 'recovery' && s.jsonHistory && !isDeleted(s)) requestRecovery(s.slot);
     if (action === 'start' && !isDeleted(s) && !s.corrupt && !_launchInFlight) {
       selectSlotAndReturn(s.slot, 'normal');
       launchSlot(s);
     }
-    if (action === 'repair' && s.corrupt && !isDeleted(s)) openModal('repair-card', {slot:s.slot, catalog:true});
+    if (action === 'repair' && s.corrupt && !isDeleted(s)) openModal('repair-card',
+      {slot:s.slot, catalog:!s.repairable});
     if (action === 'edit') openModal('archive-editor', {slot:s.slot, slotMeta:s});
     if (action === 'undo' && s.editUndoToken && !pendingUndo) {
       window.BootstrapConfirm('撤销“' + name + '”的上次编辑？', {archive:true, title:'撤销存档编辑', okText:'撤销编辑', detail:'恢复这个槽位在上次编辑前的副本。'}).then(function (ok) {
@@ -1007,67 +1032,60 @@
       var date = new Date().toISOString().slice(0, 10).replace(/-/g, '');
       send({cmd:'export', slot:s.slot, defaultName:name + '_' + date + '.json', forceRaw:!!(s.corrupt || s.inconsistent)});
     }
-    if (action === 'rebuild') {
-      window.BootstrapConfirm('使用“' + name + '”的位置建立新角色？', {
-        archive:true, title:'在原位置新建角色', danger:false, okText:'开始建角', detail:'新角色将从头开始。'
+    if (action === 'rebuild' && !s.inconsistent && s.saveToken && !s.corrupt) {
+      window.BootstrapConfirm('在“' + name + '”的槽位重新建角？', {
+        archive:true, title:'在原位置新建角色', danger:true, okText:'开始建角',
+        detail:s.tombstoned ? '会在已删除的槽位创建全新角色。取消建角会保留删除状态。' : '确认新角色后，启动器会先备份当前存档，再从头开始。'
       }).then(function (ok) {
         var current = window.BootstrapApp.getSlotMeta(s.slot);
-        if (ok && current && isDeleted(current)) openCharacterCreate('rebuild', s.slot);
-      });
-    }
-    if (action === 'delete' && !_deletePending) {
-      var cleanup = !!(s.inconsistent || s.cleanupPending) && _archiveRequestIds;
-      var label = cleanup ? '清理残留副本' : _archiveFileDeletion ? '删除存档' : '移出存档库';
-      var question = cleanup ? '清理“' + name + '”的残留副本？' : _archiveFileDeletion
-        ? '删除“' + name + '”？' : '将“' + name + '”移出存档库？';
-      var detail = cleanup ? '确认后将清理这份存档剩余的本地副本。'
-        : '角色将从存档库移除，进度无法恢复。如需保留，请先导出。';
-      if (!_archiveFileDeletion) detail = '此版本会清理启动器副本并阻止旧进度载入。清理 Flash 副本需要更新启动器。';
-      window.BootstrapConfirm(question, {
-        archive:true, title:label, danger:true, okText:label, detail:detail
-      }).then(function (ok) {
-        var current = window.BootstrapApp.getSlotMeta(s.slot);
-        if (ok && current?.runtimeHandoffProtected === true) {
-          saveNotice(window.BootstrapSaveManager.handoffNotice);
+        if (!ok) return;
+        if (!current || current.corrupt || current.inconsistent || !!current.tombstoned !== !!s.tombstoned || current.saveToken !== s.saveToken) {
+          saveNotice('存档版本已变化。请重新选择要替换的角色。');
           return;
         }
-        if (!ok || !current || _deletePending || (cleanup ? !(current.inconsistent || current.cleanupPending) || current.rebuildPending || current.rebuildInProgress : isDeleted(current))) return;
+        openCharacterCreate('rebuild', s.slot);
+      });
+    }
+    if (action === 'delete' && !_deletePending && s.saveToken && !isDeleted(s) && !s.corrupt) {
+      window.BootstrapConfirm('删除“' + name + '”？', {
+        archive:true, title:'删除存档', danger:true, okText:'删除存档',
+        detail:'删除后此角色将无法继续游戏。旧档和备份会保留。如需另存，请先导出。'
+      }).then(function (ok) {
+        var current = window.BootstrapApp.getSlotMeta(s.slot);
+        if (!ok || _deletePending) return;
+        if (!current || current.corrupt || isDeleted(current) || current.saveToken !== s.saveToken) {
+          saveNotice('存档版本已变化。请重新选择要删除的角色。');
+          return;
+        }
         _deletePending = s.slot;
-        _deleteOp = cleanup ? 'reset' : 'delete';
-        _deleteRequestId = nextArchiveRequestId();
+        _deleteRequestId = ++_archiveSequence;
         saveManager.setDeletePending(s.slot);
-        saveNotice((cleanup ? '正在清理“' : '正在删除“') + name + '”…');
-        var request = {cmd:_deleteOp, slot:s.slot, requestId:_deleteRequestId};
-        if (cleanup) { request.confirm = true; request.residueOnly = true; }
+        saveNotice('正在删除“' + name + '”…');
+        var request = {cmd:'delete', slot:s.slot, requestId:_deleteRequestId, saveToken:s.saveToken};
         if (!send(request)) finishDelete(false, '请求未能发送');
       });
     }
   }
 
-  function finishDelete(ok, error, warning) {
+  function finishDelete(ok, error) {
     var key = _deletePending;
-    var cleanup = _deleteOp === 'reset';
     _deletePending = '';
-    _deleteOp = _deleteRequestId = undefined;
+    _deleteRequestId = undefined;
     saveManager.setDeletePending('');
     if (ok) {
-      var pending = warning === 'shadow_cleanup_pending' || warning === 'slot_cleanup_pending';
-      // The exact delete receipt commits the tombstone; the following list reconciles the full entry.
       var meta = window.BootstrapApp.getSlotMeta(key);
       if (meta) {
         lastSlotsFromLauncher = lastSlotsFromLauncher.map(function (s) {
-          return s.slot === key ? Object.assign({}, s, {tombstoned:true, cleanupPending:pending, inconsistent:warning === 'shadow_cleanup_pending'}) : s;
+          return s.slot === key ? Object.assign({}, s, {tombstoned:true, inconsistent:false, saveToken:null}) : s;
         });
       }
       saveManager.update(orderedSlots(lastSlotsFromLauncher));
       renderWelcomeSlot();
-      saveNotice(pending ? '角色已移除，仍有副本待清理。请在“待处理”中检查后重试。'
-        : !_archiveFileDeletion ? '角色已移出存档库。更新启动器后可清理残留的 Flash 副本。'
-        : cleanup ? '残留副本已清理。' : '存档已删除。');
+      saveNotice('存档已删除。旧档和备份已保留。');
       playUiCue('playSuccess');
     } else {
-      saveNotice((cleanup ? '清理失败：' : '删除失败：') + (error === 'shadow_in_use'
-        ? '副本仍被占用，删除保护已保留。' : error || '请刷新后检查存档状态'));
+      saveNotice('删除失败。' + (error === 'save_review_required'
+        ? '请刷新后确认角色版本，并先完成书中结算。' : error || '请刷新后检查存档状态。'));
       playUiCue('playError');
     }
     send({cmd:'list'});
@@ -1082,14 +1100,14 @@
   var launchLabels = {
     Idle: '就绪', Spawning: '正在启动', WaitingConnect: '正在连接',
     WaitingHandshake: '正在连接', PrewarmHandshakeHeld: '准备就绪',
-    Embedding: '正在载入画面', RepairPending: '等待修复存档', WaitingGameReady: '正在连接游戏',
+    Embedding: '正在载入画面', WaitingGameReady: '正在连接游戏',
     Ready: '正在准备场景', Error: '启动失败', Resetting: '正在重置'
   };
   function friendlyErrorSummary(msg) {
     var raw = String(msg || '').trim();
     if (!raw) return '可重试或查看日志。';
-    if (raw === 'runtime_handoff_conflict')
-      return '存档交接已暂停。同一槽位两端各有进度，或上次写入尚未确认。两端数据均已保留，请查看启动日志，勿手动覆盖 SOL。';
+    if (raw === 'save_recovery_required')
+      return '暂时无法核实这个角色的存档。请保留原件，勿手动覆盖或删除。可到存档库查看可恢复版本，或先选择其他角色。';
     if (/timeout/i.test(raw)) return '游戏响应超时，可重试或查看日志。';
     if (/handshake/i.test(raw)) return '与游戏连接握手失败，可重试或查看日志。';
     if (/exit|crash|terminated/i.test(raw)) return '游戏进程意外退出，可重试或查看日志。';
@@ -1123,7 +1141,7 @@
       var span = node.querySelector('span');
       if (span) {
         span.textContent = errorSummary;
-        span.title = msg === 'runtime_handoff_conflict' ? errorSummary : msg || errorSummary;
+        span.title = msg === 'save_recovery_required' ? errorSummary : msg || errorSummary;
       }
     });
     stateBadge.className = 'state-badge';
@@ -1148,9 +1166,6 @@
 
     if (state === 'Idle') {
       setLaunchInFlight(false);
-      if (_flashStorageStatus && _flashStorageStatus.canModifyNow === false) {
-        requestFlashStorageStatus();
-      }
       // 只在 loading 相 (start_game 已发 + 正等 reveal) 才 hide overlay —
       // 视频相期间的 Idle 广播 (不会再出现了, 因为并行路径下 prewarm deadline 在 start_game
       // 发出后自动 cancel; 仍保留保险, 万一 launcher 异常回到 Idle 也能退出 overlay).
@@ -1163,13 +1178,19 @@
       // 注意: 视频相看到 Ready 是正常情况 (Flash 先 Ready 才发 reveal_ready, 视频还在播),
       // JS 不该动 overlay — 继续视频播放.
     } else if (state === 'Error') {
+      // A failed player teardown drops its queued offline edit.
+      if (pendingHistory) {
+        pendingHistory = null;
+        document.getElementById('save-recovery').close();
+        saveNotice('播放器未正常关闭，无法确认存档版本。');
+      }
       // 建角遮罩由 exact openRequestId 的 character_create_state/snapshot 收口；
       // 全局 Error 不得误关 cancel/reopen 后的新租约。
       if (!_characterCreatePrepToken) hideLaunchOverlay();
       // The one-line welcome banner may truncate the data-preservation warning.
-      if (!_characterCreatePrepToken && msg === 'runtime_handoff_conflict'
+      if (!_characterCreatePrepToken && msg === 'save_recovery_required'
           && prevState !== 'Error' && window.BootstrapAlert)
-        window.BootstrapAlert(errorSummary, {title:'存档交接已暂停'});
+        window.BootstrapAlert(errorSummary, {title:'存档需要核对'});
       // 错误后 welcome 再可见, 确认按钮 .retry 样式 + 顶栏重试按钮
     }
   }
@@ -1244,253 +1265,6 @@
     _fontPackQueried = true;
     if (fontPackIsSuppressed()) { fontPackHide(); return; }
     send({ cmd: 'fontpack_status' });
-  }
-
-  // ── Flash 本地存储配额状态（#local\settings.sol + #SharedObjects\*\localhost）──
-  var _flashStorageApplicable = true;
-  var _flashStorageStatus = null;
-  var _flashStorageBusy = false;
-  var _flashStorageLastSetResult = null;
-  var _flashStorageStatusReqId = null;
-  var _flashStorageLastSetReqId = 0;
-  var _flashStorageLegacyReadAccepted = false;
-  var _flashStorageNextReqId = 1;
-  var _flashStorageInFlightReqId = null;
-  var _flashStorageStatusTimer = null;
-  var _flashStorageSetTimer = null;
-  var _flashStorageStatusTimeoutMs = 10000;
-  var _flashStorageSetTimeoutMs = 15000;
-  var _flashStorageListeners = [];
-
-  function clearFlashStorageTimer(which) {
-    if (which === 'status') {
-      if (_flashStorageStatusTimer != null && typeof clearTimeout === 'function') clearTimeout(_flashStorageStatusTimer);
-      _flashStorageStatusTimer = null;
-    } else {
-      if (_flashStorageSetTimer != null && typeof clearTimeout === 'function') clearTimeout(_flashStorageSetTimer);
-      _flashStorageSetTimer = null;
-    }
-  }
-
-  function fmtStorageSize(bytes) {
-    var b = Number(bytes) || 0;
-    if (b < 1024) return b + ' B';
-    if (b < 1024 * 1024) return (b / 1024).toFixed(b < 10 * 1024 ? 1 : 0) + ' KB';
-    return (b / (1024 * 1024)).toFixed(1) + ' MB';
-  }
-
-  function fmtStorageLimit(status) {
-    if (!status || status.quotaKnown === false || typeof status.limitKb !== 'number') return '未知';
-    if (status.unlimited) return '无限制';
-    var kb = Number(status.limitKb);
-    if (!isFinite(kb) || kb <= 0) return '已禁用 (0 KB)';
-    if (kb >= 1024) return (kb / 1024 === Math.floor(kb / 1024) ? (kb / 1024) : (kb / 1024).toFixed(1)) + ' MB';
-    return Math.round(kb) + ' KB';
-  }
-
-  function formatFlashStorageError(code) {
-    if (!code) return '';
-    if (code === 'not_idle') return '游戏或建角正在运行，请先取消返回首页后再调整。';
-    if (code === 'invalid_limit') return '不支持的存储上限档位。';
-    if (String(code).indexOf('write_unconfirmed') >= 0) return '写入结果尚未确认；重新读取只反映当前配置，不代表上次调整成功。';
-    if (String(code).indexOf('readback_mismatch') >= 0 || String(code).indexOf('readback_failed') >= 0) return '写入后回读结果与目标不一致，未确认生效；请检查当前配额或诊断日志。';
-    if (String(code).indexOf('partial_write_failed') >= 0) return '本地配额已写入，全局标记更新未完成。';
-    if (String(code).indexOf('sol_parse_failed') >= 0 || code === 'global_domains_unsupported') return '现有 Flash 配置无法安全修改，已保留原文件。';
-    if (code === 'quota_unknown') return '暂时无法确认 Flash 配额，原文件保持不变，可重新读取。';
-    if (code === 'protocol_mismatch') return '存储查询回包缺少关联标识，请使用配套启动器重新打开。';
-    if (String(code).indexOf('write_failed') >= 0) return '无法写入 Flash 配置文件，请检查磁盘空间与权限。';
-    return '暂时无法确认 Flash 存储配置，请重新读取或检查诊断日志。';
-  }
-
-  // 仅由明确的开发主片状态改变适用性。配额读取失败不能证明当前是隔离存档。
-  function setFlashStorageApplicable(applicable) {
-    if (_flashStorageApplicable === applicable) return;
-    _flashStorageApplicable = applicable;
-    clearFlashStorageTimer('status');
-    clearFlashStorageTimer('set');
-    _flashStorageStatusReqId = _flashStorageInFlightReqId = null;
-    _flashStorageStatus = _flashStorageLastSetResult = null;
-    _flashStorageBusy = false;
-    renderWelcomeStorageAlert();
-    notifyFlashStorageListeners();
-    if (applicable) requestFlashStorageStatus();
-  }
-
-  function flashStorageSnapshot() {
-    return {
-      applicable: _flashStorageApplicable,
-      status: _flashStorageStatus,
-      busy: _flashStorageBusy,
-      error: _flashStorageStatus && _flashStorageStatus.error,
-      lastSetResult: _flashStorageLastSetResult
-    };
-  }
-
-  function notifyFlashStorageListeners() {
-    var snap = flashStorageSnapshot();
-    for (var i = 0; i < _flashStorageListeners.length; i++) {
-      try { _flashStorageListeners[i](snap); } catch (e) {}
-    }
-  }
-
-  function renderWelcomeStorageAlert() {
-    if (!storageAlertEl) return;
-    var st = _flashStorageStatus;
-    if (!_flashStorageApplicable || !st || (!st.needsAttention && (!_flashStorageLastSetResult || _flashStorageLastSetResult.ok))) {
-      storageAlertEl.hidden = true;
-      return;
-    }
-    var tone = (st.status === 'exceeded' || st.status === 'blocked') ? 'danger' : 'warn';
-    storageAlertEl.dataset.tone = tone;
-    var usedStr = fmtStorageSize(st.usedBytes);
-    var limitStr = fmtStorageLimit(st);
-    if (storageAlertTitleEl) {
-      storageAlertTitleEl.textContent = !st.quotaKnown ? 'Flash 本地存储配额未知'
-        : (st.status === 'blocked' ? 'Flash 本地存储已禁用'
-          : (st.status === 'exceeded' ? 'Flash 估算用量达到配置上限'
-            : (st.status === 'low_headroom' ? 'Flash 本地存储余量偏低' : 'Flash 本地存储提示')));
-    }
-    if (storageAlertDetailEl) {
-      if (!st.quotaKnown) {
-        storageAlertDetailEl.textContent = '估算用量 ' + usedStr + '，当前配额未确认；不据此判断已超限。'
-          + (_flashStorageLastSetResult && !_flashStorageLastSetResult.ok
-            ? '上次调整：' + formatFlashStorageError(_flashStorageLastSetResult.error) : '');
-      } else if (_flashStorageLastSetResult && !_flashStorageLastSetResult.ok) {
-        storageAlertDetailEl.textContent = '当前读取上限 ' + limitStr + '。上次调整：' + formatFlashStorageError(_flashStorageLastSetResult.error);
-      } else if (st.status === 'blocked') {
-        storageAlertDetailEl.textContent = '配置上限 0 KB；请调整后重启核对 Flash 保存结果。';
-      } else if (st.status === 'exceeded') {
-        storageAlertDetailEl.textContent = '估算用量 ' + usedStr + ' / 配置上限 ' + limitStr + '，建议调整后核对实际保存结果。';
-      } else {
-        storageAlertDetailEl.textContent = st.globalError
-          ? '本地配置上限 ' + limitStr + '；全局默认配额读取失败，原文件保持不变。'
-          : '估算用量 ' + usedStr + ' / 配置上限 ' + limitStr + '，可调整配额后核对实际保存结果。';
-      }
-    }
-    if (storageAlertFixBtn) {
-      var blockedByRun = st.canModifyNow === false;
-      storageAlertFixBtn.disabled = _flashStorageBusy || blockedByRun;
-      storageAlertFixBtn.textContent = _flashStorageBusy
-        ? '正在设置…'
-        : (blockedByRun ? '退出游戏后可设' : '设为无限制');
-    }
-    storageAlertEl.hidden = false;
-  }
-
-  function requestFlashStorageStatus() {
-    if (!_flashStorageApplicable || _flashStorageBusy || _flashStorageStatusReqId != null) return false;
-    var reqId = _flashStorageNextReqId++;
-    _flashStorageStatusReqId = reqId;
-    clearFlashStorageTimer('status');
-    if (typeof setTimeout === 'function') {
-      _flashStorageStatusTimer = setTimeout(function() {
-        if (_flashStorageStatusReqId !== reqId) return;
-        _flashStorageStatusReqId = null;
-        _flashStorageStatusTimer = null;
-        notifyFlashStorageListeners();
-      }, _flashStorageStatusTimeoutMs);
-    }
-    if (!send({ cmd: 'flash_storage_status', requestId: reqId })) {
-      clearFlashStorageTimer('status');
-      _flashStorageStatusReqId = null;
-      return false;
-    }
-    return true;
-  }
-
-  function setFlashStorageLimit(limitKb) {
-    if (!_flashStorageApplicable || _flashStorageBusy) return false;
-    var reqId = _flashStorageNextReqId++;
-    _flashStorageBusy = true;
-    _flashStorageInFlightReqId = reqId;
-    _flashStorageLastSetResult = null;
-    clearFlashStorageTimer('status');
-    clearFlashStorageTimer('set');
-    _flashStorageStatusReqId = null; // 写入开始后，先前只读采样不再可投影
-    _flashStorageLastSetReqId = reqId;
-    if (typeof setTimeout === 'function') {
-      _flashStorageSetTimer = setTimeout(function() {
-        if (!_flashStorageBusy || _flashStorageInFlightReqId !== reqId) return;
-        _flashStorageBusy = false;
-        _flashStorageInFlightReqId = null;
-        _flashStorageSetTimer = null;
-        // 超时后只释放忙态以允许只读重查，绝不自动重写或伪造成功。
-        _flashStorageLastSetResult = { ok: false, error: 'write_unconfirmed:timeout', writeState: 'unknown', requestId: reqId };
-        playUiCue('playError');
-        renderWelcomeStorageAlert();
-        notifyFlashStorageListeners();
-      }, _flashStorageSetTimeoutMs);
-    }
-    renderWelcomeStorageAlert();
-    notifyFlashStorageListeners();
-    if (!send({ cmd: 'flash_storage_set', limitKb: limitKb, requestId: reqId })) {
-      clearFlashStorageTimer('set');
-      _flashStorageBusy = false;
-      _flashStorageInFlightReqId = null;
-      _flashStorageLastSetResult = { ok: false, error: 'send_failed', writeState: 'not_started', requestId: reqId };
-      renderWelcomeStorageAlert();
-      notifyFlashStorageListeners();
-      return false;
-    }
-    return true;
-  }
-
-  function applyFlashStorageResponse(msg, isSet) {
-    if (!_flashStorageApplicable || !msg) return;
-    var reqId = typeof msg.requestId === 'number' ? msg.requestId : null;
-    if (isSet) {
-      if (_flashStorageInFlightReqId == null || reqId !== _flashStorageInFlightReqId) return;
-      clearFlashStorageTimer('set');
-      _flashStorageBusy = false;
-      _flashStorageInFlightReqId = null;
-      _flashStorageLastSetResult = {
-        ok: msg.ok === true, error: msg.error || null,
-        writeState: msg.writeState || (msg.ok ? 'completed' : 'unknown'), requestId: reqId
-      };
-      if (msg.ok === true) {
-        playUiCue('playConfirm');
-        channelEvent('Flash 存储上限 · ' + fmtStorageLimit(msg));
-      } else playUiCue('playError');
-    } else {
-      if (_flashStorageBusy || _flashStorageStatusReqId == null) return;
-      if (reqId == null) {
-        // 旧 Host 只允许一次无写入的初始观察。其无身份回包不能在新写入后覆盖状态。
-        if (_flashStorageLastSetReqId > 0 || _flashStorageLegacyReadAccepted) {
-          clearFlashStorageTimer('status');
-          _flashStorageStatusReqId = null;
-          return;
-        }
-        _flashStorageLegacyReadAccepted = true;
-      } else if (reqId !== _flashStorageStatusReqId) return;
-      clearFlashStorageTimer('status');
-      _flashStorageStatusReqId = null;
-    }
-    var known = typeof msg.limitKb === 'number' && isFinite(msg.limitKb)
-      && (msg.limitKb === -2 || msg.limitKb >= 0) && msg.quotaKnown !== false
-      && (msg.quotaKnown === true || msg.ok === true);
-    _flashStorageStatus = {
-      ok: known,
-      quotaKnown: known,
-      limitKb: known ? msg.limitKb : null,
-      unlimited: known && msg.unlimited === true && msg.limitKb === -2,
-      limitBytes: known && typeof msg.limitBytes === 'number' ? msg.limitBytes : null,
-      usedBytes: Number(msg.usedBytes) || 0,
-      usedFiles: Number(msg.usedFiles) || 0,
-      source: known ? (msg.source || 'flash_default') : 'unknown',
-      status: known ? (msg.status || 'ok') : 'unknown',
-      needsAttention: !known || msg.needsAttention === true,
-      canModifyNow: msg.canModifyNow !== false,
-      globalError: msg.globalError || null,
-      error: known ? null : (isSet ? 'quota_unknown' : (msg.error || 'quota_unknown'))
-    };
-    renderWelcomeStorageAlert();
-    notifyFlashStorageListeners();
-  }
-
-  if (storageAlertFixBtn) {
-    storageAlertFixBtn.onclick = function() {
-      setFlashStorageLimit(-2);
-    };
   }
 
   function applyFontPackStatus(msg) {
@@ -1679,7 +1453,8 @@
     logLine('tag-in', '← ' + JSON.stringify(msg));
 
     if (msg.cmd === 'state')            applyState(msg.state, msg.msg);
-    else if (msg.cmd === 'save_recovery') receiveRecovery(msg);
+    else if (msg.cmd === 'history_list_resp' || msg.cmd === 'history_restore_resp') receiveRecovery(msg);
+    else if (msg.cmd === 'start_game_resp') receiveStartRefusal(msg);
     else if (msg.cmd === 'dev_backend_status_resp') acceptBackendStatus(msg);
     else if (msg.cmd === 'fullscreen_state' && typeof msg.enabled === 'boolean') {
       hostFullscreen = msg.enabled;
@@ -1690,8 +1465,6 @@
         saveNotice('目录读取失败，可刷新重试。');
         return;
       }
-      if (msg.archiveRequestIds === true) _archiveRequestIds = true;
-      _archiveFileDeletion = msg.archiveFileDeletion === true;
       lastSlotsFromLauncher = msg.slots;
       channelEvent('目录同步 · ' + msg.slots.length + ' 个槽位');
       // Phase 2b: 接收 launcher 推的 UserPrefs
@@ -1707,11 +1480,11 @@
         Audio.setAmbientEnabled(_prefsAmbientEnabled);
       }
       saveManager.update(orderedSlots(lastSlotsFromLauncher));
+      if (focusAfterRefresh && activeView() === viewSlots) saveManager.open(true, focusAfterRefresh);
+      focusAfterRefresh = null;
       renderWelcomeSlot();
       // 首次 list_resp 拿到 prefs 后查一次字体扩展状态（幂等：requestFontPackStatus 内部去重）
       requestFontPackStatus();
-      // 同步探测本机 Flash 本地存储配额（只读、零副作用）
-      if (!_flashStorageStatus) requestFlashStorageStatus();
     }
     else if (msg.cmd === 'config_set_resp') {
       // 按 requestId 取 applyFn (每个请求独立槽位, 连点/乱序都互不覆盖).
@@ -1754,12 +1527,10 @@
         setLoadingStage(3, '正在进入游戏场景');
       }
     }
-    else if (msg.cmd === 'delete_resp' || msg.cmd === 'reset_resp') {
-      if (_deletePending && msg.cmd === _deleteOp + '_resp'
-          && (msg.ok === true || msg.ok === false)
-          && (_deleteRequestId === undefined || msg.requestId === _deleteRequestId)
-          && (msg.slot === _deletePending || (_deleteRequestId === undefined && !msg.ok && !msg.slot))) {
-        finishDelete(msg.ok === true, msg.error, msg.warning);
+    else if (msg.cmd === 'delete_resp') {
+      if (_deletePending && (msg.ok === true || msg.ok === false)
+          && msg.requestId === _deleteRequestId && msg.slot === _deletePending) {
+        finishDelete(msg.ok === true, msg.error);
       }
     }
     else if (msg.cmd === 'rename_slot_resp') {
@@ -1795,14 +1566,8 @@
       }
     }
     else if (msg.cmd === 'error') {
-      if (msg.code === 'recovery_expired') {
-        hideLaunchOverlay();
-        setLaunchInFlight(false);
-        window.BootstrapAlert('版本列表已过期，请重新打开存档库核对。');
-      }
       logLine('tag-err', msg.code + ': ' + msg.msg);
-      if (_deletePending && _deleteRequestId === undefined && msg.msg === 'delete needs an exact slot key') finishDelete(false, msg.code);
-      else playUiCue('playError');
+      playUiCue('playError');
     }
     else if (msg.cmd === 'pong')        logLine('tag-in', 'pong');
     else if (msg.cmd === 'undo_edit_resp') {
@@ -1829,29 +1594,28 @@
         playUiCue('playSuccess');
         send({ cmd: 'list' });
       } else if (msg.error !== 'cancelled') {
-        saveNotice('导入失败' + ' · ' + (msg.error || '请重试'));
+        saveNotice(msg.error === 'invalid_import' ? '无法读取该存档。请使用从存档库导出的完整角色文件。'
+          : msg.error === 'save_review_required' ? '导入未获确认。请刷新存档列表，重新选择文件和目标。'
+          : '导入失败' + ' · ' + (msg.error || '请重试'));
         logLine('tag-err', '导入失败: ' + (msg.error || ''));
         playUiCue('playError');
       }
     }
-    else if (msg.cmd === 'flash_storage_status_resp') applyFlashStorageResponse(msg, false);
-    else if (msg.cmd === 'flash_storage_set_resp')    applyFlashStorageResponse(msg, true);
     else if (msg.cmd === 'import_target') handleImportTarget(msg);
-    else if (msg.cmd === 'repair_required') {
-      // C2-β: launcher 决议 saveDecision="repairable" 时主动推; 立即打开修复卡片让用户处理.
-      // 卡片自身会发 repair_detect 拉完整 plan; 这里只负责 modal 入口.
-      logLine('tag-in', 'repair_required slot=' + (msg.slot || '?')
-        + ' totalFffd=' + (msg.summary && msg.summary.totalFffd) || '?');
-      // 隐藏 launch overlay (intro 视频 / loading 圈) — 否则修复卡片会被压在底下.
-      hideLaunchOverlay();
-      openModal('repair-card', { slot: msg.slot, summary: msg.summary });
-    }
 
     dispatchMessage(msg);
   });
 
   async function handleImportTarget(msg) {
-    var sourceData = msg.sourceData;
+    function submit(key, target) {
+      if (!msg.importTicket || (target && (!target.saveToken || target.corrupt))) {
+        window.BootstrapAlert('无法核实该存档。请导入到新槽位。', {archive:true});
+        return;
+      }
+      var request = {cmd:'import_commit', slot:key, importTicket:msg.importTicket};
+      if (target) request.saveToken = target.saveToken;
+      send(request);
+    }
     var suggestedSlot = msg.suggestedSlot || '';
     playUiCue('playModalOpen');
     var slot = await window.BootstrapPrompt('选择导入目标', {
@@ -1866,18 +1630,24 @@
     var meta = findPhysicalSlot(lastSlotsFromLauncher, slot);
     if (!meta && !SLOT_NAME_RE.test(slot)) { playUiCue('playError'); window.BootstrapAlert('槽位名不合法: "' + slot + '"'); return; }
     if (meta == null) {
-      send({ cmd: 'import_commit', slot: slot, data: sourceData });
+      submit(slot);
       return;
     }
     if (!window.BootstrapSaveManager.isDeleted(meta)) {
-      var ok = await window.BootstrapConfirm(meta.corrupt ? '此存档已损坏，覆盖？' : '存档已存在，覆盖？', {
+      if (meta.corrupt || !meta.saveToken) {
+        window.BootstrapAlert('无法核实目标存档，请导入到新槽位。', {archive:true}); return;
+      }
+      var ok = await window.BootstrapConfirm('存档已存在，覆盖？', {
         archive:true, title:'覆盖存档', danger:true, okText:'覆盖', detail:'槽位 ' + meta.slot
       });
       if (!ok) return;
       var current = window.BootstrapApp.getSlotMeta(meta.slot);
-      if (current && !window.BootstrapSaveManager.isDeleted(current)) {
-        send({ cmd:'import_commit', slot:meta.slot, data:sourceData });
+      if (current && !current.corrupt && !window.BootstrapSaveManager.isDeleted(current) && current.saveToken === meta.saveToken) {
+        submit(meta.slot, meta);
         return;
+      }
+      if (!current || !window.BootstrapSaveManager.isDeleted(current)) {
+        window.BootstrapAlert('当前存档已变化，请刷新后重新导入。', {archive:true}); return;
       }
     }
     window.BootstrapAlert('该槽位已删除。请导入到新的槽位，或选择其他现有存档。', {archive:true});
@@ -2023,6 +1793,8 @@
   document.addEventListener('keydown', function(e) {
     if (trapModalTab(e)) return;
     if (e.key !== 'Escape') return;
+    // The native dialog owns Escape, including its non-cancellable restore phase.
+    if (document.getElementById('save-recovery').open) return;
     if (_currentModal) {
       if (Audio) Audio.playCancel();
       tryCloseModal();
@@ -2093,22 +1865,7 @@
     // 前门字号已锁定 1024×576 单一校准基线，保留只读/空操作兼容壳供旧调用点平稳过渡
     getUiFontScale: function() { return FIXED_UI_FONT_SCALE; },
     getUiFontScalePresets: function() { return []; },
-    setUiFontScale: function() {},
-    // Flash 本地存储配额 API（供 display.js 等模块消费）
-    getFlashStorageState: flashStorageSnapshot,
-    refreshFlashStorageStatus: requestFlashStorageStatus,
-    setFlashStorageLimit: setFlashStorageLimit,
-    formatFlashStorageSize: fmtStorageSize,
-    formatFlashStorageLimit: fmtStorageLimit,
-    formatFlashStorageError: formatFlashStorageError,
-    onFlashStorageChange: function(fn) {
-      if (typeof fn !== 'function') return function() {};
-      _flashStorageListeners.push(fn);
-      return function unsubscribe() {
-        var idx = _flashStorageListeners.indexOf(fn);
-        if (idx >= 0) _flashStorageListeners.splice(idx, 1);
-      };
-    }
+    setUiFontScale: function() {}
   };
 
   function initCharacterCreate() {
@@ -2123,11 +1880,13 @@
       onPrepare: beginCharacterCreatePreparation,
       onPrepareProgress: updateCharacterCreatePreparationStage,
       onReady: finishCharacterCreatePreparation,
-      onCancel: function(token) {
+      onCancel: function(token, savedSlot, interruptedSlot) {
         finishCharacterCreatePreparation(token, false, true);
-        if (createOrigin === viewWelcome) showWelcome();
+        if (savedSlot) reloadSlotList(savedSlot, '角色已保存。请确认后继续游戏。');
+        else if (interruptedSlot) reloadSlotList(interruptedSlot, '启动中断，请核对存档进度后再决定是否创建。');
+        else if (createOrigin === viewWelcome) showWelcome();
         else showSlots();
-        if (createOpener && createOpener.isConnected && activeView().contains(createOpener)) {
+        if (!savedSlot && !interruptedSlot && createOpener && createOpener.isConnected && activeView().contains(createOpener)) {
           createOpener.focus({preventScroll:true});
         }
         createOpener = createOrigin = null;
@@ -2185,7 +1944,7 @@
     if (!s) { window.BootstrapAlert('没有可启动的存档，请进入存档库选择或新建角色'); return; }
     var mode = effectiveMode(s);
     if (s.corrupt) {
-      if (s.runtimeRecovery) { requestRecovery(s.slot); return; }
+      if (s.jsonHistory) { requestRecovery(s.slot); return; }
       window.BootstrapAlert('存档已损坏，无法启动；请进入存档库检查修复');
       return;
     }
@@ -2291,7 +2050,7 @@
       return ['存档指纹', document.getElementById('welcome-slot-sig').dataset.lineLabel].filter(Boolean).join(' · ');
     });
     TT.bind(document.getElementById('btn-display'), function() {
-      return _flashStorageApplicable ? '设置：音频、背景动态、Flash 本地存储与启动选项' : '设置：音频、背景动态与启动选项';
+      return '设置：音频、背景动态与启动选项';
     });
     TT.bind(document.getElementById('btn-fullscreen'), '全屏：切换窗口全屏');
     TT.bind(document.getElementById('btn-about'), '关于与帮助：项目说明、作者与致谢、版本记录、音频与诊断日志');
@@ -2310,7 +2069,7 @@
       'btn-edit': '编辑：打开存档数据编辑器',
       'btn-export': '导出：备份为 JSON 文件',
       'btn-delete': '管理此存档的本地副本',
-      'btn-rebuild': '重建：清空并重新开始（原数据丢弃）',
+      'btn-rebuild': '确认新角色后，将备份并替换当前角色',
       'btn-rename': '重命名：修改启动器中的存档显示名（允许重名）'
     });
   }

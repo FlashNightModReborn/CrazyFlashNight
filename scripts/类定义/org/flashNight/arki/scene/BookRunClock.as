@@ -1,4 +1,5 @@
 ﻿import org.flashNight.arki.pause.PauseManager;
+import org.flashNight.arki.scene.BookRunRules;
 
 /** 竞速只累计可执行且未暂停的游戏时间；不取得或释放任何暂停租约。 */
 class org.flashNight.arki.scene.BookRunClock {
@@ -43,6 +44,14 @@ class org.flashNight.arki.scene.BookRunClock {
         var s:Object = _session;
         return s != null && run != null && s.slot === String(_root.savePath) && run.slot === s.slot
             && run.seed === s.seed && run.startedAt === s.startedAt && run.bookId === s.bookId && run.routeId === s.routeId;
+    }
+    /** 只认当前竞速计时器刚结算的增量。是否还有别的差异由整份快照裁决。 */
+    public static function advancedSince(before:Object, current:Object):Boolean {
+        return matches(current) && BookRunRules.sameActiveRun(before, current)
+            && before.outcome === "active" && before.clockVersion === 1 && current.clockVersion === 1
+            && typeof before.playTimeMs == "number" && before.playTimeMs >= 0
+            && current.playTimeMs === _session.elapsed && isFinite(current.playTimeMs)
+            && current.playTimeMs > before.playTimeMs;
     }
     /** 单独的积分函数让暂停边界可用确定性毫秒序列测试，无需真实等待。 */
     public static function accumulate(state:Object, now:Number, nextPaused:Boolean):Number {

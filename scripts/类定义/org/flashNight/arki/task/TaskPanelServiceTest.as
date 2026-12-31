@@ -481,6 +481,42 @@ class org.flashNight.arki.task.TaskPanelServiceTest {
                 check(sys.infrastructure["前线调度板"] === 0 && notices.length == 0
                         && _root.存档系统.dirtyMark === false,
                     "检查任务数据完整性 silently restores missing infraLevel discovery for active saves without dirtying");
+                // 与旧 SOL 归一化相同的条目。交付门必须独立于地图的准入判定。
+                _root.taskCompleteCheck = savedRoot.taskCompleteCheck;
+                var oldFinishError = _root._lastTaskFinishError;
+                var legacy:Object = {id:54, admissionStageObjectivesUnknown:true, requirements:{stages:[], note:"keep"}};
+                infraTasks[54] = {id:54, title:"legacy", finish_requirements:[], rewards:[]};
+                _root.tasks_to_do = [legacy];
+                try {
+                    check(!_root.taskCompleteCheck(0) && _root.FinishTask(0) === false
+                            && _root._lastTaskFinishError == "not_satisfied" && _root.tasks_to_do[0] === legacy,
+                        "unknown legacy objective cannot release a task reward");
+                } finally {
+                    _root._lastTaskFinishError = oldFinishError;
+                }
+                _root.检查任务数据完整性();
+                check(legacy.admissionStageObjectivesUnknown === true && !_root.taskCompleteCheck(0)
+                        && _root.存档系统.dirtyMark === false,
+                    "missing task data cannot turn uncertainty into a clear");
+                infraTasks[54].finish_requirements = ["压制摇滚公园#简单"];
+                _root.检查任务数据完整性();
+                var goal:Object = legacy.requirements.stages[0];
+                check(legacy.admissionStageObjectivesUnknown == undefined && legacy.requirements.stages.length == 1
+                        && goal.name == "压制摇滚公园" && goal.difficulty == "简单" && legacy.requirements.note == "keep"
+                        && _root.存档系统.dirtyMark === true && !_root.taskCompleteCheck(0),
+                    "legacy task recovers one visible catalog objective and retains extensions");
+                _root.存档系统.dirtyMark = false;
+                _root.检查任务数据完整性();
+                check(_root.存档系统.dirtyMark === false && legacy.requirements.stages[0] === goal,
+                    "second integrity pass preserves the pending objective");
+                _root.FinishStage("据点M","简单",true);
+                check(!_root.taskCompleteCheck(0), "unrelated clear cannot satisfy the recovered task");
+                _root.FinishStage("压制摇滚公园","冒险",true);
+                _root.存档系统.dirtyMark = false;
+                _root.检查任务数据完整性();
+                check(legacy.requirements.stages.length == 0 && _root.taskCompleteCheck(0) === true
+                        && _root.存档系统.dirtyMark === false,
+                    "real higher difficulty clear satisfies the recovered task and stays cleared");
             } finally {
                 if (liveMc != null) liveMc.removeMovieClip();
                 if (deadMc != null) deadMc.removeMovieClip();

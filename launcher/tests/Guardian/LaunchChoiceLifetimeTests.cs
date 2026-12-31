@@ -53,7 +53,9 @@ public sealed class LaunchChoiceLifetimeTests
         {
             Set(Flow, "_state", GameLaunchFlow.State.WaitingHandshake);
             Set(Flow, "_currentAttemptId", attempt);
-            Call(Flow, "HandleBootstrapHandshakeAsync", SettingsCanonicalTests.LiveCapabilities(),
+            var capabilities = SettingsCanonicalTests.LiveCapabilities();
+            capabilities["saveStoreProtocol"] = 1;
+            Call(Flow, "HandleBootstrapHandshakeAsync", capabilities, server.CurrentGeneration,
                 new Action<string>(s => Replies.Enqueue(JObject.Parse(s))));
             Assert.Equal("PrewarmHandshakeHeld", Flow.CurrentState);
         }
@@ -193,7 +195,7 @@ public sealed class LaunchChoiceLifetimeTests
     }
 
     [Theory]
-    [InlineData("runtime_handoff_conflict", "CF7-LAUNCH-SAVE-HANDOFF")]
+    [InlineData("save_recovery_required", "CF7-LAUNCH-SAVE-RECOVERY")]
     [InlineData("settings_operation_unresolved", "CF7-LAUNCH-SETTINGS-RECOVERY")]
     [InlineData("dev_projector_exit_unconfirmed", "CF7-LAUNCH-PROJECTOR-EXIT")]
     [InlineData("flash_exit_unconfirmed", "CF7-LAUNCH-FLASH-EXIT")]

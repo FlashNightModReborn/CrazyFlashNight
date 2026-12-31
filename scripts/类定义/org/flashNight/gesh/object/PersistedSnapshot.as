@@ -51,20 +51,26 @@ class org.flashNight.gesh.object.PersistedSnapshot {
         if (value instanceof Date) return new Date(value.getTime());
         if (value instanceof XML) return new XML(value.toString());
         path.push(value);
-        var result:Object = value instanceof Array ? [] : {};
-        if (value instanceof Array) {
+        var isArray:Boolean = value instanceof Array;
+        var result:Object = isArray ? [] : {};
+        if (isArray) {
             for (var index:Number = 0; index < value.length; index++) {
                 result[index] = copyData(value[index], depth + 1, budget, path);
             }
         }
         for (var key:String in value) {
-            var numericKey:Number = Number(key);
-            if (value instanceof Array && !isNaN(numericKey) && numericKey >= 0 && numericKey < value.length
-                    && numericKey == Math.floor(numericKey) && String(numericKey) == key) continue;
-            if (Object.prototype.hasOwnProperty.call(value, key) && typeof value[key] != "function") {
-                // Arrays may also carry named AMF properties; do not erase them.
-                result[key] = copyData(value[key], depth + 1, budget, path);
+            if (isArray) {
+                var numericKey:Number = Number(key);
+                if (numericKey >= 0 && numericKey < value.length
+                        && numericKey == Math.floor(numericKey) && String(numericKey) == key) continue;
             }
+            if (!Object.prototype.hasOwnProperty.call(value, key)) continue;
+            var field = value[key];
+            var kind:String = typeof field;
+            if (kind == "function") continue;
+            // Named array properties must survive the copy for shape validation.
+            result[key] = kind == "string" || kind == "number" || kind == "boolean"
+                ? field : copyData(field, depth + 1, budget, path);
         }
         path.pop();
         return result;

@@ -372,6 +372,7 @@ class org.flashNight.arki.unit.PlayerStatLifecycleTest {
         var oldLookup:Function=_root.getItemData;var oldSound:Object=_root.soundEffectManager;var oldMessage:Function=_root.发布消息;
         var oldPickupManager:Object=_root.pickupItemManager;
         var oldProjectionPort:Object=_root.玩家属性投影;
+        var admission:Object=org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
         try {
             items.itemDataDict={pickupStatGun:{name:"pickupStatGun",type:"武器",use:"长枪",data:{level:1,power:150,capacity:30}},pickupStatDrug:{name:"pickupStatDrug",type:"消耗品",use:"药剂",data:{}}};
             items.equipmentDict={pickupStatGun:true};_root.getItemData=org.flashNight.arki.item.ItemUtil.getItemData;
@@ -449,7 +450,12 @@ class org.flashNight.arki.unit.PlayerStatLifecycleTest {
                 {item:null,collection:_root.物品栏.背包,index:1});
             check(success && state.starts==1 && t.__playerStatBody===body && c.diagnostics().dirtyMask==0,
                 "ordinary non-worn inventory movement does not declare equipment work or initialize the player");
-        } finally {items.itemDataDict=oldData;items.equipmentDict=oldEquipment;_root.getItemData=oldLookup;_root.soundEffectManager=oldSound;_root.发布消息=oldMessage;_root.pickupItemManager=oldPickupManager;_root.玩家属性投影=oldProjectionPort;}
+        } finally {
+            org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(admission);
+            items.itemDataDict=oldData;items.equipmentDict=oldEquipment;_root.getItemData=oldLookup;
+            _root.soundEffectManager=oldSound;_root.发布消息=oldMessage;_root.pickupItemManager=oldPickupManager;
+            _root.玩家属性投影=oldProjectionPort;
+        }
     }
     private static function legacyFixture():MovieClip {
         var t:MovieClip=fixture();

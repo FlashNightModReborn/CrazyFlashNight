@@ -474,6 +474,7 @@ if (new URLSearchParams(location.search).get('visual') !== 'battlebox-real-icons
             this.nextSaveAmbiguous = false;
             this.nextCheckoutAmbiguous = false;
             this.nextCheckoutMalformed = false;
+            this.lastSettlement = null;
             this.nextCheckoutDeferred = false;
             this.failNextCatalogRead = false;
             this.nextAutoTransferError = null;
@@ -1143,13 +1144,15 @@ if (new URLSearchParams(location.search).get('visual') !== 'battlebox-real-icons
                     this.respond(message, {success:false,error:'invalid_legacy_cart'}, delay);
                     return;
                 }
-                this.respond(message, {
+                var catalogReply = {
                     success:true,
                     catalog:strictKShopCatalog(this.state.catalog), cart:cartSnapshot.cart,
                     cartAdjusted:cartSnapshot.adjusted,purchased:strictKShopPurchased(this.state.purchased,this.state.catalog),
                     purchasedToken:this.state.purchasedToken,
                     kpoints:this.state.kpoints, playerLevel:this.state.playerLevel, reverseLevel:this.state.reverseLevel
-                }, delay);
+                };
+                if (this.lastSettlement) catalogReply.settlement = clone(this.lastSettlement);
+                this.respond(message, catalogReply, delay);
                 return;
             }
             if (message.cmd === 'tooltip') {
@@ -1237,6 +1240,7 @@ if (new URLSearchParams(location.search).get('visual') !== 'battlebox-real-icons
                 }
                 this.inventoryVersions.背包 += 1;
                 this.state.cart = [];
+                this.lastSettlement = {cmd:message.cmd, callId:message.callId, status:'confirmed'};
                 if (this.nextCheckoutDeferred) {
                     this.nextCheckoutDeferred = false;
                     this.respond(message, {success:true,refreshDeferred:true,
@@ -1257,6 +1261,7 @@ if (new URLSearchParams(location.search).get('visual') !== 'battlebox-real-icons
             }
             if (message.cmd === 'claim') {
                 var index = Number(message.purchasedIdx);
+                this.lastSettlement = {cmd:message.cmd, callId:message.callId, status:'not_committed'};
                 if (String(message.expectedPurchasedToken) !== this.state.purchasedToken) {
                     this.respond(message, {success:false,error:'stale_state',purchasedToken:this.state.purchasedToken}, delay);
                 } else if (index < 0 || index >= this.state.purchased.length) {
@@ -1274,6 +1279,7 @@ if (new URLSearchParams(location.search).get('visual') !== 'battlebox-real-icons
                         }
                     }
                     this.state.purchased.splice(index, 1);
+                    this.lastSettlement.status = 'confirmed';
                     this.respond(message, {success:true,catalog:strictKShopCatalog(this.state.catalog),
                         purchased:strictKShopPurchased(this.state.purchased,this.state.catalog),
                         purchasedToken:this.rotatePurchasedToken()}, delay);

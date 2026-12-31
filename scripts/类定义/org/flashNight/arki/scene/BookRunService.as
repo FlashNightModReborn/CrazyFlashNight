@@ -14,7 +14,6 @@ class org.flashNight.arki.scene.BookRunService {
     private static var _bossPlan:Object;
     private static var _cf6BossPlans:Object;
     private static var _cf6PlanOwner:Object;
-    private static var _startSlot:String = "";
     private static var _ending:Object;
     private static var _debug:Object;
     private static var _returnUi:Object;
@@ -23,7 +22,6 @@ class org.flashNight.arki.scene.BookRunService {
     private static var _completedChapterOwner:Object;
     private static var _completedChapterIndex:Number = -1;
     private static var _dialogueSeq:Number = 0;
-    private static var _startError:String = "";
     public static function install():Void {
         if (_installed) return;
         _installed = true;
@@ -263,33 +261,13 @@ class org.flashNight.arki.scene.BookRunService {
             || Math.floor(seed) != seed || isNaN(startMap) || startMap < 0 || startMap >= definition.maps.length || Math.floor(startMap) != startMap) return false;
         _debug = {seed:seed, startMap:startMap, bookId:bookId, routeId:routeId}; return true;
     }
-    public static function queueStart():Void {
-        var run:Object = _root._saveExt.bookRun;
-        if (run == null || run.outcome != "active") return;
-        _startSlot = String(_root.savePath);
-        _root.帧计时器.添加单次任务(tryStart, 1);
-    }
-    private static function tryStart():Void {
-        if (_startSlot == "" || _startSlot !== String(_root.savePath)) return;
-        if (org.flashNight.arki.ui.SceneTransitionService.isPresentationPending() || !StageRunSession.canStartStage()) { _root.帧计时器.添加单次任务(tryStart, 1); return; }
-        var token:String = prepareStage(false);
-        if (token == "") { startFailed(_startError); return; }
-        if (_root.淡出动画.淡出跳转帧("wuxianguotu_1") !== true) {
-            StageManager.getInstance().abortPreparedStage(token); StageRunSession.cancelStageStart(token);
-            startFailed((_root._saveExt.bookRun.bookId === "lee-trial" || _root._saveExt.bookRun.bookId === "cowboy-test") ? "过场尚未就绪，请返回原角色后重试。" : "过场尚未就绪，请返回书架。");
-        }
-        _startSlot = "";
-    }
-    public static function prepareAtSceneBoundary():Boolean {
-        if (!org.flashNight.arki.ui.BookshelfPanelService.isPreparingBookEntry(String(_root.savePath))) return false;
-        return prepareStage(true) != "";
-    }
-    private static function prepareStage(coveredEntry:Boolean):String {
+    /** 覆盖中仅准备一次。入口归档确认后由书架继续同一次跳图。 */
+    public static function prepareAtSceneBoundary():String {
+        if (!org.flashNight.arki.ui.BookshelfPanelService.isPreparingBookEntry(String(_root.savePath))) return "";
         var run:Object = _root._saveExt.bookRun;
         var trial:Boolean = run.bookId === "lee-trial";
         var cowboyTest:Boolean = run.bookId === "cowboy-test";
         var recruit:Boolean = org.flashNight.arki.scene.WastelandRecruitService.isBook(run.bookId);
-        _startError = recruit ? "招募关卡未能准备，请返回任务板。" : (trial || cowboyTest) ? "挑战关卡未能准备，请返回原角色。" : "书中关卡未能准备，请返回书架。";
         if (run == null || run.outcome != "active" || run.slot !== String(_root.savePath)
                 || (!trial && !cowboyTest && (!BookDefinition.supports(run.bookId) || !BookDefinition.ready(run.bookId)))
                 || (run.bookId === "cf6-sting" && !BookDefinition.isCf6Route(run.routeId))) return "";
@@ -317,7 +295,7 @@ class org.flashNight.arki.scene.BookRunService {
         for (var i:Number = 0; i < stages.length; i++) {
             var env:Object = WeatherSystem.getInstance().getEnvConfig().getStageEnv(String(String(stages[i].BasicInformation.Background).split("/").pop()));
             // 环境名称解析与 StageManager 一致；运行前检查，避免默默生成原点商人。
-            if (env == null) { _startError = trial ? "挑战地图环境未就绪，请返回原角色。" : "书中地图环境未就绪，请返回书架。"; return ""; }
+            if (env == null) { return ""; }
             if (run.bookId === "repair-campus") {
                 stages[i].Instances.Instance[0].x = Number(env.Xmin) + 180;
                 stages[i].Instances.Instance[0].y = Number(env.Ymin) + 75;
@@ -327,51 +305,47 @@ class org.flashNight.arki.scene.BookRunService {
             org.flashNight.arki.scene.BookRunService.playChapter(index);
         };
         var name:String = stageName(run);
-        var token:String = coveredEntry ? StageRunSession.reserveBookshelfEntry(String(_root.savePath), name)
-            : StageRunSession.reserveStageStart("bookshelf", name, "简单");
+        var token:String = StageRunSession.reserveBookshelfEntry(String(_root.savePath), name);
         if (token == "") return "";
-        var manager:StageManager = StageManager.getInstance();
-        if (!manager.initialize(stages, null, token, false, [], name, [])) {
-            StageRunSession.cancelStageStart(token); return "";
-        }
-        // Keep the already selected reinforcement plan, bound to this exact temporary run.
-        _cf6BossPlans={}; _cf6PlanOwner=null;
-        if (run.bookId === "cf6-sting") for (var cp:Number=0;cp<stages.length;cp++)
-            _cf6BossPlans[String(startMap+cp)]=stages[cp].BasicInformation.Cf6Boss;
-        _root.当前关卡名 = name; _root.当前关卡难度 = "简单"; _root.难度等级 = 1;
-        _root.关卡类型 = "无限过图"; _root.关卡地图帧值 = "房间";
-        _root.场景进入位置名 = "出生地";
-        _root.限制系统.openEntries(["DisableCompanion"]);
-        if (trial && !org.flashNight.arki.scene.LeeAssaultService.prepare(run)) {
-            manager.abortPreparedStage(token); StageRunSession.cancelStageStart(token);
-            _startError = "本章复活币未能准备，请返回原角色。"; return "";
-        }
-        // 招募和 CF6 的原角色已保存报名时刻，进场只启动独立的游戏计时器。
-        if (run.bookId !== "cf6-sting" && !recruit) run.startedAt = new Date().getTime();
-        if (run.bookId === "cf6-sting") {
-            _cf6PlanOwner=org.flashNight.gesh.object.PersistedSnapshot.clone(run);
-            org.flashNight.gesh.string.Cf6NameRandomizer.resetPools();
-        }
-        run.started = true;
-        if (recruit) org.flashNight.arki.scene.WastelandRecruitService.noteStartingItems(run);
-        if (checkpoint>=0 || recruit && run.reloaded === true) {
-            if (!BookRunClock.resume(run)) {
-                manager.abortPreparedStage(token); StageRunSession.cancelStageStart(token); return "";
+        var manager:StageManager;
+        var prepared:Boolean=false;
+        try {
+            manager = StageManager.getInstance();
+            if (!manager.initialize(stages, null, token, false, [], name, [])) {
+                return "";
             }
-        } else {run.playTimeMs = 0; run.clockVersion = 1;}
-        if (recruit) BookRunClock.ensureStarted(run);
-        if (!SaveManager.getInstance().flushBeforeTransition("bookshelf.switch")) {
-            manager.abortPreparedStage(token); StageRunSession.cancelStageStart(token);
-            run.started = false;
-            _startError = trial ? "挑战角色尚未保存，请返回原角色核对。" : "书中角色尚未保存，请返回书架核对。"; return "";
+            // Keep the already selected reinforcement plan, bound to this exact temporary run.
+            _cf6BossPlans={}; _cf6PlanOwner=null;
+            if (run.bookId === "cf6-sting") for (var cp:Number=0;cp<stages.length;cp++)
+                _cf6BossPlans[String(startMap+cp)]=stages[cp].BasicInformation.Cf6Boss;
+            _root.当前关卡名 = name; _root.当前关卡难度 = "简单"; _root.难度等级 = 1;
+            _root.关卡类型 = "无限过图"; _root.关卡地图帧值 = "房间";
+            _root.场景进入位置名 = "出生地";
+            _root.限制系统.openEntries(["DisableCompanion"]);
+            if (trial && !org.flashNight.arki.scene.LeeAssaultService.prepare(run)) {
+                return "";
+            }
+            // startedAt 已写入原角色的报名凭据。关卡耗时由 BookRunClock 单独计算。
+            if (run.bookId === "cf6-sting") {
+                _cf6PlanOwner=org.flashNight.gesh.object.PersistedSnapshot.clone(run);
+                org.flashNight.gesh.string.Cf6NameRandomizer.resetPools();
+            }
+            run.started = true;
+            if (recruit) org.flashNight.arki.scene.WastelandRecruitService.noteStartingItems(run);
+            if (checkpoint>=0 || recruit && run.reloaded === true) {
+                if (!BookRunClock.resume(run)) {
+                    return "";
+                }
+            } else {run.playTimeMs = 0; run.clockVersion = 1;}
+            if (recruit) BookRunClock.ensureStarted(run);
+            prepared=true;
+        } finally {
+            if (!prepared) {
+                try { if (manager != null) manager.abortPreparedStage(token); }
+                finally { StageRunSession.cancelStageStart(token); }
+            }
         }
         return token;
-    }
-    private static function startFailed(message:String):Void {
-        _startSlot = "";
-        _root.发布消息(message);
-        abandonIfActive();
-        queueReturnUi();
     }
     public static function finish(outcome:String):Void {
         if (outcome == "victory" && (_root.gameworld.__stageIntroExecutionHeld === true

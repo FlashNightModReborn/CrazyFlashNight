@@ -4,6 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const Evidence = require("../lib/evidence-artifact");
 const CloneGuard = require("../lib/clone-save-guard");
+const { readSlot } = require("../../cf7-agent/lib/harness-save-files");
 const NpcProduction = require("../shop-shared/production-closure");
 const Common = require("./common");
 
@@ -131,19 +132,24 @@ function materialOwnedFromSave(save, itemName) {
   return value;
 }
 
+function readCapturedSave(root, slot, artifact) {
+  const { data, bytes } = readSlot(root, slot);
+  if (artifact.sha256 !== Evidence.sha256Bytes(bytes) || artifact.bytes !== bytes.length) {
+    throw new Error("captured JSON changed while reading " + slot);
+  }
+  return data;
+}
+
 function captureSourceFixture(root, appData, target) {
   const set = CloneGuard.captureSlotArtifactSet({ root, appData,
     slot: Common.SOURCE_FIXTURE_SLOT, requireJson: true });
   const jsonArtifact = set.artifacts.find((entry) => entry.kind === "json");
-  const solArtifacts = set.artifacts.filter((entry) => entry.kind === "sol");
-  if (!jsonArtifact || solArtifacts.length < 1) {
+  if (!jsonArtifact) {
     Common.fail("material_shop_source_fixture_incomplete", "applicability",
-      "source fixture must bind one JSON and a non-empty complete owned SOL set");
+      "source fixture must bind its JSON");
   }
-  const jsonFile = exactFile(root, "saves/" + Common.SOURCE_FIXTURE_SLOT + ".json",
-    128 * 1024 * 1024);
   let save;
-  try { save = JSON.parse(jsonFile.bytes.toString("utf8").replace(/^\uFEFF/, "")); }
+  try { save = readCapturedSave(root, Common.SOURCE_FIXTURE_SLOT, jsonArtifact); }
   catch (error) {
     Common.fail("material_shop_source_fixture_json_invalid", "applicability", error.message);
   }
@@ -173,14 +179,12 @@ function captureSeedAudit(root, appData, slot, occurrences, target) {
   }
   const set = CloneGuard.captureSlotArtifactSet({ root, appData, slot, requireJson: true });
   const jsonArtifact = set.artifacts.find((entry) => entry.kind === "json");
-  const solArtifacts = set.artifacts.filter((entry) => entry.kind === "sol");
-  if (!jsonArtifact || solArtifacts.length < 1) {
+  if (!jsonArtifact) {
     Common.fail("material_shop_seed_audit_incomplete", "applicability",
-      "each audited fixture must bind one JSON and a non-empty complete owned SOL set", { slot });
+      "each audited fixture must bind its JSON", { slot });
   }
-  const jsonFile = exactFile(root, "saves/" + slot + ".json", 128 * 1024 * 1024);
   let save;
-  try { save = JSON.parse(jsonFile.bytes.toString("utf8").replace(/^\uFEFF/, "")); }
+  try { save = readCapturedSave(root, slot, jsonArtifact); }
   catch (error) { Common.fail("material_shop_seed_audit_json_invalid", "applicability", error.message); }
   const money = Number(save && save["0"] && save["0"][2]);
   if (!Number.isInteger(money) || money < 0) {
@@ -437,7 +441,7 @@ function validateApplicability(value) {
       || !Common.SHA256_RE.test(String(value.sourceFixture.artifactSetSha256 || ""))
       || !Array.isArray(value.sourceFixture.artifacts)
       || value.sourceFixture.artifacts.filter((entry) => entry.kind === "json").length !== 1
-      || value.sourceFixture.artifacts.filter((entry) => entry.kind === "sol").length < 1
+      || value.sourceFixture.artifacts.some((entry) => !["json", "sol"].includes(entry.kind))
       || value.sourceFixture.money < value.selectedUnlockedTarget.basePrice
       || value.sourceFixture.targetOwned !== 0) {
     Common.fail("material_shop_source_fixture_invalid", "applicability",
@@ -456,7 +460,7 @@ function validateApplicability(value) {
     if (!Common.SHA256_RE.test(String(entry.artifactSetSha256 || ""))
         || !Array.isArray(entry.artifacts)
         || entry.artifacts.filter((artifact) => artifact.kind === "json").length !== 1
-        || entry.artifacts.filter((artifact) => artifact.kind === "sol").length < 1
+        || entry.artifacts.some((artifact) => !["json", "sol"].includes(artifact.kind))
         || entry.affordableOccurrenceCount !== value.counts.materialOccurrenceCount
         || entry.atDefaultLimitOccurrenceCount !== 0
         || !Number.isInteger(entry.maxOwned) || entry.maxOwned >= 999999) {

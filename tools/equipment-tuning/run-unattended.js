@@ -29,6 +29,11 @@ const TITLE_FRAME_MARKER = "[LaunchFlow] bootstrap_reveal_ready: Flash reveal cl
 const REVEAL_WATCHDOG_MARKER = "[LaunchFlow] Flash reveal watchdog fired";
 const AGENT_ENTER_COMMAND = "#func:_root.agentEnterResolvedSave()";
 const origin = require("./preview-origin");
+const {
+  readSlot, slotsRoot, publishClone, verifyCloneOrigin, parseSnapshot, parseArchiveReceipt,
+  isImportedSeed, isCommit, sameCommit, commitFields,
+} = require("../cf7-agent/lib/harness-save-files");
+const { prepareSeed } = require("../cf7-agent/save-manager");
 const { createCursor } = require("./log-cursor");
 const CLONE_BASELINE_STABLE_MS = 1000;
 const CLONE_BASELINE_TIMEOUT_MS = 10000;
@@ -103,7 +108,7 @@ function printHelp() {
     "",
     "Options:",
     "  --slot <slot>              Dedicated target slot. Default: " + DEFAULT_AGENT_SLOT,
-    "  --seed-slot <slot>         Required source shadow. Read-only; cloned before launch.",
+    "  --seed-slot <slot>         Required source JSON. Read-only; cloned before launch.",
     "  --no-start-launcher        Require an already running launcher.",
     "  --ready-timeout-ms <n>     Runtime readiness timeout. Default: 180000.",
     "  --panel-timeout-ms <n>     Workbench/snapshot evidence timeout. Default: 60000.",
@@ -117,7 +122,7 @@ function printHelp() {
     "",
     "Safety:",
     "  The target must match cf7_agent_* and can never be crazyflasher7_saves*.",
-    "  --seed-slot may name a live shadow because it is only read and cloned.",
+    "  --seed-slot may name a player JSON because it is only read and cloned.",
     "  Without --candidate-root, runtimeMode=formal_runtime; with it, isolated_candidate.",
   ].join("\n"));
 }
@@ -151,7 +156,7 @@ function assertSafeArgs(args) {
       "--seed-slot must contain only letters, digits, underscore, or hyphen"
     );
   }
-  if (args.seedSlot === args.slot) {
+  if (args.seedSlot.toLowerCase() === args.slot.toLowerCase()) {
     fail(
       "seed_equals_target",
       "arguments",
@@ -199,13 +204,6 @@ function resolveOutputPath(root, filePath) {
   return path.isAbsolute(filePath) ? filePath : path.resolve(root, filePath);
 }
 
-function formatLocalSaveTimestamp(date) {
-  const value = date || new Date();
-  const pad = (number) => String(number).padStart(2, "0");
-  return value.getFullYear() + "-" + pad(value.getMonth() + 1) + "-" + pad(value.getDate())
-    + " " + pad(value.getHours()) + ":" + pad(value.getMinutes()) + ":" + pad(value.getSeconds());
-}
-
 const ORDER_INSENSITIVE_SOURCE_CACHE_KEYS = new Set([
   "completedChallengeQuests",
   "discoveredEnemies",
@@ -237,7 +235,7 @@ function canonicalizeCloneSemantic(value, trail) {
     if (last === "mods" && keys.length === 0) return [];
     const projected = {};
     keys.sort().forEach((key) => {
-      if (pathTrail.length === 0 && key === "lastSaved") return;
+      if (pathTrail.length === 0 && (key === "lastSaved" || key === "_store")) return;
       projected[key] = canonicalizeCloneSemantic(value[key], pathTrail.concat(key));
     });
     return projected;
@@ -269,32 +267,6 @@ function isValidSaveData(data) {
   if (!data.shop || !Array.isArray(data.shop["商城已购买物品"])
       || !Array.isArray(data.shop["商城购物车"])) return false;
   return true;
-}
-
-function tryReadValidSave(filePath) {
-  const snapshot = readRegularFileSnapshot(filePath, true, "save_seed");
-  if (!snapshot) return null;
-  try {
-    const raw = snapshot.raw.toString("utf8");
-    const data = JSON.parse(raw);
-    if (!isValidSaveData(data)) return null;
-    return { filePath, data, raw };
-  } catch (_error) {
-    return null;
-  }
-}
-
-function saveJsonPath(root, slot) {
-  return path.join(root, "saves", String(slot) + ".json");
-}
-
-function backupFile(source, backupDir, label) {
-  const snapshot = readRegularFileSnapshot(source, true, "save_backup");
-  if (!snapshot) return null;
-  fs.mkdirSync(backupDir, { recursive: true });
-  const destination = path.join(backupDir, label + "-" + path.basename(source));
-  fs.writeFileSync(destination, snapshot.raw, { flag: "wx" });
-  return destination;
 }
 
 function samePath(left, right) {
@@ -411,40 +383,6 @@ function readRegularFileSnapshot(filePath, allowMissing, phase) {
   return { raw, stat: after, realPath: afterRealPath };
 }
 
-function writeAtomicRegularFile(root, targetPath, content, phase) {
-  const parent = path.dirname(targetPath);
-  assertCanonicalDirectoryChain(root, parent, phase);
-  const tempPath = path.join(
-    parent,
-    "." + path.basename(targetPath) + "." + process.pid + "."
-      + crypto.randomBytes(8).toString("hex") + ".tmp"
-  );
-  let created = false;
-  try {
-    const handle = fs.openSync(tempPath, "wx", 0o600);
-    created = true;
-    try {
-      fs.writeFileSync(handle, content, "utf8");
-      fs.fsyncSync(handle);
-    } finally {
-      fs.closeSync(handle);
-    }
-    assertCanonicalDirectoryChain(root, parent, phase);
-    const existing = readRegularFileSnapshot(targetPath, true, phase);
-    if (existing && !samePath(existing.realPath, targetPath)) {
-      fail("target_realpath_mismatch", phase, "target path changed before replace");
-    }
-    fs.renameSync(tempPath, targetPath);
-    created = false;
-    assertCanonicalDirectoryChain(root, parent, phase);
-    return readRegularFileSnapshot(targetPath, false, phase);
-  } finally {
-    if (created) {
-      try { fs.unlinkSync(tempPath); } catch (_error) { /* owned temp cleanup */ }
-    }
-  }
-}
-
 function assertExactSeededTargetBytes(expected, observed) {
   if (!Buffer.isBuffer(expected) || !Buffer.isBuffer(observed)
       || !observed.equals(expected)) {
@@ -455,55 +393,6 @@ function assertExactSeededTargetBytes(expected, observed) {
     );
   }
   return true;
-}
-
-function solOwnershipSuffix(root, slot) {
-  const absoluteRoot = path.resolve(root);
-  const volumeRoot = path.parse(absoluteRoot).root;
-  const localRoot = path.relative(volumeRoot, absoluteRoot);
-  return path.join(
-    "localhost",
-    localRoot,
-    "CRAZYFLASHER7MercenaryEmpire.swf",
-    String(slot) + ".sol"
-  );
-}
-
-function isOwnedSolPath(root, slot, candidatePath) {
-  const normalizedCandidate = path.resolve(candidatePath).toLowerCase();
-  const normalizedSuffix = solOwnershipSuffix(root, slot).toLowerCase();
-  return normalizedCandidate.endsWith(path.sep + normalizedSuffix);
-}
-
-function findSolFiles(root, slot) {
-  const appData = process.env.APPDATA;
-  if (!appData) return [];
-  const sharedRoot = path.join(appData, "Macromedia", "Flash Player", "#SharedObjects");
-  if (!fs.existsSync(sharedRoot)) return [];
-
-  const fileName = String(slot) + ".sol";
-  const results = [];
-  const stack = [sharedRoot];
-  while (stack.length > 0) {
-    const directory = stack.pop();
-    let entries;
-    try {
-      entries = fs.readdirSync(directory, { withFileTypes: true });
-    } catch (_error) {
-      continue;
-    }
-    for (const entry of entries) {
-      const full = path.join(directory, entry.name);
-      if (entry.isDirectory()) {
-        stack.push(full);
-      } else if (entry.isFile() && entry.name === fileName) {
-        if (isOwnedSolPath(root, slot, full)) {
-          results.push(full);
-        }
-      }
-    }
-  }
-  return results.sort();
 }
 
 function assertTargetSlotNotInUse(status, targetSlot) {
@@ -521,75 +410,34 @@ function assertTargetSlotNotInUse(status, targetSlot) {
   return { launcherSlot, runtimeSlot };
 }
 
-function prepareDedicatedSave(root, args, runDir) {
-  const savesRoot = assertCanonicalDirectoryChain(
-    root,
-    path.join(root, "saves"),
-    "save_seed"
-  );
-  const seedPath = saveJsonPath(root, args.seedSlot);
-  if (!samePath(path.dirname(seedPath), savesRoot)) {
-    fail("seed_path_escape", "save_seed", "seed path escaped the exact saves directory");
+function prepareDedicatedSave(root, args) {
+  const { data, bytes, file } = readSlot(root, args.seedSlot);
+  if (!isValidSaveData(data)) {
+    fail("invalid_seed_json", "save_seed", "--seed-slot must identify a complete version 3.0 save");
   }
-  const seed = tryReadValidSave(seedPath);
-  if (!seed) {
-    fail(
-      "invalid_seed_shadow",
-      "save_seed",
-      "--seed-slot " + args.seedSlot + " is missing or is not a valid save shadow"
-    );
-  }
-
-  const targetPath = saveJsonPath(root, args.slot);
-  if (!samePath(path.dirname(targetPath), savesRoot)) {
-    fail("target_path_escape", "save_seed", "target path escaped the exact saves directory");
-  }
-  const backupDir = path.join(runDir, "save-backups");
-  const preparation = {
+  // Keep the handle-bound source provenance and share the Harness import and
+  // ownership rules. Neither a prior clone nor a SOL is a scratch file.
+  assertExactSeededTargetBytes(bytes, readRegularFileSnapshot(file, false, "save_seed").raw);
+  prepareSeed(data);
+  const expected = Buffer.from(JSON.stringify(data));
+  const { file: targetPath } = publishClone(root, args.slot, data);
+  const written = readRegularFileSnapshot(targetPath, false, "save_seed");
+  assertExactSeededTargetBytes(expected, written.raw);
+  const seededTargetSha256 = crypto.createHash("sha256").update(expected).digest("hex");
+  return {
     targetSlot: args.slot,
     seedSlot: args.seedSlot,
-    seedSource: toProjectRelative(root, seedPath),
+    seedSource: toProjectRelative(root, file),
     targetJson: toProjectRelative(root, targetPath),
-    seedSha256: crypto.createHash("sha256").update(seed.raw, "utf8").digest("hex"),
-    semanticContract: "startup_normalization.v1",
-    semanticSha256: cloneSemanticSha256(seed.data),
-    role: seed.data["0"][0],
-    level: seed.data["0"][3],
-    backups: [],
-    removedSolFiles: [],
-    wroteSeed: false,
+    seedSha256: crypto.createHash("sha256").update(bytes).digest("hex"),
+    semanticContract: "startup_normalization.v2",
+    semanticSha256: cloneSemanticSha256(data),
+    role: data["0"][0],
+    level: data["0"][3],
+    wroteSeed: true,
+    seededTargetSha256,
+    targetSha256: seededTargetSha256,
   };
-
-  const targetBackup = backupFile(targetPath, backupDir, "target-json");
-  if (targetBackup) preparation.backups.push(toProjectRelative(root, targetBackup));
-
-  const solFiles = findSolFiles(root, args.slot);
-  solFiles.forEach((solPath, index) => {
-    const backup = backupFile(solPath, backupDir, "target-sol-" + String(index + 1));
-    if (backup) preparation.backups.push(toProjectRelative(root, backup));
-    fs.unlinkSync(solPath);
-    preparation.removedSolFiles.push(solPath);
-  });
-
-  const clone = JSON.parse(JSON.stringify(seed.data));
-  clone.lastSaved = formatLocalSaveTimestamp();
-  const cloneText = JSON.stringify(clone);
-  const expectedCloneBytes = Buffer.from(cloneText, "utf8");
-  const expectedSeededTargetSha256 = crypto
-    .createHash("sha256")
-    .update(expectedCloneBytes)
-    .digest("hex");
-  const written = writeAtomicRegularFile(
-    root,
-    targetPath,
-    cloneText,
-    "save_seed"
-  );
-  assertExactSeededTargetBytes(expectedCloneBytes, written.raw);
-  preparation.wroteSeed = true;
-  preparation.seededTargetSha256 = expectedSeededTargetSha256;
-  preparation.targetSha256 = preparation.seededTargetSha256;
-  return preparation;
 }
 
 function cloneBaselineTarget(root, preparation) {
@@ -601,22 +449,14 @@ function cloneBaselineTarget(root, preparation) {
       "the clone baseline path no longer matches the dedicated target slot"
     );
   }
-  const targetPath = path.resolve(root, preparation.targetJson);
-  const savesRoot = assertCanonicalDirectoryChain(
-    root,
-    path.resolve(root, "saves"),
-    "clone_baseline"
-  );
-  if (!samePath(path.dirname(targetPath), savesRoot)
-      || path.basename(targetPath).toLowerCase()
-        !== (String(preparation.targetSlot) + ".json").toLowerCase()) {
-    fail(
-      "clone_baseline_path_escape",
-      "clone_baseline",
-      "the clone baseline path escaped the saves directory"
-    );
+  // The preparation records the immutable input. The live revision has a
+  // separate location and is never read back from that input on failure.
+  const directory = slotsRoot(root);
+  const head = path.join(directory, preparation.targetSlot + ".json");
+  if (!samePath(path.dirname(head), directory)) {
+    fail("clone_baseline_path_escape", "clone_baseline", "slot escaped the Host directory");
   }
-  return targetPath;
+  return head;
 }
 
 function readCloneBaselineSample(root, preparation) {
@@ -696,14 +536,15 @@ function readCloneBaselineSample(root, preparation) {
   let data;
   const text = raw.toString("utf8");
   try {
-    data = JSON.parse(text);
+    data = parseSnapshot(raw, preparation.targetSlot);
   } catch (_error) {
     return null;
   }
-  if (!isValidSaveData(data)) return null;
+  if (!isValidSaveData(data) || !isCommit(data._store, preparation.targetSlot)) return null;
   const digest = crypto.createHash("sha256").update(raw).digest("hex");
   return {
     sha256: digest,
+    binding: commitFields(data._store),
     utf8Bytes: raw.length,
     textChars: text.length,
     deviceId: String(after.dev),
@@ -764,6 +605,7 @@ async function captureStableCloneBaseline(root, preparation, dependencies) {
         mtimeNs: sample.mtimeNs,
         lastWriteTimeUtc: sample.lastWriteTimeUtc,
         lastSaved: sample.lastSaved,
+        binding: sample.binding,
         semanticSha256: sample.semanticSha256,
         role: sample.role,
         level: sample.level,
@@ -1236,22 +1078,6 @@ function decodeLogValue(value) {
   }
 }
 
-function parseStartupArchiveReceipt(record, slot, targetPath) {
-  if (!record || typeof record.line !== "string") return null;
-  const body = record.line.replace(/^\d{2}:\d{2}:\d{2}\.\d{3}\s+/, "");
-  const match = body.match(
-    /^\[ArchiveTask\] Shadow saved: ([A-Za-z0-9_-]+) \((\d+) chars\) path=(.+)$/
-  );
-  if (!match || match[1] !== slot || !samePath(match[3], targetPath)) return null;
-  const archiveChars = Number(match[2]);
-  if (!Number.isSafeInteger(archiveChars) || archiveChars <= 0) return null;
-  return {
-    lineNumber: record.lineNumber,
-    archiveChars,
-    targetPath: path.resolve(match[3]),
-  };
-}
-
 function readInitialization(report, snapshot) {
   const history = freshLogRecords(report.startLogWatermark, snapshot);
   const handoff = findFreshHandoff(history);
@@ -1338,25 +1164,26 @@ function completeCloneGateBaseline(root, report, baseline, snapshot) {
   if (!baseline.initialization) {
     fail("initialization_incomplete", "clone_baseline", "missing initial preview evidence");
   }
-  const targetPath = cloneBaselineTarget(root, report.savePreparation);
+  const slot = report.savePreparation.targetSlot;
+  const changedFromSeed = baseline.sha256 !== report.savePreparation.seededTargetSha256;
+  // Import is Host-only and emits no AS2 checkpoint log. Its bound v1 header
+  // and the retained original identify the exact business seed.
+  const seedHash = report.savePreparation.seededTargetSha256.toUpperCase();
+  let current;
+  try { current = verifyCloneOrigin(root, slot, seedHash); }
+  catch (error) { fail("clone_import_unconfirmed", "clone_baseline", error.message); }
+  if (!changedFromSeed || !isCommit(baseline.binding, slot)
+      || !sameCommit(current.data._store, baseline.binding)
+      || !samePath(current.file, cloneBaselineTarget(root, report.savePreparation))
+      || crypto.createHash("sha256").update(current.bytes).digest("hex") !== baseline.sha256) {
+    fail("clone_import_unconfirmed", "clone_baseline", "missing initial JSON import for the exact clone");
+  }
   const archiveReceipt = records
-    .filter((record) => record.lineNumber > archiveEvidenceFloorLine
-      && record.lineNumber <= tuningSnapshot.lineNumber)
-    .map((record) => parseStartupArchiveReceipt(
-      record,
-      report.savePreparation.targetSlot,
-      targetPath
-    ))
-    .filter((receipt) => receipt && receipt.archiveChars === baseline.textChars)
-    .pop() || null;
-  const changedFromSeed = baseline.sha256
-    !== report.savePreparation.seededTargetSha256;
-  if (changedFromSeed && !archiveReceipt) {
-    fail(
-      "startup_archive_receipt_missing",
-      "clone_baseline",
-      "post-start clone normalization changed bytes without an exact startup archive receipt"
-    );
+    .filter(record => record.lineNumber > archiveEvidenceFloorLine)
+    .map(record => parseArchiveReceipt(record, slot))
+    .find(proof => sameCommit(proof, baseline.binding)) || null;
+  if (!isImportedSeed(baseline.binding, slot) && !archiveReceipt) {
+    fail("startup_archive_receipt_missing", "clone_baseline", "no Host receipt matches the startup JSON");
   }
   baseline.changedFromSeed = changedFromSeed;
   baseline.semanticContract = report.savePreparation.semanticContract;
@@ -1927,23 +1754,6 @@ async function runCheck() {
     "seed_equals_target"
   );
 
-  const ownershipRoot = path.join("C:\\", "Games", "CF7-A", "resources");
-  const ownedSol = path.join(
-    process.env.APPDATA || path.join("C:\\", "Users", "check", "AppData", "Roaming"),
-    "Macromedia", "Flash Player", "#SharedObjects", "HASH1234",
-    solOwnershipSuffix(ownershipRoot, parsed.slot)
-  );
-  const foreignSol = path.join(
-    process.env.APPDATA || path.join("C:\\", "Users", "check", "AppData", "Roaming"),
-    "Macromedia", "Flash Player", "#SharedObjects", "HASH1234", "localhost",
-    "Games", "CF7-B", "resources", "CRAZYFLASHER7MercenaryEmpire.swf",
-    parsed.slot + ".sol"
-  );
-  if (!isOwnedSolPath(ownershipRoot, parsed.slot, ownedSol)
-      || isOwnedSolPath(ownershipRoot, parsed.slot, foreignSol)) {
-    throw new Error("SOL ownership path was not bound to the exact local game root");
-  }
-
   expectRejected(
     "running launcher target slot",
     () => assertTargetSlotNotInUse({
@@ -2348,7 +2158,7 @@ async function runUnattended(args) {
       });
     }
 
-    report.savePreparation = prepareDedicatedSave(root, args, outputs.runDir);
+    report.savePreparation = prepareDedicatedSave(root, args);
     report.timeline.push({
       phase: "dedicated_save_seeded",
       at: new Date().toISOString(),
@@ -2537,7 +2347,7 @@ async function runUnattended(args) {
     report.status = "failed";
     report.error = serializeError(error);
   } finally {
-    if (args.shutdown && port && report.runtimeIdentity.verified
+    if (args.shutdown && port && report.runtime && report.runtimeIdentity.verified
         && (!caught || caught.phase !== "runtime_identity")) {
       report.shutdownResponse = await shutdownLauncher(port);
     }
@@ -2596,6 +2406,7 @@ module.exports = {
   assertTargetSlotNotInUse,
   captureStableCloneBaseline,
   completeCloneGateBaseline,
+  cloneBaselineTarget,
   cloneSemanticSha256,
   discoverPort,
   ensureLauncherPort,
@@ -2608,12 +2419,11 @@ module.exports = {
   formatReportMarkdown,
   freshLogRecords,
   isValidSaveData,
-  isOwnedSolPath,
   logWatermark,
   parseArgs,
   parsePanelBoundEvidence,
   parseSnapshotEvidence,
-  parseStartupArchiveReceipt,
+  prepareDedicatedSave,
   queryLauncherCoreProcesses,
   readCloneBaselineSample,
   logRuntime,
@@ -2626,14 +2436,12 @@ module.exports = {
   sameBoundFileIdentity,
   shutdownLauncher,
   shouldRequestAgentEnter,
-  solOwnershipSuffix,
   startLauncher,
   statusAttemptForSlot,
   waitForAgentControl,
   waitForPort,
   waitForRuntimeReady,
   waitForWorkbenchSnapshotGate,
-  writeAtomicRegularFile,
 };
 
 if (require.main === module) {

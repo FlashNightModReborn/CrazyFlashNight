@@ -26,11 +26,11 @@ async function main() {
         assert.throws(() => Observer.expectedOverlayProfile('C:\\owned', { ...spec, schema:'future' }), /exact fixed/);
     });
     test('fixed target slot and explicit source', () => {
-        assert.strictEqual(Preflight.TARGET_SLOT, 'cf7_agent_gym');
+        assert.match(Preflight.TARGET_SLOT, /^cf7_agent_gym_[0-9a-f]{12}$/);
         assert.throws(() => Preflight.parseArgs(['--seed-slot', 'cf7_agent_seed']),
             /candidate-root/);
         assert.throws(() => Preflight.parseArgs(['--candidate-root', 'C:\\fixture',
-            '--seed-slot', 'cf7_agent_gym']), /distinct/);
+            '--seed-slot', Preflight.TARGET_SLOT]), /distinct/);
         assert.throws(() => Preflight.parseArgs(['--candidate-root', 'C:\\fixture',
             '--seed-slot', 'crazyflasher7_saves']), /read-only seed/);
         assert.throws(() => Preflight.parseArgs(['--candidate-root', 'C:\\fixture',
@@ -56,6 +56,68 @@ async function main() {
         save['7'][2] = -1;
         assert.throws(() => Ledger.project(save), /unarmed/);
     });
+    test('both paid sessions require a distinct current JSON receipt and unchanged restart', () => {
+        const fixture = require('../workbench-live-e2e/lib/json-checkpoint-fixture');
+        const evidence = require('../workbench-live-e2e/lib/evidence-artifact');
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cf7-gym-ledger-'));
+        const slot = Preflight.TARGET_SLOT;
+        const file = path.join(root, 'saves', 'slots-v1', slot + '.json');
+        fs.mkdirSync(path.dirname(file), { recursive:true });
+        try {
+            const data = { 0:Array(14).fill(0), 7:[1,2,3,4,5] };
+            data[0][2] = 66000;
+            data[0][9] = 1250;
+            function commit(rev, id) {
+                const frame = fixture(slot, data, { rev, baseRev:rev - 1,
+                    operationId:id, kind:'asset', commitId:'commit.' + rev });
+                fs.writeFileSync(file, frame.raw);
+                const head = Ledger.capture(root, slot);
+                const artifacts = { slot, artifacts:[{ kind:'json', locator:'root:saves/slots-v1/' + slot + '.json',
+                    sha256:evidence.sha256Bytes(frame.raw), bytes:frame.raw.length }] };
+                const result = Observer.redactGymTokens({ phase:'applied', saved:true, sessionToken:id });
+                const records = [{ lineNumber:rev, line:'12:45:01.100 ' + frame.line }];
+                return { frame, head, artifacts, result, records };
+            }
+            const initial = commit(2, 'baseline');
+            data[0][2] -= 60000;
+            data[7][2] += 3;
+            const gold = commit(3, 'gym.session.123.1');
+            data[0][9] -= 1250;
+            data[0][6]++;
+            const skill = commit(4, 'gym.session.125.2');
+            function prove(before, after) {
+                return Ledger.proveTraining(before.head, after.head, after.artifacts, after, after.records);
+            }
+            const goldProof = prove(initial, gold);
+            const skillProof = prove(gold, skill);
+            assert.strictEqual(skillProof.operationId, skill.result.sessionToken);
+            assert.notStrictEqual(goldProof.sha256, skillProof.sha256);
+            assert(!JSON.stringify(goldProof).includes('gym.session.'));
+            Ledger.requireSameHead(skill.head, Ledger.capture(root, slot));
+            assert.throws(() => Ledger.requireSameHead(gold.head, skill.head), /changed/);
+            const stale = { ...skill.artifacts.artifacts[0], locator:'root:saves/' + slot + '.json' };
+            assert.throws(() => prove(gold, { ...skill, artifacts:{ slot, artifacts:[stale] } }), /stable/);
+            assert.throws(() => prove(gold, gold), /fresh checkpoint/);
+            assert.throws(() => prove(gold, { ...skill, result:gold.result }), /fresh checkpoint/);
+            assert.throws(() => prove(gold, { ...skill, records:gold.records }), /confirmation/);
+            assert.throws(() => prove(gold, { ...skill, records:[] }), /confirmation/);
+            assert.deepStrictEqual(prove(gold, { ...skill, records:skill.records.concat(skill.records) }), skillProof);
+            const wrong = [{ ...skill.records[0], line:skill.records[0].line.replace('commit.4','commit.9') }];
+            assert.throws(() => prove(gold, { ...skill, records:wrong }), /confirmation/);
+            assert.throws(() => prove(gold, { ...skill, records:skill.records.concat(wrong) }), /confirmation/);
+            skill.artifacts.artifacts.push({ kind:'sol' });
+            assert.throws(() => prove(gold, skill), /SOL/);
+            fs.writeFileSync(file, skill.frame.raw.toString().replace(',6000,', ',6001,'));
+            assert.throws(() => Ledger.capture(root, slot), /binding/);
+            fs.writeFileSync(file, JSON.stringify(data));
+            assert.throws(() => Ledger.capture(root, slot), /binding/);
+            assert.throws(() => Ledger.capture(root, 'cf7_agent_gym_other'), /own dedicated slot/);
+        } finally {
+            if (path.dirname(root) === path.resolve(os.tmpdir()) && path.basename(root).startsWith('cf7-gym-ledger-')) {
+                fs.rmSync(root, { recursive:true, force:true });
+            }
+        }
+    });
     test('only fixed gym page targets are available', () => {
         assert.deepStrictEqual(Object.keys(Input.TARGETS),
             ['close', 'start', 'goldStat', 'cancelTarget', 'switchConfirm', 'kSkill']);
@@ -68,8 +130,7 @@ async function main() {
         assert.throws(() => Runner.parseArgs(base), /observe-only/);
         const valid = Runner.parseArgs(base.concat(
             ['--execute-isolated-candidate', '--allow-clone-training-writes']));
-        assert.strictEqual(valid.slot, 'cf7_agent_gym');
-        assert.strictEqual(valid.preserveSeedBytes, true);
+        assert.strictEqual(valid.slot, Preflight.TARGET_SLOT);
         assert.strictEqual(valid.observeOnly, false);
         const observe = Runner.parseArgs(base.concat(
             ['--execute-isolated-candidate', '--observe-only']));
@@ -131,7 +192,7 @@ async function main() {
     test('Gym source closure covers Host, AS2 SWF, Web, and fixed input', () => {
         const root = path.resolve(__dirname, '..', '..');
         const closure = SourceClosure.capture(root);
-        assert.strictEqual(closure.files.length, 33);
+        assert.strictEqual(closure.files.length, 39);
         assert.ok(closure.files.some(row => row.role === 'fixed_engine'
             && row.relativePath === 'launcher/webview2-runtime.lock.json'));
         assert.ok(closure.files.some(row => row.role === 'host_profile'

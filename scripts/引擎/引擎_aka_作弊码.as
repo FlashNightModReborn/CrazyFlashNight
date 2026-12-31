@@ -130,7 +130,7 @@ _root.cheatFunction.unlockkills = function(){
 	if(isNaN(total) || total < 0) total = 0;
 	_root.killStats.total = total + added;
 	if(_root.存档系统 != undefined){
-		_root.存档系统.dirtyMark = true;
+		org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
 	}
 
 	_root.最上层发布文字提示("已解锁敌方击杀记录：" + scanned + "种，新增" + added + "种。重新打开竞技场面板生效。");
@@ -363,7 +363,7 @@ _root._cheatSetTaskChainProgress = function(rawChainName:String, rawProgress:Num
 	if (typeof _root.UpdateTaskProgress == "function") _root.UpdateTaskProgress();
 	if (typeof _root.检查任务数据完整性 == "function") _root.检查任务数据完整性();
 	if (typeof _root.是否达成任务检测 == "function") _root.是否达成任务检测();
-	if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
+	if (_root.存档系统 != undefined) org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
 
 	_root.最上层发布文字提示("任务链进度已设置：" + chainName + " = " + targetProgress + "/" + maxProgress + "，完成" + marked + "项，清理" + cleared + "项，移除进行中" + removed + "项");
 	return true;
@@ -421,7 +421,7 @@ _root.cheatFunction.completealltasks = function() {
 	if (typeof _root.UpdateTaskProgress == "function") _root.UpdateTaskProgress();
 	if (typeof _root.检查任务数据完整性 == "function") _root.检查任务数据完整性();
 	if (typeof _root.是否达成任务检测 == "function") _root.是否达成任务检测();
-	if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
+	if (_root.存档系统 != undefined) org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
 	_root.最上层发布文字提示("全部主线、支线已设为完成：" + total + "项（新增" + added
 		+ "项），重建" + chains + "条任务链，清理进行中" + removed + "项；不发放任务奖励");
 };
@@ -593,13 +593,19 @@ _root.cheatCode = function(作弊码){
 				+ "（仅本次运行）");
 		}
 	}else if(作弊码.indexOf("#gold:")>-1){
-		var goldVal:Number = Number(作弊码.split("#gold:")[1].split(" ").join(""));
+		var goldText:String = 作弊码.split("#gold:")[1].split(" ").join("");
+		var goldVal:Number = Number(goldText);
+		if (isNaN(parseFloat(goldText)) || !org.flashNight.arki.unit.PlayerGrowthRules.whole(goldVal)) {
+			_root.最上层发布文字提示("金钱须为 0 至 9007199254740991 的整数");
+			return false;
+		}
+		try { org.flashNight.arki.item.PlayerAssetTransaction.markDirtyRequired(_root.存档系统); }
+		catch (goldSaveError) { _root.最上层发布文字提示("当前存档状态不允许修改金钱"); return false; }
 		var goldBefore:Number = Number(_root.金钱);
 		_root.金钱 = goldVal;
 		org.flashNight.arki.item.PlayerAssetTransaction.recordCurrencyDeltas(
 			goldVal - goldBefore, 0,
 			{source:"cheat", reason:"cheat_set_gold", mergeScope:"operation"});
-		if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
 		_root.最上层发布文字提示("金钱设置为: " + _root.金钱);
 	}else if(作弊码.indexOf("#sp:")>-1){
 		var spText:String = 作弊码.split("#sp:")[1].split(" ").join("");

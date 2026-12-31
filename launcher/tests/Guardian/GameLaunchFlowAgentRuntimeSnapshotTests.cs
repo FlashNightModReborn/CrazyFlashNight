@@ -11,75 +11,28 @@ namespace CF7Launcher.Tests.Guardian
 {
     public sealed class GameLaunchFlowAgentRuntimeSnapshotTests
     {
+        private static JsonSaveSnapshot Role(string data, string id = "role", long rev = 1)
+            => new(new JsonSaveRequest("slot-a", id, rev - 1, "c", "manual", "op", 1, "", data), rev, "test");
+
         [Fact]
         public void SaveSignatureCanonicalizesNestedObjectOrder()
         {
-            SolResolveResult first =
-                SolResolveResult.NewSnapshot(
-                    JObject.Parse(
-                        "{\"z\":1,\"nested\":{\"b\":2,\"a\":1},\"array\":[{\"y\":2,\"x\":1},3]}"),
-                    "sol");
-            SolResolveResult reordered =
-                SolResolveResult.NewSnapshot(
-                    JObject.Parse(
-                        "{\"array\":[{\"x\":1,\"y\":2},3],\"nested\":{\"a\":1,\"b\":2},\"z\":1}"),
-                    "sol");
-
-            Assert.Equal(
-                GameLaunchFlow
-                    .ComputeAgentRuntimeSaveSignature(
-                        "slot-a",
-                        first),
-                GameLaunchFlow
-                    .ComputeAgentRuntimeSaveSignature(
-                        "slot-a",
-                        reordered));
+            var first = Role("{\"z\":1,\"nested\":{\"b\":2,\"a\":1},\"array\":[{\"y\":2,\"x\":1},3]}");
+            var reordered = Role("{\"array\":[{\"x\":1,\"y\":2},3],\"nested\":{\"a\":1,\"b\":2},\"z\":1}");
+            Assert.Equal(GameLaunchFlow.ComputeAgentRuntimeSaveSignature("slot-a", first),
+                         GameLaunchFlow.ComputeAgentRuntimeSaveSignature("slot-a", reordered));
         }
 
         [Fact]
-        public void SaveSignatureBindsSlotDecisionSourceAndSnapshot()
+        public void SaveSignatureBindsSlotIdentityRevisionAndSnapshot()
         {
-            SolResolveResult baseline =
-                SolResolveResult.NewSnapshot(
-                    JObject.Parse("{\"value\":1}"),
-                    "sol");
-            string signature =
-                GameLaunchFlow
-                    .ComputeAgentRuntimeSaveSignature(
-                        "slot-a",
-                        baseline);
-
-            Assert.NotEqual(
-                signature,
-                GameLaunchFlow
-                    .ComputeAgentRuntimeSaveSignature(
-                        "slot-b",
-                        baseline));
-            Assert.NotEqual(
-                signature,
-                GameLaunchFlow
-                    .ComputeAgentRuntimeSaveSignature(
-                        "slot-a",
-                        SolResolveResult.NewSnapshot(
-                            JObject.Parse("{\"value\":1}"),
-                            "json_shadow")));
-            Assert.NotEqual(
-                signature,
-                GameLaunchFlow
-                    .ComputeAgentRuntimeSaveSignature(
-                        "slot-a",
-                        SolResolveResult.NewRepairable(
-                            JObject.Parse("{\"value\":1}"),
-                            "sol",
-                            new JObject())));
-            Assert.NotEqual(
-                signature,
-                GameLaunchFlow
-                    .ComputeAgentRuntimeSaveSignature(
-                        "slot-a",
-                        SolResolveResult.NewSnapshot(
-                            JObject.Parse("{\"value\":2}"),
-                            "sol")));
+            var baseline = Role("{\"value\":1}");
+            string signature = GameLaunchFlow.ComputeAgentRuntimeSaveSignature("slot-a", baseline);
+            Assert.NotEqual(signature, GameLaunchFlow.ComputeAgentRuntimeSaveSignature("slot-b", baseline));
+            Assert.NotEqual(signature, GameLaunchFlow.ComputeAgentRuntimeSaveSignature("slot-a", Role(baseline.Data, "replacement")));
+            Assert.NotEqual(signature, GameLaunchFlow.ComputeAgentRuntimeSaveSignature("slot-a", Role(baseline.Data, rev: 2)));
+            Assert.NotEqual(signature, GameLaunchFlow.ComputeAgentRuntimeSaveSignature("slot-a", null));
+            Assert.NotEqual(signature, GameLaunchFlow.ComputeAgentRuntimeSaveSignature("slot-a", Role("{\"value\":2}")));
         }
 
         [Fact]
@@ -146,8 +99,8 @@ namespace CF7Launcher.Tests.Guardian
                 process);
             SetPrivateField(
                 harness.Flow,
-                "_resolvedSave",
-                SolResolveResult.NewEmpty());
+                "_admittedSnapshot",
+                Role("{}"));
             SetPrivateField(
                 harness.Flow,
                 "_agentRuntimeSaveSignature",
@@ -167,6 +120,8 @@ namespace CF7Launcher.Tests.Guardian
             Assert.Null(snapshot.Slot);
             Assert.Null(snapshot.FlashProcess);
             Assert.Null(snapshot.SaveSignature);
+            Assert.Equal(JTokenType.Null, harness.Flow.BuildAgentSaveStatus()["decision"].Type);
+            Assert.Equal(JTokenType.Null, harness.Flow.BuildAgentSaveStatus()["admitted"].Type);
         }
 
         private static void SetPrivateField<T>(

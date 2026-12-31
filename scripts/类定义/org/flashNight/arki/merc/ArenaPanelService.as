@@ -690,6 +690,13 @@ class org.flashNight.arki.merc.ArenaPanelService {
         var previewEpoch:Number = _previewEpoch;
         var savePath:String = String(_root.savePath || "");
         var saveExt:Object = _root._saveExt;
+        var saveOwner:Object = _root.存档系统;
+        // loader 与停止 BGM 都可能跨过退出或切槽，不能沿用请求受理时的写入资格。
+        var canCharge:Function = function():Boolean {
+            var save:org.flashNight.neur.Server.SaveManager = org.flashNight.neur.Server.SaveManager.getInstance();
+            return String(_root.savePath || "") === savePath && _root._saveExt === saveExt
+                && save.canAcceptAssetCommand(saveOwner);
+        };
         var responseGeneration:Number = registerArenaResponseEnvelope(
             callId, deposit, reward, expr, successMode, params);
         var settled:Boolean = false;
@@ -729,7 +736,7 @@ class org.flashNight.arki.merc.ArenaPanelService {
                         || String(params.mode || "") !== enterMode
                         || _json.stringifySafe(params.formation) !== formationSignature
                         || _previewEpoch !== previewEpoch
-                        || String(_root.savePath || "") !== savePath || _root._saveExt !== saveExt
+                        || !canCharge()
                         || String(fresh.expr) != expr
                         || Number(fresh.deposit) != deposit
                         || Number(fresh.reward) != reward
@@ -773,7 +780,7 @@ class org.flashNight.arki.merc.ArenaPanelService {
                             && _root.soundEffectManager.stopBGMForTransition != undefined) {
                         _root.soundEffectManager.stopBGMForTransition();
                     }
-                    if (typeof commit != "function" || commit() !== true) {
+                    if (!canCharge() || typeof commit != "function" || commit() !== true) {
                         throw new Error("arena commit produced no transition");
                     }
                     _root.竞技场血槽计入 = (authority.bloodEligible === true);
@@ -920,8 +927,6 @@ class org.flashNight.arki.merc.ArenaPanelService {
             fields:fields,
             values:values,
             money:_root.金钱,
-            dirtyMark:_root.存档系统 != undefined
-                ? _root.存档系统.dirtyMark : undefined,
             switchFrame:_root.场景转换函数 != undefined
                 ? _root.场景转换函数.上次切换帧数 : undefined
         };
@@ -935,9 +940,6 @@ class org.flashNight.arki.merc.ArenaPanelService {
             _root[field] = snapshot.values[field];
         }
         _root.金钱 = snapshot.money;
-        if (_root.存档系统 != undefined) {
-            _root.存档系统.dirtyMark = snapshot.dirtyMark;
-        }
         if (_root.场景转换函数 != undefined) {
             _root.场景转换函数.上次切换帧数 = snapshot.switchFrame;
         }

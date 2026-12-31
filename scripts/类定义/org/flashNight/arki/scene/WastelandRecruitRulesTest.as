@@ -112,18 +112,17 @@ class org.flashNight.arki.scene.WastelandRecruitRulesTest {
             legacy.v = 1;
             var child:Object = org.flashNight.gesh.object.PersistedSnapshot.cloneData(legacy);
             child.startedAt += 1557; child.started = true; child.clockVersion = 1; child.playTimeMs = 17121;
-            var recovered:Object = WastelandRecruitRules.checkpointRun(legacy, child);
-            check(!WastelandRecruitRules.sameRun(legacy, child) && recovered != null
-                && WastelandRecruitRules.sameRun(legacy, recovered) && recovered.playTimeMs == 17121
-                && child.startedAt == 2557, "legacy first-entry timestamp is repaired on a copy of the enrolled child");
-            child.seed++;
-            check(WastelandRecruitRules.checkpointRun(legacy, child) == null, "legacy repair rejects a different seed");
-            child.seed = legacy.seed; child.actor.height++;
-            check(WastelandRecruitRules.checkpointRun(legacy, child) == null, "legacy repair rejects a changed recruit");
-            child.actor.height--; child.clockVersion = 0;
-            check(WastelandRecruitRules.checkpointRun(legacy, child) == null, "legacy repair requires the initialized play clock");
-            child.clockVersion = 1; child.v = run.v;
-            check(run.v == 2 && WastelandRecruitRules.checkpointRun(run, child) == null,
+            check(WastelandRecruitRules.checkpointRun(legacy, child) == null && child.startedAt == 2557,
+            "v1 timestamp repair belongs to cold import only");
+        child.startedAt = legacy.startedAt;
+        check(WastelandRecruitRules.checkpointRun(legacy, child).playTimeMs == 17121,
+            "a normalized legacy pair resumes without losing its play clock");
+        child.seed++;
+        check(WastelandRecruitRules.checkpointRun(legacy, child) == null, "resume rejects a different seed");
+        child.seed = legacy.seed; child.actor.height++;
+        check(WastelandRecruitRules.checkpointRun(legacy, child) == null, "resume rejects a changed recruit");
+        child.actor.height--; child.startedAt++; child.v = run.v;
+        check(run.v == 2 && WastelandRecruitRules.checkpointRun(run, child) == null,
                 "new recruit enrollment rejects a changed timestamp even after entering the stage");
             check(WastelandRecruitRules.checkpointRun(run, run).startedAt == run.startedAt,
                 "exact enrollment resumes with its original timestamp");

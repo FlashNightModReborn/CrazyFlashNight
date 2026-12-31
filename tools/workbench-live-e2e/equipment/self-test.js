@@ -221,6 +221,16 @@ function resealProductionBinding(binding) {
   binding.bindingSha256 = Evidence.sha256Text(Evidence.canonicalJson(payload));
 }
 
+function resealFirstClock(bundle) {
+  const first = bundle.runtime.first.finalLogSnapshot;
+  const closed = bundle.persistence.closedExit.snapshot;
+  closed.records = first.records.concat(closed.records.at(-1));
+  resealLog(first);
+  resealLog(closed);
+  bundle.persistence.archiveEvidence.finalSnapshotSha256 = first.tailSha256;
+  resealDigest(bundle.persistence.archiveEvidence, "evidenceSha256");
+}
+
 function resealLog(snapshot) {
   snapshot.records.forEach((record, index) => { record.lineNumber = index + 1; });
   snapshot.total = snapshot.records.length;
@@ -968,7 +978,8 @@ function runSelfTests() {
       "global_partial_order_invalid", () => {
         const boundaries = STRICT_GLOBAL_BOUNDARY_LABELS.map((name, boundaryIndex) => [name,
           new Date(Date.UTC(2026, 7, 4, 0, 0, boundaryIndex)).toISOString()]);
-        boundaries[index + 1][1] = boundaries[index][1];
+        boundaries[index + 1][1] = label === "accepted"
+          ? new Date(Date.parse(boundaries[index][1]) - 1).toISOString() : boundaries[index][1];
         assertStrictBoundaryChain(boundaries);
       });
   });
@@ -2918,7 +2929,7 @@ function runSelfTests() {
     b.persistence.seedEnd.artifacts[0].sha256 = "9".repeat(64);
     resealArtifactSet(b.persistence.seedEnd);
   });
-  negative("restart artifact set changed", "restart_artifact_set_changed", (b) => {
+  negative("restart artifact set changed", "persistence_disk_artifact_mismatch", (b) => {
     b.persistence.afterRestart.artifacts[0].sha256 = "9".repeat(64);
     resealArtifactSet(b.persistence.afterRestart);
     b.persistence.stability.afterRestart.set = clone(b.persistence.afterRestart);
@@ -2948,11 +2959,11 @@ function runSelfTests() {
   negative("commit disk materials drift", "disk_record_invalid", (b) => {
     b.persistence.diskAfterCommit.materials[Fixture.CANDIDATE_B.itemName] = 4;
   });
-  negative("restart disk hash drift", "disk_persistence_invalid", (b) => {
+  negative("restart disk hash drift", "persistence_disk_artifact_mismatch", (b) => {
     b.persistence.diskAfterRestart.sha256 = "9".repeat(64);
   });
   negative("archive order drift", "archive_evidence_invalid", (b) => {
-    b.persistence.archiveEvidence.requiredOrder = ["archive", "sv1", "sv2"];
+    b.persistence.archiveEvidence.positions.accepted.lineNumber = 1;
     resealDigest(b.persistence.archiveEvidence, "evidenceSha256");
   });
   negative("archive disk hash drift", "archive_evidence_invalid", (b) => {
@@ -2979,8 +2990,8 @@ function runSelfTests() {
       resealDigest(b.persistence.archiveEvidence, "evidenceSha256");
     });
   negative("exact close completion must precede save control records",
-    "global_timeline_record_invalid", (b) => {
-      b.persistence.archiveEvidence.positions.sv1.lineNumber =
+    "archive_evidence_invalid", (b) => {
+      b.persistence.archiveEvidence.positions.archive.lineNumber =
         hostRecord(b, "first", "event=panel_exact_close_completed", 0).lineNumber;
       resealDigest(b.persistence.archiveEvidence, "evidenceSha256");
     });
@@ -3428,15 +3439,15 @@ function runSelfTests() {
         "2026-08-03T00:10:00.500Z");
       resealLog(b.runtime.first.finalLogSnapshot);
     });
-  negative("SAFEEXIT provider input must precede sv1",
+  negative("SAFEEXIT provider input must precede the commit",
     "global_partial_order_invalid", (b) => {
-      setHostRecordTime(hostRecord(b, "first", "sv:1", 0),
+      setHostRecordTime(hostRecord(b, "first", "[ArchiveTask] Current JSON ", 0),
         "2026-08-03T00:10:11.000Z");
-      resealLog(b.runtime.first.finalLogSnapshot);
+      resealFirstClock(b);
     });
-  negative("sv1 must strictly precede sv2 on the comparable clock",
+  negative("Router acceptance cannot precede the current commit",
     "host_timeline_regression", (b) => {
-      setHostRecordTime(hostRecord(b, "first", "sv:2", 0),
+      setHostRecordTime(hostRecord(b, "first", "[Router] SAFEEXIT accepted phase=save ", 0),
         "2026-08-03T00:10:15.900Z");
       resealLog(b.runtime.first.finalLogSnapshot);
     });

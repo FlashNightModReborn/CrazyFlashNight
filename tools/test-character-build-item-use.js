@@ -90,6 +90,7 @@ function respond(run, request, fields) {
     const response = Object.assign({
         type:'panel_resp', panel:'workbench', domain:'item_use',
         cmd:request.cmd, callId:request.callId,
+        operationId:request.payload.operationId,sessionGeneration:request.payload.sessionGeneration,
         panelInstanceId:'panel.workbench.1'
     }, fields);
     assert.strictEqual(run.router.handleResponse(response), true);
@@ -216,12 +217,99 @@ check('stash uncertainty keeps one write and stock identity until a definitive q
     run.controller.reconcile();
     const retry = run.sent[3];
     assert.strictEqual(retry.payload.operationId, write.payload.operationId);
-    respond(run, retry, {success:true,data:{state:'committed',result:{taken:2}}});
-    assert.deepStrictEqual(results, [{value:{taken:2},committed:true}]);
+    respond(run, retry, {success:true,data:{success:true,state:'committed',result:{success:true,taken:2}}});
+    assert.deepStrictEqual(results, [{value:{success:true,taken:2},committed:true}]);
     assert.strictEqual(run.sent.filter(message => message.cmd === 'stashTake').length, 1);
     assert.strictEqual(run.settled.length, 0);
     assert.strictEqual(run.controller.debugState().state, 'idle');
 });
+
+check('pending stash polls query by tuple and ignores stale, mismatched or malformed proof', function() {
+    const run = harness();
+    const timers = [];
+    run.controller._setTimer = fn => { timers.push(fn); return timers.length; };
+    const fields = {storeId:'stash.saved',expectedRevision:7,entries:[{entryId:'stash.saved.e1',revision:1,quantity:1}]};
+    run.controller.invokeStash('stashTake',fields);
+    const write = run.sent[0];
+    respond(run, write, {success:false,error:'commit_pending',requiresReconcile:true});
+    const pending = run.sent[1];
+    respond(run, pending, {success:false,error:'commit_pending',requiresReconcile:true});
+    assert.strictEqual(timers.length, 1);
+    timers.shift()();
+    let query = run.sent.at(-1);
+    assert.deepStrictEqual(query.payload, pending.payload);
+    respond(run, query, {success:true,operationId:'other',data:{success:true,state:'not_committed'}});
+    assert.strictEqual(run.controller.invokeStash('stashTake',fields), null);
+    timers.shift()();
+    query = run.sent.at(-1);
+    respond(run, query, {success:true,data:{success:true,state:'committed'}});
+    timers.shift()();
+    query = run.sent.at(-1);
+    respond(run, query, {success:true,data:{success:true,state:'stale'}});
+    assert.strictEqual(run.controller.debugState().state, 'needs_reconcile');
+    assert.strictEqual(run.settled.length, 0);
+    assert.strictEqual(timers.length, 0);
+    run.controller.reconcile();
+    respond(run,run.sent.at(-1),{success:true,data:{success:true,state:'committed',result:{success:true,taken:1}}});
+    assert.strictEqual(run.settled.length, 1);
+    assert.strictEqual(run.sent.filter(m=>m.cmd==='stashTake').length, 1);
+    assert.strictEqual(run.controller.debugState().state, 'idle');
+});
+
+check('close cancels the old query timer and a new binding reads only the Host recovery tuple', function() {
+    const run = harness(), cancelled = [];
+    let late;
+    run.controller._setTimer = fn => { late = fn; return 7001; };
+    run.controller._clearTimer = id => cancelled.push(id);
+    run.controller.invokeStash('stashChoose', {storeId:'stash.saved',expectedRevision:7,offerId:'offer.1',optionId:'abc'});
+    const write = run.sent[0];
+    respond(run, write, {success:false,error:'commit_pending',requiresReconcile:true});
+    respond(run,run.sent[1],{success:false,error:'disconnected'});
+    run.controller.close();
+    assert.deepStrictEqual(cancelled,[7001]);
+    run.controller.bind('panel.workbench.1',8);
+    late();
+    assert.strictEqual(run.sent.length, 2);
+    run.controller.refreshInbox();
+    const recovery = {command:'stashChoose',operationId:write.payload.operationId,storeId:'stash.saved',expectedRevision:7};
+    respond(run,run.sent[2],{success:true,rewardReady:false,rewardAuthority:null,recovery,
+        inboxSummary:{v:2,storeId:'stash.saved',authorityRevision:7,remainingCount:2}});
+    const query = run.sent[3];
+    assert.strictEqual(query.cmd,'stashQuery');
+    assert.strictEqual(query.payload.operationId,write.payload.operationId);
+    assert.strictEqual(query.payload.sessionGeneration,8);
+    assert.strictEqual(query.payload.expectedRevision,7);
+    assert.strictEqual(query.payload.offerId,undefined);
+    assert.strictEqual(run.controller.debugState().state, 'query_pending');
+    respond(run,query,{success:true,data:{success:true,state:'not_committed'}});
+    assert.strictEqual(run.settled.length,1);
+    assert.strictEqual(run.settled[0].pending.recovered,true);
+    assert.strictEqual(run.settled[0].committed,false);
+    assert.strictEqual(run.sent.filter(m=>m.cmd==='stashChoose').length,1);
+});
+
+check('pending stash query budget leaves the original operation manually recoverable', function() {
+    const run = harness(), timers = [];
+    run.controller._setTimer = fn => { timers.push(fn); return fn; };
+    run.controller.invokeStash('stashMigrate', {storeId:'', expectedRevision:0});
+    const write = run.sent[0];
+    respond(run, write, {success:false,error:'commit_pending'});
+    for (let i = 0; i < 9; i++) {
+        const current = run.sent.at(-1);
+        assert.strictEqual(current.cmd,'stashQuery');
+        assert.strictEqual(current.payload.operationId,write.payload.operationId);
+        respond(run,current,{success:false,error:'commit_pending'});
+        if (timers.length) timers.shift()();
+    }
+    assert.strictEqual(timers.length,0);
+    assert.strictEqual(run.controller.debugState().state,'needs_reconcile');
+    assert.strictEqual(run.settled.length,0);
+    run.controller.reconcile();
+    respond(run,run.sent.at(-1),{success:true,data:{success:true,state:'not_committed'}});
+    assert.strictEqual(run.controller.debugState().state,'idle');
+    assert.strictEqual(run.sent.filter(m=>m.cmd==='stashMigrate').length,1);
+});
+
 
 check('inboxSnapshot caches a summary without taking reward authority', function() {
     const run = harness();
@@ -604,7 +692,7 @@ check('targeted stash intent uses explicit page authority and reconciles the sam
     const query = run.sent.find(message => message.cmd === 'stashQuery');
     assert.strictEqual(query.payload.operationId, write.payload.operationId);
     assert.strictEqual(query.payload.expectedRevision, 9);
-    respond(run, query, {success:true,data:{state:'committed',result:{accepted:[],blocked:[]}}});
+    respond(run, query, {success:true,data:{success:true,state:'committed',result:{success:true,accepted:[],blocked:[]}}});
     assert.strictEqual(settled.length, 1);
     assert.strictEqual(settled[0].committed, true);
     assert.strictEqual(run.sent.filter(message => message.cmd === 'stashTake').length, 1);
@@ -713,7 +801,7 @@ check('reading choices is read-only and cannot unlock an unknown selection', fun
     assert(snapshot);
     assert.strictEqual(run.controller.debugState().state, 'query_pending');
     assert.strictEqual(run.controller.invokeStash('stashChoose', {}), null);
-    respond(run, query, {success:true,operationId:write.payload.operationId,data:{state:'committed',
+    respond(run, query, {success:true,operationId:write.payload.operationId,data:{success:true,state:'committed',
         result:{success:true,kind:'choiceSelect',offerId:'stash.test.choice.1',optionId:'campus.initial.1',rewardReady:true}}});
     assert.strictEqual(run.controller.debugState().state, 'idle');
     assert.strictEqual(run.sent.filter(r => r.cmd === 'stashChoose').length, 1);

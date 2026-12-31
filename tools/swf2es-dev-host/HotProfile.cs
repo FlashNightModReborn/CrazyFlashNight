@@ -43,11 +43,15 @@ internal sealed class HotProfile : IDisposable
             if (slot == null || !Regex.IsMatch(slot, @"\Acf7_agent_r4_[fgw][0-9]{1,3}_[a-f0-9]{6}\z",
                     RegexOptions.CultureInvariant)) return null;
             // Same strict trial slot and pre-existing isolated state as DevSwfBackend.
-            var save = Path.Combine(session.State, "saves", slot + ".json");
+            var save = Path.Combine(session.Root, "saves", "slots-v1", slot + ".json");
+            var seed = Path.Combine(session.Root, "saves", slot + ".json");
+            var peer = Path.Combine(session.Root, "tmp", "swf2es-dev", "profile", "saves", slot + ".json");
             var prefs = Path.Combine(session.Root, "tmp", "runtime-dev", "trials", slot);
             Disk.CheckPath(save);
+            Disk.CheckPath(seed);
+            Disk.CheckPath(peer);
             Disk.CheckPath(prefs);
-            if (!File.Exists(save) || !Directory.Exists(prefs)) return null;
+            if (!(File.Exists(save) || File.Exists(seed) || File.Exists(peer)) || !Directory.Exists(prefs)) return null;
             var signal = new EventWaitHandle(false, EventResetMode.ManualReset,
                 @"Local\CF7DevHot_" + Environment.ProcessId, out var created);
             if (!created) { signal.Dispose(); return null; } // never trust an already-signaled object

@@ -48,8 +48,19 @@ try {
             Start-Sleep -Milliseconds 500
         } while ([DateTime]::UtcNow -lt $scaleDeadline)
         [IO.File]::WriteAllText($tracePath, $trace, [Text.UTF8Encoding]::new($false))
-        if ($trace -notmatch '\[STASH_SCALE_COMPLETE\] success=true' -or
-            [regex]::Matches($trace, '\[STASH_SCALE\]').Count -ne 5) { throw 'Real scale closure is incomplete.' }
+        $sampleRows = [regex]::Matches($trace, '(?m)^\[STASH_SCALE\] (\{.*\})\r?$')
+        if ($trace -notmatch '\[STASH_SCALE_COMPLETE\] success=true' -or $sampleRows.Count -ne 5) {
+            throw 'Offline archive scale closure is incomplete.'
+        }
+        $sizes = @(0,64,256,1024,4096)
+        for ($i = 0; $i -lt $sizes.Count; $i++) {
+            $row = $sampleRows[$i].Groups[1].Value | ConvertFrom-Json
+            if ($row.fixture -cne 'archive' -or $row.entries -ne $sizes[$i] -or $row.samples -ne 20 -or
+                $row.submissions -ne 20 -or $row.confirmed -ne 20 -or $row.packCount -ne 20 -or
+                $row.queries -ne 0 -or $row.jsonChars -le 0) {
+                throw ('Incomplete archive fixture sample for size ' + $sizes[$i])
+            }
+        }
         $trace -split "`r?`n" | Where-Object { $_ -match 'STASH_SCALE' } | Write-Host
     }
     if ((Get-Item -LiteralPath $tracePath).LastWriteTimeUtc -lt $started -or
@@ -57,7 +68,7 @@ try {
         [regex]::Matches($trace,[regex]::Escape($end)).Count -ne 1 -or
         $trace.IndexOf($end) -le $trace.IndexOf($start) -or
         $trace -notmatch 'RewardStashServiceTest Tests Failed: 0' -or
-        $trace -notmatch 'RewardStashServiceTest Tests Passed: 198' -or
+        $trace -notmatch 'RewardStashServiceTest Tests Passed: 209' -or
         $trace -match '\[FAIL\]') {
         [IO.File]::WriteAllText($uncertainPath, "Reward stash behavior closure missing: $runId")
         throw 'Fresh reward-stash behavior closure is missing.'

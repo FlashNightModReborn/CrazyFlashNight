@@ -13,138 +13,18 @@ import org.flashNight.neur.Event.*;
 import org.flashNight.arki.weather.*;
 import org.flashNight.arki.render.FrameBroadcaster;
 import org.flashNight.arki.item.obtain.ItemObtainIndex;
-import LiteJSON;
+import org.flashNight.neur.Server.ArchiveCommitWire;
 import JSON;
-import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
 import org.flashNight.arki.key.KeyManager;
 import org.flashNight.arki.unit.Action.Skill.DrugInputService;
 import org.flashNight.arki.scene.Cf6SoldierLootRules;
+import org.flashNight.arki.scene.BookRunClock;
+
 /**
- * SaveManager — 存档系统统一管理器（单例）
- *
- * 职责：
- *   1. 归一化存档数据（tasks/pets/shop 折入 mydata）
- *   2. 单次 flush 替代多模块各自 flush
- *   3. 过渡期 dual-write（顶层 key + mydata 内部），读取优先非空顶层，空壳回退 mydata
- *   4. 版本迁移链（undefined → 2.6 → 2.7 → 3.0）
- *   5. 为后续 Launcher 迁移提供统一接口
+ * 单角色写入调度。一次只认一个从 Host 准入的角色，一次冻结一笔完整报文。
+ * 业务可以标记变更、预约普通保存或提交后再继续。网络故障只查原文。
  */
 class org.flashNight.neur.Server.SaveManager {
-
-    /**
-     * ============================================================
-     * 性能演进路线图（Plan A 已落地 / Plan B / Plan C）
-     * ============================================================
-     *
-     * [Plan A] saveAll 尾防抖 + SceneChanged flushNow + 淡出守卫 + dirtyMark
-     *   audit 补全（已落地）
-     *   - 见 saveAll / flushNow / _doSaveAll
-     *   - SceneChanged hook 在 通信_fs_帧计时器.as deactivateAll 之前**无条件**
-     *     调用 flushNow，消除 deactivateAll 静默杀 token 风险；同时是 audit
-     *     漏标的 safety net
-     *   - 淡出动画 frame 16 改为 dirtyMark 守卫；SceneChanged hook 已 flush，
-     *     淡出 frame 16 到达时 dirty=false 跳过
-     *   - 关键事件（safeExit/升级×2/商城checkout/商城claim/手动/任务奖励/物品奖励）
-     *     走 flushNow
-     *   - 21 处 _root.储存数据库存盘 / _root.保存仓库数据 死调用已清
-     *   - dirtyMark audit 三列清单见本注释末尾
-     *
-     * [Plan B] 分块 dirty（待启动）
-     *   - 触发条件：存档膨胀到 ≥ 30KB（击杀统计扩展是主膨胀源），或用户反馈
-     *     "手动存档卡顿"
-     *   - 设计思路：
-     *       a) packGameState 拆 sections: character / equipment / inventory /
-     *          collection / infrastructure / tasks / pets / shop / killStats / others
-     *       b) 每个 section 独立 dirty bit（替换全局 _dirtyMark）
-     *       c) _doSaveAll 只重新组包 dirty sections，clean 复用上次产物挂回
-     *       d) shadow push 仍 14KB 全量（launcher 端不做增量协议，先扛住）
-     *   - 关键 schema 决策点：
-     *       * mydata.version 不动（仍 "3.0"）—— 分块是组包路径优化，不改格式
-     *       * SO 内仍写完整 mydata，避免 readback 拼接复杂度
-     *       * dirty bit 用 Object hash 而非 bitmask（AS2 友好）
-     *       * 击杀统计 schema 同期定型（按敌种 / 按关卡 / 按 session 颗粒度选型）
-     *
-     * [Plan C] 早退守卫 + shopPanelClose 收紧
-     *   - 触发条件：监控发现 _dirtyMark=false 时仍走 _doSaveAll 频次 > 30%
-     *   - 设计思路：
-     *       a) _doSaveAll 头部加 if (!_dirtyMark) return true; 早退
-     *       b) shopPanelClose（商城系统_WebView.as:49）从 _root.自动存盘()
-     *          改为 if(dirtyMark) 守卫或直接删除（checkout/claim 已 flushNow）
-     *       c) 其他 13 处仍 _root.自动存盘() 的非关键 UI 关闭事件可考虑 dirty 守卫
-     *
-     * [Plan A2 TODO — review 反馈 Medium] 硬退出前 flush 兜底
-     *   - 问题：剩余 _root.自动存盘() 路径走 300ms trailing debounce；玩家在
-     *     非关键 UI 关闭后立即关进程 / alt+F4 / Launcher 退出 → pending token
-     *     未 fire 即被杀 → 比旧同步 自动存盘() 多一个 300ms 丢存窗口
-     *   - 当前覆盖：safeExit 已走 flushNow；SceneChanged hook 已 unconditional
-     *     flushNow（场景切换路径无窗口）；剩余路径是 同一场景内 UI 关闭后立即退
-     *   - 设计思路：
-     *       a) launcher 端：OnSocketClosed / OnApplicationExit 前先发
-     *          force_flush command 给 Flash，等 ack 后才退出
-     *       b) AS2 端：新增 gameCommands["forceFlush"] handler → 调
-     *          SaveManager.getInstance().flushNow()
-     *       c) 备选方案：把 13 处中能"零间距 lead to 退出"的 UI 关闭逐个改成
-     *          flushNow（但难精准识别）
-     *   - 优先级：低（场景切换路径已 cover 主用例；剩余仅"同场景内关 UI →
-     *     立即退游戏"罕见用例）
-     *
-     * Plan B + C 实施后，预期 saveAll 单次成本从 14KB+socket 降到 ~2-3KB 平均，
-     * FPS 影响应进一步消失。
-     * ============================================================
-     *
-     * [Plan A dirtyMark Audit 三列清单]
-     *
-     * == 已审计路径（有 dirtyMark setter）==
-     *   - scripts/通信/通信_鸡蛋_任务系统.as:135 → 修复错位的任务存档 末尾标脏
-     *   - scripts/类定义/.../EnemyKilledEventComponent.as:59 → 击杀统计更新
-     *   - scripts/类定义/.../ItemUtil.as:218 / 246 / 254 → moveItem 三态（背包/装备栏/药剂栏迁移）
-     *   - NPC 商店、双栏工作台、装备操作已迁入各 Web PanelService 的事务提交路径
-     *
-     * == 补标路径（Plan A 本轮新增 dirtyMark = true）==
-     *   - scripts/类定义/.../ItemUtil.as:516 (acquire return 前)
-     *       覆盖 acquire 内 金钱/虚拟币/经验值/技能点数/材料/情报/药剂栏/背包 全部写入
-     *   - scripts/通信/通信_鸡蛋_任务系统.as: AddTask / DeleteTask / FinishTask (splice后) /
-     *       FinishStage (循环后) / UpdateTaskProgress (id != null 分支末尾)
-     *       覆盖 tasks_to_do / tasks_finished / task_chains_progress 运行时变更
-     *   - scripts/引擎/引擎_lsy_战宠系统.as: 开宠物格子 末尾
-     *       覆盖 宠物领养限制 / 宠物信息 写入
-     *   - scripts/引擎/引擎_lsy_等级与经验值.as: 经验值计算 line 148 之后
-     *       覆盖 经验值 += 路径（升级路径已 flushNow，不升级路径靠本标脏）
-     *   - scripts/类定义/.../PetPanelService.as: handleBuy 末尾
-     *       覆盖 金钱 / 虚拟币 / 宠物信息 写入（WebView 宠物购买路径）
-     *   - scripts/类定义/.../MercPanelService.as: handleRecruit 末尾
-     *       覆盖 金钱 / 虚拟币 / 同伴数据 / 同伴数 / 佣兵是否出战信息 写入
-     *   - scripts/类定义/.../MercPanelService.as: handleDeploy 末尾
-     *       覆盖 佣兵是否出战信息[mercIndex] toggle 写入（上游 WebView 佣兵迁移引入）
-     *   - scripts/逻辑系统分区/商城系统_WebView.as: shopSaveCart 末尾
-     *       覆盖 _root.商城购物车 写入；review High 反馈后从原子层 flush 改为
-     *       dirtyMark + 自动存盘 debounce（与 checkout/claim 一致性原子写入）
-     *   - scripts/逻辑系统分区/商城系统_WebView.as: shopCheckout / shopClaim
-     *       删除原 _root.存盘商城已购买物品() / _root.保存购物车() 子层 flush
-     *       （子层 SOL 与 mydata 顶层之间的崩溃窗口风险），统一走 _root.强制存盘()
-     *       一次性原子写入
-     *
-     * == 确认无需补标路径（state 改动但有理由）==
-     *   - SaveManager 内部所有 newCharacter / loadGameState / migrateAndSync /
-     *       restoreFromSnapshot 路径写入：均是 load/init，不算运行时变更，重启会重做
-     *   - 引擎_lsy_技能系统.as: _root.更新主角被动技能 line 64 / 70 重建 _root.主角被动技能
-     *       理由：_root.主角被动技能 是从 _root.主角技能表 重建的 cache，原 mutator
-     *       在调用方（学习技能/启用技能 UI），_root.主角技能表 写入处应已通过物品栏 UI
-     *       已由物品栏核心 149 / 230 与“强化与样品栏”1140 / 1415 路径标脏
-     *   - 引擎_lsy_技能系统.as line 230-232: _root.主角技能表 init 默认数组（length>0 提前 return 幂等）
-     *   - 引擎_lsy_等级与经验值.as line 43 / 64 / 86 / 107: 升级路径 _root.技能点数 +=
-     *       理由：升级路径末尾走 _root.强制存盘() = flushNow，已绕过 debounce 立即落盘
-     *   - 通信_鸡蛋_任务系统.as 检查任务数据完整性 line 162 / 168: 写 tasks_finished
-     *       理由：该函数顶部调 _root.修复错位的任务存档(line 146) 已标脏；为 init/repair 路径
-     *
-     * == 相邻冗余（Plan §6d 记录但不修复，下一轮 Plan B/C 处理）==
-     *   - 经验值计算 内部调 主角是否升级 + 外层调用方又调一次
-     *     (单位函数_lsy_敌人模板迁移.as:292, 单位函数_fs_aka_玩家模板迁移.as:1390)
-     *     第二次升级 while 已推进无新等级，冗余但非数据风险
-     * ============================================================
-     */
-
-    // ==================== 单例 ====================
     private static var _instance:SaveManager;
 
     public static function getInstance():SaveManager {
@@ -159,8 +39,6 @@ class org.flashNight.neur.Server.SaveManager {
 
     // ==================== 常量 ====================
     public static var LATEST_VERSION:String = "3.0";
-    public static var SAVE_KEY:String = "test";
-
     // ==================== 修复字典常量 ====================
     // 这些常量是 launcher/data/save_repair_dict.json 的同源权威。
     // tools/cf7-save-repair-dict-build/ 在生成 dict 时直接 dump 这些数组字面量。
@@ -233,42 +111,9 @@ class org.flashNight.neur.Server.SaveManager {
     private var _rewardInboxMigrationPending:Boolean;
     private var _rewardInboxSchemaRejected:Boolean;
     private var _drugLoadoutMigrationSlot:String;
-    private var _lastSaveHash:String;
-    private var _liteJson:LiteJSON;
     private var _jsonParser:JSON;
-    private var _prefetchedData:Object;
-    private var _prefetchedSlot:String;
-    private var _prefetchGen:Number;
-    private var _prefetchInFlight:Boolean;
-
-    // ==================== Debounce 状态（saveAll 尾防抖） ====================
-    // _dispatchToken: undefined=无挂起；Number=EnhancedCooldownWheel 的 taskId
-    private var _dispatchToken;
     private static var DEBOUNCE_MS:Number = 300;
-    // v2 奖励命令在一次完整 SOL 提交内持有候选；旧 Boolean API 保持原合同。
-    private var _rewardCandidate:Object = null;
-    private var _rewardPhysicalResult:Object = undefined;
-    private var _rewardPhysicalStarted:Boolean = false;
-    // 奖励事务有界生产日志：单行分类字段、连续重复折叠、进程内封顶。
-    private var _rewardLogSeq:Number = 0;
-    private var _rewardLogLast:String = "";
-    private var _rewardLogRepeat:Number = 0;
-    private var _saveInFlight:Boolean = false; // 重入护栏
-    private var _beforeLocalCommitHookForTests:Function = null;
-    private var _beforeRewardExposureHookForTests:Function = null;
-    private var _flushResultOverrideForTests:Object = undefined;
-    // 存盘物理量分桶（存盘风暴止血 ADR 2026-09-03 Commit 0）：领域层调用计数
-    // 之外的物理真相，防 wrapper 假通过；测试经专用访问器读取，生产只累计。
-    private var _savePhysicalStats:Object = null;
-    // R1 Slice 4：API 语义分桶（裁决 §5.2）。与 _savePhysicalStats 物理八分桶严格分离：
-    // ingress/调度/origin/outcome/lane 只进本桶，物理八分桶名称与含义不变。
-    // 生产只累计，测试经专用访问器读深拷贝快照。
-    private var _saveApiStats:Object = null;
-    // 测试模式有界 trace（裁决 §5.2：apiKind/reasonId/requestBatchId/physicalAttemptId/outcome）。
-    // null=未开启（生产零开销）；开启后环形保留最近 64 条。
-    private var _saveApiTrace:Array = null;
 
-    // ==================== R1 四层 API：reason 注册表与调度状态 ====================
     // reason 注册表与 tools/save-api-migration/callsites.v1.json 的 reasonId 清单同源：
     // 新增/修改必须同轮更新 manifest 与本表（README「reasonId 冻结性质」），只接受低基数字符串。
     private static var SAVE_REASON_IDS:Array = [
@@ -280,7 +125,7 @@ class org.flashNight.neur.Server.SaveManager {
         "item_use.open_commit", "item_use.choice_open", "item_use.choice_select",
         "reward.stash_take", "reward.stash_migration", "reward.quest_finish", "reward.map_stash", "reward.cf6_type61",
         "loot.claim_batch", "loot.standalone_claim", "loot.settlement_terminal",
-        "stage.return_base", "bookshelf.switch", "bookshelf.reward",
+        "stage.return_base", "bookshelf.prepare", "bookshelf.switch", "bookshelf.reward",
         "scene.changed_safety_net",
         "character_creation.start_tutorial",
         "settings.apply", "settings.save",
@@ -288,10 +133,10 @@ class org.flashNight.neur.Server.SaveManager {
         "reward_ui.task_panel_close", "reward_ui.item_panel_close", "reward_ui.claim_all_close",
         "manual_save",
         "shop_legacy.close",
-        "shop.panel_close", "shop.cart_edit",
+        "shop.panel_close", "shop.cart_edit", "shop.claim_batch", "shop.claim", "shop.checkout",
         "ui.fade_out", "ui.safe_exit_open_legacy", "ui.taskbar_legacy_close",
         "ui.storage_money_button_close", "ui.storage_money_close", "ui.plastic_surgery_paid", "ui.garage_purchase_paid",
-        "ui.gym_training_paid",
+        "ui.gym_training_paid", "ui.meridian_paid",
         "ui.tablet_close", "ui.pet_info_close", "ui.inventory_close", "ui.warehouse_close",
         "ui.warehouse_legacy_close", "ui.inventory_legacy_close", "ui.player_info_inventory_close"
     ];
@@ -301,13 +146,6 @@ class org.flashNight.neur.Server.SaveManager {
     ];
     private static var _reasonRegistry:Object = null;
     private static var _transitionReasonAllowlist:Object = null;
-
-    // requestSave 全局单 pending request：所有 reason 合并进同一个 300ms trailing 调度
-    private var _pendingSaveOrigin:String = undefined;   // undefined=无 pending；"legacyDebounce"|"request"
-    private var _pendingSaveReasons:Object = null;       // 注册 reason 集合（仅诊断合并）
-    private var _requestBatchSeq:Number = 0;
-    private var _pendingRequestBatchId:Number = 0;
-
     private static function saveReasonRegistry():Object {
         if (_reasonRegistry == null) {
             _reasonRegistry = {};
@@ -333,16 +171,11 @@ class org.flashNight.neur.Server.SaveManager {
         }
         return reason != undefined && _transitionReasonAllowlist[reason] === true;
     }
-
     // ── Protocol 2 (launcher 存档决议) ──
     // 握手回调把 _root._launcher* 写入, preload() 一次性消费并转存到实例字段后 delete.
     // preload() 被 asLoader frame 4 + 主FLA frame 63 各调一次, _protocol2Consumed 保证幂等.
     private var _bootstrapSnapshot:Object = undefined;
-    private var _bootstrapSnapshotSource:String = undefined;
-    private var _skipPrefetch:Boolean = false;
     private var _protocol2Consumed:Boolean = false;
-    private var _deferredResolutionAttempted:Boolean = false;
-    private var _deferredDecisionSource:String = undefined;
     private var _runtimeSaveLoaded:Boolean = false;
     private var _runtimeSaveSource:String;
     private static var _settingsBootstrap:Object;
@@ -351,108 +184,63 @@ class org.flashNight.neur.Server.SaveManager {
     private static var _settingsContextGeneration:Number = 0;
     private static var _settingsAuthorityNamespace:String;
     private var _settingsAuthority:SettingsAuthority;
-    private var _settingsPackedProjection:Object;
-    private var _settingsPackedReceipt:Object;
-    private var _settingsFlushAttempt:Object;
     private var _dirtyGeneration:Number = 0;
-    private var _fullSaveAttempt:Object;
-    private var _fullSaveSerial:Number = 0;
+    private static var C4_SCAN_BUDGET_MS:Number = 20;
+    private var _c4Scanned:Boolean = false;
+    private var _c4WarnedOnce:Boolean = false;
 
-    /**
-     * flush SharedObject 并检查结果。
-     * flush() 返回值：true=成功, "pending"=等待用户授权, false/其他=失败
-     * 只有 true 才算成功落盘，"pending" 视为未完成（不清 dirtyMark）。
-     */
-    // lane 闭集：full / shop_partial / delete_tombstone / preload_tombstone / read_migration。
-    // lane 只增不改：物理八分桶 flushAttempt/flushSuccess/flushPending/flushFalse 原样累计。
-    private function flushSO(so:SharedObject, lane:String):Boolean {
-        // Final physical gate also covers frozen reward retries and re-entrant hooks.
-        if (!settingsWriteAllowed()) return false;
-        var exactAttempt:Object = lane == "full" && _fullSaveAttempt != null && _fullSaveAttempt.so === so ? _fullSaveAttempt : null;
-        var exactSettings:Object = exactAttempt == null ? null : exactAttempt.settings;
-        var exactReward:Object = _rewardCandidate;
-        var stats:Object = savePhysicalStats();
-        stats.flushAttempt++;
-        var laneStats:Object = saveApiStats().flushLane[lane];
-        if (laneStats == null) {
-            ServerManager.getInstance().sendServerMessage(
-                "[SaveManager.flushSO] unknown flush lane clamped to full: " + lane);
-            laneStats = saveApiStats().flushLane.full;
+    private function SaveManager() {
+        _dirtyMark = false;
+        _settingsMigrationPending = false;
+        _drugLoadoutMigrationPending = false;
+        _drugLoadoutSchemaRejected = false;
+        _rewardInboxMigrationPending = false;
+        _rewardInboxSchemaRejected = false;
+        _drugLoadoutMigrationSlot = undefined;
+        _jsonParser = new JSON(false);
+    }
+
+    // ==================== killStats 子结构维护 ====================
+    // 击杀统计对象除 total / byType 外还要承载 dropPRD（伪随机分布失败计数表）。
+    // 每次 _root.killStats 被替换（建角、读档或切换角色）后必须
+    // 调用本方法补齐子字段，并把新 dropPRD 引用重新挂回 _root.dropPRDEngine。
+    // 注：本方法不创建 killStats 本身，调用方需保证 _root.killStats 已存在。
+    private static function rebindKillStatsExtensions():Void {
+        if (_root.killStats == null) return;
+        if (_root.killStats.total == null) _root.killStats.total = 0;
+        if (_root.killStats.byType == null) _root.killStats.byType = {};
+        if (_root.killStats.dropPRD == undefined) {
+            _root.killStats.dropPRD = {};
         }
-        laneStats.attempt++;
-        if (_rewardCandidate != null) {
-            _rewardPhysicalStarted = true;
-            _rewardPhysicalResult = undefined;
+        if (_root.dropPRDEngine != undefined) {
+            _root.dropPRDEngine.attachState(_root.killStats.dropPRD);
         }
-        if (_root.__characterExitSeal != null) {
-            var terminal:Object = _root.__characterExitSeal;
-            if (terminal.flushing !== true || exactAttempt == null || terminal.attempt !== exactAttempt) return false;
-            terminal.physicalStarted = true;
-        }
-        var result:Object = _flushResultOverrideForTests !== undefined
-            ? _flushResultOverrideForTests
-            : so.flush();
-        // raw true 的锁存前不得读取统计、日志、getter 或调用通知。
-        if (result === true && exactAttempt != null) exactAttempt.rawConfirmed = true;
-        if (result === true && exactSettings != null) exactSettings.rawConfirmed = true;
-        if (terminal != null && result === false) terminal.rawFailed = true;
-        if (exactReward != null && exactReward === _rewardCandidate) {
-            if (_rewardPhysicalResult !== true) _rewardPhysicalResult = result;
-            if (result === true) exactReward.phase = "confirmed";
-        }
-        if (result === true && exactSettings != null) {
-            try { exactSettings.authority.confirmPacked(exactSettings.projection, exactSettings.receipt); }
-            catch (settingsConfirmError) { trace("[SaveManager] settings confirmation bookkeeping failed"); }
-        }
-        try {
-        if (result === true) {
-            stats.flushSuccess++;
-            laneStats.success++;
-            return true;
-        }
-        if (result == "pending") {
-            stats.flushPending++;
-            laneStats.pending++;
-        } else {
-            stats.flushFalse++;
-            laneStats["false"]++;
-        }
-        var msg:String = (result == "pending")
-            ? "SaveManager: flush pending (awaiting user authorization) for "
-            : "SaveManager: flush failed (result=" + result + ") for ";
-        ServerManager.getInstance().sendServerMessage(msg + _root.savePath);
-        } catch (statsOrNoticeError) { trace("[SaveManager] post-flush diagnostics failed"); }
-        return result === true;
+    }
+
+    private function sameCapture(attempt:Object):Boolean {
+        return attempt != null && attempt.owner === _root.存档系统
+            && attempt.slot === String(_root.savePath) && attempt.role === String(_root.角色名)
+            && (attempt.settings == null || (attempt.settings.authority === _settingsAuthority
+                && attempt.settings.projection.stateToken === _settingsAuthority.stateToken()
+                && attempt.settings.projection.canonical === SettingsCanonical.encode(
+                    _settingsAuthority.sample(ReadRuntimeSettingsRaw()), _root.键值设定, true)))
+            && attempt.keyGeneration === KeyManager.keyMigrationGeneration()
+            && attempt.generation === _dirtyGeneration;
     }
 
     private function settleConfirmedSave(attempt:Object):Void {
-        if (attempt == null || attempt.rawConfirmed !== true || attempt.owner !== _root.存档系统
-                || attempt.slot !== String(_root.savePath) || attempt.role !== String(_root.角色名)
-                || attempt.generation !== _dirtyGeneration) return;
-        if (attempt.settings != null && (attempt.settings.authority !== _settingsAuthority
-                || attempt.settings.projection.stateToken !== _settingsAuthority.stateToken())) return;
+        if (attempt == null || attempt.rawConfirmed !== true || attempt.settled === true) return;
+        attempt.settled = true;
+        if (!sameCapture(attempt)) return;
         _dirtyMark = false;
-        try { _root.存档系统.dirtyMark = false; } catch (dirtyCleanupError) {}
-        try { _root.存盘标志 = 1; } catch (saveFlagError) {}
         _settingsMigrationPending = false;
         _drugLoadoutMigrationPending = false;
         _rewardInboxMigrationPending = false;
         try { KeyManager.clearPendingKeySettingsMigration(); } catch (keyCleanupError) {}
-        try { _absorbPendingRequest(); } catch (pendingCleanupError) {}
-    }
-
-    public function exitAttemptCurrent(a:Object):Boolean {
-        return a != null && a === _fullSaveAttempt && a.so === getSO() && a.generation === _dirtyGeneration
-            && !_saveInFlight && _pendingSaveOrigin == undefined
-            && (a.settings == null || (a.settings.authority === _settingsAuthority
-                && a.settings.projection.stateToken === _settingsAuthority.stateToken()));
-    }
-
-    public function fullSaveSerial():Number { return _fullSaveSerial; }
-    public function fullSaveConfirmedAfter(serial:Number, owner:Object, slot:String):Boolean {
-        return _fullSaveAttempt != null && _fullSaveAttempt.serial > serial
-            && _fullSaveAttempt.owner === owner && _fullSaveAttempt.slot === slot
-            && _fullSaveAttempt.rawConfirmed === true;
+        // 先收内部位，后触发外部 setter。同步回调可能重新发起迁移或新的请求。
+        try { attempt.owner.dirtyMark = false; } catch (dirtyCleanupError) { _dirtyMark = true; }
+        if (!sameCapture(attempt)) return;
+        try { _root.存盘标志 = 1; } catch (saveFlagError) {}
     }
 
     public static function beginSettingsAuthorityBootstrap():Void {
@@ -520,1091 +308,653 @@ class org.flashNight.neur.Server.SaveManager {
         var authority:SettingsAuthority = getSettingsAuthority();
         var captured:Boolean = authority != null && authority.sameOwner(_root.存档系统, String(_root.savePath))
             && authority.capture(ReadRuntimeSettingsRaw(), _root.键值设定);
-        if (captured && _runtimeSaveLoaded) authority.installRecovery(_runtimeSaveSource);
+        if (captured && _runtimeSaveLoaded) {
+            authority.installRecovery(_runtimeSaveSource);
+        }
         return captured;
     }
     public function canBeginSettingsWrite():Boolean {
-        return settingsWriteAllowed() && !_saveInFlight && _rewardCandidate == null
-            && canWriteCurrentRootState(ServerManager.getInstance());
-    }
-    public function settingsFlushWasConfirmed(operationToken:String, saveAttemptId:String):Boolean {
-        return _settingsFlushAttempt != null && _settingsFlushAttempt.rawConfirmed === true
-            && _settingsFlushAttempt.receipt != null
-            && _settingsFlushAttempt.receipt.operationToken === operationToken
-            && _settingsFlushAttempt.receipt.saveAttemptId === saveAttemptId;
+        return _active == null && _transfer == null && _rewardCandidate == null && _root.__characterExitSeal == null && storeReady()
+            && _store.rev > 0 && PlayerAssetTransaction.current() == null;
     }
 
-    // ── C2-β: 修复挂起态 ──
-    // saveDecision="repairable" 时, preload() 不立即把 snapshot 喂给 _root.mydata,
-    // 而是 stash 起来 (作为 forced=true 的兜底), 拉起 _repairPending 让 _root.存档恢复等待中
-    // 返回 true, asLoader 在 sendReady 前的 gate (asLoader.xml line 198) 会一直 yield.
-    // BootstrapPanel 修复卡片走完后 launcher 推 task=repair_resolved, applyRepairResolved
-    // 落地清洁 snapshot + 清 _repairPending, 帧循环下一个 tick 即放行 sendReady → 正常进游戏.
-    private var _repairPending:Boolean = false;
+    // 每个角色只有一笔提交。_pending 是尚未采样的普通请求，_active 持有不可变报文。
+    private var _store:Object;
+    private var _active:Object;
+    private var _pending:Object;
+    private var _reconnect:Boolean = false;
+    private var _linkEpoch:Number = 0;
+    private var _openExchange:Object;
+    private var _reopenAt:Number = 0;
+    private var _requestSerial:Number = 0;
+    private var _lastProof:Object;
+    private var _transfer:Object;
+    private var _lastReward:Object;
+    private var _rewardCandidate:Object;
+    private var _busyCount:Number = 0;
+    private var _queryCount:Number = 0;
 
-    // ── C4: AS2 兜底 fffd 扫描 (loadAll 末尾) ──
-    //   - C1a/C2-α 是「漏洞修了 + 启动时自动洗存档」的双保险, C4 是再加一层 paranoid:
-    //     若仍因任何残留路径让 mydata 进游戏时还含 fffd, 至少给玩家 toast + launcher 留 log.
-    //   - 单 session 最多跑一次 (避免每次 loadAll 都扫); 单次最多 20ms 时间预算, 超了退化为采样.
-    private static var C4_SCAN_BUDGET_MS:Number = 20;
-    private var _c4Scanned:Boolean = false;
-    private var _c4WarnedOnce:Boolean = false;
-
-    // ==================== 构造 ====================
-    private function SaveManager() {
-        _dirtyMark = false;
-        _settingsMigrationPending = false;
-        _drugLoadoutMigrationPending = false;
-        _drugLoadoutSchemaRejected = false;
-        _rewardInboxMigrationPending = false;
-        _rewardInboxSchemaRejected = false;
-        _drugLoadoutMigrationSlot = undefined;
-        _lastSaveHash = "";
-        _liteJson = new LiteJSON();
-        _jsonParser = new JSON(false);
-        _prefetchGen = 0;
-        _prefetchInFlight = false;
-    }
-
-    // ==================== killStats 子结构维护 ====================
-    // 击杀统计对象除 total / byType 外还要承载 dropPRD（伪随机分布失败计数表）。
-    // 每次 _root.killStats 被替换（newCharacter / loadGameState / deleteSlot）后必须
-    // 调用本方法补齐子字段，并把新 dropPRD 引用重新挂回 _root.dropPRDEngine。
-    // 注：本方法不创建 killStats 本身，调用方需保证 _root.killStats 已存在。
-    private static function rebindKillStatsExtensions():Void {
-        if (_root.killStats == null) return;
-        if (_root.killStats.dropPRD == undefined) {
-            _root.killStats.dropPRD = {};
-        }
-        if (_root.dropPRDEngine != undefined) {
-            _root.dropPRDEngine.attachState(_root.killStats.dropPRD);
-        }
-    }
-
-    // ==================== 测试专用 ====================
-    // 仅供 BootstrapProtocolTest 使用。因为 SaveManager 是全局单例，正常运行
-    // 期 _protocol2Consumed 单向拉起后 preload 不再响应决议；测试需要复位状态
-    // 才能跑完 snapshot / deleted / empty / corrupt / needs_migration 五条分支。
-    // 产品代码不得调用。
-    public function _resetProtocol2ForTest():Void {
-        _bootstrapSnapshot = undefined;
-        _bootstrapSnapshotSource = undefined;
-        _skipPrefetch = false;
-        _protocol2Consumed = false;
-        _deferredResolutionAttempted = false;
-        _deferredDecisionSource = undefined;
+    public function bindStore(value:Object, slot:String):Boolean {
+        if (_active != null || _rewardCandidate != null || !ArchiveCommitWire.validBinding(value,slot)) return false;
+        _store = {slot:slot, saveId:value.saveId, rev:value.rev, grant:value.grant};
+        _bootstrapSnapshot = null;
         _runtimeSaveLoaded = false;
-        _root._saveRuntimeLoaded = false;
-        _root._saveRuntimeLoadedAttemptId = undefined;
-        _prefetchedData = undefined;
-        _prefetchedSlot = undefined;
-        _prefetchGen++;
-        _prefetchInFlight = false;
-        _repairPending = false;
-        _c4Scanned = false;
-        _c4WarnedOnce = false;
-        _drugLoadoutMigrationPending = false;
-        _drugLoadoutSchemaRejected = false;
-        _rewardInboxMigrationPending = false;
-        _rewardInboxSchemaRejected = false;
-        _drugLoadoutMigrationSlot = undefined;
-    }
-
-    /**
-     * 存盘边界测试夹具：生产代码不得调用。
-     * saveInFlight 用于覆盖重入拒绝，beforeLocalCommit 用于在 SharedObject.flush 前注入异常。
-     * flushResult 用于覆盖 SharedObject.flush 的 false / pending 结果；undefined 恢复真实 flush。
-     * 仅改写 config 显式携带的字段，便于测试观察 finally 是否自行复位 in-flight。
-     */
-    public function _configureSaveFlowForTest(config:Object):Void {
-        if (config == null) return;
-        if (config.hasOwnProperty("saveInFlight")) {
-            _saveInFlight = (config.saveInFlight === true);
-        }
-        if (config.hasOwnProperty("beforeLocalCommit")) {
-            _beforeLocalCommitHookForTests =
-                (typeof config.beforeLocalCommit == "function")
-                ? config.beforeLocalCommit
-                : null;
-        }
-        if (config.hasOwnProperty("beforeRewardExposure")) {
-            _beforeRewardExposureHookForTests = typeof config.beforeRewardExposure=="function"
-                ? config.beforeRewardExposure : null;
-        }
-        if (config.hasOwnProperty("flushResult")) {
-            _flushResultOverrideForTests = config.flushResult;
-        }
-        if (config.resetDirty === true) {
-            _dirtyMark = false;
-        }
-        if (config.resetScheduler === true) {
-            if (_dispatchToken != undefined) {
-                EnhancedCooldownWheel.I().removeTask(_dispatchToken);
-                _dispatchToken = undefined;
-            }
-            _pendingSaveOrigin = undefined;
-            _pendingSaveReasons = null;
-        }
-    }
-
-    /** 存盘 debounce 测试夹具：生产代码不得调用。 */
-    public function _triggerDebounceForTest():Void {
-        _onDebounceFire();
-    }
-
-    /** wheel 边界守卫路径测试夹具：与 timer 实际回调同路径，异常不得逃逸出本方法。 */
-    public function _triggerDebounceGuardedForTest():Void {
-        _onDebounceFireGuarded();
-    }
-
-    /** pending request 诊断查询（R1）：测试专用。 */
-    public function _hasPendingSaveRequestForTest():Boolean {
-        return _pendingSaveOrigin != undefined;
-    }
-
-    /**
-     * 忠实模拟 EnhancedCooldownWheel 推进的测试探针：只有活动 token 才触发回调
-     * （与生产 timer 同一目标方法）；被吸收/复位的 pending 没有活动 token，本方法
-     * 什么都不做。用于"后续推进时间轮不再额外保存"的吸收门。生产代码不得调用。
-     */
-    public function _advanceDebounceWheelForTest():Void {
-        if (_dispatchToken == undefined) return;
-        _onDebounceFireGuarded();
-    }
-
-    private function savePhysicalStats():Object {
-        if (_savePhysicalStats == null) {
-            _savePhysicalStats = {packGameState:0, doSaveAll:0,
-                flushAttempt:0, flushSuccess:0, flushPending:0, flushFalse:0,
-                jsonStringify:0, shadowDispatch:0};
-        }
-        return _savePhysicalStats;
-    }
-
-    public function _getSavePhysicalStatsForTest():Object {
-        var stats:Object = savePhysicalStats();
-        return {packGameState:Number(stats.packGameState),
-            doSaveAll:Number(stats.doSaveAll),
-            flushAttempt:Number(stats.flushAttempt),
-            flushSuccess:Number(stats.flushSuccess),
-            flushPending:Number(stats.flushPending),
-            flushFalse:Number(stats.flushFalse),
-            jsonStringify:Number(stats.jsonStringify),
-            shadowDispatch:Number(stats.shadowDispatch)};
-    }
-
-    public function _resetSavePhysicalStatsForTest():Void {
-        _savePhysicalStats = null;
-    }
-
-    private function saveApiStats():Object {
-        if (_saveApiStats == null) {
-            _saveApiStats = {
-                ingress: {legacySaveAll:0, legacyFlushNow:0, markDirty:0,
-                    requestSave:0, flushDurableNow:0, flushBeforeTransition:0},
-                request: {requestScheduled:0, requestCoalesced:0, requestFired:0,
-                    requestAbsorbedByFence:0, requestRearmedInFlight:0,
-                    requestRejectedDisabled:0},
-                fullOrigin: {fullFromLegacyDebounce:0, fullFromRequest:0,
-                    fullFromLegacyStrict:0, fullFromDurable:0, fullFromTransition:0},
-                strict: {
-                    legacy: newStrictOutcomeStats(),
-                    durable: newStrictOutcomeStats(),
-                    transition: newStrictOutcomeStats()
-                },
-                flushLane: {
-                    full: newFlushLaneStats(),
-                    shop_partial: newFlushLaneStats(),
-                    delete_tombstone: newFlushLaneStats(),
-                    preload_tombstone: newFlushLaneStats(),
-                    read_migration: newFlushLaneStats()
-                },
-                reasons: {},
-                reasonUnregistered: 0
-            };
-            // reason 只接受注册 ID：预置全部注册键为 0，任意动态文本永远不会成为 key。
-            var registry:Object = saveReasonRegistry();
-            for (var reasonId:String in registry) {
-                _saveApiStats.reasons[reasonId] = 0;
-            }
-        }
-        return _saveApiStats;
-    }
-
-    private static function newStrictOutcomeStats():Object {
-        // AS2 编译器不接受保留字作对象字面量键（即使加引号），一律括号赋值
-        var stats:Object = {success:0, pending:0, earlyReject:0};
-        stats["false"] = 0;
-        stats["throw"] = 0;
-        return stats;
-    }
-
-    private static function newFlushLaneStats():Object {
-        var stats:Object = {attempt:0, success:0, pending:0};
-        stats["false"] = 0;
-        return stats;
-    }
-
-    private static function copyBucketTree(node:Object):Object {
-        if (node == null || typeof node != "object") return node;
-        var copy:Object = {};
-        for (var key:String in node) {
-            var value:Object = node[key];
-            copy[key] = (value != null && typeof value == "object") ? copyBucketTree(value) : value;
-        }
-        return copy;
-    }
-
-    /**
-     * R1 Slice 4 测试访问器：返回 _saveApiStats 深拷贝快照与 pending 诊断，
-     * 调用方改写快照不影响内部累计。生产代码不得调用。
-     */
-    public function _getSaveApiStatsForTest():Object {
-        var snapshot:Object = copyBucketTree(saveApiStats());
-        snapshot.pendingOrigin = _pendingSaveOrigin;
-        snapshot.pendingRequestBatchId = _pendingRequestBatchId;
-        var pendingReasons:Array = [];
-        if (_pendingSaveReasons != null) {
-            for (var reasonId:String in _pendingSaveReasons) {
-                pendingReasons.push(reasonId);
-            }
-        }
-        pendingReasons.sort();
-        snapshot.pendingReasons = pendingReasons;
-        return snapshot;
-    }
-
-    public function _resetSaveApiStatsForTest():Void {
-        _saveApiStats = null;
-    }
-
-    /** 测试模式有界 trace：开启即清空；生产保持 null 零开销。 */
-    public function _enableSaveApiTraceForTest():Void {
-        _saveApiTrace = [];
-    }
-
-    public function _getSaveApiTraceForTest():Array {
-        return (_saveApiTrace == null) ? [] : _saveApiTrace.slice();
-    }
-
-    private function recordSaveApiTrace(apiKind:String, reasonId:String, outcome:String):Void {
-        if (_saveApiTrace == null) return;
-        if (_saveApiTrace.length >= 64) _saveApiTrace.shift();
-        _saveApiTrace.push({
-            apiKind: apiKind,
-            reasonId: (reasonId != undefined) ? reasonId : "",
-            requestBatchId: _pendingRequestBatchId,
-            physicalAttemptId: savePhysicalStats().doSaveAll,
-            outcome: outcome
-        });
-    }
-
-    // ==================== 预取管理 ====================
-
-    public function getPrefetchStatus():Object {
-        return { hasPrefetch: (_prefetchedData != undefined), slot: _prefetchedSlot, gen: _prefetchGen };
-    }
-
-    public function clearPrefetch():Void {
-        _prefetchedData = undefined;
-        _prefetchedSlot = undefined;
-        _prefetchGen++;
-        _prefetchInFlight = false;
-    }
-
-    public function receiveSavePush(response:Object):Void {
-        var sm:ServerManager = ServerManager.getInstance();
-        _prefetchGen++;
-        var dataRaw = response.data;
-
-        if (typeof dataRaw != "string") {
-            sm.sendServerMessage("[SaveManager] receiveSavePush: data not string, type=" + typeof dataRaw);
-            return;
-        }
-
-        var parsed:Object = _jsonParser.parse(dataRaw);
-        if (_jsonParser.errors.length > 0) {
-            sm.sendServerMessage("[SaveManager] receiveSavePush: parse errors=" + _jsonParser.errors.length);
-            return;
-        }
-        if (!validateMydata(parsed)) {
-            sm.sendServerMessage("[SaveManager] receiveSavePush: validate failed");
-            return;
-        }
-        _prefetchedData = parsed;
-        _prefetchedSlot = String(response.slot);
-        sm.sendServerMessage("[SaveManager] receiveSavePush OK slot=" + _prefetchedSlot);
-    }
-
-    // ==================== 核心存/读 ====================
-
-    /**
-     * Plan A 落点：本方法是 debounce wrapper（300ms trailing edge）。
-     * 真正落盘逻辑在 _doSaveAll；同步落盘走 flushNow（关键事件路径 + SceneChanged hook）。
-     *
-     * Plan B/C 路标：当本方法成为热点 #1 时，请考虑：
-     *   (1) 在 _doSaveAll 入口加 `if (!_dirtyMark) return true;` 早退（Plan C）
-     *   (2) 把 packGameState() 拆 section + 维护 sectionDirty（Plan B）
-     * 禁止在本函数体内做组包/IO，任何"真正落盘"逻辑都应在 _doSaveAll 内。
-     */
-    public function saveAll():Boolean {
-        saveApiStats().ingress.legacySaveAll++;
-        if (_root.允许存档 !== true) {
-            saveApiStats().request.requestRejectedDisabled++;
-            recordSaveApiTrace("legacyDebounce", null, "rejectedDisabled");
-            return false;
-        }
-        _requestSaveCore("legacyDebounce", null);
+        _root._saveRestoreError = false;
+        _lastProof = null;
+        _lastReward = null;
+        _pending = null;
+        _openExchange = null;
+        _reconnect = false;
+        _dirtyGeneration++;
         return true;
     }
 
-    /**
-     * R1 四层 API · 最终请求层：300ms trailing 全局单 timer 合并，返回 Void 刻意
-     * 不承诺 durability。不自动标脏；成功全量存盘才清 dirty/latch，失败保留。
-     * reason 只接受 SAVE_REASON_IDS 注册表低基数字符串；同一窗口 reason 做集合合并，
-     * 仅用于诊断。未注册 reason 不阻断调度（绝不因标签错误丢存盘），仅诊断留痕。
-     */
-    public function requestSave(reason:String):Void {
-        saveApiStats().ingress.requestSave++;
-        if (isRegisteredSaveReason(reason)) saveApiStats().reasons[reason]++;
-        if (_root.允许存档 !== true) {
-            saveApiStats().request.requestRejectedDisabled++;
-            recordSaveApiTrace("request", reason, "rejectedDisabled");
-            return;
+    /** 对业务只暴露身份和进度，绝不把 grant 或可变候选交给 UI。 */
+    public function saveStatus():Object {
+        return {slot:_store.slot, saveId:_store.saveId, rev:_store.rev, phase:_active == null
+            ? (_transfer != null ? "transfer" : _reconnect ? "reconnecting" : "idle") : _active.phase, dirty:hasPendingChanges(),
+            pendingRequest:_pending != null, busy:_busyCount, queries:_queryCount};
+    }
+
+    public function hasProtectedCommit():Boolean {
+        return _exitHold != null || _transfer != null || _rewardCandidate.cancelling === true
+            || (_active != null && _active.protectedWrite === true);
+    }
+
+    private function adoptedStore():Boolean {
+        var t:Object = _transfer;
+        return t != null && t.adopted === true && t.admission != null && _store != null
+            && _store.slot === _root.savePath && t.admission.slot === _store.slot
+            && t.admission.saveId === _store.saveId;
+    }
+
+    /** 只允许原角色清场和已接管角色的入口初始化。两段都要在下一次完整捕获之前。 */
+    public function assetWritesBlocked():Boolean {
+        if (!hasProtectedCommit()) return false;
+        if (_active != null || _transfer == null || _exitHold != null || _rewardCandidate != null) return true;
+        if (_transfer.preparing === true)
+            return _store.slot !== _root.savePath || _store.slot !== _transfer.slot || _store.saveId !== _transfer.saveId;
+        return !adoptedStore();
+    }
+
+    /** 面板首写前复验。查询和预览不占写权，切槽期间只允许内部交接。 */
+    public function canAcceptAssetCommand(owner:Object):Boolean {
+        return owner != null && owner === _root.存档系统 && _root.__characterExitSeal == null
+            && !hasProtectedCommit() && !hasRewardCommitPending() && settingsWriteAllowed();
+    }
+
+    public function canBeginCheckpoint():Boolean {
+        return _active == null && _transfer == null && _rewardCandidate == null && _root.__characterExitSeal == null && storeReady()
+            && (_settingsAuthority == null || !_settingsAuthority.requiresSave())
+            && PlayerAssetTransaction.current() == null;
+    }
+
+    private function storeReady():Boolean {
+        return _store != null && _store.slot === _root.savePath && !_reconnect && _exitHold == null
+            && _root._saveRestoreError !== true && (_store.rev == 0 || _runtimeSaveLoaded)
+            && _root.存档系统 != null && _root.允许存档 === true && settingsWriteAllowed()
+            && ServerManager.getInstance().isSocketConnected === true
+            && canWriteCurrentRootState();
+    }
+
+    private function sameBinding(a:Object):Boolean {
+        return a != null && a.binding === _store && a.owner === _root.存档系统
+            && a.slot === _root.savePath && a.saveId === _store.saveId;
+    }
+
+    public function requestSave(reason:String, immediate:Boolean):Void {
+        if (!isRegisteredSaveReason(reason)) return;
+        if (_pending == null) _pending = {};
+        _pending.reason = reason;
+        _pending.at = getTimer();
+        if (immediate === true) {
+            _pending.immediate = true;
+            dispatchPending();
         }
-        _requestSaveCore("request", reason);
+    }
+
+    private function dispatchPending():Void {
+        var batch:Object = _pending;
+        if (batch == null || _active != null || _transfer != null || _rewardCandidate != null
+                || _store == null || _store.rev == 0 || PlayerAssetTransaction.current() != null) return;
+        if (batch.immediate !== true && !elapsed(batch.at,DEBOUNCE_MS)) return;
+        checkpoint(batch.reason, {kind:batch.immediate === true ? "manual" : "background"});
     }
 
     /**
-     * 调度内核（R1）：saveAll 与 requestSave 分别进入本内核，public 之间严禁级联。
-     * 全局单 pending request：重复调用取消旧 timer 重挂（trailing edge），origin 取
-     * 本窗口首个调度方，reason 集合跨调用合并，仅作诊断。
+     * 仅 "pending" 表示接手。其他返回值均为受理前拒绝，不产生异步回调。
+     * settle 只收敛本领域，返回 false 保留占用。done 在释放后通知一次，不得回滚。
      */
-    private function _requestSaveCore(origin:String, reason:String):Void {
-        // 立即转入实例字段，避免 token 调度期间 mark 被读后清零的 race
-        if (_root.存档系统 != undefined && _root.存档系统.dirtyMark) _dirtyMark = true;
-        if (origin == "request" && reason != undefined) {
-            if (isRegisteredSaveReason(reason)) {
-                if (_pendingSaveReasons == null) _pendingSaveReasons = {};
-                _pendingSaveReasons[reason] = true;
+    public function checkpoint(reason:String, options:Object):String {
+        if (options == null) options = {kind:"manual"};
+        return beginCheckpoint(reason, options, null);
+    }
+
+    private function beginCheckpoint(reason:String, options:Object, reward:Object):String {
+        var kind:String = options.kind;
+        if (!isRegisteredSaveReason(reason) || (kind == "transition" && !isTransitionReasonAllowed(reason))
+                || !(kind == "background" || kind == "manual" || kind == "transition" || kind == "asset"
+                    || kind == "reward" || kind == "create" || kind == "settings")
+                || (reward == null && kind == "reward")
+                || (reward != null && kind != "reward" && kind != "transition")) return "invalid";
+        if (_root.__characterExitSeal != null && !(kind == "transition" && reason == "safe_exit"
+                && options.operationId === _root.__characterExitSeal.id)) return "busy";
+        if (_active != null || (_rewardCandidate != null && _rewardCandidate !== reward)
+                || (_transfer != null && !(reason == "bookshelf.switch" && (kind == "transition" || kind == "create")
+                    && adoptedStore()))
+                || !PlayerAssetTransaction.canCapture(options.transaction)) {
+            _busyCount++;
+            return "busy";
+        }
+        if (!storeReady() || (_store.rev == 0) != (kind == "create")) return "unavailable";
+        if (kind != "settings" && _settingsAuthority != null && _settingsAuthority.requiresSave()) return "busy";
+        if (kind == "settings" && (typeof options.patch != "string" || options.patch.length == 0)) return "invalid";
+        if (options.transaction != null && typeof options.settle != "function" && reward == null) return "invalid";
+        var serial:Number = ++_requestSerial;
+        // 不把当前写凭据拼进存盘中的明文回执。
+        var commitId:String = _store.saveId + "." + _store.rev + "." + getTimer() + "." + serial;
+        var a:Object = {serial:serial, linkEpoch:_linkEpoch, binding:_store, slot:_store.slot, saveId:_store.saveId, grant:_store.grant,
+            baseRev:_store.rev, commitId:commitId, operationId:options.operationId == undefined ? commitId : String(options.operationId),
+            attempt:options.attempt == undefined ? 1 : options.attempt, kind:kind, reason:reason,
+            patch:kind == "settings" ? options.patch : "", owner:_root.存档系统, role:String(_root.角色名),
+            context:options.context, settle:options.settle, done:options.done, reward:reward,
+            protectedWrite:kind != "background" && kind != "manual", phase:"capturing",
+            rawConfirmed:false, batch:_pending, transaction:options.transaction};
+        if (!ArchiveCommitWire.validOperation(a.operationId)
+                || !(a.attempt >= 1 && a.attempt <= 9007199254740991 && Math.floor(a.attempt) === a.attempt))
+            return "invalid";
+        // 第一处可能重入的行为之前登记等待者并摘下旧批次。后续修改/请求只属于下一批。
+        _active = a;
+        _pending = null;
+        if (a.transaction != null && !PlayerAssetTransaction.parkForDurable(a.transaction)) {
+            _active = null; _pending = a.batch;
+            return "busy";
+        }
+        try {
+            if (a.protectedWrite) org.flashNight.arki.pause.PauseManager.setRewardCommitPending(true);
+            if (kind == "transition" && reason == "safe_exit") {
+                a.exitClock = WeatherSystem.getInstance();
+                a.exitClock.setExitClockHold(true);
+            }
+            FrameBroadcaster.pushUiState("sv:1");
+            freezeAttempt(a);
+        } catch (captureError) {
+            // 尚未交给传输。写失败不能触发业务重放。
+            a.error = String(captureError);
+            a.result = "not_committed";
+            a.phase = "settling";
+            return "pending";
+        }
+        sendExchange(a, false);
+        return "pending";
+    }
+
+    private function freezeAttempt(a:Object):Void {
+        a.generation = _dirtyGeneration;
+        if (!sameBinding(a) || !captureSettingsAuthority()) throw new Error("settings_unavailable");
+        a.keyGeneration = KeyManager.keyMigrationGeneration();
+        var projection:Object = _settingsAuthority.projection();
+        var receipt:Object = _settingsAuthority.freezeReceipt(projection);
+        a.settings = {authority:_settingsAuthority, projection:projection, receipt:receipt};
+        var snapshot:Object = buildSnapshot(projection, receipt);
+        SaveSnapshotSchema.normalizeMaps(snapshot);
+        if (!validateMydata(snapshot))
+            throw new Error("invalid_snapshot");
+        a.data = ArchiveCommitWire.encodeSnapshot(snapshot);
+        if (a.data == null || a.data.charAt(0) != "{") throw new Error("save_encoding_failed");
+        if (!settingsWriteAllowed() || !sameBinding(a) || !sameCapture(a)
+                || PlayerAssetTransaction.current() != null) throw new Error("capture_changed");
+        // 退出证明和已提交读者需要独立的全量镜像。写入与查询均只使用不可变原文。
+        a.image = snapshot;
+    }
+
+    private static function receiveExchange(exchange:Object):Function {
+        return function(response:Object):Void {
+            if (exchange.complete === true) return;
+            exchange.complete = true;
+            exchange.reply = response;
+            // 只有本地编码及明确的交付前失败能作否定结论。异步返回的同名错误没有这个权限。
+            if (exchange.sending === true && response.success === false &&
+                    (response.error === "stringify failed" || response.error === "socket not connected"
+                        || response.error === "send failed")) exchange.notSent = true;
+        };
+    }
+
+    private function dispatch(exchange:Object, payload:Object):Void {
+        exchange.epoch = _linkEpoch;
+        exchange.sending = true;
+        try {
+            ServerManager.getInstance().sendTaskWithCallback("archive", payload, null,
+                receiveExchange(exchange), 8000, payload.op != "open");
+        } catch (transportError) {
+            // send 已可能进入 XMLSocket；只允许核对，不允许重新发写。
+            if (exchange.complete !== true) { exchange.complete = true; exchange.reply = null; }
+        } finally { exchange.sending = false; }
+    }
+
+    private function sendExchange(a:Object, query:Boolean):Void {
+        if (query) _queryCount++;
+        a.phase = query ? "checking" : "in_flight";
+        var exchange:Object = {query:query};
+        a.exchange = exchange;
+        dispatch(exchange, ArchiveCommitWire.payload(query ? "query" : "commit", a));
+    }
+
+    /** 由连接常驻帧驱动。即使关窗、暂停或同一栈内 send 失败，也不在发送栈中结清。 */
+    public static function pump():Void {
+        if (_instance == null || _instance._store == null) return;
+        try { _instance.onSaveFrame(); }
+        catch (frameError) { trace("[SaveManager] completion held: " + frameError); }
+    }
+    public static function disconnected():Void {
+        if (_instance == null || _instance._store == null) return;
+        _instance._linkEpoch++;
+        _instance._reconnect = true;
+        _instance._openExchange = null;
+        _instance._reopenAt = 0;
+    }
+
+    private function onSaveFrame():Void {
+        if (_exitHold != null && (_reconnect || elapsed(_exitAt,EXIT_HOLD_MS))) releaseExitHold();
+        var a:Object = _active;
+        if (a == null) {
+            if (_transfer != null) { advanceTransfer(_transfer); return; }
+            if (_rewardCandidate != null) {
+                if (_rewardCandidate.cancelling === true) cancelRewardCommit(_rewardCandidate.operationId);
+                return;
+            }
+            if (_reconnect) { reopen(); return; }
+            dispatchPending();
+            return;
+        }
+        if (!sameBinding(a) || a.finishing === true) return;
+        if (a.phase == "unknown") {
+            if (ServerManager.getInstance().isSocketConnected && elapsed(a.checkedAt, 1000)) sendExchange(a, true);
+            return;
+        }
+        var exchange:Object = a.exchange;
+        if (exchange != null && exchange.complete === true) {
+            var reply:Object = exchange.reply;
+            a.exchange = null;
+            var result:String = exchange.notSent === true && exchange.query !== true
+                ? "not_committed" : ArchiveCommitWire.outcome(a,reply);
+            if (result == "unknown") {
+                a.phase = "unknown"; a.checkedAt = getTimer();
+                // 只查询原文。任何其他操作都不能替换正在核对的凭据。
+                return;
+            }
+            // 原始结果先锁存。后续投影/观察者异常都不能将成功改判为失败。
+            a.result = result;
+            a.rawConfirmed = result == "confirmed";
+            a.phase = "settling";
+            a.error = reply.error;
+            if (a.rawConfirmed) {
+                _store.rev = reply.rev;
+                a.digest = reply.digest;
+                }
+            if (!exchange.notSent) {
+                _store.grant = reply.grant;
+                _reconnect = exchange.epoch !== _linkEpoch || !ServerManager.getInstance().isSocketConnected;
+            }
+        }
+        if (a.phase == "settling") finishAttempt(a);
+    }
+
+    private static function elapsed(at:Number, delay:Number):Boolean {
+        var delta:Number = getTimer() - at;
+        return delta < 0 || delta >= delay;
+    }
+
+    private function reopen():Void {
+        if (!ServerManager.getInstance().isSocketConnected || (_reopenAt != 0 && !elapsed(_reopenAt,1000))) return;
+        if (_openExchange == null) {
+            _openExchange = {};
+            dispatch(_openExchange, {op:"open", slot:_store.slot, saveId:_store.saveId, rev:_store.rev, grant:_store.grant});
+            return;
+        }
+        if (_openExchange.complete !== true) return;
+        var reply:Object = _openExchange.reply;
+        _openExchange = null;
+        _reopenAt = getTimer();
+        if (reply.task !== "archive" || reply.success !== true || reply.status !== "ready"
+                || !ArchiveCommitWire.validBinding(reply,_store.slot)
+                || reply.saveId !== _store.saveId || reply.rev !== _store.rev
+                || reply.grant === _store.grant) return;
+        _store.grant = reply.grant;
+        _reconnect = false;
+    }
+
+    /**
+     * 一次已确认的来源提交只能发起一次换槽。凭据留在这里，场景与 Web 只见业务数据。
+     * 等待覆盖、传输、目标首存时不派发后台保存。断线仅重问同一张换槽票据。
+     */
+    public function reserveTransfer(kind:String, target:String, proof:Object):Boolean {
+        var a:Object = _lastProof;
+        if (_transfer != null || _active != null || _rewardCandidate != null || a == null || proof == null
+                || !a.rawConfirmed || a.linkEpoch !== _linkEpoch || _reconnect
+                || (a.reason != "bookshelf.prepare" && (a.kind != "transition" || a.reason != "bookshelf.switch"))
+                || !sameBinding(a) || a.operationId !== proof.operationId || a.commitId !== proof.commitId
+                || _store.rev !== proof.rev || target == "" || a.reserved === true) return false;
+        // The pre-fade reservation only holds off ordinary writes during cleanup.
+        // Only a final source checkpoint can issue a transfer, and it must still
+        // cover the source. A save request with an identical image is harmless.
+        var preparing:Boolean = a.reason === "bookshelf.prepare";
+        if (!preparing && (!sameCapture(a) || hasPendingChanges()
+            || (proof.covered !== true && compareImage(proof,true) != "same"))) return false;
+        a.reserved = true;
+        _transfer = {preparing:preparing, kind:kind, slot:_store.slot, target:target, grant:_store.grant, operationId:a.operationId,
+            saveId:_store.saveId, rev:_store.rev};
+        return true;
+    }
+
+    public function transfer(rollback:Boolean, context:Object, done:Function):Boolean {
+        var t:Object = _transfer;
+        if (t == null || t.preparing || _active != null || t.payload != null || typeof done != "function"
+                || rollback !== (t.admission != null)) return false;
+        if (!rollback && (!sameBinding(_lastProof) || !sameCapture(_lastProof) || hasPendingChanges()
+            || _lastProof.operationId !== t.operationId || _lastProof.linkEpoch !== _linkEpoch)) return false;
+        t.payload = {op:rollback ? "rollback" : "transfer", kind:t.kind, slot:t.slot,
+            target:t.target, operationId:t.operationId, grant:t.grant};
+        t.adopted = false;
+        t.context = context;
+        t.done = done;
+        t.exchange = null;
+        t.retryAt = null;
+        advanceTransfer(t);
+        return true;
+    }
+
+    private function advanceTransfer(t:Object):Void {
+        if (t.payload == null) return;
+        var exchange:Object = t.exchange;
+        if (exchange == null) {
+            if (!ServerManager.getInstance().isSocketConnected
+                    || (t.retryAt != null && !elapsed(t.retryAt,1000))) return;
+            t.exchange = {};
+            dispatch(t.exchange,t.payload);
+            return;
+        }
+        if (exchange.complete !== true) return;
+        t.exchange = null;
+        t.retryAt = getTimer();
+        var reply:Object = exchange.reply;
+        if (exchange.epoch !== _linkEpoch || !ServerManager.getInstance().isSocketConnected
+                || !ArchiveCommitWire.transferReply(t,reply)) return;
+        var context:Object = t.context;
+        var done:Function = t.done;
+        t.payload = null; t.done = null; t.context = null;
+        _reconnect = false;
+        if (reply.status == "not_committed") {
+            _store.grant = reply.grant;
+            _transfer = null;
+        } else t.admission = reply;
+        var snapshot:Object;
+        if (typeof reply.data == "string") {
+            try { snapshot = _jsonParser.parse(reply.data); }
+            catch (decodeError) { snapshot = null; }
+            delete reply.data;
+        }
+        done.call(context,reply.status,snapshot,context);
+    }
+
+    public function endTransfer():Void {
+        if (_transfer != null && _transfer.payload == null && _active == null) _transfer = null;
+    }
+
+    private function finishAttempt(a:Object):Void {
+        if (a !== _active || !sameBinding(a) || a.finishing === true || PlayerAssetTransaction.current() != null) return;
+        var exitLease:String = null;
+        a.finishing = true;
+        try {
+            if (a.rawConfirmed && a.localApplied !== true) {
+                if (a.settings != null) a.settings.authority.confirmPacked(a.settings.projection, a.settings.receipt);
+                settleConfirmedSave(a);
+                a.localApplied = true;
+            }
+            if (a.domainSettled !== true) {
+                if (a.reward != null) {
+                    if (!resolveRewardDomain(a.reward,a.rawConfirmed)) return;
+                } else if (typeof a.settle == "function" && a.settle.call(a.context,a.result,a.context) === false) return;
+                a.domainSettled = true;
+            }
+            if (a !== _active || !sameBinding(a)) return;
+            if (a.rawConfirmed) {
+                _lastProof = a;
+                if (a.projected !== true) {
+                    a.projected = true;
+                    if (a.kind == "create") {
+                        try { markRuntimeSaveLoaded("json"); }
+                        catch (reportError) { trace("[SaveManager] role status notification failed: " + reportError); }
+                    }
+                    try { _root.mydata = org.flashNight.gesh.object.PersistedSnapshot.cloneData(a.image); }
+                    catch (watchError) { trace("[SaveManager] projection failed: " + watchError); markDirty(); }
+                }
             } else {
-                // 未注册 reason：不拒绝存盘请求，仅诊断留痕（R1 防高基数）
-                saveApiStats().reasonUnregistered++;
-                ServerManager.getInstance().sendServerMessage(
-                    "[SaveManager.requestSave] unregistered reason ignored for diagnostics: " + reason);
+                // 请求本身失败时留脏并向玩家提示，不自动改报文重写。被领域操作暂借的请求仍须履行。
+                if (a.batch != null && a.protectedWrite) {
+                    if (_pending == null) _pending = a.batch;
+                    else if (a.batch.immediate === true) _pending.immediate = true;
+                }
+                if (!a.protectedWrite && a.error == "Error: capture_changed" && _pending == null)
+                    requestSave(a.reason);
             }
-        }
-        // trailing edge：重复调用取消旧任务、重新调度；origin 保留本窗口首个调度方
-        if (_dispatchToken != undefined) {
-            saveApiStats().request.requestCoalesced++;
-            EnhancedCooldownWheel.I().removeTask(_dispatchToken);
-            _dispatchToken = undefined;
-            recordSaveApiTrace(origin, reason, "coalesced");
-        } else {
-            saveApiStats().request.requestScheduled++;
-            _pendingSaveOrigin = origin;
-            _pendingRequestBatchId = ++_requestBatchSeq;
-            recordSaveApiTrace(origin, reason, "scheduled");
-        }
-        _scheduleDebounceTimer();
-    }
-
-    private function _scheduleDebounceTimer():Void {
-        _dispatchToken = EnhancedCooldownWheel.I().addDelayedTask(
-            DEBOUNCE_MS,
-            function():Void {
-                // AS2 闭包陷阱规避：每次走 getInstance()，不闭包捕获 sm
-                SaveManager.getInstance()._onDebounceFireGuarded();
+            if (a !== _active || !sameBinding(a)) return;
+            var proof:Object = {slot:a.slot, saveId:a.saveId, rev:_store.rev, serial:a.serial, commitId:a.commitId,
+                operationId:a.operationId, attempt:a.attempt, digest:a.digest, error:a.error, replyLive:a.linkEpoch === _linkEpoch && !_reconnect,
+                covered:a.rawConfirmed && sameCapture(a) && _pending == null && !hasPendingChanges()};
+            var done:Function = a.done;
+            var context:Object = a.context;
+            a.context = null; a.settle = null; a.done = null; a.reward = null; a.transaction = null;
+            a.data = null; a.patch = null; a.batch = null; a.grant = null;
+            // 完成回调在同一帧核对镜像。等待玩家确认期间恢复走时。
+            if (a.exitClock != null) {
+                a.exitClock.setExitClockHold(false);
+                a.exitClock = null;
+                // 仅补写成功时接住暂停，防止释放写锁与最后核对之间重新累计竞速毫秒。
+                if (a.attempt === 2 && a.rawConfirmed && proof.replyLive)
+                    exitLease = org.flashNight.arki.pause.PauseManager.lease(true,"safe_exit");
             }
-        );
-    }
-
-    /**
-     * EnhancedCooldownWheel 契约（EnhancedCooldownWheel.as:232-241）：回调不得抛异常。
-     * timer 边界统一由本守卫吞掉异常：sv:3 已在 _onDebounceFire 内部投影，
-     * dirty/latch 保留（成功全量存盘才清），这里只做诊断记录，绝不 rethrow 给 wheel。
-     */
-    private function _onDebounceFireGuarded():Void {
+            _active = null;
+        } finally { a.finishing = false; }
+        try { if (a.protectedWrite) org.flashNight.arki.pause.PauseManager.setRewardCommitPending(false); } catch (pauseError) {}
+        try { FrameBroadcaster.pushUiState(a.rawConfirmed ? "sv:2" : "sv:3"); } catch (noticeError) {}
         try {
-            _onDebounceFire();
-        } catch (saveError) {
-            trace("[SaveManager.requestSave] scheduled save failed at wheel boundary: " + saveError);
-            try {
-                ServerManager.getInstance().sendServerMessage(
-                    "[SaveManager.requestSave] scheduled save failed at wheel boundary: " + saveError);
-            } catch (logError) {
-            }
-        }
+            if (a.rawConfirmed && typeof _root.agent.推送绑定刷新 == "function") _root.agent.推送绑定刷新();
+        } catch (agentNoticeError) {}
+        try { if (typeof done == "function") done.call(context,a.result,proof,context); }
+        catch (doneError) { trace("[SaveManager] observer failed after " + a.result + ": " + doneError); }
+        finally { if (exitLease != null) org.flashNight.arki.pause.PauseManager.releaseLease(exitLease); }
     }
 
-    private function _onDebounceFire():Void {
-        _dispatchToken = undefined;
-        if (_saveInFlight) {
-            // in-flight 时 request 不得静默丢弃：重挂 pending（origin/reason 集合保留），
-            // 下一个 trailing 窗口再触发（R1 Slice 3）。
-            _rearmPendingRequest();
-            return;
+    // The Host allows 15 s for either step, measured before dispatch. Start
+    // this guard once at check receipt. A clock refresh never renews it.
+    private static var EXIT_HOLD_MS:Number = 16000;
+    private var _exitHold:String;
+    private var _exitAt:Number;
+
+    private function releaseExitHold():Void {
+        if (_exitHold == null) return;
+        var lease:String = _exitHold;
+        WeatherSystem.getInstance().setExitClockHold(false);
+        _exitHold = null;
+        org.flashNight.arki.pause.PauseManager.releaseLease(lease);
+    }
+
+    private function exitReady():Boolean {
+        return settingsWriteAllowed() && !hasRewardCommitPending() && _root.__characterExitSeal == null
+            && !org.flashNight.arki.ui.GymTrainingPanelService.hasUnconfirmedGrowth()
+            && !org.flashNight.arki.item.LootContainerService.hasStageSettlementPending()
+            && !org.flashNight.arki.item.LootContainerService.hasPendingTransportDetach();
+    }
+
+    private function sendExitProof(operation:String, phase:String, proof:Object):Boolean {
+        var payload:Object = {task:"safe_exit_response", phase:phase, operationId:operation, covered:proof != null};
+        if (proof != null) {
+            payload.commitId=proof.commitId; payload.saveId=proof.saveId; payload.rev=proof.rev;
         }
-        // 无条件触发（旧契约）：无 pending 的直触（测试夹具/防御路径）按 legacyDebounce
-        // 归因；被吸收/复位的 pending 没有活动 token，生产 wheel 不会调到这里。
-        // requestFired 只量度真实 pending request 的触发，不量度直触内核。
-        var hadPending:Boolean = (_pendingSaveOrigin != undefined);
-        var origin:String = hadPending ? _pendingSaveOrigin : "legacyDebounce";
-        if (hadPending) {
-            saveApiStats().request.requestFired++;
-            recordSaveApiTrace(origin, null, "fired");
-        }
-        _saveInFlight = true;
+        return _root.server.sendSocketMessage(_jsonParser.stringify(payload)) === true;
+    }
+
+    private function savedForExit(status:String, proof:Object, context:Object):Void {
+        if (!proof.replyLive) return;
+        var covered:Boolean=false;
+        // Attempt 2 checks the whole image exactly once, after acquiring the pause.
+        try { covered = status == "confirmed" && exitReady() && (proof.attempt === 2 || coversCurrent(proof)); }
+        catch (readError) {}
+        if (proof.attempt === 2) {
+            if (covered && holdForExit(proof) == "sent") return;
+            sendExitProof(proof.operationId,"check",null);
+        } else sendExitProof(proof.operationId, "save", covered ? proof : null);
+    }
+
+    private function holdForExit(proof:Object):String {
+        if (_active != null || _exitHold != null || elapsed(_exitAt,EXIT_HOLD_MS)) return "changed";
+        var difference:String = "changed";
         try {
-            _doSaveAll(origin);
-        } catch (saveError) {
-            // 后台 saveAll 同样必须结束通用存盘指示；保留异常供既有诊断链处理。
-            try {
-                FrameBroadcaster.pushUiState("sv:3");
-            } catch (uiStateError) {
+            _exitHold = org.flashNight.arki.pause.PauseManager.lease(true,"safe_exit");
+            if (_exitHold != null) {
+                WeatherSystem.getInstance().setExitClockHold(true);
+                difference = compareImage(proof,false);
+                if (difference == "same" && !elapsed(_exitAt,EXIT_HOLD_MS)
+                        && sendExitProof(proof.operationId,"check",proof)) return "sent";
             }
-            throw saveError;
-        } finally {
-            _saveInFlight = false;
-            _pendingSaveOrigin = undefined;
-            _pendingSaveReasons = null;
+        } catch (checkError) {}
+        releaseExitHold();
+        return difference == "clock" ? "clock" : "changed";
+    }
+
+    public function safeExit(params:Object):Void {
+        if (typeof params.operationId != "string" || params.operationId.length != 32) return;
+        var op:String=params.operationId;
+        if (params.phase == "save") {
+            if (exitReady() && canBeginCheckpoint()) {
+                _root.仓库标志=0;
+                _root.存盘标志=0;
+                if (checkpoint("safe_exit", {kind:"transition",operationId:op,attempt:1,
+                        context:this,done:savedForExit}) == "pending") return;
+            }
+        } else if (params.phase == "check") {
+            var a:Object=_lastProof;
+            if (a != null && a.operationId === op && a.commitId === params.commitId && a.linkEpoch === _linkEpoch
+                    && a.reason == "safe_exit" && exitReady() && canBeginCheckpoint()) {
+                _exitAt = getTimer();
+                var proof:Object={operationId:op,commitId:a.commitId,saveId:a.saveId,rev:a.baseRev+1};
+                var outcome:String = holdForExit(proof);
+                if (outcome == "sent") return;
+                // 仅计时推进时可在同一退出操作下补交一次完整快照。
+                if (outcome == "clock" && a === _lastProof && a.attempt === 1
+                        && !elapsed(_exitAt,EXIT_HOLD_MS) && sameCapture(a) && !hasPendingChanges()
+                        && _pending == null && exitReady() && canBeginCheckpoint()
+                        && checkpoint("safe_exit",{kind:"transition",operationId:op,
+                            attempt:2,context:this,done:savedForExit}) == "pending") return;
+            }
+        } else return;
+        sendExitProof(op,params.phase,null);
+    }
+
+    /** 退出前再次检查整幅业务镜像，不能把“上次写过”充当今天的退出许可。 */
+    public function coversCurrent(proof:Object):Boolean {
+        return compareImage(proof,false) == "same";
+    }
+
+    private function compareImage(proof:Object, allowQueued:Boolean):String {
+        var a:Object = _lastProof;
+        if (proof == null || a == null || proof.commitId !== a.commitId || proof.rev !== _store.rev
+                || !sameBinding(a) || !sameCapture(a) || hasPendingChanges() || _active != null
+                || (_pending != null && allowQueued !== true) || _rewardCandidate != null || _reconnect) return "changed";
+        var current:Object = packGameState();
+        SaveSnapshotSchema.normalizeMaps(current);
+        current.lastSaved = a.image.lastSaved;
+        var before:Object = a.image.ext.dayNight;
+        var after:Object = current.ext.dayNight;
+        var clock:Boolean = before.v === 1 && after.v === 1 && typeof before.flowMinutes == "number"
+            && typeof after.flowMinutes == "number" && before.flowMinutes !== after.flowMinutes;
+        if (clock) after.flowMinutes = before.flowMinutes;
+        if (a.image.ext.bookRun != null && BookRunClock.advancedSince(a.image.ext.bookRun, current.ext.bookRun)) {
+            current.ext.bookRun.playTimeMs = a.image.ext.bookRun.playTimeMs;
+            clock = true;
         }
+        if (!org.flashNight.gesh.object.PersistedSnapshot.sameData(a.image,current)
+                || !sameBinding(a) || !sameCapture(a) || _active != null || _reconnect || _rewardCandidate != null
+                || (_pending != null && allowQueued !== true) || hasPendingChanges()) return "changed";
+        return clock ? "clock" : "same";
     }
 
-    /**
-     * 公开 API：立即同步落盘，绕过 debounce。
-     * 关键事件路径（safeExit/升级/手动/商城checkout/商城claim/奖励）调用本入口。
-     * SceneChanged hook 也调本入口（保证 pending 在 deactivateAll 前落盘）。
-     * R1：本入口保留为 legacy strict，与 flushDurableNow/flushBeforeTransition
-     * 分别进入同一私有内核 _strictFlushCore，public 之间严禁级联（防 ingress 双计数）。
-     */
-    /** 只有真正未决写持有此锁。库存非空、读取、翻页都不参与。 */
-    public function hasRewardCommitPending():Boolean {
-        return _rewardCandidate != null;
-    }
-
+    // 奖励准入先于首笔资产写。领域持有可逆字段，SaveManager 只认原角色和原操作。
+    public function hasRewardCommitPending():Boolean { return _rewardCandidate != null; }
     public function rewardCommitOperationId():String {
         return _rewardCandidate == null ? "" : String(_rewardCandidate.operationId);
     }
 
-    /** 必须在领域写之前调用；捕获 SO 候选和顶层旧镜像，不只备份背包。 */
-    private var _rewardTiming:Object = {};
-    public function _getRewardCommitTimingForTest():Object { return _rewardTiming; }
-
-    public function beginRewardCommit(operationId:String, resolved:Function,
-                                      scope:Object):Boolean {
-        if (!settingsWriteAllowed() || _rewardCandidate != null || _saveInFlight || _root.允许存档 !== true
-                || operationId == null || operationId.length == 0
-                || !canWriteCurrentRootState(ServerManager.getInstance())) return false;
-        // 抢门先于 getter/clone；领域变更前先切断 SO 与运行态的所有共享引用。
-        _saveInFlight = true;
-        var so:SharedObject;
-        var beforeStart:Number = getTimer();
-        var before:Object;
-        var detached:Object;
-        var mydataBefore:Object;
-        try {
-            so = getSO();
-            before = org.flashNight.gesh.object.PersistedSnapshot.cloneData(so.data);
-            detached = org.flashNight.gesh.object.PersistedSnapshot.cloneData(before);
-            mydataBefore = _root.mydata === so.data[SAVE_KEY] ? before[SAVE_KEY]
-                : org.flashNight.gesh.object.PersistedSnapshot.cloneData(_root.mydata);
-        } catch (freezeBeforeError) { _saveInFlight = false; return false; }
-        // A getter/clone may re-enter Bootstrap. Do not expose a detached SO image
-        // after admission was revoked; no reward operation has started yet.
-        if (!settingsWriteAllowed()) { _saveInFlight = false; return false; }
-        _rewardCandidate = {operationId:operationId, so:so, owner:_root.存档系统,
-            savePath:String(_root.savePath), role:String(_root.角色名),
-            before:before, mydataBefore:mydataBefore,
-            dirtyBefore:_dirtyMark, rootDirtyBefore:_root.存档系统.dirtyMark,
-            resolved:resolved, scope:scope, phase:"detaching", after:null, exposed:false,
-            previousStatus:so.onStatus};
-        _rewardTiming = {beforeMs:getTimer()-beforeStart,packMs:0,freezeMs:0,flushMs:0};
-        _rewardPhysicalStarted = false;
-        _rewardPhysicalResult = undefined;
-        try { installRewardImage(so.data, detached); }
-        catch (detachError) {
-            _rewardCandidate.phase = "restore_pending";
-            finishRewardCandidate(false);
-            return false;
-        }
-        _rewardCandidate.phase = "prepared";
+    public function beginRewardCommit(operationId:String, resolved:Function, scope:Object):Boolean {
+        if (operationId == null || operationId.length == 0 || !canBeginCheckpoint()) return false;
+        _rewardCandidate = {slot:_store.slot, binding:_store, owner:_root.存档系统, saveId:_store.saveId,
+            operationId:operationId, linkEpoch:_linkEpoch, resolved:resolved, scope:scope};
         return true;
     }
 
-    /** prepared 可撤销；一旦物理结果未知，只能提交同一完整候选。 */
-    public function cancelRewardCommit(operationId:String):Boolean {
-        if (_rewardCandidate == null || _rewardCandidate.operationId != operationId
-                || _rewardCandidate.phase != "prepared" || _rewardCandidate.exposed === true) return false;
-        finishRewardCandidate(false);
-        return _rewardCandidate == null;
-    }
-
-    public function commitRewardCandidate(operationId:String, reason:String):String {
-        if (_rewardCandidate == null || _rewardCandidate.operationId != operationId) {
-            logRewardCommit("event=commit outcome=stale op=" + boundedLogText(operationId, 64));
-            return "stale";
-        }
-        if (_rewardCandidate.phase != "prepared") {
-            var redirected:String = resolveRewardCommit(operationId);
-            logRewardCommit("event=commit outcome=resolve_redirect result=" + redirected
-                + " op=" + boundedLogText(operationId, 64));
-            return redirected;
-        }
-        if (!isRegisteredSaveReason(reason)) {
-            finishRewardCandidate(false);
-            logRewardCommit("event=commit outcome=" + (_rewardCandidate == null
-                ? "not_committed" : "pending") + " detail=unregistered_reason"
-                + " op=" + boundedLogText(operationId, 64)
-                + " reason=" + boundedLogText(reason, 48));
-            return _rewardCandidate == null ? "not_committed" : "pending";
-        }
-        _rewardCandidate.reason = reason;
-        var opDetail:String = " op=" + boundedLogText(operationId, 64)
-            + " reason=" + boundedLogText(reason, 48);
-        var ok:Boolean = false;
-        try {
-            ok = _doSaveAll(reason == "stage.return_base" ? "transition" : "durable");
-        } catch (rewardSaveError) {
-            trace("[RewardCommit] save boundary: " + rewardSaveError);
-        }
-        // flush 返回 true 之后的任何日志/投影异常不得倒退资产 finality。
-        if (ok || _rewardPhysicalResult === true) {
-            finishRewardCandidate(true);
-            var committedState:String = _rewardCandidate == null ? "committed" : "pending";
-            logRewardCommit("event=commit outcome=" + committedState + opDetail);
-            return committedState;
-        }
-        if (_rewardCandidate.exposed !== true) {
-            finishRewardCandidate(false);
-            logRewardCommit("event=commit outcome=" + (_rewardCandidate == null
-                ? "not_committed" : "pending") + " detail=physical_failed" + opDetail);
-            return _rewardCandidate == null ? "not_committed" : "pending";
-        }
-        _rewardCandidate.phase = "pending";
-        org.flashNight.arki.pause.PauseManager.setRewardCommitPending(true);
-        FrameBroadcaster.pushUiState("sv:3");
-        logRewardCommit("event=commit outcome=unknown detail=physical_"
-            + boundedLogText(_rewardPhysicalResult, 24) + opDetail);
-        return "pending";
-    }
-
-    /** 只重交冻结映像；不重新组包、不重复 RNG/扣物品/迁移。 */
-    public function resolveRewardCommit(operationId:String):String {
+    public function commitRewardCandidate(operationId:String, reason:String, transaction:Object,
+                                          done:Function, context:Object):String {
         var c:Object = _rewardCandidate;
-        var opDetail:String = " op=" + boundedLogText(operationId, 64);
-        if (c == null || c.operationId != operationId) {
-            logRewardCommit("event=resolve outcome=stale" + opDetail);
-            return "stale";
-        }
-        if (c.finishing === true) return "pending";
-        if (c.phase == "restore_pending") {
-            finishRewardCandidate(false);
-            logRewardCommit("event=resolve outcome=" + (_rewardCandidate == null
-                ? "not_committed" : "pending") + " detail=restore_retry" + opDetail);
-            return _rewardCandidate == null ? "not_committed" : "pending";
-        }
-        if (c.phase == "prepared") {
-            logRewardCommit("event=resolve outcome=pending detail=phase_prepared" + opDetail);
-            return "pending";
-        }
-        if (_root.存档系统 !== c.owner || String(_root.savePath) != c.savePath || String(_root.角色名) != c.role) {
-            logRewardCommit("event=resolve outcome=pending detail=role_mismatch" + opDetail);
-            return "pending";
-        }
-        var ok:Boolean = c.phase == "confirmed";
-        if (!ok) {
-            if (!settingsWriteAllowed()) return "pending";
-            try {
-                var retryImage:Object = org.flashNight.gesh.object.PersistedSnapshot.cloneData(c.after);
-                if (!settingsWriteAllowed()) return "pending";
-                installRewardImage(c.so.data, retryImage);
-                ok = flushSO(c.so, "full");
-            } catch (retryError) { ok = _rewardPhysicalResult === true; }
-        }
-        if (!ok) {
-            logRewardCommit("event=resolve outcome=unknown detail=physical_"
-                + boundedLogText(_rewardPhysicalResult, 24) + opDetail);
-            return "pending";
-        }
-        _root.mydata = org.flashNight.gesh.object.PersistedSnapshot.cloneData(c.after[SAVE_KEY]);
-        finishRewardCandidate(true);
-        if (_rewardCandidate === c) return "pending";
-        // 重试成功才产生 shadow；首次成功由 _doSaveAll 既有路径推送。
-        try {
-            var sm:ServerManager = ServerManager.getInstance();
-            if (sm.isSocketConnected) pushShadowWithConfirm(sm, _root.mydata);
-        } catch (shadowError) { trace("[RewardCommit] shadow notification failed: " + shadowError); }
-        logRewardCommit("event=resolve outcome=committed" + opDetail);
-        return "committed";
+        if (c == null || c.operationId !== operationId || !sameBinding(c)) return "not_committed";
+        if (c.cancelling === true || _active != null) return "pending";
+        var kind:String = (reason == "bookshelf.switch" || reason == "stage.return_base") ? "transition" : "reward";
+        var accepted:String = beginCheckpoint(reason, {kind:kind, operationId:operationId, transaction:transaction,
+            done:done, context:context}, c);
+        if (accepted == "pending") return "pending";
+        return cancelRewardCommit(operationId,done,context) ? "not_committed" : "pending";
     }
 
-    private function onRewardSoStatus(candidate:Object, info:Object):Void {
-        if (_rewardCandidate == null || _rewardCandidate !== candidate || info == null) return;
-        if (info.code == "SharedObject.Flush.Success") {
-            // 原生 code 不携 attempt/revision；仅留下提示，显式重交同一候选取得 raw true。
-            logRewardCommit("event=sostatus outcome=confirmation_hint op=" + boundedLogText(candidate.operationId, 64));
-        } else if (info.code == "SharedObject.Flush.Failed") {
-            // Failed 也不允许回滚一个曾经不确定的候选；下一次明确重交仍使用 after。
-            // 但必须留下生产记录：曾经不确定的 flush 已被用户/系统明确拒绝过。
-            logRewardCommit("event=sostatus outcome=flush_failed"
-                + " op=" + boundedLogText(_rewardCandidate.operationId, 64));
-        }
-    }
-
-    private static function replaceRewardSoData(target:Object, source:Object):Void {
-        var copy:Object = org.flashNight.gesh.object.PersistedSnapshot.cloneData(source);
-        installRewardImage(target, copy);
-    }
-    private static function installRewardImage(target:Object, copy:Object):Void {
-        for (var oldKey:String in target) delete target[oldKey];
-        for (var key:String in copy) target[key] = copy[key];
-    }
-
-    private function finishRewardCandidate(committed:Boolean):Void {
+    public function cancelRewardCommit(operationId:String, done:Function, context:Object):Boolean {
         var c:Object = _rewardCandidate;
-        if (c == null || c.finishing === true || (!committed && c.exposed === true)) return;
+        if (c == null || c.operationId !== operationId || _active != null || !sameBinding(c)) return false;
+        c.cancelling = true;
+        if (!resolveRewardDomain(c,false)) {
+            // Only a deferred rollback returns pending to end(). An immediate
+            // refusal is reported synchronously and never invokes its observer.
+            if (typeof done == "function" && c.done == undefined) {
+                c.done = done;
+                c.context = context;
+            }
+            org.flashNight.arki.pause.PauseManager.setRewardCommitPending(true);
+            return false;
+        }
+        org.flashNight.arki.pause.PauseManager.setRewardCommitPending(false);
+        if (typeof c.done == "function") {
+            var proof:Object = {slot:c.slot, saveId:c.saveId, rev:_store.rev, operationId:c.operationId,
+                attempt:1, error:"not_sent", covered:false, replyLive:c.linkEpoch === _linkEpoch && !_reconnect};
+            try { c.done.call(c.context,"not_committed",proof,c.context); }
+            catch (notifyError) { trace("[RewardCommit] observer after local rollback: " + notifyError); }
+        }
+        return true;
+    }
+
+    private function resolveRewardDomain(c:Object, committed:Boolean):Boolean {
+        if (c !== _rewardCandidate || c.finishing === true || !sameBinding(c)) return false;
         c.finishing = true;
-        if (!committed) {
-            c.phase = "restore_pending";
-            try {
-                replaceRewardSoData(c.so.data, c.before);
-                _root.mydata = c.mydataBefore;
-                _dirtyMark = c.dirtyBefore;
-                _root.存档系统.dirtyMark = c.rootDirtyBefore;
-            } catch (restoreError) {
-                org.flashNight.arki.pause.PauseManager.setRewardCommitPending(true);
-                logRewardCommit("event=finish outcome=restore_pending detail=restore_exception"
-                    + " op=" + boundedLogText(c.operationId, 64));
-                trace("[RewardCommit] restore image: " + restoreError);
-                c.finishing = false;
-                return;
-            }
-        } else {
-            c.phase = "confirmed";
-            settleConfirmedSave(c.saveAttempt);
-        }
-        // 先确认领域状态/回执，再释放游戏推进。回调异常不能推翻物理提交。
-        var domainSettled:Boolean = true;
         try {
-            if (typeof c.resolved == "function") domainSettled = c.resolved.call(c.scope, committed) !== false;
-        } catch (projectionError) {
-            domainSettled = false;
-            trace("[RewardCommit] domain finalizer: " + projectionError);
-        }
-        if (!domainSettled) {
-            c.phase = committed ? "confirmed" : "restore_pending";
-            try { org.flashNight.arki.pause.PauseManager.setRewardCommitPending(true); } catch (pauseNoticeError) {}
-            logRewardCommit("event=finish outcome=" + c.phase + " detail=domain_not_settled"
-                + " op=" + boundedLogText(c.operationId, 64));
-            c.finishing = false;
-            return;
-        }
-        try { c.so.onStatus = c.previousStatus; } catch (statusRestoreError) {}
-        if (_rewardCandidate !== c) return;
-        _rewardCandidate = null;
-        _saveInFlight = false;
-        _rewardPhysicalStarted = false;
-        _rewardPhysicalResult = undefined;
-        try { org.flashNight.arki.pause.PauseManager.setRewardCommitPending(false); } catch (pauseNoticeError) {}
-        try { FrameBroadcaster.pushUiState(committed ? "sv:2" : "sv:3"); } catch (uiNoticeError) {}
-    }
-
-    /** 奖励事务有界生产日志：单行分类字段、连续重复折叠、进程内封顶；不带存档内容。 */
-    private function logRewardCommit(detail:String):Void {
-        if (detail == _rewardLogLast) {
-            _rewardLogRepeat++;
-            return;
-        }
-        var suffix:String = " seq=" + (_rewardLogSeq + 1);
-        if (_rewardLogRepeat > 0) suffix += " suppressed=" + _rewardLogRepeat;
-        _rewardLogRepeat = 0;
-        if (_rewardLogSeq >= 128) return;
-        _rewardLogSeq++;
-        _rewardLogLast = detail;
-        var line:String = "[RewardCommit] " + detail + suffix;
-        var posted:Boolean = false;
-        try {
-            ServerManager.getInstance().sendServerMessage(line);
-            posted = true;
-        } catch (logSinkError) {
-        }
-        if (!posted) trace(line);
-    }
-
-    /** 日志字段安全截断：把任意值折成有界单行文本，绝不携带结构化存档内容。 */
-    private function boundedLogText(value:Object, maxLength:Number):String {
-        var text:String = String(value);
-        if (text.length > maxLength) text = text.substring(0, maxLength);
-        return text;
-    }
-
-    /** 只读提取恢复结果里的有界身份字段；绝不 dump 原始存档内容。 */
-    private function settlementRestoreDetail(restore:Object):String {
-        if (restore == null) return "";
-        var detail:String = "";
-        if (restore.settlementId != undefined)
-            detail += " settlementId=" + boundedLogText(restore.settlementId, 96);
-        if (restore.runId != undefined)
-            detail += " runId=" + boundedLogText(restore.runId, 96);
-        if (restore.reason != undefined)
-            detail += " reason=" + boundedLogText(restore.reason, 64);
-        if (restore.remaining != undefined)
-            detail += " remaining=" + String(restore.remaining);
-        if (restore.remainingCount != undefined)
-            detail += " remaining=" + String(restore.remainingCount);
-        if (restore.receiptCount != undefined)
-            detail += " receipts=" + String(restore.receiptCount);
-        return detail;
-    }
-
-    public function flushNow():Boolean {
-        saveApiStats().ingress.legacyFlushNow++;
-        return _strictFlushCore("legacyStrict", null);
-    }
-
-    /**
-     * R1 四层 API · durable cut：同步全量落盘。true 仅且仅代表本地
-     * SharedObject.flush() === true；不合并 strict 调用、不 debounce、不 dirty 早退，
-     * 完全 clean 状态同样全量组包。成功 strict fence 吸收此前 pending request。
-     * reason 只接受注册表 ID（未注册仅诊断留痕，绝不因此丢 durable 存盘）。
-     */
-    public function flushDurableNow(reason:String):Boolean {
-        saveApiStats().ingress.flushDurableNow++;
-        if (isRegisteredSaveReason(reason)) {
-            saveApiStats().reasons[reason]++;
-        } else if (reason != undefined) {
-            saveApiStats().reasonUnregistered++;
-            ServerManager.getInstance().sendServerMessage(
-                "[SaveManager.flushDurableNow] unregistered reason: " + reason);
-        }
-        return _strictFlushCore("durable", reason);
-    }
-
-    /**
-     * R1 四层 API · transition barrier：与 flushDurableNow 同一私有同步落盘内核，
-     * 不多一次写盘、不引入不同 dirty 行为；但有独立 ingress 与固定 reason allowlist。
-     * reason 不在 TRANSITION_REASON_IDS 内时 fail-closed 返回 false（不发起存盘），
-     * 调用方只能在返回 true 后执行 transition；false/"pending"/throw 均不得越过。
-     */
-    public function flushBeforeTransition(reason:String):Boolean {
-        saveApiStats().ingress.flushBeforeTransition++;
-        if (isRegisteredSaveReason(reason)) saveApiStats().reasons[reason]++;
-        if (!isTransitionReasonAllowed(reason)) {
-            // allowlist 拒绝从不到达物理内核：计入 transition 家族 earlyReject
-            saveApiStats().strict.transition.earlyReject++;
-            if (reason != undefined && !isRegisteredSaveReason(reason)) {
-                saveApiStats().reasonUnregistered++;
-            }
-            recordSaveApiTrace("transition", reason, "earlyReject");
-            FrameBroadcaster.pushUiState("sv:1");
-            FrameBroadcaster.pushUiState("sv:3");
-            ServerManager.getInstance().sendServerMessage(
-                "[SaveManager.flushBeforeTransition] reason outside transition allowlist, fail-closed: " + reason);
+            if (typeof c.resolved == "function" && c.resolved.call(c.scope,committed) === false) return false;
+            if (c !== _rewardCandidate || !sameBinding(c)) return false;
+            _lastReward = {operationId:c.operationId, status:committed ? "committed" : "not_committed"};
+            _rewardCandidate = null;
+            return true;
+        } catch (restoreError) {
+            trace("[RewardCommit] awaiting finalizer: " + restoreError);
             return false;
-        }
-        // Bookshelf takes its recovery image after this fence. Resolve a finite v2 promise before that image is frozen.
-        if (reason == "bookshelf.switch" && !Cf6SoldierLootRules.prepareLegacyReplacement()) return false;
-        return _strictFlushCore("transition", reason);
+        } finally { c.finishing = false; }
     }
 
-    /**
-     * 私有同步落盘内核（R1）：三个 strict public 入口共用，可观察时序与原 flushNow
-     * 完全兼容——每次同步尝试都先推进到 Saving。否则连续两次早拒绝只会产生相同 sv:3，
-     * Host/Web 的状态去重会吞掉第二次失败，令已按“重试”复位的 UI 永久卡在 Saving。
-     * 重入/禁用早拒绝不得先删原 pending request token（R1 Slice 3）；
-     * 只有成功全量存盘才吸收 pending request。
-     */
-    private function _strictFlushCore(origin:String, reason:String):Boolean {
-        FrameBroadcaster.pushUiState("sv:1");
-        // 裁决 §5.2：strict outcome 按 durable/transition/legacy 三家族统计
-        var outcomeStats:Object = saveApiStats().strict[(origin == "legacyStrict") ? "legacy" : origin];
-        if (_root.允许存档 !== true) {
-            FrameBroadcaster.pushUiState("sv:3");
-            outcomeStats.earlyReject++;
-            recordSaveApiTrace(origin, reason, "earlyReject");
-            return false;
-        }
-        if (_saveInFlight) {
-            FrameBroadcaster.pushUiState("sv:3");
-            outcomeStats.earlyReject++;
-            recordSaveApiTrace(origin, reason, "earlyReject");
-            return false;
-        }
-        _saveInFlight = true;
-        var ok:Boolean = false;
-        var physicalStats:Object = savePhysicalStats();
-        var flushPendingBefore:Number = Number(physicalStats.flushPending);
-        var flushFalseBefore:Number = Number(physicalStats.flushFalse);
-        var attemptSerialBefore:Number = _fullSaveSerial;
-        var attemptOwner:Object = _root.存档系统;
-        var attemptSlot:String = String(_root.savePath);
-        try {
-            ok = _doSaveAll(origin);
-        } catch (saveError) {
-            if (fullSaveConfirmedAfter(attemptSerialBefore, attemptOwner, attemptSlot)) {
-                ok = true;
-            } else {
-            // 生产异常同样不得让安全退出永远停在 Saving；先投影失败，再保留原异常语义。
-            try {
-                FrameBroadcaster.pushUiState("sv:3");
-            } catch (uiStateError) {
-            }
-            outcomeStats["throw"]++;
-            recordSaveApiTrace(origin, reason, "throw");
-            throw saveError;
-            }
-        } finally {
-            _saveInFlight = false;
-        }
-        try { if (ok) {
-            outcomeStats.success++;
-            recordSaveApiTrace(origin, reason, "success");
-            settleConfirmedSave(_fullSaveAttempt);
-        } else if (Number(physicalStats.flushPending) > flushPendingBefore) {
-            outcomeStats.pending++;
-            recordSaveApiTrace(origin, reason, "pending");
-        } else if (Number(physicalStats.flushFalse) > flushFalseBefore) {
-            outcomeStats["false"]++;
-            recordSaveApiTrace(origin, reason, "false");
-        } else {
-            // _doSaveAll 内部写入门（角色名/等级校验）拒绝：未到达物理 flush
-            outcomeStats.earlyReject++;
-            recordSaveApiTrace(origin, reason, "earlyReject");
-        } } catch (strictDiagnosticError) { trace("[SaveManager] post-flush strict diagnostics failed"); }
-        return ok;
+    /** 只能查询，不会重发写、发奖或重新执行后继任务。 */
+    public function resolveRewardCommit(operationId:String):String {
+        if (_rewardCandidate != null && _rewardCandidate.operationId === operationId) return "pending";
+        return _lastReward != null && _lastReward.operationId === operationId ? _lastReward.status : "unknown";
     }
 
-    /**
-     * 成功 strict fence 吸收 pending request：取消 timer、清空 origin 与 reason 集合。
-     * 只在全量存盘成功后调用；strict 失败/重入拒绝一律保留 pending（失败保留语义）。
-     */
-    private function _absorbPendingRequest():Void {
-        if (_pendingSaveOrigin != undefined) {
-            saveApiStats().request.requestAbsorbedByFence++;
-            recordSaveApiTrace(_pendingSaveOrigin, null, "absorbedByFence");
-        }
-        if (_dispatchToken != undefined) {
-            EnhancedCooldownWheel.I().removeTask(_dispatchToken);
-            _dispatchToken = undefined;
-        }
-        _pendingSaveOrigin = undefined;
-        _pendingSaveReasons = null;
-    }
-
-    /**
-     * timer 触发遇 _saveInFlight 时重挂 pending request（R1 Slice 3）：
-     * 不像旧 _onDebounceFire 一样直接丢弃。无 pending 时不重挂（防御）。
-     */
-    private function _rearmPendingRequest():Void {
-        if (_pendingSaveOrigin == undefined) return;
-        saveApiStats().request.requestRearmedInFlight++;
-        recordSaveApiTrace(_pendingSaveOrigin, null, "rearmedInFlight");
-        _scheduleDebounceTimer();
-    }
-
-    // origin ∈ legacyDebounce / request / legacyStrict / durable / transition，
-    // 供 R1 Slice 4 full-save origin 分桶；不改变任何物理存盘行为。
-    private function _doSaveAll(origin:String):Boolean {
-        if (!settingsWriteAllowed()) return false;
-        savePhysicalStats().doSaveAll++;
-        // R1 Slice 4 full-save origin 分桶（闭集五桶；未知 origin 只诊断不计数，
-        // 测试以 sum(fullOrigin) == doSaveAll 守门）
-        var fullOriginStats:Object = saveApiStats().fullOrigin;
-        if (origin == "request") fullOriginStats.fullFromRequest++;
-        else if (origin == "legacyDebounce") fullOriginStats.fullFromLegacyDebounce++;
-        else if (origin == "durable") fullOriginStats.fullFromDurable++;
-        else if (origin == "transition") fullOriginStats.fullFromTransition++;
-        else if (origin == "legacyStrict") fullOriginStats.fullFromLegacyStrict++;
-        else {
-            ServerManager.getInstance().sendServerMessage(
-                "[SaveManager._doSaveAll] unknown full-save origin: " + origin);
-        }
-        if (_root.允许存档 !== true) {
-            FrameBroadcaster.pushUiState("sv:3");
-            return false;
-        }
-
-        // 同步外部 dirtyMark
-        if (_root.存档系统.dirtyMark) _dirtyMark = true;
-
-        var sm:ServerManager = ServerManager.getInstance();
-        sm.sendServerMessage("[SaveManager.saveAll] 角色=" + _root.角色名 + " 等级=" + _root.等级 + " 金钱=" + _root.金钱 + " savePath=" + _root.savePath);
-        if (!canWriteCurrentRootState(sm)) {
-            FrameBroadcaster.pushUiState("sv:3");
-            return false;
-        }
-
-        FrameBroadcaster.pushUiState("sv:1");
-
-        // 同步主线任务进度（确保 mydata[3] 与 task_chains_progress 一致）
-        if (!isNaN(_root.task_chains_progress.主线)) {
-            _root.主线任务进度 = _root.task_chains_progress.主线;
-        }
-
-        // 身价校正
-        if (_root.身价 < 1000 * _root.等级) {
-            _root.身价 = 1000 * _root.等级;
-        }
-
-        // 组包
-        var rewardPhaseStart:Number = getTimer();
-        var mydata:Object = packGameState();
-        // 以即将曝光的同一份快照校验，不允许覆盖仍可读的 SOL 或未决奖励的 before。
-        if (!org.flashNight.neur.Server.SaveSnapshotSchema.validateGrowthData(mydata[0])) {
-            sm.sendServerMessage("[SaveManager.saveAll] blocked: invalid growth data");
-            FrameBroadcaster.pushUiState("sv:3");
-            return false;
-        }
-        if (settingsProtocolV2()) _settingsFlushAttempt = {authority:getSettingsAuthority(),
-            projection:_settingsPackedProjection, receipt:_settingsPackedReceipt, rawConfirmed:false};
-        if (_rewardCandidate != null) _rewardTiming.packMs = getTimer()-rewardPhaseStart;
-        var so:SharedObject = getSO();
-        var soData:Object = so.data;
-        // Packing and SO acquisition can call getters. Recheck before the first
-        // mutation: refusing only flush() leaves an in-memory image Flash can save.
-        if (!settingsWriteAllowed()) return false;
-        _fullSaveAttempt = {serial:++_fullSaveSerial, so:so, owner:_root.存档系统,
-            slot:String(_root.savePath), role:String(_root.角色名), generation:_dirtyGeneration,
-            settings:_settingsFlushAttempt, rawConfirmed:false};
-        var exactAttempt:Object = _fullSaveAttempt;
-        var exactReward:Object = _rewardCandidate;
-        if (exactReward != null) {
-            if (exactReward.owner !== exactAttempt.owner || exactReward.so !== so
-                    || exactReward.savePath !== exactAttempt.slot || exactReward.role !== exactAttempt.role)
-                throw new Error("reward_context_changed");
-            // 只供隔离测试注入已知的曝光前拒绝；曝光后的 false/throw 仍保持未知结果合同。
-            if (_beforeRewardExposureHookForTests!=null) _beforeRewardExposureHookForTests();
-            // 完整 after 与独立曝光副本都在触碰真实 SO 前准备完毕。
-            var after:Object = org.flashNight.gesh.object.PersistedSnapshot.cloneData(exactReward.before);
-            after[SAVE_KEY] = mydata;
-            delete after._deleted;
-            after.tasks_to_do = _root.tasks_to_do;
-            after.tasks_finished = _root.tasks_finished;
-            after.task_chains_progress = _root.task_chains_progress;
-            after.战宠 = _root.宠物信息;
-            after.宠物领养限制 = _root.宠物领养限制;
-            after.商城已购买物品 = _root.商城已购买物品;
-            after.商城购物车 = _root.商城购物车;
-            after = org.flashNight.gesh.object.PersistedSnapshot.cloneData(after);
-            var exposure:Object = org.flashNight.gesh.object.PersistedSnapshot.cloneData(after);
-            if (!settingsWriteAllowed()) return false;
-            exactReward.after = after;
-            exactReward.saveAttempt = exactAttempt;
-            exactReward.phase = "after_ready";
-            exactReward.exposed = true;
-            installRewardImage(soData, exposure);
-            mydata = soData[SAVE_KEY];
-        } else {
-
-        // 写入新位置
-        soData[SAVE_KEY] = mydata;
-        // 清除删档墓碑（如果有）
-        delete soData._deleted;
-
-        // dual-write 顶层 key（读取优先层，空壳时允许回退 mydata）
-        soData.tasks_to_do = _root.tasks_to_do;
-        soData.tasks_finished = _root.tasks_finished;
-        soData.task_chains_progress = _root.task_chains_progress;
-        soData.战宠 = _root.宠物信息;
-        soData.宠物领养限制 = _root.宠物领养限制;
-        soData.商城已购买物品 = _root.商城已购买物品;
-        soData.商城购物车 = _root.商城购物车;
-        }
-
-        if (exactReward != null) {
-            _rewardTiming.freezeMs = getTimer()-rewardPhaseStart;
-            var rewardManager:SaveManager = this;
-            var rewardIdentity:Object = exactReward;
-            so.onStatus = function(info:Object):Void { rewardManager.onRewardSoStatus(rewardIdentity, info); };
-        }
-        // 单次 flush。这里是本地 SharedObject 的唯一提交点；此前异常不得清 dirty。
-        if (_beforeLocalCommitHookForTests != null) {
-            _beforeLocalCommitHookForTests();
-        }
-        rewardPhaseStart = getTimer();
-        var exitCapture:Object = _root.__characterExitSeal;
-        if (exitCapture != null && exitCapture.flushing === true && origin == "transition") {
-            exitCapture.attempt = exactAttempt;
-            exitCapture.image = org.flashNight.gesh.object.PersistedSnapshot.cloneData(soData);
-        }
-        var ok:Boolean = flushSO(so, "full");
-        if (_rewardCandidate != null) _rewardTiming.flushMs = getTimer()-rewardPhaseStart;
-        if (ok) {
-            settleConfirmedSave(exactAttempt);
-            // G2-3③：durable 落盘完成后推一次存档投影刷新（best-effort，exe 不在线静默跳过）。
-            try { if (_root.agent != undefined && _root.agent != null
-                    && typeof _root.agent.推送绑定刷新 == "function") {
-                _root.agent.推送绑定刷新();
-            } } catch (bindingNoticeError) { reportPostFlushFailure(sm, "binding_notice", bindingNoticeError, true); }
-        }
-
-        if (_root.存档系统 === exactAttempt.owner && String(_root.savePath) === exactAttempt.slot) _root.mydata = mydata;
-        try {
-            // sv:2 只代表 SharedObject.flush() 已确认成功；false / "pending"
-            // 必须投影为失败态，安全退出面板据此禁止 EXIT_CONFIRM。
-            FrameBroadcaster.pushUiState(ok ? "sv:2" : "sv:3");
-        } catch (uiStateError) {
-            reportPostFlushFailure(sm, "ui_state", uiStateError, ok);
-        }
-        try {
-            _root.UpdateTaskProgress();
-        } catch (taskProgressError) {
-            reportPostFlushFailure(sm, "task_progress", taskProgressError, ok);
-        }
-
-        try {
-            var _saLen = (_root.tasks_to_do != undefined) ? _root.tasks_to_do.length : 0;
-            sm.sendServerMessage("[SaveManager.saveAll] flush=" + ok + " version=" + mydata.version + " tasks_to_do.len=" + _saLen);
-        } catch (saveLogError) {
-            reportPostFlushFailure(sm, "save_log", saveLogError, ok);
-        }
-
-        // P3a: shadow 推送到 Launcher 落盘 + 回调确认
-        try {
-            sm.sendServerMessage("[SaveManager] shadow gate: ok=" + ok + " socket=" + sm.isSocketConnected);
-        } catch (shadowGateLogError) {
-            reportPostFlushFailure(sm, "shadow_gate_log", shadowGateLogError, ok);
-        }
-        if (ok && sm.isSocketConnected) {
-            try {
-                pushShadowWithConfirm(sm, mydata);
-            } catch (shadowDispatchError) {
-                reportPostFlushFailure(sm, "shadow_dispatch", shadowDispatchError, true);
-            }
-        }
-
-        return ok;
-    }
-
-    /**
-     * 本地 flush 已有确定结果后，通知/日志/shadow 的异常只能作为独立证据记录，
-     * 不得覆盖 SharedObject 的成功或失败裁决。trace 是日志通道自身异常时的兜底。
-     */
-    private function reportPostFlushFailure(sm:ServerManager, stage:String, error:Object, localCommitted:Boolean):Void {
-        var message:String = "[SaveManager.saveAll] post-flush failure stage=" + stage
-            + " localCommitted=" + localCommitted + " error=" + error;
-        trace(message);
-        try {
-            sm.sendServerMessage(message);
-        } catch (reportError) {
-        }
-    }
-
-    private function canWriteCurrentRootState(sm:ServerManager):Boolean {
-        if (_root.斗兽标定禁存档 === true || _root._agentCalibrationNoSave === true) {
-            sm.sendServerMessage("[SaveManager.saveAll] blocked: calibration no-save mode");
-            return false;
-        }
-        if (_root.角色名 == undefined || _root.角色名 == null || String(_root.角色名).length == 0) {
-            sm.sendServerMessage("[SaveManager.saveAll] blocked: invalid role name");
-            return false;
-        }
-        if (_root.等级 == undefined || isNaN(Number(_root.等级))) {
-            sm.sendServerMessage("[SaveManager.saveAll] blocked: invalid level");
-            return false;
-        }
-        return true;
+    private function canWriteCurrentRootState():Boolean {
+        // The pending batch probes admission every frame. Keep the probe pure.
+        return _root.斗兽标定禁存档 !== true && _root._agentCalibrationNoSave !== true
+            && _root.角色名 != null && String(_root.角色名).length > 0
+            && _root.等级 != undefined && !isNaN(Number(_root.等级));
     }
 
     private function markRuntimeSaveLoaded(source:String):Void {
@@ -1632,486 +982,62 @@ class org.flashNight.neur.Server.SaveManager {
         sm.sendServerMessage("[SaveManager.runtime] loaded=" + loaded + " source=" + source + " role=" + payload.role + " level=" + payload.level);
     }
 
-    /**
-     * Phase 1b hook (10a-1 stub / 10b implementation)：
-     * preload 收到 launcher load 响应 error 以 "tombstoned:" 开头时调用本方法，
-     * 对齐 SOL 墓碑（_deleted=true）。不变式 3：launcher tombstone 清除的唯一路径仍是 shadow。
-     */
-    public function handlePreloadTombstoned(slot:String):Boolean {
-        if (!settingsWriteAllowed()) return false;
-        if (_rewardCandidate != null) return false;
-        // 不变式 3：launcher tombstone → 对齐 SOL 墓碑，清预取
-        // （saveAll → shadow 是 tombstone 唯一安全清除路径；这里不碰 launcher tombstone）
-        var safeSlot:String = (slot == undefined || slot.length == 0) ? _root.savePath : slot;
-        var so:SharedObject = SharedObject.getLocal(safeSlot);
-        if (!settingsWriteAllowed()) return false;
-        var flushOk:Boolean = false;
-        if (so != null) {
-            so.data._deleted = true;
-            try {
-                flushOk = flushSO(so, "preload_tombstone");
-            } catch (flushError:Error) {
-                ServerManager.getInstance().sendServerMessage(
-                    "[SaveManager.preload] tombstone flush exception slot=" + safeSlot + " error=" + flushError);
-            }
-        }
-        if (!flushOk) ServerManager.getInstance().sendServerMessage(
-            "[SaveManager.preload] tombstone alignment unconfirmed slot=" + safeSlot);
-        _prefetchedData = undefined;
-        _prefetchedSlot = undefined;
-        _prefetchInFlight = false;
-        _prefetchGen++;
-        return flushOk;
-    }
-
+    /** 两个时间轴均会触发 preload，同一握手只消费一次。没有本地 SOL 后备。 */
     public function preload():Void {
-        if (!settingsWriteAllowed()) { _root._bootstrapFailed = _settingsLegacyReadOnly ? "protocol_mismatch" : "settings_recovery_required"; return; }
-        if (_rewardCandidate != null) return;
-        var sm:ServerManager = ServerManager.getInstance();
+        if (_protocol2Consumed) return;
+        if (_store == null || !settingsWriteAllowed() || _store.slot !== _root.savePath) {
+            _root._bootstrapFailed = "save_binding_required"; return;
+        }
+        var decision:String = _root._launcherSaveDecision;
+        var snapshot:Object = _root._launcherSnapshot;
+        var source:String = _root._launcherSnapshotSource;
+        delete _root._launcherSaveDecision;
+        delete _root._launcherSnapshot;
+        delete _root._launcherSnapshotSource;
+        delete _root._launcherCorruptDetail;
+        _protocol2Consumed = true;
         _runtimeSaveLoaded = false;
         _root._saveRuntimeLoaded = false;
         _root._saveRuntimeLoadedAttemptId = undefined;
-
-        // ── 幂等保护: asLoader frame 4 和主FLA frame 63 各调一次 ──
-        if (_protocol2Consumed) {
-            sm.sendServerMessage("[SaveManager.preload] idempotent skip (protocol 2 already consumed)");
+        if (decision === "empty" && _store.rev === 0 && snapshot == null) return;
+        if (decision !== "snapshot" || _store.rev == 0 || source !== "json" || snapshot == null
+                || snapshot._store !== undefined || !validateMydata(snapshot)) {
+            _root._saveRestoreError = true;
+            _root._bootstrapFailed = "invalid_role_snapshot";
             return;
         }
+        _bootstrapSnapshot = snapshot;
+        _root.mydata = snapshot;
+    }
 
-        // 新槽位从自身 schema 重新判定；同槽位重复 preload 不得覆盖即时 flush
-        // 之后仍等待完整存盘的 migration latch。
-        var drugMigrationSlot:String = String(_root.savePath);
-        if (_drugLoadoutMigrationSlot != drugMigrationSlot) {
-            _drugLoadoutMigrationSlot = drugMigrationSlot;
-            _drugLoadoutMigrationPending = false;
-            _drugLoadoutSchemaRejected = false;
-            _rewardInboxMigrationPending = false;
-            _rewardInboxSchemaRejected = false;
-        }
-
-        sm.sendServerMessage("[SaveManager.preload] savePath=" + _root.savePath);
-
-        // ── Protocol 2 快路径: launcher 存档决议 ──
-        var decision:String = _root._launcherSaveDecision;
-        if (decision != undefined) {
-            var snap:Object = _root._launcherSnapshot;
-            var src:String = _root._launcherSnapshotSource;
-            var corruptDetail:String = _root._launcherCorruptDetail;
-            delete _root._launcherSaveDecision;
-            delete _root._launcherSnapshot;
-            delete _root._launcherSnapshotSource;
-            delete _root._launcherCorruptDetail;
-
-            _protocol2Consumed = true;
-            clearPrefetch();
-            sm.sendServerMessage("[SaveManager.preload] launcher decision=" + decision + " source=" + src);
-
-            if (decision == "snapshot" && snap != undefined) {
-                // Host 结构校验不替代 AS2 成长域校验；失败候选仍交 loadAll 按来源恢复，
-                // 但不得先覆盖当前角色快照。
-                if (org.flashNight.neur.Server.SaveSnapshotSchema.validateGrowthData(snap[0])) {
-                    _root.mydata = snap;
-                } else {
-                    sm.sendServerMessage("[SaveManager.preload] launcher growth invalid; current snapshot preserved");
-                }
-                _bootstrapSnapshot = snap;
-                _bootstrapSnapshotSource = (src != undefined) ? src : "unknown";
-                return;
-            }
-            // C2-β: 存档残留 fffd, 进 RepairPending 挂起态等用户在 BootstrapPanel 卡片上做决策.
-            // _root.mydata 暂不喂 snapshot — 等 applyRepairResolved 拿到 cleanedSnapshot 再喂.
-            // forced=true 路径下没有 cleanedSnapshot, 用本次 stash 的原坏档 (_bootstrapSnapshot).
-            if (decision == "repairable") {
-                _bootstrapSnapshot = snap;  // 原 (含 fffd) 快照, 留给 forced 路径兜底
-                _bootstrapSnapshotSource = (src != undefined) ? src : "unknown";
-                _repairPending = true;
-                _skipPrefetch = true;       // 不走 launcher 预取 — 避免覆盖 launcher 即将推过来的 cleanedSnapshot
-                sm.sendServerMessage("[SaveManager.preload] repairable: pending user decision (source=" + _bootstrapSnapshotSource + ")");
-                return;
-            }
-            if (decision == "deleted") {
-                var soDel:SharedObject = getSO();
-                if (!settingsWriteAllowed()) { _root._bootstrapFailed = _settingsLegacyReadOnly ? "protocol_mismatch" : "settings_recovery_required"; return; }
-                soDel.clear();
-                soDel.data._deleted = true;
-                var flushOk:Boolean = flushSO(soDel, "preload_tombstone");
-                if (!flushOk) {
-                    sm.sendServerMessage("[SaveManager.preload] tombstone flush FAILED slot=" + _root.savePath);
-                }
-                _root.mydata = undefined;
-                return;
-            }
-            if (decision == "empty") {
-                _root.mydata = undefined;
-                return;
-            }
-            if (decision == "corrupt") {
-                sm.sendServerMessage("[SaveManager.preload] corrupt detail=" +
-                    (corruptDetail != undefined ? corruptDetail : "unknown"));
-                _deferredResolutionAttempted = true;
-                _deferredDecisionSource = "corrupt";
-                _skipPrefetch = true;
-                // 穿透到同步 SOL 读取
-            } else if (decision == "needs_migration") {
-                sm.sendServerMessage("[SaveManager.preload] needs_migration/defer_to_flash, sync SOL path");
-                _deferredResolutionAttempted = true;
-                _deferredDecisionSource = "needs_migration";
-                _skipPrefetch = true;
-                // 穿透到同步 SOL 读取
-            }
-        }
-
-        // P3a: 异步预取 — 无论 SOL 状态如何，都向 Launcher 请求 JSON 存档
-        // 这确保了"本地档坏了还能靠 Launcher 恢复"的场景
-        // Protocol 2 needs_migration/corrupt 路径显式跳过 (_skipPrefetch), 消除启动期 async 等待.
-        if (_skipPrefetch) {
-            _skipPrefetch = false;
-        } else {
-            _prefetchGen++;
-            var currentGen:Number = _prefetchGen;
-            var self:SaveManager = this;
-            var requestedSlot:String = _root.savePath;
-            if (sm.isSocketConnected) {
-                _prefetchInFlight = true;
-                sm.sendTaskWithCallback("archive", {op:"load", slot:requestedSlot}, null,
-                    function(resp:Object):Void {
-                        self._prefetchInFlight = false;
-                        if (currentGen != self._prefetchGen) return;
-                        if (resp.success != true || typeof resp.data != "string") {
-                            // launcher 返回 tombstoned → 对齐 SOL 墓碑，避免"本地无墓碑而launcher已删"的状态分叉
-                            if (resp.error != null && String(resp.error).indexOf("tombstoned") == 0) {
-                                self.handlePreloadTombstoned(requestedSlot);
-                            }
-                            return;
-                        }
-                        var parsed:Object = self._jsonParser.parse(resp.data);
-                        if (self._jsonParser.errors.length > 0) return;
-                        if (!self.validateMydata(parsed)) return;
-                        self._prefetchedData = parsed;
-                        self._prefetchedSlot = requestedSlot;
-                        sm.sendServerMessage("[SaveManager] prefetch OK slot=" + requestedSlot);
-                    }
-                );
-            }
-        }
-
-        // SOL 读取
-        var so:SharedObject = getSO();
-        var raw:Object = so.data[SAVE_KEY];
-        if (raw == undefined) {
-            sm.sendServerMessage("[SaveManager.preload] 空槽位，mydata=undefined（Launcher 预取可能恢复）");
-            _root.mydata = undefined;
-            return;
-        }
-        if (!Cf6SoldierLootRules.acceptSaveRead(raw)) return;
-        if (!org.flashNight.neur.Server.SaveSnapshotSchema.validateGrowthData(raw[0])) {
-            sm.sendServerMessage("[SaveManager.preload] invalid growth data; original save preserved");
-            return;
-        }
-        _root.mydata = raw;
-
-        // 结构校验：主角储存数据必须存在
-        if (raw[0] == undefined) {
-            sm.sendServerMessage("[SaveManager.preload] 存档结构异常: mydata[0]=undefined，跳过");
-            _root.mydata = undefined;
-            return;
-        }
-
-        sm.sendServerMessage("[SaveManager.preload] version=" + raw.version + " 角色名=" + raw[0][0] + " 等级=" + raw[0][3]);
-        sm.sendServerMessage("[SaveManager.preload] 顶层key: tasks_to_do=" + (so.data.tasks_to_do != undefined) + " 战宠=" + (so.data.战宠 != undefined) + " 商城=" + (so.data.商城已购买物品 != undefined));
-        sm.sendServerMessage("[SaveManager.preload] mydata内部: tasks=" + (raw.tasks != undefined) + " pets=" + (raw.pets != undefined) + " shop=" + (raw.shop != undefined));
-        var changed:Boolean = migrate(_root.mydata, so.data);
-        if (_drugLoadoutSchemaRejected) {
-            sm.sendServerMessage("[SaveManager.preload] drugLoadout schema rejected");
-            _root.mydata = undefined;
-            return;
-        }
-        sm.sendServerMessage("[SaveManager.preload] migrate changed=" + changed + " newVersion=" + _root.mydata.version);
-        if (changed) {
-            syncTopLevelFromMydata(_root.mydata, so.data);
-            if (flushSO(so, "read_migration")) {
-                sm.sendServerMessage("[SaveManager.preload] 迁移已持久化");
-            }
-        }
+    public function hasSaveData():Boolean {
+        return _store != null && _store.slot === _root.savePath && _store.rev > 0
+            && (_bootstrapSnapshot != null || _runtimeSaveLoaded);
     }
 
     public function loadAll():Boolean {
-        if (!settingsWriteAllowed()) return false;
-        if (_rewardCandidate != null) return false;
-        var sm:ServerManager = ServerManager.getInstance();
-        sm.sendServerMessage("[SaveManager.loadAll] savePath=" + _root.savePath);
-
-        // ── Protocol 2: launcher snapshot 快路径 ──
-        // snap 已在 preload 经 validator 校验 (launcher C# 侧),
-        // 直接喂 loadFromMydata 即可跳过所有 SOL/JSON 合并逻辑.
-        if (_bootstrapSnapshot != undefined) {
-            var pSnap:Object = _bootstrapSnapshot;
-            var pSrc:String = _bootstrapSnapshotSource;
-            _bootstrapSnapshot = undefined;
-            _bootstrapSnapshotSource = undefined;
-            sm.sendServerMessage("[SaveManager.loadAll] using launcher snapshot source=" + pSrc);
-
-            var pOk:Boolean = loadFromMydata(pSnap, "launcher_snapshot:" + pSrc);
-            if (pOk) {
-                _deferredResolutionAttempted = false;
-                _deferredDecisionSource = undefined;
-                _prefetchGen++;
-                runC4LateScanIfApplicable();  // C4: 兜底扫一次, 残留 fffd 时通知玩家 + launcher
-                return true;
-            }
-            if (_drugLoadoutSchemaRejected) {
-                sm.sendServerMessage("[SaveManager.loadAll] launcher snapshot future drugLoadout rejected; fail closed");
-                _root._saveRestoreError = true;
-                return false;
-            }
-            // apply 失败 — source-aware 分流
-            if (pSrc == "sol") {
-                sm.sendServerMessage("[SaveManager.loadAll] sol snapshot apply failed, fallthrough to native SOL path");
-                // fallthrough: _root.mydata 已被 preload 设为 snap, 但 snap 已被此处 apply 失败,
-                // 下方 SOL 分支会重新赋值 _root.mydata = soData[SAVE_KEY] 并走原路径 migrate.
-            } else {
-                sm.sendServerMessage("[SaveManager.loadAll] json_shadow snapshot apply failed, restore error");
-                _root._saveRestoreError = true;
-                return false;
-            }
-        }
-
-        // P3a: JSON 优先分支
-        if (_prefetchedData != undefined) {
-            var solMissing:Boolean = (_root.mydata == undefined);
-            var solLastSaved:String = solMissing ? undefined : _root.mydata.lastSaved;
-            var jsonLastSaved:String = _prefetchedData.lastSaved;
-
-            var useJson:Boolean = false;
-            var solDeleted:Boolean = (getSO().data._deleted == true);
-            if (sanitizeSlot(_prefetchedSlot) != sanitizeSlot(_root.savePath)) {
-                sm.sendServerMessage("[SaveManager.loadAll] slot 不匹配: prefetch=" + _prefetchedSlot + " savePath=" + _root.savePath);
-            } else if (solDeleted) {
-                // 墓碑存在 → 此槽位被主动删除，不允许 JSON 恢复
-                sm.sendServerMessage("[SaveManager.loadAll] 槽位已删除（墓碑），不从 JSON 恢复");
-            } else if (solMissing) {
-                // SOL 完全缺失且无墓碑 → JSON 是唯一恢复源
-                sm.sendServerMessage("[SaveManager.loadAll] SOL 缺失，尝试 JSON 恢复");
-                useJson = true;
-            } else if (solLastSaved == undefined) {
-                // SOL 存在但无时间戳（刚迁移的存档）→ 保守，用 SOL
-                sm.sendServerMessage("[SaveManager.loadAll] SOL 无时间戳，保守走 SOL");
-            } else if (jsonLastSaved == undefined || jsonLastSaved < solLastSaved) {
-                sm.sendServerMessage("[SaveManager.loadAll] 时间戳检查不通过: json=" + jsonLastSaved + " sol=" + solLastSaved);
-            } else {
-                useJson = true;
-            }
-
-            if (useJson) {
-                sm.sendServerMessage("[SaveManager.loadAll] 使用 JSON 权威数据 ts=" + jsonLastSaved);
-                var jsonData:Object = _prefetchedData;
-                clearPrefetch();
-
-                if (!_applyCore(jsonData)) {
-                    if (_drugLoadoutSchemaRejected) {
-                        sm.sendServerMessage("[SaveManager.loadAll] JSON future drugLoadout rejected; fail closed without SOL fallback");
-                        _root._saveRestoreError = true;
-                        return false;
-                    }
-                    sm.sendServerMessage("[SaveManager.loadAll] JSON applyCore 失败，降级 SOL");
-                } else {
-                    // SO 覆盖层：与 SOL 路径步骤一致
-                    var jso:SharedObject = getSO();
-                    var jsoData:Object = jso.data;
-
-                    // tasks（优先非空顶层；空顶层回退到 mydata.tasks，并用 mydata[3] 修补旧档主线）
-                    applyTaskBundleWithFallback(jsoData, _root.mydata.tasks, "loadAll.json");
-
-                    // 宠物/商城（优先非空顶层；空顶层回退到 mydata）
-                    applyPetsBundleWithFallback(jsoData, _root.mydata.pets, "loadAll.json");
-                    applyShopBundleWithFallback(jsoData, _root.mydata.shop, "loadAll.json");
-
-                    // lastsave + dirtyMark
-                    if (_root.当前玩家总数 == 1) {
-                        _root.lastsave = _root.mydata.toString();
-                    }
-                    _dirtyMark = false;
-                    _root.存档系统.dirtyMark = false;
-
-                    // 副作用链 — 严格复用 SOL 路径写法，保持直接调用
-                    _root.UpdateTaskProgress();
-                    _root.检查任务数据完整性();
-                    _root.UI系统.防御性刷新等级经验();
-                    _root.发布消息("游戏本地读取成功！");
-                    _root.载入新佣兵库数据(0, 0, 0, 0, 0);
-                    _root.是否达成任务检测();
-
-                    var _jLen = (_root.tasks_to_do != undefined) ? _root.tasks_to_do.length : 0;
-                    var _jpLen = (_root.宠物信息 != undefined) ? _root.宠物信息.length : 0;
-                    sm.sendServerMessage("[SaveManager.loadAll] JSON+SO 完成: " + _root.角色名 + " lv" + _root.等级 + " tasks=" + _jLen + " pets=" + _jpLen);
-                    _deferredResolutionAttempted = false;
-                    _deferredDecisionSource = undefined;
-                    _prefetchGen++;
-                    markRuntimeSaveLoaded("json_shadow");
-                    return true;
-                }
-            } else {
-                clearPrefetch();
-            }
-        } else if (sm.isSocketConnected) {
-            sm.sendServerMessage("[SaveManager.loadAll] prefetch 未就绪，走 SOL");
-        }
-
-        // ─── SOL 路径 ───
-
-        // 在迁移或改写根投影之前校验 SOL 鲜读的书中承诺。
-        var so:SharedObject = getSO();
-        var soData:Object = so.data;
-        var local:Object = soData[SAVE_KEY];
-        if (!Cf6SoldierLootRules.acceptSaveRead(local)) return false;
-        // 先拒绝损坏的成长事实，不能在迁移落盘或改写旧角色上下文之后才发现。
-        if (local != undefined && !org.flashNight.neur.Server.SaveSnapshotSchema.validateGrowthData(local[0])) {
-            sm.sendServerMessage("[SaveManager.loadAll] invalid growth data; original save preserved");
+        if (_active != null || _rewardCandidate != null || _bootstrapSnapshot == null
+                || _store == null || _store.slot !== _root.savePath || !settingsWriteAllowed()) return false;
+        var snapshot:Object = _bootstrapSnapshot;
+        _bootstrapSnapshot = undefined;
+        if (!loadFromMydata(snapshot,"json")) {
+            _root._saveRestoreError = true;
             return false;
         }
-        _root.mydata = local;
-
-        // 空槽位 guard
-        if (_root.mydata == undefined) {
-            sm.sendServerMessage("[SaveManager.loadAll] 空槽位，return false");
-            _prefetchGen++;
-            return false;
-        }
-
-        // 结构校验：主角储存数据必须存在
-        if (_root.mydata[0] == undefined) {
-            sm.sendServerMessage("[SaveManager.loadAll] 存档结构异常: mydata[0]=undefined，return false");
-            _prefetchGen++;
-            return false;
-        }
-
-        sm.sendServerMessage("[SaveManager.loadAll] version=" + _root.mydata.version + " 角色名=" + _root.mydata[0][0] + " 等级=" + _root.mydata[0][3]);
-
-        // SOL 分支没有经过 _applyCore；切换角色时必须在解包当前存档前清掉
-        // 上一角色留下的设置/键位迁移 latch。当前存档若确需迁移，下面的
-        // migrate / unpackGameState 会按本档内容重新置位。
-        _settingsMigrationPending = false;
-        KeyManager.clearPendingKeySettingsMigration();
-
-        // 迁移
-        var changed:Boolean = migrate(_root.mydata, soData);
-        if (_drugLoadoutSchemaRejected) {
-            sm.sendServerMessage("[SaveManager.loadAll] drugLoadout schema rejected");
-            _prefetchGen++;
-            return false;
-        }
-        if (_rewardInboxSchemaRejected) {
-            sm.sendServerMessage("[SaveManager.loadAll] rewardInbox schema rejected");
-            _prefetchGen++;
-            return false;
-        }
-        if (changed) {
-            syncTopLevelFromMydata(_root.mydata, soData);
-            if (flushSO(so, "read_migration")) {
-                sm.sendServerMessage("[SaveManager.loadAll] 迁移已持久化");
-            }
-        }
-
-        // 解包 mydata 内部数据（主角/装备/设置/物品栏等）
-        if (!unpackGameState(_root.mydata)) {
-            sm.sendServerMessage("[SaveManager.loadAll] unpackGameState 失败");
-            _prefetchGen++;
-            return false;
-        }
-
-        sm.sendServerMessage("[SaveManager.loadAll] unpack完成: 角色名=" + _root.角色名 + " 等级=" + _root.等级 + " 金钱=" + _root.金钱);
-
-        // 从顶层 key 读取 tasks/pets/shop（优先非空顶层；空顶层回退到 mydata）
-        applyTaskBundleWithFallback(soData, _root.mydata.tasks, "loadAll.sol");
-        applyPetsBundleWithFallback(soData, _root.mydata.pets, "loadAll.sol");
-        applyShopBundleWithFallback(soData, _root.mydata.shop, "loadAll.sol");
-
-        var _ttdLen = (_root.tasks_to_do != undefined) ? _root.tasks_to_do.length : 0;
-        sm.sendServerMessage("[SaveManager.loadAll] 顶层tasks: tasks_to_do=" + (soData.tasks_to_do != undefined) + " len=" + _ttdLen);
-        sm.sendServerMessage("[SaveManager.loadAll] 顶层pets: 战宠=" + (soData.战宠 != undefined) + " 宠物领养限制=" + soData.宠物领养限制);
-
-        // lastsave 初始化
-        if (_root.当前玩家总数 == 1) {
-            _root.lastsave = _root.mydata.toString();
-        }
-
-        // 刚读取的存档是干净的，重置 dirtyMark
-        _dirtyMark = false;
-        _root.存档系统.dirtyMark = false;
-
-        // 副作用链
-        _root.UpdateTaskProgress();
-        _root.检查任务数据完整性();
-        _root.UI系统.防御性刷新等级经验();
-        _root.发布消息("游戏本地读取成功！");
-        _root.载入新佣兵库数据(0, 0, 0, 0, 0);
-        _root.是否达成任务检测();
-
-        var _laLen = (_root.tasks_to_do != undefined) ? _root.tasks_to_do.length : 0;
-        var _lpLen = (_root.宠物信息 != undefined) ? _root.宠物信息.length : 0;
-        sm.sendServerMessage("[SaveManager.loadAll] 完成: 主线进度=" + _root.主线任务进度 + " tasks_to_do.len=" + _laLen + " 宠物数=" + _lpLen);
-        _deferredResolutionAttempted = false;
-        _deferredDecisionSource = undefined;
-        _prefetchGen++;
-        markRuntimeSaveLoaded("sol");
-        runC4LateScanIfApplicable();  // C4: 兜底扫一次, 残留 fffd 时通知玩家 + launcher
+        runC4LateScanIfApplicable();
         return true;
     }
 
-    public function deleteSlot():Boolean {
-        if (!settingsWriteAllowed()) return false;
-        if (_rewardCandidate != null
-                || !Cf6SoldierLootRules.prepareLegacyReplacement()) return false;
-        // P3a: 清理预取缓存（防止删档后被内存缓存复活）
-        clearPrefetch();
-
-        var so:SharedObject = getSO();
-        if (!settingsWriteAllowed()) return false;
-        so.clear();
-
-        // P3a: 写入墓碑——防止 Launcher JSON 复活已删存档
-        // 墓碑**仅在 saveAll 写入新数据时清除**，不在 delete 回调中清除。
-        // 原因：旧的 inflight shadow 可能晚于 delete 落地，重新写回 JSON 文件；
-        // 如果 delete 回调清了墓碑，这个迟到的旧 shadow 就会在下次启动时复活已删存档。
-        so.data._deleted = true;
-        var localConfirmed:Boolean = flushSO(so, "delete_tombstone");
-        if (!localConfirmed) {
-            // clear 本身可能已影响持久对象；不宣称“未执行”或成功，不重放。
-            // 保留角色内存以便恢复，当前启动页仍由 Host 墓碑独立裁决。
-            FrameBroadcaster.pushUiState("sv:3");
-            ServerManager.getInstance().sendServerMessage(
-                "[SaveManager.deleteSlot] deletion unconfirmed; character memory retained slot=" + _root.savePath);
-            return false;
-        }
-
-        // 通知 Launcher 删除 shadow JSON（best-effort，墓碑是真正的防线）
-        var sm:ServerManager = ServerManager.getInstance();
-        if (sm.isSocketConnected) {
-            sm.sendTaskWithCallback("archive", {op:"delete", slot:_root.savePath}, null,
-                function(resp:Object):Void {
-                    sm.sendServerMessage("[SaveManager] shadow delete: " + (resp.success == true));
-                }
-            );
-        }
-
-        resetPerCharacterMemory();
-        return true;
+    public function isRecoveryPending():Boolean {
+        return _reconnect || (_active != null && (_active.phase == "checking" || _active.phase == "unknown"));
     }
 
-    /**
-     * 只清当前角色的内存权威，不读取或改写 SOL，也不发送 shadow/archive 命令。
-     * deleteSlot() 在完成存储删除后复用；Web 建角在 reserve 成功后、写入新 draft
-     * 前复用，避免 frame 91 未执行时把旧角色领域带入新存档。
-     */
+    public function isRepairPending():Boolean { return _root._saveRestoreError === true; }
+
     private function resetPerCharacterMemory():Void {
         org.flashNight.arki.unit.PlayerStatRefreshCoordinator.production().resetContext(this,String(_root.savePath),_root._saveExt);
-        // 旧角色尚未触发的 debounce 不能在 fresh draft 写到一半时突然落盘。
-        if (_dispatchToken != undefined) {
-            EnhancedCooldownWheel.I().removeTask(_dispatchToken);
-            _dispatchToken = undefined;
-        }
-        _pendingSaveOrigin = undefined;
-        _pendingSaveReasons = null;
+        _pending = null;
+        _dirtyGeneration++;
 
         // 特殊操作单位只是旧调试入口；换角色时不得泄漏到下一份角色上下文。
         _root.特殊操作单位 = "";
@@ -2131,7 +1057,7 @@ class org.flashNight.neur.Server.SaveManager {
         _root.快捷物品栏4 = "";
         _root.玩家称号 = "";
 
-        // frame 91 与 deleteSlot 共有的容器/同伴边界。
+        // frame 91 与角色重置共用容器和同伴的初始化。
         _root.物品栏 = initInventory();
         _root.收集品栏 = initCollection();
         _root.同伴数据 = [];
@@ -2173,139 +1099,20 @@ class org.flashNight.neur.Server.SaveManager {
         _drugLoadoutMigrationSlot = String(_root.savePath);
         KeyManager.clearPendingKeySettingsMigration();
 
-        // 只清内存缓存；SharedObject/shadow 只能由各自显式存储边界处理。
+        // 仅清理角色内存。
         _root.mydata = undefined;
         if (_root.playerData == undefined) _root.playerData = [];
         _root.playerData[0] = undefined;
-        _root.lastsave = "";
-        _root.lastsave2 = [];
-        _lastSaveHash = "";
         _runtimeSaveLoaded = false;
         _root._saveRuntimeLoaded = false;
         _root._saveRuntimeLoadedAttemptId = undefined;
         _root.存盘标志 = 0;
 
-        // 调用方完成全量新角色初始化后才重新开放同步存盘。
+        // 调用方完成全量新角色初始化后才重新开放存盘。
         _root.允许存档 = false;
         _dirtyMark = false;
         if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = false;
     }
-
-    public function hasSaveData():Boolean {
-        // Protocol 2: launcher snapshot 已就绪 → 肯定有存档
-        if (_bootstrapSnapshot != undefined) return true;
-
-        var so:SharedObject = getSO();
-        var raw:Object = so.data[SAVE_KEY];
-        if (raw != undefined && raw[0] != undefined && raw[0][0] != undefined) {
-            return true;
-        }
-        // 墓碑检查：此槽位被主动删除，不允许 JSON 恢复
-        if (so.data._deleted == true) return false;
-        // SOL 无有效数据 — 检查 Launcher 预取是否有可用恢复数据
-        if (_prefetchedData != undefined && sanitizeSlot(_prefetchedSlot) == sanitizeSlot(_root.savePath)) {
-            ServerManager.getInstance().sendServerMessage(
-                "[SaveManager.hasSaveData] SOL 无数据，但 Launcher 预取可用 slot=" + _prefetchedSlot);
-            return true;
-        }
-
-        // Protocol 2 双重失败升格: launcher 决议 needs_migration/corrupt, 本地 SOL 也读不出 →
-        // 不能误送"重新游戏确认", 设 _saveRestoreError = true 让 frame 128/:3198/:3363 走"存档损坏" UI.
-        if (_deferredResolutionAttempted) {
-            var src:String = (_deferredDecisionSource != undefined) ? _deferredDecisionSource : "unknown";
-            _deferredResolutionAttempted = false;
-            _deferredDecisionSource = undefined;
-            _root._saveRestoreError = true;
-            ServerManager.getInstance().sendServerMessage(
-                "[SaveManager.hasSaveData] deferred resolution double failure (source=" + src + ") → restore error");
-        }
-        return false;
-    }
-
-    /**
-     * Launcher 异步预取是否正在进行中（SOL 缺失时帧脚本可轮询此状态）
-     * true = 预取请求已发出且尚未返回（_prefetchInFlight），SOL 缺失，且未被主动删除
-     * Protocol 2 下 snapshot 已就绪, 无需异步等待, 立即返回 false.
-     *
-     * C2-β: _repairPending 拉起后无条件返回 true — asLoader.xml 的 sendReady gate
-     * (line 198) 据此 yield, 让用户在 BootstrapPanel 修复卡片上做决策, 期间 Flash 帧
-     * 不进入主时间线、不 sendReady、保持加载画面挂起. applyRepairResolved 落地后清 flag.
-     */
-    public function isRecoveryPending():Boolean {
-        if (_repairPending) return true;
-        if (_bootstrapSnapshot != undefined) return false;
-        if (_root.mydata != undefined) return false;
-        if (_prefetchedData != undefined) return false;
-        if (getSO().data._deleted == true) return false;
-        return _prefetchInFlight;
-    }
-
-    /**
-     * C2-β: launcher 推送 task=repair_resolved 时由 ServerManager 调本方法.
-     *   resp = { success:Boolean, forced:Boolean, slot:String, cleanedSnapshot?:Object }
-     *   - success && cleanedSnapshot 存在 → 用清洁版快照, validate 通过即喂 _root.mydata
-     *   - success && forced=true → 用原坏档 (_bootstrapSnapshot, 已在 preload 阶段 stash).
-     *     用户可确认文本损坏；成长资产仍须通过同一数值域校验。
-     *   - success=false → 不动 mydata, 留 _repairPending=true (用户可在卡片上重试).
-     */
-    public function applyRepairResolved(resp:Object):Void {
-        if (!settingsWriteAllowed()) return;
-        if (_rewardCandidate != null) return;
-        var sm:ServerManager = ServerManager.getInstance();
-        if (resp == undefined) {
-            sm.sendServerMessage("[SaveManager.applyRepairResolved] resp undefined");
-            return;
-        }
-        if (!_repairPending) {
-            sm.sendServerMessage("[SaveManager.applyRepairResolved] not pending, drop (repair already resolved or not initiated)");
-            return;
-        }
-        if (resp.success != true) {
-            sm.sendServerMessage("[SaveManager.applyRepairResolved] failed, stay pending: error="
-                + (resp.error != undefined ? resp.error : "unknown"));
-            return;
-        }
-        var forced:Boolean = (resp.forced == true);
-        if (forced) {
-            // forced 路径: 用 stash 的原坏档. _bootstrapSnapshot 在 preload "repairable" 分支已存好.
-            if (_bootstrapSnapshot == undefined) {
-                sm.sendServerMessage("[SaveManager.applyRepairResolved] forced but no stashed snapshot, abort");
-                return;
-            }
-            if (!org.flashNight.neur.Server.SaveSnapshotSchema.validateGrowthData(_bootstrapSnapshot[0])) {
-                sm.sendServerMessage("[SaveManager.applyRepairResolved] forced growth invalid, stay pending");
-                return;
-            }
-            _root.mydata = _bootstrapSnapshot;
-            _repairPending = false;
-            sm.sendServerMessage("[SaveManager.applyRepairResolved] forced=true: using original (fffd-tainted) snapshot");
-            return;
-        }
-        // 正常路径: 用 launcher 修过的清洁快照.
-        var cleaned:Object = resp.cleanedSnapshot;
-        if (cleaned == undefined) {
-            sm.sendServerMessage("[SaveManager.applyRepairResolved] success but no cleanedSnapshot, abort");
-            return;
-        }
-        if (!validateMydata(cleaned)) {
-            sm.sendServerMessage("[SaveManager.applyRepairResolved] cleanedSnapshot validate failed, abort");
-            return;
-        }
-        _bootstrapSnapshot = cleaned;
-        _root.mydata = cleaned;
-        _repairPending = false;
-        sm.sendServerMessage("[SaveManager.applyRepairResolved] applied cleanedSnapshot, pending cleared");
-    }
-
-    /** C2-β: 给外部（测试 / 帧脚本）查 RepairPending 状态. */
-    public function isRepairPending():Boolean {
-        return _repairPending;
-    }
-
-    // ──────────────────────── C4: 末尾兜底扫描 ────────────────────────
-    // C1a 修了 socket 漏洞、C2-α 启动期 inline 修过、C2-β 用户决策修过, 这层只是 paranoid:
-    // mydata 进游戏前最后扫一次, 残留 fffd → toast (一次性) + launcher save_corrupt_late log.
-    // 单 session 最多跑一次. 时间预算 20ms, 超了立刻 bail (sampled=true), 不阻塞游戏启动.
 
     private function runC4LateScanIfApplicable():Void {
         if (_c4Scanned) return;
@@ -2349,30 +1156,15 @@ class org.flashNight.neur.Server.SaveManager {
         }
     }
 
-    /**
-     * 旧时间轴兼容入口。旧 UI 不再用 30ms 人工 SceneReady 认领尚未建立的新世界；Web 建角必须改走
-     * prepareNewCharacter() -> flushNow() -> startNewCharacterTutorial(..., false, ...)，
-     * 只采信场景加载完真实主角后发布的 SceneReady。
-     */
-    public function newCharacter():Boolean {
-        if (!settingsWriteAllowed()) return false;
-        if (_rewardCandidate != null) return false;
-        if (_root.帧计时器 == undefined
-                || typeof _root.帧计时器.添加单次任务 != "function") {
-            return false;
-        }
-        var prepared:Object = prepareNewCharacter(null, "new_character");
-        if (!prepared.success) return false;
-        return startNewCharacterTutorial(String(prepared.startToken), true, null, null);
-    }
-
     /** 仅供覆盖过场中的角色切换调用；旧世界和所有写事务必须已经退出。 */
     public function replacePlayerContext(slot:String, snapshot:Object, run:Object):Boolean {
+        var admitted:Object = _transfer.admission;
+        if (_transfer == null || _transfer.payload != null || _transfer.adopted === true
+                || !ArchiveCommitWire.validBinding(admitted,slot) || _reconnect) return false;
         if (!settingsWriteAllowed()) return false;
         var destinationMetadata:Object = _settingsContextBootstraps["slot." + slot];
         if (settingsProtocolV2() && (destinationMetadata == null || destinationMetadata.writeAdmission != "allowed")) return false;
-        if (_rewardCandidate != null || _saveInFlight || PlayerAssetTransaction.current() != null
-                || slot == undefined || slot == "" || slot.length > 128 || sanitizeSlot(slot) !== slot
+        if (_rewardCandidate != null || _active != null || PlayerAssetTransaction.current() != null
                 || _root.gameworld._parent != undefined
                 || !org.flashNight.arki.scene.StageRunSession.canNavigateAwayFromStage()) return false;
         if (run != null && (run.slot !== slot || typeof run.originSlot != "string" || run.originSlot == ""
@@ -2391,10 +1183,11 @@ class org.flashNight.neur.Server.SaveManager {
             cf6Loadout = prepareCf6Loadout(run.routeId);
             if (cf6Loadout == null) return false;
         }
-        if (run == null && !validateMydata(snapshot)) return false;
+        if (run == null && (!validateMydata(snapshot) || !canRestoreItems(snapshot))) return false;
         if (!Cf6SoldierLootRules.prepareLegacyReplacement(run == null ? snapshot.ext.bookRun : run, true)) return false;
         org.flashNight.arki.scene.Cf6CheckpointService.leave(String(_root.savePath));
-        clearPrefetch();
+        if (!bindStore(admitted,slot)) return false;
+        _transfer.adopted = true;
         org.flashNight.arki.scene.StageManager.getInstance().clear();
         resetPerCharacterMemory();
         org.flashNight.arki.scene.StageRunSession.resetForRestart();
@@ -2403,7 +1196,7 @@ class org.flashNight.neur.Server.SaveManager {
         _root.savePath = slot;
         if (settingsProtocolV2()) {
             _settingsBootstrap = destinationMetadata;
-            _settingsAuthority = null; _settingsFlushAttempt = null; _settingsPackedProjection = null; _settingsPackedReceipt = null;
+            _settingsAuthority = null;
             _runtimeSaveLoaded = false; _runtimeSaveSource = undefined;
         }
         _root.转场景数据 = [0, 0, "空手"];
@@ -2422,7 +1215,7 @@ class org.flashNight.neur.Server.SaveManager {
         }
         _root.关卡可获得奖励品 = [];
         if (run == null) {
-            if (!loadFromMydata(snapshot, "bookshelf_context")) return false;
+            if (!loadFromMydata(snapshot, "json")) return false;
         } else {
             if (org.flashNight.arki.scene.WastelandRecruitService.isBook(run.bookId)) {
                 if (!org.flashNight.arki.scene.WastelandRecruitService.initializeActor(run)) return false;
@@ -2480,39 +1273,38 @@ class org.flashNight.neur.Server.SaveManager {
 
     /**
      * 新角色事务第一段：先抢教学关 exact reservation，再执行一次初始化。
-     * initialState 仅供已经完成权威校验的 CharacterCreationService 使用；null
-     * 表示沿用旧时间轴已经写入 _root 的外观字段。
+     * initialState 由 CharacterCreationService 校验并构造，不能沿用上一角色的外观。
      */
-    public function prepareNewCharacter(initialState:Object, reservationOwner:String):Object {
+    public function prepareNewCharacter(initialState:Object):Object {
+        if (_active != null || org.flashNight.arki.item.PlayerAssetTransaction.current() != null)
+            return {success:false, error:"save_busy"};
+        if (_store == null || _store.slot !== _root.savePath || _store.rev != 0 || _reconnect)
+            return {success:false, error:"creation_not_admitted"};
         if (!settingsWriteAllowed()) return {success:false, error:"settings_recovery_required"};
         if (_rewardCandidate != null || !Cf6SoldierLootRules.prepareLegacyReplacement())
             return {success:false, error:"reward_commit_pending"};
-        var reservation:Object = reserveNewCharacterTutorial(reservationOwner);
+        if (initialState == null || initialState.characterName == null)
+            return {success:false, error:"invalid_draft"};
+        var reservation:Object = reserveNewCharacterTutorial("character_creation");
         if (!reservation.success) return reservation;
         var tutorialStageName:String = String(reservation.stageName);
         var tutorialDifficulty:String = String(reservation.stageDifficulty);
         var startToken:String = String(reservation.startToken);
 
         try {
-            // Web 路径停在 frame 81，不会经过 frame 91/deleteSlot。先清旧角色
-            // 的全部内存领域与预取缓存，但绝不触碰当前 SOL/shadow。
-            clearPrefetch();
+            // 只初始化内存，既有角色在新代际首次发布之前保持原样。
             resetPerCharacterMemory();
 
-            if (initialState != null) {
-                _root.角色名 = initialState.characterName;
-                _root.性别 = initialState.genderText;
-                _root.身高 = initialState.height;
-                _root.脸型 = initialState.faceIdentifier;
-                _root.发型 = initialState.hairIdentifier;
-                _root.上装装备 = initialState.upperIdentifier;
-                _root.下装装备 = initialState.lowerIdentifier;
-                _root.脚部装备 = initialState.footwearIdentifier;
-                _root.难度 = initialState.difficultyText;
-            }
+            _root.角色名 = initialState.characterName;
+            _root.性别 = initialState.genderText;
+            _root.身高 = initialState.height;
+            _root.脸型 = initialState.faceIdentifier;
+            _root.发型 = initialState.hairIdentifier;
+            _root.上装装备 = initialState.upperIdentifier;
+            _root.下装装备 = initialState.lowerIdentifier;
+            _root.脚部装备 = initialState.footwearIdentifier;
+            _root.难度 = initialState.difficultyText;
 
-            // 旧性别选择帧本来会写入这些基础值；收口到初始化边界后，Web 路径
-            // 不需要先污染 _root，旧入口重复写入相同值也保持兼容。
             _root.金钱 = 0;
             _root.levelUpPolicy = "immediate";
             _root.等级 = 1;
@@ -2520,7 +1312,7 @@ class org.flashNight.neur.Server.SaveManager {
             _root.技能点数 = 0;
             _root.身价 = _root.基础身价值;
 
-            // deleteSlot() 禁用了存档，新建角色时恢复
+            // 角色与基础属性已重置，允许组包首个快照。
             _root.允许存档 = true;
 
             // 初始装备
@@ -2549,7 +1341,7 @@ class org.flashNight.neur.Server.SaveManager {
             _root.难度 = undefined;
 
             // 所有 per-character 默认与初装都已完成后才组包；这样 prepare 返回时
-            // _root.mydata 本身也是干净候选，不依赖后续 flush 重新组包来纠偏。
+            // _root.mydata 本身也是干净候选，在提交前可直接检查。
             _root.mydata = packGameState();
 
             // 新出生标志
@@ -2583,9 +1375,7 @@ class org.flashNight.neur.Server.SaveManager {
         var startToken:String = "";
         try {
             startToken = org.flashNight.arki.scene.StageRunSession.reserveStageStart(
-                reservationOwner == null || reservationOwner == ""
-                    ? "new_character" : reservationOwner,
-                tutorialStageName, tutorialDifficulty);
+                reservationOwner, tutorialStageName, tutorialDifficulty);
         } catch (reserveError) {
             trace("[SaveManager.reserveNewCharacterTutorial] reservation failed: "
                 + reserveError);
@@ -2605,16 +1395,12 @@ class org.flashNight.neur.Server.SaveManager {
      * prepareNewCharacter() 返回的 exact token；本方法绝不重新初始化角色。
      */
     public function startNewCharacterTutorial(startToken:String,
-            scheduleSyntheticSceneReady:Boolean,
             onTransitionAccepted:Function,
             onFailure:Function):Boolean {
         if (startToken == null || startToken == ""
                 || typeof _root.载入关卡数据 != "function"
                 || _root.淡出动画 == undefined
-                || typeof _root.淡出动画.淡出跳转帧 != "function"
-                || (scheduleSyntheticSceneReady
-                    && (_root.帧计时器 == undefined
-                        || typeof _root.帧计时器.添加单次任务 != "function"))) {
+                || typeof _root.淡出动画.淡出跳转帧 != "function") {
             releaseNewCharacterReservation(startToken, onFailure, "transition_unavailable");
             return false;
         }
@@ -2654,7 +1440,7 @@ class org.flashNight.neur.Server.SaveManager {
                         _root.关卡路径 = "data/stages/特殊/教学关卡.xml";
                         _root.场景进入位置名 = "出生地";
                     } catch (transitionPrepareError) {
-                        trace("[SaveManager.newCharacter] tutorial transition prepare failed: "
+                        trace("[SaveManager.tutorial] tutorial transition prepare failed: "
                             + transitionPrepareError);
                         failOnce();
                         return;
@@ -2665,13 +1451,13 @@ class org.flashNight.neur.Server.SaveManager {
                             _root.soundEffectManager.stopBGMForTransition();
                         }
                     } catch (bgmStopError) {
-                        trace("[SaveManager.newCharacter] tutorial BGM projection failed: "
+                        trace("[SaveManager.tutorial] tutorial BGM projection failed: "
                             + bgmStopError);
                     }
                     try {
                         _root.淡出动画.淡出跳转帧("wuxianguotu_1");
                     } catch (fadeError) {
-                        trace("[SaveManager.newCharacter] tutorial fade failed: " + fadeError);
+                        trace("[SaveManager.tutorial] tutorial fade failed: " + fadeError);
                         failOnce();
                         return;
                     }
@@ -2682,7 +1468,7 @@ class org.flashNight.neur.Server.SaveManager {
                     // 真实人物加载器负责带 world/identity 的 SceneReady；不再调度匿名事件。
                 }, failOnce, startToken);
         } catch (loadStartError) {
-            trace("[SaveManager.newCharacter] tutorial load failed: " + loadStartError);
+            trace("[SaveManager.tutorial] tutorial load failed: " + loadStartError);
             failOnce();
         }
         loadCallReturned = true;
@@ -2697,13 +1483,13 @@ class org.flashNight.neur.Server.SaveManager {
                 org.flashNight.arki.scene.StageManager.instance;
             if (manager != null) manager.abortPreparedStage(startToken);
         } catch (preparedAbortError) {
-            trace("[SaveManager.newCharacter] prepared stage abort failed: "
+            trace("[SaveManager.tutorial] prepared stage abort failed: "
                 + preparedAbortError);
         }
         try {
             org.flashNight.arki.scene.StageRunSession.cancelStageStart(startToken);
         } catch (reservationCancelError) {
-            trace("[SaveManager.newCharacter] reservation cancel failed: "
+            trace("[SaveManager.tutorial] reservation cancel failed: "
                 + reservationCancelError);
         }
         try {
@@ -2711,133 +1497,27 @@ class org.flashNight.neur.Server.SaveManager {
                 _root.最上层发布文字提示("教学关卡加载失败，请返回标题后重试。");
             }
         } catch (failureNoticeError) {
-            trace("[SaveManager.newCharacter] failure notice failed: "
+            trace("[SaveManager.tutorial] failure notice failed: "
                 + failureNoticeError);
         }
         if (onFailure != null) onFailure(errorCode);
     }
 
     // ==================== 数据组包/解包 ====================
-
-    /**
-     * Plan B 落点：本方法当前一次性组装全量 mydata（~14KB）。
-     * 未来分块 dirty 时把本函数拆成：
-     *   packCharacterSection() / packEquipmentSection() / packInventorySection() /
-     *   packCollectionSection() / packTasksSection() / packPetsSection() /
-     *   packShopSection() / packKillStatsSection() / packOthersSection() /
-     *   packInfrastructureSection()
-     * 由 _doSaveAll 根据 _sectionDirty[name] 选择性调用；clean section 复用上次结果。
-     * 注意：mydata.lastSaved / mydata.version 必须每次都更新（不可分块跳过）。
-     */
     public function packGameState():Object {
-        var settingsProjection:Object;
-        var settingsReceipt:Object;
-        if (settingsProtocolV2()) {
-            if (!captureSettingsAuthority()) throw new Error("settings_authority_unavailable");
-            settingsProjection = getSettingsAuthority().projection();
-            settingsReceipt = getSettingsAuthority().freezeReceipt(settingsProjection);
+        // 检查点、构筑退出证明、书架备份不申请提交号，不推进设置观察/恢复。
+        var settings:Object = packSettings();
+        var receipt:Object = null;
+        if (_settingsAuthority != null && settingsProtocolV2()) {
+            var known:Object = _settingsAuthority.readCommitted();
+            if (known != null && SettingsCanonical.encode(settings, _root.键值设定, true) === known.canonical)
+                receipt = _settingsAuthority.freezeReceipt(_settingsAuthority.projection());
         }
-        savePhysicalStats().packGameState++;
-        _root.身价 = _root.基础身价值 * _root.等级;
+        return buildSnapshot({settings:settings, keys:_root.键值设定}, receipt);
+    }
 
-        var 主角储存数据:Array = [
-            _root.角色名, _root.性别, _root.金钱, _root.等级, _root.经验值,
-            _root.身高, _root.技能点数, _root.玩家称号, _root.身价, _root.虚拟币,
-            settingsProtocolV2() ? org.flashNight.gesh.object.PersistedSnapshot.cloneData(settingsProjection.keys) : _root.键值设定,
-            _root.difficultyMode, _root.佣兵是否出战信息, _root.easterEgg
-        ];
-
-        var 装备储存数据:Array = [
-            _root.脸型, _root.发型,
-            null, null, null, null, null, null, null, null, null, null, null,
-            null, null, null,
-            _root.快捷技能栏1, _root.快捷技能栏2, _root.快捷技能栏3, _root.快捷技能栏4,
-            _root.快捷技能栏5, _root.快捷技能栏6, _root.快捷技能栏7, _root.快捷技能栏8,
-            _root.快捷技能栏9, _root.快捷技能栏10, _root.快捷技能栏11, _root.快捷技能栏12,
-            _root.快捷物品栏4
-        ];
-
-        var 物品储存数据:Object = {
-            背包:   _root.物品栏.背包.toObject(),
-            装备栏: _root.物品栏.装备栏.toObject(),
-            药剂栏: _root.物品栏.药剂栏.toObject(),
-            仓库:   _root.物品栏.仓库.toObject(),
-            战备箱: _root.物品栏.战备箱.toObject()
-        };
-
-        var 收集品储存数据:Object = {
-            材料: _root.收集品栏.材料.toObject(),
-            情报: _root.收集品栏.情报.toObject()
-        };
-
-        if (_root.killStats == null) {
-            _root.killStats = { total:0, byType:{} };
-            rebindKillStatsExtensions();
-        }
-
-        var 其他存储数据:Object = {
-            设置: settingsProtocolV2() ? org.flashNight.gesh.object.PersistedSnapshot.cloneData(settingsProjection.settings) : packSettings(),
-            击杀统计: _root.killStats,
-            物品来源缓存: ItemObtainIndex.getInstance().exportToSave()
-        };
-
-        var mydata:Object = {};
-        mydata.version = LATEST_VERSION;
-        mydata[0] = 主角储存数据;
-        mydata[1] = 装备储存数据;
-        mydata[2] = null;
-        mydata[3] = _root.主线任务进度;
-        mydata[4] = [_root.同伴数据, _root.同伴数];
-        mydata[5] = _root.主角技能表;
-        mydata[6] = null;
-        mydata[7] = [_root.全局健身HP加成, _root.全局健身MP加成, _root.全局健身空攻加成, _root.全局健身防御加成, _root.全局健身内力加成];
-        mydata.inventory = 物品储存数据;
-        mydata.collection = 收集品储存数据;
-        mydata.infrastructure = _root.基建系统.infrastructure;
-        mydata.lastSaved = packTimestamp();
-        mydata.others = 其他存储数据;
-
-        // 归一化：折入 tasks/pets/shop
-        mydata.tasks = {
-            tasks_to_do: _root.tasks_to_do,
-            tasks_finished: _root.tasks_finished,
-            task_chains_progress: _root.task_chains_progress
-        };
-        mydata.pets = {
-            宠物信息: _root.宠物信息,
-            宠物领养限制: _root.宠物领养限制
-        };
-        mydata.shop = {
-            商城已购买物品: _root.商城已购买物品,
-            商城购物车: _root.商城购物车
-        };
-
-        // 预留命名空间 — 透传已有数据，保证往返不丢
-        if (_root._saveExt == undefined) _root._saveExt = {};
-        var packedDrugFeature:Object = DrugSlotAffinityService.normalizeSavedFeature(
-            _root._saveExt.drugLoadout, mydata.inventory.药剂栏,
-            persistedDrugKeyValidator());
-        if (packedDrugFeature.ok === true) {
-            _root._saveExt.drugLoadout = packedDrugFeature.feature;
-        } else {
-            // 未知未来版本必须原样透传，禁止 pack 时静默降级或丢 affinity。
-            trace("[SaveManager.packGameState] drugLoadout preserved: "
-                + String(packedDrugFeature.error));
-        }
-        mydata.ext = settingsProtocolV2() ? org.flashNight.gesh.object.PersistedSnapshot.cloneData(_root._saveExt) : _root._saveExt;
-        // 存盘打包时顺手写入昼夜定格/流动时刻（纯读采样，不触发额外 IO 或 markDirty）。
-        if (mydata.ext != undefined && typeof mydata.ext == "object") {
-            var clockExt:Object = WeatherSystem.getInstance().exportClockExt(mydata.ext.dayNight);
-            if (clockExt != null) mydata.ext.dayNight = clockExt;
-        }
-        if (settingsProtocolV2()) {
-            _settingsPackedProjection = settingsProjection;
-            _settingsPackedReceipt = settingsReceipt;
-            if (settingsReceipt != null) mydata.ext.settingsReceipt = org.flashNight.gesh.object.PersistedSnapshot.cloneData(settingsReceipt);
-        }
-        mydata.reserved = {};
-
-        return mydata;
+    private function buildSnapshot(projection:Object, receipt:Object):Object {
+        return org.flashNight.neur.Server.SaveSnapshotBuilder.capture(projection, receipt, LATEST_VERSION, persistedDrugKeyValidator());
     }
 
     // ==================== JSON 校验/装载 ====================
@@ -2846,17 +1526,41 @@ class org.flashNight.neur.Server.SaveManager {
      * 校验 mydata 结构完整性 — 覆盖 unpackGameState + loadFromMydata 消费的全部字段。
      * 用于拦截截断/损坏的 JSON 数据（含边界截断导致尾部 tasks/pets/shop 丢失的场景）。
      */
+    private function canRestoreItems(mydata:Object):Boolean {
+        var bags:Array = ["背包", "装备栏", "药剂栏", "仓库", "战备箱"];
+        var drugLimit:Number = SaveSnapshotSchema.drugCapacity(mydata.ext.drugLoadout);
+        for (var i:Number=0; i<bags.length; i++) {
+            var bag:Object = mydata.inventory[bags[i]];
+            for (var key:String in bag) {
+                if (bag[key] == null || (i == 2 && !SaveSnapshotSchema.drugSlot(key, drugLimit))) continue;
+                // normalizeSaveData retires only these four legacy grenade
+                // markers before equipment construction. No other slot may skip validation.
+                if (i == 1 && key == "手雷" && typeof bag[key].name == "string"
+                        && RewardInboxService.isLegacyTombstone(bag[key].name)) continue;
+                if (!org.flashNight.arki.item.BaseItem.canRestore(bag[key])) {
+                    var detail:String = bags[i] + "[" + key + "] " + String(bag[key].name);
+                    ServerManager.getInstance().sendServerMessage("[SaveManager] item_unavailable " + detail);
+                    if (typeof _root.最上层发布文字提示 == "function")
+                        _root.最上层发布文字提示("无法还原物品 " + detail + "，已保留原存档。请检查物品数据。");
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     private function validateMydata(mydata:Object):Boolean {
         return org.flashNight.neur.Server.SaveSnapshotSchema.validate(mydata);
     }
 
     /**
-     * 无副作用的核心装载 — loadAll JSON 分支和 loadFromMydata 的共用内核。
+     * 无副作用的核心装载 — 供 loadFromMydata 使用。
      * 只做：validate → 设 _root.mydata → 归一化 → unpackGameState。
      * 不做：tasks/pets/shop、dirtyMark、副作用链。
      */
     private function _applyCore(mydata:Object):Boolean {
-        if (!validateMydata(mydata) || !Cf6SoldierLootRules.acceptSaveRead(mydata)) return false;
+        if (!validateMydata(mydata) || !canRestoreItems(mydata) || !Cf6SoldierLootRules.acceptSaveRead(mydata)) return false;
+        SaveSnapshotSchema.normalizeMaps(mydata);
         // 每次切换存档都从该存档重新判定迁移，不能继承上一个角色的待保存 latch。
         _settingsMigrationPending = false;
         _drugLoadoutMigrationPending = false;
@@ -2870,13 +1574,13 @@ class org.flashNight.neur.Server.SaveManager {
             _drugLoadoutSchemaRejected = true;
             return false;
         }
-        if (drugSchema.changed) _drugLoadoutMigrationPending = true;
+        if (drugSchema.changed) { _dirtyGeneration++; _drugLoadoutMigrationPending = true; }
         var rewardSchema:Object = RewardInboxService.normalizeSaveData(mydata);
         if (!rewardSchema.ok) {
             _rewardInboxSchemaRejected = true;
             return false;
         }
-        if (rewardSchema.changed) _rewardInboxMigrationPending = true;
+        if (rewardSchema.changed) { _dirtyGeneration++; _rewardInboxMigrationPending = true; }
         // AMF0 空数组→空对象修复（幂等纯内存修复；修复结果随 _saveExt 与
         // tasks/pets 应用层进入运行时，下次存盘自然持久化）。
         org.flashNight.arki.scene.StageRunSession.normalizeSaveData(mydata);
@@ -2890,9 +1594,10 @@ class org.flashNight.neur.Server.SaveManager {
     /**
      * 独立公共 API — 从 mydata 对象恢复完整游戏状态。
      * 包含 tasks/pets/shop 处理 + 副作用链（带防御性 typeof 检查）。
-     * loadAll 的 JSON 分支不调用此方法，而是用 _applyCore + SO 覆盖 + 副作用。
+     * 新角色、启动快照和换槽均使用同一份业务结构。
      */
     public function loadFromMydata(mydata:Object, source:String):Boolean {
+        if (_active != null || org.flashNight.arki.item.PlayerAssetTransaction.current() != null) return false;
         if (!settingsWriteAllowed()) return false;
         if (_rewardCandidate != null) return false;
         var sm:ServerManager = ServerManager.getInstance();
@@ -2918,10 +1623,6 @@ class org.flashNight.neur.Server.SaveManager {
         _root.商城已购买物品 = (sh != undefined && sh.商城已购买物品 != undefined) ? sh.商城已购买物品 : [];
         _root.商城购物车 = (sh != undefined && sh.商城购物车 != undefined) ? sh.商城购物车 : [];
 
-        // lastsave
-        if (_root.当前玩家总数 == 1) {
-            _root.lastsave = _root.mydata.toString();
-        }
         // dirtyMark
         _dirtyMark = false;
         _root.存档系统.dirtyMark = false;
@@ -2941,9 +1642,10 @@ class org.flashNight.neur.Server.SaveManager {
 
     /**
      * 解包 mydata 内部数据到 _root.*（纯 mydata 内部，不含 tasks/pets/shop）
-     * tasks/pets/shop 由 loadAll() 走“优先非空顶层，空壳回退 mydata”的合并逻辑
+     * tasks/pets/shop 由 loadFromMydata 一次装入。
      */
     public function unpackGameState(mydata:Object):Boolean {
+        if (_active != null || org.flashNight.arki.item.PlayerAssetTransaction.current() != null) return false;
         if (_rewardCandidate != null || mydata == undefined || !Cf6SoldierLootRules.acceptSaveRead(mydata)) return false;
 
         var 主角储存数据:Array = mydata[0];
@@ -2979,10 +1681,9 @@ class org.flashNight.neur.Server.SaveManager {
         if (isNaN(_root.全局健身内力加成)) _root.全局健身内力加成 = 0;
         if (isNaN(_root.全局健身防御加成)) _root.全局健身防御加成 = 0;
 
-        // 键值设定
-        if (主角储存数据[10].length > 0) {
-            _root.键值设定 = 主角储存数据[10];
-        }
+        // 旧档和空白角色也要覆盖上一角色的按键，不能把全局默认表直接交给编辑器。
+        _root.键值设定 = 主角储存数据[10].length > 0
+            ? 主角储存数据[10] : KeyManager.copyKeySettings(_root.默认键值设定);
         // 读档后必须刷新逻辑键缓存与订阅的物理投影。旧实现只替换数组，
         // 导致 _root 键码和 KeyManager 仍停留在启动默认值。
         if (typeof _root.刷新键值设定 == "function") {
@@ -2996,16 +1697,10 @@ class org.flashNight.neur.Server.SaveManager {
             _root.difficultyMode = 0;
         }
 
-        // 佣兵出战信息
-        if (主角储存数据[12].length > 0) {
-            _root.佣兵是否出战信息 = 主角储存数据[12];
-            var i:Number = 0;
-            while (i < _root.佣兵是否出战信息.length) {
-                if (_root.佣兵是否出战信息[i] == -1) {
-                    _root.佣兵是否出战信息[i] = 1;
-                }
-                i++;
-            }
+        // 空表也要覆盖前一角色；保留旧版读档恢复出战的规则，不改传入快照。
+        _root.佣兵是否出战信息 = 主角储存数据[12].slice();
+        for (var i:Number = 0; i < _root.佣兵是否出战信息.length; i++) {
+            if (_root.佣兵是否出战信息[i] == -1) _root.佣兵是否出战信息[i] = 1;
         }
 
         // 经验是累计资产；高于下一档或低于等级阈值均可合法存在。
@@ -3071,22 +1766,12 @@ class org.flashNight.neur.Server.SaveManager {
         // 每次换档都重新准入升级偏好，旧档缺字段不能继承上一角色的延迟策略。
         applySettings(mydata.others == undefined ? undefined : mydata.others.设置);
         // 其他数据
-        if (mydata.others) {
-            if (mydata.others.击杀统计) {
-                _root.killStats = mydata.others.击杀统计;
-            } else {
-                _root.killStats = { total:0, byType:{} };
-            }
-            rebindKillStatsExtensions();
-            if (mydata.others.物品来源缓存) {
-                ItemObtainIndex.getInstance().loadFromSave(mydata.others.物品来源缓存);
-            }
-        } else {
-            _root.killStats = { total:0, byType:{} };
-            rebindKillStatsExtensions();
-        }
+        _root.killStats = mydata.others.击杀统计 == null ? {total:0, byType:{}} : mydata.others.击杀统计;
+        rebindKillStatsExtensions();
+        // Loading a role without a discovery cache also clears its predecessor's sets.
+        ItemObtainIndex.getInstance().loadFromSave(mydata.others.物品来源缓存);
 
-        // 预留命名空间恢复
+        // 版本化扩展按角色整体切换。
         _root._saveExt = (mydata.ext != undefined) ? mydata.ext : {};
         // 定格与流动时刻随 ext 往返；设置已应用后才能判定模式，旧存档缺字段保持默认。
         WeatherSystem.getInstance().restoreClockTime();
@@ -3162,87 +1847,33 @@ class org.flashNight.neur.Server.SaveManager {
         _root.同伴数 = compact.length;
     }
 
-    // ==================== 商城即时写入 ====================
-
-    public function saveShopCart():Void {
-        if (!settingsWriteAllowed()) return;
-        if (_rewardCandidate != null) return;
-        var so:SharedObject = getSO();
-        if (!settingsWriteAllowed()) return;
-        var soData:Object = so.data;
-        ensureShopNode(soData);
-        soData[SAVE_KEY].shop.商城购物车 = _root.商城购物车;
-        soData.商城购物车 = _root.商城购物车;
-        flushSO(so, "shop_partial");
+    /** 只标记调用方持有的当前角色。资产写必须在首写前验证返回值。 */
+    public static function markDirtyForOwner(owner:Object):Boolean {
+        if (owner == null || owner !== _root.存档系统) return false;
+        var manager:SaveManager = getInstance();
+        manager.markDirty();
+        return owner.dirtyMark === true && owner === _root.存档系统;
     }
 
-    public function loadShopCart():Void {
-        if (!settingsWriteAllowed()) return;
-        if (_rewardCandidate != null) return;
-        var soData:Object = getSO().data;
-        var nestedShop:Object = (soData[SAVE_KEY] != undefined) ? soData[SAVE_KEY].shop : undefined;
-        _root.商城购物车 = SaveSnapshotSchema.preferListLayer(soData.商城购物车,
-                                          nestedShop != undefined ? nestedShop.商城购物车 : undefined,
-                                          []);
-    }
-
-    public function saveShopPurchased():Void {
-        if (!settingsWriteAllowed()) return;
-        if (_rewardCandidate != null) return;
-        var so:SharedObject = getSO();
-        if (!settingsWriteAllowed()) return;
-        var soData:Object = so.data;
-        ensureShopNode(soData);
-        soData[SAVE_KEY].shop.商城已购买物品 = _root.商城已购买物品;
-        soData.商城已购买物品 = _root.商城已购买物品;
-        flushSO(so, "shop_partial");
-    }
-
-    public function loadShopPurchased():Void {
-        if (!settingsWriteAllowed()) return;
-        if (_rewardCandidate != null) return;
-        var soData:Object = getSO().data;
-        var nestedShop:Object = (soData[SAVE_KEY] != undefined) ? soData[SAVE_KEY].shop : undefined;
-        _root.商城已购买物品 = SaveSnapshotSchema.preferListLayer(soData.商城已购买物品,
-                                            nestedShop != undefined ? nestedShop.商城已购买物品 : undefined,
-                                            []);
-    }
-
-    // ==================== Dirty 追踪 ====================
-
-    /**
-     * canonical 置位入口（R1 Slice 1）：所有持久化状态 mutator 的统一标脏 API。
-     * 迁移期同时维护 _dirtyMark 与 _root.存档系统.dirtyMark 兼容镜像。
-     * 幂等：只置位、绝不触发存盘；只有成功全量存盘（_doSaveAll 内 flush === true）才清。
-     * 不得被当作"已请求存盘"或"已 durable"。
-     */
     public function markDirty():Void {
+        // 在任何可重入的 getter、watch 及诊断之前推进。同一帧可有多次独立修改。
         _dirtyGeneration++;
-        saveApiStats().ingress.markDirty++;
-        recordSaveApiTrace("markDirty", null, "set");
         _dirtyMark = true;
         if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
     }
 
-    /**
-     * 安装 _root.存档系统 四层存档 API 委托（R1 Slice 1/2 逐层补全）。
-     * 由 通信_lsy_原版存档系统.as 启动时同步调用一次；委托不闭包捕获实例，
-     * 每次调用经 SaveManager.getInstance() 取单例，规避 asLoader 卸载闭包陷阱。
-     * XFL 只引用 _root.存档系统.*，不直接引用 org.flashNight.* 类。
-     */
     public function installSaveApiShims():Void {
         if (_root.存档系统 == undefined) _root.存档系统 = {};
         _root.存档系统.markDirty = function():Void {
-            SaveManager.getInstance().markDirty();
+            SaveManager.markDirtyForOwner(this);
         };
-        _root.存档系统.requestSave = function(reason):Void {
-            SaveManager.getInstance().requestSave(reason);
+        _root.存档系统.requestSave = function(reason, immediate):Void {
+            if (this !== _root.存档系统) return;
+            SaveManager.getInstance().requestSave(reason,immediate);
         };
-        _root.存档系统.flushDurableNow = function(reason):Boolean {
-            return SaveManager.getInstance().flushDurableNow(reason);
-        };
-        _root.存档系统.flushBeforeTransition = function(reason):Boolean {
-            return SaveManager.getInstance().flushBeforeTransition(reason);
+        _root.存档系统.checkpoint = function(reason, options):String {
+            if (this !== _root.存档系统) return "invalid";
+            return SaveManager.getInstance().checkpoint(reason,options);
         };
     }
 
@@ -3253,7 +1884,7 @@ class org.flashNight.neur.Server.SaveManager {
     /**
      * 无写副作用的全局待保存查询。
      * isDirty() 保留只读内部 latch 的历史语义；close/finalize 应使用本方法。
-     * R1 Slice 1 补全：覆盖两个 dirty 镜像与设置/键位/药剂组/收件箱全部迁移 latch，
+     * 覆盖两个 dirty 镜像与设置/键位/药剂组/收件箱全部迁移 latch，
      * 四者同样只能由成功全量存盘清除。
      */
     public function hasPendingChanges():Boolean {
@@ -3263,82 +1894,31 @@ class org.flashNight.neur.Server.SaveManager {
             || KeyManager.hasPendingKeySettingsMigration();
     }
 
-    // ==================== 迁移 ====================
+    private function boundedLogText(value:Object, maxLength:Number):String {
+        var text:String = String(value);
+        if (text.length > maxLength) text = text.substring(0, maxLength);
+        return text;
+    }
 
-    /**
-     * 迁移存档数据。纯内存变换，不负责 flush。
-     * 调用方（preload/loadAll）负责在 changed 时 syncTopLevel + flush。
-     * @return 是否有变更
-     */
-    public function migrate(mydata:Object, soData:Object):Boolean {
-        if (mydata == undefined) return false;
-        _drugLoadoutSchemaRejected = false;
-        _rewardInboxSchemaRejected = false;
-        var changed:Boolean = false;
-        var sm:ServerManager = ServerManager.getInstance();
-
-        // Stage 1: unknown → 2.6（委托旧迁移函数）
-        if (isNaN(mydata.version)) {
-            sm.sendServerMessage("SaveManager: 将存档从未知版本更新至2.6");
-            if (mydata[2] && !mydata.inventory) {
-                _root.存档系统.convertInventory(mydata);
-            }
-            if (mydata.infrastructure == null) {
-                mydata.infrastructure = {};
-            }
-            mydata.version = "2.6";
-            changed = true;
-        }
-
-        // Stage 2: 2.6 → 2.7（委托旧迁移函数 + 修复：补上 version）
-        if (mydata.version == "2.6") {
-            sm.sendServerMessage("SaveManager: 将存档从2.6更新至2.7");
-            _root.存档系统.convert_2_6(mydata);
-            mydata.version = "2.7";
-            changed = true;
-        }
-
-        // Stage 3: 2.7 → 3.0（归一化：拷贝顶层 key 到 mydata 内部）
-        if (mydata.version == "2.7") {
-            sm.sendServerMessage("SaveManager: 将存档从2.7更新至3.0");
-            convert_2_7_to_3_0(mydata, soData);
-            mydata.version = "3.0";
-            changed = true;
-        }
-
-        var drugSchema:Object = normalizeDrugLoadoutSchema(mydata);
-        if (!drugSchema.ok) {
-            _drugLoadoutSchemaRejected = true;
-            return changed;
-        }
-        if (drugSchema.changed) {
-            _drugLoadoutMigrationPending = true;
-            changed = true;
-        }
-
-        var rewardSchema:Object = RewardInboxService.normalizeSaveData(mydata);
-        if (!rewardSchema.ok) {
-            _rewardInboxSchemaRejected = true;
-            return changed;
-        }
-        if (rewardSchema.changed) {
-            _rewardInboxMigrationPending = true;
-            changed = true;
-        }
-
-        // AMF0/JSON 往返把空数组磨成空对象 {}：结算持久态五个数组字段与
-        // tasks_to_do / 宠物信息 内层空槽在此统一修复（详见各 normalizer 注释）。
-        var settlementSchema:Object =
-            org.flashNight.arki.scene.StageRunSession.normalizeSaveData(mydata);
-        if (settlementSchema.changed) changed = true;
-        if (SaveSnapshotSchema.normalizeTaskAndPetShapes(mydata)) changed = true;
-
-        return changed;
+    private function settlementRestoreDetail(restore:Object):String {
+        if (restore == null) return "";
+        var detail:String = "";
+        if (restore.settlementId != undefined)
+            detail += " settlementId=" + boundedLogText(restore.settlementId, 96);
+        if (restore.runId != undefined)
+            detail += " runId=" + boundedLogText(restore.runId, 96);
+        if (restore.reason != undefined)
+            detail += " reason=" + boundedLogText(restore.reason, 64);
+        if (restore.remaining != undefined)
+            detail += " remaining=" + String(restore.remaining);
+        if (restore.remainingCount != undefined)
+            detail += " remaining=" + String(restore.remainingCount);
+        if (restore.receiptCount != undefined)
+            detail += " receipts=" + String(restore.receiptCount);
+        return detail;
     }
 
     /**
-     * 双药剂组 affinity schema。全局存档版本保持 3.0；此方法同时供 SOL migrate 与
-     * launcher snapshot / JSON shadow 的 _applyCore 使用。
      *
      * 无标记/旧标记只信任 0..3，防止容量 4 时代的越界 ghost 在扩到 8 后复活；
      * v2/v3 只信任 0..7。v3 affinity 由纯 normalizer 生成；未来版本 fail closed。
@@ -3369,7 +1949,7 @@ class org.flashNight.neur.Server.SaveManager {
         }
 
         var legacy:Boolean = !hasVersion || version < 2;
-        var maxExclusive:Number = legacy ? 4 : 8;
+        var maxExclusive:Number = SaveSnapshotSchema.drugCapacity(feature);
         var raw:Object = mydata.inventory.药剂栏;
         if (legacy || !SaveSnapshotSchema.hasOnlyCanonicalDrugSlots(raw, maxExclusive)) {
             var normalized:Object = {};
@@ -3420,160 +2000,16 @@ class org.flashNight.neur.Server.SaveManager {
         _drugLoadoutSchemaRejected = false;
     }
 
-    /**
-     * 2.7 → 3.0 迁移：将顶层 key 拷贝到 mydata 内部
-     * 顶层 key 为 undefined 时用默认值
-     */
-    private function convert_2_7_to_3_0(mydata:Object, soData:Object):Void {
-        if (mydata[3] == undefined || mydata[3] == null) {
-            mydata[3] = 0;
-        }
-        if (mydata.tasks == undefined) {
-            mydata.tasks = {
-                tasks_to_do:          soData.tasks_to_do || [],
-                tasks_finished:       soData.tasks_finished || {},
-                task_chains_progress: buildMigratedTaskChainsProgress(soData.task_chains_progress, mydata[3])
-            };
-        }
-        if (mydata.pets == undefined) {
-            mydata.pets = {
-                宠物信息:    soData.战宠 || [[], [], [], [], []],
-                宠物领养限制: (soData.宠物领养限制 != undefined) ? soData.宠物领养限制 : 5
-            };
-        }
-        if (mydata.shop == undefined) {
-            mydata.shop = {
-                商城已购买物品: soData.商城已购买物品 || [],
-                商城购物车:    soData.商城购物车 || []
-            };
-        }
-    }
-
-    public function migrateAndSync(mydata:Object, soData:Object):Void {
-        if (!settingsWriteAllowed()) return;
-        if (_rewardCandidate != null) return;
-        migrate(mydata, soData);
-        if (_drugLoadoutSchemaRejected) {
-            ServerManager.getInstance().sendServerMessage(
-                "[SaveManager.migrateAndSync] future drugLoadout rejected; skip sync");
-            return;
-        }
-        syncTopLevelFromMydata(mydata, soData);
-    }
-
-    public function syncTopLevelFromMydata(mydata:Object, soData:Object):Void {
-        if (!settingsWriteAllowed()) return;
-        if (_rewardCandidate != null) return;
-        if (mydata == undefined) return;
-        if (mydata.tasks != undefined) {
-            ensureLegacyMainlineInTasks(mydata.tasks, mydata[3]);
-            soData.tasks_to_do = mydata.tasks.tasks_to_do;
-            soData.tasks_finished = mydata.tasks.tasks_finished;
-            soData.task_chains_progress = mydata.tasks.task_chains_progress;
-        }
-        if (mydata.pets != undefined) {
-            soData.战宠 = mydata.pets.宠物信息;
-            soData.宠物领养限制 = mydata.pets.宠物领养限制;
-        }
-        if (mydata.shop != undefined) {
-            soData.商城已购买物品 = mydata.shop.商城已购买物品;
-            soData.商城购物车 = mydata.shop.商城购物车;
-        }
-    }
-
-    private function buildMigratedTaskChainsProgress(source:Object, legacyMainValue:Object):Object {
-        var result:Object = {};
-        var key:String;
-        if (source != undefined) {
-            for (key in source) {
-                result[key] = source[key];
-            }
-        }
-        ensureLegacyMainlineInTasks({ task_chains_progress: result }, legacyMainValue);
-        return result;
-    }
-
-    private function ensureLegacyMainlineInTasks(tasks:Object, legacyMainValue:Object):Void {
-        if (tasks == undefined) return;
-        if (tasks.task_chains_progress == undefined) {
-            tasks.task_chains_progress = {};
-        }
-        var legacyMain:Number = Math.floor(Number(legacyMainValue));
-        if (tasks.task_chains_progress.主线 == undefined && !isNaN(legacyMain)) {
-            tasks.task_chains_progress.主线 = legacyMain;
-        }
-    }
-
-    private function applyTaskBundleWithFallback(topData:Object, nestedTasks:Object, scope:String):Void {
-        var nested:Object = (nestedTasks != undefined) ? nestedTasks : {};
-        _root.tasks_to_do = SaveSnapshotSchema.preferTaskLayer(topData != undefined ? topData.tasks_to_do : undefined,
-                                            nested.tasks_to_do, []);
-        // 顶层 SO 与 mydata 嵌套层可能各自被 AMF0 磨出空对象，择优后对赢家兜底修复。
-        _root.tasks_to_do = SaveSnapshotSchema.repairEmptyArrayShape(_root.tasks_to_do).value;
-        _root.tasks_finished = SaveSnapshotSchema.preferTaskLayer(topData != undefined ? topData.tasks_finished : undefined,
-                                               nested.tasks_finished, {});
-        _root.task_chains_progress = SaveSnapshotSchema.preferTaskLayer(topData != undefined ? topData.task_chains_progress : undefined,
-                                                     nested.task_chains_progress, {});
-        ensureLegacyMainlineInTasks({ task_chains_progress: _root.task_chains_progress }, _root.主线任务进度);
-        if (_root.tasks_to_do == undefined) _root.tasks_to_do = [];
-        if (_root.tasks_finished == undefined) _root.tasks_finished = {};
-        if (_root.task_chains_progress == undefined) _root.task_chains_progress = {};
-        if (_root.task_chains_progress.主线 == undefined) {
-            ServerManager.getInstance().sendServerMessage("[SaveManager." + scope + "] 主线任务链缺失且无法从 mydata[3] 回填");
-        }
-    }
-
-    private function applyPetsBundleWithFallback(topData:Object, nestedPets:Object, scope:String):Void {
-        var nested:Object = (nestedPets != undefined) ? nestedPets : {};
-        var topPets:Object = (topData != undefined) ? topData.战宠 : undefined;
-        var nestedPetsInfo:Object = nested.宠物信息;
-        var useTopPets:Boolean = topPets != undefined
-            && (SaveSnapshotSchema.hasPetEntries(topPets) || nestedPetsInfo == undefined || !SaveSnapshotSchema.hasPetEntries(nestedPetsInfo));
-
-        _root.宠物信息 = SaveSnapshotSchema.preferPetsInfoLayer(topPets, nestedPetsInfo, SaveSnapshotSchema.defaultPetsInfo());
-        // 同上：内层空槽空对象兜底修复，避免空槽被 length 判空误当占用。
-        _root.宠物信息 = SaveSnapshotSchema.repairPetsInfoShape(_root.宠物信息).info;
-        if (useTopPets) {
-            _root.宠物领养限制 = (topData != undefined && topData.宠物领养限制 != undefined)
-                ? topData.宠物领养限制
-                : (nested.宠物领养限制 != undefined ? nested.宠物领养限制 : 5);
-            ServerManager.getInstance().sendServerMessage("[SaveManager." + scope + "] 宠物从顶层读取");
-        } else if (nestedPetsInfo != undefined) {
-            _root.宠物领养限制 = (nested.宠物领养限制 != undefined) ? nested.宠物领养限制 : 5;
-            ServerManager.getInstance().sendServerMessage("[SaveManager." + scope + "] 顶层宠物为空，回退 mydata.pets");
-        } else {
-            _root.宠物领养限制 = (topData != undefined && topData.宠物领养限制 != undefined)
-                ? topData.宠物领养限制
-                : 5;
-            ServerManager.getInstance().sendServerMessage("[SaveManager." + scope + "] 宠物用默认值");
-        }
-    }
-
-    private function applyShopBundleWithFallback(topData:Object, nestedShop:Object, scope:String):Void {
-        var nested:Object = (nestedShop != undefined) ? nestedShop : {};
-        var topPurchased:Object = (topData != undefined) ? topData.商城已购买物品 : undefined;
-        var topCart:Object = (topData != undefined) ? topData.商城购物车 : undefined;
-        var nestedPurchased:Object = nested.商城已购买物品;
-        var nestedCart:Object = nested.商城购物车;
-
-        _root.商城已购买物品 = SaveSnapshotSchema.preferListLayer(topPurchased, nestedPurchased, []);
-        _root.商城购物车 = SaveSnapshotSchema.preferListLayer(topCart, nestedCart, []);
-        if (topPurchased != undefined && !SaveSnapshotSchema.hasListEntries(topPurchased) && SaveSnapshotSchema.hasListEntries(nestedPurchased)) {
-            ServerManager.getInstance().sendServerMessage("[SaveManager." + scope + "] 顶层商城已购买物品为空，回退 mydata.shop");
-        }
-        if (topCart != undefined && !SaveSnapshotSchema.hasListEntries(topCart) && SaveSnapshotSchema.hasListEntries(nestedCart)) {
-            ServerManager.getInstance().sendServerMessage("[SaveManager." + scope + "] 顶层商城购物车为空，回退 mydata.shop");
-        }
-    }
-
     // ==================== 设置/初始化 ====================
 
     public function packSettings():Object {
-        if (settingsProtocolV2()) {
-            if (!captureSettingsAuthority()) throw new Error("settings_authority_unavailable");
-            return getSettingsAuthority().projection().settings;
-        }
-        return ReadRuntimeSettingsRaw();
+        var settings:Object = ReadRuntimeSettingsRaw();
+        if (!settingsProtocolV2()) return settings;
+        if (!settingsWriteAllowed()) throw new Error("settings_authority_unavailable");
+        if (_settingsAuthority != null) settings = _settingsAuthority.sample(settings);
+        if (settings == null || SettingsCanonical.encode(settings, _root.键值设定, true) == null)
+            throw new Error("settings_authority_unavailable");
+        return settings;
     }
     public function ReadRuntimeSettingsRaw():Object {
         var ws:WeatherSystem = WeatherSystem.getInstance();
@@ -3601,7 +2037,7 @@ class org.flashNight.neur.Server.SaveManager {
         // 仅偏好准入；设置应用绝不提交成长或重建当前角色。
         var policy:Object = s == undefined ? undefined : s.levelUpPolicy;
         _root.levelUpPolicy = policy === "transition" ? "transition" : "immediate";
-        if (policy !== "immediate" && policy !== "transition") _settingsMigrationPending = true;
+        if (policy !== "immediate" && policy !== "transition") { _dirtyGeneration++; _settingsMigrationPending = true; }
         if (!s) return;
         if (!isNaN(s.setGlobalVolume)) _root.soundEffectManager.setGlobalVolume(s.setGlobalVolume);
         if (!isNaN(s.setBGMVolume)) _root.soundEffectManager.setBGMVolume(s.setBGMVolume);
@@ -3609,7 +2045,7 @@ class org.flashNight.neur.Server.SaveManager {
             var rawPerformance:Number = Number(s.性能等级上限);
             var cap:Number = Math.round(rawPerformance);
             cap = (cap >= 2) ? 1 : (cap < 0) ? 0 : cap;
-            if (rawPerformance != cap) _settingsMigrationPending = true;
+            if (rawPerformance != cap) { _dirtyGeneration++; _settingsMigrationPending = true; }
             _root.帧计时器.性能等级上限 = cap;
         }
         if (s.cameraZoomToggle || s.cameraZoomToggle === false) _root.cameraZoomToggle = s.cameraZoomToggle;
@@ -3635,10 +2071,10 @@ class org.flashNight.neur.Server.SaveManager {
 
     /** 设置权威服务在读档外发现旧值时，通过同一 per-save latch 登记待持久化。 */
     public function markSettingsMigrationPending():Void {
-        _settingsMigrationPending = true;
+        { _dirtyGeneration++; _settingsMigrationPending = true; }
     }
 
-    /** focused fixture 与权威存盘协调使用；生产清理由 _doSaveAll 成功分支负责。 */
+    /** focused fixture 与权威存盘协调使用；确认覆盖后清理。 */
     public function clearPendingSettingsMigration():Void {
         _settingsMigrationPending = false;
     }
@@ -3660,103 +2096,7 @@ class org.flashNight.neur.Server.SaveManager {
         };
     }
 
-    // ==================== SO 访问 ====================
-
-    public function getSOData():Object {
-        var data:Object = getSO().data;
-        return settingsWriteAllowed() && _rewardCandidate == null ? data : org.flashNight.gesh.object.PersistedSnapshot.cloneData(data);
-    }
-
-    // ==================== Shadow 推送 ====================
-
-    /**
-     * 将 mydata 推送到 Launcher 做 shadow 备份。
-     * 使用 fire-and-forget 模式：推送失败不影响 SOL 存盘结果。
-     *
-     * 实现要点：
-     *   - 用 LiteJSON（无缓存）单独 stringify mydata，避免 FastJSON 缓存投毒
-     *   - 手动拼外层 JSON 字符串，避免 sendTaskToNode 对深层嵌套对象二次 stringify
-     *   - 直接调用 sendSocketMessage 发送，绕过 FastJSON 路径
-     */
-    private function pushShadow(sm:ServerManager, mydata:Object):Void {
-        sm.sendServerMessage("[SaveManager] pushShadow enter");
-        var dataJson:String = _jsonParser.stringify(mydata);
-        if (dataJson == null || dataJson == "null") {
-            sm.sendServerMessage("[SaveManager] shadow skipped: stringify returned " + dataJson);
-            return;
-        }
-        sm.sendServerMessage("[SaveManager] shadow stringify ok, len=" + dataJson.length);
-
-        // 手动拼装完整消息 JSON（外层结构简单，无需序列化器）
-        var slot:String = _root.savePath;
-        var msg:String = "{\"task\":\"archive\",\"payload\":{\"op\":\"shadow\",\"slot\":\"" + slot + "\",\"data\":" + dataJson + "}}";
-        var ok:Boolean = sm.sendSocketMessage(msg);
-        sm.sendServerMessage("[SaveManager] shadow sent slot=" + slot + " ok=" + ok);
-    }
-
-    private function pushShadowWithConfirm(sm:ServerManager, mydata:Object):Void {
-        var stats:Object = savePhysicalStats();
-        var dataJson:String = _jsonParser.stringify(mydata);
-        if (dataJson == null || dataJson == "null") return;
-        stats.jsonStringify++;
-        stats.shadowDispatch++;
-        sm.sendTaskWithCallback("archive",
-            {op:"shadow", slot:_root.savePath, data:dataJson}, null,
-            function(resp:Object):Void {
-                sm.sendServerMessage("[SaveManager] shadow confirm: " + (resp.success == true));
-            },
-            undefined, true
-        );
-    }
-
-    // ==================== 私有方法 ====================
-
-    /**
-     * 与 ArchiveTask.SanitizeSlotName 对齐的槽位名规范化。
-     * 非法字符（非 a-z A-Z 0-9 _ -）替换为 _。
-     */
-    private function sanitizeSlot(slot:String):String {
-        if (slot == undefined || slot.length == 0) return "default";
-        var result:String = "";
-        var i:Number = 0;
-        while (i < slot.length) {
-            var c:Number = slot.charCodeAt(i);
-            // a-z: 97-122, A-Z: 65-90, 0-9: 48-57, _: 95, -: 45
-            if ((c >= 97 && c <= 122) || (c >= 65 && c <= 90) || (c >= 48 && c <= 57) || c == 95 || c == 45) {
-                result += slot.charAt(i);
-            } else {
-                result += "_";
-            }
-            i++;
-        }
-        return (result.length == 0) ? "default" : result;
-    }
-
-    private function getSO():SharedObject {
-        return SharedObject.getLocal(_root.savePath);
-    }
-
-    private function ensureShopNode(soData:Object):Object {
-        if (soData[SAVE_KEY] == undefined) soData[SAVE_KEY] = {};
-        if (soData[SAVE_KEY].shop == undefined) soData[SAVE_KEY].shop = {};
-        return soData[SAVE_KEY].shop;
-    }
-
     public static function pauseDiagnostics():Object {
         return SettingsAuthority.describePause(_instance != null, _instance._rewardCandidate != null, _instance._settingsAuthority);
-    }
-
-    public function packTimestamp():String {
-        var now:Date = new Date();
-        var y:Number = now.getFullYear();
-        var mo:Number = now.getMonth() + 1;
-        var d:Number = now.getDate();
-        var h:Number = now.getHours();
-        var mi:Number = now.getMinutes();
-        var s:Number = now.getSeconds();
-        var pad:Function = function(n:Number):String {
-            return (n < 10) ? "0" + n : String(n);
-        };
-        return y + "-" + pad(mo) + "-" + pad(d) + " " + pad(h) + ":" + pad(mi) + ":" + pad(s);
     }
 }

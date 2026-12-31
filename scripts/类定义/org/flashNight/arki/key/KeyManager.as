@@ -60,6 +60,8 @@ class org.flashNight.arki.key.KeyManager {
      * 设置面板不能只比较刷新后的 35 行，否则会漏掉已经在 load 阶段完成的迁移。
      */
     private static var keySettingsMigrationPending:Boolean = false;
+    private static var keyMigrationSerial:Number = 0;
+    public static function keyMigrationGeneration():Number { return keyMigrationSerial; }
     private static var keySettingsMigrationInfo:Object = null;
     private static var lastNormalizationMigrationInfo:Object = null;
     private static var DRUG_SWITCH_ID:String = "药剂组切换键";
@@ -661,6 +663,7 @@ class org.flashNight.arki.key.KeyManager {
         var incoming:Array = keySettings;
         keySettings = normalizeKeySettings(keySettings, _root.默认键值设定);
         if (!sameKeySettingsByIdAndCode(incoming, keySettings)) {
+            keyMigrationSerial++;
             keySettingsMigrationPending = true;
             if (lastNormalizationMigrationInfo != null) {
                 keySettingsMigrationInfo = copyMigrationInfo(lastNormalizationMigrationInfo);

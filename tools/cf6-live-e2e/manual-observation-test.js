@@ -29,7 +29,7 @@ function fixture(){
     await test('PID change during status is rejected',async()=>{const f=fixture();let n=0;
         f.runtime.session.verifyRuntimeIdentity=()=>({...f.runtime.identity,pid:++n===1?7001:7002});await assert.rejects(()=>M.snapshot(f));});
     await test('Type61 uses only its separate exact launch slot',async()=>{
-        const f=fixture();f.routeId='type61';f.status.save.slot=f.status.saveRuntime.savePath='cf7_agent_cf6_type61_20261026';
+        const f=fixture();f.routeId='type61';f.status.save.slot=f.status.saveRuntime.savePath=require('./route-config').resolveRoute('type61').slot;
         assert.equal((await M.snapshot(f)).routeId,'type61');
         f.routeId='historical';await assert.rejects(()=>M.snapshot(f));
     });

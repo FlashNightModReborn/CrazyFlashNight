@@ -19,7 +19,7 @@ DOTNET = os.environ.get('CF7_DOTNET_EXE') or shutil.which('dotnet')
 
 def fixture(root):
     files = {compat.SCHEMA_SOURCE: (ROOT/compat.SCHEMA_SOURCE).read_bytes(),
-             compat.BOOTSTRAP_SOURCE: b'\xef\xbb\xbf// synthetic bootstrap\n'}
+             compat.BOOTSTRAP_SOURCE: (ROOT/compat.BOOTSTRAP_SOURCE).read_bytes().replace(b'\r\n', b'\n')}
     records = {'resident': {'fixture.as': 'a'*64},
                'shared': {compat.SCHEMA_SOURCE: artifact.sha(files[compat.SCHEMA_SOURCE])},
                'boot': {compat.BOOTSTRAP_SOURCE: artifact.sha(files[compat.BOOTSTRAP_SOURCE])}}
@@ -103,6 +103,10 @@ class ActualManagedArtifactTests(unittest.TestCase):
         for relative, data in frozen.items(): write(cls.root/relative, data)
         cls.schema = (ROOT/'launcher/src/Save/SettingsCanonical.Schema.cs').read_bytes()
         write(cls.root/'launcher/src/Save/SettingsCanonical.Schema.cs', cls.schema)
+        cls.handshake = (b'namespace CF7Launcher.Guardian;\npublic partial class GameLaunchFlow {\n'
+                         b'    internal const int SaveStoreProtocol = 1;\n}\n')
+        write(cls.root/'launcher/src/Guardian/GameLaunchFlow.SettingsRecovery.cs', cls.handshake)
+        write(cls.root/'managed/Store.cs', cls.handshake)
         for rel, data in {
             'bootstrap.html': '<script src="bootstrap-main.js"></script>',
             'overlay.html': '<script src="modules/panels-lazy-registry.js"></script>',
@@ -125,6 +129,13 @@ class ActualManagedArtifactTests(unittest.TestCase):
         old_build = subprocess.run([DOTNET, 'build', str(project), '-c', 'Release', '-o', str(cls.root/'old-runtime'), '--nologo'], capture_output=True, text=True, timeout=120)
         if old_build.returncode: raise AssertionError(old_build.stdout + old_build.stderr)
         cls.old_pe = (cls.root/'old-runtime/CRAZYFLASHER7MercenaryEmpire.Core.dll').read_bytes()
+        # Pre-cutover Host has exactly the current settings constants.
+        write(cls.root/'managed/Schema.cs', cls.schema)
+        (cls.root/'managed/Store.cs').unlink()
+        legacy = subprocess.run([DOTNET, 'build', str(project), '-c', 'Release', '-o', str(cls.root/'legacy'), '--nologo'],
+                                capture_output=True, text=True, timeout=120)
+        if legacy.returncode: raise AssertionError(legacy.stdout + legacy.stderr)
+        cls.legacy_pe = (cls.root/'legacy/CRAZYFLASHER7MercenaryEmpire.Core.dll').read_bytes()
         cls.payload = cls.root/'payload'
         shutil.copytree(cls.root/'launcher', cls.payload/'launcher')
         shutil.copytree(cls.root/'scripts', cls.payload/'scripts')
@@ -159,6 +170,24 @@ class ActualManagedArtifactTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('protocol_mismatch', result.stderr)
         finally: file.write_bytes(self.pe)
+
+    def test_current_settings_without_a_store_handshake_cannot_ship(self):
+        file = self.payload/'runtime/CRAZYFLASHER7MercenaryEmpire.Core.dll'
+        try:
+            file.write_bytes(self.legacy_pe)
+            result = self.run_gate()
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('save store protocol', result.stderr)
+        finally: file.write_bytes(self.pe)
+
+    def test_frozen_host_protocol_is_not_inferred_from_settings(self):
+        source = self.root/'launcher/src/Guardian/GameLaunchFlow.SettingsRecovery.cs'
+        try:
+            source.write_bytes(self.handshake.replace(b'Protocol = 1', b'Protocol = 2'))
+            result = self.run_gate()
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('save store protocol', result.stderr)
+        finally: source.write_bytes(self.handshake)
 
     def test_wrong_or_missing_capability_and_fingerprint_reject(self):
         file = self.payload/compat.OUTPUT

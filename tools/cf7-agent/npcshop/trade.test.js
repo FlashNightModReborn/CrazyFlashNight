@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const { SHOP, TradeAudit, pairsFor, checkDelivery } = require('./verify');
-const { parse, observe, validateSeed, assertSolOwner } = require('./session');
+const { parse, observe, validateSeed, assertSavedClone } = require('./session');
 const P = require('../../workbench-live-e2e/shop-shared/protocol');
 
 test('live writes require an agent seed and an explicit runtime', () => {
@@ -24,16 +24,16 @@ test('scope journey reserves its full fixture and checks internal names', () => 
     for (const name of ['十文字大剑','MP7']) assert.throws(() => validateSeed({0:[], inventory:{背包:[{name}]}}));
 });
 
-test('cleanup validates the embedded SOL slot, not only its filename', () => {
+test('restart requires a confirmed JSON clone, original slot and balance', () => {
     const slot = 'cf7_agent_npc_0123456789abcdef';
-    const bytes = Buffer.alloc(18 + slot.length);
-    bytes.write('TCSO',6);
-    bytes.writeUInt16BE(slot.length,16);
-    bytes.write(slot,18);
-    assertSolOwner(bytes,slot);
-    assert.throws(() => assertSolOwner(bytes,slot + 'a'));
-    assert.throws(() => assertSolOwner(bytes,'player'));
-    assert.throws(() => assertSolOwner(bytes.subarray(0,12),slot));
+    const result = {ok:true, exitedCleanly:true, slot, saveAndExitResult:{commitConfirmed:true},
+        saveSummary:{slot, gold:127}};
+    const saved = {slot, artifacts:[{kind:'json'}]};
+    assertSavedClone(result, saved, slot, 127);
+    assert.throws(() => assertSavedClone(result, saved, slot, 128));
+    assert.throws(() => assertSavedClone(result, {...saved,slot:'other'}, slot, 127));
+    assert.throws(() => assertSavedClone(result, {...saved,artifacts:[{kind:'sol'}]}, slot, 127));
+    assert.throws(() => assertSavedClone({...result,saveAndExitResult:{commitConfirmed:false}}, saved, slot, 127));
 });
 
 const header = (cmd, type, callId = cmd) => ({panel:'npcshop', panelInstanceId:'owner',

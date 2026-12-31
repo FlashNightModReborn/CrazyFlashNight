@@ -56,7 +56,14 @@ fs.appendFileSync(log, utf8.subarray(5));
 assert.deepEqual(tracker.poll().newLines, ['地图-测试空间']); checks++;
 fs.appendFileSync(log, 'last old-file receipt\n');
 fs.renameSync(log, log + '.1'); fs.writeFileSync(log, 'first new-file receipt\n');
-assert.deepEqual(tracker.poll().newLines, ['last old-file receipt', 'first new-file receipt']); checks++;
+const rotated = tracker.poll();
+assert.deepEqual(rotated.newLines, ['last old-file receipt', 'first new-file receipt']); checks++;
+const ids = [log + '.1', log].map(file => {
+  const stat = fs.statSync(file, { bigint: true });
+  return stat.dev + ':' + stat.ino + ':' + stat.birthtimeNs;
+});
+assert.notEqual(ids[0], ids[1]); checks++;
+assert.deepEqual(rotated.records.map(item => item.identity), ids); checks++;
 tracker.close();
 const missing = path.join(dir, 'created-after-start.log');
 const later = new LogTracker([missing]); fs.writeFileSync(missing, 'fresh event\n');
@@ -70,15 +77,25 @@ for (const field of ['runtimeMode', 'processPath', 'coreSha256', 'buildIdentity'
   assert.throws(() => validateCompletion({ ...completion, [field]: 'foreign' }, identity)); checks++;
 }
 assert.throws(() => validateCompletion({ ...completion, terminalReceipt: { terminal: true } }, identity)); checks++;
-const { startupMetadata } = require('./identity');
-fs.mkdirSync(path.join(dir, 'saves'));
-assert.equal(startupMetadata(dir), null); checks++;
-const marker = path.join(dir, 'saves/.launcher-version-marker.json');
-fs.writeFileSync(marker, JSON.stringify({ version: 1, writtenAt: '2026-10-19T00:00:00Z' }));
-assert.equal(startupMetadata(dir).version, 1); checks++;
-for (const body of [{ version: 2, writtenAt: '2026-10-19T00:00:00Z' },
-  { version: 1, writtenAt: 'bad date' }, { version: 1, writtenAt: '2026-10-19T00:00:00Z', playerData: {} }]) {
-  fs.writeFileSync(marker, JSON.stringify(body)); assert.throws(() => startupMetadata(dir)); checks++;
+const { saveInventory } = require('./identity');
+const slot = 'cf7_agent_scene_a';
+const base = path.join(dir, 'saves'), roles = path.join(base, 'slots-v1');
+fs.mkdirSync(roles, {recursive:true});
+assert.throws(() => saveInventory(dir, 'player')); checks++;
+const initial = saveInventory(dir, slot);
+for (const name of [slot+'.json', '.writer.lock', '.history/'+slot+'/one.json', '.legacy-originals/'+slot+'/one.bak']) {
+  const file=path.join(roles,name);
+  fs.mkdirSync(path.dirname(file),{recursive:true});
+  fs.writeFileSync(file,'owned');
+  assert.deepEqual(saveInventory(dir,slot),initial);checks++;
+}
+for (const name of ['.launcher-version-marker.json', slot+'.json', 'another.json',
+  'slots-v1/another.json', 'slots-v1/.history/another/one.json', 'slots-v1/'+slot+'.tombstone']) {
+  const file=path.join(base,name);
+  fs.mkdirSync(path.dirname(file),{recursive:true});
+  const before=saveInventory(dir,slot);
+  fs.writeFileSync(file,'changed');
+  assert.notDeepEqual(saveInventory(dir,slot),before);checks++;
 }
 const { validateNormalExit } = require('./identity');
 const normalExpected = { ...identity, guardianPid: 42 };

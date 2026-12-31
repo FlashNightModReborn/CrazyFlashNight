@@ -607,23 +607,6 @@ function rebindFirstCandidateEnvelope(bundle) {
   refreshEvidenceSha(bundle.productionBinding, "bindingSha256");
 }
 
-function refreshSafeExitEvidence(bundle) {
-  const first = bundle.hostLog.lifecycles.find((entry) => entry.label === "first");
-  const capturedAt = bundle.safeExitEvidence.disk.capturedAt;
-  const evidence = LauncherObservation.verifyArchiveSaveEvidence({
-    root: bundle.root,
-    slot: bundle.slot,
-    boundary: first.boundary,
-    snapshot: first.terminalSnapshot,
-    diskEvidence: bundle.safeExitEvidence.disk,
-    requiredOrder: ["sv1", "sv2", "archive"],
-  });
-  evidence.disk.capturedAt = capturedAt;
-  delete evidence.evidenceSha256;
-  evidence.evidenceSha256 = sha256Text(canonicalJson(evidence));
-  bundle.safeExitEvidence = evidence;
-}
-
 function runAdmissionSmoke() {
   const sent = [];
   const mux = new ProductionPanelRuntime.PanelRequestMux({
@@ -3370,9 +3353,8 @@ function runSelfTests() {
       const receiptIndex = records.findIndex((entry) => hostBody(entry.line).startsWith(
         "event=panel_exact_close_completed"));
       const receipt = records.splice(receiptIndex, 1)[0];
-      const archiveIndex = records.findIndex((entry) => hostBody(entry.line).startsWith(
-        "[ArchiveTask] Shadow saved:"));
-      records.splice(archiveIndex + 1, 0, receipt);
+      const confirmed = records.findIndex((entry) => entry.line.includes("[Router] SAFEEXIT accepted phase=save "));
+      records.splice(confirmed + 1, 0, receipt);
     });
   }, ["host_terminal_tail_invalid", "host_log_clock_regressed"]);
 
@@ -3882,15 +3864,15 @@ function runSelfTests() {
     bundle.cloneLifecycle.phases.afterRestart.set.artifacts[0].sha256 = "0".repeat(64);
   }, ["clone_phase_digest_mismatch", "artifact_set_digest_mismatch"]);
 
-  expectFailure("runtime persistence phases require both JSON and SOL", (bundle) => {
+  expectFailure("runtime persistence phases require the bound JSON", (bundle) => {
     const phase = bundle.cloneLifecycle.phases.afterRestart;
-    phase.set.artifacts = phase.set.artifacts.filter((entry) => entry.kind !== "sol");
+    phase.set.artifacts = phase.set.artifacts.filter((entry) => entry.kind !== "json");
     const setPayload = { schema: phase.set.schema, slot: phase.set.slot,
       appDataRoot: phase.set.appDataRoot, artifacts: phase.set.artifacts };
     phase.set.setSha256 = sha256Text(canonicalJson(setPayload));
     delete phase.evidenceSha256;
     phase.evidenceSha256 = sha256Text(canonicalJson(phase));
-  }, "clone_json_sol_set_incomplete");
+  }, "clone_json_set_invalid");
 
   expectFailure("open final residue port is rejected", (bundle) => {
     bundle.residue.final.ports[0].open = true;
@@ -3908,25 +3890,24 @@ function runSelfTests() {
     refreshEvidenceSha(bundle.runtime.restart.shutdownEvidence);
   }, ["launcher_response_failed", "authenticated_shutdown_failed", "launcher_task_failed"]);
 
-  expectFailure("archive path must remain the exact clone JSON", (bundle) => {
+  expectFailure("archive identity must remain the exact clone slot", (bundle) => {
     resealHost(bundle, "first", (records) => {
       const archive = records.find((entry) => hostBody(entry.line).startsWith(
-        "[ArchiveTask] Shadow saved:"));
-      archive.line = archive.line.replace("\\saves\\", "\\other\\");
+        "[ArchiveTask] Current JSON "));
+      archive.line = archive.line.replace(JSON.stringify(bundle.slot),
+        JSON.stringify(bundle.slot + "_different"));
     });
   }, ["archive_save_record_count_invalid", "safe_exit_boundary_invalid"]);
 
-  expectFailure("sv1 and sv2 cannot precede the authoritative commit response", (bundle) => {
+  expectFailure("SAFEEXIT acceptance cannot precede the authoritative commit response", (bundle) => {
     resealHost(bundle, "first", (records) => {
-      const markerIndex = records.findIndex((entry) => entry.line.includes("sv:1")
-        && entry.line.includes("sv:2"));
+      const markerIndex = records.findIndex((entry) => entry.line.includes("[Router] SAFEEXIT accepted phase=save "));
       const marker = records.splice(markerIndex, 1)[0];
       const commitResponseIndex = records.findIndex((entry) => entry.line.includes(
         "[XmlSocket:JSON] task=shop_response cmd=shopCheckoutCommit"));
       records.splice(commitResponseIndex, 0, marker);
     });
-    refreshSafeExitEvidence(bundle);
-  }, ["safe_exit_boundary_invalid", "host_log_clock_regressed"]);
+  }, ["host_terminal_tail_invalid", "host_log_clock_regressed"]);
 
   expectFailure("global timeline rejects a close request before final commit response", (bundle) => {
     const commitAt = hostRecordMoment(bundle, "first", (body) => body.includes(
@@ -3973,18 +3954,18 @@ function runSelfTests() {
     });
   }, "global_timeline_order_invalid");
 
-  expectFailure("global timeline requires SAFEEXIT provider start before sv1", (bundle) => {
-    const sv1At = hostRecordMoment(bundle, "first", (body) => body.includes("sv:1"));
+  expectFailure("global timeline requires SAFEEXIT provider start before the archive", (bundle) => {
+    const savedAt = hostRecordMoment(bundle, "first", (body) => body.startsWith("[ArchiveTask] Current JSON "));
     rewriteControlExchange(bundle, "safe_exit", ({ provider }) => {
-      provider.startedAt = new Date(sv1At + 1).toISOString();
+      provider.startedAt = new Date(savedAt + 1).toISOString();
       provider.operationEvents.find((entry) => entry.kind === "action_completed").occurredAt
-        = new Date(sv1At + 2).toISOString();
+        = new Date(savedAt + 2).toISOString();
     });
   }, "global_timeline_order_invalid");
 
   expectFailure("global timeline requires archive before SAFEEXIT provider completion", (bundle) => {
     const archiveAt = hostRecordMoment(bundle, "first", (body) => body.startsWith(
-      "[ArchiveTask] Shadow saved:"));
+      "[ArchiveTask] Current JSON "));
     let capturePath;
     let originalStat;
     rewriteControlExchange(bundle, "safe_exit", ({ provider }) => {

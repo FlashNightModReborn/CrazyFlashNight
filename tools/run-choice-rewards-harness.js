@@ -144,7 +144,7 @@ async function main() {
                             else { qa.offers=qa.offers.filter(o=>o.offerId!==message.payload.offerId);qa.stock=!qa.noOverflow;qa.revision++;response.data=qa.receipt; }
                         } else if (message.cmd === 'stashQuery') {
                             if (qa.mode === 'unknown') Object.assign(response,{success:false,error:'client_timeout',requiresReconcile:true});
-                            else { qa.offers=qa.offers.filter(o=>o.offerId!==qa.receipt.offerId);qa.stock=!qa.noOverflow;qa.revision++;response.data={state:'committed',result:qa.receipt}; }
+                            else { qa.offers=qa.offers.filter(o=>o.offerId!==qa.receipt.offerId);qa.stock=!qa.noOverflow;qa.revision++;response.data={success:true,state:'committed',result:qa.receipt}; }
                         } else throw new Error('unexpected fixture command '+message.cmd);
                         router.handleResponse(response);
                     }, message.cmd === 'stashChoices' ? qa.readDelay || 0 : 0);

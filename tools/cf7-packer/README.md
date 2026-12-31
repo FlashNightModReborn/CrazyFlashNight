@@ -103,6 +103,8 @@ Windows 构建机用系统 .NET Framework 编译 DailyWindow.cs。窗口只回�
 
 安装器阻止重复运行，并在检查和写入前检查游戏及终端进程。五步覆盖环境检查、安装包及原文件比对、备份写入、全量复核、启动器自检。大小和 SHA-256 相同的文件跳过写入，但仍须逐一核验。最终复核对大包最多并行读取四路，每个相对路径必须收到唯一的成功记录。写入与恢复串行执行。只替换需要更新的文件，只退役旧清单声明的 runtime 文件和符合命名合同的旧终端，保留用户存档、Agent 状态和个人配置。写入、复核或自检失败时按相反顺序撤回本次改动并校验恢复文件。看到回滚未完成或残留备份时，请保留日志和备份目录，先核对再重试。
 
+安装更新必须保护完整 `resources/saves/`，包括顶层旧输入与 `slots-v1/` 主档和隐藏目录。版本切换前保全旧端 SOL、设置日志和该目录。已经产生新进度的安装请按[存档恢复说明](../../launcher/docs/save-handoff-recovery.md)使用配套版本，禁止在原目录回滚到只认旧端的启动器继续写。
+
 玩家入口验收应在隔离副本里双击最终 ZIP 解压出的 BAT，分别走回车和 Y，检查误输入、取消、切换目标、进度、重复启动、退出、日志与存档保留。自动安装不能代替这条交互验收。
 
 注意：这份 zip 的顶层是 `resources/`，不能把日期文件夹直接塞进 `resources`；zip 由 .NET 写入，不要改用系统压缩或 `tar` 重打。`--verify-only` 与闭包审计只证明文件完整，不启动 Core，也不等于新建存档、转场、终端和插话已实机可玩；交付前仍需独立沙箱运行游戏。测试夹具必须使用短路径，例如 `E:\cf7-daily-tests`，避免 Windows 深路径导致 bootstrap 探针失败。`build-sfx.sh` 的 `.7z` 路线仍需构建机安装 7-Zip。
@@ -175,7 +177,7 @@ npm run audit:closure -- --payload ./output/2026-10-28
 | runtime-installer | 缺运行时时由 bootstrap 拉起的 Windows Desktop Runtime installer：`tools/dotnet-runtime/windowsdesktop-runtime-10.0.8-win-x64.exe` |
 | launcher-web | WebView2 overlay 前端整目录收（页面、`modules/`、`assets/`、`content/`、`generated/`、`icons/` 等全部运行时闭包）；新增页面 / 正文 / 子目录不再需要改白名单。仅排除 `dev/`、`mockups/`、`modules/**/dev/`、`modules/**/reference/`、各 minigame & cursor & fonts 的 README、`assets/**/_copy_bg.py` 开发脚本、`assets/**/report.json` 烘焙审计报告 |
 | runtime-fonts | 根 `fonts/` 整目录收（XML/XSD、许可证、README 与 `permanent/runtime/` 常驻字体）；仅排除 `temporary/**` 临时覆盖与缓存 |
-| launcher-data | Launcher 运行时数据整目录收（存档修复字典、存档 schema、`guidance-catalog.json`、`tutorial-journeys.json`、`scene-transition/`、`world-lighting/` 等）；仅排除运行时生成的 `dialogue-portraits/**`、`doll-portraits/**` 立绘缓存。新增启动期数据子目录无需改配置 |
+| launcher-data | Launcher 运行时数据整目录收（存档修复字典、`guidance-catalog.json`、`tutorial-journeys.json`、`scene-transition/`、`world-lighting/` 等）；仅排除运行时生成的 `dialogue-portraits/**`、`doll-portraits/**` 立绘缓存。新增启动期数据子目录无需改配置 |
 | launcher-agent-assets | 精确收编 Wings 运行时直接读取的 `launcher/agent-assets/lore/public-companion.v1.json`；schema 与 fixtures 仍留在开发/测试链 |
 | launcher-scripts | V8 运行时 bundle（搓招 `GameInput`、Tooltip bundle 与随包生成器等实际 dist JS） |
 | rapfi | 五子棋引擎与权重文件：5 个 Windows CPU 变体 + `*.bin` / `*.bin.lz4` 权重 + `config.toml` + `AUTHORS`（`tools/rapfi/`） |

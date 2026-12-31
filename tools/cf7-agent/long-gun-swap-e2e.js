@@ -27,7 +27,6 @@ async function waitFor(read, match, label, timeout = 8000) {
 
 async function run(seed, from, to) {
   const client = createMcpServer({projectRoot:path.resolve(__dirname, '../..')});
-  // Short SharedObject names keep the isolated slot name in the SOL filename.
   const slot = 'cf7_agent_sw_' + randomUUID().replace(/-/g, '').slice(0, 16);
   const report = {seed, slot, from:from.name, to:to.name, shots:[]};
   const call = async (name, params = {}) => {
@@ -109,7 +108,7 @@ async function run(seed, from, to) {
     try {
       if (started) {
         const exit = await call('session_save_and_exit', {timeoutMs:30000});
-        report.exited = exit.exitedCleanly === true && exit.saveAndExitResult?.shadowConfirmed === true;
+        report.exited = exit.exitedCleanly === true && exit.saveAndExitResult?.commitConfirmed === true;
         report.playerSaveIntegrity = exit.playerSaveIntegrity;
         assert.ok(report.exited && exit.playerSaveIntegrity?.ok, 'isolated save exit or protected save verification failed');
         await call('save_delete', {slot});

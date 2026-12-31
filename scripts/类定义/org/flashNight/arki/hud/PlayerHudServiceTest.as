@@ -24,10 +24,14 @@ class org.flashNight.arki.hud.PlayerHudServiceTest {
         testBuffVisualsCapability();
         testDrugTooltipProjection();
         // 药剂栏使用内存库存和存档替身，不经过设置握手。只在此项使用既有隔离夹具。
+        var hadSaveOwner:Boolean = Object.prototype.hasOwnProperty.call(_root, "存档系统");
+        var savedOwner:Object = _root.存档系统;
         var admission:Object = LegacySettingsAdmissionFixture.begin();
         try {
             testDrugUnequip();
         } finally {
+            if (hadSaveOwner) _root.存档系统 = savedOwner;
+            else delete _root.存档系统;
             LegacySettingsAdmissionFixture.end(admission);
         }
         testRealMovieClipGeneration();
@@ -474,6 +478,7 @@ class org.flashNight.arki.hud.PlayerHudServiceTest {
         var bag:Object = {vacancy:-1, items:[{name:"普通hp药剂",value:99},null]};
         bag.getFirstVacancy = function():Number { return this.vacancy; };
         var root:Object = {存档系统:save, 物品栏:{药剂栏:source, 背包:bag}, _saveExt:{}};
+        _root.存档系统 = save;
         root.getItemData = function(key:String):Object { return {use:"药剂"}; };
         check(DrugHudMutationService.unequip(root,0,item,3,true).error == "locked" && source.moves == 0, "locked icon does not write");
         check(DrugHudMutationService.unequip(root,0,{name:item.name,value:3},3,false).error == "stale_state", "same-name replacement is not the captured item");
@@ -486,9 +491,11 @@ class org.flashNight.arki.hud.PlayerHudServiceTest {
         var rejectingSave:Object = {};
         rejectingSave.addProperty("dirtyMark", function():Boolean { return false; }, function(value):Void {});
         root.存档系统 = rejectingSave;
+        _root.存档系统 = rejectingSave;
         check(DrugHudMutationService.unequip(root,0,item,3,false).error == "not_ready" && source.moves == 0,
             "unacknowledged dirty mark rejects before moving an item");
         root.存档系统 = save;
+        _root.存档系统 = save;
         var result:Object = DrugHudMutationService.unequip(root,0,item,3,false);
         check(result.success && source.moves == 1 && source.sawDirty, "dirty is set before the sole collection write");
         check(bag.items[1] === item && bag.items[0].value == 99, "first vacancy policy does not merge stacks");

@@ -28,13 +28,20 @@ namespace CF7Launcher.Tests.Guardian
             out string openedSlotKey,
             out string error)
         {
+            string token=null;
+            if (mode=="rebuild")
+            {
+                var archive=GetPrivateField<SaveResolutionContext>(flow,"_saveCtx")?.Archive;
+                try { token=archive?.PreviewJsonSlot(slotKey).Token; }
+                catch (Exception) { token="unavailable-slot"; }
+            }
             return flow.OpenCharacterCreate(
                 mode,
                 slotKey,
                 OpenRequestId,
                 out attemptId,
                 out openedSlotKey,
-                out error);
+                out error, saveToken:token);
         }
 
         private static bool SubmitCharacterCreate(
@@ -73,20 +80,17 @@ namespace CF7Launcher.Tests.Guardian
         }
 
         [Fact]
-        public void StartFreshGame_UsesEmptyOverrideWithoutDeletingShadowOrSol()
+        public void StartingFreshCannotReplaceAnOccupiedSlotOrTouchItsLegacySource()
         {
             using var harness = new Harness();
             const string slot = "slot_fresh";
-            harness.SeedShadow(slot, "旧角色", 8);
+            harness.SeedRole(slot, "旧角色", 8);
             string solPath = harness.CreateSolFile(slot);
             harness.PreparePrewarmAttempt("attempt-fresh");
 
             harness.Flow.StartFreshGame(slot, false, true);
-
-            SolResolveResult resolved = GetPrivateField<SolResolveResult>(
-                harness.Flow, "_resolvedSave");
-            Assert.NotNull(resolved);
-            Assert.Equal("empty", resolved.WireDecision);
+            Assert.Equal("旧角色", (string)harness.Store.Read(slot).BusinessData()["0"][0]);
+            Assert.Null(GetPrivateField<string>(harness.Flow,"_pendingSlot"));
             Assert.True(File.Exists(Path.Combine(
                 harness.Archive.SavesDir, slot + ".json")));
             Assert.True(File.Exists(solPath));
@@ -94,7 +98,7 @@ namespace CF7Launcher.Tests.Guardian
         [Fact]
         public async System.Threading.Tasks.Task RecoveryAwareCreateWaitsForAdmissionAndKeepsSynchronousLaunchContract()
         {
-            using var harness=new Harness();using var journal=harness.EnableSettingsRecovery();
+            using var harness=new Harness();harness.EnableSettingsRecovery();
             harness.PreparePrewarmAttempt("attempt-recovery-create");
             var result=await harness.Flow.OpenCharacterCreateWithRecoveryAsync("new",null,OpenRequestId);
             Assert.True(result.ok,result.error);Assert.Equal("attempt-recovery-create",result.attempt);
@@ -103,44 +107,75 @@ namespace CF7Launcher.Tests.Guardian
             Assert.Equal(result.slot,admission.Context.Slot);Assert.True(admission.Allowed);
         }
         [Fact]
-        public async System.Threading.Tasks.Task RecoveryCreateResetCancelsDroppedUiCallbackWithoutLaunchingLater()
+        public void RefusedPickerChoiceReleasesOnlyThatChoiceAndNeverStartsAPlayer()
         {
-            using var harness=new Harness();using var journal=harness.EnableSettingsRecovery();
-            harness.PreparePrewarmAttempt("attempt-cancelled-recovery");
+            using var harness = new Harness();
+            const string slot = "cf7_agent_changed";
+            var path = Path.Combine(harness.Archive.SavesDir, slot + ".json");
+            File.WriteAllText(path, "{");
+            var refused = new List<string>();
+            harness.Flow.StartGameFromBootstrap(slot, false, true, refused.Add);
+            Assert.Equal("save_recovery_required", Assert.Single(refused));
+            Assert.Equal("Idle", harness.Flow.CurrentState);
+            Assert.True(harness.Flow.AvailableForOfflineEdit);
+            Assert.Null(GetPrivateField<string>(harness.Flow,"_pendingSlot"));
+            Assert.Equal("{", File.ReadAllText(path));
+            harness.Flow.StartGameFromBootstrap("cf7_agent_absent", false, true, refused.Add);
+            Assert.Equal(2, refused.Count);
+            Assert.Empty(harness.As2);
+            Assert.Empty(harness.LastPlayed);
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async System.Threading.Tasks.Task RecoveryCreateResetCancelsDroppedUiCallbackWithoutLaunchingLater(bool prewarm)
+        {
+            using var harness=new Harness();harness.EnableSettingsRecovery();
+            if (prewarm) harness.PreparePrewarmAttempt("attempt-cancelled-recovery");
             Action queued=null;var dispatched=new System.Threading.Tasks.TaskCompletionSource<bool>(System.Threading.Tasks.TaskCreationOptions.RunContinuationsAsynchronously);
             harness.Flow.SettingsRecoveryUiDispatchForTests=action=> { queued=action;dispatched.TrySetResult(true); };
             var create=harness.Flow.OpenCharacterCreateWithRecoveryAsync("new",null,OpenRequestId);
             await dispatched.Task.WaitAsync(TimeSpan.FromSeconds(5));
-            harness.Flow.Reset(null,"owned-recovery-cancel");
+            Assert.False(harness.Flow.AvailableForOfflineEdit);
+            if (prewarm) harness.Flow.Reset(null,"owned-recovery-cancel");
+            else
+            {
+                Assert.Equal("Idle", harness.Flow.CurrentState);
+                CF7Launcher.Guardian.Handlers.LifecycleCommandHandler.HandleCancelLaunch(harness.Flow);
+                Assert.True(harness.Flow.AvailableForOfflineEdit);
+            }
             var result=await create.WaitAsync(TimeSpan.FromSeconds(5));
             Assert.False(result.ok);Assert.Equal("launch_cancelled",result.error);
             queued();Assert.Null(GetPrivateField<string>(harness.Flow,"_pendingSlot"));Assert.Empty(harness.As2);
         }
         [Fact]
-        public async System.Threading.Tasks.Task RecoveryCreateRefusesLiveContextBeforeColdReaderCanRetirePreparedJournal()
+        public async System.Threading.Tasks.Task RecoveryCreateRefusesLiveContextBeforeReadingSettings()
         {
-            using var harness=new Harness();using var journal=harness.EnableSettingsRecovery();
+            using var harness=new Harness();harness.EnableSettingsRecovery();
             const string slot="cf7_agent_live_settings";
-            var context=GetPrivateField<SaveResolutionContext>(harness.Flow,"_saveCtx").SettingsRecovery.Context(slot);
-            journal.Prepare(new SettingsWriteIntent(context,"owner","vm","op","base",7,new string('a',64)),"save.1");
             harness.SetState(GameLaunchFlow.State.Ready);
             var result=await harness.Flow.OpenCharacterCreateWithRecoveryAsync("rebuild",slot,OpenRequestId);
             Assert.False(result.ok);Assert.Equal("not_idle",result.error);
-            Assert.Equal("Prepared",(string)journal.Read(context.ContextId)["rootOperationState"]);
+            Assert.Empty(harness.As2);
         }
+
         [Fact]
-        public async System.Threading.Tasks.Task UnresolvedSettingsCannotRebuildOrLaunchLaterAfterRejection()
+        public async System.Threading.Tasks.Task FutureSettingsCannotRebuildOrLaunchLaterAfterRejection()
         {
-            using var harness=new Harness();using var journal=harness.EnableSettingsRecovery();
-            const string slot="cf7_agent_rebuild_unknown";harness.SeedShadow(slot,"original",8);
-            var context=GetPrivateField<SaveResolutionContext>(harness.Flow,"_saveCtx").SettingsRecovery.Context(slot);
-            var record=journal.Prepare(new SettingsWriteIntent(context,"owner","vm","op","base",7,new string('a',64)),"save.1");
-            journal.ChangeAttempt(context.ContextId,"op","save.1",(long)record["sequence"],r=>r["currentAttempt"]["dispatchPhase"]="Dispatching");
+            using var harness=new Harness();harness.EnableSettingsRecovery();
+            const string slot="cf7_agent_rebuild_unknown";
+            var image=TestSaveData.BuildSnapshot("original",8);
+            image["ext"]=new JObject { ["settingsReceipt"]=new JObject { ["schema"]=99 } };
+            string token = SettingsRecoveryGateTests.SeedPriorVersion(harness.Store, slot, image);
+            string file = Path.Combine(harness.Archive.SavesDir, slot + ".json");
+            var original = File.ReadAllBytes(file);
             harness.PreparePrewarmAttempt("attempt-blocked-create");
-            var result=await harness.Flow.OpenCharacterCreateWithRecoveryAsync("rebuild",slot,OpenRequestId);
-            Assert.False(result.ok);Assert.Equal("settings_operation_unresolved",result.error);
+            var result=await harness.Flow.OpenCharacterCreateWithRecoveryAsync("rebuild",slot,OpenRequestId,
+                token);
+            Assert.False(result.ok);
             Assert.Null(GetPrivateField<string>(harness.Flow,"_pendingSlot"));Assert.Empty(harness.As2);
-            Assert.True(File.Exists(Path.Combine(harness.Archive.SavesDir,slot+".json")));
+            Assert.Equal(original, File.ReadAllBytes(file));
         }
 
         [Fact]
@@ -217,9 +252,9 @@ namespace CF7Launcher.Tests.Guardian
                 harness.Flow,
                 "OnCharacterCreateDefinitiveTimeout",
                 attempt,
-                slotKey);
+                slotKey,createCallId);
             Assert.Equal("unknown", harness.LastStatePhase());
-            Assert.Null(GetPrivateField<Timer>(
+            Assert.NotNull(GetPrivateField<Timer>(
                 harness.Flow, "_characterCreateDefinitiveTimer"));
             Assert.Equal(createCallId, GetPrivateField<string>(
                 harness.Flow, "_characterCreateCallId"));
@@ -227,7 +262,9 @@ namespace CF7Launcher.Tests.Guardian
                 harness.Flow,
                 "OnCharacterCreateDefinitiveTimeout",
                 attempt,
-                slotKey);
+                slotKey,createCallId);
+            Assert.Equal(2,harness.As2.Count(x => (string)x["action"]=="characterCreateStatus"
+                && (string)x["callId"]==createCallId && x["draft"]==null));
             Assert.Single(harness.Web.Where(x =>
                 x.Value<string>("phase") == "unknown"
                 && x.Value<string>("error") == "definitive_response_timeout"));
@@ -242,10 +279,21 @@ namespace CF7Launcher.Tests.Guardian
                 "attempt-stale", slotKey, createCallId, "durable", true, true));
             Assert.Empty(harness.LastPlayed);
             Assert.False(harness.Flow.CharacterCreateEntryPending);
+            // A successful panel response without a Host commit can never start the tutorial.
+            var forged=BuildCreateResponse(attempt,slotKey,createCallId,"durable",true,true);
+            forged["saveId"]=new string('a',32);forged["commitId"]="unpublished";forged["rev"]=1;
+            harness.Send(forged);
+            Assert.False(harness.Flow.CharacterCreateEntryPending);
+            Assert.Equal("not_committed", harness.Publish(slotKey, "wrong-operation"));
+            Assert.False(harness.Flow.CharacterCreateEntryPending);
+            Assert.Equal("confirmed", harness.Publish(slotKey, createCallId));
+            // No VM round trip for publication. A tutorial autosave and a
+            // late or duplicate VM message must not swallow the scene gate.
+            Assert.Equal("confirmed", harness.Publish(slotKey, "tutorial", 1));
+            Assert.Equal(2, harness.Store.Read(slotKey).Rev);
             harness.Send(BuildCreateResponse(
                 attempt, slotKey, createCallId, "durable", true, true));
-            harness.Send(BuildCreateResponse(
-                attempt, slotKey, createCallId, "durable", true, true));
+            Assert.Single(harness.Web.Where(row => (string)row["phase"] == "durable"));
             Assert.Empty(harness.LastPlayed);
             Assert.Equal("durable", harness.LastStatePhase());
             Assert.True(harness.Flow.CharacterCreateEntryPending);
@@ -303,13 +351,7 @@ namespace CF7Launcher.Tests.Guardian
                 harness.As2.Where(x => x.Value<string>("action")
                     == "characterCreate"));
 
-            harness.Send(BuildCreateResponse(
-                attempt,
-                slotKey,
-                createRequest.Value<string>("callId"),
-                "durable",
-                true,
-                true));
+            Assert.Equal("confirmed", harness.Publish(slotKey, createRequest.Value<string>("callId")));
             Assert.Empty(harness.LastPlayed);
 
             Assert.False(harness.Archive.SlotCatalog.ReadAll().ContainsKey(slotKey));
@@ -328,7 +370,7 @@ namespace CF7Launcher.Tests.Guardian
             using var harness = new Harness();
             const string attempt = "attempt-rebuild-display-follow";
             const string slot = "slot_rebuild_display_follow";
-            harness.SeedShadow(slot, "旧角色", 8);
+            harness.SeedRole(slot, "旧角色", 8);
             string normalized;
             string error;
             Assert.True(harness.Archive.SlotCatalog.TrySetDisplayName(
@@ -363,21 +405,16 @@ namespace CF7Launcher.Tests.Guardian
                 harness.As2.Where(x => x.Value<string>("action")
                     == "characterCreate"));
 
-            harness.Send(BuildCreateResponse(
-                attempt,
-                slot,
-                createRequest.Value<string>("callId"),
-                "durable",
-                true,
-                true));
+            string priorId=harness.Store.Read(slot).SaveId;
+            Assert.Equal("旧角色",(string)harness.Store.Read(slot).BusinessData()["0"][0]);
+            Assert.Equal("confirmed", harness.Publish(slot, createRequest.Value<string>("callId")));
 
             Assert.False(harness.Archive.SlotCatalog.ReadAll().ContainsKey(slot));
-            JObject backup;
-            Assert.True(harness.Archive.RebuildBackups.TryReadLatest(
-                slot,
-                out backup,
-                out error), error);
-            Assert.Equal("旧自定义名", backup.Value<string>("displayName"));
+            var current=harness.Store.Read(slot);
+            Assert.NotEqual(priorId,current.SaveId);
+            Assert.Equal(1,current.Rev);
+            Assert.Contains(harness.Archive.ListJsonHistory(current),old=>old.SaveId==priorId
+                && (string)old.BusinessData()["0"][0]=="旧角色");
             Assert.Empty(harness.LastPlayed);
         }
 
@@ -500,57 +537,38 @@ namespace CF7Launcher.Tests.Guardian
         }
 
         [Fact]
-        public void Rebuild_BackupFailureLeavesShadowAndNeverPushesCreate()
+        public async System.Threading.Tasks.Task Rebuild_InspectsReviewedRoleThenOpensAnEmptyDraft()
         {
-            using var harness = new Harness();
-            const string attempt = "attempt-rebuild";
-            const string slot = "slot_rebuild";
-            harness.SeedShadow(slot, "旧角色", 9);
-            string shadowPath = Path.Combine(
-                harness.Archive.SavesDir, slot + ".json");
-            string before = File.ReadAllText(shadowPath);
-            harness.PreparePrewarmAttempt(attempt);
-
-            string openedAttempt;
-            string openedSlot;
-            string error;
-            Assert.True(OpenCharacterCreate(harness.Flow,
-                "rebuild", slot, out openedAttempt, out openedSlot, out error), error);
-            Assert.Equal(attempt, openedAttempt);
-            Assert.Equal(slot, openedSlot);
-            SolResolveResult resolved = GetPrivateField<SolResolveResult>(
-                harness.Flow, "_resolvedSave");
-            Assert.Equal("empty", resolved.WireDecision);
-
-            harness.SetState(GameLaunchFlow.State.WaitingGameReady);
-            harness.SendBootstrap("bootstrap_ready", attempt);
-            harness.SendBootstrap("bootstrap_reveal_ready", attempt);
-            JObject snapshotRequest = Assert.Single(
-                harness.As2.Where(x => x.Value<string>("action")
-                    == "characterCreationSnapshot"));
-            harness.Send(BuildSnapshotResponse(
-                attempt,
-                slot,
-                snapshotRequest.Value<string>("callId")));
-            File.WriteAllText(
-                Path.Combine(
-                    harness.Archive.SavesDir,
-                    RebuildBackupStore.DirectoryName),
-                "blocks-directory-creation");
-
-            Assert.False(SubmitCharacterCreate(harness.Flow,
-                attempt, slot, "重建槽", BuildDraft(), out error));
-            Assert.StartsWith("backup_failed:", error, StringComparison.Ordinal);
-            Assert.True(File.Exists(shadowPath));
-            Assert.Equal(before, File.ReadAllText(shadowPath));
-            Assert.False(File.Exists(Path.Combine(
-                harness.Archive.SavesDir, slot + ".tombstone")));
-            Assert.Empty(harness.As2.Where(x => x.Value<string>("action")
-                == "characterCreate"));
+            using var h=new Harness(); h.EnableSettingsRecovery();
+            const string slot="cf7_agent_rebuild_known";
+            h.SeedRole(slot,"旧角色",9);
+            var old=h.Store.Read(slot);
+            h.PreparePrewarmAttempt("attempt-rebuild-reviewed");
+            var result=await h.Flow.OpenCharacterCreateWithRecoveryAsync("rebuild",slot,OpenRequestId,old.Digest);
+            Assert.True(result.ok,result.error);
+            var admission=GetPrivateField<SettingsRecoveryAdmission>(h.Flow,"_settingsAdmission");
+            Assert.True(admission.Allowed);
+            Assert.Equal(slot,admission.Context.Slot);
+            Assert.Equal("empty",(string)h.Flow.BuildAgentSaveStatus()["decision"]);
+            Assert.Equal(old,h.Store.Read(slot));
         }
 
         [Fact]
-        public void Rebuild_MalformedDiscoveredShadowFailsBeforeLaunchOrMutation()
+        public void Rebuild_AdmissionDoesNotReplaceTheCharacterWhenDraftIsCancelled()
+        {
+            using var h=new Harness();
+            const string slot="slot_rebuild_old";
+            h.SeedRole(slot,"旧角色",9);
+            var old=h.Store.Read(slot);
+            h.PreparePrewarmAttempt("attempt-cancel");
+            Assert.True(OpenCharacterCreate(h.Flow,"rebuild",slot,out _,out _,out var error),error);
+            Assert.Equal(old,h.Store.Read(slot));
+            h.Flow.Reset(null,"cancel_draft");
+            Assert.Equal(old,h.Store.Read(slot));
+            Assert.Empty(h.Archive.ListJsonHistory(old));
+        }
+        [Fact]
+        public void Rebuild_MalformedRoleFileFailsBeforeLaunchOrMutation()
         {
             using var harness = new Harness();
             const string slot = "slot_corrupt";
@@ -573,116 +591,83 @@ namespace CF7Launcher.Tests.Guardian
         }
 
         [Fact]
-        public void Rebuild_TombstoneOnly_IsAdmittedWithoutInventingOldBackup()
+        public void Rebuild_RemovedSlotIsNotImplicitlyResurrected()
         {
-            using var harness = new Harness();
-            const string attempt = "attempt-tombstone-only";
-            const string slot = "slot_tombstone_only";
-            string tombstonePath = harness.CreateTombstone(slot);
-            harness.PreparePrewarmAttempt(attempt);
-
-            string openedAttempt;
-            string openedSlot;
-            string error;
-            Assert.True(OpenCharacterCreate(harness.Flow,
-                "rebuild", slot, out openedAttempt, out openedSlot, out error), error);
-            Assert.True(File.Exists(tombstonePath));
-            harness.SetState(GameLaunchFlow.State.WaitingGameReady);
-            harness.SendBootstrap("bootstrap_ready", attempt);
-            harness.SendBootstrap("bootstrap_reveal_ready", attempt);
-            JObject snapshotRequest = Assert.Single(
-                harness.As2.Where(x => x.Value<string>("action")
-                    == "characterCreationSnapshot"));
-            harness.Send(BuildSnapshotResponse(
-                attempt,
-                slot,
-                snapshotRequest.Value<string>("callId")));
-
-            Assert.True(SubmitCharacterCreate(harness.Flow,
-                attempt, slot, "重建已删除槽", BuildDraft(), out error), error);
-
-            Assert.True(File.Exists(tombstonePath));
-            Assert.False(File.Exists(
-                harness.Archive.RebuildBackups.GetBackupPath(slot)));
-            var create = Assert.Single(harness.As2, x => x.Value<string>("action") == "characterCreate");
-            string callId = create.Value<string>("callId");
-            harness.Send(BuildCreateResponse(attempt, slot, "older-call", "durable", true, true));
-            var negative = BuildCreateResponse(attempt, slot, callId, "durable", true, true);
-            negative["durable"] = false;
-            harness.Send(negative);
-            harness.Send(BuildCreateResponse(attempt, slot, callId, "durable", true, false));
-            Assert.Null(JObject.Parse(File.ReadAllText(tombstonePath))["confirmedCharacter"]);
-            harness.Send(BuildCreateResponse(attempt, slot, callId, "durable", true, true));
-            Assert.Equal("新角色", (string)JObject.Parse(File.ReadAllText(tombstonePath))["confirmedCharacter"]);
+            using var h=new Harness();
+            const string slot="slot_rebuild_deleted";
+            h.SeedRole(slot,"旧角色",9);
+            h.Archive.DeleteJsonSlot(h.Store.Read(slot));
+            h.PreparePrewarmAttempt("attempt-deleted");
+            Assert.False(OpenCharacterCreate(h.Flow,"rebuild",slot,out _,out _,out _));
+            Assert.Empty(h.As2);
+            Assert.True(h.Store.Read(slot, includeDeleted:true).Deleted);
+            Assert.Throws<InvalidDataException>(() => h.Store.Read(slot));
         }
 
         [Fact]
-        public void Rebuild_TombstonedValidShadow_IsBackedUpBeforeReset()
+        public async System.Threading.Tasks.Task Rebuild_ExplicitlyReviewedDeletionOnlyOpensANewDraft()
         {
-            using var harness = new Harness();
-            const string attempt = "attempt-tombstone-shadow";
-            const string slot = "slot_tombstone_shadow";
-            harness.SeedShadow(slot, "旧角色", 13);
-            string shadowPath = Path.Combine(
-                harness.Archive.SavesDir,
-                slot + ".json");
-            string tombstonePath = harness.CreateTombstone(slot);
-            harness.PreparePrewarmAttempt(attempt);
-
-            string openedAttempt;
-            string openedSlot;
-            string error;
-            Assert.True(OpenCharacterCreate(harness.Flow,
-                "rebuild", slot, out openedAttempt, out openedSlot, out error), error);
-            Assert.True(File.Exists(shadowPath));
-            Assert.True(File.Exists(tombstonePath));
-            harness.SetState(GameLaunchFlow.State.WaitingGameReady);
-            harness.SendBootstrap("bootstrap_ready", attempt);
-            harness.SendBootstrap("bootstrap_reveal_ready", attempt);
-            JObject snapshotRequest = Assert.Single(
-                harness.As2.Where(x => x.Value<string>("action")
-                    == "characterCreationSnapshot"));
-            harness.Send(BuildSnapshotResponse(
-                attempt,
-                slot,
-                snapshotRequest.Value<string>("callId")));
-
-            Assert.True(SubmitCharacterCreate(harness.Flow,
-                attempt, slot, "重建不一致槽", BuildDraft(), out error), error);
-
-            JObject backup;
-            Assert.True(harness.Archive.RebuildBackups.TryReadLatest(
-                slot,
-                out backup,
-                out error), error);
-            Assert.Equal("旧角色", backup["snapshot"]["0"][0].Value<string>());
-            Assert.Equal("json_shadow_tombstoned", backup.Value<string>("source"));
-            Assert.False(File.Exists(shadowPath));
-            Assert.True(File.Exists(tombstonePath));
+            using var h=new Harness(); h.EnableSettingsRecovery();
+            const string slot="cf7_agent_rebuild_deleted";
+            h.SeedRole(slot,"旧角色",9);
+            h.Archive.DeleteJsonSlot(h.Store.Read(slot));
+            var deleted=h.Store.Read(slot,includeDeleted:true);
+            h.PreparePrewarmAttempt("attempt-deleted-reviewed");
+            var result=await h.Flow.OpenCharacterCreateWithRecoveryAsync("rebuild",slot,OpenRequestId,deleted.Digest);
+            Assert.True(result.ok,result.error);
+            Assert.Equal("empty",(string)h.Flow.BuildAgentSaveStatus()["decision"]);
+            Assert.Equal(deleted,h.Store.Read(slot,includeDeleted:true));
+            Assert.Throws<InvalidDataException>(() => h.Store.Read(slot));
         }
 
         [Fact]
-        public void Rebuild_TombstonedMalformedShadow_FailsWithoutMutation()
+        public void Rebuild_StaleListTokenPreservesTheNewerCharacter()
         {
-            using var harness = new Harness();
-            const string slot = "slot_tombstone_malformed";
-            string shadowPath = Path.Combine(
-                harness.Archive.SavesDir,
-                slot + ".json");
-            File.WriteAllText(shadowPath, "{malformed");
-            string tombstonePath = harness.CreateTombstone(slot);
-            harness.PreparePrewarmAttempt("attempt-tombstone-malformed");
+            using var h=new Harness();
+            const string slot="cf7_agent_rebuild_newer";
+            h.SeedRole(slot,"旧角色",9);
+            var shown=h.Archive.PreviewJsonSlot(slot);
+            var next=TestSaveData.BuildSnapshot("新进度",10).ToString(Formatting.None);
+            var request=new JsonSaveRequest(slot,shown.Current.SaveId,shown.Current.Rev,"qa.next","manual","qa",1,"",next);
+            Assert.Equal("confirmed",h.Store.Commit(request,()=>true).Status);
+            h.PreparePrewarmAttempt("attempt-rebuild-newer");
+            Assert.False(h.Flow.OpenCharacterCreate("rebuild",slot,OpenRequestId,out _,out _,out _,saveToken:shown.Token));
+            Assert.Equal("新进度",(string)h.Store.Read(slot).BusinessData()["0"][0]);
+            Assert.Empty(h.As2);
+        }
 
-            string attemptId;
-            string openedSlot;
-            string error;
-            Assert.False(OpenCharacterCreate(harness.Flow,
-                "rebuild", slot, out attemptId, out openedSlot, out error));
-
-            Assert.Equal("rebuild_snapshot_unverifiable", error);
-            Assert.True(File.Exists(shadowPath));
-            Assert.True(File.Exists(tombstonePath));
-            Assert.Empty(harness.As2);
+        [Fact]
+        public void CreateFlow_LateDenialReleasesOnlyAnUnpublishedDraft()
+        {
+            using var h=new Harness();
+            const string attempt="attempt-denied";
+            h.PreparePrewarmAttempt(attempt);
+            Assert.True(OpenCharacterCreate(h.Flow,"new",null,out _,out string slot,out string error),error);
+            h.SetState(GameLaunchFlow.State.WaitingGameReady);
+            h.SendBootstrap("bootstrap_ready",attempt);
+            h.SendBootstrap("bootstrap_reveal_ready",attempt);
+            var read=h.As2.Single(x=>(string)x["action"]=="characterCreationSnapshot");
+            h.Send(BuildSnapshotResponse(attempt,slot,(string)read["callId"]));
+            var draft=BuildDraft();
+            Assert.True(SubmitCharacterCreate(h.Flow,attempt,slot,"新角色",draft,out error),error);
+            var id=(string)h.As2.Last()["callId"];
+            h.Archive.BindJsonSlot(slot,1);
+            InvokePrivate(h.Flow,"OnCharacterCreateDefinitiveTimeout",attempt,slot,id);
+            Assert.Equal("unknown",h.LastStatePhase());
+            var denied=BuildCreateResponse(attempt,slot,id,"rejected",false,false);
+            denied["retryable"]=true; denied["error"]="save_failed";
+            h.Send(denied);
+            Assert.Equal("rejected",h.LastStatePhase());
+            Assert.True((bool)h.Web.Last()["unpublished"]);
+            Assert.Equal(id,(string)h.Web.Last()["submissionId"]);
+            Assert.Null(GetPrivateField<Timer>(h.Flow,"_characterCreateDefinitiveTimer"));
+            Assert.True(SubmitCharacterCreate(h.Flow,attempt,slot,"新角色",draft,out error),error);
+            var retry=(string)h.As2.Last()["callId"];
+            Assert.NotEqual(id,retry);
+            h.Send(denied);
+            InvokePrivate(h.Flow,"OnCharacterCreateDefinitiveTimeout",attempt,slot,id);
+            Assert.Equal("submitting",h.LastStatePhase());
+            Assert.Equal(retry,GetPrivateField<string>(h.Flow,"_characterCreateCallId"));
         }
 
         [Fact]
@@ -704,51 +689,6 @@ namespace CF7Launcher.Tests.Guardian
             Assert.Null(attemptId);
             Assert.Empty(harness.As2);
             Assert.Empty(harness.Web);
-        }
-
-        [Fact]
-        public void Rebuild_ResetFailureKeepsShadowAndNeverPushesCreate()
-        {
-            using var harness = new Harness();
-            const string attempt = "attempt-reset-failure";
-            const string slot = "slot_reset_failure";
-            harness.SeedShadow(slot, "旧角色", 11);
-            string shadowPath = Path.Combine(
-                harness.Archive.SavesDir, slot + ".json");
-            harness.PreparePrewarmAttempt(attempt);
-
-            string openedAttempt;
-            string openedSlot;
-            string error;
-            Assert.True(OpenCharacterCreate(harness.Flow,
-                "rebuild", slot, out openedAttempt, out openedSlot, out error), error);
-            harness.SetState(GameLaunchFlow.State.WaitingGameReady);
-            harness.SendBootstrap("bootstrap_ready", attempt);
-            harness.SendBootstrap("bootstrap_reveal_ready", attempt);
-            JObject snapshotRequest = Assert.Single(
-                harness.As2.Where(x => x.Value<string>("action")
-                    == "characterCreationSnapshot"));
-            harness.Send(BuildSnapshotResponse(
-                attempt,
-                slot,
-                snapshotRequest.Value<string>("callId")));
-
-            using (new FileStream(
-                shadowPath,
-                FileMode.Open,
-                FileAccess.Read,
-                FileShare.None))
-            {
-                Assert.False(SubmitCharacterCreate(harness.Flow,
-                    attempt, slot, "重建槽位", BuildDraft(), out error));
-            }
-
-            Assert.StartsWith("reset_failed:IOException", error, StringComparison.Ordinal);
-            Assert.True(File.Exists(shadowPath));
-            Assert.False(harness.Archive.IsTombstoned(slot));
-            Assert.True(File.Exists(harness.Archive.RebuildBackups.GetBackupPath(slot)));
-            Assert.Empty(harness.As2.Where(x => x.Value<string>("action")
-                == "characterCreate"));
         }
 
         [Fact]
@@ -810,13 +750,7 @@ namespace CF7Launcher.Tests.Guardian
             JObject createRequest = Assert.Single(
                 harness.As2.Where(x => x.Value<string>("action")
                     == "characterCreate"));
-            harness.Send(BuildCreateResponse(
-                attempt,
-                slotKey,
-                createRequest.Value<string>("callId"),
-                "durable",
-                true,
-                true));
+            Assert.Equal("confirmed", harness.Publish(slotKey, createRequest.Value<string>("callId")));
 
             Assert.Null(GetPrivateField<Timer>(
                 harness.Flow, "_frontdoorSceneWatchdog"));
@@ -963,7 +897,7 @@ namespace CF7Launcher.Tests.Guardian
             using var harness = new Harness();
             const string attempt = "attempt-title-required";
             const string slot = "slot_title_required";
-            harness.SeedShadow(slot, "标题门测试", 3);
+            harness.SeedRole(slot, "标题门测试", 3);
             harness.PreparePrewarmAttempt(attempt);
 
             harness.Flow.StartGameFromBootstrap(slot, false, false);
@@ -1009,6 +943,13 @@ namespace CF7Launcher.Tests.Guardian
             string createCallId = createRequest.Value<string>("callId");
 
             InvokePrivate(harness.Flow, "TransitionToError", "forced_test_error");
+            var stopped = Assert.Single(harness.Web.Where(x => (string)x["phase"] == "interrupted"));
+            Assert.Equal(OpenRequestId, (string)stopped["openRequestId"]);
+            Assert.Equal(attempt, (string)stopped["attemptId"]);
+            Assert.Equal(slotKey, (string)stopped["slotKey"]);
+            Assert.Equal(createCallId, (string)stopped["submissionId"]);
+            Assert.False((bool)stopped["retryable"]);
+            Assert.Null(stopped["unpublished"]);
             int webCountAtError = harness.Web.Count;
             harness.Send(BuildCreateResponse(
                 attempt, slotKey, createCallId, "durable", true, true));
@@ -1058,8 +999,10 @@ namespace CF7Launcher.Tests.Guardian
             Assert.Equal(GameLaunchFlow.State.Error.ToString(), harness.Flow.CurrentState);
         }
 
-        [Fact]
-        public void DurableCreate_ArmsSceneDeadlineAndTimesOutFailClosed()
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void DurableCreate_RecoversUntilActualReveal(bool sceneReceived)
         {
             using var harness = new Harness();
             const string attempt = "attempt-durable-scene-timeout";
@@ -1083,20 +1026,20 @@ namespace CF7Launcher.Tests.Guardian
             JObject createRequest = Assert.Single(
                 harness.As2.Where(x => x.Value<string>("action")
                     == "characterCreate"));
-            harness.Send(BuildCreateResponse(
-                attempt,
-                slotKey,
-                createRequest.Value<string>("callId"),
-                "durable",
-                true,
-                true));
+            Assert.Equal("confirmed", harness.Publish(slotKey, createRequest.Value<string>("callId")));
             Assert.NotNull(GetPrivateField<Timer>(
                 harness.Flow, "_frontdoorSceneWatchdog"));
 
-            InvokePrivate(
-                harness.Flow,
-                "OnFrontdoorSceneWatchdogFired",
-                attempt);
+            if (sceneReceived)
+            {
+                SetPrivateField(harness.Flow, "_revealWaitingJs", true);
+                harness.Flow.ObserveUiData(new UiDataPacket("s:1|ga:" + attempt));
+                Assert.False(harness.Flow.RevealPerformed);
+                Assert.Equal("durable", harness.LastStatePhase());
+                InvokePrivate(harness.Flow, "TransitionToError", "flash_exited_pre_reveal");
+                harness.Flow.ObserveUiData(new UiDataPacket("s:1|ga:" + attempt));
+            }
+            else InvokePrivate(harness.Flow, "OnFrontdoorSceneWatchdogFired", attempt);
 
             Assert.Equal(GameLaunchFlow.State.Error.ToString(), harness.Flow.CurrentState);
             Assert.False(harness.Flow.RevealPerformed);
@@ -1106,9 +1049,10 @@ namespace CF7Launcher.Tests.Guardian
             JObject sceneError = Assert.Single(
                 harness.Web.Where(x => x.Value<string>("phase")
                     == "durable_scene_error"));
-            Assert.Equal("timeout", sceneError.Value<string>("error"));
+            Assert.Equal(sceneReceived ? "load" : "timeout", sceneError.Value<string>("error"));
             Assert.Equal(OpenRequestId, sceneError.Value<string>("openRequestId"));
-            Assert.Empty(harness.LastPlayed);
+            if (sceneReceived) Assert.Equal(new[] { slotKey }, harness.LastPlayed);
+            else Assert.Empty(harness.LastPlayed);
         }
 
         [Fact]
@@ -1139,8 +1083,7 @@ namespace CF7Launcher.Tests.Guardian
                 harness.As2.Where(x => x.Value<string>("action")
                     == "characterCreate"));
             string createCallId = createRequest.Value<string>("callId");
-            harness.Send(BuildCreateResponse(
-                attempt, slotKey, createCallId, "durable", true, true));
+            Assert.Equal("confirmed", harness.Publish(slotKey, createCallId));
 
             JObject rejected = BuildCreateResponse(
                 attempt, slotKey, createCallId, "rejected", false, false);
@@ -1169,13 +1112,21 @@ namespace CF7Launcher.Tests.Guardian
             using var harness = new Harness();
             const string attempt = "attempt-load";
             const string slot = "slot_load";
-            harness.SeedShadow(slot, "读取角色", 12);
+            harness.SeedRole(slot, "读取角色", 12);
             harness.PreparePrewarmAttempt(attempt);
 
             harness.Flow.StartGameFromBootstrap(slot, false, true);
-            SolResolveResult resolved = GetPrivateField<SolResolveResult>(
-                harness.Flow, "_resolvedSave");
-            Assert.Equal("snapshot", resolved.WireDecision);
+            var status = harness.Flow.BuildAgentSaveStatus();
+            Assert.Equal("snapshot", (string)status["decision"]);
+            Assert.Equal("json", (string)status["source"]);
+            var loaded = GetPrivateField<JsonSaveSnapshot>(harness.Flow, "_admittedSnapshot");
+            Assert.Equal(slot, loaded.Slot);
+            var admitted = Assert.IsType<JObject>(status["admitted"]);
+            Assert.Equal(4, admitted.Count);
+            Assert.Equal(loaded.SaveId, (string)admitted["saveId"]);
+            Assert.Equal(loaded.Rev, (long)admitted["rev"]);
+            Assert.Equal(loaded.Request.CommitId, (string)admitted["commitId"]);
+            Assert.Equal(loaded.Digest, (string)admitted["digest"]);
             Assert.Empty(harness.LastPlayed);
 
             harness.SetState(GameLaunchFlow.State.WaitingGameReady);
@@ -1221,7 +1172,7 @@ namespace CF7Launcher.Tests.Guardian
             using var harness = new Harness();
             const string attempt = "attempt-pending-load";
             const string slot = "slot_pending_load";
-            harness.SeedShadow(slot, "待入场角色", 12);
+            harness.SeedRole(slot, "待入场角色", 12);
             harness.PreparePrewarmAttempt(attempt);
             harness.Flow.StartGameFromBootstrap(slot, false, true);
             harness.SetState(GameLaunchFlow.State.Embedding);
@@ -1259,7 +1210,7 @@ namespace CF7Launcher.Tests.Guardian
             using var harness = new Harness();
             const string attempt = "attempt-early-scene";
             const string slot = "slot_early_scene";
-            harness.SeedShadow(slot, "待加载角色", 12);
+            harness.SeedRole(slot, "待加载角色", 12);
             harness.PreparePrewarmAttempt(attempt);
             harness.Flow.StartGameFromBootstrap(slot, false, true);
             harness.SetState(GameLaunchFlow.State.Embedding);
@@ -1290,7 +1241,7 @@ namespace CF7Launcher.Tests.Guardian
             const string prior = "attempt-old-load";
             const string current = "attempt-next-load";
             const string slot = "slot_retired_load";
-            harness.SeedShadow(slot, "隔离角色", 12);
+            harness.SeedRole(slot, "隔离角色", 12);
             harness.PreparePrewarmAttempt(prior);
             harness.Flow.StartGameFromBootstrap(slot, false, true);
             harness.SetState(GameLaunchFlow.State.Embedding);
@@ -1319,7 +1270,7 @@ namespace CF7Launcher.Tests.Guardian
             using var harness = new Harness();
             const string attempt = "attempt-load-timeout";
             const string slot = "slot_load_timeout";
-            harness.SeedShadow(slot, "读取超时", 12);
+            harness.SeedRole(slot, "读取超时", 12);
             harness.PreparePrewarmAttempt(attempt);
 
             harness.Flow.StartGameFromBootstrap(slot, false, true);
@@ -1356,7 +1307,7 @@ namespace CF7Launcher.Tests.Guardian
             using var harness = new Harness();
             const string attempt = "current";
             const string slot = "slot_failure";
-            harness.SeedShadow(slot, "场景失败", 12);
+            harness.SeedRole(slot, "场景失败", 12);
             harness.PreparePrewarmAttempt(attempt);
             harness.Flow.StartGameFromBootstrap(slot, false, true);
             harness.SetState(GameLaunchFlow.State.WaitingGameReady);
@@ -1384,7 +1335,7 @@ namespace CF7Launcher.Tests.Guardian
             using var harness = new Harness();
             const string attempt = "completed";
             const string slot = "slot_completed";
-            harness.SeedShadow(slot, "已进入", 12);
+            harness.SeedRole(slot, "已进入", 12);
             harness.PreparePrewarmAttempt(attempt);
             harness.Flow.StartGameFromBootstrap(slot, false, true);
             harness.SetState(GameLaunchFlow.State.WaitingGameReady);
@@ -1403,7 +1354,7 @@ namespace CF7Launcher.Tests.Guardian
             using var harness = new Harness();
             const string attempt = "attempt-reset-watchdog";
             const string slot = "slot_reset_watchdog";
-            harness.SeedShadow(slot, "重置测试", 12);
+            harness.SeedRole(slot, "重置测试", 12);
             harness.PreparePrewarmAttempt(attempt);
 
             harness.Flow.StartGameFromBootstrap(slot, false, true);
@@ -1531,7 +1482,7 @@ namespace CF7Launcher.Tests.Guardian
             string callId,
             string phase,
             bool success,
-            bool localFlush)
+            bool durable)
         {
             return new JObject
             {
@@ -1541,7 +1492,7 @@ namespace CF7Launcher.Tests.Guardian
                 ["operation"] = "create",
                 ["phase"] = phase,
                 ["success"] = success,
-                ["localFlush"] = localFlush,
+                ["durable"] = durable,
                 ["attemptId"] = attemptId,
                 ["slotKey"] = slotKey
             };
@@ -1613,19 +1564,10 @@ namespace CF7Launcher.Tests.Guardian
                 _swfPath = Path.Combine(_root, "game", "main.swf");
                 Directory.CreateDirectory(Path.GetDirectoryName(_swfPath));
 
-                Archive = new ArchiveTask(_root);
+                Store = new JsonSaveStore(Path.Combine(_root,"saves"));
+                Archive = new ArchiveTask(Store);
                 var locator = new SolFileLocator(_shareRoot);
-                var resolver = new SolResolver(
-                    locator,
-                    Archive,
-                    new NativeSolParser(),
-                    Archive);
-                var saveContext = new SaveResolutionContext(
-                    locator,
-                    resolver,
-                    Archive,
-                    _swfPath,
-                    _root);
+                var saveContext = new SaveResolutionContext(locator, Archive, _swfPath, _root);
 
                 _router = new MessageRouter();
                 _server = new XmlSocketServer(
@@ -1657,14 +1599,12 @@ namespace CF7Launcher.Tests.Guardian
             }
 
             internal ArchiveTask Archive { get; }
-            internal SettingsWriteJournal EnableSettingsRecovery()
+            internal JsonSaveStore Store { get; }
+            internal void EnableSettingsRecovery()
             {
-                var journal=new SettingsWriteJournal(Path.Combine(_root,"owned-settings-journal"));
                 var saves=GetPrivateField<SaveResolutionContext>(Flow,"_saveCtx");
-                saves.SettingsRecovery=new SettingsRecoveryGate(journal,new SettingsRawSolReader(new SolFileLocator(_shareRoot),
-                    new NativeSolParser(),Path.Combine(_root,"raw-settings")),_root,_swfPath);
+                saves.SettingsRecovery=new SettingsRecoveryGate(Store,_root,_swfPath);
                 Flow.SettingsRecoveryUiDispatchForTests=action=>action();
-                return journal;
             }
             internal GameLaunchFlow Flow { get; }
             internal List<JObject> Web { get; } = new List<JObject>();
@@ -1686,15 +1626,33 @@ namespace CF7Launcher.Tests.Guardian
                 SetPrivateField(Flow, "_state", state);
             }
 
-            internal void SeedShadow(string slot, string characterName, int level)
+            internal void SeedRole(string slot, string characterName, int level)
+                => SeedJson(slot,TestSaveData.BuildSnapshot(characterName,level));
+
+            internal void SeedJson(string slot,JObject data)
             {
-                string target;
-                string error;
-                Assert.True(Archive.TrySeedShadowSync(
-                    slot,
-                    RebuildBackupStoreTests.BuildSnapshot(characterName, level),
-                    out target,
-                    out error), error);
+                var request=new JsonSaveRequest(slot,JsonSaveStore.NewSaveId(),0,"seed","create",
+                    "seed",1,"",data.ToString(Formatting.None));
+                Assert.Equal("confirmed",Store.Create(request,()=>true).Status);
+            }
+
+            // Exercise the real archive FIFO on the same synthetic connection as the create reply.
+            internal string Publish(string slot, string operation, int baseRev = 0)
+            {
+                var binding = Archive.BindJsonSlot(slot, 1);
+                var request = new JsonSaveRequest(slot, (string)binding["saveId"], baseRev,
+                    Guid.NewGuid().ToString("N"), baseRev == 0 ? "create" : "background",
+                    operation, 1, "", TestSaveData.BuildSnapshot("新角色", 1).ToString(Formatting.None));
+                var payload = request.Binding();
+                payload["op"] = "commit";
+                payload["data"] = request.Data;
+                payload["patch"] = "";
+                payload["grant"] = binding["grant"];
+                var ready = new System.Threading.Tasks.TaskCompletionSource<string>();
+                Archive.HandleAsync(new JObject { ["task"] = "archive", ["payload"] = payload }, 1,
+                    json => ready.TrySetResult(json));
+                var proof = JObject.Parse(ready.Task.WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult());
+                return (string)proof["status"];
             }
 
             internal string CreateSolFile(string slot)
@@ -1716,16 +1674,6 @@ namespace CF7Launcher.Tests.Guardian
                 return solPath;
             }
 
-            internal string CreateTombstone(string slot)
-            {
-                string path = Path.Combine(
-                    Archive.SavesDir,
-                    slot + ".tombstone");
-                File.WriteAllText(path, "deleted");
-                Assert.True(Archive.IsTombstoned(slot));
-                return path;
-            }
-
             internal void SendBootstrap(string task, string attemptId)
             {
                 Send(new JObject
@@ -1737,9 +1685,8 @@ namespace CF7Launcher.Tests.Guardian
 
             internal void Send(JObject message)
             {
-                _router.ProcessMessage(
-                    message.ToString(Formatting.None),
-                    null);
+                _router.ProcessMessage(message.ToString(Formatting.None),
+                    (string)message["task"]=="character_create_response" ? 1 : 0, null);
             }
 
             internal string LastStatePhase()
@@ -1756,6 +1703,7 @@ namespace CF7Launcher.Tests.Guardian
                 DisposeTimer("_frontdoorSceneWatchdog");
                 _processManager.Dispose();
                 _server.Dispose();
+                Assert.True(Archive.CloseJsonStore(10000));
                 try { Directory.Delete(_root, true); }
                 catch { }
             }

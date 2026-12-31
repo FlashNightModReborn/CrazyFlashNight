@@ -1,33 +1,6 @@
-﻿// C2-β: BootstrapPanel 修复卡片协议 handler.
-//
-// 协议 (JS → C#):
-//   { type:"bootstrap", cmd:"repair_detect", slot:"alice" }
-//     → 读 saves/{slot}.json, 走 RepairPolicy.BuildPlan, 把完整 plan (含每条 fffd 的候选 +
-//        policy 自动决议) 序列化回 JS. UI 据此展示 dropdown + 默认采纳建议.
-//
-//   { type:"bootstrap", cmd:"repair_apply_manual", slot, patches:[...] }
-//     → 用户在卡片上挑完候选/手动输入后, JS 整理成 patches 数组发回. handler 加载 fresh
-//        shadow → 应用 patches → bump lastSaved → 备份原档 + audit log → 原子写回 →
-//        push task=repair_resolved 给 AS2 (cleanedSnapshot 内嵌)
-//        patch 形状: { path:[..], spot:"value"|"key",
-//                      action:"FixValue"|"RenameKey"|"DropValue"|"ClearValue"|"DropKey",
-//                      newValue?, newKey? }
-//
-//   { type:"bootstrap", cmd:"repair_force_continue", slot }
-//     → 用户选择跳过修复直接进游戏 (二次确认过). audit log + push repair_resolved
-//        (forced=true, 不带 cleanedSnapshot — AS2 用原 fffd 数据). 下次启动仍会被 SolResolver
-//        判定为 Repairable, 直到用户真正修.
-//
-// 注意:
-//   - C2-α 已在 launcher 启动期 inline 跑过自动修复 (RepairPolicy.ApplyHighConfidenceOnly),
-//     这里 detect 看到的 fffd 必为 manual_required / preserve_placeholder / 启动后 race
-//     残留. 候选数据以 "用户决策" 为目的, 不是再次自动修.
-//   - dict 通过 RepairDictionary.LoadFromProjectRoot 现取现读 (JSON 小, 不缓存).
-//   - drop_value 在 JArray 上多条同 array 必须按 parentKey 降序应用, 否则索引漂移.
-//     ApplyPatches 内部已 sort.
-
+﻿using System.Collections.Generic;
 using System;
-using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using System.Text;
 using CF7Launcher.Guardian;
@@ -49,17 +22,20 @@ namespace CF7Launcher.Guardian.Handlers
             if (!BootstrapCommandHelpers.TryReadDiscoveredSlotKey(
                     msg, "slot", archiveTask, out slot, out slotError))
             {
-                PostDetectError(bootForm, slot, slotError, "repair_detect needs an exact slot key");
+                PostDetectError(bootForm, msg, slot, slotError, "repair_detect needs an exact slot key");
                 return;
             }
 
             JObject snapshot;
-            string loadErr;
-            if (!archiveTask.TryLoadShadowSync(slot, out snapshot, out loadErr))
+            JsonRoleView preview = null;
+            try
             {
-                LogManager.Log("[RepairHandler] detect slot=" + slot + " shadow load failed: " + loadErr);
-                PostDetectError(bootForm, slot, "shadow_unavailable",
-                    "shadow read failed: " + (loadErr ?? "unknown"));
+                preview = archiveTask.PreviewJsonSlot(slot);
+                snapshot = preview.Data;
+            }
+            catch (Exception)
+            {
+                PostDetectError(bootForm, msg, slot, "save_review_required", "无法核实存档来源，请保留原件。");
                 return;
             }
 
@@ -71,7 +47,7 @@ namespace CF7Launcher.Guardian.Handlers
             catch (Exception ex)
             {
                 LogManager.Log("[RepairHandler] detect slot=" + slot + " dict load failed: " + ex.Message);
-                PostDetectError(bootForm, slot, "dict_unavailable",
+                PostDetectError(bootForm, msg, slot, "dict_unavailable",
                     "dict load failed: " + ex.GetType().Name + ": " + ex.Message);
                 return;
             }
@@ -84,7 +60,7 @@ namespace CF7Launcher.Guardian.Handlers
             catch (Exception ex)
             {
                 LogManager.Log("[RepairHandler] detect slot=" + slot + " plan build failed: " + ex.Message);
-                PostDetectError(bootForm, slot, "plan_build_failed",
+                PostDetectError(bootForm, msg, slot, "plan_build_failed",
                     ex.GetType().Name + ": " + ex.Message);
                 return;
             }
@@ -96,6 +72,8 @@ namespace CF7Launcher.Guardian.Handlers
             resp["ok"] = true;
             resp["slot"] = slot;
             resp["plan"] = planJson;
+            if (msg?["requestId"]?.Type == JTokenType.Integer) resp["requestId"] = msg["requestId"];
+            if (preview != null) resp["saveToken"] = preview.Token;
             bootForm.PostToWeb(resp.ToString(Formatting.None));
 
             LogManager.Log("[RepairHandler] detect slot=" + slot
@@ -105,200 +83,51 @@ namespace CF7Launcher.Guardian.Handlers
         }
 
         internal static void HandleApplyManual(JObject msg, BootstrapPanel bootForm,
-            ArchiveTask archiveTask, string projectRoot, GameLaunchFlow launchFlow)
+            ArchiveTask archiveTask, GameLaunchFlow launchFlow)
         {
-            string slot;
-            string slotError;
-            JArray patches = msg != null ? msg.Value<JArray>("patches") : null;
-            if (!BootstrapCommandHelpers.TryReadDiscoveredSlotKey(
-                    msg, "slot", archiveTask, out slot, out slotError))
-            {
-                PostApplyResp(bootForm, slot, false, slotError, "repair_apply_manual needs an exact slot key", 0);
-                return;
-            }
-            if (patches == null)
-            {
-                PostApplyResp(bootForm, slot, false, "patches_missing", "repair_apply_manual needs patches array", 0);
-                return;
-            }
-
-            JObject snapshot;
-            string loadErr;
-            if (!archiveTask.TryLoadShadowSync(slot, out snapshot, out loadErr))
-            {
-                LogManager.Log("[RepairHandler] apply slot=" + slot + " shadow load failed: " + loadErr);
-                PostApplyResp(bootForm, slot, false, "shadow_unavailable",
-                    "shadow read failed: " + (loadErr ?? "unknown"), 0);
-                return;
-            }
-
-            // 备份原档 (INV-4) — 即便后续 apply / write 失败也保留 rollback 入口.
-            string projectSavesDir = Path.Combine(CF7Launcher.Config.DevSwfBackend.StateRoot(projectRoot), "saves");
-            string ts = RepairBackupStore.FormatTimestamp(DateTime.UtcNow);
-            string backupPath;
-            try
-            {
-                string original = JsonConvert.SerializeObject(snapshot, Formatting.None);
-                backupPath = RepairBackupStore.WriteBrokenSnapshot(projectSavesDir, slot, ts, original);
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log("[RepairHandler] apply slot=" + slot + " backup failed: " + ex.Message);
-                PostApplyResp(bootForm, slot, false, "backup_failed",
-                    ex.GetType().Name + ": " + ex.Message, 0);
-                return;
-            }
-
-            // apply patches.
-            int applied;
-            string applyErr;
-            if (!ApplyPatches(snapshot, patches, out applied, out applyErr))
-            {
-                LogManager.Log("[RepairHandler] apply slot=" + slot + " patch apply failed: " + applyErr);
-                PostApplyResp(bootForm, slot, false, "patch_apply_failed", applyErr, 0);
-                return;
-            }
-
-            // 重扫: 应用后 cleanedSnapshot 仍有 fffd → 用户的 patch 决策不完整 (常见于
-            //   ManualRequired 默认走候选 [0] 但目标 key 已存在, ApplyPatches 把这条 RenameKey
-            //   skip 了, 残留键仍在). 此时不写盘 / 不 push, 让 web 卡片继续展示问题, 用户重选
-            //   drop_key 或换值. backup 已写但保留 (audit 记录已应用了什么, 没修干净也算事件).
-            SaveCorruptionReport postReport = SaveCorruptionScanner.Scan(snapshot);
-            if (postReport.Total > 0)
-            {
-                LogManager.Log("[RepairHandler] apply slot=" + slot
-                    + " applied=" + applied
-                    + " still_corrupt=" + postReport.Total
-                    + " (manual decisions left fffd; not writing back, not pushing)");
-                JObject resp = new JObject();
-                resp["type"] = "bootstrap";
-                resp["cmd"] = "repair_apply_manual_resp";
-                resp["ok"] = false;
-                resp["slot"] = slot;
-                resp["error"] = "still_corrupt";
-                resp["msg"] = "已应用 " + applied + " 项, 但仍有 " + postReport.Total
-                    + " 处 fffd 未消除 (常见于自动选项与现有 key 冲突). "
-                    + "请把这些项改成 drop_key / 手动输入后重试.";
-                resp["applied"] = applied;
-                resp["remaining"] = postReport.Total;
-                bootForm.PostToWeb(resp.ToString(Formatting.None));
-                return;
-            }
-
-            // bump lastSaved (INV-1) — 仅当确实有 patch 应用. 无应用时不动 (与 C2-α 语义一致).
-            string newTs = null;
-            if (applied > 0)
-            {
-                newTs = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
-                snapshot["lastSaved"] = newTs;
-            }
-
-            // audit log.
-            try
-            {
-                StringBuilder sb = new StringBuilder();
-                sb.Append("[manual] ts=").Append(ts).Append(" applied=").Append(applied);
-                if (newTs != null) sb.Append(" lastSaved=").Append(newTs);
-                sb.Append(" patches=").Append(patches.Count);
-                RepairBackupStore.WriteAuditLog(projectSavesDir, slot, ts, sb.ToString());
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log("[RepairHandler] apply slot=" + slot + " audit write warn: " + ex.Message);
-                // 非致命: audit 失败不阻断写盘.
-            }
-
-            // 原子写回 (TrySeedShadowSync 内部走 TryWriteShadowAtomic + 更新缓存).
-            string targetPath, writeErr;
-            if (!archiveTask.TrySeedShadowSync(slot, snapshot, out targetPath, out writeErr))
-            {
-                LogManager.Log("[RepairHandler] apply slot=" + slot + " write back failed: " + writeErr);
-                PostApplyResp(bootForm, slot, false, "write_failed",
-                    "shadow write failed: " + (writeErr ?? "unknown"), applied);
-                return;
-            }
-            try { RepairBackupStore.Prune(projectSavesDir, slot); }
-            catch (Exception ex) { LogManager.Log("[RepairHandler] prune warn: " + ex.Message); }
-
-            // push repair_resolved 给 AS2 (cleanedSnapshot 嵌入). AS2 在 RepairPending 态等本消息.
-            JObject task = new JObject();
-            task["task"] = "repair_resolved";
-            task["success"] = true;
-            task["forced"] = false;
-            task["slot"] = slot;
-            task["cleanedSnapshot"] = snapshot;
-            string taskJson = task.ToString(Formatting.None);
-            bool pushed = launchFlow != null && launchFlow.PushRepairResolved(taskJson);
-
-            LogManager.Log("[RepairHandler] apply slot=" + slot
-                + " applied=" + applied
-                + " bump=" + (newTs ?? "n/a")
-                + " backup=" + backupPath
-                + " pushed=" + pushed);
-
-            // pushed=false 路径: state 已不在 RepairPending (例如用户已 cancel_launch / launchFlow
-            //   被重置). 写盘已成功但 AS2 不会收到 repair_resolved → 不能让 web 进 awaiting-flash 态
-            //   等一个永远不会到的 Ready, 否则 30s 后才超时关卡, 用户体感是"假成功".
-            //   返回 ok=false 让 web 继续展示卡片, 不切 awaiting 态.
-            if (!pushed)
-            {
-                PostApplyResp(bootForm, slot, false, "push_failed",
-                    "存档已修复并写回, 但 launcher 未能向游戏端投递 repair_resolved "
-                    + "(状态机已不在 RepairPending). 请返回引导器重新启动, 此时 SOL 将走干净的 shadow.",
-                    applied);
-                return;
-            }
-
-            PostApplyResp(bootForm, slot, true, null, null, applied);
+            BootstrapCommandHelpers.RequireIdleOrTearDown("repair_apply_manual", bootForm, launchFlow,
+                () => bootForm.PostToWeb(ApplyReviewedRepair(msg, archiveTask).ToString(Formatting.None)), msg);
         }
 
-        internal static void HandleForceContinue(JObject msg, BootstrapPanel bootForm,
-            ArchiveTask archiveTask, string projectRoot, GameLaunchFlow launchFlow)
+        internal static JObject ApplyReviewedRepair(JObject message, ArchiveTask archive)
         {
-            string slot;
-            string slotError;
-            if (!BootstrapCommandHelpers.TryReadDiscoveredSlotKey(
-                    msg, "slot", archiveTask, out slot, out slotError))
-            {
-                PostForceResp(bootForm, slot, false, slotError, "repair_force_continue needs an exact slot key");
-                return;
-            }
-
-            // audit only — 不写存档. 用户已在 UI 二次确认带 fffd 进游戏.
-            string projectSavesDir = Path.Combine(CF7Launcher.Config.DevSwfBackend.StateRoot(projectRoot), "saves");
-            string ts = RepairBackupStore.FormatTimestamp(DateTime.UtcNow);
+            string slot = message?["slot"]?.Type == JTokenType.String ? (string)message["slot"] : null;
+            var reply = new JObject { ["type"] = "bootstrap", ["cmd"] = "repair_apply_manual_resp",
+                ["slot"] = slot, ["ok"] = false, ["offline"] = true };
+            if (message?["requestId"]?.Type == JTokenType.Integer) reply["requestId"] = message["requestId"];
             try
             {
-                RepairBackupStore.WriteAuditLog(projectSavesDir, slot, ts,
-                    "[forced_continue] ts=" + ts + " user skipped repair, save retains fffd");
+                var view = archive.PreviewJsonSlot(slot);
+                if (message["saveToken"]?.Type != JTokenType.String || (string)message["saveToken"] != view.Token
+                    || message["patches"] is not JArray { Count: > 0 } patches)
+                    throw new InvalidDataException("stale_plan");
+                var reviewed = SaveCorruptionScanner.Scan(view.Data).Items;
+                foreach (var patch in patches)
+                {
+                    string spot = (string)patch["spot"], action = (string)patch["action"];
+                    int index = reviewed.FindIndex(item => (item.Spot == SaveCorruptionSpot.Key ? "key" : "value") == spot
+                        && JToken.DeepEquals(patch["path"], new JArray(item.PathSegments)));
+                    if (index < 0 || (spot == "key" ? action is not ("RenameKey" or "DropKey")
+                        : action is not ("FixValue" or "ClearValue" or "DropValue"))
+                        || action == "FixValue" && patch["newValue"]?.Type != JTokenType.String
+                        || action == "RenameKey" && patch["newKey"]?.Type != JTokenType.String)
+                        throw new InvalidDataException("invalid_patch");
+                    reviewed.RemoveAt(index);
+                }
+                if (!ApplyPatches(view.Data, patches, out int applied, out _) || applied == 0
+                    || SaveCorruptionScanner.Scan(view.Data).Total != 0)
+                    throw new InvalidDataException("still_corrupt");
+                archive.ApplyJsonEdit(slot, view.Token, view.Data.ToString(Formatting.None), repair: true);
+                reply["ok"] = true;
+                reply["applied"] = applied;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                LogManager.Log("[RepairHandler] force_continue audit warn: " + ex.Message);
+                reply["error"] = "save_review_required";
+                reply["msg"] = "修复未获确认，请刷新存档列表并重新检查。";
             }
-
-            // push repair_resolved (forced=true, 不带 cleanedSnapshot — AS2 用 handshake 当时的 snapshot).
-            JObject task = new JObject();
-            task["task"] = "repair_resolved";
-            task["success"] = true;
-            task["forced"] = true;
-            task["slot"] = slot;
-            string taskJson = task.ToString(Formatting.None);
-            bool pushed = launchFlow != null && launchFlow.PushRepairResolved(taskJson);
-
-            LogManager.Log("[RepairHandler] force_continue slot=" + slot + " pushed=" + pushed);
-            // pushed=false: 同 apply 路径, 不能假装 ok 让 web 进 awaiting (永远等不到 Ready).
-            if (!pushed)
-            {
-                PostForceResp(bootForm, slot, false, "push_failed",
-                    "launcher 未能向游戏端投递 repair_resolved (状态机已不在 RepairPending). "
-                    + "请返回引导器重新启动.");
-                return;
-            }
-            PostForceResp(bootForm, slot, true, null, null);
+            return reply;
         }
-
-        // ─────────────── patch application ───────────────
 
         /// <summary>
         /// 在 snapshot 上应用 patches[]. 关键:
@@ -612,11 +441,12 @@ namespace CF7Launcher.Guardian.Handlers
             return obj;
         }
 
-        private static void PostDetectError(BootstrapPanel bootForm, string slot, string code, string msg)
+        private static void PostDetectError(BootstrapPanel bootForm, JObject request, string slot, string code, string msg)
         {
             JObject obj = new JObject();
             obj["type"] = "bootstrap";
             obj["cmd"] = "repair_detect_resp";
+            if (request?["requestId"]?.Type == JTokenType.Integer) obj["requestId"] = request["requestId"];
             obj["ok"] = false;
             if (slot != null) obj["slot"] = slot;
             obj["error"] = code;
@@ -624,35 +454,5 @@ namespace CF7Launcher.Guardian.Handlers
             bootForm.PostToWeb(obj.ToString(Formatting.None));
         }
 
-        private static void PostApplyResp(BootstrapPanel bootForm, string slot, bool ok, string code, string msg, int applied)
-        {
-            JObject obj = new JObject();
-            obj["type"] = "bootstrap";
-            obj["cmd"] = "repair_apply_manual_resp";
-            obj["ok"] = ok;
-            if (slot != null) obj["slot"] = slot;
-            if (!ok)
-            {
-                if (code != null) obj["error"] = code;
-                if (msg != null) obj["msg"] = msg;
-            }
-            obj["applied"] = applied;
-            bootForm.PostToWeb(obj.ToString(Formatting.None));
-        }
-
-        private static void PostForceResp(BootstrapPanel bootForm, string slot, bool ok, string code, string msg)
-        {
-            JObject obj = new JObject();
-            obj["type"] = "bootstrap";
-            obj["cmd"] = "repair_force_continue_resp";
-            obj["ok"] = ok;
-            if (slot != null) obj["slot"] = slot;
-            if (!ok)
-            {
-                if (code != null) obj["error"] = code;
-                if (msg != null) obj["msg"] = msg;
-            }
-            bootForm.PostToWeb(obj.ToString(Formatting.None));
-        }
     }
 }

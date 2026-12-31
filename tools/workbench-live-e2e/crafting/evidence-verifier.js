@@ -193,7 +193,7 @@ function verifyProcessContract(artifact, session, identity, root) {
     "launcher_process_contract_invalid", "runtime");
   if (!same(Object.keys(artifact).sort(), PROCESS_CONTRACT_KEYS.slice().sort())
       || artifact.schema !== "workbench-live-e2e.launcher-process-contract.v1"
-      || artifact.apiVersion !== LauncherObservation.API_VERSION
+      || artifact.apiVersion !== LauncherObservation.RUNTIME_API_VERSION
       || artifact.pid !== identity.pid || artifact.pid !== session.pid
       || path.resolve(artifact.processPath || "") !== path.resolve(identity.processPath)
       || String(artifact.processStartUtcTicks) !== String(session.processStartUtcTicks)
@@ -1019,7 +1019,9 @@ function verifyPreparation(preparation, bundle, settings) {
       || path.resolve(preparation.root || "") !== path.resolve(bundle.root)
       || path.resolve(preparation.runDir || "") !== path.resolve(bundle.runDir)
       || preparation.seedSlot !== bundle.seedSlot || preparation.targetSlot !== bundle.targetSlot
-      || !Array.isArray(preparation.backups)) {
+      || preparation.transformId !== "business-snapshot-v1"
+      || preparation.targetBefore?.artifacts?.length !== 0 || preparation.backups?.length !== 0
+      || !CloneGuard.soleSlotJson(preparation.targetPrepared, bundle.targetSlot, "input")) {
     fail("clone_preparation_invalid", "persistence",
       "clone preparation envelope/scope is malformed");
   }
@@ -1052,9 +1054,9 @@ function verifyRelease(release, persistence) {
 }
 
 function verifyDiskEvidence(value, slot, root, phase) {
-  const expectedPath = path.join(root, "saves", slot + ".json");
+  const expectedPath = CloneGuard.saveJsonPath(root, slot);
   if (!Evidence.isPlainObject(value)
-      || value.schema !== "workbench-live-e2e.disk-save-evidence.v1"
+      || value.schema !== LauncherObservation.DISK_SCHEMA
       || value.slot !== slot || typeof value.path !== "string" || !path.isAbsolute(value.path)
       || !samePath(value.path, expectedPath)
       || !/^[a-f0-9]{64}$/.test(String(value.sha256 || ""))
@@ -1068,17 +1070,12 @@ function verifyDiskEvidence(value, slot, root, phase) {
 
 function exactJsonArtifact(set, root, slot, phase) {
   CloneGuard.verifyArtifactSet(set);
-  const expectedLocator = "root:saves/" + slot + ".json";
-  const matches = set.artifacts.filter((entry) => entry.kind === "json"
-    && String(entry.locator || "").replace(/\\/g, "/") === expectedLocator);
-  if (matches.length !== 1 || matches[0].regularFile !== true
-      || matches[0].exactRealPath !== true
-      || !samePath(path.join(root, "saves", slot + ".json"),
-        path.resolve(root, matches[0].locator.slice("root:".length)))) {
-    fail("persistence_json_artifact_invalid", phase,
-      "artifact set lacks one exact owned JSON save", { expectedLocator, count: matches.length });
+  const artifact = CloneGuard.soleSlotJson(set, slot, "current");
+  if (!artifact || !samePath(CloneGuard.saveJsonPath(root, slot),
+      path.resolve(root, artifact.locator.slice("root:".length)))) {
+    fail("persistence_json_artifact_invalid", phase, "expected the dedicated Host revision");
   }
-  return matches[0];
+  return artifact;
 }
 
 function requireDiskArtifactIdentity(disk, artifact, phase) {
@@ -1099,8 +1096,9 @@ function verifyPersistence(bundle, settings) {
   verifyStablePhase(value.stability.afterRestart, value.afterRestart, "persistence.after_restart");
   CloneGuard.assertArtifactSetInvariant(preparation.seedBegin, value.seedEnd,
     "seed_artifact_set_changed");
-  CloneGuard.assertArtifactSetInvariant(value.afterCommit, value.afterRestart,
-    "restart_artifact_set_changed");
+  if (value.afterCommit.appDataRoot !== value.afterRestart.appDataRoot) {
+    fail("restart_artifact_set_changed", "persistence", "restart used another APPDATA root");
+  }
   if (preparation.targetPrepared.setSha256 === value.afterCommit.setSha256
       || value.afterCommit.slot !== bundle.targetSlot
       || value.afterCommit.artifacts.filter((entry) => entry.kind === "json").length !== 1) {
@@ -1117,30 +1115,32 @@ function verifyPersistence(bundle, settings) {
     bundle.root, bundle.targetSlot, "persistence.restart");
   requireDiskArtifactIdentity(committedDisk, committedJson, "persistence.commit");
   requireDiskArtifactIdentity(restartDisk, restartJson, "persistence.restart");
-  if (committedDisk.sha256 !== restartDisk.sha256 || committedDisk.bytes !== restartDisk.bytes
-      || committedDisk.textCharacters !== restartDisk.textCharacters) {
-    fail("restart_disk_readback_mismatch", "persistence",
-      "restart readback changed committed disk bytes");
-  }
   const archive = verifyDigestObject(value.archiveEvidence, "evidenceSha256",
     "archive_evidence_invalid", "persistence");
   if (archive.schema !== LauncherObservation.ARCHIVE_SCHEMA
       || archive.apiVersion !== LauncherObservation.API_VERSION
-      || !same(archive.requiredOrder, ["sv1", "sv2", "archive"])
+      || !same(archive.disk.binding, committedDisk.binding)
       || archive.disk.slot !== bundle.targetSlot
       || !samePath(archive.disk.path, committedDisk.path)
       || archive.disk.sha256 !== committedDisk.sha256
       || archive.disk.bytes !== committedDisk.bytes
-      || archive.disk.textCharacters !== committedDisk.textCharacters
-      || !archive.archive || !samePath(archive.archive.path, committedDisk.path)
-      || archive.archive.characters !== committedDisk.textCharacters) {
+      || archive.disk.textCharacters !== committedDisk.textCharacters) {
     fail("archive_evidence_invalid", "persistence",
-      "SAFEEXIT sv1/sv2/archive closure is detached from committed disk bytes");
+      "SAFEEXIT receipt is detached from committed disk bytes");
   }
   const release = verifyRelease(value.release, value);
   const releaseJson = exactJsonArtifact(release.targetEnd,
     bundle.root, bundle.targetSlot, "persistence.release");
   requireDiskArtifactIdentity(restartDisk, releaseJson, "persistence.release");
+  LauncherObservation.verifyCapturedArchive({ root: bundle.root, slot: bundle.targetSlot,
+    boundary: archive.boundary, snapshot: bundle.runtime.first.finalLogSnapshot, diskEvidence: archive.disk }, archive);
+  if (bundle.runtime.restart.ready?.expectedAttemptId !== bundle.runtime.restart.attemptId) {
+    fail("archive_restart_admission_mismatch", "persistence", "readiness belongs to a different restart attempt");
+  }
+  LauncherObservation.verifyExitReadback({ archive, firstSnapshot: bundle.runtime.first.finalLogSnapshot,
+    restartReady: bundle.runtime.restart.ready,
+    closed: value.closedExit, restartBoundary: bundle.runtime.restart.startBoundary,
+    restartSnapshot: bundle.runtime.restart.finalLogSnapshot, restartDisk });
   return { preparation, committedDisk, restartDisk, committedJson, restartJson,
     releaseJson, archive, release };
 }
@@ -1698,7 +1698,7 @@ const STRICT_GLOBAL_BOUNDARY_LABELS = Object.freeze([
   "commit_response", "close_request", "close_operation_started",
   "close_dom_input", "close_exact_completion", "close_capture", "close_capture_mtime",
   "close_provider_completed", "close_ack", "safeexit_request",
-  "safeexit_operation_started", "safeexit_native_input", "sv1", "sv2", "archive",
+  "safeexit_operation_started", "safeexit_native_input", "archive", "accepted",
   "safeexit_capture", "safeexit_capture_mtime", "safeexit_provider_completed", "safeexit_ack", "archive_disk",
   "first_loaded",
   "exit_confirm_request", "exit_confirm_operation_started", "exit_confirm_native_input",
@@ -1715,15 +1715,19 @@ const STRICT_GLOBAL_BOUNDARY_LABELS = Object.freeze([
 ]);
 
 function assertStrictBoundaryChain(boundaries) {
+  const labels = STRICT_GLOBAL_BOUNDARY_LABELS;
   if (!Array.isArray(boundaries)
-      || !same(boundaries.map((entry) => entry && entry[0]), STRICT_GLOBAL_BOUNDARY_LABELS)
+      || !same(boundaries.map((entry) => entry && entry[0]), labels)
       || boundaries.some((entry) => !Array.isArray(entry) || entry.length !== 2
         || !Number.isFinite(Date.parse(entry[1])))) {
     fail("global_partial_order_invalid", "partial_order",
       "global timeline boundary set is missing, extra, reordered, or not comparable");
   }
   for (let index = 1; index < boundaries.length; index += 1) {
-    if (Date.parse(boundaries[index - 1][1]) >= Date.parse(boundaries[index][1])) {
+    const previous = Date.parse(boundaries[index - 1][1]);
+    const current = Date.parse(boundaries[index][1]);
+    const sameHostTick = labels[index - 1] === "archive" && labels[index] === "accepted";
+    if (previous > current || previous === current && !sameHostTick) {
       fail("global_partial_order_invalid", "partial_order",
         "Crafting controls, Host, save, restart, shutdown, and residue do not form one strict timeline", {
           badPair: [boundaries[index - 1][0], boundaries[index][0]],
@@ -1743,8 +1747,7 @@ function verifyGlobalPartialOrder(bundle, runtime, first, host, control,
   const restartOpenControl = control.exchanges.get("restart_open_crafting");
   const restartCloseControl = control.exchanges.get("restart_close_crafting");
   const positions = persistence.archive.positions;
-  const sv1At = recordMoment(host.firstRecords, positions.sv1, "sv1");
-  const sv2At = recordMoment(host.firstRecords, positions.sv2, "sv2");
+  const acceptedAt = recordMoment(host.firstRecords, positions.accepted, "accepted");
   const archiveAt = recordMoment(host.firstRecords, positions.archive, "archive");
   if (!commit || commit.as2ResponseLine >= host.firstClose.completionLine
       || positions.archive.lineNumber > runtime.first.finalLogSnapshot.total
@@ -1769,7 +1772,7 @@ function verifyGlobalPartialOrder(bundle, runtime, first, host, control,
     ["safeexit_request", safe.request.issuedAt],
     ["safeexit_operation_started", safe.providerReceipt.startedAt],
     ["safeexit_native_input", safe.providerReceipt.inputEvidence.observedAt],
-    ["sv1", sv1At], ["sv2", sv2At], ["archive", archiveAt],
+    ["archive", archiveAt], ["accepted", acceptedAt],
     ["safeexit_capture", safe.providerCaptureEvent.capturedAt],
     ["safeexit_capture_mtime", safe.providerCaptureEvent.fileModifiedAt],
     ["safeexit_provider_completed", safe.providerReceipt.completedAt],

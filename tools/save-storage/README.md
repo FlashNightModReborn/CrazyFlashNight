@@ -1,6 +1,6 @@
-# Flash 存盘环境与文件提交回归
+# 旧 Flash 本地存储环境回归
 
-本目录验证存盘环境护栏及新进程 SharedObject 读回，运行资料写入显式 evidence 目录，不使用玩家槽位。
+本目录只验证临时目录护栏及新进程 SharedObject 读回。运行资料写入指定证据目录，使用独立探针槽。现役角色保存由 Host 提交 JSON。跨进程验收请按[存档恢复与跨端续玩](../../launcher/docs/save-handoff-recovery.md)核对同一隔离槽。
 
 1. 在 evidence 目录写 `request.json`，内容为 `{"phase":"ready"}`，以 Node 启动 `probe-server.js <evidenceRoot>`。服务仅监听本机 `127.0.0.1:47183`，只能使用 `cf7_env_probe_<16 hex>` 测试槽。
 2. 执行 `scripts/run-save-storage-probe-tests.ps1`，取得本轮真实 CS6 Compiler `0/0`、新鲜 TestLoader SWF 和唯一 ready block。这只证明探针已编译/就绪。

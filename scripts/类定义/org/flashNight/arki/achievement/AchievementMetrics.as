@@ -70,6 +70,6 @@ class org.flashNight.arki.achievement.AchievementMetrics {
         var c:Number = Number(a.cnt[metric]);
         a.cnt[metric] = (isNaN(c) ? 0 : c) + d;
 
-        _root.存档系统.dirtyMark = true;
+        org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
     }
 }

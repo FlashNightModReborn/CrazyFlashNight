@@ -4,23 +4,9 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
-const AGENT_SLOT_REGEX = /^cf7_agent_[A-Za-z0-9_-]{1,64}$/;
-
-function isValidAgentSlot(slot) {
-  return typeof slot === 'string' && AGENT_SLOT_REGEX.test(slot);
-}
-
-function assertAgentSlot(slot, context = 'slot') {
-  if (!isValidAgentSlot(slot)) {
-    throw new Error(`Invalid agent ${context}: "${slot}". Must match ${AGENT_SLOT_REGEX.toString()}`);
-  }
-}
-
-function assertSafeSlotReadName(slot) {
-  if (typeof slot !== 'string' || !slot.trim() || !/^[A-Za-z0-9._-]+$/.test(slot) || slot.includes('..')) {
-    throw new Error(`Unsafe slot name: "${slot}"`);
-  }
-}
+const {
+  AGENT_SLOT_REGEX, isValidAgentSlot, assertAgentSlot, assertSafeSlotReadName, retiredCloneMarkers, slotsRoot
+} = require('./lib/harness-save-files');
 
 function findFlashSharedObjectDirs() {
   const appData = process.env.APPDATA;
@@ -69,23 +55,33 @@ function walkProtectedFiles(dir, predicate, out) {
 
 /**
  * Captures an exact byte/metadata baseline of every non-`cf7_agent_*` save file in `<projectRoot>/saves`
- * and every non-`cf7_agent_*` `.sol` file in Flash Player `#SharedObjects`.
+ * and every Flash Player SOL. The harness no longer writes SOLs, including agent ones.
  */
 function snapshotPlayerSaves(projectRoot) {
   const absRoot = path.resolve(projectRoot);
   const files = {};
 
-  const savesDir = path.join(absRoot, 'saves');
+  const current = slotsRoot(absRoot);
+  const savesDir = path.dirname(current);
   walkProtectedFiles(
     savesDir,
-    (name) => !name.startsWith('cf7_agent_'),
+    (name, full) => {
+      const bound = full.startsWith(current + path.sep);
+      const parts = path.relative(bound ? current : savesDir, full).split(path.sep);
+      if (parts.length === 1) {
+        if (bound && name === '.writer.lock') return false;
+        return !(name.endsWith('.json') && isValidAgentSlot(name.slice(0, -5)));
+      }
+      const owned = bound ? ['.history', '.legacy-originals'] : ['.runtime-handoff'];
+      return !(owned.includes(parts[0]) && isValidAgentSlot(parts[1]));
+    },
     files
   );
 
   for (const solDir of findFlashSharedObjectDirs()) {
     walkProtectedFiles(
       solDir,
-      (name) => !name.startsWith('cf7_agent_'),
+      name => name.toLowerCase().endsWith('.sol'),
       files
     );
   }
@@ -98,12 +94,30 @@ function snapshotPlayerSaves(projectRoot) {
   };
 }
 
-function verifyPlayerSavesUnchanged(baseline) {
+function verifyPlayerSavesUnchanged(baseline, closedSession) {
   if (!baseline || !baseline.files) {
     throw new Error('Invalid baseline passed to verifyPlayerSavesUnchanged');
   }
   const current = snapshotPlayerSaves(baseline.projectRoot);
   const violations = [];
+  const allowed = new Map();
+  const result = closedSession?.saveAndExitResult;
+  if (closedSession?.ok === true && closedSession.exitedCleanly && result?.ok === true
+      && result.commitConfirmed === true && result.flush?.ok === true
+      && isValidAgentSlot(closedSession.slot) && result.slot === closedSession.slot
+      && result.slot === closedSession.cloneAtEntry?.slot) {
+    const saves = slotsRoot(current.projectRoot);
+    const markers = retiredCloneMarkers(current.projectRoot, closedSession.cloneAtEntry, result.flush.data);
+    for (const { runId, sha256 } of markers) {
+      if (!/^bookrun_[0-9a-f]{24}$/.test(runId)) continue;
+      const file = path.join(saves, runId + '.tombstone');
+      const related = name => path.relative(saves, name).toLowerCase().split(path.sep)
+        .some(part => part === runId || part.startsWith(runId + '.'));
+      if (Object.keys(baseline.files).some(related)
+          || Object.keys(current.files).some(name => name !== file && related(name))) continue;
+      if (current.files[file]?.sha256 === sha256) allowed.set(file, current.files[file]);
+    }
+  }
 
   for (const [filePath, prev] of Object.entries(baseline.files)) {
     const now = current.files[filePath];
@@ -117,11 +131,16 @@ function verifyPlayerSavesUnchanged(baseline) {
   }
 
   for (const [filePath, now] of Object.entries(current.files)) {
-    if (!baseline.files[filePath]) {
+    if (!baseline.files[filePath] && !allowed.has(filePath)) {
       violations.push({ type: 'created', path: filePath, now });
     }
   }
 
+  if (violations.length === 0 && allowed.size) {
+    // A newly accepted marker becomes an ordinary protected file on later checks.
+    for (const [name, entry] of allowed) baseline.files[name] = entry;
+    baseline.fileCount = Object.keys(baseline.files).length;
+  }
   return {
     ok: violations.length === 0,
     checkedFiles: baseline.fileCount,

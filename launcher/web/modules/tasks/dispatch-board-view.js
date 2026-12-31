@@ -280,9 +280,9 @@
             optionHtml += '<button type="button" class="recruit-route-option" data-recruit-map="' + attr(map.id) + '">' +
                 '<span>第 ' + (_recruitRoute.length + 1) + ' 段</span><strong>' + esc(map.title) + '</strong><small>' + esc(map.source.replace(/\.xml$/i, '')) + '</small></button>';
         }
-        var cost = recruitCost(), money = Number(brief.money || 0);
+        var cost = brief.resume ? 0 : recruitCost(), money = Number(brief.money || 0);
         var enabled = brief.ready === true && brief.canSwitch === true && complete && money >= cost;
-        var status = brief.resume ? '继续上次招募 · 原路线、装备、技能与键位已保存' :
+        var status = brief.resume ? (_recruitDeleteArmed ? '未完成的招募将被放弃，已完成的招募会正常结算' : '继续上次招募，已完成的招募会直接结算') :
             complete ? '路线已闭合。本次费用 ' + cost + ' 金币，当前 ' + money + '；完成约三次出征后毕业。' : '请选择下一段；只能前往当前出口的合法后继。点击已选路段可从那里移除重选。';
         if (complete && money < cost) status = '金币不足：本次需要 ' + cost + '，当前 ' + money + '。';
         detailPane.innerHTML = '<div class="recruit-scroll">' +
@@ -298,8 +298,17 @@
             }).join('') : '<li class="is-empty">尚未选择入口</li>') + '</ol></div>' +
             '<div class="recruit-options">' + optionHtml + '</div>' + recruitSkillsHtml(brief) + recruitLoadoutHtml(brief) + '</div>' +
             '<footer class="dispatch-actions"><div class="dispatch-action-note">' + esc(status) + '</div>' +
-            (brief.resume ? '<button class="recruit-delete" type="button">' + (_recruitDeleteArmed ? '确认删除本局' : '删除本次招募') + '</button>' : '') +
+            (brief.resume ? '<button class="recruit-delete" type="button">' + (_recruitDeleteArmed ? '确认结束本局' : '结束本次招募') + '</button>' : '') +
             '<button class="dispatch-enter recruit-start" type="button"' + (enabled ? '' : ' disabled') + '>' + (brief.resume ? '继续本次招募' : '按此路线出发') + '</button></footer>';
+    }
+
+    function showRecruitSettlement(data, brief) {
+        if (!data || data.success !== true || data.phase !== 'applied'
+            || data.kind !== 'settle' || data.target !== brief.runSlot) return false;
+        _recruitDeleteArmed = false;
+        _cfg.toast('本次招募已结算');
+        selectTask(_selectedTaskId);
+        return true;
     }
 
     function doRecruitDelete() {
@@ -310,15 +319,10 @@
         _cfg.send('wastelandRecruitDelete', { token: brief.token, runSlot: brief.runSlot }, function(data) {
             _cfg.endOp();
             if (requestSession !== _session) return;
-            if (data && data.success === true && data.phase === 'applied' && data.kind === 'settle') {
-                _recruitDeleteArmed = false;
-                _cfg.toast('本次招募存档已删除');
-                selectTask(_selectedTaskId);
-                return;
-            }
+            if (showRecruitSettlement(data, brief)) return;
             var error = data && data.error || 'unknown';
             _cfg.toast(({ invalid_target: '招募存档状态已变化，请重新读取', busy: '另一个存档操作正在进行',
-                disconnected: '连接已断开', save_unavailable: '存档服务暂不可用' })[error] || ('删除失败（' + error + '）'), 'error');
+                disconnected: '连接已断开', save_unavailable: '存档服务暂不可用' })[error] || ('结束招募失败（' + error + '）'), 'error');
         });
     }
 
@@ -341,6 +345,7 @@
             skills: skills, quickSkills: _recruitQuickSkills.slice(), resume: brief.resume === true, runSlot: brief.runSlot || '' }, function(data) {
             _cfg.endOp();
             if (requestSession !== _session) return;
+            if (brief.resume && showRecruitSettlement(data, brief)) return;
             var accepted = data && (data.success === true || data.phase === 'save_pending')
                 && (data.kind === 'play' || data.kind === 'checkpoint');
             if (accepted) {

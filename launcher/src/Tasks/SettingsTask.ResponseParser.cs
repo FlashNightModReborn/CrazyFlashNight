@@ -29,6 +29,7 @@ namespace CF7Launcher.Tasks
         internal static ParsedSettingsResponse ParseFlashResponseNoThrow(JObject raw, string command)
         {
             var parsed = new ParsedSettingsResponse();
+            if (RequiresAuthority(command)) { parsed.FailureField = "operation"; return parsed; }
             try {
                 if (raw == null) { parsed.FailureField = "response"; return parsed; }
                 var response = (JObject)raw.DeepClone();
@@ -43,16 +44,6 @@ namespace CF7Launcher.Tasks
                 }
                 bool success = (bool)response["success"];
                 bool reconcile = response["requiresReconcile"]?.Type == JTokenType.Boolean && (bool)response["requiresReconcile"];
-                if (!success && command == "save" && (string)response["error"] == "save_failed") {
-                    long revision;
-                    if (response["durable"]?.Type != JTokenType.Boolean || (bool)response["durable"] ||
-                        response["needsSaveRetry"]?.Type != JTokenType.Boolean || !(bool)response["needsSaveRetry"] ||
-                        !TryInteger(response["revision"], 0, int.MaxValue, out revision) || !IsBoolean(response["migrationPending"])) {
-                        parsed.FailureField = "save_failed"; return parsed;
-                    }
-                }
-                if (!success && command == "apply" && (string)response["error"] == "stale_state" &&
-                    response["applied"] != null && (bool)response["applied"]) { parsed.FailureField = "applied"; return parsed; }
                 if (!success && BeforeEffectErrors.Contains((string)response["error"])) {
                     if (response["applied"] != null && (bool)response["applied"] ||
                         response["durable"] != null && (bool)response["durable"] ||
@@ -61,9 +52,8 @@ namespace CF7Launcher.Tasks
                     }
                 }
                 if (IsMalformedFlashResponse(response, command)) { parsed.FailureField = "shape"; return parsed; }
-                if (!success && command != "snapshot" && command != "preview" && command != "cancel" &&
-                    !BeforeEffectErrors.Contains((string)response["error"]) &&
-                    (string)response["error"] != "stale_state" && (string)response["error"] != "save_failed") reconcile = true;
+                if (!success && command != "snapshot" && command != "cancel" &&
+                    !BeforeEffectErrors.Contains((string)response["error"])) reconcile = true;
                 if (reconcile && response["needsSaveRetry"] != null && (bool)response["needsSaveRetry"]) {
                     parsed.FailureField = "needsSaveRetry"; return parsed;
                 }

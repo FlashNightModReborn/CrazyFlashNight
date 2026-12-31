@@ -149,7 +149,7 @@ try {
         $game = Join-Path $SandboxRoot $inputCase.Name
         Copy-InputTree $inputCase.Source $game
         # 仅在新副本中建非槽位哨兵；绝不修改输入或伪造可玩的旧档。
-        foreach ($rel in @('resources/saves/.cf7-daily-sentinel', 'resources/data/rag/.cf7-daily-sentinel')) {
+        foreach ($rel in @('resources/saves/.cf7-daily-sentinel', 'resources/saves/slots-v1/.cf7-daily-sentinel', 'resources/data/rag/.cf7-daily-sentinel')) {
             $sentinel = Join-Path $game $rel
             if (Test-Path -LiteralPath $sentinel) { throw "副本已含本轮哨兵名：$sentinel" }
             New-Item -ItemType Directory -Path (Split-Path -Parent $sentinel) -Force | Out-Null

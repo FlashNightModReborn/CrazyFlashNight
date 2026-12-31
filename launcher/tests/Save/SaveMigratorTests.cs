@@ -664,6 +664,82 @@ namespace CF7Launcher.Tests.Save
         }
 
         [Theory]
+        [InlineData(3)]
+        [InlineData(4)]
+        [InlineData(6)]
+        [InlineData(8)]
+        [InlineData(2)]
+        [InlineData(9)]
+        public void Validate_GrowthRejectsInvalidNumbersWithoutRepair(int index)
+        {
+            var md = BuildValidMydata();
+            foreach (JToken value in new JToken[] {
+                JValue.CreateUndefined(), JValue.CreateNull(), double.NaN, double.PositiveInfinity,
+                double.NegativeInfinity, -1, 1.5, true, new JObject(), new JArray(), "", "  ",
+                "\t\r\n", "　", "broken", "1,000", "40x", "2\0", "1e500"
+            })
+            {
+                md["0"][index] = value;
+                Assert.False(SaveMigrator.ValidateResolvedSnapshot(md), $"[{index}]: {value.Type} {value}");
+                Assert.Same(value, md["0"][index]);
+            }
+        }
+
+        [Theory]
+        [InlineData(3, 0)]
+        [InlineData(3, 9007199254740992L)]
+        [InlineData(4, 9007199254740992L)]
+        [InlineData(6, 9007199254740992L)]
+        [InlineData(6, "9007199254740992")]
+        [InlineData(2, 9007199254740992L)]
+        [InlineData(9, "9007199254740992")]
+        public void Validate_GrowthRangeViolation_False(int index, object value)
+        {
+            var md = BuildValidMydata();
+            md["0"][index] = new JValue(value);
+            Assert.False(SaveMigrator.ValidateResolvedSnapshot(md));
+        }
+
+        [Theory]
+        [InlineData(35, 0, 5000000, 1)]
+        [InlineData(40.0, 40000000.0, 123.0, 40000.0)]
+        [InlineData("40", " 40000000 ", "5000", "123456")]
+        [InlineData("40", "4e7", "0", "0")]
+        [InlineData(1, 9007199254740991L, 9007199254740991L, 9007199254740992L)]
+        [InlineData(9007199254740991L, 0, 0, 9007199254740991d * 1000)]
+        public void Validate_IndependentGrowthValuesSurviveMigration(object level, object xp, object sp, object worth)
+        {
+            var md = BuildValidMydata();
+            md["version"] = "2.7";
+            var character = (JArray)md["0"];
+            character[3] = new JValue(level);
+            character[4] = new JValue(xp);
+            character[6] = new JValue(sp);
+            character[8] = new JValue(worth);
+            var before = character.DeepClone();
+            SaveMigrator.Migrate_2_7_to_3_0(md, new JObject());
+            Assert.True(SaveMigrator.ValidateResolvedSnapshot(md));
+            Assert.True(JToken.DeepEquals(before, md["0"]));
+        }
+
+        [Fact]
+        public void Validate_MalformedScalarsFailWithoutThrowing()
+        {
+            var md = BuildValidMydata();
+            md["ext"] = JObject.Parse(@"{ 'rewardInbox': { 'v': 9223372036854775808123, 'entries': {} } }");
+            SaveMigrator.NormalizeResolvedSnapshot(md);
+            Assert.IsType<JObject>(md["ext"]["rewardInbox"]["entries"]);
+            md["version"] = new JObject();
+            Assert.False(SaveMigrator.ValidateResolvedSnapshot(md));
+            md["version"] = "3.0";
+            md["0"][0] = new JArray();
+            Assert.False(SaveMigrator.ValidateResolvedSnapshot(md));
+            md["0"][0] = "测试角色";
+            md["lastSaved"] = new JObject();
+            Assert.False(SaveMigrator.ValidateResolvedSnapshot(md));
+        }
+
+        [Theory]
         [InlineData("0")]
         [InlineData("1")]
         [InlineData("4")]
@@ -690,6 +766,25 @@ namespace CF7Launcher.Tests.Save
             JObject md = BuildValidMydata();
             md["5"] = new JObject();  // 不是 JArray
             Assert.False(SaveMigrator.ValidateResolvedSnapshot(md));
+        }
+
+        [Theory]
+        [InlineData("inventory", "背包")]
+        [InlineData("inventory", "装备栏")]
+        [InlineData("inventory", "药剂栏")]
+        [InlineData("inventory", "仓库")]
+        [InlineData("inventory", "战备箱")]
+        [InlineData("collection", "材料")]
+        [InlineData("collection", "情报")]
+        [InlineData("pets", "宠物领养限制")]
+        [InlineData(null, "infrastructure")]
+        [InlineData(null, "3")]
+        public void Validate_BooleanCannotReplaceSavedCollectionOrCount(string section, string key)
+        {
+            var data = BuildValidMydata();
+            var parent = section == null ? data : (JObject)data[section];
+            parent[key] = true;
+            Assert.False(SaveMigrator.ValidateResolvedSnapshot(data));
         }
 
         [Theory]

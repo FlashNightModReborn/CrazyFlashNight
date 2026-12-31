@@ -8,7 +8,7 @@ const ArenaCustomMatchCode = require("../../launcher/web/modules/arena-custom-ma
 const { createPvePacket } = require("./lib/campaign-evaluation");
 const { readJsonFile, sha256OfValue } = require("./lib/arena-calibration-core");
 const { writeJsonAtomic } = require("./lib/durable-campaign-journal");
-const { isValidSaveData } = require("../workbench-live-e2e/kshop/generic-opener");
+const { freshArenaSlot, pveSessionSlot, isValidSaveData, readArenaSource } = require("./lib/isolated-save");
 
 const DEFAULT_TARGET_SLOT = "cf7_agent_arena_pve_review";
 
@@ -26,7 +26,7 @@ function parseArgs(argv) {
     candidateId: null,
     seedSave: null,
     seedSlot: null,
-    targetSlot: DEFAULT_TARGET_SLOT,
+    targetSlot: freshArenaSlot(DEFAULT_TARGET_SLOT),
     outputDir: null,
     targetActiveMinutes: 8,
     check: false,
@@ -50,7 +50,8 @@ function parseArgs(argv) {
   if (!Number.isInteger(options.targetActiveMinutes) || options.targetActiveMinutes < 5 || options.targetActiveMinutes > 10) {
     fail("--target-active-minutes must be an integer from 5 to 10");
   }
-  if (!/^cf7_agent_[A-Za-z0-9_-]+$/.test(options.targetSlot)) fail("--target-slot must be a dedicated cf7_agent_* slot");
+  if ([1, 2].map(order => pveSessionSlot(options.targetSlot, order).toLowerCase())
+      .includes(String(options.seedSlot).toLowerCase())) fail("PVE seed and encounter slots must differ");
   if (options.seedSlot && !/^[A-Za-z0-9_-]+$/.test(options.seedSlot)) fail("--seed-slot is invalid");
   return options;
 }
@@ -146,7 +147,7 @@ function buildPlayerProfile(seedBytes, seedData, seedSlot, targetSlot) {
     approvalBasis: "operator requested advancement to one 5-10 minute human PVE review",
     seedSlot,
     targetSlot,
-    clonePolicy: "exact-byte-copy; source remains read-only; target is isolated and disposable",
+    clonePolicy: "business-snapshot-v1",
     saveSha256,
     saveBytes: seedBytes.length,
     role: player[0],
@@ -289,8 +290,8 @@ function main(argv) {
   const snapshot = readJsonFile(options.snapshot);
   const completionReceipt = readJsonFile(options.completionReceipt);
   const runtimeArtifact = readJsonFile(options.runtimeArtifact);
-  const seedBytes = fs.readFileSync(options.seedSave);
-  const seedData = JSON.parse(seedBytes.toString("utf8"));
+  const { filePath, bytes: seedBytes, data: seedData } = readArenaSource(options.seedSave, options.seedSlot);
+  options.seedSave = filePath;
   const createdAt = new Date().toISOString();
   const artifacts = buildArtifacts(options, snapshot, completionReceipt, runtimeArtifact, seedBytes, seedData, createdAt);
   fs.mkdirSync(path.join(options.outputDir, "private"), { recursive: true });

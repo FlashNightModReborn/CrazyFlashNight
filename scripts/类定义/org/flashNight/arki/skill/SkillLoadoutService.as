@@ -825,14 +825,12 @@ class org.flashNight.arki.skill.SkillLoadoutService {
             var slotKey:String = "快捷技能栏" + i;
             slots[i] = {exists:r.hasOwnProperty(slotKey), value:r[slotKey]};
         }
-        var dirtyExists:Boolean = r.存档系统 != null && r.存档系统.hasOwnProperty("dirtyMark");
         var originalValues:Object = captureOriginalValues(r);
         var dynamicMetadata:Array = captureDynamicMetadata(r);
         return {table:table, tableLength:table.length, rows:rows, slots:slots,
             skillPointsExists:r.hasOwnProperty("技能点数"), skillPoints:r.技能点数,
             passiveExists:r.hasOwnProperty("主角被动技能"), passiveCache:r.主角被动技能,
             passiveSnapshot:copyPassiveCache(r.主角被动技能),
-            dirtyExists:dirtyExists, dirty:r.存档系统 == null ? undefined : r.存档系统.dirtyMark,
             originalValues:originalValues, dynamicMetadata:dynamicMetadata,
             featureExtExists:r.hasOwnProperty("_saveExt"),featureExt:r._saveExt,
             featureExists:r._saveExt!=undefined&&r._saveExt.hasOwnProperty("skillFeatures"),featureValue:r._saveExt.skillFeatures,
@@ -887,9 +885,6 @@ class org.flashNight.arki.skill.SkillLoadoutService {
             }
             r.主角被动技能 = before.passiveCache;
         } else delete r.主角被动技能;
-        if (r.存档系统 != null) {
-            if (before.dirtyExists) r.存档系统.dirtyMark = before.dirty; else delete r.存档系统.dirtyMark;
-        }
         restoreOriginalValues(r, before.originalValues);
         restoreDynamicMetadata(before.dynamicMetadata);
         if (preserveRestoredSaveExt !== true) {
@@ -1185,8 +1180,7 @@ class org.flashNight.arki.skill.SkillLoadoutService {
     private static function markDirty():Void {
         var r:Object = root();
         if (r.存档系统 != null) {
-            r.存档系统.dirtyMark = true;
-            if (typeof r.存档系统.markDirty == "function") r.存档系统.markDirty();
+            org.flashNight.neur.Server.SaveManager.markDirtyForOwner(r.存档系统);
         }
     }
 

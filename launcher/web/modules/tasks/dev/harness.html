@@ -243,6 +243,7 @@
             _satisfiedOverride: {},
             _dispatchReplay: false,
             _dispatchRecruitResume: false,
+            _dispatchRecruitFinished: false,
             _lastRecruitStart: null,
             _lastRecruitDelete: null,
             // 成就 mock 状态（镜像 AS2 AchievementService）：unlocked/claimed/progress/hiddenReveals
@@ -477,7 +478,7 @@
                                         {slot:5,label:'5'},{slot:6,label:'6'},{slot:7,label:'7'},{slot:8,label:'8'},
                                         {slot:9,label:'9'},{slot:10,label:'0'},{slot:11,label:'-'},{slot:12,label:'='}],
                                     starts: ['m0'], maps: maps, routeLength: 6, levelCap: 20,
-                                    recruitFee: 1000, money: 10000,
+                                    recruitFee: 1000, money: self._dispatchRecruitResume ? 0 : 10000,
                                     prices: [{name:'普通hp药剂',price:100},{name:'普通mp药剂',price:50},{name:'净化药剂',price:6000}] } } });
                             break;
                         }
@@ -504,6 +505,12 @@
                         var valid = m.resume === true ? m.runSlot === 'bookrun_recruit_existing' :
                             Array.isArray(m.route) && m.route.length === 6 && m.route.every(function(id, index) { return id === expected[index]; });
                         if (!valid) { resp({ success: false, error: 'invalid_route' }); break; }
+                        if (m.resume && self._dispatchRecruitFinished) {
+                            self._dispatchRecruitResume = false;
+                            self._dispatchRecruitFinished = false;
+                            resp({ success: true, phase: 'applied', kind: 'settle', target: m.runSlot });
+                            break;
+                        }
                         resp({ success: true, phase: 'switching', kind: m.resume === true ? 'checkpoint' : 'play',
                             target: m.resume === true ? m.runSlot : 'wasteland-recruit', bookId: 'wasteland-recruit' });
                         break;
@@ -1638,15 +1645,29 @@
                 return true;
             });
 
-            await check('task-ui55', '招募删档：确认后仅提交 exact runSlot，刷新任务板且不直接删文件', async function() {
+            await check('task-ui58', '断线前已胜利且金币为零，继续后直接结算并刷新任务板', async function() {
+                host._dispatchRecruitResume = true;
+                host._dispatchRecruitFinished = true;
+                host._lastRecruitDelete = null;
+                await reopenDispatchBoard();
+                await waitFor(function() { return document.querySelector('.recruit-delete'); }, 4000);
+                var start = document.querySelector('.recruit-start');
+                if (!start || start.disabled) return false;
+                start.click();
+                await waitFor(function() { return !host._dispatchRecruitResume && document.querySelector('.recruit-route-option'); }, 4000);
+                return Panels.isOpen() && !host._lastRecruitDelete && !document.querySelector('.recruit-delete')
+                    && host._lastRecruitStart.resume === true && !window.TaskPanel.getState().dispatch.recruitResume;
+            });
+
+            await check('task-ui55', '结束招募时二次确认并只提交所选 runSlot', async function() {
                 host._dispatchRecruitResume = true;
                 await reopenDispatchBoard();
                 await waitFor(function() { return document.querySelector('.recruit-delete'); }, 4000);
                 var first = document.querySelector('.recruit-delete');
-                if (!first || first.textContent.indexOf('删除本次招募') < 0) return false;
+                if (!first || first.textContent.indexOf('结束本次招募') < 0) return false;
                 first.click();
                 var armed = document.querySelector('.recruit-delete');
-                if (!armed || armed.textContent.indexOf('确认删除本局') < 0) return false;
+                if (!armed || armed.textContent.indexOf('确认结束本局') < 0) return false;
                 armed.click();
                 await waitFor(function() { return host._lastRecruitDelete && host._lastRecruitDelete.runSlot === 'bookrun_recruit_existing'; }, 3000);
                 host._dispatchRecruitResume = false;

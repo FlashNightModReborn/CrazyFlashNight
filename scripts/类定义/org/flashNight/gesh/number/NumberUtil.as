@@ -70,6 +70,20 @@
     }
 
     /**
+     * FP20 的 String(number) 只保留 15 位有效数字，相邻修订号可能得到同一串文本。
+     * 安全整数分成两段十进制数，低八位须补零。小数沿用原有 JSON 表示。
+     */
+    public static function jsonNumber(value:Number):String
+    {
+        if (!isFinite(value)) return "null";
+        if ((value > -1e15 && value < 1e15) || !isSafeInteger(value)) return String(value);
+        var magnitude:Number = Math.abs(value);
+        var low:Number = magnitude % 100000000;
+        var high:Number = (magnitude - low) / 100000000;
+        return (value < 0 ? "-" : "") + String(high) + String(100000000 + low).substr(1);
+    }
+
+    /**
      * 安全整数乘法；任一输入或中间积不安全时显式返回 NaN。
      */
     public static function multiplySafeNonNegativeIntegers(left:Number, right:Number):Number

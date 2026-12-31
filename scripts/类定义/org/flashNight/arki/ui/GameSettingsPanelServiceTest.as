@@ -24,6 +24,7 @@ class org.flashNight.arki.ui.GameSettingsPanelServiceTest {
             setup();
             testKeyTableMigration();
             testSnapshotMigrationLatch();
+            testClockBoundaries();
             testUnchangedLegacyReservedKeyDoesNotBlockSettingsApply();
             testSubscriptionFollowsRebind();
             testVersionAndAudioPreview();
@@ -204,9 +205,8 @@ class org.flashNight.arki.ui.GameSettingsPanelServiceTest {
             keys:applyKeys
         });
         _root.刷新键值设定 = refresh;
-        check(!ambiguous.success && ambiguous.error == "apply_ambiguous"
-            && ambiguous.requiresReconcile,
-            "an exception after apply begins reports an ambiguous result instead of inviting replay");
+        check(!ambiguous.success && ambiguous.error == "settings_protocol_required",
+            "an obsolete apply cannot reach the mutation or key refresh");
         var reconciled:Object = GameSettingsPanelService.execute("snapshot", {v:1});
         check(reconciled.success && reconciled.keySchemaVersion == 2
             && reconciled.keys.length == 36,
@@ -228,6 +228,50 @@ class org.flashNight.arki.ui.GameSettingsPanelServiceTest {
             && defaultMigration.keyMigrationNotice == "",
             "an unoccupied default 6 migrates silently while the notice field remains present");
         KeyManager.clearPendingKeySettingsMigration();
+    }
+
+    private static function testClockBoundaries():Void {
+        var weather:WeatherSystem = WeatherSystem.getInstance();
+        var oldExt:Object = _root._saveExt;
+        var oldTime:Number = weather.currentTime;
+        var oldFrame:Number = weather.currentFrame;
+        var oldTimer:Object = _root.帧计时器;
+        var oldPaused:Boolean = weather.pauseDayNightCycle;
+        var oldEnabled:Boolean = weather.enableDayNightCycle;
+        try {
+            _root._saveExt = {dayNight:{v:1, flowMinutes:300, frozenMinutes:600, untouched:7}};
+            _root.帧计时器 = {当前帧数:100, 性能等级上限:1};
+            weather.currentFrame = 100;
+            weather.enableDayNightCycle = true;
+            weather.pauseDayNightCycle = false;
+            var cases:Array = [[123,123],[754.5,754],[754.99,754],[1439.99,1439],[1440,0]];
+            for (var i:Number = 0; i < cases.length; i++) {
+                weather.currentTime = cases[i][0] / 60;
+                var want:Number = cases[i][1];
+                weather.setCyclePaused(true);
+                var ui:Object = GameSettingsPanelService.execute("snapshot", {v:1});
+                var frozen:Object = weather.exportClockExt(_root._saveExt.dayNight);
+                check(ui.success && ui.dayNightClock.currentMinutes === want &&
+                      ui.dayNightClock.frozenMinutes === want && weather.getFrozenMinutes() === want &&
+                      frozen.frozenMinutes === want && frozen.flowMinutes === want && frozen.untouched === 7,
+                      "settings, runtime and cold image agree at minute " + cases[i][0]);
+                weather.setCyclePaused(false);
+                weather.currentTime = 9;
+                var flow:Object = weather.exportClockExt(_root._saveExt.dayNight);
+                check(flow.frozenMinutes === want && flow.flowMinutes === 540 &&
+                      weather.getFrozenMinutes() === want && weather.getFlowMinutes() === 300,
+                      "resume and export leave the frozen minute intact at " + cases[i][0]);
+            }
+            check(WeatherSystem.minuteOfDay(NaN) === -1 && WeatherSystem.minuteOfDay(Infinity) === -1,
+                  "unavailable clock has no displayed minute");
+        } finally {
+            _root._saveExt = oldExt;
+            _root.帧计时器 = oldTimer;
+            weather.enableDayNightCycle = oldEnabled;
+            weather.pauseDayNightCycle = oldPaused;
+            weather.currentTime = oldTime;
+            weather.currentFrame = oldFrame;
+        }
     }
 
     private static function testSubscriptionFollowsRebind():Void {
@@ -291,21 +335,13 @@ class org.flashNight.arki.ui.GameSettingsPanelServiceTest {
             v:1, keySchemaVersion:1, expectedRevision:snapshot.revision,
             settings:snapshot.settings, keys:keys
         });
-        check(!missingSchema.success && missingSchema.error == "invalid_payload"
-            && !wrongSchema.success && wrongSchema.error == "invalid_payload",
-            "apply requires explicit keySchemaVersion 2 and never infers it from 36 rows");
-        var unchanged:Object = GameSettingsPanelService.execute("apply", {
-            v:1, keySchemaVersion:2, expectedRevision:snapshot.revision,
-            settings:snapshot.settings, keys:keys
-        });
-        check(!unchanged.success && unchanged.error == "save_unavailable",
-            "unchanged legacy reserved binding no longer blocks an otherwise valid settings apply");
+        check(missingSchema.error == "settings_protocol_required" && wrongSchema.error == "settings_protocol_required",
+            "incompatible writes require the authority handshake");
+        var service:Object = GameSettingsPanelService;
+        check(service.validateKeyBindings(keys).success, "unchanged legacy reserved binding remains valid");
 
         keys[1].keyCode = 113; // 新把另一个动作分配到 F2，必须继续 fail-closed。
-        var reassigned:Object = GameSettingsPanelService.execute("apply", {
-            v:1, keySchemaVersion:2, expectedRevision:snapshot.revision,
-            settings:snapshot.settings, keys:keys
-        });
+        var reassigned:Object = service.validateKeyBindings(keys);
         check(!reassigned.success && reassigned.error == "reserved_key",
             "new assignments to reserved function keys remain rejected");
 
@@ -317,15 +353,9 @@ class org.flashNight.arki.ui.GameSettingsPanelServiceTest {
         }
         check(!allowedHasEnter, "Enter (13/108) is excluded from allowedKeyCodes");
         keys[1].keyCode = 13;
-        var enterReject:Object = GameSettingsPanelService.execute("apply", {
-            v:1, keySchemaVersion:2, expectedRevision:snapshot.revision,
-            settings:snapshot.settings, keys:keys
-        });
+        var enterReject:Object = service.validateKeyBindings(keys);
         keys[1].keyCode = 108;
-        var numEnterReject:Object = GameSettingsPanelService.execute("apply", {
-            v:1, keySchemaVersion:2, expectedRevision:snapshot.revision,
-            settings:snapshot.settings, keys:keys
-        });
+        var numEnterReject:Object = service.validateKeyBindings(keys);
         check(!enterReject.success && enterReject.error == "reserved_key"
             && !numEnterReject.success && numEnterReject.error == "reserved_key",
             "new assignments to Enter (13/108) are rejected as reserved_key");
@@ -337,12 +367,7 @@ class org.flashNight.arki.ui.GameSettingsPanelServiceTest {
         for (i = 0; i < enterSnap.keys.length; i++) {
             enterKeys.push({id:enterSnap.keys[i].id, keyCode:enterSnap.keys[i].keyCode});
         }
-        var enterUnchanged:Object = GameSettingsPanelService.execute("apply", {
-            v:1, keySchemaVersion:2, expectedRevision:enterSnap.revision,
-            settings:enterSnap.settings, keys:enterKeys
-        });
-        check(!enterUnchanged.success && enterUnchanged.error == "save_unavailable",
-            "unchanged legacy Enter binding passes validator without blocking other settings");
+        check(service.validateKeyBindings(enterKeys).success, "unchanged legacy Enter binding passes validation");
         _root.允许存档 = oldAllowSave;
     }
 
@@ -356,72 +381,12 @@ class org.flashNight.arki.ui.GameSettingsPanelServiceTest {
             && !badCommand.success && badCommand.error == "unsupported_cmd",
             "protocol version and command gates fail closed");
 
-        var invalid:Object = GameSettingsPanelService.execute("preview", {
-            v:1, globalVolume:101, bgmVolume:30, sample:"none"
-        });
-        check(!invalid.success && invalid.error == "invalid_payload"
-            && _root.soundEffectManager.globalVolume == 60,
-            "invalid audio preview changes no runtime volume");
-
-        var preview:Object = GameSettingsPanelService.execute("preview", {
-            v:1, globalVolume:20, bgmVolume:30, sample:"sfx"
-        });
-        check(preview.success && preview.previewActive && preview.samplePlayed
-            && _root.soundEffectManager.globalVolume == 20
-            && _root.soundEffectManager.bgmVolume == 30
-            && _root.soundEffectManager.lastSound == "Button9.wav",
-            "audio preview applies live values and plays the existing sample cue");
-
-        var cancel:Object = GameSettingsPanelService.execute("cancel", {v:1});
-        check(cancel.success && cancel.previewRestored
-            && _root.soundEffectManager.globalVolume == 60
-            && _root.soundEffectManager.bgmVolume == 40,
-            "cancel restores the original audio baseline");
-        check(!GameSettingsPanelService.execute("cancel", {v:1}).previewRestored,
-            "cancel is idempotent after the preview baseline is restored");
-
-        GameSettingsPanelService.execute("preview", {
-            v:1, globalVolume:10, bgmVolume:15, sample:"none"
-        });
-        var closed:Object = GameSettingsPanelService.execute("panel_closed", {v:1});
-        check(closed.previewRestored && _root.soundEffectManager.globalVolume == 60
-            && _root.soundEffectManager.bgmVolume == 40,
-            "panel close restores uncommitted audio preview");
-
-        var partial:Object = createSoundManager(60, 40);
-        partial.throwPreviewBgm = true;
-        partial.setBGMVolume = function(value:Number):Void {
-            if (this.throwPreviewBgm && value == 30) throw new Error("preview bgm setter");
-            this.bgmVolume = value;
-        };
-        _root.soundEffectManager = partial;
-        var failedPreview:Object = GameSettingsPanelService.execute("preview", {
-            v:1, globalVolume:20, bgmVolume:30, sample:"none"
-        });
-        check(!failedPreview.success && failedPreview.error == "audio_preview_failed"
-            && failedPreview.previewRestored && !failedPreview.previewActive
-            && partial.globalVolume == 60 && partial.bgmVolume == 40,
-            "partial preview setter failure immediately restores both baseline volumes");
-
-        var retryable:Object = createSoundManager(60, 40);
-        retryable.throwRestoreBgm = false;
-        retryable.setBGMVolume = function(value:Number):Void {
-            if (this.throwRestoreBgm && value == 40) throw new Error("restore bgm setter");
-            this.bgmVolume = value;
-        };
-        _root.soundEffectManager = retryable;
-        GameSettingsPanelService.execute("preview", {
-            v:1, globalVolume:20, bgmVolume:30, sample:"none"
-        });
-        retryable.throwRestoreBgm = true;
-        var firstRestore:Object = GameSettingsPanelService.execute("cancel", {v:1});
-        retryable.throwRestoreBgm = false;
-        var secondRestore:Object = GameSettingsPanelService.execute("panel_closed", {v:1});
-        check(!firstRestore.previewRestored && firstRestore.previewActive
-            && retryable.globalVolume == 60
-            && secondRestore.previewRestored && !secondRestore.previewActive
-            && retryable.globalVolume == 60 && retryable.bgmVolume == 40,
-            "failed restore keeps its baseline and remains retryable until both setters succeed");
+        var preview:Object = GameSettingsPanelService.execute("preview", {v:1, globalVolume:20, bgmVolume:30, sample:"sfx"});
+        check(!preview.success && preview.error == "settings_protocol_required"
+            && _root.soundEffectManager.globalVolume == 60 && _root.soundEffectManager.bgmVolume == 40,
+            "legacy preview never changes audio or creates a lease");
+        check(GameSettingsPanelService.execute("save", {v:1}).error == "settings_protocol_required",
+            "legacy save cannot create a competing writer");
     }
 
     private static function testCheatHelpBoundary():Void {
@@ -750,8 +715,7 @@ class org.flashNight.arki.ui.GameSettingsPanelServiceTest {
         });
         var response:Object = new LiteJSON().parse(String(_root.server.sent));
         check(response.task == "settings_response" && response.callId == 71
-            && response.success && response.operation == "preview"
-            && response.globalVolume == 25 && response.bgmVolume == 35,
+            && !response.success && response.error == "settings_protocol_required",
             "command handler emits a parseable settings_response with the exact callId");
         GameSettingsPanelService.execute("panel_closed", {v:1});
     }

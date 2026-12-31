@@ -1,6 +1,7 @@
 ﻿import org.flashNight.arki.merc.*;
 import org.flashNight.arki.scene.*;
 import org.flashNight.arki.item.LootContainerService;
+import org.flashNight.arki.item.PlayerAssetTransaction;
 import org.flashNight.gesh.object.ObjectUtil;
 
 /**
@@ -39,6 +40,7 @@ class org.flashNight.arki.merc.ArenaRuntimePlanTest {
         var spawner:WaveSpawner = WaveSpawner.getInstance();
         var oldFinish:Number = spawner.finishRequirement;
         world = _root.createEmptyMovieClip("__arena520NativeFixture", _root.getNextHighestDepth());
+        var admission:Object = org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
         try {
             checkRosterRejections();
             checkDeferredGates();
@@ -53,6 +55,8 @@ class org.flashNight.arki.merc.ArenaRuntimePlanTest {
         } catch (error) {
             check(false, "fixture exception: " + error);
         } finally {
+            org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(admission);
+            PlayerAssetTransaction.resetForTests();
             ArenaController.cancelPendingStageStart(loadToken);
             if (typeof _root.角斗场roster停止补刷时钟 == "function") _root.角斗场roster停止补刷时钟();
             StageRunSession.testOnlyReset();
@@ -276,7 +280,8 @@ class org.flashNight.arki.merc.ArenaRuntimePlanTest {
     }
 
     private static function checkDeferredGates():Void {
-        var mutations:Array = ["catalog", "npc", "unlock", "roster", "slot", "save", "quote", "plan", "generation"];
+        var mutations:Array = ["catalog", "npc", "unlock", "roster", "slot", "save", "quote", "plan", "generation",
+            "owner", "missing", "pending", "admission", "exit", "reentrant"];
         for (var i:Number = 0; i < mutations.length; i++) {
             reset();
             var input:Object = quote("standard", 1);
@@ -291,8 +296,37 @@ class org.flashNight.arki.merc.ArenaRuntimePlanTest {
             if (mutations[i] == "quote") input.reward = 9999;
             if (mutations[i] == "plan") input.calibratedRosterId = "different-plan";
             if (mutations[i] == "generation") input.generation++;
-            loaded({});
-            check(lastResponse().success == false && noWrite() && StageRunSession.canStartStage(),
+            var owner:Object = _root.存档系统;
+            var seal:Object = _root.__characterExitSeal;
+            var manager:Object = org.flashNight.neur.Server.SaveManager.getInstance();
+            var oldWrite:Function = manager.settingsWriteAllowed;
+            var checkpoint:Object = null;
+            var clean:Boolean = true;
+            try {
+                if (mutations[i] == "owner") _root.存档系统 = {dirtyMark:false};
+                if (mutations[i] == "missing") _root.存档系统 = undefined;
+                if (mutations[i] == "exit") _root.__characterExitSeal = {};
+                if (mutations[i] == "admission") manager.settingsWriteAllowed = function():Boolean { return false; };
+                if (mutations[i] == "pending") {
+                    checkpoint = org.flashNight.neur.Server.test.CheckpointFixture.begin();
+                    if (manager.checkpoint("arena", {operationId:"guard", attempt:1, done:function():Void {}}) != "pending")
+                        throw new Error("checkpoint not admitted");
+                }
+                if (mutations[i] == "reentrant") _root.soundEffectManager = {stopBGMForTransition:function():Void {
+                    _root.存档系统 = {dirtyMark:false};
+                }};
+                loaded({});
+                clean = _root.存档系统 == null || _root.存档系统.dirtyMark === false;
+            } finally {
+                manager.settingsWriteAllowed = oldWrite;
+                _root.__characterExitSeal = seal;
+                _root.存档系统 = owner;
+                if (checkpoint != null) {
+                    org.flashNight.neur.Server.test.CheckpointFixture.complete(checkpoint, "not_committed", true);
+                    org.flashNight.neur.Server.test.CheckpointFixture.end(checkpoint);
+                }
+            }
+            check(lastResponse().success == false && clean && noWrite() && StageRunSession.canStartStage(),
                 "preload final gate rejects " + mutations[i] + " drift with no partial commit");
         }
     }
@@ -307,10 +341,17 @@ class org.flashNight.arki.merc.ArenaRuntimePlanTest {
             && preview.calibratedRosterId == input.calibratedRosterId
             && preview.arenaSessionId == nativeSession && _root.当前佣兵重用数 == 0,
             "real merc generator freezes full requested stock and exact preview identity");
+        var deposits:Array = [];
+        PlayerAssetTransaction.setTestSink(function(receipt:Object):Void { deposits.push(receipt); });
         ArenaPanelService.handleEnter(input);
         loaded({});
         loaded({});
+        PlayerAssetTransaction.setTestSink(null);
         check(lastResponse().success == true && _root.金钱 == 999000
+            && _root.存档系统.dirtyMark === true
+            && deposits.length == 1 && deposits[0].effects.length == 1
+            && deposits[0].effects[0].kind == "money" && deposits[0].effects[0].direction == "loss"
+            && deposits[0].effects[0].source == "arena_entry" && deposits[0].effects[0].count == 1000
             && _root.当前佣兵重用数 == 1 && scope.fades == 1
             && _root.敌人同伴数据[0][2] == expected[0][2]
             && _root.敌人同伴数据[1][2] == expected[1][2],
@@ -377,10 +418,10 @@ class org.flashNight.arki.merc.ArenaRuntimePlanTest {
         ArenaPanelService.handleEnter(input);
         loaded({});
         check(lastResponse().error == "stage_transition_failed"
-            && _root.金钱 == 1000000 && _root.存档系统.dirtyMark == false
+            && _root.金钱 == 1000000 && _root.存档系统.dirtyMark === true
             && _root.当前佣兵重用数 == 11 && _root.竞技场佣兵重用基数 == 10
             && _root.可雇佣兵 === originalPool && _root.隐藏的可雇佣兵 === originalHidden,
-            "failed transition rolls back exhausted-reuse pool refresh and its limit with the deposit");
+            "failed transition rolls back exhausted-reuse pool refresh and its limit with the deposit and remains dirty");
 
         reset();
         _root.当前佣兵重用数 = 11;

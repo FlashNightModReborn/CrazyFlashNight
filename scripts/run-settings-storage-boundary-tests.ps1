@@ -1,5 +1,5 @@
 ﻿[CmdletBinding()]
-param([ValidateRange(1,3600)][int]$TimeoutSeconds=240)
+param([ValidateRange(1,3600)][int]$TimeoutSeconds=240, [string]$EvidenceDirectory)
 $ErrorActionPreference='Stop'
 chcp.com 65001 | Out-Null
 $projectRoot=Split-Path -Parent $PSScriptRoot
@@ -8,9 +8,11 @@ if(@(Get-Process -Name Flash -ErrorAction SilentlyContinue).Count -ne 0) {
 }
 # CS6 does not topologically order all class cycles in a combined TestLoader.
 # Keep independent suite roots, complete assertions and raw artifacts.
-$runRoot=Join-Path $projectRoot ('tmp/focus-sol-20261013/storage-serial-'+[DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ'))
+if (!$EvidenceDirectory) { $EvidenceDirectory=Join-Path $projectRoot ('tmp/archive-storage/'+[Guid]::NewGuid().ToString('N')) }
+$runRoot=[IO.Path]::GetFullPath($EvidenceDirectory)
+if (Test-Path -LiteralPath $runRoot) { throw 'Supply a fresh storage evidence directory.' }
 [void](New-Item -ItemType Directory -Path $runRoot)
-$report=[ordered]@{status='running';startedUtc=[DateTime]::UtcNow.ToString('o');stages=@();evidenceKind='independent CS6 suite closures; not a full game journey'}
+$report=[ordered]@{schema='archive-storage.v1';status='running';startedUtc=[DateTime]::UtcNow.ToString('o');stages=@();evidenceKind='CS6 storage and reward fixtures with offline JSON transport'}
 function Save-Report {
     [IO.File]::WriteAllText((Join-Path $runRoot 'report.json'),($report | ConvertTo-Json -Depth 8),[Text.UTF8Encoding]::new($false))
 }
@@ -27,7 +29,7 @@ function Invoke-Stage([string]$Name,[string]$Script,[string[]]$Arguments) {
     $artifacts=@()
     foreach($artifactName in @('TestLoader.swf','compiler_errors.txt','compile_output.txt','flashlog.txt')) {
         $source=Join-Path $PSScriptRoot $artifactName
-        if(Test-Path -LiteralPath $source) {
+        if ($Name -ne 'editor-close' -and (Test-Path -LiteralPath $source)) {
             Copy-Item -LiteralPath $source -Destination $stageRoot
             $item=Get-Item -LiteralPath $source
             $artifacts+=@{name=$artifactName;sha256=(Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash;modifiedUtc=$item.LastWriteTimeUtc.ToString('o')}
@@ -50,9 +52,8 @@ try {
     if($current.Count -ne 1 -or $current[0].Id -ne $ownedId -or $current[0].StartTime.Ticks -ne $ownedBirth) {
         throw 'Editor ownership changed; no process was stopped'
     }
-    # Successful native suite closures precede the supported, exact-document exit.
+    # Both suites completed under the same editor. Close only the owned document.
     Invoke-Stage 'editor-close' 'compile_test.ps1' @('-QuitOwnedTestHost')
-    Invoke-Stage 'native-sol' 'run-settings-sol-boundary-tests.ps1' @('-TimeoutSeconds',[string]$TimeoutSeconds)
     $report.status='passed'
 } catch {
     $report.status='failed';$report.error=$_.Exception.Message

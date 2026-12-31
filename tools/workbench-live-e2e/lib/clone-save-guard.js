@@ -17,15 +17,21 @@ const {
   sha256Text,
 } = require("./evidence-artifact");
 
+const {
+  slotsRoot, readSlot, publishClone, verifyCloneOrigin, assertVacantClone,
+} = require("../../cf7-agent/lib/harness-save-files");
+const { prepareSeed, deleteAgentSave } = require("../../cf7-agent/save-manager");
 const API_VERSION = "FROZEN-v1";
 const ARTIFACT_SET_SCHEMA = "workbench-live-e2e.slot-artifact-set.v1";
 const LOCK_SCHEMA = "workbench-live-e2e.clone-lock.v1";
-const PREPARATION_SCHEMA = "workbench-live-e2e.clone-preparation.v1";
+const PREPARATION_SCHEMA = "workbench-live-e2e.clone-preparation.v2";
 const RELEASE_SCHEMA = "workbench-live-e2e.clone-release.v1";
 const OFFLINE_LOCK_CLEAR_SCHEMA = "workbench-live-e2e.clone-offline-lock-clear.v1";
 const OFFLINE_RESTORE_SCHEMA = "workbench-live-e2e.clone-offline-restore.v1";
+const INPUT_PREFIX = "root:saves/";
+const CURRENT_PREFIX = "root:saves/slots-v1/";
 const SAFE_SLOT_RE = /^[A-Za-z0-9_-]{1,80}$/;
-const DEDICATED_SLOT_RE = /^cf7_agent_[A-Za-z0-9_-]{1,70}$/;
+const { isValidAgentSlot } = require("../../cf7-agent/player-save-guard");
 const RECOVERY_STATUSES = new Set([
   "mutation_in_progress",
   "prepared_pending_release",
@@ -81,7 +87,7 @@ function assertSourceSlot(slot) {
 
 function assertDedicatedSlot(slot) {
   const value = String(slot || "");
-  if (!DEDICATED_SLOT_RE.test(value) || /^crazyflasher7_saves/i.test(value)) {
+  if (!isValidAgentSlot(value)) {
     contractFail("target_slot_not_dedicated", "clone",
       "target slot must be a dedicated cf7_agent_* name", { slot: value });
   }
@@ -92,7 +98,13 @@ function exactRoot(root, phase) {
   return assertExactDirectory(path.resolve(root), phase || "clone");
 }
 
+// Seed paths are for publishing new, unbound test inputs only. Disk evidence
+// must always reference the Host's own directory, even if the head is lost.
 function saveJsonPath(root, slot) {
+  return path.join(slotsRoot(root), assertSourceSlot(slot) + ".json");
+}
+
+function seedJsonPath(root, slot) {
   return path.join(path.resolve(root), "saves", assertSourceSlot(slot) + ".json");
 }
 
@@ -166,21 +178,36 @@ function artifactEnvelope(kind, locator, file) {
     regularFile: true, exactRealPath: true };
 }
 
+function readExactSlot(root, slot, phase = "clone_snapshot") {
+  const input = readSlot(root, slot);
+  const pathFor = input.data._store ? saveJsonPath : seedJsonPath;
+  if (!samePath(input.file, pathFor(root, slot))) {
+    contractFail("save_path_escape", phase, "slot binding does not match the physical root");
+  }
+  const file = readExactRegularFile(input.file, { phase, maximumBytes: 16 * 1024 * 1024 });
+  if (!file.bytes.equals(input.bytes)) {
+    contractFail("save_json_changed", phase, "snapshot changed while resolving the slot");
+  }
+  return { ...file, data: input.data };
+}
+
 function captureSlotArtifactSet(options) {
   const root = exactRoot(options.root, "clone_snapshot");
   const slot = assertSourceSlot(options.slot);
   const appData = exactAppData(options);
-  const savesRoot = assertExactDirectory(path.join(root, "saves"), "clone_snapshot");
-  const jsonPath = saveJsonPath(root, slot);
-  if (!samePath(path.dirname(jsonPath), savesRoot)) {
-    contractFail("save_path_escape", "clone_snapshot", "save JSON escaped the exact saves directory");
-  }
+  assertExactDirectory(path.join(root, "saves"), "clone_snapshot");
+  const primary = saveJsonPath(root, slot);
+  const source = seedJsonPath(root, slot);
   const artifacts = [];
-  const json = exactOptionalFile(jsonPath, "clone_snapshot");
-  if (!json && options.requireJson !== false) {
+  if (fs.lstatSync(primary, { throwIfNoEntry: false }) || fs.lstatSync(source, { throwIfNoEntry: false })) {
+    let json;
+    try { json = readExactSlot(root, slot); }
+    catch (error) { contractFail("save_json_unavailable", "clone_snapshot", error.message, { slot }); }
+    const locator = "root:" + path.relative(root, json.path).replace(/\\/g, "/");
+    artifacts.push(artifactEnvelope("json", locator, json));
+  } else if (options.requireJson !== false) {
     contractFail("save_json_missing", "clone_snapshot", "required save JSON is missing", { slot });
   }
-  if (json) artifacts.push(artifactEnvelope("json", "root:saves/" + slot + ".json", json));
   findOwnedSolFiles({ root, slot, appData }).forEach((solPath) => {
     if (!appData || !pathInside(appData, solPath)) {
       contractFail("sol_path_escape", "clone_snapshot", "owned SOL escaped APPDATA", { solPath });
@@ -209,15 +236,15 @@ function verifyArtifactSet(set) {
   }
   const sorted = set.artifacts.slice().sort((left, right) =>
     String(left && left.locator).localeCompare(String(right && right.locator)));
-  const jsonLocator = "root:saves/" + set.slot + ".json";
+  const jsonLocators = [INPUT_PREFIX, CURRENT_PREFIX].map((dir) => dir + set.slot + ".json");
   const jsonArtifacts = set.artifacts.filter((entry) => entry && entry.kind === "json");
   if (canonicalJson(sorted) !== canonicalJson(set.artifacts)
-      || new Set(set.artifacts.map((entry) => entry.locator)).size !== set.artifacts.length
+      || new Set(set.artifacts.map((entry) => entry?.locator)).size !== set.artifacts.length
       || jsonArtifacts.length > 1
       || set.artifacts.some((entry) => !isPlainObject(entry)
         || !["json", "sol"].includes(entry.kind)
         || !/^(?:root|appdata):/.test(String(entry.locator || ""))
-        || (entry.kind === "json" && entry.locator !== jsonLocator)
+        || (entry.kind === "json" && !jsonLocators.includes(entry.locator))
         || (entry.kind === "sol" && (!entry.locator.startsWith("appdata:")
           || !entry.locator.toLowerCase().endsWith("/" + set.slot.toLowerCase() + ".sol")))
         || !/^[a-f0-9]{64}$/.test(String(entry.sha256 || ""))
@@ -231,6 +258,16 @@ function verifyArtifactSet(set) {
     contractFail("artifact_set_digest_mismatch", "clone_snapshot", "artifact set digest does not match");
   }
   return set;
+}
+
+// Resolve a sealed artifact without consulting the live filesystem. A prepared
+// input is never acceptable as evidence for a running or restarted role.
+function soleSlotJson(set, slot, stage) {
+  const dir = stage === "current" ? CURRENT_PREFIX : stage === "input" ? INPUT_PREFIX : null;
+  if (!dir || !set || set.slot !== slot || !Array.isArray(set.artifacts)
+      || set.artifacts.length !== 1) return null;
+  const item = set.artifacts[0];
+  return item?.kind === "json" && item.locator === dir + slot + ".json" ? item : null;
 }
 
 function verifyCurrentSlotArtifactSet(options) {
@@ -837,47 +874,6 @@ function artifactAbsolutePath(root, appData, artifact) {
   contractFail("artifact_locator_invalid", "clone", "artifact locator cannot be resolved");
 }
 
-function ensureNewBackupDirectory(runDir, slot) {
-  const base = path.join(runDir, "save-backups");
-  fs.mkdirSync(base, { recursive: true });
-  assertExactDirectory(base, "clone_backup");
-  const directory = path.join(base, slot);
-  try { fs.mkdirSync(directory); }
-  catch (error) {
-    contractFail("clone_backup_exists", "clone_backup",
-      "backup directory already exists; refusing overwrite", { directory, error: error.message });
-  }
-  return assertExactDirectory(directory, "clone_backup");
-}
-
-function backupArtifactSet(options) {
-  const set = verifyArtifactSet(options.set);
-  const backupDir = ensureNewBackupDirectory(options.runDir, set.slot);
-  return set.artifacts.map((artifact, index) => {
-    const sourcePath = artifactAbsolutePath(options.root, options.appData, artifact);
-    const source = readExactRegularFile(sourcePath, {
-      phase: "clone_backup", maximumBytes: 128 * 1024 * 1024,
-    });
-    if (source.sha256 !== artifact.sha256 || source.length !== artifact.bytes) {
-      contractFail("clone_backup_source_changed", "clone_backup",
-        "target artifact changed before backup", { locator: artifact.locator });
-    }
-    const extension = artifact.kind === "json" ? ".json" : ".sol";
-    const destination = path.join(backupDir,
-      String(index + 1).padStart(3, "0") + "-" + artifact.kind + extension);
-    fs.copyFileSync(source.path, destination, fs.constants.COPYFILE_EXCL);
-    const copied = readExactRegularFile(destination, {
-      phase: "clone_backup", maximumBytes: 128 * 1024 * 1024,
-    });
-    if (copied.sha256 !== source.sha256 || copied.length !== source.length) {
-      contractFail("clone_backup_digest_mismatch", "clone_backup", "backup bytes changed");
-    }
-    return { source: artifact, backupRelativePath:
-      path.relative(options.runDir, destination).replace(/\\/g, "/"),
-    sha256: copied.sha256, bytes: copied.length };
-  });
-}
-
 function verifyBackupManifest(options) {
   if (!Array.isArray(options.backups)) {
     contractFail("clone_backup_manifest_invalid", "clone_backup", "backup manifest is missing");
@@ -913,151 +909,6 @@ function verifyBackupManifest(options) {
     }
   }
   return options.backups;
-}
-
-function atomicWriteExact(root, targetPath, bytes, expectedExistingJson) {
-  const parent = assertExactDirectory(path.dirname(targetPath), "clone_prepare");
-  if (!pathInside(root, targetPath) || !samePath(parent, path.join(root, "saves"))) {
-    contractFail("clone_target_path_escape", "clone_prepare", "target JSON escaped saves root");
-  }
-  const existing = exactOptionalFile(targetPath, "clone_prepare");
-  if (existing && !samePath(existing.path, targetPath)) {
-    contractFail("clone_target_reparse", "clone_prepare", "target JSON path is not exact");
-  }
-  if (expectedExistingJson === null) {
-    if (existing) {
-      contractFail("clone_target_created_before_replace", "clone_prepare",
-        "target JSON appeared after target-before capture; refusing unbacked overwrite");
-    }
-  } else if (!isPlainObject(expectedExistingJson) || expectedExistingJson.kind !== "json"
-      || !existing || existing.sha256 !== expectedExistingJson.sha256
-      || existing.length !== expectedExistingJson.bytes
-      || !samePath(existing.path, targetPath)) {
-    contractFail("clone_target_changed_before_replace", "clone_prepare",
-      "target JSON changed after backup; refusing unbacked overwrite");
-  }
-  const temporary = path.join(parent, "." + path.basename(targetPath) + "."
-    + process.pid + "." + crypto.randomBytes(8).toString("hex") + ".tmp");
-  let created = false;
-  try {
-    fs.writeFileSync(temporary, bytes, { flag: "wx", mode: 0o600 });
-    created = true;
-    fs.renameSync(temporary, targetPath);
-    created = false;
-  } finally {
-    if (created) { try { fs.unlinkSync(temporary); } catch (_error) {} }
-  }
-  const written = readExactRegularFile(targetPath, {
-    phase: "clone_prepare", maximumBytes: 128 * 1024 * 1024,
-  });
-  if (written.sha256 !== sha256Bytes(bytes) || written.length !== bytes.length) {
-    contractFail("clone_target_write_mismatch", "clone_prepare", "target JSON bytes changed after write");
-  }
-  return written;
-}
-
-function ensureOfflineRestoreParent(root, appData, artifact, targetPath) {
-  const parent = path.dirname(targetPath);
-  if (artifact.kind === "json") {
-    const savesRoot = assertExactDirectory(path.join(root, "saves"),
-      "clone_recovery_offline");
-    if (!samePath(parent, savesRoot)) {
-      contractFail("clone_offline_restore_path_invalid", "clone_recovery_offline",
-        "offline JSON restore escaped the exact saves directory");
-    }
-    return savesRoot;
-  }
-  if (artifact.kind !== "sol" || !pathInside(appData, targetPath)) {
-    contractFail("clone_offline_restore_path_invalid", "clone_recovery_offline",
-      "offline SOL restore escaped the exact APPDATA directory");
-  }
-  fs.mkdirSync(parent, { recursive: true });
-  return assertExactDirectory(parent, "clone_recovery_offline");
-}
-
-function atomicRestoreBackupArtifact(options) {
-  const artifact = options.backup.source;
-  const targetPath = artifactAbsolutePath(options.root, options.appData, artifact);
-  const parent = ensureOfflineRestoreParent(options.root, options.appData, artifact, targetPath);
-  const current = exactOptionalFile(targetPath, "clone_recovery_offline");
-  const expectedCurrent = options.expectedCurrent || null;
-  if (expectedCurrent === null) {
-    if (current !== null) {
-      contractFail("clone_offline_target_changed", "clone_recovery_offline",
-        "offline restore target appeared after its stable snapshot", {
-          locator: artifact.locator,
-        });
-    }
-  } else if (!current || current.sha256 !== expectedCurrent.sha256
-      || current.length !== expectedCurrent.bytes) {
-    contractFail("clone_offline_target_changed", "clone_recovery_offline",
-      "offline restore target changed after its stable snapshot", {
-        locator: artifact.locator,
-        expectedSha256: expectedCurrent.sha256,
-        actualSha256: current && current.sha256 || null,
-      });
-  }
-  const backupPath = path.resolve(options.runDir,
-    options.backup.backupRelativePath.replace(/\//g, path.sep));
-  const backup = readExactRegularFile(backupPath, {
-    phase: "clone_recovery_offline", maximumBytes: 128 * 1024 * 1024,
-  });
-  if (backup.sha256 !== artifact.sha256 || backup.length !== artifact.bytes) {
-    contractFail("clone_backup_digest_mismatch", "clone_recovery_offline",
-      "offline restore backup bytes changed", { locator: artifact.locator });
-  }
-  if (current && current.sha256 === backup.sha256 && current.length === backup.length) {
-    return { operation: "already_exact", locator: artifact.locator,
-      sha256: backup.sha256, bytes: backup.length };
-  }
-  const temporary = path.join(parent, "." + path.basename(targetPath) + ".offline-restore."
-    + process.pid + "." + crypto.randomBytes(8).toString("hex") + ".tmp");
-  let temporaryPresent = false;
-  try {
-    fs.writeFileSync(temporary, backup.bytes, { flag: "wx", mode: 0o600 });
-    temporaryPresent = true;
-    const staged = readExactRegularFile(temporary, {
-      phase: "clone_recovery_offline", maximumBytes: 128 * 1024 * 1024,
-    });
-    if (staged.sha256 !== backup.sha256 || staged.length !== backup.length) {
-      contractFail("clone_offline_restore_stage_mismatch", "clone_recovery_offline",
-        "offline restore staging bytes changed", { locator: artifact.locator });
-    }
-    fs.renameSync(temporary, targetPath);
-    temporaryPresent = false;
-  } finally {
-    if (temporaryPresent) {
-      try { fs.unlinkSync(temporary); } catch (_error) {}
-    }
-  }
-  const restored = readExactRegularFile(targetPath, {
-    phase: "clone_recovery_offline", maximumBytes: 128 * 1024 * 1024,
-  });
-  if (restored.sha256 !== backup.sha256 || restored.length !== backup.length) {
-    contractFail("clone_offline_restore_write_mismatch", "clone_recovery_offline",
-      "offline restored artifact bytes changed", { locator: artifact.locator });
-  }
-  return { operation: "restored", locator: artifact.locator,
-    sha256: restored.sha256, bytes: restored.length };
-}
-
-function removeOfflineRestoreExtra(options) {
-  const targetPath = artifactAbsolutePath(options.root, options.appData, options.artifact);
-  const current = exactOptionalFile(targetPath, "clone_recovery_offline");
-  if (!current || current.sha256 !== options.artifact.sha256
-      || current.length !== options.artifact.bytes) {
-    contractFail("clone_offline_target_changed", "clone_recovery_offline",
-      "offline restore extra artifact changed after its stable snapshot", {
-        locator: options.artifact.locator,
-      });
-  }
-  fs.unlinkSync(targetPath);
-  if (exactOptionalFile(targetPath, "clone_recovery_offline") !== null) {
-    contractFail("clone_offline_restore_remove_failed", "clone_recovery_offline",
-      "offline restore extra artifact remained", { locator: options.artifact.locator });
-  }
-  return { operation: "removed", locator: options.artifact.locator,
-    sha256: options.artifact.sha256, bytes: options.artifact.bytes };
 }
 
 function readExactOfflineRecovery(options) {
@@ -1122,7 +973,14 @@ function restoreAbandonedCloneFromRecovery(options) {
     appData, requireJson: true });
   assertArtifactSetInvariant(record.seedBegin, seedInitial,
     "clone_recovery_seed_not_restored");
-  const targetInitial = captureSlotArtifactSet({ root, slot, appData, requireJson: false });
+  const readTarget = () => {
+    try { return captureSlotArtifactSet({ root, slot, appData, requireJson: false }); }
+    catch (error) {
+      if (error.code !== "save_json_unavailable") throw error;
+      contractFail("clone_offline_target_changed", "clone_recovery_offline", error.message);
+    }
+  };
+  const targetInitial = readTarget();
 
   assertOfflineRuntimeExcluded(options);
   record = readExactOfflineRecovery({ root, slot,
@@ -1140,24 +998,31 @@ function restoreAbandonedCloneFromRecovery(options) {
     appData, requireJson: true });
   assertArtifactSetInvariant(record.seedBegin, seedBeforeMutation,
     "clone_recovery_seed_not_restored");
-  const targetBeforeMutation = captureSlotArtifactSet({ root, slot, appData,
-    requireJson: false });
+  const targetBeforeMutation = readTarget();
   assertArtifactSetInvariant(targetInitial, targetBeforeMutation,
     "clone_offline_target_changed");
-  const currentByLocator = new Map(targetBeforeMutation.artifacts
-    .map((artifact) => [artifact.locator, artifact]));
-  const desiredLocators = new Set(record.targetBefore.artifacts
-    .map((artifact) => artifact.locator));
   const operations = [];
-  record.backups.forEach((backup) => {
-    operations.push(atomicRestoreBackupArtifact({ root, appData, runDir, backup,
-      expectedCurrent: currentByLocator.get(backup.source.locator) || null }));
-  });
-  targetBeforeMutation.artifacts
-    .filter((artifact) => !desiredLocators.has(artifact.locator))
-    .forEach((artifact) => operations.push(removeOfflineRestoreExtra({ root, appData,
-      artifact })));
-
+  // A frozen recovery record can attest an already restored slot, never authorize
+  // overwriting it. Only this run's unchanged, never-started clone is disposable.
+  if (record.targetBefore.artifacts.length) {
+    assertArtifactSetInvariant(record.targetBefore, targetBeforeMutation,
+      "clone_historical_restore_required");
+  } else if (targetBeforeMutation.artifacts.length) {
+    const json = soleSlotJson(record.targetPrepared, slot, "input");
+    if (!json) {
+      contractFail("clone_offline_unowned_target", "clone_recovery_offline",
+        "no complete pristine clone preparation; preserve the current files");
+    }
+    assertArtifactSetInvariant(record.targetPrepared, targetBeforeMutation,
+      "clone_offline_target_changed");
+    try {
+      deleteAgentSave({ projectRoot: root, slot, expectedPristineSeed: json.sha256.toUpperCase() });
+    } catch (error) {
+      contractFail("clone_offline_unowned_target", "clone_recovery_offline", error.message);
+    }
+    operations.push({ operation: "discarded_pristine_seed", locator: json.locator,
+      sha256: json.sha256, bytes: json.bytes });
+  }
   const targetRestored = captureSlotArtifactSet({ root, slot, appData,
     requireJson: record.targetBefore.artifacts.some((entry) => entry.kind === "json") });
   assertArtifactSetInvariant(record.targetBefore, targetRestored,
@@ -1211,7 +1076,7 @@ function prepareDedicatedClone(options) {
   const root = exactRoot(options.root, "clone_prepare");
   const seedSlot = assertSourceSlot(options.seedSlot);
   const targetSlot = assertDedicatedSlot(options.targetSlot);
-  if (seedSlot === targetSlot) {
+  if (seedSlot.toLowerCase() === targetSlot.toLowerCase()) {
     contractFail("clone_seed_equals_target", "clone_prepare", "seed and target must differ");
   }
   const runDir = assertOwnedRunDirectory(root, options.runDir,
@@ -1224,18 +1089,24 @@ function prepareDedicatedClone(options) {
   const appData = exactAppData(options);
   const seedBegin = captureSlotArtifactSet({ root, slot: seedSlot, appData, requireJson: true });
   const seedJsonArtifact = seedBegin.artifacts.find((entry) => entry.kind === "json");
-  const seedJsonPath = artifactAbsolutePath(root, appData, seedJsonArtifact);
-  const seedFile = readExactRegularFile(seedJsonPath, {
+  const sourcePath = artifactAbsolutePath(root, appData, seedJsonArtifact);
+  const seedFile = readExactRegularFile(sourcePath, {
     phase: "clone_prepare", maximumBytes: 128 * 1024 * 1024,
   });
   let seedData;
-  try { seedData = JSON.parse(seedFile.bytes.toString("utf8")); }
-  catch (error) { contractFail("clone_seed_json_invalid", "clone_prepare", error.message); }
+  try {
+    const seed = readSlot(root, seedSlot);
+    if (/^bookrun_/i.test(seedSlot) || !seed.bytes.equals(seedFile.bytes)) {
+      throw new Error("refusing temporary or changed seed");
+    }
+    seedData = seed.data;
+    prepareSeed(seedData);
+  } catch (error) { contractFail("clone_seed_json_invalid", "clone_prepare", error.message); }
   if (typeof options.validateSeed === "function" && options.validateSeed(seedData) !== true) {
     contractFail("clone_seed_contract_invalid", "clone_prepare", "caller seed contract rejected the JSON");
   }
-  let targetBytes = seedFile.bytes;
-  let transformId = "exact-byte-copy";
+  let targetBytes = Buffer.from(JSON.stringify(seedData));
+  let transformId = "business-snapshot-v1";
   if (typeof options.transformJson === "function") {
     transformId = String(options.transformId || "");
     if (!/^[A-Za-z0-9._~-]{1,120}$/.test(transformId)) {
@@ -1253,14 +1124,24 @@ function prepareDedicatedClone(options) {
   let targetData;
   try { targetData = JSON.parse(targetBytes.toString("utf8")); }
   catch (error) { contractFail("clone_target_json_invalid", "clone_prepare", error.message); }
+  if (!targetData || Object.hasOwn(targetData, "_store")) {
+    contractFail("clone_foreign_binding", "clone_prepare", "target must be an unbound role");
+  }
+  prepareSeed(targetData);
+  targetBytes = Buffer.from(JSON.stringify(targetData));
   if (typeof options.validateTarget === "function" && options.validateTarget(targetData) !== true) {
     contractFail("clone_target_contract_invalid", "clone_prepare", "caller target contract rejected the JSON");
   }
   const targetBefore = captureSlotArtifactSet({
     root, slot: targetSlot, appData, requireJson: false,
   });
-  const backups = backupArtifactSet({ root, appData, runDir, set: targetBefore });
-  const targetPath = saveJsonPath(root, targetSlot);
+  if (targetBefore.artifacts.length !== 0) {
+    contractFail("clone_target_occupied", "clone_prepare", "use a fresh isolated slot and retain all existing saves");
+  }
+  const backups = [];
+  try { assertVacantClone(root, targetSlot); }
+  catch (error) { contractFail("clone_target_occupied", "clone_prepare", error.message); }
+  const targetPath = seedJsonPath(root, targetSlot);
   const mutationProgress = [];
   beginCloneMutation(options.lock);
   const beganRecovery = writeCloneRecovery({ root, slot: targetSlot, seedSlot, runDir,
@@ -1271,23 +1152,17 @@ function prepareDedicatedClone(options) {
   let targetPrepared;
   let seedEnd;
   try {
-    targetBefore.artifacts.filter((entry) => entry.kind === "sol").forEach((artifact) => {
-      const solPath = artifactAbsolutePath(root, appData, artifact);
-      const before = readExactRegularFile(solPath, {
-        phase: "clone_prepare", maximumBytes: 128 * 1024 * 1024,
-      });
-      if (before.sha256 !== artifact.sha256) {
-        contractFail("clone_target_changed_before_remove", "clone_prepare", "target SOL changed");
-      }
-      fs.unlinkSync(solPath);
-      mutationProgress.push({ operation: "sol_removed", locator: artifact.locator,
-        sha256: artifact.sha256 });
-    });
     if (typeof options.beforeJsonReplace === "function") options.beforeJsonReplace();
-    const targetBeforeJson = targetBefore.artifacts.find((entry) => entry.kind === "json") || null;
-    atomicWriteExact(root, targetPath, targetBytes, targetBeforeJson);
-    mutationProgress.push({ operation: "json_replaced", locator: "root:saves/" + targetSlot + ".json",
-      sha256: sha256Bytes(targetBytes), bytes: targetBytes.length });
+    if (captureSlotArtifactSet({ root, slot: targetSlot, appData, requireJson: false }).artifacts.length) {
+      contractFail("clone_target_created_before_replace", "clone_prepare", "target appeared before import");
+    }
+    publishClone(root, targetSlot, targetData);
+    const written = readExactRegularFile(targetPath, { phase: "clone_prepare", maximumBytes: 16 * 1024 * 1024 });
+    if (!written.bytes.equals(targetBytes)) {
+      contractFail("clone_target_write_mismatch", "clone_prepare", "JSON differs from the business snapshot");
+    }
+    mutationProgress.push({ operation: "json_created", locator: INPUT_PREFIX + targetSlot + ".json",
+      sha256: written.sha256, bytes: written.length });
     targetPrepared = captureSlotArtifactSet({
       root, slot: targetSlot, appData, requireJson: true,
     });
@@ -1381,9 +1256,8 @@ function verifyClonePreparation(options) {
   if (preparation.seedBegin.slot !== preparation.seedSlot
       || preparation.seedAfterPrepare.slot !== preparation.seedSlot
       || preparation.targetBefore.slot !== preparation.targetSlot
-      || preparation.targetPrepared.slot !== preparation.targetSlot
-      || preparation.targetPrepared.artifacts.filter((entry) => entry.kind === "json").length !== 1
-      || preparation.targetPrepared.artifacts.some((entry) => entry.kind === "sol")) {
+      || preparation.targetBefore.artifacts.length !== 0 || preparation.backups.length !== 0
+      || !soleSlotJson(preparation.targetPrepared, preparation.targetSlot, "input")) {
     contractFail("clone_preparation_scope_invalid", "clone_prepare",
       "clone preparation artifact sets do not match their exact seed/target roles");
   }
@@ -1521,6 +1395,15 @@ function releaseDedicatedClone(options) {
     assertArtifactSetInvariant(preparation.seedBegin, seedEnd);
     const targetEnd = captureSlotArtifactSet({ root: preparation.root,
       slot: preparation.targetSlot, appData, requireJson: true });
+    const target = verifyCloneOrigin(preparation.root, preparation.targetSlot,
+      preparation.targetPrepared.artifacts[0].sha256.toUpperCase());
+    const terminal = soleSlotJson(targetEnd, preparation.targetSlot,
+      target.data._store ? "current" : "input");
+    if (!terminal || terminal.sha256 !== sha256Bytes(target.bytes)
+        || terminal.bytes !== target.bytes.length) {
+      contractFail("clone_terminal_snapshot_mismatch", "clone_release",
+        "the isolated slot must still contain only its verified JSON");
+    }
     verifyBackupManifest({ runDir: preparation.runDir, backups: preparation.backups,
       set: preparation.targetBefore });
     evidence = { schema: RELEASE_SCHEMA, apiVersion: API_VERSION,
@@ -1592,9 +1475,12 @@ module.exports = {
   releaseCloneLock,
   releaseDedicatedClone,
   readCloneRecovery,
+  readExactSlot,
   restoreAbandonedCloneFromRecovery,
   saveJsonPath,
+  seedJsonPath,
   solOwnershipSuffix,
+  soleSlotJson,
   verifyArtifactSet,
   verifyBackupManifest,
   verifyClonePreparation,

@@ -1,3 +1,4 @@
+using CF7Launcher.Save;
 using System;
 using System.IO;
 using CF7Launcher.Guardian.Handlers;
@@ -13,17 +14,30 @@ namespace CF7Launcher.Tests.Guardian.Handlers
         private readonly string _root;
         private readonly ArchiveTask _archive;
 
+        private readonly JsonSaveStore _store;
+
+        private string Create(string slot)
+        {
+            var data = TestSaveData.BuildSnapshot("角色甲", 4);
+            var request = new JsonSaveRequest(slot, JsonSaveStore.NewSaveId(), 0, "create", "create", "op", 1,
+                "", data.ToString(Newtonsoft.Json.Formatting.None));
+            Assert.Equal("confirmed", _store.Create(request, () => true).Status);
+            return Path.Combine(_store.SavesDir, slot + ".json");
+        }
+
         public ArchiveCommandHandlerRenameTests()
         {
             _root = Path.Combine(
                 Path.GetTempPath(),
                 "cf7-slot-rename-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(_root);
-            _archive = new ArchiveTask(_root);
+            _store = new JsonSaveStore(Path.Combine(_root, "saves"));
+            _archive = new ArchiveTask(_store);
         }
 
         public void Dispose()
         {
+            Assert.True(_archive.CloseJsonStore(10000));
             try { if (Directory.Exists(_root)) Directory.Delete(_root, true); }
             catch { }
         }
@@ -43,10 +57,10 @@ namespace CF7Launcher.Tests.Guardian.Handlers
             Assert.False((bool)wrong["ok"]);
             Assert.Null(wrong["data"]);
             result["slot"] = "slot_b";
-            result["warning"] = "shadow_cleanup_pending";
+            result["tombstoned"] = true;
             var deletion = BootstrapCommandHelpers.BuildSlotReply(request, "delete_resp", result);
             Assert.True((bool)deletion["ok"]);
-            Assert.Equal("shadow_cleanup_pending", (string)deletion["warning"]);
+            Assert.True((bool)deletion["tombstoned"]);
             Assert.Equal(17, (int)deletion["requestId"]);
         }
 
@@ -54,13 +68,7 @@ namespace CF7Launcher.Tests.Guardian.Handlers
         public void RenameSlot_WritesOnlyAtomicDisplayMetadataAndReturnsNormalizedName()
         {
             const string slotKey = "slot_rename";
-            string shadowPath;
-            string error;
-            Assert.True(_archive.TrySeedShadowSync(
-                slotKey,
-                RebuildBackupStoreTests.BuildSnapshot("角色甲", 4),
-                out shadowPath,
-                out error), error);
+            string shadowPath = Create(slotKey);
             string shadowBefore = File.ReadAllText(shadowPath);
 
             JObject response = ArchiveCommandHandler.BuildRenameResponse(
@@ -109,13 +117,8 @@ namespace CF7Launcher.Tests.Guardian.Handlers
         public void RenameSlot_ExplicitBlankRestoresCharacterNameFollower()
         {
             const string slotKey = "slot_follow";
-            string shadowPath;
+            Create(slotKey);
             string error;
-            Assert.True(_archive.TrySeedShadowSync(
-                slotKey,
-                RebuildBackupStoreTests.BuildSnapshot("角色甲", 4),
-                out shadowPath,
-                out error), error);
             string normalized;
             Assert.True(_archive.SlotCatalog.TrySetDisplayName(
                 slotKey,

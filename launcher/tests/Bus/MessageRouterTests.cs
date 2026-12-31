@@ -14,6 +14,28 @@ namespace CF7Launcher.Tests.Bus
         // ─────── 正常路径 ───────
 
         [Fact]
+        public void RequestAndWrappedResponsePreserveDateShapedStrings()
+        {
+            const string date = "2026-12-29T10:05:00.000Z";
+            const string offset = "2026-12-29T10:05:00.120+09:00";
+            var router = new MessageRouter();
+            string response = null;
+            router.RegisterAsyncForGeneration("archive", (request, generation, respond) =>
+            {
+                Assert.Equal(24, generation);
+                Assert.Equal(JTokenType.String, request["operationId"].Type);
+                Assert.Equal(date, (string)request["operationId"]);
+                Assert.Equal(offset, (string)request["future"][0]);
+                respond(new JObject { ["operationId"] = date, ["future"] = request["future"] }.ToString());
+            });
+            var request = new JObject { ["task"] = "archive", ["callId"] = date,
+                ["operationId"] = date, ["future"] = new JArray(offset) };
+            Assert.Null(router.ProcessMessage(request.ToString(), 24, value => response = value));
+            Assert.Equal(new JObject { ["operationId"] = date, ["future"] = new JArray(offset), ["callId"] = date }
+                .ToString(Newtonsoft.Json.Formatting.None), response);
+        }
+
+        [Fact]
         public void RegisterSync_NormalCmd_WrapsCallId()
         {
             var router = new MessageRouter();

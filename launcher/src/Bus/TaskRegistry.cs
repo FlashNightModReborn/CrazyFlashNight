@@ -869,9 +869,9 @@ namespace CF7Launcher.Bus
                 });
             }
 
-            // 存档 shadow 备份
+            // Bind the original socket generation before the archive FIFO.
             if (archiveTask != null)
-                router.RegisterAsync("archive", archiveTask.HandleAsync);
+                router.RegisterAsyncForGeneration("archive", archiveTask.HandleAsync);
 
             // 字体包按需下载
             if (fontPackTask != null)

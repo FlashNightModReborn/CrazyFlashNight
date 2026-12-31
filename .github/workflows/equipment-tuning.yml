@@ -4,6 +4,12 @@ on:
     branches: [main]
     paths:
       - 'tools/equipment-tuning/**'
+      - 'tools/cf7-agent/lib/harness-save-files.js'
+      - 'tools/cf7-agent/player-save-guard.js'
+      - 'tools/cf7-agent/save-manager.js'
+      - 'tools/workbench-live-e2e/lib/json-checkpoint-fixture.js'
+      - 'tools/test-agent-entry-contract.js'
+      - 'scripts/类定义/org/flashNight/neur/Server/CharacterCreationService.as'
       - 'launcher/web/modules/equipment-tuning*.js'
       - 'launcher/web/modules/equipment-tuning/dev/**'
       - 'tools/*equipment-tuning*.js'
@@ -22,6 +28,9 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /tools/equipment-tuning/
+            /tools/cf7-agent/lib/harness-save-files.js
+            /tools/cf7-agent/player-save-guard.js
+            /tools/cf7-agent/save-manager.js
             /tools/*.js
             /tools/arena-calibration/run-unattended.js
             /tools/lib/

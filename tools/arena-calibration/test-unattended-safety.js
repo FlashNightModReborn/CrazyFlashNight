@@ -8,7 +8,13 @@ const path = require("path");
 const { createPilotManifest, normalizeManifest } = require("./lib/arena-calibration-core");
 const { writeImmutableBytes } = require("./lib/immutable-evidence");
 const { captureProtectedSaveSnapshot, captureGlobalProtectionSnapshot, findSolFiles } = require("./lib/unattended-save-safety");
-const { compareProtectedSaveSnapshots, defaultOutputPaths, runBatch } = require("./run-unattended");
+const { compareProtectedSaveSnapshots, defaultOutputPaths, runBatch, prepareCalibrationSave } = require("./run-unattended");
+const { pveSessionSlot, publishArenaSeed, readArenaSource } = require("./lib/isolated-save");
+const { slotsRoot } = require("../cf7-agent/lib/harness-save-files");
+const { verifyRetainedTarget } = require("./finalize-human-pve");
+const CloneGuard = require("../workbench-live-e2e/lib/clone-save-guard");
+const Evidence = require("../workbench-live-e2e/lib/evidence-artifact");
+const fixture = require("../workbench-live-e2e/lib/json-checkpoint-fixture");
 
 function write(filePath, text) {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
@@ -47,17 +53,18 @@ async function main() {
     write(path.join(root1, "saves", "custom-save.json"), "custom JSON original");
     write(path.join(root1, "saves", ".repair-backups", "custom-save", "old.broken.json"), "backup original");
     write(path.join(root1, "saves", `${slot}.json`), "owned target");
+    const current = slotsRoot(root1);
     const before = captureProtectedSaveSnapshot(root1, slot, { appData });
-    assert.strictEqual(before.files.length, 3, "custom JSON, backup and SOL-only slot must all be protected");
+    assert.strictEqual(before.files.length, 5, "both ordinary and dedicated inputs and SOL files stay protected");
     const suffix = "a".repeat(32);
-    write(path.join(root1, "saves", `${slot}.json.previous-${suffix}`), "owned previous retained");
-    write(path.join(root1, "saves", `${slot}.json.tmp-${suffix}`), "owned temporary retained");
+    write(path.join(current, `${slot}.json.previous-${suffix}`), "owned previous retained");
+    write(path.join(current, `${slot}.json.tmp-${suffix}`), "owned temporary retained");
     let artifacts = captureProtectedSaveSnapshot(root1, slot, { appData });
-    assert.strictEqual(artifacts.files.length, 3, "known exact target durable companions are not another player's save");
+    assert.strictEqual(artifacts.files.length, 5, "known exact target durable companions are not another player's save");
     assert.strictEqual(artifacts.targetArtifacts.length, 2, "target companions remain fingerprinted evidence");
-    write(path.join(root1, "saves", `${slot}.json.previous-not-a-guid`), "unknown suffix protected");
-    write(path.join(root1, "saves", `foreign.json.previous-${suffix}`), "foreign slot backup protected");
-    write(path.join(root2, "saves", `${slot}.json.previous-${suffix}`), "same slot another root protected");
+    write(path.join(current, `${slot}.json.previous-not-a-guid`), "unknown suffix protected");
+    write(path.join(current, `foreign.json.previous-${suffix}`), "foreign slot backup protected");
+    write(path.join(slotsRoot(root2), `${slot}.json.previous-${suffix}`), "same slot another root protected");
     const global = captureGlobalProtectionSnapshot({saveRoots:[path.join(root1,"saves"),path.join(root2,"saves")],
       sharedObjectsRoot:path.join(appData,"Macromedia","Flash Player","#SharedObjects"),
       allowedTargets:[{swfOrigin:path.join(root1,"CRAZYFLASHER7MercenaryEmpire.swf"),slot}]});
@@ -66,12 +73,101 @@ async function main() {
     assert(global.files.some(f=>f.path.includes("foreign.json.previous-")), "foreign slot backup remains protected");
     assert(global.files.some(f=>f.path.includes(`${slot}.json.previous-`)), "another root with same slot remains protected");
     // Restore fixture additions only; production evidence/sidecars are never deleted by this checker.
-    for(const file of [path.join(root1,"saves",`${slot}.json.previous-not-a-guid`),path.join(root1,"saves",`foreign.json.previous-${suffix}`),
-      path.join(root2,"saves",`${slot}.json.previous-${suffix}`)])fs.unlinkSync(file);
+    for(const file of [path.join(current,`${slot}.json.previous-not-a-guid`),path.join(current,`foreign.json.previous-${suffix}`),
+      path.join(slotsRoot(root2),`${slot}.json.previous-${suffix}`)])fs.unlinkSync(file);
     write(protectedSol, "changed SOL-only bytes");
     const after = captureProtectedSaveSnapshot(root1, slot, { appData });
     assert.strictEqual(compareProtectedSaveSnapshots(before, after).length, 1);
     assert.strictEqual(fs.readFileSync(sol2, "utf8"), "worker 2");
+
+    const seedSlot = "crazyflasher7_saves";
+    const source = path.join(current, seedSlot + ".json");
+    const character = { version: "3.0", lastSaved: "2026-12-01 10:00:00", 0: ["role", ...Array(13).fill(0)],
+      1: Array(28).fill(null), 4: [[], []], 5: [], 7: Array(5).fill(null), inventory: {}, collection: {},
+      infrastructure: {}, tasks: { tasks_to_do: [], tasks_finished: {}, task_chains_progress: {} },
+      pets: { "宠物信息": Array(5).fill(null), "宠物领养限制": 0 },
+      shop: { "商城已购买物品": [], "商城购物车": [] } };
+    const original = fixture(seedSlot, character).raw;
+    write(source, original);
+    const parsed = readArenaSource(source);
+    assert.deepStrictEqual(parsed.data, character);
+    assert.throws(() => publishArenaSeed(root1, slot, parsed, { appData }), /target SOL/);
+    assert.strictEqual(fs.readFileSync(sol1, "utf8"), "worker 1");
+    assert.throws(() => prepareCalibrationSave(root1, { slot: seedSlot, seedSlot }), /Invalid agent/);
+    const previousAppData = process.env.APPDATA;
+    process.env.APPDATA = appData;
+    try {
+      const first = prepareCalibrationSave(root1, { seedSlot });
+      const second = prepareCalibrationSave(root1, { seedSlot });
+      assert.notStrictEqual(first.slot, second.slot);
+      assert.notStrictEqual(first.seedSha256, first.sourceSha256);
+      assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(root1, first.targetJson), "utf8")), character);
+      assert.throws(() => prepareCalibrationSave(root1, { slot: first.slot, seedSlot }), /already exists/);
+      assert.deepStrictEqual(fs.readFileSync(source), original);
+      const attached = prepareCalibrationSave(root1, { slot: first.slot, seedSlot }, true);
+      assert.strictEqual(attached.wroteSeed, false);
+      assert.throws(() => prepareCalibrationSave(root1, { slot: first.slot, seedSlot: first.slot }, true), /must differ/);
+      assert.strictEqual(attached.seedSha256, first.seedSha256);
+      const preparedSet = captureProtectedSaveSnapshot(root1, first.slot, { appData });
+      assert.strictEqual(preparedSet.files.find(f => f.path === first.targetJson).sha256, first.seedSha256);
+      const seed = path.join(root1, first.targetJson);
+      const bytes = fs.readFileSync(seed);
+      write(seed, "changed");
+      const changedSet = captureProtectedSaveSnapshot(root1, first.slot, { appData });
+      assert.strictEqual(compareProtectedSaveSnapshots(preparedSet, changedSet).length, 1);
+      assert.throws(() => prepareCalibrationSave(root1, { slot: first.slot, seedSlot }, true));
+      assert.strictEqual(fs.readFileSync(seed, "utf8"), "changed");
+      write(seed, bytes);
+      assert.throws(() => prepareCalibrationSave(root1, { slot: first.slot }, true), /pre-staged/);
+      assert.throws(() => prepareCalibrationSave(root1, { slot: first.slot + "_none", seedSlot }, true));
+      const history = path.join(current, ".history", first.slot);
+      write(path.join(history, "1".repeat(32) + ".1.json"), "history");
+      write(path.join(history, "unknown.json"), "extra");
+      const protectedSet = captureProtectedSaveSnapshot(root1, first.slot, { appData });
+      assert(protectedSet.files.some(f => f.path.includes("unknown.json")));
+      assert(protectedSet.targetArtifacts.some(f => f.path.includes(".1.json")));
+      const globalSet = captureGlobalProtectionSnapshot({ saveRoots: [path.join(root1, "saves")],
+        sharedObjectsRoot: path.join(appData, "Macromedia", "Flash Player", "#SharedObjects"),
+        allowedTargets: [{ swfOrigin: path.join(root1, "CRAZYFLASHER7MercenaryEmpire.swf"), slot: first.slot }] });
+      assert(globalSet.files.some(f => f.path.includes("unknown.json")));
+      assert(globalSet.targetArtifacts.some(f => f.path.includes(".1.json")));
+      const handoff = path.join(root1, "saves", ".runtime-handoff", first.slot, "writer.lock");
+      const oldBackup = path.join(root1, "saves", first.slot + ".json.previous-" + suffix);
+      write(handoff, "");
+      write(oldBackup, "legacy sidecar");
+      const withHandoff = captureProtectedSaveSnapshot(root1, first.slot, { appData });
+      assert(withHandoff.targetArtifacts.some(f => f.path.endsWith("/writer.lock")));
+      assert(withHandoff.files.some(f => f.path.endsWith(".json.previous-" + suffix)));
+      write(handoff, "unexpected");
+      assert(captureProtectedSaveSnapshot(root1, first.slot, { appData }).files.some(f => f.path.endsWith("/writer.lock")));
+    } finally {
+      if (previousAppData == null) delete process.env.APPDATA;
+      else process.env.APPDATA = previousAppData;
+    }
+
+    const pve = "cf7_agent_pve_fixture";
+    assert.notStrictEqual(pveSessionSlot(pve, 1), pveSessionSlot(pve, 2));
+    for (const order of [1, 2]) {
+      const targetSlot = pveSessionSlot(pve, order);
+      const target = publishArenaSeed(root1, targetSlot, parsed, { appData });
+      const capture = () => CloneGuard.captureSlotArtifactSet({ root:root1, appData, slot:targetSlot, requireJson:true });
+      const targetPrepared = capture();
+      const originalBytes = fs.readFileSync(target.file);
+      const expected = Evidence.sha256Bytes(originalBytes);
+      const frame = fixture.imported(targetSlot, originalBytes, parsed.data);
+      for (const [name, bytes] of frame.originals) write(path.join(current, ".legacy-originals", targetSlot, name), bytes);
+      write(path.join(current, targetSlot + ".json"), frame.raw);
+      assert.deepStrictEqual(readArenaSource(target.file).bytes, frame.raw);
+      assert.deepStrictEqual(fs.readFileSync(target.file), originalBytes);
+      const release = { schema:CloneGuard.RELEASE_SCHEMA, lockRelease:{ lockFileAbsent:true },
+        recoveryClear:{ recoveryFileAbsent:true }, targetEnd:capture() };
+      release.releaseSha256 = Evidence.sha256Text(Evidence.canonicalJson(release));
+      const report = { targetSlot, cloneLifecycle:{release}, clonePreparation:{targetPrepared} };
+      assert.strictEqual(verifyRetainedTarget(root1, appData, report, expected).digest, frame.binding.digest);
+      assert.throws(() => verifyRetainedTarget(root1, appData, report, "0".repeat(64)), /approved role/);
+      write(target.file, Buffer.concat([originalBytes, Buffer.from(" ")]));
+      assert.throws(() => verifyRetainedTarget(root1, appData, report, expected));
+    }
 
     const immutable = path.join(temp, "evidence", "raw.jsonl");
     writeImmutableBytes(immutable, "first\n");

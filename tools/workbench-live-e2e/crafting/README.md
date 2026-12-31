@@ -1,5 +1,7 @@
 # Crafting 生产闭环工具
 
+当前存档使用[共享保存合同](../lib/README.md#launcher-observationjs)。原始准入和复核数字对应当时的代码与工具。
+
 状态（2026-09-28 治理回填，Refs #94）：旧口径 `AUTHOR OFFLINE_VERIFIED / AWAITING INDEPENDENT FINAL REVIEW / LIVE_BLOCKED / NOT_DEPLOYED` 所述的"四域逐轮换作者终审 + 每域额外 live mutation"验收要求已于 2026-08-05 被 [ADR §16.5](../../../docs/双栏工作台-权威数据与交互能力一致性治理-ADR-2026-08-01.md) 裁决撤销；A0–A6 已关闭并完成正式发布（ADR §17 硬停线、§18 闭环，正式入口达 `standard_entry_verified`，仅覆盖正式 Launcher / Help WebOverlay / 可信退出，不代签各域业务写旅程）。本目录工具保留为离线复验与取证用途；仅在出现新的玩家可复现缺陷、业务写入回归或直接消费者变化时按影响面重开。
 
 本目录只提供 Crafting 的生产取证、复验与 fail-closed Gate，不修改 Host、AS2、Web 业务实现，也不自行批准上线。共享 `runtime-module-journal` 的既有准入结论只覆盖共享 API；Crafting consumer 仍须取得独立 live receipt，并由不同作者完成终局审阅（2026-09-28 注：该终审要求属 ADR §16.5 已撤销口径，见顶部状态行）。
@@ -107,11 +109,12 @@ node tools/workbench-live-e2e/crafting/bootstrap.js `
 
 `--receipt` 可省略；路径必须是绝对路径，控制模式不可混用。`--emit-offline-admission-fixture` 只用于审计 bootstrap/journal 本身，不能生成 live verdict。`isolated-module-contract-bootstrap.js` 仅允许由 canonical self-test 通过只读 stdin fixture 内部调用，不是独立 Gate，也不能生成 live verdict。
 
-下列文件直接执行均为 `SUPERSEDED / NOT_ADMITTED` 并返回 2：
+以下内部文件只允许由准入链调用。
 
 - `self-test.js`、`run-checks.js`、`fixtures/valid-bundle.js`；
-- `run-live-journey.js`、`verify-live-journey.js`；
-- `run-crafting.js`、`run-session-checks.js`、`verify-receipt.js`、`verify-session-evidence.js`。
+- `run-live-journey.js`、`verify-live-journey.js`。
+
+原 `run-crafting.js`、`run-session-checks.js`、`verify-receipt.js`、`verify-session-evidence.js` 已退役并移除，历史验收材料继续保留。
 
 `ack-control.js` 是外部控制提供方写入回执的辅助入口，不是另一个 Gate。`passive-recorder.js` 只保留被动 observer 的兼容导出。
 
@@ -152,7 +155,7 @@ commit_response
 < close_request < close_operation_started < close_dom_input < close_exact_completion
 < close_capture < close_capture_mtime < close_provider_completed < close_ack
 < safeexit_request < safeexit_operation_started < safeexit_native_input
-< sv1 < sv2 < archive < safeexit_capture < safeexit_capture_mtime
+< archive <= accepted < safeexit_capture < safeexit_capture_mtime
 < safeexit_provider_completed < safeexit_ack
 < archive_disk < first_loaded
 < exit_confirm_request < exit_confirm_operation_started < exit_confirm_native_input
@@ -177,12 +180,12 @@ commit_response
 runner 从 live 权威 snapshot 选择 `canCraftOne=true` 且满足可选 `--category / --recipe-index` 的配方，并把最终 selector 写入一次性授权、request、transcript、Host 映射和 receipt。固定旅程为：
 
 1. journal 安装显式 manifest，在任何克隆写入前绑定 candidate；
-2. 准备 `cf7_agent_*` 专用 JSON、全量 SOL 克隆、锁与恢复记录；
+2. 准备全新 `cf7_agent_*` 业务快照、锁与恢复记录。已有 SOL 的目标拒绝使用。
 3. 首次启动，读取 Crafting snapshot/preview；
 4. commit 前通过 organizer 读取背包 50 格与战备箱 40 格，再返回 Crafting 获取 fresh token/acceptedPlan；随后在任何 commit 授权、控制请求或点击之前，以同一 planner 验证 exact 七次只读顺序、90 槽和 authoritative route，不能证明即停止；
 5. 仅提交一次，随后读取 fresh Crafting 与 Inventory，并按 submit→acquire 模拟验证精确 90 槽差量；
-6. exact close 后通过可见 `SAFEEXIT -> sv:1 -> sv:2 -> archive` 落盘；确认磁盘稳定后先执行带终端 sourceURL 的 observer detach 并冻结 loaded closure，再执行 `EXIT_CONFIRM` 和零残留证明；
-7. 同一 candidate、同一 clone 新进程重启，只读复验 Crafting/Inventory、session freshness 与持久化字节；
+6. exact close 后通过可见 `SAFEEXIT → Current JSON → Router accepted(save)` 落盘；确认磁盘稳定后先执行带终端 sourceURL 的 observer detach 并冻结 loaded closure，再执行 `EXIT_CONFIRM` 和零残留证明；
+7. 退出后复核 `Router accepted(check)` 与终态主档。同一 candidate、同一 clone 新进程重启，按[共享规则](../lib/README.md)复验 Crafting/Inventory、会话与持久化字节；
 8. exact close 后先执行 terminal detach/final loaded capture，再做 authenticated shutdown、最终零残留、seed 不变、释放 clone；实际语义验证必须先执行，随后记录 `verification_executed`，再 seal/reverify/restore journal；封存后只允许绑定 journal、闭合文件 manifest 并输出，receipt 只能在 journal admission 成功后落盘。
 
 disk、archive、afterCommit、afterRestart 与 artifact JSON 的规范路径、SHA-256 和 bytes 必须一致。commit 可能到达权威端后的失败不得重新播种或直接结束进程；若可见恢复也不可用，则保留 clone、锁和 recovery 证据并 fail-closed。

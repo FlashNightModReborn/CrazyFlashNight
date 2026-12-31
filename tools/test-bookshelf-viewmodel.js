@@ -202,7 +202,7 @@ const profiles = freeze({
             corrupt: true, gender: '男', appearance: {face: '脸', equipment: {body: '上衣'}}, mainProgress: '任务一', storyProgress: 0, difficulty: '平衡模式'},
         Slot_A: {displayName: '阿蓝', lastModified: '2025-01-02T00:00:00Z'},
         active: {displayName: 'active', characterName: '铁斧', lastPlayed: 'invalid'},
-        old: {lastModified: '1968-01-01T00:00:00Z', hasShadow: false}
+        old: {lastModified: '1968-01-01T00:00:00Z', hasJson: false}
     }
 });
 

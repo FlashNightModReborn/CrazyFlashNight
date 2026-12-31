@@ -378,6 +378,7 @@
         this._clearTimer = options.clearTimer || function(timer) { clearTimeout(timer); };
         this._rewardContinuation = null;
         this._rewardContinueTimer = null;
+        this._rewardAckTimer = null;
         this._rewardRoot = this.identity.source === 'reward_inbox' ? {
             rootOperationId:String(options.recoverableRootOperationId||''),
             rootStatus:String(options.recoverableRootStatus||'not_started'),
@@ -480,7 +481,7 @@
         this._rewardRoot.rootStatus=root.rootStatus;
         this._rewardRoot.exact=clone(root);
         this._lastError=root.error||rewardRootCapacityReason(root)||'';
-        if (root.rootStatus==='pending'||root.rootStatus==='quarantined') {
+        if (pendingCut||root.rootStatus==='quarantined') {
             this._rewardRoot.recoveryRequired=true;
             this._enterRewardRecovery(root.rootOperationId,
                 root.rootStatus==='quarantined'?'reward_root_quarantined':'recovery_required');
@@ -497,9 +498,9 @@
             ? this._projection.state==='ACTIVE'?'active'
                 :this._projection.state==='SUSPENDED'?'suspended':'terminal'
             :'reconcile_required';
-        this._emit();
         if (root.rootStatus==='committed'||root.rootStatus==='terminal_failure')
             this._ackRewardTerminal(root.rootOperationId);
+        else this._emit();
         return {root:root,settled:true,success:root.rootStatus==='committed'};
     };
 
@@ -526,7 +527,7 @@
         continuation.progress = progress;
         // Valid roots contain at most 50 entries. No progress, a persistent fault or
         // disconnect must end in explicit reconciliation rather than an endless poll.
-        if (continuation.stalled >= 3 || continuation.queries >= 64) return false;
+        if (continuation.stalled >= 8 || continuation.queries >= 192) return false;
         var self = this, generation = this._generation;
         this._phase = 'write_pending';
         this._pending = {kind:'reward_continue', operationId:rootId, callId:''};
@@ -563,21 +564,49 @@
     };
 
     Coordinator.prototype._ackRewardTerminal = function(rootId) {
-        if (!this._rewardRoot||!opaque(rootId)||this._detached) return false;
-        var self=this,generation=this._generation;
-        return !!this._request('query',{
-            rootOperationId:rootId,
-            acknowledgeTerminalRootOperationId:rootId
-        },{kind:'rootAck',latestWins:true,operationId:rootId},function(response){
-            if(generation!==self._generation||self._detached)return;
-            var exact=normalizeRewardRoot(response,rootId);
-            if(exact&&(exact.rootStatus==='committed'
-                    ||exact.rootStatus==='terminal_failure')) {
-                self._rewardRoot.recoveryRequired=false;
-                self._rewardRoot.exact=clone(exact);
-                self._emit();
-            }
-        });
+        if (!this._rewardRoot || !opaque(rootId) || this._detached) return false;
+        var self = this, generation = this._generation, nextPhase = this._phase;
+        var pending = {kind:'reward_ack',operationId:rootId,callId:''};
+        var expected = JSON.stringify(this._rewardRoot.exact);
+        var tries = 0;
+        this._phase = 'write_pending';
+        this._pending = pending;
+        this._emit();
+        function current() {
+            return !self._detached && self._generation === generation && self._pending === pending
+                && self._rewardRoot.rootOperationId === rootId;
+        }
+        function fail() {
+            if (current()) self._enterRewardRecovery(rootId, 'recovery_required');
+        }
+        function read() {
+            if (!current()) return false;
+            self._rewardAckTimer = null;
+            var callId;
+            try {
+                callId = self._request('query', {
+                    rootOperationId:rootId, acknowledgeTerminalRootOperationId:rootId
+                }, {kind:'rootAck', singleFlight:true, operationId:rootId,
+                    onIssued:function(entry) { pending.callId = entry.callId; }
+                }, function(response) {
+                    if (!current()) return;
+                    var exact = response && response.success === true && !response.clientSynthetic
+                        && normalizeRewardRoot(response, rootId);
+                    if (exact && exact.rootStatus === 'pending' && !exact.error && !exact.stopReason && tries < 8) {
+                        self._rewardAckTimer = self._setTimer(read, Math.min(1000, 100 * (1 << tries++)));
+                        return;
+                    }
+                    if (!exact || JSON.stringify(exact) !== expected) return fail();
+                    self._pending = null;
+                    self._phase = nextPhase;
+                    self._rewardRoot.recoveryRequired = false;
+                    self._emit();
+                });
+            } catch (error) { fail(); return false; }
+            if (!callId && self._rewardAckTimer === null) fail();
+            return !!callId;
+        }
+        return read();
     };
 
     Coordinator.prototype.open = function(callback) {
@@ -1220,6 +1249,8 @@
         if (this._detached) return false;
         this._detached = true; this._generation++;
         this._clearRewardContinuation();
+        if (this._rewardAckTimer !== null) this._clearTimer(this._rewardAckTimer);
+        this._rewardAckTimer = null;
         this._pending = null;
         this._phase = 'detached';
         this._emit();

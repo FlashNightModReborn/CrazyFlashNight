@@ -9,16 +9,16 @@ const assert = require('node:assert/strict');
 const { setTimeout: sleep } = require('node:timers/promises');
 const { HarnessOrchestrator, resolveRuntimeExecutable } = require('../cf7-agent/harness-orchestrator');
 const { assertAgentSlot } = require('../cf7-agent/player-save-guard');
+const { readSlot, publishClone } = require('../cf7-agent/lib/harness-save-files');
+const { prepareSeed } = require('../cf7-agent/save-manager');
 const root = path.resolve(__dirname, '../..');
 const fixture = 'rank10-reserves-v1';
 const readJson = p => JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, ''));
 
 function prepareSlot(slot, sample) {
   assertAgentSlot(slot);
-  const dir = path.join(root, 'saves');
-  const source = path.join(dir, 'cf7_agent_cfn520_template.json');
-  assert(!fs.lstatSync(dir).isSymbolicLink() && fs.lstatSync(source).isFile(), 'Expected local test template');
-  const data = readJson(source);
+  const { data } = readSlot(root, 'cf7_agent_cfn520_template');
+  prepareSeed(data);
   assert(data['0'][2] >= 150000 && data['0'][3] === 99, 'Fixture requires level 99 and a full deposit');
   if (sample) {
     // Block both exact presets while preserving the visible beast and its stage group.
@@ -27,7 +27,7 @@ function prepareSlot(slot, sample) {
     const entries = units.map(u => u.spritename).filter(s => s && !excluded.has(s));
     data.others.击杀统计.byType = Object.fromEntries(entries.map(s => [s, 1]));
   }
-  fs.writeFileSync(path.join(dir, slot + '.json'), JSON.stringify(data), { flag: 'wx' });
+  publishClone(root, slot, data);
 }
 
 async function waitFor(read, ms, message) {

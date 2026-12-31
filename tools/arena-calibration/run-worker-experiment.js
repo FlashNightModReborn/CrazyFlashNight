@@ -11,7 +11,9 @@ const { verifyManifestIntegrity } = require("./lib/gate-f-campaign");
 const { sha256Bytes, writeImmutableJson, writeNewBytes } = require("./lib/immutable-evidence");
 const { captureGlobalProtectionSnapshot } = require("./lib/unattended-save-safety");
 const { assertNoReparse, assertTuple, normalizePerformance, normalizeProjection, readJson, resolveInside, safeId, samePath, verifyGitRoot } = require("./lib/arena-worker-client");
-const { compareProtectedSaveSnapshots, isValidSaveData } = require("./run-unattended");
+const { compareProtectedSaveSnapshots } = require("./run-unattended");
+const { readArenaSource, publishArenaSeed } = require("./lib/isolated-save");
+const { slotsRoot, verifyCloneSeed } = require("../cf7-agent/lib/harness-save-files");
 const { normalizeExperiment, runWorkerShard, workerAttemptDirectory } = require("./run-worker-shard");
 const { measurePlan } = require("./measure-worker-p0");
 
@@ -67,15 +69,12 @@ function prepareExperiment(plan, dependencies = {}) {
     const candidateRoot = assertNoReparse(worker.candidateRoot);
     const runtimeIdentity = (dependencies.resolveRuntime || resolveExpectedRuntimeIdentity)(projectRoot, candidateRoot);
     requireValue(runtimeIdentity.runtimeMode === "isolated_candidate", "experiment cannot run a formal runtime");
-    const seedPath = assertNoReparse(worker.seedPath);
-    requireValue(fs.statSync(seedPath).isFile(), "seedPath must be a read-only source file");
-    const seedBytes = fs.readFileSync(seedPath);
-    requireValue(isValidSaveData(JSON.parse(seedBytes.toString("utf8").replace(/^\uFEFF/, ""))), "seedPath is not a valid save shadow");
-    const saveRoot = path.join(projectRoot, "saves");
-    requireValue(saveRoots.some((root) => samePath(root, saveRoot)), "global protection must include every Worker save root");
-    if (path.basename(path.dirname(seedPath)).toLowerCase() === "saves") {
-      requireValue(saveRoots.some((root) => samePath(root, path.dirname(seedPath))), "global protection must include the seed's source saves root");
-    }
+    const { filePath: seedPath, bytes: seedBytes, protectedRoot } = readArenaSource(assertNoReparse(worker.seedPath));
+    const saveRoot = slotsRoot(projectRoot);
+    requireValue(saveRoots.some((root) => samePath(root, path.dirname(saveRoot))),
+      "global protection must include every Worker saves directory, including its inputs");
+    if (protectedRoot) requireValue(saveRoots.some((root) => samePath(root, protectedRoot)),
+      "global protection must include the seed's source saves root");
     return { workerId, projectRoot, candidateRoot, runtimeIdentity, seedPath, seedSha256: sha256Bytes(seedBytes),
       saveRoot, resourcePaths: worker.resourcePaths || [] };
   });
@@ -151,10 +150,11 @@ function prepareExperiment(plan, dependencies = {}) {
       const launchBytes = Buffer.from(`${JSON.stringify(job.launch, null, 2)}\n`, "utf8");
       job.launchSha256 = sha256Bytes(launchBytes);
       writeNewBytes(job.launchPath, launchBytes);
-      const seedBytes = fs.readFileSync(worker.seedPath);
-      requireValue(sha256Bytes(seedBytes) === worker.seedSha256, "seed source changed during experiment freeze");
-      job.seedTargetPath = path.join(worker.saveRoot, `${job.launch.slot}.json`);
-      writeNewBytes(job.seedTargetPath, seedBytes);
+      const source = readArenaSource(worker.seedPath);
+      requireValue(source.sourceSha256 === worker.seedSha256, "seed source changed during experiment freeze");
+      const target = publishArenaSeed(worker.projectRoot, job.launch.slot, source, { appData });
+      job.seedTargetPath = target.file;
+      job.seedTargetSha256 = target.seedSha256;
     }
   }
   const frozen = { schema: "arena-worker.frozen-experiment.v1", experimentId: plan.experimentId,
@@ -211,7 +211,9 @@ async function executeExperiment(frozen, dependencies = {}) {
         await (dependencies.resolveRuntime || resolveWorkerRuntimeIdentity)(worker.projectRoot, worker.candidateRoot));
       requireValue(hashFile(job.manifestPath) === job.manifestSha256, "frozen manifest bytes changed before launch");
       requireValue(hashFile(job.launchPath) === job.launchSha256, "frozen launch bytes changed before execution");
-      requireValue(hashFile(job.seedTargetPath) === worker.seedSha256, "fresh dedicated seed bytes changed before launch");
+      const seed = verifyCloneSeed(worker.projectRoot, job.launch.slot);
+      requireValue(samePath(seed.file, job.seedTargetPath) && sha256Bytes(seed.bytes) === job.seedTargetSha256,
+        "fresh dedicated seed bytes changed before launch");
       return (dependencies.runShard || runWorkerShard)({ launchPath: job.launchPath, candidateRoot: worker.candidateRoot,
         manifestPath: job.manifestPath, assignmentId: job.assignmentId, attemptId: job.attemptId,
         expectedLaunch: job.launch, expectedLaunchSha256: job.launchSha256,
@@ -315,6 +317,7 @@ if (require.main === module) {
         "Usage: node run-worker-experiment.js --plan <experiment-plan.json>",
         "Plan schema: arena-worker.experiment-plan.v1",
         "Declare experimentId, workers, groups, saveRoots, sharedObjectsRoot, and optional comparisons.",
+        "List each whole saves directory in saveRoots, including input and versioned files.",
         "Each worker names workerId, projectRoot, candidateRoot, and a read-only seedPath.",
         "Groups use mode=serial or parallel and 1..2 explicit jobs with workerId and manifestPath.",
         "Optional group.performance: {preset:balanced|performance|quality, mode:auto|fixed, maxRenderHeight:0|360|540|720|900|1080|1440|2160}.",

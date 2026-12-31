@@ -107,6 +107,8 @@ class org.flashNight.arki.item.DrugSlotAffinityService {
                 itemKey:itemKey,
                 lastDepletedSequence:sequence
             };
+            if (inputSlots != null && inputEntry != null && inputEntry.itemKey === itemKey)
+                retainExtensions(inputEntry, slots[slot]);
             if (sequence > 0) {
                 var sequenceKey:String = String(sequence);
                 if (seenSequences[sequenceKey] === true) {
@@ -145,6 +147,7 @@ class org.flashNight.arki.item.DrugSlotAffinityService {
             slots:slots,
             nextDepletedSequence:nextSequence
         };
+        if (!migrated) retainExtensions(feature, normalized);
         return {
             ok:true,
             changed:!featureEquals(feature, normalized),
@@ -650,6 +653,16 @@ class org.flashNight.arki.item.DrugSlotAffinityService {
         return maximum;
     }
 
+    // v3 同版扩展保持可往返。当前组属于本次会话，永不写盘。
+    private static function retainExtensions(source:Object, target:Object):Void {
+        if (source == null || source instanceof Array) return;
+        for (var key:String in source) {
+            if (key != "activeBank" && Object.prototype.hasOwnProperty.call(source,key)
+                    && !Object.prototype.hasOwnProperty.call(target,key))
+                target[key] = org.flashNight.gesh.object.PersistedSnapshot.cloneData(source[key]);
+        }
+    }
+
     private static function featureEquals(
         source:Object,
         normalized:Object
@@ -661,14 +674,7 @@ class org.flashNight.arki.item.DrugSlotAffinityService {
                 || typeof source.nextDepletedSequence != "number"
                 || source.nextDepletedSequence
                     !== normalized.nextDepletedSequence) return false;
-        var allowed:Object = {
-            version:true,
-            slots:true,
-            nextDepletedSequence:true
-        };
-        for (var featureKey:String in source) {
-            if (allowed[featureKey] !== true) return false;
-        }
+        if (source.activeBank !== undefined) return false;
         for (var slot:Number = 0; slot < SLOT_COUNT; slot++) {
             var sourceEntry:Object = source.slots[slot];
             var targetEntry:Object = normalized.slots[slot];
@@ -678,13 +684,7 @@ class org.flashNight.arki.item.DrugSlotAffinityService {
                     || typeof sourceEntry.lastDepletedSequence != "number"
                     || sourceEntry.lastDepletedSequence
                         !== targetEntry.lastDepletedSequence) return false;
-            var entryKeyCount:Number = 0;
-            for (var entryKey:String in sourceEntry) {
-                if (entryKey != "itemKey"
-                        && entryKey != "lastDepletedSequence") return false;
-                entryKeyCount++;
-            }
-            if (entryKeyCount != 2) return false;
+            if (sourceEntry.activeBank !== undefined) return false;
         }
         return true;
     }

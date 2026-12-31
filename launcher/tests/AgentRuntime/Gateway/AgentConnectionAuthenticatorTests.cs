@@ -614,7 +614,7 @@ namespace CF7Launcher.Tests.AgentRuntime.Gateway
                 AttemptGeneration = 7,
                 Slot = "cf7_agent_gateway_auth",
                 CanonicalSavePath =
-                    @"C:\game\saves\cf7_agent_gateway_auth.json",
+                    @"C:\game\saves\slots-v1\cf7_agent_gateway_auth.json",
                 RunnerDeadlineMonotonic = 60_000,
                 AllowedCapabilities = new[]
                 {

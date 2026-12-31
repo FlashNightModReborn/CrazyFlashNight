@@ -90,17 +90,13 @@ class org.flashNight.neur.Server.test.SettingsAuthorityModelTest {
         a.finishSave(false);
         check(a.readOutcome().durable === true && a.readOutcome().attemptState == "confirmed", "late false cannot downgrade");
         var recovered:SettingsAuthority = new SettingsAuthority({contextId:"ctx.demo", saveOwnerId:"owner.demo", slot:"owned",
-            originNamespaceDigest:a.originDigest(), writeAdmission:"allowed", rawCanonical:desired, recoveryConfirmation:"cold_read_exact",
-            recoveryMapping:{contextId:"ctx.demo",saveOwnerId:"owner.demo",originNamespaceDigest:a.originDigest(),slot:"owned",
-                targetStateToken:"op.1",targetRevision:8,operationToken:"op.1",sourceAuthorityEpoch:"vm.old",
-                originMutationRequestDigest:request.originMutationRequestDigest,settingsDigest:request.settingsDigest,
-                currentAttempt:{saveAttemptId:"save.certified"}}},owner,"owned","vm.new");
-        recovered.capture(v.settings,v.keys);recovered.installRecovery("sol");
-        var recoveredReceipt:Object=recovered.freezeReceipt(recovered.projection());
-        check(recovered.revision()==0 && recoveredReceipt.revision==8 && recoveredReceipt.sourceAuthorityEpoch=="vm.old",
-            "cold operation keeps original revision when new VM autosaves");
-        check(recoveredReceipt.saveAttemptId=="save.certified" && recovered.readOutcome().durable,
-            "cold mapping keeps actual certified historical attempt");
+            originNamespaceDigest:a.originDigest(), writeAdmission:"allowed", rawCanonical:desired,
+            recoveryConfirmation:"cold_read_current"},owner,"owned","vm.new");
+        recovered.capture(v.settings,v.keys);recovered.installRecovery("json");
+        check(recovered.revision()==0 && recovered.state(false).durable
+            && recovered.state(false).confirmation=="cold_read_current","current JSON projection survives a cold read");
+        check(recovered.freezeReceipt(recovered.projection())==null && recovered.readOutcome().applyState=="none",
+            "a cold projection grants no historical attempt");
         check(!a.sameOwner({}, "owned") && !a.sameOwner(owner, "different"), "owner and slot exact");
         var data:Object = {__unknown:{value:7}, first:{x:1}}; data.second = data.first;
         var copy:Object = PersistedSnapshot.cloneData(data);

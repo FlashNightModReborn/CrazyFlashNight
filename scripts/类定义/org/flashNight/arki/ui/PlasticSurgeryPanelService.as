@@ -1,4 +1,5 @@
-﻿import org.flashNight.arki.unit.CharacterIdentityRules;
+﻿import org.flashNight.neur.Server.SaveManager;
+import org.flashNight.arki.unit.CharacterIdentityRules;
 import org.flashNight.arki.ui.PanelRequestEnvelope;
 import org.flashNight.arki.unit.UnitComponent.Dressup.LiveAppearanceUpdater;
 
@@ -10,6 +11,9 @@ class org.flashNight.arki.ui.PlasticSurgeryPanelService {
     private static var _sequence:Number = 0;
     private static var _session:Object = null;
     private static var _last:Object = null;
+    private static var _lastOwner:Object;
+    private static var _lastSlot:String;
+    private static var _lastSaveId:String;
     private static var _json:LiteJSON;
     private static var COST:Number = 5;
     private static var SLOTS:Array = ["头部装备", "上装装备", "下装装备", "手部装备", "脚部装备", "颈部装备", "长枪", "手枪", "手枪2", "刀", "手雷"];
@@ -38,9 +42,18 @@ class org.flashNight.arki.ui.PlasticSurgeryPanelService {
     }
 
     public static function handle(command:String, params:Object):Void {
+        var previous:Object = _session == null ? null : _session.saving;
         var result:Object = execute(command, params);
+        if ((command == "commit") && _session != null && _session.saving != null && _session.saving !== previous) {
+            _session.saving.callId = Number(params.callId);
+            return;
+        }
+        sendResult(result,Number(params.callId));
+    }
+
+    private static function sendResult(result:Object, callId:Number):Void {
         result.task = "plastic_surgery_response";
-        result.callId = Number(params.callId);
+        result.callId = callId;
         if (_json == undefined) _json = new LiteJSON();
         if (typeof _root.server.sendSocketMessage == "function") _root.server.sendSocketMessage(_json.stringifySafe(result));
     }
@@ -53,6 +66,7 @@ class org.flashNight.arki.ui.PlasticSurgeryPanelService {
         if (command == "snapshot") return snapshot();
         if (typeof params.token != "string") return fail("invalid_payload");
         if (_last != null && params.token === _last.token) {
+            if (_lastSaveId !== SaveManager.getInstance().saveStatus().saveId || _lastOwner !== contextOwner() || _lastSlot !== String(_root.savePath)) return fail("context_changed");
             if (command == "commit" && !CharacterIdentityRules.same(params.draft, _last.current)) return fail("token_conflict");
             return copyResult(_last, command);
         }
@@ -77,14 +91,14 @@ class org.flashNight.arki.ui.PlasticSurgeryPanelService {
         if (typeof _root.虚拟币 != "number" || isNaN(_root.虚拟币)
                 || _root.虚拟币 < 0 || _root.虚拟币 > 9007199254740991 || Math.floor(_root.虚拟币) != _root.虚拟币) return "invalid_balance";
         if (!_draftOnly && (typeof _root.存档系统.markDirty != "function"
-                || typeof _root.存档系统.flushDurableNow != "function")) return "save_unavailable";
+                || typeof SaveManager.getInstance().checkpoint != "function")) return "save_unavailable";
         if (!_draftOnly && typeof _root.记录玩家货币变化 != "function") return "currency_unavailable";
         return "";
     }
 
     private static function sameContext():Boolean {
         if (_session == null || _session.saveOwner !== contextOwner()
-                || _session.slotKey !== String(_root.savePath)) return false;
+                || (!_draftOnly && _session.saveId !== SaveManager.getInstance().saveStatus().saveId) || _session.slotKey !== String(_root.savePath)) return false;
         if (_session.phase == "save_pending") return CharacterIdentityRules.same(profile(), _session.draft);
         return _session.actor === _root.gameworld[_root.控制目标] && _session.world === _root.gameworld;
     }
@@ -103,6 +117,7 @@ class org.flashNight.arki.ui.PlasticSurgeryPanelService {
         _session = {
             token:"surgery." + getTimer() + "." + (++_sequence),
             actor:_root.gameworld[_root.控制目标], world:_root.gameworld, saveOwner:contextOwner(),
+            saveId:_draftOnly ? null : SaveManager.getInstance().saveStatus().saveId,
             baseline:profile(), draft:profile(), phase:"editing", slotKey:String(_root.savePath)
         };
         return resultForSession("snapshot");
@@ -143,7 +158,11 @@ class org.flashNight.arki.ui.PlasticSurgeryPanelService {
         if (CharacterIdentityRules.same(profile(), params.draft)) return fail("no_change");
         if (_root.虚拟币 < COST) return fail("insufficient_funds");
 
-        try { _root.存档系统.markDirty(); } catch (dirtyError) { return fail("save_unavailable"); }
+        var originalSession:Object = _session;
+        if (!SaveManager.getInstance().canBeginCheckpoint()) return fail("save_unavailable");
+        try { if (!SaveManager.markDirtyForOwner(_session.saveOwner)) return fail("context_changed"); }
+        catch (dirtyError) { return fail("save_unavailable"); }
+        if (_session !== originalSession || !sameContext()) return fail("context_changed");
         var old:Object = captureIdentity();
         // 外观代码可能调用装备订阅者；领域边界捕获异常并恢复身份，不进入完整单位初始化。
         try {
@@ -170,14 +189,33 @@ class org.flashNight.arki.ui.PlasticSurgeryPanelService {
 
     private static function savePrepared():Object {
         // 重试只执行同一份已应用状态的保存，绝不再次扣费、换皮或随机化。
-        if (!CharacterIdentityRules.same(profile(), _session.draft)) return fail("context_changed");
-        var saved:Boolean = false;
-        try { saved = _root.存档系统.flushDurableNow("ui.plastic_surgery_paid") === true; }
-        catch (saveError) { trace("[PlasticSurgery] save remains pending"); }
-        if (saved) _session.phase = "applied";
-        var response:Object = resultForSession("commit");
-        if (saved) { _last = copyResult(response, "commit"); _session = null; }
-        return response;
+        if (!sameContext()) return fail("context_changed");
+        var s:Object = _session;
+        if (s.saving == null && SaveManager.getInstance().canBeginCheckpoint()) {
+            var pending:Object = {session:s, operation:"commit"};
+            s.saveAttempt = s.saveAttempt == undefined ? 1 : s.saveAttempt + 1;
+            s.saving = pending;
+            if (SaveManager.getInstance().checkpoint("ui.plastic_surgery_paid", {kind:"asset", operationId:s.token,
+                    attempt:s.saveAttempt, context:pending, done:saveComplete}) != "pending") s.saving = null;
+        }
+        return resultForSession("commit");
+    }
+
+    private static function saveComplete(status:String, proof:Object, pending:Object):Void {
+        var s:Object = pending.session;
+        if (_session !== s || proof == null || (status !== "confirmed" && status !== "not_committed")
+                || proof.slot !== s.slotKey || proof.saveId !== s.saveId || s.saveId !== SaveManager.getInstance().saveStatus().saveId
+                 || s.saving !== pending || proof.operationId !== s.token || proof.attempt !== s.saveAttempt) return;
+        s.saving = null;
+        if (!sameContext()) return;
+        if (status === "confirmed") s.phase = "applied";
+        var result:Object = resultForSession("commit");
+        if (status === "confirmed") {
+            _last = copyResult(result, "commit");
+            _lastOwner = s.saveOwner; _lastSaveId = s.saveId; _lastSlot = s.slotKey;
+            _session = null;
+        }
+        if (pending.callId != undefined && proof.replyLive === true) sendResult(result, pending.callId);
     }
 
     private static function applyIdentity(draft:Object):Void {
@@ -215,5 +253,5 @@ class org.flashNight.arki.ui.PlasticSurgeryPanelService {
     }
 
     private static function fail(error:String):Object { return {success:false, v:1, error:error}; }
-    public static function _resetForTests():Void { _session = null; _last = null; }
+    public static function _resetForTests():Void { _session = null; _last = null; _lastOwner = null; _lastSlot = null; _lastSaveId = null; }
 }

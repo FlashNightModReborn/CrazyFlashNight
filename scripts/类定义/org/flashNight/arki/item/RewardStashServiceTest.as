@@ -1,4 +1,5 @@
 ﻿import org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture;
+import org.flashNight.neur.Server.test.ArchiveFixture;
 import org.flashNight.arki.item.RewardStashStore;
 import org.flashNight.arki.item.RewardStashService;
 import org.flashNight.arki.item.RewardInboxService;
@@ -19,10 +20,52 @@ class org.flashNight.arki.item.RewardStashServiceTest {
     private static var passed:Number;
     private static var failed:Number;
     private static var _fixtureNonce:String;
+    private static var _archive:Object;
+
+    private static function complete(status:String):Void {
+        if (!ArchiveFixture.complete(_archive,status) || RewardStashService.pendingOperationId() != "")
+            throw new Error("stash_fixture_unsettled_" + status);
+    }
+
+    // 业务调用已返回。此处才交付收据，之后用原请求的读取路径核对结果。
+    private static function confirm(result:Object):Object {
+        var op:String=RewardStashService.pendingOperationId();
+        if (op == "" || result == null || result.success || result.error != "commit_pending"
+                || _archive.last.operationId !== op) throw new Error("stash_expected_pending_" + op);
+        complete("confirmed");
+        var receipt:Object=RewardStashService.peek().lastCommit;
+        if (receipt.operationId !== op || !receipt.result.success) throw new Error("stash_receipt_missing_" + op);
+        return receipt.result;
+    }
+
+    private static function submitPanel(commandName:String, params:Object):Object {
+        var writes:Number=_archive.count;
+        var result:Object=ItemUseService.execute(commandName,params);
+        if (_archive.count === writes) return result;
+        if (_archive.count != writes+1 || result.success || result.error != "commit_pending"
+                || RewardStashService.pendingOperationId() !== params.operationId)
+            throw new Error("panel_admission_" + params.operationId);
+        complete("confirmed");
+        var query:Object={task:"cmd",action:"itemUseStashQuery",v:2,callId:params.callId+1,
+            panelInstanceId:params.panelInstanceId,sessionGeneration:params.sessionGeneration,
+            operationId:params.operationId,storeId:params.storeId,expectedRevision:params.expectedRevision};
+        var answer:Object=ItemUseService.execute("stashQuery",query);
+        if (!answer.success || answer.data.state != "committed" || !answer.data.result.success
+                || _archive.count != writes+1) throw new Error("panel_lookup_" + params.operationId);
+        return {success:true,data:answer.data.result};
+    }
+
+    private static function endArchive():Void {
+        if (_archive == null) return;
+        var f:Object=_archive;
+        _archive=null;
+        ArchiveFixture.end(f);
+    }
+
     private static function fixtureSlot(kind:String):String { return _fixtureNonce + "_" + kind; }
     public static function runAllTests():Boolean {
         passed = 0; failed = 0;
-        _fixtureNonce = _root.__ownedSettingsSolConfig.slot || ("cf7_env_reward_" + new Date().getTime() + "_" + Math.floor(Math.random()*1000000000));
+        _fixtureNonce="cf7_env_reward_"+new Date().getTime()+"_"+Math.floor(Math.random()*1000000000);
         var admissionFixture:Object = LegacySettingsAdmissionFixture.begin();
         try {
             testSnapshots();
@@ -105,7 +148,6 @@ class org.flashNight.arki.item.RewardStashServiceTest {
         var information:Object = ItemUtil.informationMaxValueDict;
         var sm:SaveManager = SaveManager.getInstance();
         var slot:String = fixtureSlot("integration");
-        var so:SharedObject = SharedObject.getLocal(slot); so.clear();
         _root.savePath = slot; _root.允许存档 = true; _root.角色名 = "StashIntegration";
         _root.等级 = 1; _root.基础身价值 = 1000; _root.金钱 = 0; _root.虚拟币 = 0;
         _root.经验值 = 0; _root.技能点数 = 0; _root.商城已购买物品 = [];
@@ -121,31 +163,31 @@ class org.flashNight.arki.item.RewardStashServiceTest {
         ItemUtil.materialDict = {暂存测试材料:true}; ItemUtil.informationMaxValueDict = {};
         RewardInboxService.resetForTests();
         try {
-            sm._configureSaveFlowForTest({saveInFlight:false, flushResult:true});
+            _archive=ArchiveFixture.begin();
             var context:Object = {source:"test", operationId:"source.1"};
             check(RewardStashService.begin("source.1", context, null, null), "source candidate starts");
             check(RewardStashService.admit([{name:"暂存测试材料", value:9, lastUpdate:1}], false, true, context), "source admits physical item");
-            var done:Object = RewardStashService.end("source.1", {success:true}, "reward.map_stash");
+            var done:Object = confirm(RewardStashService.end("source.1", {success:true}, "reward.map_stash"));
             check(done.success && RewardStashService.peek().entries[0].item.value == 9, "source and stash commit once");
-            check(so.data.test.ext.retained.__future.value == 7,"reward domain preserves unknown serialized extension fields");
+            check(_archive.image.ext.retained.__future.value == 7,"reward domain preserves unknown serialized extension fields");
             var stash:Object = RewardStashService.peek();
             var take:Object = {storeId:stash.storeId, expectedRevision:stash.commitRevision, operationId:"take.1",
                 entries:[{entryId:stash.entries[0].entryId, revision:stash.entries[0].revision, quantity:4}]};
-            var physical:Number = sm._getSavePhysicalStatsForTest().flushSO;
-            var moved:Object = RewardStashService.take(take);
+            var physical:Number = _archive.count;
+            var moved:Object = confirm(RewardStashService.take(take));
             check(moved.success && moved.accepted.length == 1 && RewardStashService.peek().entries[0].item.value == 5, "partial take commits exact accepted stock");
             check(ItemUtil.contain([{name:"暂存测试材料", value:4}]) != null, "take arrives at material affinity destination");
-            check(RewardStashService.take(take).success && RewardStashService.peek().entries[0].item.value == 5, "same take is replayed without another removal");
-            sm._configureSaveFlowForTest({flushResult:false});
+            check(RewardStashService.take(take).success && _archive.count===physical+1 && RewardStashService.peek().entries[0].item.value == 5, "same take is replayed without another removal");
             stash = RewardStashService.peek();
             take = {storeId:stash.storeId, expectedRevision:stash.commitRevision, operationId:"take.false",
                 entries:[{entryId:stash.entries[0].entryId, revision:stash.entries[0].revision, quantity:2}]};
             var fail:Object = RewardStashService.take(take);
+            ArchiveFixture.loseReply(_archive);
             check(!fail.success && fail.error == "commit_pending" && RewardStashService.peek().entries[0].item.value == 3,
-                "exposed false take retains one exact applied candidate");
+                "unknown take retains one exact applied candidate");
             check(ItemUtil.contain([{name:"暂存测试材料", value:6}]) != null && RewardStashService.pendingOperationId() == "take.false",
-                "exposed take is paused rather than rolled back");
-            sm._configureSaveFlowForTest({flushResult:true});
+                "unknown take stays paused while the host is queried");
+            complete("confirmed");
             check(RewardStashService.resume("take.false").success && RewardStashService.peek().entries[0].item.value == 3,
                 "take confirmation never removes the stock a second time");
             // 地图源在候选里消费；暴露后只核对同一候选，确认后执行实体结束。
@@ -158,15 +200,14 @@ class org.flashNight.arki.item.RewardStashServiceTest {
                 && !sm.hasRewardCommitPending(), "invalid map drop rules reject before a reward candidate");
             var plan:Object = LootMaterializationPlanner.planForStash(box);
             check(plan.success && rule.总数 == 4 && box.掉落物 != null, "map planning does not consume source");
-            sm._configureSaveFlowForTest({flushResult:false});
             var no:Object = MapChestStashService.open(box, kill);
             check(!no.success && no.rejectedNoEffect !== true && no.error == "commit_pending"
                 && box.killedCount == 0 && rule.总数 == 2 && box.掉落物 == null,
-                "exposed map false retains consumed source without ending entity");
-            sm._configureSaveFlowForTest({flushResult:"pending"});
+                "submitted map claim retains consumed source without ending entity");
+            ArchiveFixture.loseReply(_archive);
             var undecided:Object = MapChestStashService.open(box, kill);
             check(!undecided.success && undecided.error == "commit_pending" && box.killedCount == 0, "map pending preserves entity and candidate");
-            sm._configureSaveFlowForTest({flushResult:true});
+            complete("confirmed");
             check(RewardStashService.resume(RewardStashService.pendingOperationId()).success && box.killedCount == 1, "map resolves then ends entity once");
             var owned:Number = RewardStashStore.ownedQuantity(RewardStashService.peek(), "暂存测试材料");
             var matOwned:Number = _root.收集品栏.材料.getValue("暂存测试材料");
@@ -178,31 +219,75 @@ class org.flashNight.arki.item.RewardStashServiceTest {
             check(MapChestStashService.open(box, kill).success
                 && RewardStashStore.ownedQuantity(RewardStashService.peek(), "暂存测试材料") == owned
                 && _root.收集品栏.材料.getValue("暂存测试材料") == matOwned, "durable map proof survives lost visual marker");
-            check(so.data[SaveManager.SAVE_KEY].shop.商城已购买物品.length == 0 && so.data.商城已购买物品.length == 0, "full save keeps empty K mirrors equal");
+            check(_archive.image.shop.商城已购买物品.length == 0 && _archive.image.商城已购买物品===undefined, "full image has one empty purchased list in shop");
             testTaskTurnIn(sm);
-            testLegacyK(sm, so);
+            testLegacyK(sm);
             testPacks(sm);
             testConstellations(sm);
-            testHistoricalKey(sm, so);
+            testHistoricalKey(sm);
             testDirectDeliveryPreferences(sm);
         } finally {
             org.flashNight.arki.item.PlayerAssetTransaction.setTestSink(null);
             RewardInboxService.setStashDelivery(null);
-            if (RewardStashService.pendingOperationId() != "") {
-                sm._configureSaveFlowForTest({flushResult:true}); RewardStashService.resume(RewardStashService.pendingOperationId());
-            }
-            sm._configureSaveFlowForTest({flushResult:undefined, saveInFlight:false});
+            endArchive();
             TaskUtil.tasks = tasksBefore; ItemUseService.setContextValidator(null); ItemUtil.itemDataDict = metadata; ItemUtil.equipmentDict = equipmentMetadata; ItemUtil.materialDict = material; ItemUtil.informationMaxValueDict = information;
             for (var j:Number = 0; j < keys.length; j++) _root[keys[j]] = previous[keys[j]];
             RewardInboxService.resetForTests();
         }
     }
 
-    private static function testHistoricalKey(sm:SaveManager, so:SharedObject):Void {
+    private static function testMigrationReceiptIsolation():Void {
+        delete _root._saveExt.rewardInbox;
+        var batch:Object=RewardInboxService.appendRewardBatch("历史礼包","migration.isolated",
+            [{itemName:"暂存测试材料",quantity:3}]);
+        var before:Object=PersistedSnapshot.cloneData(_root._saveExt.rewardInbox);
+        var query:Object={storeId:"",expectedRevision:0,operationId:"migration.rejected"};
+        var writes:Number=_archive.count;
+        var result:Object=RewardStashService.migrate(query.operationId,"",0);
+        check(batch.success && before.v===1 && !result.success && result.error=="commit_pending"
+            && RewardStashService.query(query).error=="commit_pending"
+            && RewardStashService.committedFeature().v===1 && _archive.count===writes+1,
+            "migration keeps the v1 source visible until confirmation");
+        complete("not_committed");
+        check(ObjectUtil.deepEquals(before,_root._saveExt.rewardInbox)
+            && RewardStashService.query(query).state=="not_committed",
+            "explicit refusal restores the complete v1 source and its migration receipt");
+        query.operationId="migration.confirmed";
+        result=RewardStashService.migrate(query.operationId,"",0);
+        ArchiveFixture.loseReply(_archive);
+        var packed:Number=_archive.packs;
+        check(!result.success && result.error=="commit_pending"
+            && RewardStashService.migrate("migration.competing","",0).error=="commit_pending"
+            && RewardStashService.query(query).error=="commit_pending" && _archive.count===writes+2,
+            "lost reply prevents a second v1 conversion");
+        complete("confirmed");
+        var response:Object=RewardStashService.query(query);
+        var store:Object=RewardStashService.peek();
+        check(response.success && response.state=="committed" && response.result.success
+            && _archive.packs===packed && _archive.count===writes+2
+            && store.v===2 && RewardStashStore.ownedQuantity(store,"暂存测试材料")===3,
+            "original query settles one migration and preserves its quantities");
+        // 非面板后继会覆盖最近的领域提交，但仍须能向原面板出示已确认结果。
+        var operation:String="migration.nonpanel";
+        if (!RewardStashService.begin(operation,{source:"test",operationId:operation},null,null))
+            throw new Error("followup_admission");
+        check(RewardStashService.query(query).state=="committed"
+            && RewardStashService.query({storeId:"",expectedRevision:0,operationId:"other"}).error=="commit_pending",
+            "while another candidate owns the lock only the exact prior panel receipt is readable");
+        confirm(RewardStashService.end("nonpanel",{success:true},"reward.map_stash"));
+        check(RewardStashService.peek().lastCommit.operationId===operation
+            && RewardStashService.query(query).state=="committed"
+            && RewardStashService.query({storeId:"",expectedRevision:1,operationId:query.operationId}).state!="committed"
+            && _archive.count===writes+3,
+            "a subsequent domain commit keeps one exact panel receipt without resubmission");
+    }
+
+    private static function testHistoricalKey(sm:SaveManager):Void {
         var name:String = "方舟秘钥";
         ItemUtil.itemDataDict[name] = {name:name,type:"收集品",use:"情报",price:40000,maxvalue:1};
         ItemUtil.informationMaxValueDict[name] = 1;
         var money:Number = Number(_root.金钱);
+        testMigrationReceiptIsolation();
         for (var held:Number = 0; held <= 1; held++) {
             var sizes:Array = [1, 10, 20];
             for (var i:Number = 0; i < sizes.length; i++) {
@@ -215,7 +300,7 @@ class org.flashNight.arki.item.RewardStashServiceTest {
                 var legacy:Array = [{itemName:name,quantity:count},{itemName:"暂存测试材料",quantity:1}];
                 if (i % 2 == 1) legacy.reverse();
                 var batch:Object = RewardInboxService.appendRewardBatch("历史礼包", prefix, legacy);
-                var migrated:Object = RewardStashService.migrate(prefix+".migrate", "", 0);
+                var migrated:Object = confirm(RewardStashService.migrate(prefix+".migrate", "", 0));
                 var store:Object = RewardStashService.peek();
                 check(batch.success && migrated.success && RewardStashStore.ownedQuantity(store, name) == count,
                     "legacy v1 migrates exact key quantity " + prefix);
@@ -235,7 +320,7 @@ class org.flashNight.arki.item.RewardStashServiceTest {
                 }
                 var request:Object = {storeId:store.storeId, expectedRevision:store.commitRevision,
                     operationId:prefix+".take", entries:refs};
-                var result:Object = RewardStashService.take(request);
+                var result:Object = confirm(RewardStashService.take(request));
                 var left:Number = count - (1 - held);
                 store = RewardStashService.peek();
                 check(result.success && _root.收集品栏.情报.getValue(name) == 1
@@ -244,7 +329,7 @@ class org.flashNight.arki.item.RewardStashServiceTest {
                 check((held == 0 && result.blocked.length == 0 || held == 1 && result.blocked[0].reason == "cap_reached")
                     && RewardStashService.take(request).success && RewardStashStore.ownedQuantity(store,name) == left,
                     "cap and duplicate batch " + prefix);
-                var persisted:Object = PersistedSnapshot.clone(so.data[SaveManager.SAVE_KEY].ext.rewardInbox);
+                var persisted:Object = PersistedSnapshot.clone(_archive.image.ext.rewardInbox);
                 _root._saveExt.rewardInbox = persisted;
                 store = RewardStashService.peek();
                 check(RewardStashStore.ownedQuantity(store,name) == left, "reopened saved stash " + prefix);
@@ -252,9 +337,9 @@ class org.flashNight.arki.item.RewardStashServiceTest {
                     row = RewardStashStore.find(store,keyRef.entryId);
                     var clear:Object = {storeId:store.storeId, expectedRevision:store.commitRevision, operationId:prefix+".clear",
                         entries:[{entryId:row.entryId,revision:row.revision,quantity:left}], clearOverflow:true};
-                    sm._configureSaveFlowForTest({flushResult:false});
                     var pending:Object = RewardStashService.take(clear);
-                    sm._configureSaveFlowForTest({flushResult:true});
+                    ArchiveFixture.loseReply(_archive);
+                    complete("confirmed");
                     check(pending.error == "commit_pending" && RewardStashService.resume(clear.operationId).success,
                         "unknown clear resumes same operation " + prefix);
                     var receipt:Object = RewardStashService.take(clear);
@@ -307,7 +392,7 @@ class org.flashNight.arki.item.RewardStashServiceTest {
                     {name:"暂存测试装备", value:{level:2, tier:"", mods:[], shots:1}, lastUpdate:2},
                     {name:"暂存测试装备", value:{level:3, tier:"", mods:[], shots:2}, lastUpdate:3}
                 ], true, true, admitCtx, delivery)
-                && RewardStashService.end("pref.direct.1", {success:true}, "stage.return_base").success,
+                && confirm(RewardStashService.end("pref.direct.1", {success:true}, "stage.return_base")).success,
             "mixed admit splits directly acquired and overflow stashed items");
         var reasonsText:String = "|" + observedReasons.join("|") + "|";
         check(delivery.hasDirect === true && delivery.hasStash === true
@@ -327,7 +412,7 @@ class org.flashNight.arki.item.RewardStashServiceTest {
             掉落物:[{名字:"暂存测试装备", 最小数量:1, 最大数量:1, 总数:1}]};
         var stashBefore:Number = RewardStashService.peek().entries.length;
         notices = [];
-        check(MapChestStashService.open(chestDirect, noopKill).success
+        check(confirm(MapChestStashService.open(chestDirect, noopKill)).success
                 && ItemUtil.getTotal("暂存测试装备") == 1
                 && RewardStashService.peek().entries.length == stashBefore
                 && notices[notices.length - 1] == "箱中物资已收入背包或收集品栏。",
@@ -337,7 +422,7 @@ class org.flashNight.arki.item.RewardStashServiceTest {
         var chestFull:Object = {presetName:"装备箱", row:1, col:2,
             掉落物:[{名字:"暂存测试装备", 最小数量:1, 最大数量:1, 总数:1}]};
         notices = [];
-        check(MapChestStashService.open(chestFull, noopKill).success
+        check(confirm(MapChestStashService.open(chestFull, noopKill)).success
                 && RewardStashStore.ownedQuantity(RewardStashService.peek(), "暂存测试装备") == 2
                 && notices[notices.length - 1] == "箱中物资已存入暂存区。",
             "map chest falls back to stash on full bag and reports stashed");
@@ -346,7 +431,7 @@ class org.flashNight.arki.item.RewardStashServiceTest {
             掉落物:[{名字:"暂存测试材料", 最小数量:3, 最大数量:3, 总数:3},
                 {名字:"暂存测试装备", 最小数量:1, 最大数量:1, 总数:1}]};
         notices = [];
-        check(MapChestStashService.open(chestMixed, noopKill).success
+        check(confirm(MapChestStashService.open(chestMixed, noopKill)).success
                 && _root.收集品栏.材料.getValue("暂存测试材料") == 5
                 && RewardStashStore.ownedQuantity(RewardStashService.peek(), "暂存测试装备") == 3
                 && notices[notices.length - 1] == "箱中部分物资已领取，其余已存入暂存区。",
@@ -361,7 +446,7 @@ class org.flashNight.arki.item.RewardStashServiceTest {
             掉落物:[{名字:"满上限情报", 最小数量:1, 最大数量:1, 总数:1}]};
         stashBefore = RewardStashService.peek().entries.length;
         notices = [];
-        check(MapChestStashService.open(chestConverted, noopKill).success
+        check(confirm(MapChestStashService.open(chestConverted, noopKill)).success
                 && Number(_root.金钱) == moneyBefore
                 && RewardStashService.peek().entries.length == stashBefore
                 && notices[notices.length - 1] == "箱中物资已领取。",
@@ -376,7 +461,7 @@ class org.flashNight.arki.item.RewardStashServiceTest {
         RewardInboxService.setStashDelivery(RewardStashService.deliverSupply);
         clearBag();
         notices = [];
-        var s1:Object = RewardInboxService.deliverOnlineSupplyPack("在线补给包·Ⅰ", "christmas_tree:online-10m");
+        var s1:Object = confirm(RewardInboxService.deliverOnlineSupplyPack("在线补给包·Ⅰ", "christmas_tree:online-10m"));
         RewardInboxService.requestOpenPanel();
         check(s1.success && s1.duplicate === false && s1.stashed === false
                 && ItemUtil.getTotal("在线补给包·Ⅰ") == 1
@@ -390,7 +475,7 @@ class org.flashNight.arki.item.RewardStashServiceTest {
             "duplicate source and legacy facade never grant or announce twice");
         fillBag();
         notices = [];
-        var s2:Object = RewardInboxService.deliverOnlineSupplyPack("在线补给包·Ⅱ", "christmas_tree:online-20m");
+        var s2:Object = confirm(RewardInboxService.deliverOnlineSupplyPack("在线补给包·Ⅱ", "christmas_tree:online-20m"));
         RewardInboxService.requestOpenPanel();
         check(s2.success && s2.duplicate === false && s2.stashed === true
                 && ItemUtil.getTotal("在线补给包·Ⅱ") == 0
@@ -420,6 +505,26 @@ class org.flashNight.arki.item.RewardStashServiceTest {
         check(ownsCandidate && RewardStashService.pendingOperationId() == ""
                 && PersistedSnapshot.sameData(_root._saveExt, beforeExt),
             "normal cancellation of an owned replacement restores the original extension and releases its operation");
+        var rejected:Object={visits:0, notifications:0};
+        var delay:Function=function(ok:Boolean, owner:Object):Boolean {
+            owner.visits++;
+            return !ok && owner.visits > 1;
+        };
+        var after:Function=function(status:String,proof:Object,owner:Object):Void {
+            if (proof.operationId=="pref.rollback" && status=="not_committed" && proof.error=="not_sent"
+                && !RewardStashService.hasPendingCompletion(owner)) owner.notifications++;
+        };
+        var writes:Number=_archive.count;
+        var waiting:Boolean=RewardStashService.begin("pref.rollback",{source:"stage_settlement",
+            reason:"stage_reward_stashed",operationId:"pref.rollback"},delay,rejected,after);
+        check(waiting && RewardStashService.cancel("before_submit").error=="commit_pending"
+                && RewardStashService.hasPendingCompletion(rejected) && !RewardStashService.hasPendingCompletion({})
+                && rejected.visits==1 && rejected.notifications==0,
+            "pre-submit failure holds the exact domain until its rollback is complete");
+        SaveManager.pump(); SaveManager.pump();
+        check(rejected.visits==2 && rejected.notifications==1 && RewardStashService.pendingOperationId()==""
+                && _archive.count==writes && PersistedSnapshot.sameData(_root._saveExt,beforeExt),
+            "deferred pre-submit rollback notifies once after release without a commit");
         check(didBegin && !admitted && delivery.hasStash === undefined && delivery.hasDirect === undefined
                 && material.getValue(materialReward.name) == maxQuantity
                 && RewardStashService.peek().entries.length == storeSize,
@@ -447,7 +552,7 @@ class org.flashNight.arki.item.RewardStashServiceTest {
                     {name:"满上限情报", value:1, lastUpdate:1},
                     {name:"暂存测试装备", value:{level:1, tier:"", mods:[]}, lastUpdate:2}
                 ], true, true, context, delivery)
-                && RewardStashService.end("pref.convert", {success:true}, "stage.return_base").success
+                && confirm(RewardStashService.end("pref.convert", {success:true}, "stage.return_base")).success
                 && delivery.hasDirect === true && delivery.hasStash === true
                 && Number(_root.金钱) == moneyBefore + 100,
             "fully converted intel still counts as direct alongside stashed equipment");
@@ -459,9 +564,9 @@ class org.flashNight.arki.item.RewardStashServiceTest {
         ItemUtil.itemDataDict[name] = {name:name, type:"消耗品", use:"礼包",
             displayname:name, icon:"a", data:{level:1}};
         var noticeCount:Number = notices.length;
-        sm._configureSaveFlowForTest({beforeRewardExposure:function():Void { throw new Error("supply_pack_fixture"); }});
+        _archive.failCapture=true;
         var rejected:Object = RewardInboxService.deliverOnlineSupplyPack(name, key);
-        sm._configureSaveFlowForTest({beforeRewardExposure:null, flushResult:"pending"});
+        complete("not_committed");
         check(!rejected.success && RewardStashService.pendingOperationId() == ""
                 && !RewardInboxService.hasDeliveredOnlineSupplyPack(key) && notices.length == noticeCount
                 && RewardStashStore.ownedQuantity(RewardStashService.peek(), name) == 0,
@@ -473,12 +578,12 @@ class org.flashNight.arki.item.RewardStashServiceTest {
                 && notices.length == noticeCount,
             "unknown supply does not expose a delivered key or success notice");
 
-        sm._configureSaveFlowForTest({flushResult:false});
+        ArchiveFixture.loseReply(_archive);
         check(!RewardStashService.resume(operation).success && RewardStashService.pendingOperationId() === operation
                 && !RewardInboxService.hasDeliveredOnlineSupplyPack(key) && notices.length == noticeCount,
-            "an exposed false retains the original unannounced supply candidate");
+            "an unknown response retains the original unannounced supply candidate");
 
-        sm._configureSaveFlowForTest({flushResult:true});
+        complete("confirmed");
         check(RewardStashService.resume(operation).success && RewardStashService.resume(operation).success
                 && RewardInboxService.hasDeliveredOnlineSupplyPack(key) && notices.length == noticeCount + 1
                 && RewardStashStore.ownedQuantity(RewardStashService.peek(), name) == 1,
@@ -530,17 +635,15 @@ class org.flashNight.arki.item.RewardStashServiceTest {
             bag.remove(49);bag.add(49,BaseItem.create("61计划星座机缘箱",4));InventoryPanelService.invalidateExternalSlot("背包",49);
             ItemUseService.setContextValidator(function():Object {return {success:true};});ItemUseService.setRandomValuesForTests([0,0,0,0,0,0]);
             var request:Object=starRequest("type61.star.pending",3);
-            sm._configureSaveFlowForTest({flushResult:"pending"});
             var result:Object=ItemUseService.execute("stashOpenMany",request);
             check(!result.success && result.error=="commit_pending" && bag.getItem(49).value==1,"three star boxes consume once in the same frozen save candidate");
             var seen:Object=_root._saveExt.bookRun.type61Constellations;
             check(seen.光剑天秤 && seen.光斧金牛 && seen.光刀狮子 && seen.光刃摩羯 && seen.血色光剑天秤!==true,"multi-open fills all three missing common weapons without duplicates");
-            var frozen:String=new LiteJSON().stringify(seen),packed:Number=sm._getSavePhysicalStatsForTest().packGameState;
-            ItemUseService.setRandomValuesForTests([39,0]);sm._configureSaveFlowForTest({flushResult:true});
-            check(RewardStashService.resume("type61.star.pending").success && new LiteJSON().stringify(_root._saveExt.bookRun.type61Constellations)==frozen && sm._getSavePhysicalStatsForTest().packGameState==packed,"pending confirmation saves original star ledger without reroll or repack");
+            var frozen:String=new LiteJSON().stringify(seen),packed:Number=_archive.packs;
+            ItemUseService.setRandomValuesForTests([39,0]);ArchiveFixture.loseReply(_archive);complete("confirmed");
+            check(RewardStashService.resume("type61.star.pending").success && new LiteJSON().stringify(_root._saveExt.bookRun.type61Constellations)==frozen && _archive.packs==packed,"pending confirmation saves original star ledger without reroll or repack");
             check(ItemUseService.execute("stashOpenMany",request).success && bag.getItem(49).value==1,"same star operation replays only its durable receipt");
-            var so:SharedObject=SharedObject.getLocal(String(_root.savePath));
-            check(so.data.test.ext.bookRun.type61Constellations.光刃摩羯===true,"full-save image includes the constellation ledger");
+            check(_archive.image.ext.bookRun.type61Constellations.光刃摩羯===true,"full-save image includes the constellation ledger");
             bag.remove(49);bag.add(49,BaseItem.create("61计划星座机缘箱",2));InventoryPanelService.invalidateExternalSlot("背包",49);
             _root._saveExt.bookRun.type61Constellations={};
             var prior:Object=PersistedSnapshot.clone(_root._saveExt.bookRun);
@@ -550,7 +653,7 @@ class org.flashNight.arki.item.RewardStashServiceTest {
         } finally {
             ItemUseService.setOpenManyFaultForTests("",0);ItemUseService.setRandomValuesForTests(null);
             var pendingStar:String=RewardStashService.pendingOperationId();
-            sm._configureSaveFlowForTest({flushResult:true});ItemUseService.setContextValidator(oldValidator);
+            ItemUseService.setContextValidator(oldValidator);
             if (pendingStar != "" && (pendingStar != "type61.star.pending" && pendingStar != "type61.star.rollback"
                     || !RewardStashService.resume(pendingStar).success)) throw new Error("star fixture did not settle");
             if (RewardStashService.pendingOperationId() != "" || _root.存档系统 !== assets.save)
@@ -578,30 +681,29 @@ class org.flashNight.arki.item.RewardStashServiceTest {
             finish_submit_items:["暂存测试装备##1"], challenge:{rewards:[]}, finish_conversation:"完成"};
         var token:String = TaskRewardCommit.instanceToken(_root.tasks_to_do[0]);
         var count:Number = RewardStashService.peek().entries.length;
-        sm._configureSaveFlowForTest({flushResult:false});
         check(!TaskRewardCommit.finish(0, token) && _root.tasks_to_do.length == 0 && _root.tasks_finished.length == 1,
-            "exposed task false keeps completion inside original candidate");
+            "submitted task keeps completion inside original candidate");
         check(_root.等级 == 3 && _root.经验值 == 35 && _root.技能点数 == 8 && _root.__stashGrowthNotices == 0
             && RewardStashService.peek().entries.length == count + 1,"exposed task keeps growth without premature notices");
-        sm._configureSaveFlowForTest({flushResult:"pending"});
-        var attempts:Number = sm._getSavePhysicalStatsForTest().flushAttempt;
+        ArchiveFixture.loseReply(_archive);
+        var attempts:Number = _archive.count;
         var heldOperation:String = RewardStashService.pendingOperationId();
         check(!TaskRewardCommit.finish(0, token) && RewardStashService.pendingOperationId() == heldOperation && _root.__stashGrowthNotices == 0,
             "second task command cannot prepare another candidate");
         check(RewardInboxService.inboxSummary().remainingCount == count && RewardStashService.page(0).total == count,
             "pending badge and page expose committed stock only");
-        sm._configureSaveFlowForTest({flushResult:true});
+        complete("confirmed");
         check(RewardStashService.resume(RewardStashService.pendingOperationId()).success && _root.tasks_to_do.length == 0
             && _root.tasks_finished.length == 1, "task pending resolves completion exactly once");
         check(_root.等级 == 3 && _root.经验值 == 35 && _root.技能点数 == 8 && _root.__stashGrowthNotices == 1,
             "task growth is durable before a throwing optional projection");
         check(RewardStashService.peek().entries.length == count + 1 && bag.getItem(0).value.level == 5
             && bag.getItem(0).value.tier == "二阶", "turn-in freed slot receives full equipment and other reward is stashed");
-        check(sm._getSavePhysicalStatsForTest().flushAttempt == attempts + 1 && !TaskRewardCommit.finish(0, token),
-            "task uses one candidate and one retry without repeat grant");
+        check(_archive.count == attempts && !TaskRewardCommit.finish(0, token),
+            "task uses one candidate and one query without repeat grant");
     }
 
-    private static function testLegacyK(sm:SaveManager, so:SharedObject):Void {
+    private static function testLegacyK(sm:SaveManager):Void {
         var rows:Array = [];
         for (var i:Number = 0; i < 45; i++) rows.push([i,"暂存测试装备",0,0,3]);
         _root.商城已购买物品 = rows;
@@ -616,19 +718,18 @@ class org.flashNight.arki.item.RewardStashServiceTest {
         var before:Number = RewardStashService.peek().entries.length;
         var store:Object = RewardStashService.peek();
         var rev:Number = store.commitRevision; var id:String = store.storeId;
-        sm._configureSaveFlowForTest({flushResult:false});
         check(!RewardStashService.migrate("k.false", id, rev).success && _root.商城已购买物品.length == 5
             && shop.purchasedToken == "k.before.next" && RewardStashService.peek().entries.length == before + 40,
             "exposed K migration retains frozen moved rows and token");
-        sm._configureSaveFlowForTest({flushResult:true});
+        complete("confirmed");
         check(RewardStashService.resume("k.false").success && _root.商城已购买物品.length == 5
             && RewardStashService.peek().entries.length == before + 40, "K migration bounds first commit to forty rows");
         check(RewardStashService.migrate("k.false", id, rev).success && _root.商城已购买物品.length == 5,
             "K committed operation replays without consuming next rows");
-        check(RewardStashService.migrate("k.5", id, RewardStashService.peek().commitRevision).success
+        check(confirm(RewardStashService.migrate("k.5", id, RewardStashService.peek().commitRevision)).success
             && RewardStashService.peek().entries.length == before + 45, "K migration drains remaining rows without charging again");
-        check(so.data[SaveManager.SAVE_KEY].shop.商城已购买物品.length == 0 && so.data.商城已购买物品.length == 0,
-            "K migration clears nested and top-level mirrors in the same full save");
+        check(_archive.image.shop.商城已购买物品.length == 0 && _archive.image.商城已购买物品===undefined,
+            "legacy migration empties the canonical purchased list with no second authority");
     }
 
     private static function testPacks(sm:SaveManager):Void {
@@ -643,11 +744,10 @@ class org.flashNight.arki.item.RewardStashServiceTest {
         var request:Object = {task:"cmd", action:"itemUseStashOpenMany", callId:1,v:2,panelInstanceId:"test.stash",sessionGeneration:1,
             operationId:"packs.3",storeId:store.storeId,expectedRevision:store.commitRevision,count:3,
             source:{physicalSlot:20,slotLease:String(snapshot.slots[20].slotLease),itemName:"暂存测试礼包",backpackVersion:Number(snapshot.containerVersion)}};
-        sm._configureSaveFlowForTest({flushResult:"pending"});
         var result:Object = ItemUseService.execute("stashOpenMany",request);
         check(!result.success && result.error == "commit_pending" && _root.物品栏.背包.getItem(20).value == 1,
             "multi-pack freezes three rolls and deducts three in one candidate");
-        sm._configureSaveFlowForTest({flushResult:true});
+        complete("confirmed");
         check(RewardStashService.resume(RewardStashService.pendingOperationId()).success
             && _root.收集品栏.材料.getValue("暂存测试材料") == owned + 6,
             "multi-pack pending resumes direct material rewards without reroll");
@@ -672,11 +772,11 @@ class org.flashNight.arki.item.RewardStashServiceTest {
         InventoryPanelService.invalidateExternalSlot("背包",20);
         var invalid:Array = [0,1,65,NaN,"3"];
         var owned:Number = _root.收集品栏.材料.getValue("暂存测试材料");
-        var initial:Number = sm._getSavePhysicalStatsForTest().flushAttempt;
+        var initial:Number = _archive.count;
         for(var i:Number=0;i<invalid.length;i++) {
             var bad:Object = packRequest("invalid."+i,3); bad.count=invalid[i];
             var rejected:Object = ItemUseService.execute("stashOpenMany",bad);
-            check(!rejected.success && sm._getSavePhysicalStatsForTest().flushAttempt == initial && bag.getItem(20).value == 64,
+            check(!rejected.success && _archive.count == initial && bag.getItem(20).value == 64,
                 "v2 pack count rejects without write "+i);
         }
         var extra:Object = packRequest("invalid.extra",3); extra.untrusted=true;
@@ -686,25 +786,19 @@ class org.flashNight.arki.item.RewardStashServiceTest {
             var before:Object = PersistedSnapshot.clone(RewardStashService.peek());
             var req:Object = packRequest("fault."+f,3);
             var materialBefore:Number = _root.收集品栏.材料.getValue("暂存测试材料");
-            var assetsBefore:Object = ItemUtil.capturePlayerAssetSnapshot();
             ItemUseService.setOpenManyFaultForTests(faults[f],1);
-            sm._configureSaveFlowForTest({flushResult:faults[f]=="false"?false:true,
-                beforeLocalCommit:faults[f]=="throw"?function():Void {throw new Error("preflush");}:null});
+            _archive.failCapture=faults[f]=="throw";
             var result:Object = ItemUseService.execute("stashOpenMany",req);
             if (faults[f] == "false" || faults[f] == "throw") {
                 check(!result.success && result.error == "commit_pending" && bag.getItem(20).value == 61
                     && RewardStashService.pendingOperationId() != "" && _root.收集品栏.材料.getValue("暂存测试材料") == materialBefore + 6,
                     "exposed pack retains frozen rolls and source consumption at "+faults[f]);
-                sm._configureSaveFlowForTest({flushResult:true,beforeLocalCommit:null});
-                var confirmedOwner:Object = _root._saveExt;
-                if (RewardStashService.pendingOperationId() !== req.operationId
-                        || !RewardStashService.resume(req.operationId).success || RewardStashService.pendingOperationId() != ""
-                        || _root._saveExt !== confirmedOwner) throw new Error("pack fixture did not confirm its own candidate");
-                // Retain the verified owner while resetting the previous assets for the next independent fault vector.
-                if (!ItemUtil.restorePlayerAssetSnapshot(assetsBefore, confirmedOwner))
-                    throw new Error("pack fixture asset restore failed");
-                _root._saveExt.rewardInbox=before;
-                trace("[RewardStashFixture] restored " + req.operationId + " packCount=" + bag.getItem(20).value);
+                if (faults[f]=="false") ArchiveFixture.loseReply(_archive);
+                complete("not_committed");
+                if (bag.getItem(20).value!=64 || !ObjectUtil.deepEquals(RewardStashService.peek(),before)
+                        || _root.收集品栏.材料.getValue("暂存测试材料")!=materialBefore
+                        || RewardStashService.query(req).state!="not_committed")
+                    throw new Error("stash_pack_rejection_" + faults[f]);
             } else {
                 check(!result.success && bag.getItem(20).value == 64 && ObjectUtil.deepEquals(RewardStashService.peek(),before)
                     && RewardStashService.pendingOperationId() == "" && _root.收集品栏.材料.getValue("暂存测试材料") == materialBefore,
@@ -712,24 +806,23 @@ class org.flashNight.arki.item.RewardStashServiceTest {
             }
         }
         ItemUseService.setOpenManyFaultForTests("",0);
-        sm._configureSaveFlowForTest({flushResult:true,beforeLocalCommit:null});
         var request:Object = packRequest("packs.64",64);
-        initial = sm._getSavePhysicalStatsForTest().flushAttempt;
-        var committed:Object = ItemUseService.execute("stashOpenMany",request);
+        initial = _archive.count;
+        var committed:Object = submitPanel("stashOpenMany",request);
         check(committed.success && committed.data.packages.length == 64 && bag.getItem(20) == null
             && _root.收集品栏.材料.getValue("暂存测试材料") == owned+128
-            && sm._getSavePhysicalStatsForTest().flushAttempt == initial+1,"v2 sixty-four packs directly admit materials with one save");
+            && _archive.count == initial+1,"v2 sixty-four packs directly admit materials with one save");
         var conflict:Object = PersistedSnapshot.clone(request); conflict.count=2;
         check(!ItemUseService.execute("stashOpenMany",conflict).success
-            && sm._getSavePhysicalStatsForTest().flushAttempt == initial+1,"v2 same operation with changed payload cannot append");
+            && _archive.count == initial+1,"v2 same operation with changed payload cannot append");
         var query:Object = {storeId:request.storeId,expectedRevision:request.expectedRevision,operationId:request.operationId};
         RewardInboxService.resetSession();
         check(RewardStashService.query(query).state == "committed" && ItemUseService.execute("stashOpenMany",request).success
-            && sm._getSavePhysicalStatsForTest().flushAttempt == initial+1,"v2 receipt survives authority reset and lost response");
+            && _archive.count == initial+1,"v2 receipt survives authority reset and lost response");
         bag.add(20,BaseItem.create("暂存测试礼包",2)); InventoryPanelService.invalidateExternalSlot("背包",20);
         ItemUtil.itemDataDict["暂存测试礼包"].data.rewardPack={mode:"independent",entries:{entry:{itemName:"暂存测试材料",quantityMin:1,quantityMax:1,chanceNumerator:1,chanceDenominator:2}}};
         ItemUseService.setRandomValuesForTests([1,1]);
-        var zero:Object=ItemUseService.execute("stashOpenMany",packRequest("packs.zero",2));
+        var zero:Object=submitPanel("stashOpenMany",packRequest("packs.zero",2));
         ItemUseService.setRandomValuesForTests(null);
         check(zero.success && zero.data.packages.length == 2 && zero.data.packages[0].entryCount == 0
             && bag.getItem(20) == null && _root.收集品栏.材料.getValue("暂存测试材料") == owned+128,
@@ -746,13 +839,12 @@ class org.flashNight.arki.item.RewardStashServiceTest {
         bag.remove(20); bag.add(20, BaseItem.create("暂存测试礼包", 2));
         InventoryPanelService.invalidateExternalSlot("背包",20);
         var gearBefore:Number = RewardStashStore.ownedQuantity(RewardStashService.peek(), "暂存测试装备");
-        sm._configureSaveFlowForTest({flushResult:false});
         var splitRequest:Object = packRequest("packs.split", 2);
         var split:Object = ItemUseService.execute("stashOpenMany", splitRequest);
         check(!split.success && split.error == "commit_pending" && bag.getItem(20).name == "暂存测试装备"
             && RewardStashStore.ownedQuantity(RewardStashService.peek(), "暂存测试装备") == gearBefore + 1,
             "exposed full-pack delivery retains consumed slot and frozen overflow");
-        sm._configureSaveFlowForTest({flushResult:true});
+        complete("confirmed");
         split = RewardStashService.resume("packs.split");
         check(split.success && bag.getItem(20).name == "暂存测试装备"
             && RewardStashStore.ownedQuantity(RewardStashService.peek(), "暂存测试装备") == gearBefore + 1,
@@ -786,49 +878,86 @@ class org.flashNight.arki.item.RewardStashServiceTest {
         var before:Object = {};
         for (var i:Number = 0; i < keys.length; i++) before[keys[i]] = _root[keys[i]];
         var slot:String = fixtureSlot("fence");
-        var so:SharedObject = SharedObject.getLocal(slot);
-        so.clear(); so.data.proof = "before";
         _root.savePath = slot; _root.允许存档 = true; _root.角色名 = "RewardStashTest";
         _root.等级 = 1; _root.基础身价值 = 1000; _root.存档系统 = {dirtyMark:false};
         // 以合法的初始角色进入 flush 结果未知分支，避免在组包验证时就被拒绝。
         _root.经验值 = 0; _root.技能点数 = 0;
         _root._saveExt = {}; _root.mydata = {proof:"root-before"};
         _root.UpdateTaskProgress = function():Void {};
-        sm._configureSaveFlowForTest({saveInFlight:false, flushResult:false});
-        check(sm.beginRewardCommit("false", null, null), "candidate admitted before domain write");
-        _root._saveExt.marker = "candidate";
-        check(sm.commitRewardCandidate("false", "reward.stash_take") == "pending", "exposed false is unconfirmed");
-        check(so.data.test.ext.marker == "candidate" && sm.hasRewardCommitPending() && !sm.cancelRewardCommit("false"),
-            "false cannot cancel an exposed after image");
-        sm._configureSaveFlowForTest({flushResult:true});
-        check(sm.resolveRewardCommit("false") == "committed","explicitly retry same after image before a new candidate");
-        _root.mydata = {proof:"root-before"};
-        sm.beginRewardCommit("restore-image", null, null);
-        _root.mydata = {proof:"prepared-root"};
-        var snapshots:Object = PersistedSnapshot;
-        var originalClone:Function = snapshots.cloneData;
-        snapshots.cloneData = function(value:Object):Object { throw new Error("synthetic restore allocation failure"); return null; };
-        var cancelled:Boolean = sm.cancelRewardCommit("restore-image");
-        snapshots.cloneData = originalClone;
-        check(!cancelled && sm.hasRewardCommitPending() && _root.mydata.proof == "prepared-root",
-            "failed restore clone preserves SO data and keeps the candidate frozen");
-        check(sm.resolveRewardCommit("restore-image") == "not_committed" && so.data.proof == "before"
-            && _root.mydata.proof == "root-before" && !sm.hasRewardCommitPending(),
-            "restore retry recovers the complete before-image before unlocking");
-        sm._configureSaveFlowForTest({flushResult:"pending"});
-        check(sm.beginRewardCommit("pending", null, null), "pending candidate admitted");
-        check(sm.commitRewardCandidate("pending", "reward.stash_take") == "pending", "permission pending distinguished from false");
-        check(sm.hasRewardCommitPending() && !sm.beginRewardCommit("competing", null, null), "pending blocks competing candidate");
-        check(!sm.flushDurableNow("manual_save") && !sm.loadAll(), "pending blocks ordinary save and role load");
-        PauseManager.set(false, "webpanel:release");
-        check(_root.暂停 === true, "panel close cannot resume unresolved assets");
-        var packed:Number = sm._getSavePhysicalStatsForTest().packGameState;
-        sm._configureSaveFlowForTest({flushResult:true});
-        check(sm.resolveRewardCommit("pending") == "committed" && !sm.hasRewardCommitPending(), "same candidate resolves true");
-        check(sm._getSavePhysicalStatsForTest().packGameState == packed, "pending resolution never repacks");
-        check(_root.暂停 === false, "resolved save restores requested pause value");
-        sm._configureSaveFlowForTest({flushResult:undefined, saveInFlight:false});
-        for (var j:Number = 0; j < keys.length; j++) _root[keys[j]] = before[keys[j]];
+        _archive=ArchiveFixture.begin();
+        try {
+            var beforeRev:Number=sm.saveStatus().rev;
+            var state:Object={done:0};
+            var callback:Function=function(status:String,proof:Object,domain:Object):Void {
+                domain.done++;
+                domain.status=status;
+                domain.operation=proof.operationId;
+                domain.unlocked=SaveManager.getInstance().canBeginCheckpoint();
+            };
+            check(sm.beginRewardCommit("negative",function(committed:Boolean):Boolean {
+                if (!committed) delete _root._saveExt.marker;
+                return true;
+            },null), "candidate admitted before domain write");
+            _root._saveExt.marker = "candidate";
+            check(sm.commitRewardCandidate("negative","reward.stash_take",null,callback,state) == "pending",
+                "accepted request awaits an explicit receipt");
+            check(_archive.image.ext.marker == "candidate" && sm.hasRewardCommitPending()
+                && state.done===0 && !sm.cancelRewardCommit("negative"), "submitted candidate is not cancellable");
+            var rejectedExchange:Object=_archive.exchange;
+            complete("not_committed");
+            check(sm.resolveRewardCommit("negative") == "not_committed" && _root._saveExt.marker===undefined
+                && sm.saveStatus().rev===beforeRev && state.done===1 && state.unlocked && state.status=="not_committed",
+                "definitive rejection restores the old image before one unlocked callback");
+
+            // 模拟恢复时在分配副本前中断，只有第二次本地恢复成功后才能释放原锁。
+            sm.beginRewardCommit("restore-image",function(committed:Boolean):Boolean {
+                this.attempts++;
+                if (this.attempts===1) return false;
+                _root.mydata=PersistedSnapshot.cloneData(this.before);
+                return !committed && _root.mydata.proof==="root-before";
+            },{attempts:0,before:{proof:"root-before"}});
+            _root.mydata={proof:"prepared-root"};
+            var cancelled:Boolean=sm.cancelRewardCommit("restore-image");
+            check(!cancelled && sm.hasRewardCommitPending() && _root.mydata.proof=="prepared-root",
+                "failed local restoration holds the original candidate");
+            check(sm.cancelRewardCommit("restore-image") && sm.resolveRewardCommit("restore-image")=="not_committed"
+                && _root.mydata.proof=="root-before" && !sm.hasRewardCommitPending() && _archive.count==1,
+                "restore retry recovers the before-image without sending");
+
+            check(sm.beginRewardCommit("pending",null,null),"pending candidate admitted");
+            check(sm.commitRewardCandidate("pending","reward.stash_take",null,callback,state)=="pending",
+                "independent operation accepted after rejection");
+            check(sm.hasRewardCommitPending() && !sm.beginRewardCommit("competing",null,null),
+                "pending blocks competing candidate");
+            check(sm.checkpoint("manual_save",{kind:"manual"})=="busy" && !sm.loadAll(),
+                "pending blocks ordinary save and role load");
+            PauseManager.set(false,"webpanel:release");
+            check(_root.暂停===true,"panel close cannot resume unresolved assets");
+            var packed:Number=_archive.packs;
+            var sent:Number=_archive.count;
+            var original:Object=_archive.last;
+            ArchiveFixture.loseReply(_archive);
+            check(sm.resolveRewardCommit("pending")=="pending" && !sm.cancelRewardCommit("pending")
+                && state.done===1 && _archive.count===sent, "unknown result never cancels or republishes");
+            rejectedExchange.reply={success:true,status:"confirmed",operationId:"negative"};
+            rejectedExchange.complete=true;
+            SaveManager.pump();
+            check(sm.resolveRewardCommit("pending")=="pending" && state.done===1
+                && _archive.count===sent,"late prior reply cannot complete a new write");
+            complete("confirmed");
+            check(sm.resolveRewardCommit("pending")=="committed" && !sm.hasRewardCommitPending()
+                && state.status=="confirmed" && state.done===2 && state.unlocked && state.operation=="pending",
+                "same candidate resolves once after an exact query");
+            check(_archive.packs===packed && _archive.count===sent && _archive.queries===1
+                && _archive.last.commitId===original.commitId && _archive.last.operationId===original.operationId
+                && _archive.last.attempt===original.attempt, "unknown result uses the original proof without repacking");
+            check(_root.暂停===false,"resolved save restores requested pause value");
+            check(!ArchiveFixture.complete(_archive,"confirmed") && state.done===2
+                && sm.saveStatus().rev===beforeRev+1, "repeated completion does not replay callbacks or advance revision");
+        } finally {
+            endArchive();
+            for (var j:Number=0;j<keys.length;j++) _root[keys[j]]=before[keys[j]];
+        }
     }
 
     private static function testTargetedTakeAndPageFilter():Void {
@@ -841,7 +970,6 @@ class org.flashNight.arki.item.RewardStashServiceTest {
         var information:Object = ItemUtil.informationMaxValueDict;
         var sm:SaveManager = SaveManager.getInstance();
         var slot:String = fixtureSlot("target");
-        var so:SharedObject = SharedObject.getLocal(slot); so.clear();
         _root.savePath = slot; _root.允许存档 = true; _root.角色名 = "StashTargetTest";
         _root.等级 = 1; _root.基础身价值 = 1000; _root.金钱 = 0; _root.虚拟币 = 0;
         _root.经验值 = 0; _root.技能点数 = 0; _root.商城已购买物品 = [];
@@ -880,14 +1008,14 @@ class org.flashNight.arki.item.RewardStashServiceTest {
             return request;
         };
         try {
-            sm._configureSaveFlowForTest({saveInFlight:false, flushResult:true});
+            _archive=ArchiveFixture.begin();
             var context:Object = {source:"test", operationId:"target.seed"};
             check(RewardStashService.begin("target.seed", context, null, null), "target seed candidate starts");
             var seeded:Boolean = RewardStashService.admit([
                 {name:"暂存测试补给", value:9, lastUpdate:1},
                 {name:"暂存测试装备", value:{level:3, tier:"一阶", mods:["瞄准"], shots:12}, lastUpdate:7},
                 {name:"暂存测试材料", value:6, lastUpdate:2}], false, true, context);
-            check(seeded && RewardStashService.end("target.seed", {success:true}, "reward.map_stash").success
+            check(seeded && confirm(RewardStashService.end("target.seed", {success:true}, "reward.map_stash")).success
                 && RewardStashService.peek().entries.length == 3, "seed stash rows for targeted take");
 
             var page:Object = RewardStashService.page(0, {major:"consumable"});
@@ -940,7 +1068,7 @@ class org.flashNight.arki.item.RewardStashServiceTest {
             var bag:Object = _root.物品栏.背包;
             bag.add(0, BaseItem.create("暂存测试补给", 10));
             var mergeReq:Object = takeRequest("take.merge", findEntry("暂存测试补给"), 4, targetFor(0));
-            var res:Object = ItemUseService.execute("stashTake", mergeReq);
+            var res:Object = submitPanel("stashTake", mergeReq);
             check(res.success && res.data.accepted.length == 1 && res.data.blocked.length == 0
                 && res.data.accepted[0].slot == 0 && String(res.data.accepted[0].destination) == "背包"
                 && bag.getItem(0).value == 14 && findEntry("暂存测试补给").item.value == 5,
@@ -969,7 +1097,7 @@ class org.flashNight.arki.item.RewardStashServiceTest {
                 "stashQuery resolves the targeted take from its original operation");
 
             var equipEntry:Object = findEntry("暂存测试装备");
-            res = ItemUseService.execute("stashTake",
+            res = submitPanel("stashTake",
                 takeRequest("take.equip", equipEntry, 1, targetFor(2)));
             var placed:Object = bag.getItem(2);
             check(res.success && res.data.accepted[0].slot == 2 && placed != null
@@ -978,7 +1106,7 @@ class org.flashNight.arki.item.RewardStashServiceTest {
                 && findEntry("暂存测试装备") == null,
                 "targeted take preserves the complete equipment instance at the leased empty slot");
 
-            res = ItemUseService.execute("stashTake",
+            res = submitPanel("stashTake",
                 takeRequest("take.split", findEntry("暂存测试补给"), 2, targetFor(4)));
             check(res.success && res.data.accepted[0].slot == 4 && bag.getItem(4).value == 2
                 && findEntry("暂存测试补给").item.value == 3,
@@ -986,24 +1114,24 @@ class org.flashNight.arki.item.RewardStashServiceTest {
 
             var staleTarget:Object = targetFor(5);
             bag.add(5, BaseItem.create("暂存测试补给", 1));
-            res = ItemUseService.execute("stashTake",
+            res = submitPanel("stashTake",
                 takeRequest("take.stale", findEntry("暂存测试材料"), 1, staleTarget));
             check(res.success && res.data.accepted.length == 0
                 && String(res.data.blocked[0].reason) == "target_stale"
                 && findEntry("暂存测试材料").item.value == 6 && bag.getItem(5).value == 1,
                 "bag mutation after the snapshot blocks the take as target_stale");
-            res = ItemUseService.execute("stashTake",
+            res = submitPanel("stashTake",
                 takeRequest("take.occupied", findEntry("暂存测试材料"), 1, targetFor(0)));
             check(res.success && String(res.data.blocked[0].reason) == "target_occupied"
                 && bag.getItem(0).value == 14 && findEntry("暂存测试材料").item.value == 6,
                 "different-name occupant blocks as target_occupied without writes");
-            res = ItemUseService.execute("stashTake",
+            res = submitPanel("stashTake",
                 takeRequest("take.incompatible", findEntry("暂存测试材料"), 1, targetFor(6)));
             check(res.success && String(res.data.blocked[0].reason) == "target_incompatible"
                 && bag.getItem(6) == null && findEntry("暂存测试材料").item.value == 6,
                 "material-routed item cannot be pinned into a backpack slot");
             bag.add(9, BaseItem.create("暂存测试材料", 7));
-            res = ItemUseService.execute("stashTake",
+            res = submitPanel("stashTake",
                 takeRequest("take.bypass", findEntry("暂存测试材料"), 1, targetFor(9)));
             check(res.success && String(res.data.blocked[0].reason) == "target_incompatible"
                 && bag.getItem(9).value == 7 && findEntry("暂存测试材料").item.value == 6,
@@ -1052,26 +1180,22 @@ class org.flashNight.arki.item.RewardStashServiceTest {
                 && findEntry("暂存测试材料").item.value == 6,
                 "envelope rejects explicit null target without consuming the operationId");
 
-            sm._configureSaveFlowForTest({flushResult:"pending"});
             var pendReq:Object = takeRequest("take.pending", findEntry("暂存测试补给"), 3, targetFor(8));
             var pending:Object = ItemUseService.execute("stashTake", pendReq);
+            ArchiveFixture.loseReply(_archive);
             check(!pending.success && pending.error == "commit_pending"
                 && bag.getItem(8).value == 3 && RewardStashService.pendingOperationId() != "",
                 "undecided save keeps the targeted take applied inside the frozen candidate");
             check(RewardStashService.page(0).total == 2
                 && RewardStashService.page(0, {major:"material"}).total == 0,
                 "pending page reads the committed before-image, filtered or not");
-            sm._configureSaveFlowForTest({flushResult:true});
+            complete("confirmed");
             check(RewardStashService.resume(RewardStashService.pendingOperationId()).success
                 && bag.getItem(8).value == 3 && findEntry("暂存测试补给") == null
                 && RewardStashService.page(0).total == 1,
                 "resolved candidate settles the targeted take exactly once");
         } finally {
-            if (RewardStashService.pendingOperationId() != "") {
-                sm._configureSaveFlowForTest({flushResult:true});
-                RewardStashService.resume(RewardStashService.pendingOperationId());
-            }
-            sm._configureSaveFlowForTest({flushResult:undefined, saveInFlight:false});
+            endArchive();
             ItemUseService.setContextValidator(null);
             ItemUtil.itemDataDict = metadata; ItemUtil.equipmentDict = equipmentMetadata;
             ItemUtil.materialDict = material; ItemUtil.informationMaxValueDict = information;

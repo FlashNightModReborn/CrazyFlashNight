@@ -234,11 +234,19 @@ public sealed class NativeHudWorldInputTests
         var safe=new SafeExitPanelWidget(rig.Owner,router);safe.ForceGameReady(true);rig.Hud.AddWidget(safe);
         safe.BoundsOrVisibilityChanged+=(_,__)=>NativeHudOverlay.ResolveAndProjectRightContextSlotOwner(null,safe);
         router.TryConsumeSafeExitConfirm=safe.TryAuthorizeExitConfirm;
-        safe.Arm();SaveStatus(safe,1);SaveStatus(safe,2);
+        Newtonsoft.Json.Linq.JObject request=null;
+        router.OnSafeExitArm=safe.Arm;router.PresentSafeExit=safe.AcceptReceipt;
+        router.IsCurrentExitCommit=(g,o,c,s,r)=>true;
+        router.SetGameCommandSenderForTests(wire=>{ request=Newtonsoft.Json.Linq.JObject.Parse(wire.TrimEnd('\0'));return true; });
+        void Reply() {
+            request["covered"]=true;request["commitId"]="current";request["saveId"]="test";request["rev"]=5;
+            router.AcceptSafeExitResponse(request,0);
+        }
+        router.Dispatch("SAFEEXIT");Reply();
         Rectangle r=safe.ScreenBounds;Assert.False(r.IsEmpty);
         Point exit=new(r.Left+(int)(r.Width*.85),r.Top+r.Height/2);
-        rig.Click(exit);SaveStatus(safe,1);SaveStatus(safe,2);rig.Drain();Assert.Equal(0,exits);
-        rig.Click(exit);rig.Drain();Assert.Equal(1,exits);
+        rig.Click(exit);router.Dispatch("SAFEEXIT");Reply();rig.Drain();Assert.Equal(0,exits);
+        rig.Click(exit);rig.Drain();Assert.Equal(0,exits);Reply();Assert.Equal(1,exits);
     });
 
     [Fact]

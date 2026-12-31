@@ -30,8 +30,12 @@ class org.flashNight.neur.Server.SettingsAuthority {
     private var _attemptObservations:Object = {};
     public function hasHostHold():Boolean { return _hostHold != null; }
     public function authorityGate(request:Object):Boolean {
-        if (!matches(request)) return false;
+        if (!matches(request) || request.sourceAuthorityEpoch !== _epoch) return false;
+        if (_hostHold != null && (_hostHold.operationToken !== request.operationToken
+                || _hostHold.saveAttemptId !== request.saveAttemptId
+                || _hostHold.originMutationRequestDigest !== request.originMutationRequestDigest)) return false;
         if (request.admission == "hold") {
+            if (_hostHold != null) return true;
             _hostHold = PersistedSnapshot.cloneData(request);
             if (_unknownPauseLease == undefined) {
                 try { _unknownPauseLease = org.flashNight.arki.pause.PauseManager.lease(true, "settings_recovery"); } catch (pauseError) {}
@@ -45,9 +49,14 @@ class org.flashNight.neur.Server.SettingsAuthority {
             }
             return true;
         }
-        if (request.admission != "release" || _hostHold == null || _authorityUnknown
-                || _hostHold.operationToken !== request.operationToken || _hostHold.saveAttemptId !== request.saveAttemptId
-                || _hostHold.originMutationRequestDigest !== request.originMutationRequestDigest) return false;
+        if (request.admission != "release" || _authorityUnknown) return false;
+        var evidence:Object = readRequestedOutcome(request);
+        if (evidence == null || evidence.saveAttemptId !== request.saveAttemptId
+            || evidence.originMutationRequestDigest !== request.originMutationRequestDigest
+            || evidence.sourceAuthorityEpoch !== request.sourceAuthorityEpoch
+            || evidence.attemptState == "in_flight") return false;
+        // The first release can succeed even if its acknowledgement is lost.
+        if (_hostHold == null) return true;
         if (_unknownPauseLease != undefined) {
             try { org.flashNight.arki.pause.PauseManager.releaseLease(_unknownPauseLease); }
             catch (pauseReleaseError) { return false; }
@@ -84,13 +93,19 @@ class org.flashNight.neur.Server.SettingsAuthority {
         if (_ordinal >= 9007199254740991) throw new Error("settings_identity_exhausted");
         return kind + "." + _epoch + "." + (++_ordinal);
     }
-    public function capture(settings:Object, keys:Array):Boolean {
-        if (_mutationInProgress || _authorityUnknown) return false;
+    /** 纯读采样。预览只影响当前音频，不写进角色或取得新的操作身份。 */
+    public function sample(settings:Object):Object {
+        if (_mutationInProgress || _authorityUnknown) return null;
         var observed:Object = PersistedSnapshot.clone(settings);
         if (_preview != null) {
             observed.setGlobalVolume = _preview.globalVolume;
             observed.setBGMVolume = _preview.bgmVolume;
         }
+        return observed;
+    }
+    public function capture(settings:Object, keys:Array):Boolean {
+        var observed:Object = sample(settings);
+        if (observed == null) return false;
         var encoded:String = SettingsCanonical.encode(observed, keys, true);
         if (encoded == null) return false;
         if (_canonical == undefined) {
@@ -115,24 +130,14 @@ class org.flashNight.neur.Server.SettingsAuthority {
     public function installRecovery(source:String):Void {
         if (_recoveryObserved || _canonical == undefined) return;
         _recoveryObserved = true;
-        var mapping:Object = _metadata.recoveryMapping;
-        // Host 冷证据只关联真实 SOL 来源；迁移或 shadow 投影不制造匹配。
-        if (source != "sol" || _metadata.rawCanonical !== _canonical) return;
-        if (_metadata.recoveryConfirmation == "cold_read_exact" && mapping != null
-                && mapping.contextId === contextId() && mapping.saveOwnerId === ownerId()
-                && mapping.originNamespaceDigest === originDigest() && mapping.slot === _slot) {
-            var receipt:Object = mapping.currentAttempt;
-            _stateToken = mapping.targetStateToken;
-            _operation = {operationToken:mapping.operationToken, sourceAuthorityEpoch:mapping.sourceAuthorityEpoch,
-                originMutationRequestDigest:mapping.originMutationRequestDigest, settingsDigest:mapping.settingsDigest,
-                targetStateToken:mapping.targetStateToken, targetRevision:mapping.targetRevision,
-                saveAttemptId:receipt.saveAttemptId, canonical:_canonical, applyState:"applied", applied:true,
-                attemptState:"confirmed", durable:true, confirmation:"cold_read_exact", error:null, resolution:"applied"};
+        if (source == "json" && _metadata.rawCanonical === _canonical
+            && _metadata.recoveryConfirmation == "cold_read_current") {
             _confirmedToken = _stateToken;
-            _confirmation = "cold_read_exact";
-        } else if (_metadata.recoveryConfirmation == "cold_read_current") {
-            _confirmedToken = _stateToken; _confirmation = "cold_read_current";
+            _confirmation = "cold_read_current";
         }
+    }
+    public function requiresSave():Boolean {
+        return _operation != null && _operation.applyState == "applied" && _operation.durable !== true;
     }
     public function writeAdmission():String {
         if (_metadata.writeAdmission != "allowed") return String(_metadata.writeAdmission);
@@ -251,7 +256,6 @@ class org.flashNight.neur.Server.SettingsAuthority {
                 || _operation.canonical != projection.canonical || projection.authorityEpoch != _epoch) return null;
         return {schema:SettingsCanonicalSchema.RECEIPT_SCHEMA, contextId:contextId(), saveOwnerId:ownerId(), originNamespaceDigest:originDigest(),
             sourceAuthorityEpoch:_operation.sourceAuthorityEpoch, stateToken:projection.stateToken,
-            // A recovered operation belongs to its original epoch and revision, not this VM's observation revision.
             operationToken:_operation.operationToken, saveAttemptId:_operation.saveAttemptId, revision:_operation.targetRevision,
             originMutationRequestDigest:_operation.originMutationRequestDigest, settingsDigest:_operation.settingsDigest, digestSchema:SettingsCanonicalSchema.DIGEST_SCHEMA};
     }
@@ -259,12 +263,12 @@ class org.flashNight.neur.Server.SettingsAuthority {
         if (projection == null || projection.authorityEpoch != _epoch || projection.stateToken != _stateToken
                 || projection.canonical != _canonical) return false;
         _confirmedToken = _stateToken;
-        _confirmation = "flush_true";
+        _confirmation = "archive_confirmed";
         if (_operation != null && _operation.targetStateToken == _stateToken && receipt != null
                 && receipt.operationToken == _operation.operationToken && receipt.saveAttemptId == _operation.saveAttemptId) {
             _operation.durable = true;
             _operation.attemptState = "confirmed";
-            _operation.confirmation = "flush_true";
+            _operation.confirmation = "archive_confirmed";
             _operation.error = null;
         }
         return true;
@@ -274,7 +278,8 @@ class org.flashNight.neur.Server.SettingsAuthority {
         var confirmed:Boolean = _confirmedToken !== undefined && _confirmedToken == _stateToken;
         return {revision:_revision, stateToken:_stateToken, persistenceState:_authorityUnknown ? "unknown" : confirmed ? "confirmed" : "unconfirmed",
             durable:confirmed, confirmation:confirmed ? _confirmation : "none", needsSaveRetry:!confirmed && admission == "allowed"
-                && _operation != null && _operation.applyState == "applied" && _operation.attemptState != "in_flight",
+                && requiresSave() && _operation.targetStateToken === _stateToken
+                && _operation.canonical === _canonical && _operation.attemptState != "in_flight",
             migrationPending:migrationPending};
     }
     public function readOutcome():Object {

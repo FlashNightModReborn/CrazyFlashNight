@@ -7,6 +7,7 @@ const fs = require("fs");
 const Module = require("module");
 const path = require("path");
 const CloneGuard = require("../lib/clone-save-guard");
+const { publishClone } = require("../../cf7-agent/lib/harness-save-files");
 const CraftingSource = require("../crafting/source-contract");
 const Evidence = require("../lib/evidence-artifact");
 const ExternalToolchain = require("../lib/playwright-websocket-toolchain");
@@ -398,6 +399,7 @@ function safeCleanup(testBase) {
 }
 
 function main() {
+  require("./test-save-checkpoint")(test);
   const owned = path.resolve(Common.CANONICAL_ROOT, Common.OWNED_BASE_RELATIVE);
   fs.mkdirSync(owned, { recursive: true });
   const testBase = path.join(owned, "runs",
@@ -438,14 +440,14 @@ function main() {
       assert.strictEqual(applicability.selectedUnlockedTarget.basePrice, 300);
       assert.strictEqual(applicability.selectedUnlockedTarget.owned, 0);
     });
-    test("four exact seed JSON and complete SOL sets are bound", () => {
+    test("four exact seed JSONs and any existing SOL files are bound", () => {
       assert.deepStrictEqual(applicability.seedAudit.map((entry) => entry.slot), [
         "cf7_agent_arena_calibration", "cf7_agent_character_build_b4",
         "cf7_agent_character_build_final", "cf7_agent_equipment_tuning",
       ]);
       applicability.seedAudit.forEach((entry) => {
         assert.strictEqual(entry.artifacts.filter((artifact) => artifact.kind === "json").length, 1);
-        assert(entry.artifacts.filter((artifact) => artifact.kind === "sol").length >= 1);
+        assert(entry.artifacts.every((artifact) => ["json", "sol"].includes(artifact.kind)));
       });
     });
     test("candidate lifecycle keeps materialized data and canonical fixture authority roots distinct", () => {
@@ -523,6 +525,9 @@ function main() {
         "tools/workbench-live-e2e/material-shop/common.js",
         "tools/workbench-live-e2e/lib/evidence-artifact.js",
         "tools/workbench-live-e2e/lib/clone-save-guard.js",
+        "tools/cf7-agent/lib/harness-save-files.js",
+        "tools/cf7-agent/player-save-guard.js",
+        "tools/cf7-agent/save-manager.js",
         "tools/workbench-live-e2e/shop-shared/production-closure.js",
         "tools/workbench-live-e2e/shop-shared/common.js",
       ];
@@ -579,7 +584,7 @@ function main() {
           resourcesRoot: applicabilityFixture.dataRoot, appData: process.env.APPDATA,
         });
       });
-    negative("canonical fixture SOL absence cannot be replaced by materialized saves",
+    negative("canonical fixture JSON absence cannot be replaced by materialized saves",
       "material_shop_seed_audit_incomplete", () => {
         const originalProductionFiles = NpcProduction.productionFiles;
         const originalCapture = CloneGuard.captureSlotArtifactSet;
@@ -590,7 +595,7 @@ function main() {
           if (path.resolve(options.root).toLowerCase()
               !== path.resolve(Common.CANONICAL_ROOT).toLowerCase()) return captured;
           return Object.assign({}, captured, {
-            artifacts: captured.artifacts.filter((entry) => entry.kind !== "sol"),
+            artifacts: captured.artifacts.filter((entry) => entry.kind !== "json"),
           });
         };
         try {
@@ -1756,6 +1761,8 @@ function main() {
             < source.indexOf("JourneyVerifier.verifyRawCandidateJourney"));
         });
       });
+    const fixtureFiles = first.scope.files.filter((entry) =>
+      entry.roles.includes("material_shop_seed_fixture")).map((entry) => entry.relativePath);
     const ignoredSlots = {
       seedSlot: "cf7_agent_a5_material_shop_seed_test",
       targetSlot: "cf7_agent_a5_material_shop_run_test",
@@ -1782,14 +1789,15 @@ function main() {
         "tmp/workbench-live-e2e/material-shop/material-shop-self-test/target/a.json",
         ignoredPolicy, first.scope),
       "tmp/workbench-live-e2e/material-shop/material-shop-self-test/target/a.json");
-      [ignoredPolicy.seedRelativePath, ignoredPolicy.targetRelativePath,
-        ignoredPolicy.recoveryRelativePath, ignoredPolicy.launcherVersionMarkerRelativePath,
+      [...Object.values(ignoredSlots).map((slot) => "saves/" + slot + ".json"),
+        ...Object.values(ignoredSlots).map((slot) => "tmp/agent-harness/clones/" + slot + ".jsonl"),
+        ignoredPolicy.writerLockRelativePath,
         ...ignoredPolicy.runtimeLogRelativePaths,
         "launcher/webview2_overlay_userdata/EBWebView/BrowserMetrics-spare.pma",
         "launcher/webview2_userdata/EBWebView/Default/Preferences"].forEach(
         (relativePath) => assert.strictEqual(Materialize.assertIgnoredOutputPath(
           relativePath, ignoredPolicy, first.scope), relativePath));
-      Scope.SEED_FIXTURE_FILES.forEach((relativePath) => assert.strictEqual(
+      fixtureFiles.forEach((relativePath) => assert.strictEqual(
         Materialize.assertIgnoredOutputPath(relativePath, ignoredPolicy, first.scope),
         relativePath));
     });
@@ -1828,11 +1836,11 @@ function main() {
     });
     assert.strictEqual(gitInit.status, 0, String(gitInit.stderr || ""));
     fs.writeFileSync(path.join(ignoredFixtureRoot, ".gitignore"),
-      ["saves/*.json", "saves/.launcher-version-marker.json", "logs/",
+      ["saves/", "logs/",
         "launcher/webview2_overlay_userdata/", "launcher/webview2_userdata/", "tmp/", ""]
         .join("\n"), "utf8");
     const protectedSaveEntries = first.scope.files.filter((entry) =>
-      Scope.SEED_FIXTURE_FILES.includes(entry.relativePath));
+      fixtureFiles.includes(entry.relativePath));
     assert.strictEqual(protectedSaveEntries.length, 4);
     protectedSaveEntries.forEach((entry) => {
       const source = Common.resolveWithin(
@@ -1849,11 +1857,9 @@ function main() {
     fs.mkdirSync(path.join(ignoredFixtureCandidate, "runtime"), { recursive: true });
     fs.writeFileSync(path.join(ignoredFixtureCandidate, "runtime", "core.dll"),
       "candidate-output", "utf8");
+    Object.values(ignoredSlots).forEach((slot) => publishClone(ignoredFixtureRoot, slot,
+      { version: "3.0", value: "fixture" }));
     const ignoredGeneratedOutputs = [
-      { relativePath: "saves/" + ignoredSlots.seedSlot + ".json", bytes: "{}\n" },
-      { relativePath: "saves/" + ignoredSlots.targetSlot + ".json", bytes: "{}\n" },
-      { relativePath: "saves/" + ignoredSlots.recoverySlot + ".json", bytes: "{}\n" },
-      { relativePath: "saves/.launcher-version-marker.json", bytes: "{}\n" },
       { relativePath: "logs/bootstrap.log", bytes: "bootstrap\n" },
       { relativePath: "logs/launcher.log", bytes: "launcher\n" },
       { relativePath: "logs/perf-latest.jsonl", bytes: "{}\n" },
@@ -1881,10 +1887,10 @@ function main() {
       const protectedFiles = ignoredFixtureInventory.files.filter((entry) =>
         entry.kind === "protected_scope_input");
       assert.deepStrictEqual(protectedFiles.map((entry) => entry.relativePath),
-        Scope.SEED_FIXTURE_FILES.slice().sort());
+        fixtureFiles.slice().sort());
       assert.strictEqual(protectedFiles.length, 4);
       assert.strictEqual(ignoredFixtureInventory.files.filter((entry) =>
-        entry.kind === "generated_output").length, 10);
+        entry.kind === "generated_output").length, 13);
       const emptyOutput = ignoredFixtureInventory.files.find((entry) =>
         entry.relativePath.endsWith("BrowserMetrics-spare.pma"));
       assert.strictEqual(emptyOutput.bytes, 0);
@@ -2064,7 +2070,7 @@ function main() {
     negative("ignored protected save byte drift fails before candidate acceptance",
       "material_shop_worktree_scope_mismatch", () => {
         const target = Common.resolveWithin(ignoredFixtureRoot,
-          Scope.SEED_FIXTURE_FILES[0], "self_test").absolute;
+          fixtureFiles[0], "self_test").absolute;
         const original = fs.readFileSync(target);
         fs.appendFileSync(target, "drift", "utf8");
         try {
@@ -2576,9 +2582,11 @@ function main() {
     const sourceJson = applicability.sourceFixture.artifacts.find((entry) => entry.kind === "json");
     const imported = CandidateLifecycle.importSeed(Common.CANONICAL_ROOT, seedRoot,
       Common.SOURCE_FIXTURE_SLOT, "cf7_agent_a5_material_shop_seed_test", sourceJson.sha256);
-    test("b4 source copies exact bytes into dedicated A5 seed", () => {
-      assert.strictEqual(imported.transformId, "exact-byte-copy");
-      assert.strictEqual(imported.sourceSha256, imported.destinationSha256);
+    test("b4 source seeds a new unbound A5 role", () => {
+      assert.strictEqual(imported.transformId, "business-snapshot-v1");
+      const bytes = fs.readFileSync(imported.destination);
+      assert.strictEqual(JSON.parse(bytes.toString())._store, undefined);
+      assert.strictEqual(imported.destinationSha256, Evidence.sha256Bytes(bytes));
       assert.strictEqual(imported.sourceSha256, sourceJson.sha256);
     });
     negative("foreign source fixture is rejected", "material_shop_seed_mapping_invalid", () => {
@@ -2898,7 +2906,7 @@ function main() {
       const candidatePath = path.join(preControlBase, "candidate", "LauncherCore.exe");
       const pid = 43210;
       const session = { schema: LauncherObservation.SESSION_SCHEMA,
-        apiVersion: LauncherObservation.API_VERSION,
+        apiVersion: LauncherObservation.RUNTIME_API_VERSION,
         openedAt: "2026-08-12T00:00:01.000Z", pid, httpPort: 40101,
         socketPort: 40102, portsFile: "tmp/ports.json", portsFileSha256: "1".repeat(64),
         portsFileBytes: 1, credentialFile: path.join(preControlBase, "credential.json"),
@@ -2909,7 +2917,7 @@ function main() {
         capabilities: ["legacy.console", "legacy.logs", "legacy.status", "legacy.task"] };
       session.sessionEvidenceSha256 = Evidence.sha256Text(Evidence.canonicalJson(session));
       const residue = { schema: LauncherObservation.RESIDUE_SCHEMA,
-        apiVersion: LauncherObservation.API_VERSION,
+        apiVersion: LauncherObservation.RUNTIME_API_VERSION,
         observedAt: "2026-08-12T00:00:03.000Z", expectedPid: pid,
         expectedProcessPath: candidatePath, pidAbsent: true, candidateProcessAbsent: true,
         observedLauncherPids: [], ports: [{ port: 40101, open: false },

@@ -300,7 +300,7 @@ _root.结算健身金币消耗 = function(rawCost):Boolean {
 	if (isNaN(cost) || !isFinite(cost) || cost <= 0 || Math.floor(cost) != cost
 			|| isNaN(moneyBefore) || !isFinite(moneyBefore)) return false;
 	_root.金钱 = moneyBefore - cost;
-	if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
+	if (_root.存档系统 != undefined) org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
 	_root.记录玩家货币变化(
 		Number(_root.金钱) - moneyBefore, 0,
 		{source:"gym_training", reason:"training_complete", mergeScope:"operation"});

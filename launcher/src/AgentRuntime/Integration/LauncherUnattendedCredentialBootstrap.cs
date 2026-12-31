@@ -475,8 +475,7 @@ namespace CF7Launcher.AgentRuntime.Integration
             ValidateSlot(slot);
             return Path.GetFullPath(
                 Path.Combine(
-                    projectRoot,
-                    "saves",
+                    CF7Launcher.Save.SaveResolutionContext.SavesPath(projectRoot),
                     slot + ".json"));
         }
 

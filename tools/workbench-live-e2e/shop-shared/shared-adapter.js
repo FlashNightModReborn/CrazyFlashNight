@@ -16,13 +16,6 @@ function validSave(data) {
     && Array.isArray(data["1"]) && !!data.inventory && !!data.collection;
 }
 
-function localTimestamp() {
-  const now = new Date();
-  const part = (value) => String(value).padStart(2, "0");
-  return now.getFullYear() + "-" + part(now.getMonth() + 1) + "-" + part(now.getDate())
-    + " " + part(now.getHours()) + ":" + part(now.getMinutes()) + ":" + part(now.getSeconds());
-}
-
 function publicArtifactSet(set) {
   const json = set.artifacts.find((entry) => entry.kind === "json");
   const sols = set.artifacts.filter((entry) => entry.kind === "sol");
@@ -124,7 +117,7 @@ async function startLifecycle(root, candidateRoot, targetSlot, expectedIdentity,
   });
   const stableIdentity = RuntimeGuard.publicCandidateIdentity(expectedIdentity);
   Object.assign(lifecycle, { identity, http, processContract, cdpBinding, startBoundary,
-    attemptId: ready.expectedAttemptId, finalLog: null,
+    attemptId: ready.expectedAttemptId, ready, finalLog: null,
     timelineBoundaries: Object.create(null), shutdownEvidence: null,
     publicEvidence: { pid: identity.pid, controlPort: http.evidence.httpPort,
       cdpPort: cdpBinding.port, controlBindingPid: identity.pid,
@@ -218,8 +211,6 @@ function loadSharedAdapter(rootInput, adapterOptions) {
   const root = path.resolve(rootInput);
   const ownedBaseRelative = adapterOptions && adapterOptions.ownedBaseRelative
     ? String(adapterOptions.ownedBaseRelative) : OWNED_BASE_RELATIVE;
-  const returnFullArchiveEvidence = !!(adapterOptions
-    && adapterOptions.returnFullArchiveEvidence === true);
   return Object.freeze({
     async prepare(options) {
       if (!process.env.APPDATA) fail("appdata_root_missing", "clone_prepare", "APPDATA is required");
@@ -236,8 +227,7 @@ function loadSharedAdapter(rootInput, adapterOptions) {
               runDir: options.runDir, ownedBaseRelative,
               seedSlot: options.seedSlot, targetSlot: options.slot, lock,
               validateSeed: validSave,
-              transformJson(data) { data.lastSaved = localTimestamp(); return data; },
-              transformId: "npc-clone-lastSaved-v2", validateTarget: validSave,
+              validateTarget: validSave,
             });
             return { preparationSha256: preparation.preparationSha256 };
           } catch (error) {
@@ -248,6 +238,7 @@ function loadSharedAdapter(rootInput, adapterOptions) {
       });
       const lifecycles = {};
       let archive = null;
+      let closedExit = null;
       let firstResidue = null;
       const candidateIdentity = RuntimeGuard.publicCandidateIdentity(resolved.identity);
       const candidate = { verifiedBeforeCloneMutation: true, verifiedAt: resolved.resolvedAt,
@@ -274,6 +265,7 @@ function loadSharedAdapter(rootInput, adapterOptions) {
               firstAttemptId: lifecycles.first.attemptId, restartAttemptId: lifecycle.attemptId,
               firstSession: lifecycles.first.http.evidence, restartSession: lifecycle.http.evidence,
             });
+            LauncherObservation.assertRestartAdmission(closedExit, lifecycle.startBoundary, lifecycle.ready);
           }
           return lifecycle;
         },
@@ -287,22 +279,10 @@ function loadSharedAdapter(rootInput, adapterOptions) {
               lifecycle.finalLog = await lifecycle.http.readTerminalLogSnapshot(2000);
               const disk = LauncherObservation.captureDiskSaveEvidence({ root, slot: options.slot });
               const value = LauncherObservation.verifyArchiveSaveEvidence({ root,
-                slot: options.slot, boundary: lifecycle.startBoundary,
-                snapshot: lifecycle.finalLog, diskEvidence: disk,
-                requiredOrder: ["sv1", "sv2", "archive"] });
+                slot: options.slot, boundary: LauncherObservation.createTerminalLogBoundary(lifecycle.closeSettledLog),
+                snapshot: lifecycle.finalLog, diskEvidence: disk });
               clone.afterArchiveJsonSha256 = value.disk.sha256;
-              archive = returnFullArchiveEvidence ? {
-                schema: "workbench-live-e2e.npc.archive-capture-bundle.v1",
-                evidence: value,
-                snapshot: lifecycle.finalLog,
-              } : { slot: options.slot, hostLine: value.archive.lineNumber,
-                characters: value.archive.characters,
-                sv1HostLine: value.positions.sv1.lineNumber,
-                sv2HostLine: value.positions.sv2.lineNumber,
-                observedAt: lifecycle.finalLog.capturedAt };
-              if (returnFullArchiveEvidence) {
-                archive.bundleSha256 = sha256Text(canonicalJson(archive));
-              }
+              archive = value;
               return archive;
             } catch (error) { last = error; }
             await new Promise((resolve) => setTimeout(resolve, settings.pollMs));
@@ -354,16 +334,22 @@ function loadSharedAdapter(rootInput, adapterOptions) {
         },
         async awaitExit(label, settings) {
           firstResidue = await cleanResidue(root, lifecycles[label], settings);
-          const archivedSet = publicArtifactSet(CloneGuard.captureSlotArtifactSet({ root, appData,
-            slot: options.slot, requireJson: true }));
-          if (archivedSet.jsonSha256 !== clone.afterArchiveJsonSha256) {
-            fail("archive_disk_changed_after_exit", "archive",
-              "JSON changed between exact archive receipt and first-process exit");
-          }
-          clone.afterArchiveArtifactSetSha256 = archivedSet.artifactSetSha256;
-          clone.afterArchiveSolSetSha256 = archivedSet.solSetSha256;
-          clone.afterArchiveManifest = archivedSet.manifest;
+          const first = lifecycles[label];
+          closedExit = LauncherObservation.captureClosedExit({ root, archive,
+            firstSnapshot: first.finalLog, sessionEvidence: first.http.evidence });
           return firstResidue;
+        },
+        captureArchiveBundle() {
+          const firstSnapshot = lifecycles.first.finalLog;
+          const restart = lifecycles.restart;
+          const restartDisk = LauncherObservation.captureDiskSaveEvidence({ root, slot: options.slot });
+          const restartReady = restart.ready;
+          LauncherObservation.verifyExitReadback({ archive, firstSnapshot, closed: closedExit, restartReady,
+            restartBoundary: restart.startBoundary, restartSnapshot: restart.finalLog, restartDisk });
+          const bundle = { schema: "workbench-live-e2e.npc.archive-capture-bundle.v2",
+            evidence: archive, snapshot: firstSnapshot, closedExit, restartReady, restartDisk };
+          bundle.bundleSha256 = sha256Text(canonicalJson(bundle));
+          return bundle;
         },
         async captureHostBoundary(label, name) {
           const lifecycle = lifecycles[label];

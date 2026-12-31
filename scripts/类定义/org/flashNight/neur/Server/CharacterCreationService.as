@@ -15,16 +15,11 @@ class org.flashNight.neur.Server.CharacterCreationService {
     private static var _kind:String = "";
     private static var _phase:String = "idle";
     private static var _draftSignature:String = "";
-    private static var _characterName:String = "";
     private static var _startToken:String = "";
     private static var _callId:String = "";
     private static var _sceneNotified:Boolean = false;
 
-    // focused TestLoader hooks；生产代码保持 null。
-    private static var _prepareHookForTests:Function = null;
-    private static var _flushHookForTests:Function = null;
-    private static var _startHookForTests:Function = null;
-    private static var _reserveHookForTests:Function = null;
+    private static var _attempt:Number = 0;
 
     // 按资源标识筛选建角款；全目录及其重复行由理发师维护。
     private static var STARTER_HAIR:Array = [
@@ -62,6 +57,9 @@ class org.flashNight.neur.Server.CharacterCreationService {
         _root.gameCommands["characterCreate"] = function(params):Void {
             org.flashNight.neur.Server.CharacterCreationService.handle("create", params);
         };
+        _root.gameCommands["characterCreateStatus"] = function(params):Void {
+            org.flashNight.neur.Server.CharacterCreationService.handle("status",params);
+        };
         _root.gameCommands["frontdoorEnterResolvedSave"] = function(params):Void {
             org.flashNight.neur.Server.CharacterCreationService.handle("resolved_save", params);
         };
@@ -78,6 +76,20 @@ class org.flashNight.neur.Server.CharacterCreationService {
             handleSnapshot(request);
         } else if (commandName == "create") {
             handleCreate(request);
+        } else if (commandName == "status") {
+            if (!validateEnvelope(request,"characterCreateStatus",SNAPSHOT_KEYS).success) return;
+            resetIfRootAttemptChanged();
+            // The query follows the command in order. A lost retry has a new
+            // callId but must leave the already prepared draft untouched.
+            if (_kind != "" && (_kind != "create" || request.attemptId !== _attemptId
+                    || request.slotKey !== _slotKey)) return;
+            if (_phase == "idle" || _phase == "prepared") {
+                var state:Object = SaveManager.getInstance().saveStatus();
+                if (state.slot === request.slotKey && state.rev === 0 && state.phase == "idle")
+                    sendRejected("create",request,_phase == "idle" ? "not_started" : "save_failed",true);
+            } else if (_phase == "failed_initialization" && request.callId === _callId) {
+                sendRejected("create",request,"initialization_failed",false);
+            }
         } else if (commandName == "resolved_save") {
             handleResolvedSave(request);
         } else {
@@ -150,7 +162,8 @@ class org.flashNight.neur.Server.CharacterCreationService {
                 sendRejected("create", request, "attempt_conflict", false);
                 return;
             }
-            _callId = String(request.callId);
+            if (_phase == "saving") return;
+            if (_phase == "prepared") _callId = String(request.callId);
             replayCreate(request);
             return;
         }
@@ -161,10 +174,9 @@ class org.flashNight.neur.Server.CharacterCreationService {
         _kind = "create";
         _phase = "preparing";
         _draftSignature = signature;
-        _characterName = String(request.draft.characterName);
         _callId = String(request.callId);
 
-        var prepared:Object = prepareCharacter(buildInitialState(request.draft));
+        var prepared:Object = SaveManager.getInstance().prepareNewCharacter(buildInitialState(request.draft));
         if (!prepared.success) {
             var prepareError:String = prepared.error == undefined
                 ? "initialization_failed" : String(prepared.error);
@@ -180,18 +192,16 @@ class org.flashNight.neur.Server.CharacterCreationService {
 
         _startToken = String(prepared.startToken);
         _phase = "prepared";
-        flushPreparedCreate(request);
+        savePreparedCreate();
     }
 
     private static function replayCreate(request:Object):Void {
         if (_phase == "prepared") {
-            flushPreparedCreate(request);
+            savePreparedCreate();
         } else if (_phase == "durable") {
-            if (sendDurable(request)) startTutorialTransition();
-        } else if (_phase == "transitioning") {
-            sendDurable(request);
-        } else if (_phase == "scene_ready") {
-            sendSceneReady(request);
+            startTutorialTransition();
+        } else if (_phase == "transitioning" || _phase == "scene_ready") {
+            return;
         } else if (_phase == "failed_initialization") {
             sendRejected("create", request, "initialization_failed", false);
         } else {
@@ -199,33 +209,33 @@ class org.flashNight.neur.Server.CharacterCreationService {
         }
     }
 
-    private static function flushPreparedCreate(request:Object):Void {
-        if (!flushCharacter()) {
-            var failed:Object = baseResponse("create", "rejected", false, request);
-            failed.durable = false;
-            failed.localFlush = false;
-            failed.error = "save_failed";
-            failed.retryable = true;
-            sendResponse(failed);
-            return;
-        }
-        _phase = "durable";
-        if (sendDurable(request)) startTutorialTransition();
+    private static function savePreparedCreate():Void {
+        var request:Object = currentRequest();
+        _phase="saving";
+        var status:String=SaveManager.getInstance().checkpoint("character_creation.start_tutorial",
+            {kind:"create",operationId:_callId,attempt:++_attempt,context:request,done:created});
+        if (status != "pending") created("not_committed",null,request);
     }
 
-    private static function sendDurable(request:Object):Boolean {
-        var response:Object = baseResponse("create", "durable", true, request);
-        response.durable = true;
-        // Host 只在 SharedObject.flush() 本轮严格返回 true 后采信此位。
-        response.localFlush = true;
-        response.characterName = _characterName;
-        return sendResponse(response);
+    private static function created(status:String, proof:Object, request:Object):Void {
+        if (_kind != "create" || _phase != "saving" || request.attemptId !== _attemptId
+                || request.slotKey !== _slotKey || request.callId !== _callId
+                || _root._bootstrapAttemptId !== _attemptId || _root.savePath !== _slotKey) return;
+        if (status != "confirmed") {
+            _phase="prepared";
+            sendRejected("create", request, "save_failed", true);
+            return;
+        }
+        if (proof.slot !== _slotKey || proof.rev !== 1 || proof.operationId !== _callId
+                || proof.attempt !== _attempt || proof.commitId == null) return;
+        _phase="durable";
+        startTutorialTransition();
     }
 
     private static function startTutorialTransition():Void {
         if (_phase != "durable") return;
         if (_startToken == "") {
-            var reservation:Object = reserveTutorial();
+            var reservation:Object = SaveManager.getInstance().reserveNewCharacterTutorial("character_creation_retry");
             if (!reservation.success) {
                 var request:Object = currentRequest();
                 var response:Object = baseResponse("create", "rejected", false, request);
@@ -249,7 +259,7 @@ class org.flashNight.neur.Server.CharacterCreationService {
             org.flashNight.neur.Server.CharacterCreationService.onTutorialTransitionFailed(
                 boundAttemptId, boundToken, errorCode);
         };
-        var started:Boolean = startTutorial(_startToken, accepted, failed);
+        var started:Boolean = SaveManager.getInstance().startNewCharacterTutorial(_startToken, accepted, failed);
         if (!started && _phase == "transitioning") {
             onTutorialTransitionFailed(
                 boundAttemptId, boundToken, "stage_load_failed");
@@ -272,7 +282,6 @@ class org.flashNight.neur.Server.CharacterCreationService {
         var request:Object = currentRequest();
         var response:Object = baseResponse("create", "rejected", false, request);
         response.durable = true;
-        response.characterName = _characterName;
         response.error = errorCode == null || errorCode == ""
             ? "stage_load_failed" : errorCode;
         response.retryable = true;
@@ -310,7 +319,7 @@ class org.flashNight.neur.Server.CharacterCreationService {
         _phase = "resolved_pending";
         _callId = String(request.callId);
         // Host 已经解析并选定普通存档。本命令只负责 one-way 进入读盘帧，
-        // 不伪造本轮建角 durable/localFlush receipt；最终入场仍只由
+        // 不伪造本轮建角 首次角色提交 receipt；最终入场仍只由
         // notifyGameEntered() 的 exact s:1|ga 信号确认。
         enterResolvedSaveFrame();
     }
@@ -345,7 +354,6 @@ class org.flashNight.neur.Server.CharacterCreationService {
         _phase = "scene_ready";
         _startToken = "";
         _root.notifyGameEntered();
-        if (_kind == "create") sendSceneReady(currentRequest());
     }
 
     private static function hasLiveControlledHero():Boolean {
@@ -686,13 +694,6 @@ class org.flashNight.neur.Server.CharacterCreationService {
         return sendResponse(response);
     }
 
-    private static function sendSceneReady(request:Object):Boolean {
-        var response:Object = baseResponse("create", "scene_ready", true, request);
-        response.durable = true;
-        if (_characterName != "") response.characterName = _characterName;
-        return sendResponse(response);
-    }
-
     private static function safeCallId(request:Object):String {
         return typeof request.callId == "string" ? String(request.callId) : "";
     }
@@ -729,37 +730,10 @@ class org.flashNight.neur.Server.CharacterCreationService {
         _kind = "";
         _phase = "idle";
         _draftSignature = "";
-        _characterName = "";
         _startToken = "";
         _callId = "";
         _sceneNotified = false;
-    }
-
-    private static function prepareCharacter(initialState:Object):Object {
-        if (_prepareHookForTests != null) return _prepareHookForTests(initialState);
-        return SaveManager.getInstance().prepareNewCharacter(
-            initialState, "character_creation");
-    }
-
-    private static function flushCharacter():Boolean {
-        if (_flushHookForTests != null) return _flushHookForTests() === true;
-        return SaveManager.getInstance().flushBeforeTransition("character_creation.start_tutorial") === true;
-    }
-
-    private static function startTutorial(startToken:String,
-            accepted:Function, failed:Function):Boolean {
-        if (_startHookForTests != null) {
-            return _startHookForTests(
-                startToken, false, accepted, failed) === true;
-        }
-        return SaveManager.getInstance().startNewCharacterTutorial(
-            startToken, false, accepted, failed);
-    }
-
-    private static function reserveTutorial():Object {
-        if (_reserveHookForTests != null) return _reserveHookForTests();
-        return SaveManager.getInstance().reserveNewCharacterTutorial(
-            "character_creation_retry");
+        _attempt = 0;
     }
 
     private static function sendResponse(response:Object):Boolean {
@@ -769,37 +743,4 @@ class org.flashNight.neur.Server.CharacterCreationService {
         return _root.server.sendSocketMessage(_json.stringifySafe(response)) === true;
     }
 
-    /** focused TestLoader 专用，生产代码不得调用。 */
-    public static function _setHooksForTests(
-            prepareHook:Function, flushHook:Function, startHook:Function,
-            reserveHook:Function):Void {
-        _prepareHookForTests = prepareHook;
-        _flushHookForTests = flushHook;
-        _startHookForTests = startHook;
-        _reserveHookForTests = reserveHook;
-    }
-
-    /** focused TestLoader 专用，生产代码不得调用。 */
-    public static function _resetForTests():Void {
-        resetState();
-        _prepareHookForTests = null;
-        _flushHookForTests = null;
-        _startHookForTests = null;
-        _reserveHookForTests = null;
-    }
-
-    /** focused TestLoader 专用只读状态。 */
-    public static function _stateForTests():Object {
-        return {
-            attemptId:_attemptId,
-            slotKey:_slotKey,
-            kind:_kind,
-            phase:_phase,
-            draftSignature:_draftSignature,
-            characterName:_characterName,
-            startToken:_startToken,
-            callId:_callId,
-            sceneNotified:_sceneNotified
-        };
-    }
 }

@@ -950,7 +950,6 @@ async function executeOwned(args, preparation, operationHandle, preflightApplica
   const controls = [];
   const admissions = [];
   let hostLogs = null;
-  let archive = null;
   let archiveSaveState = null;
   let shutdown = null;
   let releaseIntentPath = null;
@@ -1019,7 +1018,7 @@ async function executeOwned(args, preparation, operationHandle, preflightApplica
         });
       }
       if (step.id === "safeexit") {
-        archive = await journey.awaitArchive("first", {
+        await journey.awaitArchive("first", {
           timeoutMs: args.timeoutMs, pollMs: args.pollMs,
         });
         archiveSaveState = await lifecycle.captureTargetSaveState("archive");
@@ -1035,6 +1034,7 @@ async function executeOwned(args, preparation, operationHandle, preflightApplica
     const restartSaveState = await lifecycle.captureTargetSaveState("restart");
     const residue = await journey.verifyResidue();
     hostLogs = await journey.captureHostLog();
+    const archive = journey.captureArchiveBundle();
     ExternalToolchain.reverifyLoaded(externalToolchain, externalRuntime.binding);
     const raw = {
       schema: JourneyVerifier.RAW_SCHEMA,

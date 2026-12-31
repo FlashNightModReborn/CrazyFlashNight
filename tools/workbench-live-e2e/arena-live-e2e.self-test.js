@@ -12,7 +12,54 @@ const {
   visibleStandardCards, selectReadyPlan,
 } = require("./arena-live-e2e");
 const { TARGETS } = require("./arena/cdp-input-channel");
-const { isSaveUniverseJsonName } = require("./kshop/generic-opener");
+const { isSaveUniverseJsonName, captureSaveUniverse, assertSaveUniverseInvariant } = require("./kshop/generic-opener");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+
+function protectedSaveArtifacts() {
+  const temporary = fs.realpathSync(os.tmpdir());
+  const root = fs.mkdtempSync(path.join(temporary, "cf7-arena-universe-"));
+  const appData = path.join(root, "app-data");
+  const target = "cf7_agent_arena_fixture";
+  const write = (relative, value = "sample") => {
+    const file = path.join(root, "saves", relative);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, value);
+  };
+  try {
+    fs.mkdirSync(appData);
+    const capture = () => captureSaveUniverse(root, appData, target);
+    const protectedFiles = ["other.json", ".history/other/abc.3.json", ".legacy-originals/other/file.bak",
+      ".runtime-handoff/other/old.json", "book-checkpoints/bookrun_fixture/meta.json",
+      "bookrun_fixture.tombstone", "unknown.empty", ".launcher-version-marker.json",
+      "slots-v1/.launcher-version-marker.json", "slots-v1/other.json", "slots-v1/.history/other/abc.3.json",
+      "slots-v1/.legacy-originals/other/file.bak", "slots-v1/book-checkpoints/bookrun_fixture/A07.ckpt",
+      "slots-v1/bookrun_fixture.tombstone", ".runtime-handoff/" + target + "/state.json",
+      ".history/" + target + "/old.json", ".legacy-originals/" + target + "/old.bak"];
+    for (const name of protectedFiles) write(name, name.endsWith(".empty") ? "" : "sample");
+    const baseline = capture();
+    assert.strictEqual(baseline.artifacts.length, protectedFiles.length);
+    for (const dir of [".legacy-originals", ".history"]) write("slots-v1/" + dir + "/" + target + "/old.json");
+    write(".runtime-handoff/" + target + "/writer.lock", "");
+    write(target + ".json");
+    write("slots-v1/" + target + ".json");
+    write("slots-v1/.writer.lock", "");
+    assert.strictEqual(baseline.artifacts.filter(item => item.kind === "json").length, 2);
+    assertSaveUniverseInvariant(baseline, capture());
+    for (const name of protectedFiles) {
+      write(name, "drift!");
+      assert.throws(() => assertSaveUniverseInvariant(baseline, capture()), { code: "save_universe_collateral_changed" });
+      write(name, name.endsWith(".empty") ? "" : "sample");
+    }
+    write(target + ".tombstone");
+    assert.throws(() => assertSaveUniverseInvariant(baseline, capture()), { code: "save_universe_collateral_changed" });
+  } finally {
+    assert.strictEqual(path.dirname(root), temporary);
+    assert(path.basename(root).startsWith("cf7-arena-universe-"));
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+}
 
 function authorityMessage(overrides) {
   const session = "0123456789abcdef0123456789abcdef";
@@ -160,7 +207,8 @@ function run() {
   expectFailure(() => selectReadyPlan(selection, "mixed", 0, 0), "arena_requested_branch_unavailable");
   expectFailure(() => selectReadyPlan(selection, "uncalibrated", 9, 13), "arena_requested_branch_unavailable");
   assert(FORBIDDEN_WEB_AUTHORITY_FIELDS.includes("roster"));
-  console.log("Arena P5 / frozen-plan / blood-progression live-E2E self-tests passed: 28/28");
+  protectedSaveArtifacts();
+  console.log("Arena P5 / frozen-plan / blood-progression live-E2E self-tests passed: 29/29");
 }
 
 run();

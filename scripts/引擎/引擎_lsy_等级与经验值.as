@@ -119,7 +119,7 @@ _root.经验值计算 = function(最小经验值, 最大经验值, 怪物等级,
 		if (宠物对象.hp > 0 && 当前宠物信息[4] == 1){
 			// 宠物进度独立于玩家等级上限；在首次宠物经验/结构写入前标脏，
 			// 避免满级玩家跳过下方主角经验分支后丢失本场宠物成长。
-			if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
+			if (_root.存档系统 != undefined) org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
 			//
 			if (当前宠物信息.length < 6) 当前宠物信息.push({});
 			if (!当前宠物信息[5] || typeof 当前宠物信息[5] == "number") 当前宠物信息[5] = {};
@@ -176,7 +176,7 @@ _root.经验值计算 = function(最小经验值, 最大经验值, 怪物等级,
         if (!org.flashNight.arki.unit.PlayerGrowthRules.whole(新经验)) return;
 		_root.经验值 = 新经验;
 		// Plan A audit: 经验值变更必须标脏；升级路径已 flushNow，不升级时本标脏保证 debounce 落盘
-		_root.存档系统.dirtyMark = true;
+		org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
 		_root.主角是否升级(_root.等级,_root.经验值);
 	}
 }

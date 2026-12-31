@@ -1,5 +1,4 @@
 // BMH 拆分：所有 handler 共享的 helper（响应构造 / 数据归一化 / Idle 守卫 / archive 分发）。
-// 从 BootstrapMessageHandler.cs 平移出来，零行为改动。
 
 using System;
 using Newtonsoft.Json;
@@ -45,38 +44,6 @@ namespace CF7Launcher.Guardian.Handlers
             bootForm.PostToWeb(obj.ToString(Formatting.None));
         }
 
-        // ─────── 数据归一化 ───────
-
-        /// <summary>
-        /// 将 string 或 JObject 的 data 归一为 JObject（C# 5 兼容）。
-        /// </summary>
-        internal static bool NormalizeDataToJObject(JToken raw, out JObject obj, out string error)
-        {
-            obj = null;
-            error = null;
-            if (raw == null) { error = "missing_data"; return false; }
-            if (raw.Type == JTokenType.Object)
-            {
-                obj = (JObject)raw;
-                return true;
-            }
-            if (raw.Type == JTokenType.String)
-            {
-                try
-                {
-                    obj = JObject.Parse((string)raw);
-                    return true;
-                }
-                catch
-                {
-                    error = "schema_parse_failed";
-                    return false;
-                }
-            }
-            error = "schema_data_type_invalid";
-            return false;
-        }
-
         internal static bool TryReadSlotKey(
             JObject message,
             string propertyName,
@@ -113,34 +80,9 @@ namespace CF7Launcher.Guardian.Handlers
                     out slotKey,
                     out error))
                 return false;
-            if (archiveTask == null || !archiveTask.SlotExistsSync(slotKey))
-            {
-                slotKey = null;
-                error = "slot_not_found";
-                return false;
-            }
-            return true;
-        }
-
-        internal static bool TryReadWritableSlotKey(
-            JObject message,
-            string propertyName,
-            ArchiveTask archiveTask,
-            out string slotKey,
-            out string error)
-        {
-            if (!TryReadSlotKey(
-                    message,
-                    propertyName,
-                    out slotKey,
-                    out error))
-                return false;
-            if (SaveSlotKey.IsValid(slotKey))
-                return true;
-            if (archiveTask != null && archiveTask.SlotExistsSync(slotKey))
-                return true;
-            slotKey = null;
-            error = "slot_not_found";
+            bool? found = archiveTask == null ? false : archiveTask.DiscoverSlot(slotKey);
+            if (found == true) return true;
+            error = found == false ? "slot_not_found" : "save_review_required";
             return false;
         }
 
@@ -160,7 +102,7 @@ namespace CF7Launcher.Guardian.Handlers
                 PostNotIdleResp(cmd, bootForm, request);
                 return;
             }
-            if (launchFlow.CurrentState == "Idle")
+            if (launchFlow.AvailableForOfflineEdit)
             {
                 onReady();
                 return;
@@ -168,7 +110,10 @@ namespace CF7Launcher.Guardian.Handlers
             if (launchFlow.IsInSilentPrewarm)
             {
                 LogManager.Log("[BMH] silent teardown for cmd=" + cmd + " → Reset(user_edit_" + cmd + ")");
-                launchFlow.Reset(onReady, "user_edit_" + cmd);
+                launchFlow.Reset(delegate {
+                    if (launchFlow.AvailableForOfflineEdit) onReady();
+                    else PostNotIdleResp(cmd, bootForm, request);
+                }, "user_edit_" + cmd);
                 return;
             }
             PostNotIdleResp(cmd, bootForm, request);
@@ -179,46 +124,19 @@ namespace CF7Launcher.Guardian.Handlers
             string outCmd;
             switch (cmd)
             {
+                case "history_restore": outCmd = "history_restore_resp"; break;
                 case "undo_edit":     outCmd = "undo_edit_resp"; break;
                 case "save":          outCmd = "save_resp";   break;
                 case "delete":        outCmd = "delete_resp"; break;
-                case "reset":         outCmd = "reset_resp";  break;
                 case "import_start":      outCmd = "import_resp"; break;
                 case "import_commit":     outCmd = "import_resp"; break;
-                case "flash_storage_set": outCmd = "flash_storage_set_resp"; break;
+                case "repair_apply_manual": outCmd = "repair_apply_manual_resp"; break;
                 default:                  outCmd = "error";       break;
-            }
-            if (outCmd == "flash_storage_set_resp")
-            {
-                var reply = new JObject
-                {
-                    ["type"] = "bootstrap",
-                    ["cmd"] = outCmd,
-                    ["ok"] = false,
-                    ["error"] = "not_idle",
-                    ["canModifyNow"] = false
-                };
-                if (request?["requestId"]?.Type == JTokenType.Integer)
-                    reply["requestId"] = request["requestId"];
-                bootForm.PostToWeb(reply.ToString(Formatting.None));
-                return;
             }
             if (request != null) PostSlotFailure(bootForm, request, outCmd, "not_idle");
             else PostResp(bootForm, outCmd, false, null, "not_idle");
         }
 
-        // ─────── archive 分发 ───────
-
-        internal static JObject BuildArchivePayload(string op, string slot)
-        {
-            JObject msg = new JObject();
-            msg["task"] = "archive";
-            JObject payload = new JObject();
-            payload["op"] = op;
-            if (slot != null) payload["slot"] = slot;
-            msg["payload"] = payload;
-            return msg;
-        }
 
         internal static JObject BuildSlotReply(JObject request, string cmd, JObject result)
         {
@@ -233,8 +151,13 @@ namespace CF7Launcher.Guardian.Handlers
                 reply["error"] = ok ? "archive_slot_mismatch" : result?.Value<string>("error") ?? "archive_task_failed";
                 return reply;
             }
-            foreach (string field in new[] { "data", "size", "warnings", "warning", "tombstoned", "corrupt", "reset" })
+            foreach (string field in new[] { "data", "tombstoned", "corrupt", "saveToken" })
                 if (result[field] != null) reply[field] = result[field];
+            if (cmd == "history_list_resp")
+            {
+                reply["ticket"] = result["ticket"];
+                reply["versions"] = result["versions"];
+            }
             return reply;
         }
 
@@ -244,23 +167,24 @@ namespace CF7Launcher.Guardian.Handlers
             panel.PostToWeb(BuildSlotReply(request, cmd, failure).ToString(Formatting.None));
         }
 
-        internal static void DispatchSlot(BootstrapPanel panel, ArchiveTask archive, JObject request,
-            JObject archiveMessage, string cmd, SaveResolutionContext catalog = null)
+        internal static void DispatchSlot(BootstrapPanel panel, ArchiveTask archive, JObject request, string op)
         {
-            archive.HandleAsync(archiveMessage, json =>
+            string cmd = op == "import_commit" ? "import_resp" : op + "_resp";
+            // Only check the message here. The archive queue validates the selected role
+            // and operation together, including raw reads of a damaged role.
+            if (!TryReadSlotKey(request, "slot", out _, out string error) || archive == null)
             {
-                JObject result = null;
-                try { result = JObject.Parse(json); } catch (JsonException) { }
-                panel.PostToWeb(BuildSlotReply(request, cmd, result).ToString(Formatting.None));
-            }, catalog);
+                PostSlotFailure(panel, request, cmd, error ?? "archive_closed");
+                return;
+            }
+            archive.DispatchJsonMaintenance(op, request,
+                result => panel.PostToWeb(BuildSlotReply(request, cmd, result).ToString(Formatting.None)));
         }
 
-        internal static void DispatchList(BootstrapPanel panel, ArchiveTask archive, UserPrefs prefs, SaveResolutionContext catalog)
+        internal static void DispatchList(BootstrapPanel panel, ArchiveTask archive, UserPrefs prefs)
         {
-            archive.HandleAsync(BuildArchivePayload("list", null), json =>
+            archive.ListJsonRoles(result =>
             {
-                JObject result = null;
-                try { result = JObject.Parse(json); } catch (JsonException) { }
                 if (result?.Value<bool?>("success") != true || !(result["slots"] is JArray))
                 {
                     PostResp(panel, "list_resp", false, null, result?.Value<string>("error") ?? "archive_task_failed");
@@ -269,11 +193,11 @@ namespace CF7Launcher.Guardian.Handlers
                 var reply = new JObject
                 {
                     ["type"] = "bootstrap", ["cmd"] = "list_resp", ["ok"] = true,
-                    ["slots"] = result["slots"], ["archiveRequestIds"] = true, ["archiveFileDeletion"] = catalog?.Locator != null
+                    ["slots"] = result["slots"]
                 };
                 if (prefs != null)
                 {
-                    if (!string.IsNullOrEmpty(prefs.LastPlayedSlot)) reply["lastPlayedSlot"] = prefs.LastPlayedSlot;
+                    if (!string.IsNullOrEmpty(prefs.LastPlayedSlot) && (archive.TrialSlot == null || prefs.LastPlayedSlot == archive.TrialSlot)) reply["lastPlayedSlot"] = prefs.LastPlayedSlot;
                     foreach (JObject row in (JArray)reply["slots"])
                     {
                         var stamp = prefs.LastPlayedBySlot.GetValue(row.Value<string>("slot"), StringComparison.OrdinalIgnoreCase);
@@ -285,7 +209,7 @@ namespace CF7Launcher.Guardian.Handlers
                     reply["uiFontScale"] = prefs.UiFontScale;
                 }
                 panel.PostToWeb(reply.ToString(Formatting.None));
-            }, catalog);
+            });
         }
     }
 }

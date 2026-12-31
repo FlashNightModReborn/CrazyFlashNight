@@ -39,7 +39,7 @@ async function main() {
   try {
     const res = await mcp.dispatchTool(toolName, rawArgs);
     console.log(JSON.stringify(res, null, 2));
-    if (res && (res.ok === false || res.success === false) && res.error) {
+    if (res && (res.ok === false || res.success === false)) {
       process.exitCode = 1;
     }
   } finally {

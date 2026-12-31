@@ -1,17 +1,17 @@
 # 双栏工作台 live E2E 共享证据原语
 
-> **状态：FROZEN-v2 / GO（runtime-module-journal；其余准入 API v1，2026-08-04）**
+> **当前存档合同**  `launcher-observation.js` 导出 `FROZEN-v3`，提交和磁盘证据使用 v3。`runtime-module-journal.js` 与克隆准备仍为 v2。原有会话、进程、残留、锁和恢复记录继续使用 v1。下文 2026 年 8 月的验收结论只描述当时版本。
 > 历史审计痕迹保留：前两轮终审先后 Reopened bootstrap own `loaded` 吞写 accessor、离线 resolver 只保存 `_resolveFilename` 却受动态 `_findPath` 影响，以及 artifact `sealedAt` 未与 seal checkpoint 重复标签精确绑定的问题。第三版 v2 已补 descriptor、完整 resolver machinery、隔离 path cache 与重复时间标签合同，并经不继承旧结论的独立只读复核取得 GO。该 GO 只冻结共享准入 API；Equipment Tuning、KShop、Crafting、NPC Shop 的 opener、命令白名单、selector、三元组、token、postcondition、真实输入和业务 verdict 仍必须由各自 runner/verifier 与 live receipt 独立证明。
 
 ## 1. 冻结边界
 
-下列模块组成冻结准入面。前五项导出 `API_VERSION === "FROZEN-v1"`；`runtime-module-journal.js` 因修正 bootstrap 的真实异步生命周期合同，导出已复核的 `API_VERSION === "FROZEN-v2"`：
+仓库内的准入模块如下。检查证据时须同时核对模块版本和对应 schema。
 
 - `evidence-artifact.js`：canonical JSON、SHA-256、实体文件/目录、owned capture、连续记录证据；
 - `control-contract.js`：request/ack、TTL、exact control set、可信 capability 与一次性授权；
 - `runtime-guard.js`：candidate-before-mutation、隔离候选 identity、CDP 端口/进程/页面绑定、重启 identity；
-- `clone-save-guard.js`：`cf7_agent_*` 专用槽 JSON/SOL 全量集合、PID+process-start 独占锁、备份、写前恢复记录、硬崩溃 fail-closed、准备/释放；
-- `launcher-observation.js`：认证 legacy HTTP 生命周期观察、完整日志终端边界、archive+磁盘、启动/退出残留、fresh restart；
+- `clone-save-guard.js` 为 `cf7_agent_*` 空槽建立独占锁与恢复记录，核对只读来源及原有 SOL 字节，按业务快照创建独立 JSON，收尾时复核归属和状态。
+- `launcher-observation.js` 用当前进程的认证 HTTP 会话取得日志边界，以 Host 回执和磁盘 JSON 验证提交，记录重启、进程与残留观测。
 - `runtime-module-journal.js`（`FROZEN-v2`）：显式 module/artifact manifest、bootstrap preexisting cache 与 `Module.loaded` 生命周期、CommonJS 实际加载 journal、phase seal 与 terminal reverify。
 
 `source-fingerprint.js` 与 `source-safety-gate.js` **均不在冻结准入面内**。前者固定导出 `ADMISSION_STATUS === "DIAGNOSTIC_ONLY"`，后者只保留为旧 KShop 工件的识别标记并导出 `RETIRED_DIAGNOSTIC_ONLY`；二者产生的工件都固定 `admissionEligible:false`。历史 KShop adapter 曾把 retired gate 当作必需准入证据且没有向新 CDP API 提供独立 trusted expectations，因此当时为 `NOT_ADMITTED`；该结论与旧 `50/50` 均保留为 superseded 历史。当前 KShop canonical `bootstrap.js` 已不再加载或消费这两个诊断模块，改为显式 module journal、production/actual-loaded closure 与独立 trusted expectations，离线 `--check` 为 `ADMITTED`；runner/verifier/self-test 直达入口继续 `NOT_ADMITTED`。按 2026-08-05 本地单机比例裁决，KShop current-tree 完整 feature Gate 通过即可关闭其 A3 离线责任，不再等待 KShop live mutation；任何正则/词法命中、未命中或递归 closure 都不得单独作为 admission 证明，也不得替代实际 module journal 与领域静态审阅。
@@ -24,17 +24,17 @@
 
 1. 以固定 `node bootstrap.js` 形态启动单进程 CommonJS runner；bootstrap 的首个 repo require 必须是 `runtime-module-journal`，且安装时 executing `require.main` 必须仍是同一 cache-bound `Module`、`loaded === false`；先建立 explicit module/artifact manifest，再安装 journal；`--require journal main.js`、直接 main、ESM 与 worker/子 Node 均不在该准入形态内；
 2. 确认没有 Launcher/Core 残留，再通过 `resolveCandidateIdentityBeforeMutation` 解析并验证 isolated candidate；只有回调收到已冻结 identity 后才允许准备克隆；
-3. 对 exact `cf7_agent_*` 目标取得独占锁，稳定捕获 seed/target JSON+owned SOL 集合，再用 `prepareDedicatedClone` 备份、清 SOL、写前重验 target JSON、原子写 JSON；`prepared_pending_release` durable record 必须贯穿后续 live；
+3. 锁定专用新槽，稳定捕获来源和目标。目标已有 JSON、SOL、绑定历史、退役标记或归属记录时停止。`prepareDedicatedClone` 在写前登记恢复状态，并且只发布新的未绑定业务 JSON。`prepared_pending_release` 贯穿后续操作。
 4. 启动 runner-owned candidate/CDP，取得认证 legacy HTTP session，并用实际 PID、可执行路径、start ticks、argv 证明它就是该 lifecycle；
 5. 将一次完整 `/logs` 尾部固化为 terminal boundary，再执行领域 opener/preview/commit；任何遗漏、重置、尾窗缺口或多余相关记录都由领域 verifier 拒绝；
-6. 用 fresh boundary 之后唯一 archive 行、调用方声明的精确保存顺序及当前磁盘 JSON 原始 SHA-256/bytes/字符数共同证明保存；
+6. 业务面板关闭后、点击 `SAFEEXIT` 前重新封存日志边界。边界后须取得一笔 `attempt=1` 的 Host `transition` 回执，核对磁盘身份和原始字节。详见下方提交合同。
 7. shutdown 后连续观测全局 Launcher/Core PID 集合严格为空，并证明当前 PID、candidate path、HTTP/socket/CDP 端口、ports rendezvous 与 credential 文件均无残留；
 8. fresh restart 必须保持 candidate identity/closure 不变，同时 PID、attempt、process start、credential lifecycle 均更新；读回后再次安全退出；
-9. 释放 clone 锁前重验只读 seed 全量集合、target 结束集合与备份；只有全部终验成功，`releaseDedicatedClone` 才能私有删除 exact lock（此刻 durable record 仍阻断 acquire），随后按 exact digest 删除 `prepared_pending_release` record，二者均确认 absent 后才返回 release evidence；module journal 再依次完成声明 phase checkpoint、SEALED（hook 保持且拒绝后续 load）、terminal reverify exact manifest/cache/loaded set，且每个 checkpoint/seal 都记录同一 bootstrap `Module.loaded` 的布尔状态并只允许 `false → true`；同步主模块可在 terminal restore 前保持 `false`，真实异步续程应观测为 `true`，最后才恢复原 hook 并留下 digest。
+9. 释放 clone 锁前重验只读 seed 全量集合、target 结束集合与归属；只有全部终验成功，`releaseDedicatedClone` 才能私有删除 exact lock（此刻 durable record 仍阻断 acquire），随后按 exact digest 删除 `prepared_pending_release` record，二者均确认 absent 后才返回 release evidence；module journal 再依次完成声明 phase checkpoint、SEALED（hook 保持且拒绝后续 load）、terminal reverify exact manifest/cache/loaded set，且每个 checkpoint/seal 都记录同一 bootstrap `Module.loaded` 的布尔状态并只允许 `false → true`；同步主模块可在 terminal restore 前保持 `false`，真实异步续程应观测为 `true`，最后才恢复原 hook 并留下 digest。
 
 任一步失败都不得继续提交、重试业务写或悄悄重播种。若目标变更已经开始，`clone-save-guard` 始终留下 `mutation_in_progress`、`prepared_pending_release` 或 `manual_recovery_required` durable record；普通新 run 会被阻断。公共 `releaseCloneLock` 只允许释放 mutation 前且无 recovery 的普通锁，或已完成 exact manual recovery clearance 的 recovery 锁。进程硬崩溃遗留的旧锁不会被普通 acquire 或 `recoveryMode` 自动接管；`inspectCloneLock` 不创建目录，只返回 exact clone lock、recovery、owner PID/process-start 和当前 OS 观测，不授予删除权。
 
-生产离线处置统一走固定根 CLI，并明确限定为本机单操作者、单恢复进程；同时运行多个处置 CLI 不受支持，也不是本地单机验收目标。`clearAbandonedNoRecoveryCloneLock` 只处理 recovery 已不存在、owner exact absent 的普通孤儿锁；`restoreAbandonedCloneFromRecovery` 在全部备份、APPDATA、runDir、seed 与 target 稳定复核后，原子恢复 `targetBefore` 并删除仅属于当前 dedicated slot 的多余 JSON/SOL，随后按“清 recovery → 清旧 clone lock”解阻。`prepared_pending_release` 的 lock-absent 清理失败只允许显式 `recordOnly`；其余状态必须保留并匹配旧 clone lock。每次 mutation 都要求调用方给出 exact lock/recovery digest 与 status，并在关键点证明 Launcher/Core exact zero。
+生产离线处置统一走固定根 CLI，并明确限定为本机单操作者、单恢复进程；同时运行多个处置 CLI 不受支持，也不是本地单机验收目标。`clearAbandonedNoRecoveryCloneLock` 只处理 recovery 已不存在、owner exact absent 的普通孤儿锁；`restoreAbandonedCloneFromRecovery` 只在离线状态且已证明目标原本为空、当前仍为本次未启动的原始业务种子、归属记录和准备摘要完全匹配时清理该种子。已运行、未记全、存在旧文件或内容变化的目标须保留现场，随后按“清 recovery → 清旧 clone lock”解阻。`prepared_pending_release` 的 lock-absent 清理失败只允许显式 `recordOnly`；其余状态必须保留并匹配旧 clone lock。每次 mutation 都要求调用方给出 exact lock/recovery digest 与 status，并在关键点证明 Launcher/Core exact zero。
 
 ## 3. 冻结 API
 
@@ -67,24 +67,30 @@ CDP 只承担被动观察和证据捕获。若 trusted expectations 未提供已
 
 ### `clone-save-guard.js`
 
+`saves/<slot>.json` 只保存导入前的业务快照。Host 首次导入后保留原件，在 `saves/slots-v1/<slot>.json` 持有带 `_store` 的角色。已导入角色缺少主档、绑定损坏或来源不一致时停止。磁盘提交与重启读回必须指向新根。
+
+- `readExactSlot(root, slot)` 读取实际阶段对应的文件并复核原始字节。`soleSlotJson(set, slot, stage)` 在已封存集合中按 `input` 或 `current` 校验唯一专用槽位文件。
+
 - `captureSlotArtifactSet({root,slot,appData,requireJson?})` / `captureStableSlotArtifactSet({...timing})`：把 exact APPDATA root 连同 JSON 与该 slot 所有 owned SOL 的 raw SHA-256、bytes、realpath 与集合 hash 一起绑定；APPDATA 缺失时失败，不把“无法枚举”写成空集合；
 - `acquireCloneLock({root,slot,runDir,ownedBaseRelative,recoveryMode?})`、`assertCloneLockOwned(...)`、`releaseCloneLock(lock)`、`withCloneLock(options, callback)`：锁记录绑定 exact handle、owner PID/process-start；任何已有锁都会使普通与 recovery-mode acquire fail-closed；公共 release 不得删除任何已开始 mutation 或仍有 durable record 的锁；
 - `inspectCloneLock({root,slot})`：真正只读且不初始化目录；返回 exact clone lock、recovery 的 present/status/digest，并附 owner identity、OS 当前 start identity 与 `owner_active/owner_absent/pid_reused`；它不是删除或并发接管 API；
-- `prepareDedicatedClone({root,appData,runDir,ownedBaseRelative,seedSlot,targetSlot,lock,validateSeed?,transformJson?,transformId?,validateTarget?})`：所有业务解析/校验先于 mutation；旧 target 全量备份和 write-ahead recovery 先于 SOL 删除/JSON 替换；replace 前要求现存 JSON 仍与 `targetBefore` exact hash/bytes/path 相同，原先 absent 则仍须 absent；成功后把 record 原子转为 `prepared_pending_release` 而非清除；
+- `prepareDedicatedClone({root,appData,runDir,ownedBaseRelative,seedSlot,targetSlot,lock,validateSeed?,transformJson?,transformId?,validateTarget?})` 在独占期间校验来源。默认 `business-snapshot-v1` 移除 `_store`、旧设置回执及已结算书局的 `lastRun` 链接，保留角色、奖励和结算历史。活跃或结算不明的书局拒绝分支。Host 首次读入后分配新的 `saveId`。
 - `verifyClonePreparation({preparation,appData,verifyCurrentSeed?})` / `releaseDedicatedClone({preparation,lock,appData})`；
 - `clearAbandonedNoRecoveryCloneLock({root,slot,expectedLockSha256,assertNoRuntime})` / `restoreAbandonedCloneFromRecovery({root,appData,slot,expectedRecoveryStatus,expectedRecoveryRecordSha256,expectedLockSha256?,recordOnly,assertNoRuntime})`：唯一生产离线处置原语；固定路径、摘要、owner 与 no-runtime 任一不符都保留现场；
 - `readCloneRecovery(root,slot,allowMissing)` / `clearCloneRecoveryAfterRestore(...)` / `clearPreparedCloneRecoveryAfterOfflineRestore(...)`：保留为已恢复状态的低层验证/兼容原语，不是生产 operator 入口，不替代上述恢复事务与 receipt；
 - `verifyArtifactSet`、`verifyCurrentSlotArtifactSet`、`assertArtifactSetInvariant`、`verifyBackupManifest`；
 - `assertSourceSlot` 接受合法只读 seed；`assertDedicatedSlot` 只接受 `cf7_agent_*` mutation target。
 
-共享层只保证字节、集合、锁和恢复原语；seed/target 的业务 JSON schema 与变换语义仍由领域 adapter 提供。
+共享层复核种子、独占锁、文件归属及 Host 提交。领域仍须自行证明业务操作、余额、物品和重启读回。
 
 ### `launcher-observation.js`
 
 - `openAuthenticatedLegacyHttpSession(options)` / `waitForAuthenticatedLegacyHttp(options)`：读取 PID-bound credential，只开放 `GET status`、`agent_control` 的 `status/start/revealOk/cancel/shutdown`、固定 `AGENT_ENTER_COMMAND`、完整日志尾和 runtime identity 验证；
 - `attestAuthenticatedLauncherProcess({root,sessionEvidence,runtimeIdentity,observeProcess?})`：用实际 PID/path/start ticks/argv 证明 `--project-root` 与 `--legacy-http-automation`，并证明未走 Agent Runtime admission；
 - `normalizeLogSnapshot(payload,limit,capturedAt,sessionEvidence)`、`verifyLogSnapshot`、`createTerminalLogBoundary`、`verifyTerminalLogBoundary`、`recordsAfterTerminalBoundary`：snapshot/boundary 绑定 exact authenticated session digest、lifecycle、PID/start identity；final 必须同 lifecycle，且非空 boundary 必须保留至少一条可见 overlap，全部可见交集逐 lineNumber/text exact，因 reset/catch-up 或 2000 行尾窗而无 overlap 一律失败；“最后一条相关日志”不能充当边界；
-- `verifyArchiveSaveEvidence({root,slot,boundary,snapshot,requiredOrder,diskEvidence?})` / `captureDiskSaveEvidence(options)`：唯一 archive、精确保存顺序、磁盘 bytes/hash/字符数；
+- `verifyArchiveSaveEvidence` 从原始文件重算 `_store` 摘要。`verifyCapturedArchive` 复核已封存的会话日志与磁盘证据。面板关闭后新划定的日志边界里，`[ArchiveTask] Current JSON` 必须是与该主档完全一致的首笔 `transition`。允许重复记录同一结果。随后必须出现相同版本的 `[Router] SAFEEXIT accepted phase=save`。界面帧日志有抽样，不作为提交证据。
+- `captureClosedExit` 在首进程退出且重启尚未开始时读取 `logs/launcher.log`，与首程 HTTP 日志逐行核对重叠区，再验证 `phase=check`。Router 对 `save` 与 `check` 分别计时，每阶段只接受 `0 ≤ elapsedMs ≤ 15000`。若游戏时钟未变，主档须保持原样。若游戏时钟跨分钟，允许同一操作的 `attempt=2` 直接后继，必须有匹配的 Host 回执和前版摘要。
+- `verifyExitReadback` 将重启进程的就绪记录绑定到同一认证会话的日志。`save.admitted` 的角色身份、修订、提交与摘要必须等于退出确认后的磁盘版本。缺失状态或误用重启后的自动保存版本都要拒绝。仅当新认证会话内有唯一匹配的 `background` 提交时允许再进一版。两处允许的后继都要求同一角色和来源，除顶层 `lastSaved`、存储头及 `ext.dayNight.flowMinutes` 外的业务快照一致。缺口、异操作、乱序及单纯版本增长均无法通过。
 - `startLauncherCandidate(options)`、`waitForAgentControl(session,options)`、`waitForRuntimeReady(session,options)`；
 - `queryLauncherCoreProcesses()` / `assertExclusiveLauncherProcess(processes,authenticatedPid?)`；
 - `observeRuntimeResidue(options)` / `waitForCleanResidue(options)` / `assertResidueClean(evidence)`：不仅检查期望 PID/path，还要求观测到的全局 Launcher/Core PID 集合 exact zero；
@@ -131,6 +137,6 @@ node tools/workbench-live-e2e/lib/offline-clone-recovery.js restore-record-only 
 node tools/workbench-live-e2e/lib/self-test.js
 ```
 
-当前应报告 `49/49`。除既有 FROZEN API、journal/resolver、capture/control、candidate/session/log/archive/residue/CDP 与 clone prepare/release 对抗矩阵外，还覆盖 strict CLI 参数/授权、active owner、错误摘要、no-runtime 拒绝、owner-absent 无 recovery 孤儿锁、`mutation_in_progress`/`manual_recovery_required`/`prepared_pending_release` 三状态、prepared record-only、JSON+SOL/空前态恢复、备份漂移保留现场、双 WebView2 环境分别占用 IPv4/IPv6 同端口时的 exact IPv4 endpoint 选择及 receipt bytes/hash。旧 `unlinkSync`/`copyFileSync` operator 模拟已由生产恢复 API 回归替代。测试只使用系统临时目录和模拟响应：**不启动 Launcher、不连接游戏、不修改正式或专用真实存档，也不构成 live E2E**。
+单测命令 `node -e "require('./tools/workbench-live-e2e/lib/self-test').runSaveTests().then(console.log)"` 只运行临时目录中的保存和离线恢复测试，包含两阶段回执顺序、超时边界、退出后继和重启自动存盘的因果验证。命令不依赖三套 UI 产品来源清单，也不授予 UI 集成验收结论。原 `49/49` 记录属于历史整套测试。
 
 共享层明确不提供：领域业务 opener/命令、通用 Bridge send、页面/浏览器控制、业务 selector、三元组/token/postcondition 判定、通用 JS sandbox/恶意代码证明、自动重试未知写、自动恢复真实存档或任何“测试通过即部署”的结论。

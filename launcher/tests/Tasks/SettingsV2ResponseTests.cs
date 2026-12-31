@@ -52,7 +52,7 @@ namespace CF7Launcher.Tests.Tasks
         [Fact] public void ConfirmedOutcomeMayCoexistWithANewerUnconfirmedState()
         {
             var response=SaveResponse(); response["outcome"]["durable"]=true; response["outcome"]["attemptState"]="confirmed";
-            response["outcome"]["confirmation"]="flush_true"; response["state"]["stateToken"]="observe.new";
+            response["outcome"]["confirmation"]="archive_confirmed"; response["state"]["stateToken"]="observe.new";
             Assert.True(SettingsV2Response.TryParse(response,"save",out _));
             response["state"]["stateToken"]="op.1"; Assert.False(SettingsV2Response.TryParse(response,"save",out _));
         }

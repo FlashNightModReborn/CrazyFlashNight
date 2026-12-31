@@ -280,11 +280,7 @@ case "${1:-status}" in
         ;;
 
     task)
-        # 调用 /task 端点，主要用于 archive 调试：
-        #   cfn-cli task archive list
-        #   cfn-cli task archive load <slot>
-        #   cfn-cli task archive delete <slot>
-        #   cfn-cli task archive shadow <slot>
+        # 只发送通用 /task 负载。存档提交与查询依赖运行中的游戏连接及槽位身份。
         shift
         TASK="${1:-}"; OP="${2:-}"; SLOT="${3:-}"
         if [ -z "$TASK" ] || [ -z "$OP" ]; then
@@ -383,6 +379,6 @@ case "${1:-status}" in
         echo "  toast <message>         Send toast message"
         echo "  log <message>           Send debug log"
         echo "  port                    Print discovered HTTP port"
-        echo "  task <name> <op> [slot] POST /task (archive 调试：list/load/delete/shadow)"
+        echo "  task <name> <op> [slot] POST /task（通用任务，不用于存档提交或查询）"
         ;;
 esac

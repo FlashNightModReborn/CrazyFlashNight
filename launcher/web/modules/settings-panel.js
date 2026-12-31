@@ -10,7 +10,7 @@
     var _readOnlyProtocol = false;
     var _performanceDraft = null, _performanceBusy = false;
     var _performanceMessage = '', _performanceMessageState = 'ready';
-    var _hostReconcileDraft = null;
+    var _pendingDrafts = null;
     var _previewActive = false, _previewTimer = null, _closeTimer = null;
     var _capturing = -1, _activeTab = 'common', _confirmAction = '', _confirmTimer = null;
     var _keyFilterQuery = '';
@@ -198,7 +198,7 @@
         _performanceBusy = false;
         _performanceMessage = '';
         _performanceMessageState = 'ready';
-        _hostReconcileDraft = null;
+        _pendingDrafts = null;
         _busy = false;
         _requiresReconcile = false;
         _authority = null;
@@ -245,8 +245,7 @@
         window.removeEventListener('keydown', onCaptureKey, true);
         stopHitPreviewLoop();
         hideTooltips();
-        if (_previewTimer) clearTimeout(_previewTimer);
-        _previewTimer = null;
+        stopPendingPreview();
         if (_closeTimer) clearTimeout(_closeTimer);
         _closeTimer = null;
         cancelConfirmation();
@@ -261,7 +260,7 @@
         _draft = null;
         _performanceDraft = null;
         _performanceBusy = false;
-        _hostReconcileDraft = null;
+        _pendingDrafts = null;
         _capturing = -1;
         _busy = false;
         _requiresReconcile = false;
@@ -369,6 +368,8 @@
             }
             var model = SettingsRuntime.normalizeSnapshot(response);
             if (!model) {
+                // A failed refresh cannot validate or unlock the previous draft.
+                if (_snapshot) _requiresReconcile = true;
                 setStatus(_requiresReconcile
                     ? '游戏设置读取失败，修改仍保持锁定：' + errorText(response && response.error, 'snapshot')
                     : '读取失败：' + errorText(response && response.error, 'snapshot'), 'error');
@@ -377,18 +378,20 @@
                 return;
             }
             if (!_authority && response.requiresReconcile !== true) _requiresReconcile = false;
+            var hadGameDraft = _pendingDrafts && SettingsRuntime.hasGameChanges(_pendingDrafts, _pendingDrafts.draft);
             _snapshot = model;
-            var keepGameDraft = _hostReconcileDraft
-                && _hostReconcileDraft.revision === model.revision
-                && JSON.stringify(_hostReconcileDraft.settings) === JSON.stringify(model.settings)
-                && JSON.stringify(_hostReconcileDraft.keys) === JSON.stringify(model.keys);
-            _draft = keepGameDraft ? _hostReconcileDraft.draft : SettingsRuntime.gameDraft(model);
-            var keepPerformanceDraft = _hostReconcileDraft && model.hostPrefs.performance
-                && _hostReconcileDraft.performanceDraft
-                && JSON.stringify(_hostReconcileDraft.performance) === JSON.stringify(model.hostPrefs.performance);
-            _performanceDraft = keepPerformanceDraft ? _hostReconcileDraft.performanceDraft
+            var keepGameDraft = _pendingDrafts
+                && SettingsRuntime.sameAuthority(_pendingDrafts.authority, _authority)
+                && _pendingDrafts.revision === model.revision
+                && JSON.stringify(_pendingDrafts.settings) === JSON.stringify(model.settings)
+                && JSON.stringify(_pendingDrafts.keys) === JSON.stringify(model.keys);
+            _draft = keepGameDraft ? _pendingDrafts.draft : SettingsRuntime.gameDraft(model);
+            var keepPerformanceDraft = _pendingDrafts && model.hostPrefs.performance
+                && _pendingDrafts.performanceDraft
+                && JSON.stringify(_pendingDrafts.performance) === JSON.stringify(model.hostPrefs.performance);
+            _performanceDraft = keepPerformanceDraft ? _pendingDrafts.performanceDraft
                 : model.hostPrefs.performance ? SettingsRuntime.copy(model.hostPrefs.performance.current) : null;
-            _hostReconcileDraft = null;
+            _pendingDrafts = null;
             _performanceMessage = '';
             _performanceMessageState = 'ready';
             if (_entryCameraScale === null) {
@@ -408,6 +411,9 @@
                 setStatus('上次保存等待确认，修改保持锁定。', 'warning');
             } else if (!keyState.valid) {
                 setStatus('检测到历史键位冲突或保留键；可逐项修复，全部有效后再应用。', 'warning');
+            } else if (hadGameDraft) {
+                setStatus(keepGameDraft ? '已与游戏状态同步，已保留未应用的改动。'
+                    : '游戏设置已变化，旧草稿已撤下。', keepGameDraft ? 'ready' : 'warning');
             } else {
                 setStatus(model.migrationPending
                     ? (model.keyMigrationNotice || '已补齐旧存档缺失键位；应用后会立即持久化。')
@@ -431,9 +437,10 @@
         }
     }
 
-    function reconcileUnknownWrite(message, preserveDrafts) {
-        if (preserveDrafts && !_hostReconcileDraft && _snapshot && _draft) {
-            _hostReconcileDraft = {
+    function rememberDrafts(authority) {
+        if (!_pendingDrafts && _snapshot && _draft) {
+            _pendingDrafts = {
+                authority: authority,
                 revision: _snapshot.revision,
                 settings: SettingsRuntime.copy(_snapshot.settings),
                 keys: SettingsRuntime.copy(_snapshot.keys),
@@ -442,6 +449,10 @@
                 performanceDraft: SettingsRuntime.copy(_performanceDraft)
             };
         }
+    }
+
+    function reconcileUnknownWrite(message, preserveDrafts) {
+        if (preserveDrafts) rememberDrafts(_authority);
         _requiresReconcile = true;
         cue('unknown');
         renderCurrentTab();
@@ -1752,8 +1763,9 @@
             event.preventDefault(); event.stopPropagation();
             closeCheatHelp(); return;
         }
-        if (_capturing < 0 || !_draft || _activeTab !== 'keys') return;
+        if (_capturing < 0 || !_draft || _activeTab !== 'keys' || _closeConfirmModal || _requiresReconcile) return;
         event.preventDefault(); event.stopPropagation();
+        if (_busy) return;
         var code = pressed;
         if (code === 27) {
             _capturing = -1;
@@ -2129,14 +2141,23 @@
     }
 
     function setHostPreference(key, value, control, toastText, onSuccess) {
-        if (_requiresReconcile) {
+        if (_busy || _requiresReconcile) {
             applyHostControlValue(control, key, _snapshot.hostPrefs[key]);
-            setStatus('上次保存尚未确认，本机偏好保持锁定。', 'warning');
+            if (!_busy) setStatus('上次保存尚未确认，本机偏好保持锁定。', 'warning');
             return;
         }
         var previous = _snapshot.hostPrefs[key];
+        if (_previewTimer) {
+            stopPendingPreview();
+            previewAudio('none');
+        }
+        // A lost host reply re-reads the whole snapshot, including the game draft.
+        _busy = true;
+        refreshFooter();
+        setStatus('正在保存本机偏好…', 'loading');
         setHostControlDisabled(control, true);
         var id = _mux.request('host_set', {v: 1, key: key, value: value}, {kind: 'host.' + key}, function(response) {
+            _busy = false;
             var hasAuthority = response && response.currentValue !== undefined;
             var authoritative = hasAuthority ? response.currentValue : previous;
             _snapshot.hostPrefs[key] = authoritative;
@@ -2148,6 +2169,7 @@
                 reconcileUnknownWrite('还不确定本机偏好是否保存完成，正在重新读取设置；不会自动重试。', true);
                 return;
             }
+            refreshFooter();
             setHostControlDisabled(control, false);
             var liveControls = _content ? _content.querySelectorAll('[data-host-key],[data-host-segment]') : [];
             for (var i = 0; i < liveControls.length; i++) {
@@ -2171,6 +2193,8 @@
             }
         });
         if (!id) {
+            _busy = false;
+            refreshFooter();
             setHostControlDisabled(control, false);
             applyHostControlValue(control, key, previous);
             setStatus('本机偏好请求未发出。', 'error');
@@ -2819,6 +2843,7 @@
 
     function proceedDiscardAndClose(dirtyGame) {
         if (dirtyGame || _previewActive) {
+            stopPendingPreview();
             _busy = true;
             refreshFooter();
             _mux.request('cancel', {v: 1}, {}, function(response) {
@@ -3004,9 +3029,14 @@
         });
     }
 
-    function schedulePreview() {
+    function stopPendingPreview() {
         if (_previewTimer) clearTimeout(_previewTimer);
-        _previewTimer = setTimeout(function() { previewAudio('none'); }, 120);
+        _previewTimer = null;
+    }
+
+    function schedulePreview() {
+        stopPendingPreview();
+        _previewTimer = setTimeout(function() { _previewTimer = null; previewAudio('none'); }, 120);
     }
 
     function previewAudio(sample) {
@@ -3040,6 +3070,8 @@
             setStatus(validation.error === 'key_conflict' ? '仍有键位冲突。' : '键位包含保留或无效按键。', 'error');
             return;
         }
+        var draftAuthority = _authority;
+        stopPendingPreview();
         _busy = true;
         refreshFooter();
         setStatus('正在应用并同步保存…', 'loading');
@@ -3052,6 +3084,7 @@
                 _snapshot.settings = SettingsRuntime.copy(response.settings || _draft.settings);
                 _snapshot.keys = SettingsRuntime.copy(response.keys || _draft.keys);
                 _draft = SettingsRuntime.gameDraft(_snapshot);
+                _mux.retirePreview();
                 _previewActive = false;
                 _snapshot.migrationPending = response.migrationPending === true;
                 _snapshot.keyMigrationNotice = String(response.keyMigrationNotice || '');
@@ -3067,12 +3100,17 @@
                 cue(savedCleanly ? 'success' : 'unknown');
             } else if (response && response.applied === true) {
                 setStatus('游戏返回的设置不完整，已忽略，请重试。', 'error');
-            } else if (response && response.error === 'stale_state') {
-                setStatus('状态已在别处变化，正在重新同步。', 'warning');
-                requestSnapshot();
-                return;
             } else if (response && (response.error === 'apply_ambiguous' || response.requiresReconcile === true)) {
                 reconcileUnknownWrite('还不确定设置是否生效，正在重新读取游戏设置；不会自动重复保存。');
+                return;
+            } else if (response && (response.error === 'stale_revision' || response.error === 'stale_state'
+                || (response.authorityFacts && response.authorityFacts.state === null
+                    && response.authorityFacts.outcome.applyState === 'not_applied'))) {
+                // A refused write can omit the current state. Only a fresh snapshot may unlock Apply.
+                rememberDrafts(draftAuthority);
+                _requiresReconcile = true;
+                cue('rejected');
+                requestSnapshot('设置未应用，正在重新读取游戏设置。');
                 return;
             } else {
                 setStatus('设置未应用：' + errorText(response && response.error), 'error');
@@ -3087,14 +3125,17 @@
     }
 
     function discardGameDraft() {
-        if (!_snapshot || _busy) return;
+        if (!_snapshot || _busy || _requiresReconcile) return;
+        stopPendingPreview();
         _busy = true;
         refreshFooter();
+        setStatus('正在放弃未应用改动并恢复试听音量…', 'loading');
         _mux.request('cancel', {v: 1}, {}, function(response) {
             _busy = false;
             adoptAuthority(response);
             if (response && response.success === true) {
                 _draft = SettingsRuntime.gameDraft(_snapshot);
+                _mux.retirePreview();
                 _previewActive = false;
                 _capturing = -1;
                 setStatus('已放弃未应用改动并恢复试听音量。', 'ready');
@@ -3184,14 +3225,16 @@
 
     function refreshFooter() {
         if (!_apply) return;
+        // A reply may replace the draft, so edits must wait for the same boundary as Apply.
+        _content.inert = _busy;
         var manualChanged = _snapshot && _draft && SettingsRuntime.hasGameChanges(_snapshot, _draft);
         var dirtyCount = manualChanged ? SettingsRuntime.countGameChanges(_snapshot, _draft) : 0;
         var changedFlag = _snapshot && _draft && (manualChanged || _snapshot.migrationPending === true);
         _apply.disabled = _busy || _requiresReconcile || !changedFlag;
-        var persistence = SettingsRuntime.persistenceView(_authority);
+        var persistence = SettingsRuntime.persistenceView(_authority, manualChanged);
         if (_authority) _apply.disabled = _apply.disabled || !persistence.canApply;
         if (_readOnlyProtocol) _apply.disabled = true;
-        _discard.disabled = _busy || (!manualChanged && !_previewActive);
+        _discard.disabled = _busy || _requiresReconcile || (!manualChanged && !_previewActive);
         _saveRetry.disabled = _busy || _requiresReconcile;
         if (_authority) {
             _saveRetry.hidden = !persistence.canSave;
@@ -3212,7 +3255,7 @@
             : _busy ? '正在读取游戏设置…' : '尚未读取游戏设置。';
         if (_persistenceStatus && _readOnlyProtocol) _persistenceStatus.textContent = '版本尚未配套，暂不能修改游戏设置。';
         if (_reconcileButton) {
-            _reconcileButton.hidden = !persistence.canReconcile;
+            _reconcileButton.hidden = _requiresReconcile || !persistence.canReconcile;
             _reconcileButton.disabled = _busy;
         }
         refreshPerformanceControls();

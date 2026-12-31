@@ -117,7 +117,7 @@ function validateEnvelope(bundle, options) {
 function verifyProcessContract(artifact, session, identity, root) {
   verifyDigestObject(artifact, "artifactSha256", "launcher_process_contract_invalid", "runtime");
   if (artifact.schema !== "workbench-live-e2e.launcher-process-contract.v1"
-      || artifact.apiVersion !== "FROZEN-v1" || artifact.pid !== identity.pid
+      || artifact.apiVersion !== LauncherObservation.RUNTIME_API_VERSION || artifact.pid !== identity.pid
       || artifact.pid !== session.pid || artifact.processPath !== path.resolve(identity.processPath)
       || String(artifact.processStartUtcTicks) !== String(session.processStartUtcTicks)
       || artifact.projectRootArgumentExact !== true || artifact.legacyHttpAutomationArg !== true
@@ -1078,9 +1078,8 @@ function verifyRelease(release, persistence) {
   CloneGuard.verifyArtifactSet(release.targetEnd);
   CloneGuard.assertArtifactSetInvariant(persistence.seedBegin, release.seedEnd,
     "seed_artifact_set_changed");
-  if (!same(release.targetEnd, persistence.afterRestart)) {
-    fail("target_release_set_mismatch", "persistence", "released target set differs from restart readback set");
-  }
+  CloneGuard.assertArtifactSetInvariant(persistence.afterRestart, release.targetEnd,
+    "target_release_set_mismatch");
   return release;
 }
 
@@ -1118,8 +1117,9 @@ function verifyPersistence(bundle, firstResult, restartResult) {
   verifyStableArtifactPhase(stability.afterRestart, value.afterRestart,
     "persistence.after_restart");
   CloneGuard.assertArtifactSetInvariant(value.seedBegin, value.seedEnd, "seed_artifact_set_changed");
-  CloneGuard.assertArtifactSetInvariant(value.afterCommit, value.afterRestart,
-    "restart_artifact_set_changed");
+  if (value.afterCommit.appDataRoot !== value.afterRestart.appDataRoot) {
+    fail("restart_artifact_set_changed", "persistence", "restart used another APPDATA root");
+  }
   if (value.targetPrepared.slot !== bundle.targetSlot || value.afterCommit.slot !== bundle.targetSlot
       || value.seedBegin.slot !== bundle.seedSlot || value.seedEnd.slot !== bundle.seedSlot
       || value.targetPrepared.setSha256 === value.afterCommit.setSha256) {
@@ -1136,12 +1136,18 @@ function verifyPersistence(bundle, firstResult, restartResult) {
   const restartDisk = verifyDiskRecord(value.diskAfterRestart,
     restartResult.readback.equipment.raw, afterMaterials, restartResult.readback.source,
     "persistence.restart");
-  if (initialDisk.sha256 === commitDisk.sha256 || initialDisk.semanticSha256 === commitDisk.semanticSha256
-      || commitDisk.sha256 !== restartDisk.sha256
-      || commitDisk.semanticSha256 !== restartDisk.semanticSha256
-      || commitDisk.bytes !== restartDisk.bytes
-      || commitDisk.textCharacters !== restartDisk.textCharacters) {
+  if (!initialDisk.binding || !commitDisk.binding || !restartDisk.binding
+      || initialDisk.binding.saveId !== commitDisk.binding.saveId || initialDisk.binding.rev >= commitDisk.binding.rev
+      || initialDisk.sha256 === commitDisk.sha256 || initialDisk.semanticSha256 === commitDisk.semanticSha256
+      || commitDisk.semanticSha256 !== restartDisk.semanticSha256) {
     fail("disk_persistence_invalid", "persistence", "disk before/commit/restart identity is not exact");
+  }
+  for (const [set, disk] of [[value.targetPrepared, initialDisk], [value.afterCommit, commitDisk],
+    [value.afterRestart, restartDisk]]) {
+    const json = CloneGuard.soleSlotJson(set, bundle.targetSlot, "current");
+    if (!json || json.sha256 !== disk.sha256 || json.bytes !== disk.bytes) {
+      fail("persistence_disk_artifact_mismatch", "persistence", "the stable Host revision differs from the sealed disk bytes");
+    }
   }
   if (initialDisk.persistedSource.recordSha256 === commitDisk.persistedSource.recordSha256
       || !same(commitDisk.persistedSource, restartDisk.persistedSource)) {
@@ -1151,14 +1157,23 @@ function verifyPersistence(bundle, firstResult, restartResult) {
   const archive = verifyDigestObject(value.archiveEvidence, "evidenceSha256",
     "archive_evidence_invalid", "persistence");
   if (archive.schema !== LauncherObservation.ARCHIVE_SCHEMA
-      || archive.apiVersion !== "FROZEN-v1"
-      || !same(archive.requiredOrder, ["sv1", "sv2", "archive"])
+      || archive.apiVersion !== LauncherObservation.API_VERSION
+      || !same(archive.disk.binding, commitDisk.binding)
       || archive.disk.slot !== bundle.targetSlot
       || archive.disk.sha256 !== commitDisk.sha256
       || archive.disk.bytes !== commitDisk.bytes
       || archive.disk.textCharacters !== commitDisk.textCharacters) {
     fail("archive_evidence_invalid", "persistence", "SAFEEXIT archive does not bind committed disk bytes");
   }
+  LauncherObservation.verifyCapturedArchive({ root: bundle.root, slot: bundle.targetSlot,
+    boundary: archive.boundary, snapshot: bundle.runtime.first.finalLogSnapshot, diskEvidence: archive.disk }, archive);
+  if (bundle.runtime.restart.ready?.expectedAttemptId !== bundle.runtime.restart.attemptId) {
+    fail("archive_restart_admission_mismatch", "persistence", "readiness belongs to a different restart attempt");
+  }
+  LauncherObservation.verifyExitReadback({ archive, firstSnapshot: bundle.runtime.first.finalLogSnapshot,
+    restartReady: bundle.runtime.restart.ready,
+    closed: value.closedExit, restartBoundary: bundle.runtime.restart.startBoundary,
+    restartSnapshot: bundle.runtime.restart.finalLogSnapshot, restartDisk });
   const release = verifyRelease(value.release, value);
   return { initialDisk, commitDisk, restartDisk, archive, release };
 }
@@ -1177,7 +1192,7 @@ const STRICT_GLOBAL_BOUNDARY_LABELS = Object.freeze([
   "final_commit_response", "close_request", "close_operation_started", "close_dom_input",
   "panel_host_closed", "close_capture", "close_provider_completed", "close_ack",
   "first_loaded", "safeexit_request", "safeexit_operation_started", "safeexit_native_input",
-  "sv1", "sv2", "archive", "safeexit_capture", "safeexit_provider_completed",
+  "archive", "accepted", "safeexit_capture", "safeexit_provider_completed",
   "safeexit_ack", "archive_disk", "exit_confirm_request", "exit_confirm_operation_started",
   "exit_confirm_native_input", "exit_confirm_capture", "exit_confirm_provider_completed",
   "exit_confirm_ack", "first_shutdown_residue", "restart_open_request",
@@ -1190,15 +1205,19 @@ const STRICT_GLOBAL_BOUNDARY_LABELS = Object.freeze([
 ]);
 
 function assertStrictBoundaryChain(boundaries) {
+  const labels = STRICT_GLOBAL_BOUNDARY_LABELS;
   if (!Array.isArray(boundaries)
-      || !same(boundaries.map((entry) => entry && entry[0]), STRICT_GLOBAL_BOUNDARY_LABELS)
+      || !same(boundaries.map((entry) => entry && entry[0]), labels)
       || boundaries.some((entry) => !Array.isArray(entry) || entry.length !== 2
         || !Number.isFinite(Date.parse(entry[1])))) {
     fail("global_partial_order_invalid", "order",
       "global timeline boundary set is missing, extra, reordered, or not comparable");
   }
   for (let index = 1; index < boundaries.length; index += 1) {
-    if (Date.parse(boundaries[index - 1][1]) >= Date.parse(boundaries[index][1])) {
+    const previous = Date.parse(boundaries[index - 1][1]);
+    const current = Date.parse(boundaries[index][1]);
+    const sameHostTick = labels[index - 1] === "archive" && labels[index] === "accepted";
+    if (previous > current || previous === current && !sameHostTick) {
       fail("global_partial_order_invalid", "order",
         "commit, close, SAFEEXIT, archive, EXIT_CONFIRM, restart close, and residue are not one strict comparable timeline",
         { badPair: [boundaries[index - 1][0], boundaries[index][0]] });
@@ -1230,19 +1249,8 @@ function verifyGlobalPartialOrder(runtime, host, control, persistence, residue) 
     }
     return matches[0];
   }
-  if (!archivePositions || !archivePositions.sv1 || !archivePositions.sv2
-      || !archivePositions.archive) {
-    fail("global_partial_order_invalid", "order", "archive marker positions are incomplete");
-  }
-  const sv1Record = atLine(host.firstTimeline, archivePositions.sv1, "sv1");
-  const sv2Record = atLine(host.firstTimeline, archivePositions.sv2, "sv2");
   const archiveRecord = atLine(host.firstTimeline, archivePositions.archive, "archive");
-  if (!/(?:^|\s)sv:1(?:$|\s)/.test(sv1Record.line)
-      || !/(?:^|\s)sv:2(?:$|\s)/.test(sv2Record.line)
-      || !archiveRecord.line.startsWith("[ArchiveTask] Shadow saved:")) {
-    fail("global_timeline_record_invalid", "order",
-      "archive positions do not point to the exact sv1/sv2/archive Host records");
-  }
+  const acceptedRecord = atLine(host.firstTimeline, archivePositions.accepted, "accepted");
   const boundaries = [
     ["final_commit_response", commitMapping.commitReceipt.observedAt],
     ["close_request", firstClose.request.issuedAt],
@@ -1256,9 +1264,8 @@ function verifyGlobalPartialOrder(runtime, host, control, persistence, residue) 
     ["safeexit_request", safeExit.request.issuedAt],
     ["safeexit_operation_started", safeExit.providerReceipt.startedAt],
     ["safeexit_native_input", safeExit.providerReceipt.inputEvidence.observedAt],
-    ["sv1", sv1Record.observedAt],
-    ["sv2", sv2Record.observedAt],
     ["archive", archiveRecord.observedAt],
+    ["accepted", acceptedRecord.observedAt],
     ["safeexit_capture", safeExit.providerCaptureEvent.capturedAt],
     ["safeexit_provider_completed", safeExit.providerReceipt.completedAt],
     ["safeexit_ack", safeExit.ack.completedAt],

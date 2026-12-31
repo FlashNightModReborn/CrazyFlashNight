@@ -134,7 +134,7 @@ class org.flashNight.arki.achievement.AchievementService {
             dirty = true;
         }
 
-        if (dirty) _root.存档系统.dirtyMark = true;
+        if (dirty) org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
         return true;
     }
 
@@ -204,7 +204,7 @@ class org.flashNight.arki.achievement.AchievementService {
             }
         }
         if (newly.length > 0) {
-            _root.存档系统.dirtyMark = true;
+            org.flashNight.neur.Server.SaveManager.markDirtyForOwner(_root.存档系统);
             if (!_suppressToastOnce) {
                 for (var j:Number = 0; j < newly.length; j++) {
                     _root.发布消息("成就解锁：" + defs[newly[j]].title);
@@ -425,8 +425,6 @@ class org.flashNight.arki.achievement.AchievementService {
         var rewardSettlement:Object = null;
         var claimedHadOwnValue:Boolean = a.claimed.hasOwnProperty(idStr);
         var claimedBefore = a.claimed[idStr];
-        var claimDirtyBefore = _root.存档系统 == undefined
-            ? undefined : _root.存档系统.dirtyMark;
         var assetContext:Object = {
             source:"achievement_reward", reason:"achievement_claim",
             mergeScope:"operation"
@@ -469,9 +467,6 @@ class org.flashNight.arki.achievement.AchievementService {
                 try {
                     if (claimedHadOwnValue) a.claimed[idStr] = claimedBefore;
                     else delete a.claimed[idStr];
-                    if (_root.存档系统 != undefined) {
-                        _root.存档系统.dirtyMark = claimDirtyBefore;
-                    }
                 } catch (claimRestoreError) {
                     trace("[AchievementService] pre-write claim restore failed: "
                         + claimRestoreError);

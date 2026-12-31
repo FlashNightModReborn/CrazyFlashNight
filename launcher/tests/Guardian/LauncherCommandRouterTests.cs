@@ -321,7 +321,7 @@ namespace CF7Launcher.Tests.Guardian
             r.TryConsumeSafeExitConfirm =
                 delegate { return true; };
             r.Dispatch("EXIT_CONFIRM");
-            Assert.Equal(2, c.Exit);
+            Assert.Equal(1, c.Exit);
         }
 
         [Fact]

@@ -15,9 +15,10 @@ function test(name, fn) {
   process.stdout.write("[PASS] " + name + "\n");
 }
 
-const codes = [87,83,65,68,74,75,82,49,50,51,52,53,54,55,56,57,48,
-  32,85,73,79,80,76,72,71,67,66,78,77,47,69,70,18,81,16,17];
-const keys = runtime.KEY_IDS.map((id, index) => ({id, label:id, keyCode:codes[index], keyName:"K" + codes[index]}));
+// Exercise the table instantiated before the dialogue translator is registered.
+const keyScript = fs.readFileSync(path.join(root, "scripts/展现/UI交互/UI交互_fs_按键设定.as"), "utf8");
+const defaultRows = JSON.parse(keyScript.match(/_root\.键值设定\s*=\s*(\[[\s\S]*?\])\s*;/)[1]);
+const keys = defaultRows.map(([label,id,keyCode]) => ({id, label, keyCode, keyName:"K" + keyCode}));
 const settings = {
   setGlobalVolume:80, setBGMVolume:60, "性能等级上限":1,
   "是否阴影":true, "是否视觉元素":true,
@@ -28,6 +29,11 @@ const settings = {
 const allowed = keys.map(row => ({code:row.keyCode, name:row.keyName}));
 
 test("authoritative table contains 36 rows with the potion bank switch at index 12", () => {
+  const contract = require("../launcher/contracts/settings-authority.v2.json");
+  assert.deepStrictEqual(keys.map(k => k.id), runtime.KEY_IDS);
+  assert.deepStrictEqual(keys.map(k => k.keyCode), contract.vector.k);
+  assert(keys.every(k => typeof k.label === "string" && k.label.trim() && !/^(undefined|null)$/i.test(k.label)));
+  assert.strictEqual(keys[7].label, "攻击模式-空手");
   assert.strictEqual(runtime.KEY_IDS.length, 36);
   assert.strictEqual(runtime.KEY_IDS[12], "药剂组切换键");
   assert.deepStrictEqual(runtime.KEY_IDS.slice(-2), ["奔跑键", "组合键"]);
@@ -642,10 +648,29 @@ test('ordinary snapshot cannot clear unknown while exact reconcile can',()=> {
   const query=runtime.reduceAuthority(snapshot,authorityResponse({operation:'reconcile'}));
   assert.equal(query.requiresReconcile,false);assert.equal(runtime.persistenceView(query).canSave,true);
 });
-test('confirmation survives old false, metadata warning and historical target changes',()=> {
+function confirmedAuthorityResponse() {
   const confirmed=authorityResponse({success:true});confirmed.state.durable=true;confirmed.state.persistenceState='confirmed';
-  confirmed.state.confirmation='flush_true';confirmed.state.needsSaveRetry=false;confirmed.outcome.durable=true;
-  confirmed.outcome.confirmation='flush_true';confirmed.outcome.attemptState='confirmed';
+  confirmed.state.confirmation='archive_confirmed';confirmed.state.needsSaveRetry=false;confirmed.outcome.durable=true;
+  confirmed.outcome.confirmation='archive_confirmed';confirmed.outcome.attemptState='confirmed';
+  confirmed.outcome.error=null;
+  return confirmed;
+}
+test('a previous receipt cannot confirm a subsequent timeout or malformed write response',()=> {
+  for(const error of ['client_timeout','malformed_response']) {
+    const previous=runtime.reduceAuthority(null,confirmedAuthorityResponse());
+    const unknown=runtime.reduceAuthority(previous,{cmd:'apply',error,requiresReconcile:true,clientSynthetic:true});
+    const failedRead=runtime.reduceAuthority(unknown,{cmd:'snapshot',error:'read_timeout',clientSynthetic:true});
+    for(const state of [unknown,failedRead]) {
+      assert.equal(state.state.durable,true);
+      const view=runtime.persistenceView(state);
+      assert.equal(view.canApply,false);assert.equal(view.canSave,false);
+      assert.equal(view.canReconcile,true);
+      assert(view.text.includes('尚未核对') && !view.text.includes('已保存'));
+    }
+  }
+});
+test('confirmation survives old false, metadata warning and historical target changes',()=> {
+  const confirmed=confirmedAuthorityResponse();
   let state=runtime.reduceAuthority(null,confirmed);state=runtime.reduceAuthority(state,authorityResponse());
   assert.equal(state.state.durable,true);assert.equal(state.outcome.durable,true);
   confirmed.writeAdmission='blocked_by_metadata';state=runtime.reduceAuthority(state,confirmed);
@@ -662,7 +687,7 @@ test('v2 control flags reject coercion and unknown observation is paired null',(
 test('v2 contradictory durability cannot admit a retry or a new intent',()=> {
   const response=authorityResponse({requiresReconcile:true});assert.equal(runtime.parseAuthority(response),null);
   response.requiresReconcile=false;response.outcome.durable=true;assert.equal(runtime.parseAuthority(response),null);
-  response.outcome.durable=false;response.outcome.confirmation='flush_true';assert.equal(runtime.parseAuthority(response),null);
+  response.outcome.durable=false;response.outcome.confirmation='archive_confirmed';assert.equal(runtime.parseAuthority(response),null);
 });
 function emptyOutcome(error = null) {
   return {operationToken:null,sourceAuthorityEpoch:null,originMutationRequestDigest:null,targetStateToken:null,saveAttemptId:null,

@@ -21,7 +21,7 @@ namespace CF7Launcher.Guardian.Handlers
             }
 
             try {
-                var result=await launchFlow.OpenCharacterCreateWithRecoveryAsync(mode,requestedSlot,openRequestId);
+                var result=await launchFlow.OpenCharacterCreateWithRecoveryAsync(mode,requestedSlot,openRequestId,ReadExactString(message,"saveToken"));
                 if (!result.ok)PostState(bootForm, "rejected", openRequestId, null, requestedSlot, result.error, true);
             } catch { PostState(bootForm,"rejected",openRequestId,null,requestedSlot,"settings_metadata_unavailable",true); }
         }
@@ -66,11 +66,11 @@ namespace CF7Launcher.Guardian.Handlers
                     displayNameCustomized.Value,
                     displayName,
                     draft,
-                    out error))
+                    out error) && error != "submit_already_pending")
             {
+                // A duplicate submit cannot reject the call already being settled.
                 PostState(bootForm, "rejected", openRequestId, attemptId, slotKey,
-                    error, error != "stale_attempt"
-                        && error != "submit_already_pending");
+                    error, error != "stale_attempt");
             }
         }
 

@@ -69,6 +69,15 @@ class org.flashNight.arki.merc.PetLiveCombatProjectionTest {
     }
 
     public static function runAllTests():Void {
+        var admission:Object = org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
+        try {
+            runIsolatedTests();
+        } finally {
+            org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(admission);
+        }
+    }
+
+    private static function runIsolatedTests():Void {
         passed = 0;
         failed = 0;
 
@@ -402,6 +411,7 @@ class org.flashNight.arki.merc.PetLiveCombatProjectionTest {
             _root.singleSubmit = savedSubmit;
             check(threwDirty && !failSub.success && failSub.error == "insufficient_stones"
                     && _root.宠物信息[0][1] == 10
+                    && _root.存档系统.dirtyMark === true
                     && Number(_root.收集品栏.材料.getValue("战宠灵石") || 0) == 500,
                 "批量升级在存档标脏异常与灵石扣除拒绝时保持等级与灵石完整零写");
 

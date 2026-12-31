@@ -49,6 +49,7 @@ class org.flashNight.arki.unit.Action.Skill.EmergencyInjectionServiceTest {
         var root:Object = {当前玩家总数:1, 控制目标:"hero", 暂停:false, gameworld:{hero:unit},
             物品栏:{药剂栏:inventory, 装备栏:equipment}, _saveExt:{drugLoadout:{version:2}},
             存档系统:{dirtyMark:false}, 吃药冷却时间:100, heal:heal, effectCalls:0};
+        _root.存档系统 = root.存档系统;
         root.getItemData = function(name:String):Object { return {name:name, type:"消耗品", use:"药剂"}; };
         root.使用药剂 = function(name:String):Void {
             this.effectCalls++;
@@ -402,6 +403,17 @@ class org.flashNight.arki.unit.Action.Skill.EmergencyInjectionServiceTest {
     }
 
     public static function runAllTests():Void {
+        var hadSaveOwner:Boolean = Object.prototype.hasOwnProperty.call(_root, "存档系统");
+        var savedOwner:Object = _root.存档系统;
+        try {
+            runIsolatedTests();
+        } finally {
+            if (hadSaveOwner) _root.存档系统 = savedOwner;
+            else delete _root.存档系统;
+        }
+    }
+
+    private static function runIsolatedTests():Void {
         total = passed = failed = 0; fixtures = [];
         try {
             testAuthorizationAndInactiveBank(); testCrisisAndEligibility(); testInvalidationAndLifecycle();

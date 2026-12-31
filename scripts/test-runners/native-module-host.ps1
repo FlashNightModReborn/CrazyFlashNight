@@ -1,7 +1,35 @@
 ﻿# Native tests only. The game has a resident and a shared class module.
 # Preload them before entering the original suite at frame 2. No boot/game entry is run.
+function Add-Cf7NativeModuleFrames {
+    param([string]$Xml,[string]$Loader)
+    # Keep authored instances on their own layer. Only the first keyframe spans
+    # both the asynchronous library load and the original test entry.
+    $first='<DOMFrame index="0" keyMode="9728">'
+    $next='<DOMFrame index="1" keyMode="9728">'
+    $frames=[regex]::Matches($Xml,'<DOMFrame\b[^>]*>')
+    $actions=[regex]::Matches($Xml,'(?s)<Actionscript>.*?</Actionscript>')
+    $frameEnd=$Xml.IndexOf('</DOMFrame>')
+    if ([regex]::Matches($Xml,'<DOMLayer\b').Count -ne 1 -or !$Xml.Contains('<layers>') -or
+        $frames.Count -notin @(1,2) -or $frames[0].Value -cne $first -or
+        ($frames.Count -eq 2 -and $frames[1].Value -cne $next) -or
+        $actions.Count -ne 1 -or !$actions[0].Value.Contains('#include "../TestLoader.as"') -or
+        [regex]::Matches($Xml,'#include "\.\./TestLoader\.as"').Count -ne 1 -or
+        $actions[0].Index -gt $frameEnd -or
+        [regex]::Matches($Xml.Substring(0,$frameEnd),'(?s)<elements>.+?</elements>').Count -ne 1) {
+        throw 'Unexpected native test timeline.'
+    }
+    $original=$actions[0].Value
+    $Xml=$Xml.Replace($original,'').Replace($first,'<DOMFrame index="0" duration="2" keyMode="9728">').
+        Replace($next,'<DOMFrame index="2" keyMode="9728">')
+    $entry=$original.Replace('<![CDATA[#include','<![CDATA[stop();'+[Environment]::NewLine+'#include')
+    $loadAction='<Actionscript><script><![CDATA['+$Loader+']]></script></Actionscript>'
+    $layer='<DOMLayer name="Library bootstrap"><frames>'+$first+$loadAction+'<elements/></DOMFrame>'+
+        $next+$entry+'<elements/></DOMFrame></frames></DOMLayer>'
+    return $Xml.Replace('<layers>','<layers>'+$layer)
+}
+
 function Set-Cf7NativeTestLibraries {
-    param([string]$Project,[string]$HostPath,[switch]$ScriptsOutput)
+    param([string]$Project,[string]$HostPath,[switch]$ScriptsOutput,[switch]$IncludeBootClasses)
     if ((Split-Path $HostPath -Leaf) -notlike 'tmp-*') {throw 'Expected a temporary test host.'}
     $ErrorActionPreference='Stop'
     $utf8=[Text.UTF8Encoding]::new($false)
@@ -22,6 +50,7 @@ function Set-Cf7NativeTestLibraries {
     $xml=[IO.File]::ReadAllText($doc,$utf8)
     $settings=[IO.File]::ReadAllText($profile,$utf8)
     # Boot class initializers may extend / access shared classes. Delay them until onLoadInit.
+    if (!$settings.Contains('<PackageExportFrame>1</PackageExportFrame>')) {throw 'Unexpected package export frame.'}
     $settings=$settings.Replace('<PackageExportFrame>1</PackageExportFrame>','<PackageExportFrame>2</PackageExportFrame>')
     $old='<PackagePaths>类定义;</PackagePaths>'
     $paths='<PackagePaths>../tmp/asloader-modules/boot/types;类定义;</PackagePaths>'
@@ -46,27 +75,34 @@ _root.__libListener.onLoadInit=function(mc:MovieClip):Void {
 };
 _root.__libPlayer.addListener(_root.__libListener);
 _root.__libPlayer.loadClip("scripts/asLoader.swf",_root.createEmptyMovieClip("__testResident",9000));
-]]></script></Actionscript><elements/></DOMFrame>
-<DOMFrame index="1" keyMode="9728"><Actionscript><script><![CDATA[stop();
-#include "../TestLoader.as"
 '@
-    # Keep the original RSL instance alive across the asynchronous module handoff.
-    if ($ScriptsOutput -or (Split-Path $HostPath -Leaf) -like 'tmp-huofeng-*' -or (Split-Path $HostPath -Leaf) -eq 'tmp-combat-load-host') {
-        $loader = $loader.Replace('scripts/asLoader','asLoader')
+    if ($ScriptsOutput) { $loader=$loader.Replace('scripts/asLoader','asLoader') }
+    $xml=Add-Cf7NativeModuleFrames $xml $loader
+    if ($IncludeBootClasses) {
+        # Shared signatures hide transitive references to boot-owned classes from CS6.
+        # Link only class names from the generated roots, without running the game entry.
+        $boot=(Get-Content -LiteralPath (Join-Path $Project 'tools/asloader-modules.json') -Encoding UTF8 -Raw | ConvertFrom-Json).boot
+        $roots=Get-Content -LiteralPath (Join-Path $Project 'scripts/asLoaderModuleRoots/boot.as') -Encoding UTF8
+        if (!$boot.entryClass -or $roots -cnotcontains ($boot.entryClass+';')) { throw 'Missing boot entry in generated roots.' }
+        $refs=foreach ($name in $boot.classes) {
+            if ($name -cne $boot.entryClass -and $roots -ccontains ($name+';')) { $name+';' }
+        }
+        if (!$refs) { throw 'No boot class roots for native tests.' }
+        $xml=$xml.Replace($marker,($refs -join [Environment]::NewLine)+[Environment]::NewLine+$marker)
     }
-    $xml=$xml.Replace($marker,$loader+[Environment]::NewLine)
-    $instances=[regex]::Matches($xml,'(?s)<elements>.*?</elements>')
-    if($instances.Count -ne 1){throw 'Expected one native RSL layer'}
-    $anchor=$instances[0].Value
-    $xml=$xml.Replace($anchor,'<elements/>').Replace('</layers>','<DOMLayer name="RSL"><frames><DOMFrame index="0" duration="2" keyMode="9728">'+$anchor+'</DOMFrame></frames></DOMLayer></layers>')
     [IO.File]::WriteAllText($doc,$xml,$utf8)
     [IO.File]::WriteAllText($profile,$settings.Replace($old,$paths),$utf8)
 }
 
 function New-Cf7LibraryTestCopy {
-    param([string]$Project,[ValidateSet('HuofengNativeHost','TestLoader')][string]$Source='TestLoader')
+    param([string]$Project,[ValidateSet('HuofengNativeHost','TestLoader','Cf6FixedChapterHost')][string]$Source='TestLoader',
+          [switch]$IncludeBootClasses)
     $inputDir=Join-Path $Project ('scripts/'+$Source)
-    $leaf=if($Source -eq 'TestLoader'){'tmp-combat-load-host'}else{'tmp-huofeng-module-host'}
+    $leaf=switch ($Source) {
+        'TestLoader' {'tmp-combat-load-host'}
+        'HuofengNativeHost' {'tmp-huofeng-module-host'}
+        default {"tmp-$Source"}
+    }
     $dir=Join-Path $Project ('scripts/'+$leaf)
     [void][IO.Directory]::CreateDirectory($dir)
     foreach($entry in @($Source+'.xfl')+@('DOMDocument.xml','PublishSettings.xml','LIBRARY')) {
@@ -82,5 +118,5 @@ function New-Cf7LibraryTestCopy {
         Replace('<flashDefaultName>1</flashDefaultName>','<flashDefaultName>0</flashDefaultName>').
         Replace('<flashFileName>TestLoader.swf</flashFileName>','<flashFileName>CombatLoadNativeHost.swf</flashFileName>')
     [IO.File]::WriteAllText($path,$data,[Text.UTF8Encoding]::new($false))
-    Set-Cf7NativeTestLibraries -Project $Project -HostPath $dir
+    Set-Cf7NativeTestLibraries -Project $Project -HostPath $dir -ScriptsOutput -IncludeBootClasses:$IncludeBootClasses
 }

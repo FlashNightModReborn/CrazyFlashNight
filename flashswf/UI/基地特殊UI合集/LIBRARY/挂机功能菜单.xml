@@ -317,7 +317,7 @@ on (rollOut) {
 			else
 			{
 				_root.经验值 += 50000;
-				if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
+				if (_root.存档系统 != undefined) _root.存档系统.markDirty();
 				_root.发布消息("通过锻炼获得的" + 训练参数.加成名 + "加成达到上限，锻炼成果转为50000点经验值");
 			}
 		},训练参数.时长);
@@ -399,7 +399,7 @@ on (rollOut) {
 			else
 			{
 				_root.经验值 += 50000;
-				if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
+				if (_root.存档系统 != undefined) _root.存档系统.markDirty();
 				_root.发布消息("通过锻炼获得的" + 训练参数.加成名 + "加成达到上限，锻炼成果转为50000点经验值");
 			}
 		},训练参数.时长);
@@ -481,7 +481,7 @@ on (rollOut) {
 			else
 			{
 				_root.经验值 += 50000;
-				if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
+				if (_root.存档系统 != undefined) _root.存档系统.markDirty();
 				_root.发布消息("通过锻炼获得的" + 训练参数.加成名 + "加成达到上限，锻炼成果转为50000点经验值");
 			}
 		},训练参数.时长);
@@ -563,7 +563,7 @@ on (rollOut) {
 			else
 			{
 				_root.经验值 += 50000;
-				if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
+				if (_root.存档系统 != undefined) _root.存档系统.markDirty();
 				_root.发布消息("通过锻炼获得的" + 训练参数.加成名 + "加成达到上限，锻炼成果转为50000点经验值");
 			}
 		},训练参数.时长);
@@ -645,7 +645,7 @@ on (rollOut) {
 			else
 			{
 				_root.经验值 += 50000;
-				if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
+				if (_root.存档系统 != undefined) _root.存档系统.markDirty();
 				_root.发布消息("通过锻炼获得的" + 训练参数.加成名 + "加成达到上限，锻炼成果转为50000点经验值");
 			}
 		},训练参数.时长);
@@ -728,7 +728,7 @@ on (rollOut) {
 		else
 		{
 				_root.经验值 += 50000;
-				if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
+				if (_root.存档系统 != undefined) _root.存档系统.markDirty();
 		_root.发布消息("通过锻炼获得的" + 训练参数.加成名 + "加成达到上限，锻炼成果转为50000点经验值");
 		}
 		},训练参数.时长);
@@ -812,7 +812,7 @@ on (rollOut) {
 		else
 		{
 				_root.经验值 += 50000;
-				if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
+				if (_root.存档系统 != undefined) _root.存档系统.markDirty();
 		_root.发布消息("通过锻炼获得的" + 训练参数.加成名 + "加成达到上限，锻炼成果转为50000点经验值");
 		}
 		},训练参数.时长);

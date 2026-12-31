@@ -221,7 +221,7 @@ node tools/equipment-tuning/run-unattended.js `
   --shutdown
 ```
 
-目标槽固定默认为 `cf7_agent_equipment_tuning`，必须与显式 seed 不同。runner 永久拒绝 live target 和 `--fresh`；不传 `--candidate-root` 时绑定 `formal_runtime`，传入时绑定唯一 `isolated_candidate`，并在报告中硬核验 `runtimeMode/processPath/coreSha256/buildIdentity/payloadClosure` 与启动前期望完全一致。若已有 Launcher，则在改写任何 shadow/SOL 前读取 `agent_control`，只要 Launcher / Flash 当前指向目标 agent 槽或现有进程身份不能满足本轮选择就 fail-fast。SOL 只按“SharedObject 随机根之后的 `localhost/<完整本地游戏路径>/CRAZYFLASHER7MercenaryEmpire.swf/<slot>.sol`”精确归属，不得用 `resources` basename 或 SWF 名模糊扫描其他安装。通过安全门后才备份目标 shadow/SOL 并重建专用克隆槽；随后必须在调用 `start` 前记录 `/logs` 水位，再按 start→fresh handoff + 水位后真实 title-frame marker（watchdog 拒绝）→exact slot/attempt→single enter→同包 attempt receipt→同 attempt runtime load ack 的顺序，等待 `gameEnteredObserved=true` 且 `gameEnteredAttemptId==expectedAttemptId`，再调用固定 `openEquipmentTuning`，并以同一 `panelInstanceId` 的 `equipment_tuning_panel_bound` + `equipment_tuning_snapshot_confirmed` 为通过门。它在首个权威 snapshot 后停止，不点击业务控件、不发送 preview/commit。离线安全与契约回归入口为 `node tools/equipment-tuning/run-checks.js`。
+目标默认为 `cf7_agent_equipment_tuning`，首次使用必须为空且和显式源槽不同。复跑用 `--slot cf7_agent_equipment_tuning_<新后缀>` 选择空槽。源槽只读，目标已有档案、克隆记录或旧 SOL 时保留现场并换槽。禁止正式槽作目标及 `--fresh`。不传 `--candidate-root` 时绑定 `formal_runtime`，传入时绑定唯一 `isolated_candidate`，并在报告中硬核验 `runtimeMode/processPath/coreSha256/buildIdentity/payloadClosure` 与启动前期望完全一致。若已有 Launcher，先核对活动槽与进程身份。受控准备细节见[装备调制验收](../tools/equipment-tuning/README.md)。随后必须在调用 `start` 前记录 `/logs` 水位，再按 start→fresh handoff + 水位后真实 title-frame marker（watchdog 拒绝）→exact slot/attempt→single enter→同包 attempt receipt→同 attempt runtime load ack 的顺序，等待 `gameEnteredObserved=true` 且 `gameEnteredAttemptId==expectedAttemptId`，再调用固定 `openEquipmentTuning`，并以同一 `panelInstanceId` 的 `equipment_tuning_panel_bound` + `equipment_tuning_snapshot_confirmed` 为通过门。它在首个权威 snapshot 后停止，不点击业务控件、不发送 preview/commit。离线安全与契约回归入口为 `node tools/equipment-tuning/run-checks.js`。
 
 ### 无人值守斗兽标定
 
@@ -254,12 +254,11 @@ node tools/arena-calibration/intake-workbook.js `
 ```powershell
 chcp.com 65001 | Out-Null
 node tools/arena-calibration/run-unattended.js `
-  --slot cf7_agent_arena_calibration `
   --seed-slot crazyflasher7_saves2 `
   --manifest tmp/arena-calibration/batches/<batchId>/case_manifest.json
 ```
 
-`--slot` 缺省为 `cf7_agent_arena_calibration`，也可以显式传入；runner 会在启动前把该专用槽位从 `--seed-slot` 或最新有效 shadow 存档播种，并备份/移除目标槽位残留 SOL，避免复用运行中的旧 SOL。默认拒绝 `crazyflasher7_saves*` 正式槽位与 `--fresh`，除非显式传 `--allow-live-slot` / `--allow-fresh`，这两个开关只用于人工取证，不用于无人值守批跑。
+默认创建唯一的 `cf7_agent_arena_calibration_*` 空槽。省略 `--seed-slot` 时按修改时间从可克隆、完整且非活动的角色中选择源。源档只读，已有目标或旧 SOL 不覆盖。附加到已启动进程时必须显式指定已预制且与源相符的 `--slot`、`--seed-slot`。禁止使用正式目标槽及 `--fresh`。
 
 该脚本会在需要时显式调用 `automation/start.ps1 -EnableLegacyHttpAutomation` 启动 Launcher，通过 HTTP `/task` 的 `agent_control` 选择专用存档；它必须在调用 `agent_control start` 前记录 `/logs` 水位，再观察到 start 后本轮新鲜 handoff 与水位后的真实 `[LaunchFlow] bootstrap_reveal_ready: Flash reveal cleared`，watchdog 不计入，缺失时报 `title_frame_not_observed`。随后才校验 exact slot / attempt 并只调用一次 agent enter。helper 先发正常入口同款 `notifyGameEntered()`，让同一 UiData 包携带 `s:1|ga:<attemptId>`，再 `gotoAndStop("读盘")`（已 loaded 时直接返回）。`readyForArenaCalibration` 必须同时满足安全 snapshot、同 attempt 的 `agent_runtime_status`、Host 的 `gameEnteredObserved=true` 且 `gameEnteredAttemptId` 精确匹配、socket 与 arena status，再调用 `arena_calibration startBatch/status` 跑批次并生成 summary / run-report。遇到游戏崩溃、socket/HTTP 断开、batch timeout、缺行或异常行时，会生成 rerun manifest，并按 `--max-recovery-attempts`（默认 1）自动关闭 Launcher、重启进档、补跑剩余 case；每轮 attempt、最终失败清单和建议都会写入 `run-report.*`。rerun 必须原样保留 roster `parameters/sourceId/hpPermille`、阵型、间距和 timeout，避免重跑改变 `caseHash` 或战斗语义。它不会自动修改战斗代码；如要生成最小 pilot，可显式加 `--generate-pilot --batch-id <id>`。
 
@@ -342,7 +341,6 @@ Gate C–E 的机器侧入口是 `evaluationctl.js freeze-shadow|score-shadow|pa
 $repo = (Resolve-Path .).Path
 $candidate = .\launcher\build.ps1 -ProjectRoot $repo -BuilderId local-dev -SkipPolicy | Select-Object -Last 1
 node tools/arena-calibration/run-unattended.js `
-  --slot cf7_agent_arena_calibration `
   --seed-slot crazyflasher7_saves2 `
   --manifest tmp/arena-calibration/batches/<batchId>/case_manifest.json `
   --candidate-root $candidate.candidateRoot `

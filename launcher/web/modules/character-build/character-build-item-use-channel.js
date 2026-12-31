@@ -24,6 +24,7 @@
     function resultMessage(response, receipt, pending, details) {
         response = response || {};
         receipt = receipt || {};
+        if (pending && pending.recovered) return '上次暂存操作已确认，正在刷新背包和领取记录。';
         pending = pending || {};
         var candidate = pending.candidate || {};
         var itemName = String(candidate.name || '').trim();
@@ -176,6 +177,16 @@
         };
         controller._itemUseSettled = function(response, committed, pending) {
             var self = this;
+            if (pending && pending.recovered) {
+                this._candidateCache = null;
+                this._refreshChoiceRewards();
+                this._session.refreshSnapshot(function(snapshot, accepted) {
+                    if (accepted && self._view) self._applySnapshot(snapshot.payload, false);
+                });
+                if (this._ports.toast) this._ports.toast(committed ? resultMessage(null, null, pending)
+                    : '上次暂存操作未保存，可重新操作。');
+                return;
+            }
             if (!committed) {
                 this._itemUseResumeSelection = null;
                 // A definitive rejection may have compensated a full-save candidate,

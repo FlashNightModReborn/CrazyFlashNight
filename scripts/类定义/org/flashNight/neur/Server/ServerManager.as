@@ -438,6 +438,7 @@ class org.flashNight.neur.Server.ServerManager {
         if (gameFrameAdvanced) gameFrame++;
         if (_capturePauseAckPending) publishCapturePauseAck();
         eventBus.publish("frameUpdate", currentFrame);
+        org.flashNight.neur.Server.SaveManager.pump();
         hasSentThisFrame = false;
     }
 
@@ -1341,19 +1342,6 @@ class org.flashNight.neur.Server.ServerManager {
             }
             return;
         }
-        if (response.task == "save_push") {
-            org.flashNight.neur.Server.SaveManager.getInstance().receiveSavePush(response);
-            return;
-        }
-
-        // C2-β: BootstrapPanel 修复卡片走完后 launcher push task=repair_resolved.
-        // 载荷: {success, forced?, slot, cleanedSnapshot?}. SaveManager 落地清洁 snapshot
-        // (或 forced 路径用原坏档) + 清 _repairPending → asLoader 帧循环放行 sendReady.
-        if (response.task == "repair_resolved") {
-            org.flashNight.neur.Server.SaveManager.getInstance().applyRepairResolved(response);
-            return;
-        }
-
         // native_dialogue wire v2 能力推送（每连接代重发）：
         // {task:"dialogue_caps", modes:["snapshot","book"]}；
         // 闩的 socket generation 作用域与清闩收口由服务侧管理。
@@ -1433,6 +1421,12 @@ class org.flashNight.neur.Server.ServerManager {
     private function handleConsoleCommand(command:String,qualificationSlot:String):Void {
         if (_root.__characterExitSeal != null) return;
         command = unescape(command);
+        var save:org.flashNight.neur.Server.SaveManager = org.flashNight.neur.Server.SaveManager.getInstance();
+        if (save.hasProtectedCommit() || save.hasRewardCommitPending()) {
+            sendSocketMessage(jsonParser.stringify({task:"console_result",success:false,
+                command:command,result:"save_pending"}));
+            return;
+        }
         if (qualificationSlot!=undefined && qualificationSlot!=""
             && !org.flashNight.neur.Server.QualificationConsoleScope.allows(qualificationSlot,command,
                 String(_root.savePath),String(_root._saveExt.bookRun.originSlot))) {
@@ -1441,6 +1435,7 @@ class org.flashNight.neur.Server.ServerManager {
         }
         trace("[Console] Executing: " + command);
 
+        var succeeded:Boolean = false;
         var result:String = "";
 
         if (_root.cheatCode != undefined) {
@@ -1461,12 +1456,16 @@ class org.flashNight.neur.Server.ServerManager {
                 }
             };
 
-            _root.cheatCode(command);
-
-            _root.最上层发布文字提示 = origTip;
-            _root.发布消息 = origMsg;
-
-            result = (output.length > 0) ? output.join("\n") : "OK";
+            try {
+                succeeded = _root.cheatCode(command) !== false;
+                result = output.length > 0 ? output.join("\n") : (succeeded ? "OK" : "command_rejected");
+            } catch (commandError) {
+                succeeded = false;
+                result = "command_ambiguous";
+            } finally {
+                _root.最上层发布文字提示 = origTip;
+                _root.发布消息 = origMsg;
+            }
         } else {
             result = "cheatCode not available";
         }
@@ -1475,7 +1474,7 @@ class org.flashNight.neur.Server.ServerManager {
 
         var responseObj:Object = new Object();
         responseObj.task = "console_result";
-        responseObj.success = true;
+        responseObj.success = succeeded;
         responseObj.command = command;
         responseObj.result = result;
 
@@ -1503,12 +1502,23 @@ class org.flashNight.neur.Server.ServerManager {
             trace("[GameCmd] Rejected malformed jukeboxPlay command");
             return;
         }
-        // 真正未决的奖励候选禁止竞争写入。暂停只挡游戏帧，还需挡 Host 命令入口。
-        // 恢复命令始终重交原候选；摘要/页/冷却读取不会参与资产事务。
-        if (org.flashNight.neur.Server.SaveManager.getInstance().hasRewardCommitPending()
-                && action != "lootQuery" && action.indexOf("itemUseStash") != 0
+        // 有未决领域提交时阻止竞争写。面板暂停租约独立于本轮存档暂停。
+        var save:org.flashNight.neur.Server.SaveManager = org.flashNight.neur.Server.SaveManager.getInstance();
+        if ((save.hasRewardCommitPending() || save.hasProtectedCommit())
+                // safeExit refuses the request explicitly while a protected write is pending.
+                && action != "safeExit" && action != "lootQuery" && action != "shopBulkQuery" && action != "shopPanelClose"
+                // Host 已登记交易。交给 admitShop 在首写前答复，静默丢弃会使原笔无法对账。
+                && action != "shopClaim" && action != "shopClaimBatch" && action != "shopCheckout" && action != "shopCheckoutCommit"
+                && action != "itemUseQuery" && action != "itemUseStashQuery" && action != "itemUseStashResume"
+                && action != "itemUseStashPage" && action != "itemUseStashChoices" && action != "itemUseStashTooltip"
+                && action != "garagePurchaseQuery" && action != "plasticSurgeryQuery"
+                && !(action == "gymQuery" && params.recoverProjection !== true)
                 && action != "openInventoryWorkbench" && action != "inventorySnapshot" && action != "inventoryTooltip"
-                && action != "characterBuildSnapshot" && action != "webPanelUnpause"
+                && action != "characterBuildSnapshot" && action != "webPanelPause" && action != "webPanelUnpause"
+                // The original fade waits at frame 5 for this correlated receipt.
+                // Navigation commands remain blocked until the transfer ends.
+                && action != "sceneTransitionPresented" && action != "cf6CheckpointReceipt"
+                && action != "bookshelfQuery"
                 && action != "bookComicPrepared" && action != "bookComicFinish"
                 && action != "ragChatUnavailable"
                 // 只读可用性通知，不参与奖励事务，奖励未决时也不能丢。
@@ -1519,12 +1529,12 @@ class org.flashNight.neur.Server.ServerManager {
                 // 不写库存/奖励账本；奖励候选未决时也不能丢，否则结算会读不到已生效的增量。
                 && action != "taskRewardOverrideChanged"
                 && action != "itemUseInboxSnapshot" && action != "itemUseCooldownSnapshot"
-                && !(action == "agentHarnessCmd" && params != undefined && params.sub == "world_snapshot")) {
+                && !(action == "agentHarnessCmd" && params != undefined && (params.sub == "world_snapshot" || params.sub == "flush_save"))) {
             if (action == "togglePause") {
                 reportPauseDiagnostic(action,"reward_pending",false,_root.暂停 === true);
-                _root.最上层发布文字提示(_root.获得翻译("正在确认奖励保存，请稍候"));
+                _root.最上层发布文字提示(_root.获得翻译("正在确认存档，请稍候"));
             }
-            trace("[GameCmd] reward candidate pending: " + action);
+            trace("[GameCmd] save confirmation pending: " + action);
             return;
         }
         var handler:Function = _root.gameCommands[action];
@@ -1680,6 +1690,7 @@ class org.flashNight.neur.Server.ServerManager {
         retirePassiveInput();
         trace("XMLSocket connection closed");
         isSocketConnected = false;
+        org.flashNight.neur.Server.SaveManager.disconnected();
         org.flashNight.arki.component.Effect.HitNumberBatchProcessor.setHostEnabled(false);
         org.flashNight.arki.component.Effect.HitNumberBatchProcessor.setHealHostEnabled(false);
         org.flashNight.arki.render.WeatherParticleRenderer.setNativeEnabled(false);
@@ -1978,7 +1989,7 @@ class org.flashNight.neur.Server.ServerManager {
      */
     public function sendTaskWithCallback(taskType:String, payload:Object, extra:Object,
                                           callback:Function, callbackTimeoutMs:Number,
-                                          trustedArchiveShadow:Boolean):Void {
+                                          archiveCommit:Boolean):Void {
         var callId:Number = _callIdCounter++;
         var message:Object = new Object();
         message.task = taskType;
@@ -1988,8 +1999,8 @@ class org.flashNight.neur.Server.ServerManager {
             message.extra = extra;
         }
 
-        var messageString:String = trustedArchiveShadow === true
-            ? org.flashNight.neur.Server.ArchiveShadowWire.stringify(jsonParser, message)
+        var messageString:String = archiveCommit === true
+            ? org.flashNight.neur.Server.ArchiveCommitWire.stringify(jsonParser, message)
             : jsonParser.stringify(message);
         if (messageString == null) {
             callback({success: false, error: "stringify failed"});

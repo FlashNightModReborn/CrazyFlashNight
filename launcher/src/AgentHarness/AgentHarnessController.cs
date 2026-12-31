@@ -174,7 +174,8 @@ namespace CF7Launcher.AgentHarness
             return tcs.Task;
         }
 
-        internal async Task<JObject> SendAs2CommandAsync(JObject payload, int timeoutMs = 8000, CancellationToken ct = default)
+        internal async Task<JObject> SendAs2CommandAsync(JObject payload, int timeoutMs = 8000,
+            CancellationToken ct = default, int? expectedGeneration = null)
         {
             if (_disposed)
                 return new JObject { ["ok"] = false, ["error"] = "controller_disposed" };
@@ -192,7 +193,10 @@ namespace CF7Launcher.AgentHarness
 
             TaskCompletionSource<JObject> waiter = _events.RegisterAs2Waiter(reqId);
             string wire = envelope.ToString(Newtonsoft.Json.Formatting.None) + "\0";
-            if (!_socketServer.TrySend(wire))
+            bool sent = expectedGeneration.HasValue
+                ? _socketServer.TrySendIfGen(wire, expectedGeneration.Value)
+                : _socketServer.TrySend(wire);
+            if (!sent)
             {
                 _events.RemoveAs2Waiter(reqId);
                 return new JObject { ["ok"] = false, ["error"] = "xmlsocket_send_failed", ["requestId"] = reqId };
@@ -359,7 +363,10 @@ namespace CF7Launcher.AgentHarness
                     return await HandleSaveAndExitAsync(@params, ct).ConfigureAwait(false);
 
                 case "session.shutdown":
-                    return await HandleShutdownAsync(@params, ct).ConfigureAwait(false);
+                    return await HandleSaveAndExitAsync(new JObject
+                    {
+                        ["flushSave"] = false, ["closePanelsFirst"] = false
+                    }, ct).ConfigureAwait(false);
 
                 case "panel.open":
                     return (await _panelOpener.OpenAsync(@params, ct).ConfigureAwait(false), null);
@@ -437,6 +444,8 @@ namespace CF7Launcher.AgentHarness
             return null;
         }
 
+        internal Func<int, string, string, string, long, string, bool> IsCurrentManualCommit { get; set; }
+        internal Func<string, string, bool> IsActiveBookRun { get; set; }
         internal Func<JObject> ObservePause { get; set; }
         internal Action RequestPause { get; set; }
         internal Func<bool, byte[], WorldCompositorController.LutLabGrabResult> GrabWorldFrame { get; set; }
@@ -687,17 +696,17 @@ namespace CF7Launcher.AgentHarness
 
         // Read-only proof for scoped test actions. Never used for slot binding or saving.
         // AS2 checks the live book's origin against its binding before answering world_snapshot.
-        internal static bool HasBookDialogueProof(string root, string bound, string current,
+        internal static bool HasBookDialogueProof(Func<string, string, bool> activeRun, string bound, string current,
             string sessionEpoch, JObject reply)
-            => HasActiveBookProof(root, bound, current, sessionEpoch, reply)
+            => HasActiveBookProof(activeRun, bound, current, sessionEpoch, reply)
                 && reply["data"]["dialogue"] is JObject dialogue
                 && JToken.DeepEquals(dialogue["active"], new JValue(true));
 
-        private static bool HasActiveBookProof(string root, string bound, string current,
+        private static bool HasActiveBookProof(Func<string, string, bool> activeRun, string bound, string current,
             string sessionEpoch, JObject reply)
         {
             if (!AgentHarnessPolicy.IsValidAgentSlot(bound) || bound.EndsWith('\n')
-                || string.IsNullOrEmpty(current) || !Regex.IsMatch(current, @"\Abookrun_[0-9a-f]{24}\z")
+                || !CF7Launcher.Save.SaveSlotKey.IsRunSlot(current)
                 || string.IsNullOrEmpty(sessionEpoch)
                 || reply?["ok"]?.Type != JTokenType.Boolean || !(bool)reply["ok"]
                 || !JToken.DeepEquals(reply["sessionEpoch"], new JValue(sessionEpoch))
@@ -705,23 +714,7 @@ namespace CF7Launcher.AgentHarness
                 || reply["data"] is not JObject world
                 || !JToken.DeepEquals(world["slot"], new JValue(current))) return false;
 
-            // Check the current durable run too. Never trust a caller-supplied origin or file path.
-            try
-            {
-                string path = Path.Combine(root, "saves", current + ".json");
-                using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
-                using var reader = new StreamReader(stream);
-                var doc = JObject.Parse(reader.ReadToEnd(), new JsonLoadSettings {
-                    DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
-                return doc["ext"] is JObject ext && ext["bookRun"] is JObject run
-                    && JToken.DeepEquals(run["originSlot"], new JValue(bound))
-                    && JToken.DeepEquals(run["slot"], new JValue(current))
-                    && JToken.DeepEquals(run["outcome"], new JValue("active"));
-            }
-            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is Newtonsoft.Json.JsonException)
-            {
-                return false;
-            }
+            return activeRun?.Invoke(bound, current) == true;
         }
 
         // Optional preparation only. The caller cannot supply an expression, a command,
@@ -775,7 +768,7 @@ namespace CF7Launcher.AgentHarness
             var live = await SendAs2CommandAsync(new JObject {
                 ["sub"] = "world_snapshot", ["includePlayer"] = false
             }, 3000, ct).ConfigureAwait(false);
-            if (!HasActiveBookProof(_policy.ProjectRoot, bound, slot, _policy.SessionEpoch, live)) return refused;
+            if (!HasActiveBookProof(IsActiveBookRun, bound, slot, _policy.SessionEpoch, live)) return refused;
             var world = (JObject)live["data"];
             string command = PreparationCommand(action, request, world);
             if (command == null || ct.IsCancellationRequested || _disposed || _boundAs2Slot != bound
@@ -854,7 +847,7 @@ namespace CF7Launcher.AgentHarness
                         var live = await SendAs2CommandAsync(new JObject {
                             ["sub"] = "world_snapshot", ["includePlayer"] = false
                         }, 4000, ct).ConfigureAwait(false);
-                        if (!HasBookDialogueProof(_policy.ProjectRoot, bound, slot, _policy.SessionEpoch, live))
+                        if (!HasBookDialogueProof(IsActiveBookRun, bound, slot, _policy.SessionEpoch, live))
                             return new JObject { ["ok"] = false, ["error"] = "book_dialogue_unverified" };
                         provedBook = slot;
                     }
@@ -1034,10 +1027,41 @@ namespace CF7Launcher.AgentHarness
             return EnterSlotInternalAsync(slot, fresh, timeoutMs, ct);
         }
 
+        // This is a manual checkpoint. SaveManager uses the commit id as its operation id.
+        // The waiter already correlates requestId. Recheck the live archive on the UI thread
+        // immediately before preparing shutdown, also after a slow or delayed response.
+        internal static bool ConfirmsSave(JObject reply, string epoch, string slot, int generation,
+            Func<int, string, string, string, long, string, bool> current)
+        {
+            if (current == null || generation <= 0 || string.IsNullOrEmpty(epoch)
+                || !AgentHarnessPolicy.IsValidAgentSlot(slot)
+                || reply?["ok"] is not JValue { Value: true }
+                || reply["sub"] is not JValue { Value: "flush_save" }
+                || reply["sessionEpoch"] is not JValue { Value: string session } || session != epoch
+                || reply["data"] is not JObject data
+                || data["slot"] is not JValue { Value: string owner } || owner != slot
+                || data["status"] is not JValue { Value: "confirmed" }
+                || data["covered"] is not JValue { Value: true }
+                || data["phase"] is not JValue { Value: "idle" }
+                || data["dirty"] is not JValue { Value: false }
+                || data["pendingRequest"] is not JValue { Value: false }
+                || data["commitId"] is not JValue { Value: string commit } || string.IsNullOrWhiteSpace(commit)
+                || data.Property("operationId") != null && !JToken.DeepEquals(data["operationId"], data["commitId"])
+                || data["saveId"] is not JValue { Value: string id } || !Regex.IsMatch(id, @"\A[0-9a-f]{32}\z")
+                || data["digest"] is not JValue { Value: string digest } || !Regex.IsMatch(digest, @"\A[0-9A-F]{64}\z")
+                || data["rev"]?.Type != JTokenType.Integer || data["receiptRev"]?.Type != JTokenType.Integer
+                || !JToken.DeepEquals(data["rev"], data["receiptRev"])
+                || !long.TryParse(data["rev"].ToString(), out long rev) || rev is <= 0 or > 9007199254740991L)
+                return false;
+            return current(generation, slot, commit, id, rev, digest);
+        }
+
         private async Task<(JObject Result, Action OnResponseWritten)> HandleSaveAndExitAsync(
             JObject @params,
             CancellationToken ct)
         {
+            if (@params?.Property("flushSave") != null && @params["flushSave"].Type != JTokenType.Boolean)
+                return (new JObject { ["ok"] = false, ["error"] = "invalid_flush_save" }, null);
             bool flushSave = @params?.Value<bool?>("flushSave") ?? true;
             bool closePanelsFirst = @params?.Value<bool?>("closePanelsFirst") ?? true;
             int timeoutMs = @params?.Value<int?>("timeoutMs") ?? 12000;
@@ -1052,57 +1076,44 @@ namespace CF7Launcher.AgentHarness
             JObject status = ReadLaunchStatusSnapshot();
             string currentSlot = status["saveRuntime"]?["savePath"]?.Value<string>()
                 ?? status["save"]?["slot"]?.Value<string>();
-            bool runtimeLoaded = status["saveRuntime"]?["loaded"]?.Value<bool?>() == true;
-
             JObject flushResp = null;
-            bool shadowConfirmed = false;
-            if (flushSave && runtimeLoaded && _socketServer != null && _socketServer.IsClientReady)
+            JObject Failure(string error) => new JObject
             {
-                if (!AgentHarnessPolicy.IsValidAgentSlot(currentSlot))
-                {
-                    return (new JObject
-                    {
-                        ["ok"] = false,
-                        ["error"] = "unsafe_slot_refused_save_and_exit",
-                        ["slot"] = currentSlot ?? ""
-                    }, null);
-                }
+                ["ok"] = false, ["error"] = error, ["slot"] = currentSlot ?? "",
+                ["flush"] = flushResp, ["commitConfirmed"] = false
+            };
 
-                long saveEvSeq = _events.CurrentEventSeq;
+            int generation = 0;
+            if (flushSave)
+            {
+                if (status["saveRuntime"]?["loaded"]?.Value<bool?>() != true)
+                    return (Failure("runtime_not_loaded"), null);
+                if (!AgentHarnessPolicy.IsValidAgentSlot(currentSlot))
+                    return (Failure("unsafe_slot_refused_save_and_exit"), null);
+                if (IsCurrentManualCommit == null || !_socketServer.TryGetReadyGeneration(out generation))
+                    return (Failure("archive_not_ready"), null);
+
                 JObject bindErr = await EnsureBoundForCurrentSlotAsync(ct).ConfigureAwait(false);
-                if (bindErr == null)
-                {
-                    flushResp = await SendAs2CommandAsync(new JObject { ["sub"] = "flush_save" }, Math.Min(timeoutMs, 7000), ct)
-                        .ConfigureAwait(false);
-                    if (flushResp.Value<bool?>("ok") == true)
-                    {
-                        var shadowWait = await _events.WaitForAsync(
-                            saveEvSeq,
-                            ev => ev.Kind == "archive_shadow_saved"
-                                && string.Equals(ev.Data?["slot"]?.Value<string>(), currentSlot, StringComparison.Ordinal),
-                            4000,
-                            ct).ConfigureAwait(false);
-                        shadowConfirmed = shadowWait.Matched;
-                    }
-                }
-                else
+                if (bindErr != null || _boundAs2Slot != currentSlot)
                 {
                     flushResp = bindErr;
+                    return (Failure("as2_bind_failed"), null);
                 }
+                flushResp = await SendAs2CommandAsync(new JObject { ["sub"] = "flush_save" }, timeoutMs, ct, generation)
+                    .ConfigureAwait(false);
+                if (flushResp?["ok"] is not JValue { Value: true })
+                    return (Failure("save_not_confirmed"), null);
             }
 
             string actionId = "ah_exit_" + Interlocked.Increment(ref _fenceLockCounter);
-            bool prepared = await RunOnUiAsync(() => _form.TryPrepareAgentRuntimeExit(actionId), ct).ConfigureAwait(false);
-            if (!prepared)
+            string failure = await RunOnUiAsync(() =>
             {
-                return (new JObject
-                {
-                    ["ok"] = false,
-                    ["error"] = "shutdown_fence_blocked",
-                    ["slot"] = currentSlot ?? "",
-                    ["flush"] = flushResp
-                }, null);
-            }
+                if (flushSave && (_boundAs2Slot != currentSlot
+                    || !ConfirmsSave(flushResp, _policy.SessionEpoch, currentSlot, generation, IsCurrentManualCommit)))
+                    return "save_proof_mismatch";
+                return _form.TryPrepareAgentRuntimeExit(actionId) ? null : "shutdown_fence_blocked";
+            }, ct).ConfigureAwait(false);
+            if (failure != null) return (Failure(failure), null);
 
             var result = new JObject
             {
@@ -1110,35 +1121,9 @@ namespace CF7Launcher.AgentHarness
                 ["actionId"] = actionId,
                 ["slot"] = currentSlot ?? "",
                 ["flush"] = flushResp,
-                ["shadowConfirmed"] = shadowConfirmed
+                ["commitConfirmed"] = flushSave
             };
             return (result, () => _form.CompleteAgentRuntimeExit(actionId));
-        }
-
-        private async Task<(JObject Result, Action OnResponseWritten)> HandleShutdownAsync(
-            JObject @params,
-            CancellationToken ct)
-        {
-            string actionId = "ah_quit_" + Interlocked.Increment(ref _fenceLockCounter);
-            bool prepared = await RunOnUiAsync(() => _form.TryPrepareAgentRuntimeExit(actionId), ct).ConfigureAwait(false);
-            var result = new JObject
-            {
-                ["ok"] = true,
-                ["actionId"] = actionId,
-                ["prepared"] = prepared
-            };
-            Action onWritten = prepared
-                ? (Action)(() => _form.CompleteAgentRuntimeExit(actionId))
-                : (Action)(() =>
-                {
-                    try
-                    {
-                        if (!_form.IsDisposed && _form.IsHandleCreated)
-                            _form.BeginInvoke(new Action(() => _form.ForceExit()));
-                    }
-                    catch { }
-                });
-            return (result, onWritten);
         }
 
         private async Task<JObject> HandleEventsWaitForAsync(JObject @params, CancellationToken ct)

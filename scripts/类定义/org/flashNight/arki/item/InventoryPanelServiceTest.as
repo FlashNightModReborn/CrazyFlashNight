@@ -16,6 +16,19 @@ class org.flashNight.arki.item.InventoryPanelServiceTest {
         _failed = 0;
         trace("=== InventoryPanelServiceTest start ===");
 
+        var admission:Object = org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
+        try {
+            runInventoryCases();
+        } finally {
+            org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(admission);
+        }
+
+        trace("InventoryPanelServiceTest Tests Passed: " + _passed);
+        trace("InventoryPanelServiceTest Tests Failed: " + _failed);
+        trace("=== InventoryPanelServiceTest end ===");
+    }
+
+    private static function runInventoryCases():Void {
         testWorkbenchPanelRequest();
         testRangeSnapshot();
         testStableReadLeaseAndMutationVersion();
@@ -52,10 +65,6 @@ class org.flashNight.arki.item.InventoryPanelServiceTest {
         testSortEventReentrancy();
         testWindowPerformanceMatrix();
         testFullWarehouseSortPerformance();
-
-        trace("InventoryPanelServiceTest Tests Passed: " + _passed);
-        trace("InventoryPanelServiceTest Tests Failed: " + _failed);
-        trace("=== InventoryPanelServiceTest end ===");
     }
 
     private static function resetInventories():Void {
@@ -2419,8 +2428,20 @@ class org.flashNight.arki.item.InventoryPanelServiceTest {
 
         response = snapshot(10, 10);
         source = refFrom(response, 0, 0);
+        // Even an otherwise valid confirmation must stop before touching the item.
+        var manager:Object = org.flashNight.neur.Server.SaveManager;
+        var original:Object = manager._settingsBootstrap;
+        try {
+            manager._settingsBootstrap = {writeAdmission:"blocked_by_operation"};
+            var blocked:Object = InventoryPanelService.execute("discard", {v:1, source:source});
+            assertTrue(!blocked.success && blocked.error == "busy" && !_root.存档系统.dirtyMark
+                && _root.物品栏.背包.getItem("0") === stack && stack.value == 3 && snapshot(10,10).success,
+                "禁止写入时保留原槽与数量，读取正常且不残留 busy");
+        } finally {
+            manager._settingsBootstrap = original;
+        }
         var result:Object = InventoryPanelService.execute("discard", {v: 1, source: source});
-        assertTrue(result.success && _root.物品栏.背包.getItem("0") == null && result.snapshots[0].slots[0].occupied == false,
+        assertTrue(result.success && _root.存档系统.dirtyMark && _root.物品栏.背包.getItem("0") == null && result.snapshots[0].slots[0].occupied == false,
             "discard 删除整槽、标脏并在同一回包刷新背包");
     }
 

@@ -11,6 +11,9 @@ const {
   verifyRuntimeIdentity,
 } = require("../lib/runtime-process-identity");
 const opener = require("./run-unattended");
+const {
+  parseSnapshot, parseArchiveReceipt, isImportedSeed, isCommit, sameCommit, slotsRoot, verifyCloneOrigin,
+} = require("../cf7-agent/lib/harness-save-files");
 const origin = require("./preview-origin");
 const previewGate = require("./verify-journey");
 
@@ -184,13 +187,13 @@ function readCloneSnapshot(targetPath, allowMissing, phase) {
     before = fs.lstatSync(targetPath, { bigint: true });
   } catch (error) {
     if (allowMissing && error && error.code === "ENOENT") return null;
-    fail("clone_shadow_missing", phase, "clone shadow is missing: " + targetPath);
+    fail("clone_json_missing", phase, "clone JSON is missing: " + targetPath);
   }
   if (!before.isFile() || before.isSymbolicLink()) {
     fail(
-      "clone_shadow_not_regular",
+      "clone_json_not_regular",
       phase,
-      "clone shadow must remain a regular non-reparse file"
+      "clone JSON must remain a regular non-reparse file"
     );
   }
   let realPath;
@@ -198,10 +201,10 @@ function readCloneSnapshot(targetPath, allowMissing, phase) {
     realPath = fs.realpathSync.native(targetPath);
   } catch (error) {
     if (allowMissing && error && error.code === "ENOENT") return null;
-    fail("clone_shadow_realpath_failed", phase, error.message);
+    fail("clone_json_realpath_failed", phase, error.message);
   }
   if (!samePath(realPath, targetPath)) {
-    fail("clone_shadow_realpath_mismatch", phase, "clone real path is not exact");
+    fail("clone_json_realpath_mismatch", phase, "clone real path is not exact");
   }
   let raw;
   let opened;
@@ -214,14 +217,14 @@ function readCloneSnapshot(targetPath, allowMissing, phase) {
     if (!opened.isFile()
         || before.dev !== opened.dev || before.ino !== opened.ino
         || before.size !== opened.size || before.mtimeNs !== opened.mtimeNs) {
-      fail("clone_shadow_changed_before_open", phase, "clone identity changed before open");
+      fail("clone_json_changed_before_open", phase, "clone identity changed before open");
     }
     raw = fs.readFileSync(handle);
     afterHandle = fs.fstatSync(handle, { bigint: true });
   } catch (error) {
     if (error && error.code && error.phase) throw error;
     if (allowMissing && error && error.code === "ENOENT") return null;
-    fail("clone_shadow_read_failed", phase, error.message);
+    fail("clone_json_read_failed", phase, error.message);
   } finally {
     if (handle !== null) fs.closeSync(handle);
   }
@@ -231,7 +234,7 @@ function readCloneSnapshot(targetPath, allowMissing, phase) {
     afterRealPath = fs.realpathSync.native(targetPath);
   } catch (error) {
     if (allowMissing && error && error.code === "ENOENT") return null;
-    fail("clone_shadow_post_read_failed", phase, error.message);
+    fail("clone_json_post_read_failed", phase, error.message);
   }
   if (!after.isFile() || after.isSymbolicLink()
       || !samePath(afterRealPath, targetPath)
@@ -240,7 +243,7 @@ function readCloneSnapshot(targetPath, allowMissing, phase) {
       || afterHandle.dev !== after.dev || afterHandle.ino !== after.ino
       || afterHandle.size !== after.size || afterHandle.mtimeNs !== after.mtimeNs
       || BigInt(raw.length) !== after.size) {
-    fail("clone_shadow_changed_during_read", phase, "clone changed during its bound read");
+    fail("clone_json_changed_during_read", phase, "clone changed during its bound read");
   }
   return { raw, stat: after, realPath: afterRealPath };
 }
@@ -251,10 +254,30 @@ function readCloneBytes(targetPath, allowMissing, phase) {
 }
 
 function validateClonePreparationContract(report) {
+  const contract = validateCloneTimeline(report);
+  const { prep, baseline } = contract;
+  const proof = baseline.startupArchiveReceipt;
+  if (prep.semanticContract !== "startup_normalization.v2"
+      || baseline.changedFromSeed !== true
+      || !isCommit(baseline.binding, report.slot)
+      || (isImportedSeed(baseline.binding, report.slot)
+        ? proof !== null : !sameCommit(proof, baseline.binding))) {
+    fail("clone_preparation_invalid", "clone_baseline", "the opener lacks a current JSON binding");
+  }
+  return contract;
+}
+
+// Shared ordering and file-identity checks. The frozen August artifact verifier
+// has its own historical proof format; live code always requires the JSON gate.
+function validateCloneTimeline(report) {
+  const slot = report && report.slot;
+  if (typeof slot !== "string" || !/^cf7_agent_equipment_tuning(?:_[\w-]{1,46})?$/.test(slot)
+      || typeof report.seedSlot !== "string" || report.seedSlot.toLowerCase() === slot.toLowerCase()) {
+    fail("clone_slot_mismatch", "clone_baseline", "expected a dedicated equipment tuning clone");
+  }
   const prep = report && report.savePreparation;
   const baseline = prep && prep.gateBaseline;
-  const expectedRelative = "saves/" + SLOT + ".json";
-  const expectedTargetPath = path.resolve(root, expectedRelative);
+  const expectedRelative = "saves/" + slot + ".json";
   const timeline = Array.isArray(report && report.timeline) ? report.timeline : [];
   const snapshotPhases = timeline.filter((entry) => isObject(entry)
     && entry.phase === "snapshot_gate_reached");
@@ -301,13 +324,9 @@ function validateClonePreparationContract(report) {
     && Number.isInteger(archiveEvidenceFloorLine)
     && Number.isInteger(baselineSnapshotLine)
     && archive.lineNumber > archiveEvidenceFloorLine
-    && archive.lineNumber <= baselineSnapshotLine
-    && Number.isSafeInteger(archive.archiveChars)
-    && archive.archiveChars === baseline.textChars
-    && bounded(archive.targetPath, 2048)
-    && samePath(archive.targetPath, expectedTargetPath));
+    && isObject(postCapture) && archive.lineNumber <= postCapture.total);
   if (!isObject(prep)
-      || prep.targetSlot !== SLOT
+      || prep.targetSlot !== slot
       || prep.seedSlot !== report.seedSlot
       || prep.wroteSeed !== true
       || String(prep.targetJson || "").replace(/\\/g, "/") !== expectedRelative
@@ -315,7 +334,6 @@ function validateClonePreparationContract(report) {
       || !HASH.test(prep.seededTargetSha256 || "")
       || !HASH.test(prep.targetSha256 || "")
       || prep.targetSha256 !== prep.seededTargetSha256
-      || prep.semanticContract !== "startup_normalization.v1"
       || !HASH.test(prep.semanticSha256 || "")
       || !isObject(baseline)
       || !HASH.test(baseline.sha256 || "")
@@ -370,7 +388,7 @@ function validateClonePreparationContract(report) {
       || !bounded(baselineSnapshot.sourceKey, 1024)
       || !STATE_REF.test(baselineSnapshot.stateRef || "")
       || !Number.isInteger(baselineSnapshot.lineNumber)
-      || !archiveValid || (changedFromSeed && !isObject(archive))
+      || !archiveValid
       || baseline.changedFromSeed !== changedFromSeed
       || baselinePhase.at !== baseline.capturedAt
       || baselinePhase.sha256 !== baseline.sha256
@@ -412,24 +430,11 @@ function assertCloneSemanticContract(data, preparation, phase) {
 }
 
 function validateCloneTarget(report, anchor) {
-  if (!isObject(report) || report.slot !== SLOT || report.seedSlot === SLOT) {
-    fail(
-      "clone_slot_mismatch",
-      "clone_baseline",
-      "the commit gate only accepts the opener-owned " + SLOT + " clone"
-    );
-  }
   const contract = validateClonePreparationContract(report);
   const prep = contract.prep;
   const baseline = contract.baseline;
-  const expectedRelative = contract.expectedRelative;
-  const targetPath = path.resolve(root, prep.targetJson);
-  const savesRoot = path.resolve(root, "saves");
-  if (!samePath(path.dirname(targetPath), savesRoot)
-      || path.basename(targetPath).toLowerCase() !== (SLOT + ".json").toLowerCase()) {
-    fail("clone_path_escape", "clone_baseline", "clone path escaped the saves directory");
-  }
-  opener.assertCanonicalDirectoryChain(root, savesRoot, "clone_baseline");
+  const targetPath = opener.cloneBaselineTarget(root, prep);
+  const expectedRelative = path.relative(root, targetPath).replace(/\\/g, "/");
   const fileSnapshot = readCloneSnapshot(targetPath, false, "clone_baseline");
   const raw = fileSnapshot.raw;
   const actualHash = sha256(raw);
@@ -468,9 +473,14 @@ function validateCloneTarget(report, anchor) {
   }
   let data;
   try {
-    data = JSON.parse(raw.toString("utf8"));
+    const bound = verifyCloneOrigin(root, report.slot, prep.seededTargetSha256.toUpperCase());
+    if (!bound.bytes.equals(raw)) throw new Error("the imported clone changed during baseline capture");
+    data = bound.data;
   } catch (error) {
     fail("clone_json_invalid", "clone_baseline", error.message);
+  }
+  if (!sameCommit(data._store, baseline.binding)) {
+    fail("clone_json_binding_changed", "clone_baseline", "the clone no longer has the signed binding");
   }
   if (!isObject(data) || !isObject(data.inventory) || !data.inventory["背包"]) {
     fail("clone_schema_invalid", "clone_baseline", "clone lacks inventory.背包");
@@ -558,8 +568,8 @@ function validateGateLogHistory(report, anchor, baseline, snapshot) {
   const expectedArchive = gateBaseline.startupArchiveReceipt;
   if (expectedArchive) {
     const record = records.find((entry) => entry.lineNumber === expectedArchive.lineNumber);
-    const parsed = opener.parseStartupArchiveReceipt(record, SLOT, baseline.path);
-    if (!parsed || parsed.archiveChars !== expectedArchive.archiveChars) {
+    const parsed = parseArchiveReceipt(record, baseline.data._store.slot);
+    if (!sameCommit(parsed, expectedArchive)) {
       fail(
         "startup_archive_receipt_mismatch",
         "interaction_watermark",
@@ -1403,28 +1413,29 @@ function sourceItem(data, source) {
 }
 
 function verifyPersistedClone(baseline, currentRaw, source, archiveEvidence, processExited) {
-  if (!archiveEvidence) return incomplete("archive_shadow_receipt_missing");
+  if (!archiveEvidence) return incomplete("archive_commit_missing");
   if (processExited !== true) return incomplete("old_launcher_not_exited");
+  const rawBuffer = Buffer.isBuffer(currentRaw) ? currentRaw : Buffer.from(String(currentRaw));
+  const prior = baseline.data._store;
   let current;
-  const currentText = Buffer.isBuffer(currentRaw)
-    ? currentRaw.toString("utf8") : String(currentRaw);
-  if (archiveEvidence.archiveChars !== currentText.length) {
-    return fatal("archive_shadow_length_mismatch", {
-      archiveChars: archiveEvidence.archiveChars,
-      currentTextChars: currentText.length,
-    });
-  }
   try {
-    current = JSON.parse(currentText);
+    current = parseSnapshot(rawBuffer, prior.slot);
   } catch (error) {
     return fatal("persisted_clone_json_invalid", { message: error.message });
   }
-  const rawBuffer = Buffer.isBuffer(currentRaw) ? currentRaw : Buffer.from(String(currentRaw));
+  const head = current._store;
+  if (!isCommit(head, prior.slot) || !sameCommit(head, archiveEvidence)) {
+    return fatal("archive_commit_mismatch");
+  }
+  if (head.saveId !== prior.saveId || head.rev <= prior.rev
+      || head.rev === prior.rev + 1 && head.baseDigest !== prior.digest) {
+    return fatal("archive_commit_unrelated");
+  }
+  if (!["transition", "manual"].includes(head.kind)) return fatal("archive_exit_checkpoint_missing");
   const currentHash = sha256(rawBuffer);
   const before = sourceItem(baseline.data, source);
   const after = sourceItem(current, source);
   if (!before || !after) return fatal("persisted_source_item_missing", { source });
-  if (baseline.sha256 === currentHash) return fatal("clone_file_unchanged");
   if (String(current.lastSaved || "") === String(baseline.lastSaved || "")) {
     return fatal("clone_last_saved_unchanged");
   }
@@ -1447,30 +1458,20 @@ function verifyPersistedClone(baseline, currentRaw, source, archiveEvidence, pro
     afterLastSaved: current.lastSaved,
     beforeItemLastUpdate: before.lastUpdate,
     afterItemLastUpdate: after.lastUpdate,
-    archiveLineNumber: archiveEvidence.lineNumber,
-    archiveChars: archiveEvidence.archiveChars,
-    archivePath: relativeToRoot(archiveEvidence.archivePath),
+    archive: archiveEvidence,
   };
 }
 
-function findArchiveEvidence(records, afterLine, expectedPath) {
-  const marker = "[ArchiveTask] Shadow saved: " + SLOT + " (";
+function findArchiveEvidence(records, afterLine, slot) {
   let latest = null;
   for (const record of records) {
     if (record.lineNumber <= afterLine) continue;
-    const body = hostBody(record);
-    if (!body || !body.startsWith(marker)) continue;
-    const match = body.slice(marker.length).match(/^(\d+) chars\) path=(.+)$/);
-    if (!match || Number(match[1]) <= 0 || !samePath(match[2], expectedPath)) continue;
-    latest = Object.assign({}, record, {
-      archiveChars: Number(match[1]),
-      archivePath: match[2],
-    });
+    const proof = parseArchiveReceipt(record, slot);
+    if (proof && !sameCommit(proof, latest)) latest = proof;
   }
   return latest;
 }
 
-// Offline archive parser fixtures. A partial line cannot be a receipt.
 function logSnapshotFromText(text) {
   const lines = text.split(/\r?\n/).slice(0, -1);
   return { total: lines.length, lines };
@@ -1501,7 +1502,7 @@ async function waitForSaveAndExit(cursor, anchor, baseline, commit, timeoutMs, p
     const { snapshot, records } = processAlive ? cursor.drain() : readFinalLogSnapshotFromDisk(cursor);
     lastSnapshot = snapshot;
     archiveEvidence = findArchiveEvidence(
-      records, commit.evidence.hostCommitSettledLine, baseline.path
+      records, commit.evidence.hostCommitSettledLine, baseline.data._store.slot
     ) || archiveEvidence;
     currentRaw = readCloneBytes(baseline.path, true, "clone_persistence");
     const exited = !processAlive;
@@ -1518,6 +1519,10 @@ async function waitForSaveAndExit(cursor, anchor, baseline, commit, timeoutMs, p
           fail(check.code, "clone_persistence", "clone persistence gate failed", check.observed);
         }
       } else if (check.ok) {
+        const bound = verifyCloneOrigin(root, baseline.data._store.slot, baseline.seededTargetSha256.toUpperCase());
+        if (!bound.bytes.equals(currentRaw)) {
+          fail("archive_commit_mismatch", "clone_persistence", "the bound clone changed during exit");
+        }
         const logEvidence = cursor.finish(true);
         return { ...check, logEvidence };
       }
@@ -1526,7 +1531,7 @@ async function waitForSaveAndExit(cursor, anchor, baseline, commit, timeoutMs, p
       fail(
         "launcher_exited_without_archive_receipt",
         "clone_persistence",
-        "Launcher exited before the exact clone shadow save receipt was observed"
+        "Launcher exited before the exact JSON checkpoint receipt was observed"
       );
     }
     await sleep(pollMs);
@@ -1627,7 +1632,10 @@ async function waitForReloadReadback(cursor, watermark, expected, timeoutMs, pol
   );
 }
 
-async function restartAndReadback(anchor, args, commit, previous) {
+async function restartAndReadback(anchor, args, commit, persistence) {
+  const { archive, logEvidence: previous } = persistence;
+  const slot = archive.slot;
+  const target = path.join(slotsRoot(root), slot + ".json");
   const candidateRoot = candidateRootFor(anchor);
   let expected;
   try {
@@ -1640,7 +1648,7 @@ async function restartAndReadback(anchor, args, commit, previous) {
     startLauncher: true,
     readyTimeoutMs: args.restartTimeoutMs,
     pollMs: args.pollMs,
-    slot: SLOT,
+    slot,
   };
   assertReloadProcessInventory(
     opener.queryLauncherCoreProcesses(),
@@ -1654,6 +1662,12 @@ async function restartAndReadback(anchor, args, commit, previous) {
       "reload_identity",
       "a Launcher appeared after the old PID exited; refusing to adopt an unrelated process"
     );
+  }
+  const raw = readCloneBytes(target, false, "reload_identity");
+  const current = verifyCloneOrigin(root, slot);
+  if (!current.bytes.equals(raw) || sha256(raw) !== persistence.afterSha256
+      || !sameCommit(current.data._store, archive)) {
+    fail("reload_commit_changed", "reload_identity", "the confirmed JSON changed before restart");
   }
   opener.startLauncher(root, expected);
   const port = await opener.waitForPort(
@@ -1679,7 +1693,7 @@ async function restartAndReadback(anchor, args, commit, previous) {
   const cursor = opener.openLogCursor(root, actual, previous);
   const startWatermark = cursor.start();
   const startResponse = await opener.agent(port, "start", {
-    slot: SLOT,
+    slot,
     fresh: false,
     deferReveal: false,
     requireFlashReveal: true,
@@ -1707,7 +1721,7 @@ async function restartAndReadback(anchor, args, commit, previous) {
   cursor.assertRuntime(opener.logRuntime(identityAfterReady));
   const openWatermark = opener.logWatermark(cursor.poll());
   const openResponse = await opener.agent(port, "openEquipmentTuning", {
-    expectedSlot: SLOT,
+    expectedSlot: slot,
     expectedAttemptId: runtime.expectedAttemptId,
   });
   opener.assertResponseSucceeded(
@@ -1812,7 +1826,7 @@ function formatMarkdown(receipt) {
     "- Full runtime identity reverified: `" + String(
       receipt.runtimeContinuity.fullIdentityReverified === true
     ) + "`",
-    "- Clone: `" + SLOT + "`",
+    "- Clone: `" + (receipt.scope.cloneSlot || "") + "`",
     "- Seed SHA-256: `" + (receipt.opener.seedSha256 || "") + "`",
     "- Seeded target SHA-256: `" + (receipt.opener.seededTargetSha256 || "") + "`",
     "- Post-snapshot clone baseline SHA-256: `"
@@ -1849,14 +1863,14 @@ function writeReceipt(receipt, directory) {
 
 async function runJourney(args) {
   const receipt = {
-    schema: "equipment-tuning.commit-journey-receipt.v1",
+    schema: "equipment-tuning.commit-journey-receipt.v2",
     gate: GATE,
     status: "running",
     startedAt: new Date().toISOString(),
     finishedAt: null,
     openReport: null,
     scope: {
-      cloneSlot: SLOT,
+      cloneSlot: null,
       verifierClicksUi: false,
       verifierSendsBusinessCommands: false,
       verifierSendsSaveCommands: false,
@@ -1884,6 +1898,7 @@ async function runJourney(args) {
     const anchor = previewGate.validateOpenReport(report);
     const openerWatermark = Object.assign({}, anchor.watermark);
     const baseline = validateCloneTarget(report, anchor);
+    receipt.scope.cloneSlot = report.slot;
     receipt.opener = {
       runtimeIdentity: anchor.runtimeIdentity,
       httpPort: anchor.httpPort,
@@ -1897,6 +1912,7 @@ async function runJourney(args) {
       seedSha256: baseline.seedSha256,
       seededTargetSha256: baseline.seededTargetSha256,
       cloneBaselineSha256: baseline.sha256,
+      binding: baseline.gateBaseline.binding,
       cloneBaselineCapturedAt: baseline.gateBaseline.capturedAt,
       cloneBaselineStableWindowMs: baseline.gateBaseline.stableWindowMs,
       cloneBaselineStableSampleCount: baseline.gateBaseline.stableSampleCount,
@@ -1929,7 +1945,7 @@ async function runJourney(args) {
       instruction: "点一个可用的进阶候选，等待预览，再单独点击确认进阶。请避开直接提交的配件操作。",
       panelInstanceId: anchor.panelInstanceId,
       viewSessionId: anchor.viewSessionId,
-      cloneSlot: SLOT,
+      cloneSlot: receipt.scope.cloneSlot,
       interactionWatermarkTotal: interactionWatermark.total,
     }) + "\n");
     const closed = await waitForCommit(
@@ -1961,7 +1977,7 @@ async function runJourney(args) {
       state: "waiting_for_clone_archive_and_exit",
       gate: GATE,
       instruction: "关闭调制面板；建议走现役 SAFEEXIT 存盘并退出。Gate 只签 clone archive 与旧 PID 退出，不签 SAFEEXIT UI session",
-      cloneSlot: SLOT,
+      cloneSlot: receipt.scope.cloneSlot,
       sourceSlot: closed.result.source.slot,
       commitStateRef: closed.result.exactTuple.stateRef,
     }) + "\n");
@@ -1974,7 +1990,7 @@ async function runJourney(args) {
       args.pollMs
     );
     receipt.scope.clonePersistenceVerified = true;
-    receipt.reload = await restartAndReadback(anchor, args, closed.result, receipt.persistence.logEvidence);
+    receipt.reload = await restartAndReadback(anchor, args, closed.result, receipt.persistence);
     receipt.scope.restartReadbackVerified = true;
     receipt.status = "e2e_verified";
   } catch (error) {
@@ -1993,7 +2009,7 @@ async function runJourney(args) {
     ok: true,
     status: receipt.status,
     gate: receipt.gate,
-    cloneSlot: SLOT,
+    cloneSlot: receipt.scope.cloneSlot,
     exactTuple: receipt.commit.exactTuple,
     persistence: receipt.persistence,
     reload: {
@@ -2195,7 +2211,10 @@ function fixtureClonePreparationReport() {
   const capturedAt = "2026-08-02T00:00:01.500Z";
   const seededHash = "1".repeat(64);
   const baselineHash = "2".repeat(64);
-  const targetPath = path.resolve(root, "saves", SLOT + ".json");
+  const binding = {
+    slot: SLOT, saveId: "a".repeat(32), rev: 2, baseRev: 1, digest: "A".repeat(64),
+    commitId: "snapshot.2", kind: "background", operationId: "snapshot.2", attempt: 1,
+  };
   return {
     slot: SLOT,
     seedSlot: "crazyflasher7_saves2",
@@ -2234,7 +2253,7 @@ function fixtureClonePreparationReport() {
         mtimeNs: String(
           BigInt(Date.parse("2026-08-01T23:59:59.000Z")) * 1000000n
         ),
-        semanticContract: "startup_normalization.v1",
+        semanticContract: "startup_normalization.v2",
         semanticSha256: "3".repeat(64),
         stableWindowMs: 1000,
         stableSampleCount: 2,
@@ -2256,7 +2275,7 @@ function fixtureClonePreparationReport() {
       seedSha256: "0".repeat(64),
       seededTargetSha256: seededHash,
       targetSha256: seededHash,
-      semanticContract: "startup_normalization.v1",
+      semanticContract: "startup_normalization.v2",
       semanticSha256: "3".repeat(64),
       role: "fs",
       level: 99,
@@ -2269,7 +2288,7 @@ function fixtureClonePreparationReport() {
         mtimeNs: String(
           BigInt(Date.parse("2026-08-01T23:59:59.000Z")) * 1000000n
         ),
-        semanticContract: "startup_normalization.v1",
+        semanticContract: "startup_normalization.v2",
         semanticSha256: "3".repeat(64),
         role: "fs",
         level: 99,
@@ -2292,11 +2311,8 @@ function fixtureClonePreparationReport() {
           stateRef: "sha256_aaaaaaaaaaaaaaaaaaaaaaaa",
           lineNumber: 100,
         },
-        startupArchiveReceipt: {
-          lineNumber: 90,
-          archiveChars: 3000,
-          targetPath,
-        },
+        binding,
+        startupArchiveReceipt: { lineNumber: 90, ...binding },
         postCaptureLogWatermark: {
           total: 110,
           capturedAt: "2026-08-02T00:00:01.600Z",
@@ -2529,6 +2545,15 @@ function runOfflineChecks() {
     throw new Error("post-snapshot clone preparation positive fixture failed");
   }
   counters.positive += 1;
+  const imported = fixtureClonePreparationReport();
+  const gate = imported.savePreparation.gateBaseline;
+  gate.startupArchiveReceipt = null;
+  imported.timeline[1].startupArchiveLine = null;
+  const seedId = gate.binding.saveId;
+  Object.assign(gate.binding, { rev: 1, baseRev: 0, kind: "import",
+    commitId: "import." + seedId, operationId: "legacy." + seedId });
+  validateClonePreparationContract(imported);
+  counters.positive += 1;
   [
     ["missing seed provenance", (report) => {
       delete report.savePreparation.seededTargetSha256;
@@ -2587,15 +2612,16 @@ function runOfflineChecks() {
       report.savePreparation.gateBaseline.archiveEvidenceFloorLine = 89;
       report.timeline[1].archiveEvidenceFloorLine = 89;
     }],
-    ["wrong startup archive path", (report) => {
-      report.savePreparation.gateBaseline.startupArchiveReceipt.targetPath = path.resolve(
-        root,
-        "saves",
-        "crazyflasher7_saves2.json"
-      );
+    ["wrong startup archive slot", (report) => {
+      report.savePreparation.gateBaseline.startupArchiveReceipt.slot = report.seedSlot;
     }],
-    ["wrong startup archive chars", (report) => {
-      report.savePreparation.gateBaseline.startupArchiveReceipt.archiveChars = 2999;
+    ["wrong startup archive digest", (report) => {
+      report.savePreparation.gateBaseline.startupArchiveReceipt.digest = "B".repeat(64);
+    }],
+    ["old report type", (report) => {
+      report.savePreparation.semanticContract = "startup_normalization.v1";
+      report.savePreparation.gateBaseline.semanticContract = report.savePreparation.semanticContract;
+      report.timeline[1].semanticContract = report.savePreparation.semanticContract;
     }],
     ["snapshot tuple mismatch", (report) => {
       report.savePreparation.gateBaseline.snapshot.sourceKey =
@@ -2660,83 +2686,76 @@ function runOfflineChecks() {
   afterData.lastSaved = "2026-08-02 10:00:03";
   afterData.inventory["背包"][7].lastUpdate = 101;
   afterData.inventory["背包"][7].value.mods.push("测试插件");
+  const prior = cloneContract.baseline.binding;
   const baseline = {
-    sha256: sha256(Buffer.from(JSON.stringify(baselineData))),
-    data: baselineData,
+    data: { _store: prior, ...baselineData },
+    sha256: cloneContract.baseline.sha256,
     lastSaved: baselineData.lastSaved,
   };
-  const archive = {
-    lineNumber: 90,
-    archiveChars: JSON.stringify(afterData).length,
-    archivePath: path.join(root, "saves", SLOT + ".json"),
-  };
+  function persistedImage(data, override = {}) {
+    const head = {
+      slot: SLOT, saveId: prior.saveId, baseRev: prior.rev, commitId: "write.3", kind: "transition",
+      operationId: "exit.1", attempt: 2, v: 1, rev: prior.rev + 1, patch: "", baseDigest: prior.digest,
+      ...override,
+    };
+    head.digest = sha256(JSON.stringify(head) + JSON.stringify(data)).toUpperCase();
+    const raw = Buffer.from(JSON.stringify({ _store: head, ...data }));
+    const proof = { ...head, status: "confirmed", error: "" };
+    for (const key of ["v", "baseDigest", "patch"]) delete proof[key];
+    return { raw, proof };
+  }
+  const source = { containerId: "背包", slot: 7 };
+  const image = persistedImage(afterData);
+  const logLine = proof => "10:25:03.121 [ArchiveTask] Current JSON " + JSON.stringify(proof);
   const diskLogFixture = logSnapshotFromText([
-    "old-watermark",
-    "event=equipment_tuning_commit_settled webCallId=commit.1",
-    "[ArchiveTask] Shadow saved: " + SLOT + " (100 chars) path="
-      + path.join(root, "saves", SLOT + ".json"),
-    "",
+    "old-watermark", "event=equipment_tuning_commit_settled webCallId=commit.1",
+    logLine(image.proof), logLine(image.proof), "",
   ].join("\r\n"));
-  const diskArchive = findArchiveEvidence(
-    opener.freshLogRecords({ total: 1 }, diskLogFixture),
-    2,
-    path.join(root, "saves", SLOT + ".json")
-  );
-  if (!diskArchive || diskArchive.lineNumber !== 3) {
-    throw new Error("post-exit launcher.log archive fallback fixture failed");
+  const archive = findArchiveEvidence(opener.freshLogRecords({ total: 1 }, diskLogFixture), 2, SLOT);
+  if (!archive || archive.lineNumber !== 3 || !sameCommit(archive, image.proof)) {
+    throw new Error("post-exit launcher.log proof or duplicate handling failed");
   }
-  const truncatedArchive = logSnapshotFromText([
-    "old-watermark",
-    "event=equipment_tuning_commit_settled webCallId=commit.1",
-    "[ArchiveTask] Shadow saved: " + SLOT + " (100 chars) path=",
+  const invalidLog = logSnapshotFromText([
+    logLine(image.proof),
+    logLine({ ...image.proof, status: "unknown" }),
+    logLine({ ...image.proof, error: "failed" }),
+    logLine({ ...image.proof, slot: SLOT + "_other" }),
+    logLine({ ...image.proof, rev: "3" }),
+    logLine(image.proof).slice(0, -2), logLine(image.proof),
   ].join("\n"));
-  if (findArchiveEvidence(
-    opener.freshLogRecords({ total: 1 }, truncatedArchive),
-    2,
-    path.join(root, "saves", SLOT + ".json")
-  )) {
-    throw new Error("truncated archive log line was accepted");
+  if (findArchiveEvidence(opener.freshLogRecords({ total: 0 }, invalidLog), 1, SLOT)) {
+    throw new Error("old, unrelated, incomplete or truncated archive record accepted");
   }
-  const persisted = verifyPersistedClone(
-    baseline,
-    Buffer.from(JSON.stringify(afterData)),
-    { containerId: "背包", slot: 7 },
-    archive,
-    true
-  );
-  if (!persisted.ok) throw new Error("persistence positive fixture failed");
+  const persisted = verifyPersistedClone(baseline, image.raw, source, archive, true);
+  if (!persisted.ok) throw new Error("persistence positive fixture failed: " + JSON.stringify(persisted));
   counters.positive += 1;
-  [
-    ["archive missing", "missing", true, afterData, "archive_shadow_receipt_missing"],
-    ["process alive", "matching", false, afterData, "old_launcher_not_exited"],
-    ["wrong final archive chars", "wrong", true, afterData, "archive_shadow_length_mismatch"],
-    ["file unchanged", "matching", true, baselineData, "clone_file_unchanged"],
-    ["lastSaved unchanged", "matching", true, Object.assign(deepCopy(afterData), {
-      lastSaved: baselineData.lastSaved,
-    }), "clone_last_saved_unchanged"],
-    ["item timestamp unchanged", "matching", true, (() => {
-      const value = deepCopy(afterData); value.inventory["背包"][7].lastUpdate = 100; return value;
-    })(), "persisted_source_timestamp_unchanged"],
-    ["item value unchanged", "matching", true, (() => {
-      const value = deepCopy(afterData); value.inventory["背包"][7].value = { level: 1, mods: [] }; return value;
-    })(), "persisted_source_value_unchanged"],
-  ].forEach(([name, receiptKind, exited, value, code]) => {
-    const valueText = JSON.stringify(value);
-    const receipt = receiptKind === "missing" ? null : Object.assign({}, archive, {
-      archiveChars: valueText.length + (receiptKind === "wrong" ? 1 : 0),
-    });
-    const check = verifyPersistedClone(
-      baseline,
-      Buffer.from(valueText),
-      { containerId: "背包", slot: 7 },
-      receipt,
-      exited
-    );
-    if (check.ok || check.code !== code) {
-      throw new Error(name + " expected " + code + " got " + JSON.stringify(check));
-    }
+  function rejectPersistence(name, code, sample = image, receipt = sample.proof, exited = true) {
+    const check = verifyPersistedClone(baseline, sample.raw, source, receipt, exited);
+    if (check.ok || check.code !== code) throw new Error(name + " expected " + code + " got " + JSON.stringify(check));
     counters.negative += 1;
-  });
+  }
+  rejectPersistence("archive missing", "archive_commit_missing", image, null);
+  rejectPersistence("process alive", "old_launcher_not_exited", image, archive, false);
+  for (const key of ["slot", "saveId", "baseRev", "commitId", "kind", "operationId", "attempt", "rev", "digest"]) {
+    rejectPersistence("wrong " + key, "archive_commit_mismatch", image, { ...archive, [key]: "wrong" });
+  }
+  rejectPersistence("same length, changed bytes", "persisted_clone_json_invalid",
+    { ...image, raw: Buffer.from(image.raw.toString().replace('"level":1', '"level":2')) });
+  rejectPersistence("unbound legacy", "archive_commit_mismatch",
+    { ...image, raw: Buffer.from(JSON.stringify(afterData)) });
+  rejectPersistence("different generation", "archive_commit_unrelated",
+    persistedImage(afterData, { saveId: "b".repeat(32) }));
+  rejectPersistence("unrelated parent", "archive_commit_unrelated", persistedImage(afterData, { baseDigest: "F".repeat(64) }));
+  rejectPersistence("revision did not advance", "archive_commit_unrelated", persistedImage(afterData, { baseRev: 1, rev: 2 }));
+  rejectPersistence("background only", "archive_exit_checkpoint_missing", persistedImage(afterData, { kind: "background" }));
+  rejectPersistence("lastSaved unchanged", "clone_last_saved_unchanged",
+    persistedImage({ ...afterData, lastSaved: baselineData.lastSaved }));
+  const expired = deepCopy(afterData);
+  expired.inventory["背包"][7].lastUpdate = 100;
+  rejectPersistence("item timestamp unchanged", "persisted_source_timestamp_unchanged", persistedImage(expired));
+  const unchanged = deepCopy(afterData);
+  unchanged.inventory["背包"][7].value = { level: 1, mods: [] };
+  rejectPersistence("item value unchanged", "persisted_source_value_unchanged", persistedImage(unchanged));
 
   const reloadRecords = [{
     lineNumber: 100,
@@ -2857,6 +2876,7 @@ module.exports = {
   parseWeb,
   runOfflineChecks,
   validateClonePreparationContract,
+  validateCloneTimeline,
   validateGateLogHistory,
   verifyCommitEvidence,
   verifyPersistedClone,

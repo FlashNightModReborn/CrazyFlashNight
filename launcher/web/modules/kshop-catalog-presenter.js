@@ -379,8 +379,59 @@
         if (this._intent.dispatchAdd) this._intent.dispatchAdd(item, 'single_click');
     };
 
+    function tradeMessage(scope, code, copyFallback) {
+        if (code === 'not_sent') return '请求未发出，请在连接恢复后重试。';
+        if (code === 'not_committed') return '本次交易未保存，已恢复原有物品和余额。';
+        if (code === 'commit_pending') return '上一笔交易仍在确认，请稍后再核对。';
+        if (code === 'shop_receipt_invalid') return '交易记录暂不可用，请保留当前存档。';
+        if (scope === 'checkout') {
+            if (code === 'insufficient_kpoints') return 'K点不足！';
+            if (code === 'inventory_full') return '背包容量不足，整单未扣款。';
+            if (code === 'destination_full') return '对应收集项已达持有上限，整单未扣款。';
+            if (code === 'invalid_quantity') return '购买数量超过当前商品上限，请按目录提示调整。';
+            if (code === 'stale_state') return '商品、余额或背包状态已变化，请重新核对。';
+            if (code === 'busy') return '商城正在处理上一项操作，请稍后再试。';
+            if (code === 'timeout' || code === 'client_timeout' || code === 'reconcile_required') return '结账结果不确定，请先核对，不会自动重试。';
+            if (code === 'disconnected') return '商城连接已断开，结账不会自动重试。';
+            if (typeof console !== 'undefined' && console.warn) console.warn('[KShop checkout]', code);
+            return copyFallback(code, '购买', '购买失败，请重试。');
+        }
+        if (scope === 'claim') {
+            if (code === 'inventory_full') return '物品栏已满，无法领取！';
+            if (code === 'destination_full') return '对应收集项已达持有上限，暂时无法领取！';
+            if (code === 'acquire_failed') return '背包空间不足，无法领取！';
+            if (code === 'item_not_found') return '商品不存在或已被领取。';
+            if (code === 'stale_state') return '待领取列表已变化，请重新核对。';
+            if (code === 'busy') return '商城正在处理上一项操作，请稍后再试。';
+            if (code === 'timeout' || code === 'client_timeout' || code === 'reconcile_required') return '领取结果不确定，请先核对，未自动领取。';
+            if (code === 'disconnected') return '商城连接已断开，领取不会自动重试。';
+            if (typeof console !== 'undefined' && console.warn) console.warn('[KShop claim]', code);
+            return copyFallback(code, '领取', '领取失败，请重试。');
+        }
+        if (scope === 'claimBatch') {
+            if (code === 'inventory_full') return '物品栏已满，整批未领取！';
+            if (code === 'destination_full') return '对应收集项已达持有上限，整批未领取！';
+            if (code === 'acquire_failed') return '背包空间不足，整批未领取！';
+            if (code === 'unknown_row' || code === 'stale_state') return '待领取列表已变化，请核对后重新勾选。';
+            if (code === 'row_duplicate' || code === 'row_order_invalid'
+                    || code === 'invalid_payload' || code === 'invalid_operation_id'
+                    || code === 'unsupported_version') return '批量请求不合法，请刷新后重新勾选。';
+            if (code === 'purchased_identity_collision') return '待领取列表数据冲突，整批未领取。';
+            if (code === 'operation_conflict') return '同一批次号对应了不同请求，未重复领取。';
+            if (code === 'batch_receipt_ledger_full') return '批量领取账本已满，请改用单项领取。';
+            if (code === 'batch_lane_quarantined') return '批量领取账本数据异常，仅批量停用，单项领取仍可用。';
+            if (code === 'busy') return '商城正在处理上一项操作，请稍后再试。';
+            if (code === 'timeout' || code === 'client_timeout' || code === 'reconcile_required') return '批量领取结果不确定，请先核对，未自动重试。';
+            if (code === 'disconnected') return '商城连接已断开，批量领取不会自动重试。';
+            if (typeof console !== 'undefined' && console.warn) console.warn('[KShop claimBatch]', code);
+            return copyFallback(code, '批量领取', '批量领取失败，请重试。');
+        }
+        return null;
+    }
+
     return {
         CatalogPresenter:CatalogPresenter,
+        tradeMessage:tradeMessage,
         isStackable:isStackable,
         isLocked:isLocked,
         findCatalogItem:findCatalogItem,

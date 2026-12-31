@@ -35,34 +35,39 @@ class org.flashNight.arki.item.EquipmentTuningServiceTest {
         _passed = 0;
         _failed = 0;
         trace("=== EquipmentTuningServiceTest start ===");
-        testSnapshotGenderNormalization();
-        testWireShapeAndReconcileBarrier();
-        testInstallAndEnhanceCommit();
-        testSnapshotAndDetachInvalidateTokens();
-        testPreviewAttemptRevokesPreviousToken();
-        testEnhancementShortageQuote();
-        testSameLevelConvertNoOp();
-        testStaleMaterialAndFailureRollback();
-        testBagMaterialFailureCompensation();
-        testBagProofRollbackAndObserverFaults();
-        testRequestCalculationReuse();
-        testCandidateAvailabilityRequiresOwnedMaterial();
-        testWebCommitOperationMatrix();
-        testOwnershipFlowProjection();
-        testTierProgression();
-        testWebInstallModAndTooltip();
-        testDetachPolicySemantics();
-        testFinalStateEventsAndBusyGuard();
-        testFinalStateListenerFaultRecovery();
-        testStrictSourceKindsAndWornStaleFences();
-        testWornCommitAndLiveDirtyBoundary();
-        testWornConversionAcrossBackpack();
-        testWornAllowedOperationMatrix();
-        testPlannedEquipmentValidityGate();
-        testWornRollbackAndUnknownReconcile();
-        testPreviewStatRows();
-        testQuantityContractAndQuarantineDiagnostics();
-        testReportedMissionArmorConversion();
+        var admission:Object = org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
+        try {
+            testSnapshotGenderNormalization();
+            testWireShapeAndReconcileBarrier();
+            testInstallAndEnhanceCommit();
+            testSnapshotAndDetachInvalidateTokens();
+            testPreviewAttemptRevokesPreviousToken();
+            testEnhancementShortageQuote();
+            testSameLevelConvertNoOp();
+            testStaleMaterialAndFailureRollback();
+            testBagMaterialFailureCompensation();
+            testBagProofRollbackAndObserverFaults();
+            testRequestCalculationReuse();
+            testCandidateAvailabilityRequiresOwnedMaterial();
+            testWebCommitOperationMatrix();
+            testOwnershipFlowProjection();
+            testTierProgression();
+            testWebInstallModAndTooltip();
+            testDetachPolicySemantics();
+            testFinalStateEventsAndBusyGuard();
+            testFinalStateListenerFaultRecovery();
+            testStrictSourceKindsAndWornStaleFences();
+            testWornCommitAndLiveDirtyBoundary();
+            testWornConversionAcrossBackpack();
+            testWornAllowedOperationMatrix();
+            testPlannedEquipmentValidityGate();
+            testWornRollbackAndUnknownReconcile();
+            testPreviewStatRows();
+            testQuantityContractAndQuarantineDiagnostics();
+            testReportedMissionArmorConversion();
+        } finally {
+            org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(admission);
+        }
         trace("EquipmentTuningServiceTest Tests Passed: " + _passed);
         trace("EquipmentTuningServiceTest Tests Failed: " + _failed);
         trace("=== EquipmentTuningServiceTest end ===");
@@ -70,6 +75,15 @@ class org.flashNight.arki.item.EquipmentTuningServiceTest {
 
     /** Real XML -> ItemUtil/BaseItem -> snapshot/tooltip -> preview/commit, both sources. */
     public static function runRealModRegressionTests(items:Object, mods:Array):Void {
+        var admission:Object = org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
+        try {
+            testRealMods(items, mods);
+        } finally {
+            org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(admission);
+        }
+    }
+
+    private static function testRealMods(items:Object, mods:Array):Void {
         _passed = 0;
         _failed = 0;
         var definitions:Array = [];
@@ -603,7 +617,35 @@ class org.flashNight.arki.item.EquipmentTuningServiceTest {
                 && item.value.level == 1 && _root.收集品栏.材料.getValue("强化石") == 100,
             "enhance preview 冻结 token/精确 delta 且零写");
 
+        // 同一件物品及同一租约仍在时也必须复验存档归属和写入资格。
+        var manager:Object = org.flashNight.neur.Server.SaveManager;
+        var bootstrap:Object = manager._settingsBootstrap;
+        var owner:Object = _root.存档系统;
+        var slot = _root.savePath;
+        var hadSlot:Boolean = Object.prototype.hasOwnProperty.call(_root, "savePath");
         var commitParams:Object = params("enhance");
+        for (var i:Number = 0; i < 3; i++) {
+            commitParams.expectedTuningToken = preview.tuningToken;
+            try {
+                if (i == 0) manager._settingsBootstrap = {writeAdmission:"blocked_by_operation"};
+                if (i == 1) _root.存档系统 = {dirtyMark:false};
+                if (i == 2) _root.savePath = "cf7_agent_other_tuning";
+                var denied:Object = EquipmentTuningService.execute("commit", commitParams);
+            } finally {
+                manager._settingsBootstrap = bootstrap;
+                _root.存档系统 = owner;
+                if (hadSlot) _root.savePath = slot;
+                else delete _root.savePath;
+            }
+            var retry:Object = EquipmentTuningService.execute("commit", commitParams);
+            assertTrue(!denied.success && denied.error == (i == 0 ? "busy" : "stale_state")
+                && !retry.success && retry.error == "token_invalid" && owner.dirtyMark === false
+                && item.value.level == 1 && _root.收集品栏.材料.getValue("强化石") == 100
+                && _root.物品栏.背包.getMutationRevision() == bagRevision
+                && _root.收集品栏.材料.getMutationRevision() == materialRevision,
+                "调校拒绝旧预览且不扣材料、不升装备、不重用令牌 " + i);
+            preview = EquipmentTuningService.execute("preview", previewParams);
+        }
         commitParams.expectedTuningToken = preview.tuningToken;
         commitParams.writeEpoch = 1;
         var committed:Object = EquipmentTuningService.execute("commit", commitParams);

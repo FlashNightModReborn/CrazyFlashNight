@@ -15,7 +15,6 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
     private static var _json:LiteJSON;
     private static var _revision:Number = 0;
     private static var _lastFingerprint:String;
-    private static var _previewBaseline:Object;
     private static var _previewLease:Object;
     private static var _previewAuthority:SettingsAuthority;
     private static var _previewRestoreTimer:Number;
@@ -81,6 +80,7 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
             return;
         }
         var response:Object = execute(commandName, request);
+        if (response == null) return;
         response.task = "settings_response";
         response.callId = callId;
         sendResponse(response);
@@ -92,8 +92,8 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
             return executeAuthorityV2(commandName, params);
         }
         if (params == undefined || params.v !== 1) return fail("unsupported_version");
-        if ((SaveManager.getInstance().settingsProtocolV2() || SaveManager.getInstance().settingsLegacyReadOnly()) && (commandName == "apply"
-                || commandName == "save" || commandName == "preview")) return fail("settings_protocol_required");
+        if (commandName == "apply" || commandName == "save" || commandName == "preview")
+            return fail("settings_protocol_required");
         if (SaveManager.getInstance().settingsProtocolV2() && commandName == "snapshot") {
             var compatibility:Object = buildSnapshot(true); compatibility.success = true; compatibility.v = 1;
             compatibility.requiresReconcile = !SaveManager.getInstance().settingsWriteAllowed();
@@ -101,10 +101,7 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
         }
         switch (commandName) {
             case "snapshot": return executeSnapshot();
-            case "preview": return executePreview(params);
-            case "apply": return executeApply(params);
             case "cancel": return executeCancel();
-            case "save": return executeSave();
             case "cheat": return executeCheat(params);
             case "return_base": return executeReturnBase(params);
             case "try_revive": return executeTryRevive(params);
@@ -194,7 +191,9 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
                     || !validOpaqueV2(params.sourceAuthorityEpoch) || !validDigestV2(params.originMutationRequestDigest))
                 return envelopeV2(command, authority, false, "invalid_payload", null, params);
             var accepted:Boolean = authority.authorityGate(params);
-            return envelopeV2(command, authority, accepted, accepted ? null : "context_changed", null, params);
+            var control:Object = envelopeV2(command, authority, accepted, accepted ? null : "context_changed", null, params);
+            if (accepted) control.outcome = authority.readRequestedOutcome(params);
+            return control;
         }
         if (command == "reconcile") return executeReconcileReadOnly(params, authority);
         if (!authority.matches(params)) return envelopeV2(command, authority, false, "context_changed", null, params);
@@ -261,13 +260,34 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
         } else if (!manager.captureSettingsAuthority() || !authority.beginSave(params)) {
             return envelopeV2(command, authority, false, "stale_save_target", null, params);
         }
-        var confirmed:Boolean = false;
-        try { confirmed = manager.flushDurableNow(command == "apply" ? "settings.apply" : "settings.save") === true; }
-        catch (flushError) { confirmed = manager.settingsFlushWasConfirmed(params.operationToken, params.saveAttemptId); }
-        authority.finishSave(confirmed);
-        var result:Object = envelopeV2(command, authority, confirmed, confirmed ? null : "save_failed",
-            command == "save" ? null : snapshotV2(authority, false), params);
-        return result;
+        // The Host already owns the exact intent. No second writer or response before settlement.
+        var context:Object = {command:command, params:params, authority:authority};
+        var accepted:String = manager.checkpoint(command == "apply" ? "settings.apply" : "settings.save",
+            {kind:"settings", operationId:params.operationToken, attempt:1,
+             patch:'{"saveAttemptId":"' + params.saveAttemptId + '"}', context:context,
+             settle:finishSettings, done:notifySettings});
+        if (accepted == "pending") return null;
+        finishSettings("not_committed", context);
+        return settingsResult(context);
+    }
+    private static function finishSettings(status:String, context:Object):Boolean {
+        var authority:SettingsAuthority = context.authority;
+        context.confirmed = status == "confirmed";
+        authority.finishSave(context.confirmed);
+        return true;
+    }
+    private static function settingsResult(context:Object):Object {
+        var command:String = context.command;
+        var authority:SettingsAuthority = context.authority;
+        return envelopeV2(command, authority, context.confirmed, context.confirmed ? null : "save_failed",
+            command == "save" ? null : snapshotV2(authority, false), context.params);
+    }
+    private static function notifySettings(status:String, proof:Object, context:Object):Void {
+        if (!proof.replyLive || context.params.callId == undefined) return;
+        var response:Object = settingsResult(context);
+        response.task = "settings_response";
+        response.callId = Number(context.params.callId);
+        sendResponse(response);
     }
     private static function executeReconcileReadOnly(params:Object, authority:SettingsAuthority):Object {
         // No readiness/migration, setters, markDirty, key refresh or flush can run here.
@@ -300,62 +320,6 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
         return snapshot;
     }
 
-    private static function executePreview(params:Object):Object {
-        if (!hasOnly(params, ["task", "action", "callId", "v", "globalVolume", "bgmVolume", "sample"])) {
-            return fail("invalid_payload");
-        }
-        var globalVolume:Number = Number(params.globalVolume);
-        var bgmVolume:Number = Number(params.bgmVolume);
-        var sample:String = String(params.sample);
-        if (!isIntegerInRange(globalVolume, 0, 100)
-                || !isIntegerInRange(bgmVolume, 0, 100)
-                || (sample != "none" && sample != "sfx")) {
-            return fail("invalid_payload");
-        }
-        if (_root.soundEffectManager == undefined) return fail("audio_unavailable");
-        if (_previewBaseline == undefined) {
-            try {
-                _previewBaseline = {
-                    globalVolume:Number(_root.soundEffectManager.getGlobalVolume()),
-                    bgmVolume:Number(_root.soundEffectManager.getBGMVolume())
-                };
-            } catch (baselineError) {
-                _previewBaseline = undefined;
-                return fail("audio_unavailable");
-            }
-        }
-        var played:Boolean = false;
-        try {
-            // 先建立恢复租约，再执行任一可能留下部分副作用的 setter。
-            armPreviewRestoreTimer();
-            _root.soundEffectManager.setGlobalVolume(globalVolume);
-            _root.soundEffectManager.setBGMVolume(bgmVolume);
-            if (sample == "sfx" && typeof _root.soundEffectManager.playSound == "function") {
-                _root.soundEffectManager.playSound("Button9.wav");
-                played = true;
-            }
-        } catch (previewError) {
-            var restored:Boolean = restoreAudioPreview();
-            return {
-                success:false,
-                v:1,
-                operation:"preview",
-                error:"audio_preview_failed",
-                previewRestored:restored,
-                previewActive:_previewBaseline != undefined
-            };
-        }
-        return {
-            success:true,
-            v:1,
-            operation:"preview",
-            previewActive:true,
-            globalVolume:globalVolume,
-            bgmVolume:bgmVolume,
-            samplePlayed:played
-        };
-    }
-
     private static function executeCancel():Object {
         var restored:Boolean = restoreAudioPreview();
         return {
@@ -363,117 +327,8 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
             v:1,
             operation:"cancel",
             previewRestored:restored,
-            previewActive:_previewBaseline != undefined
+            previewActive:_previewLease != null
         };
-    }
-
-    private static function executeApply(params:Object):Object {
-        if (!hasOnly(params, ["task", "action", "callId", "v", "keySchemaVersion",
-                "expectedRevision", "settings", "keys"])
-                || typeof params.keySchemaVersion != "number"
-                || params.keySchemaVersion !== 2) {
-            return fail("invalid_payload");
-        }
-        var readiness:Object = ensureAuthorityReady();
-        if (!readiness.success) return readiness;
-        syncRevision();
-        var expectedRevision:Number = Number(params.expectedRevision);
-        if (!isIntegerInRange(expectedRevision, 0, 2147483647)) return fail("invalid_payload");
-        if (expectedRevision != _revision) {
-            var stale:Object = buildSnapshot();
-            stale.success = false;
-            stale.v = 1;
-            stale.error = "stale_state";
-            stale.operation = "apply";
-            stale.migrationPending = hasPendingMigration();
-            return stale;
-        }
-
-        var normalizedSettings:Object = validateSettings(params.settings);
-        if (normalizedSettings == null) return fail("invalid_settings");
-        var normalizedKeys:Object = validateKeyBindings(params.keys);
-        if (!normalizedKeys.success) return normalizedKeys;
-        if (_root.存档系统 == undefined || typeof _root.存档系统 != "object"
-                || typeof _root.刷新键值设定 != "function"
-                || _root.允许存档 !== true) {
-            return fail("save_unavailable");
-        }
-
-        try {
-            SaveManager.getInstance().applySettings(normalizedSettings);
-            _root.键值设定 = normalizedKeys.keys;
-            _keyRefreshPending = true;
-            _root.刷新键值设定();
-            _keyRefreshPending = false;
-        } catch (applyError) {
-            clearPreviewRestoreTimer();
-            _previewBaseline = undefined;
-            markDirty();
-            try { syncRevision(); } catch (reconcileError) {}
-            return {
-                success:false,
-                v:1,
-                operation:"apply",
-                error:"apply_ambiguous",
-                requiresReconcile:true,
-                revision:_revision
-            };
-        }
-        clearPreviewRestoreTimer();
-        _previewBaseline = undefined;
-        markDirty();
-        _revision++;
-        _lastFingerprint = buildFingerprint();
-
-        var durable:Boolean = false;
-        try {
-            // R1 步骤 7：durable cut 走 flushDurableNow；true 仍仅代表本地 SOL flush true
-            durable = SaveManager.getInstance().flushDurableNow("settings.apply") === true;
-        } catch (saveError) {
-            durable = false;
-        }
-        if (durable) {
-            KeyManager.clearPendingKeySettingsMigration();
-            SaveManager.getInstance().clearPendingSettingsMigration();
-        }
-        var response:Object = buildSnapshot();
-        response.success = durable;
-        response.applied = true;
-        response.durable = durable;
-        response.v = 1;
-        response.operation = "apply";
-        response.migrationPending = hasPendingMigration();
-        if (!durable) {
-            response.error = "save_failed";
-            response.needsSaveRetry = true;
-        }
-        return response;
-    }
-
-    private static function executeSave():Object {
-        if (_root.存档系统 == undefined || _root.允许存档 !== true) return fail("save_unavailable");
-        var durable:Boolean = false;
-        try {
-            // R1 步骤 7：durable cut 走 flushDurableNow；true 仍仅代表本地 SOL flush true
-            durable = SaveManager.getInstance().flushDurableNow("settings.save") === true;
-        } catch (saveError) {
-            durable = false;
-        }
-        if (durable) {
-            KeyManager.clearPendingKeySettingsMigration();
-            SaveManager.getInstance().clearPendingSettingsMigration();
-        }
-        var response:Object = {
-            success:durable,
-            v:1,
-            operation:"save",
-            durable:durable,
-            needsSaveRetry:!durable,
-            revision:_revision,
-            migrationPending:hasPendingMigration()
-        };
-        if (!durable) response.error = "save_failed";
-        return response;
     }
 
     private static function executeCheat(params:Object):Object {
@@ -695,7 +550,7 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
             cheatHelp:buildCheatHelp(),
             forceControls:buildForceControls(),
             cameraPreview:org.flashNight.arki.camera.HorizontalScroller.buildPreviewSnapshot(),
-            previewActive:_previewBaseline != undefined,
+            previewActive:_previewLease != null,
             keyMigrationNotice:buildKeyMigrationNotice(),
             dayNightClock:buildDayNightClock(),
             growthPolicy:{effective:org.flashNight.arki.unit.PlayerGrowthRules.isDeferred() ? "transition" : "immediate"}
@@ -706,7 +561,7 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
     private static function buildDayNightClock():Object {
         var weather:org.flashNight.arki.weather.WeatherSystem = org.flashNight.arki.weather.WeatherSystem.getInstance();
         var time:Number = weather.getCurrentTime();
-        var current:Number = isNaN(time) ? -1 : Math.floor(time * 60) % 1440;
+        var current:Number = org.flashNight.arki.weather.WeatherSystem.minuteOfDay(time);
         return {currentMinutes:current, frozenMinutes:weather.getFrozenMinutes(),
             sceneHold:weather.sceneClockHold === true};
     }
@@ -738,10 +593,6 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
     private static function readAuthoritySettings():Object {
         var settings:Object = SaveManager.getInstance().packSettings();
         settings.性能等级上限 = Number(settings.性能等级上限) <= 0 ? 0 : 1;
-        if (_previewBaseline != undefined) {
-            settings.setGlobalVolume = _previewBaseline.globalVolume;
-            settings.setBGMVolume = _previewBaseline.bgmVolume;
-        }
         return settings;
     }
 
@@ -868,32 +719,7 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
             } else armPreviewRestoreTimer();
             return restored;
         }
-        if (_previewBaseline == undefined) {
-            clearPreviewRestoreTimer();
-            return false;
-        }
-        if (_root.soundEffectManager == undefined) {
-            armPreviewRestoreTimer();
-            return false;
-        }
-        var globalRestored:Boolean = false;
-        var bgmRestored:Boolean = false;
-        try {
-            _root.soundEffectManager.setGlobalVolume(Number(_previewBaseline.globalVolume));
-            globalRestored = true;
-        } catch (globalRestoreError) {}
-        try {
-            _root.soundEffectManager.setBGMVolume(Number(_previewBaseline.bgmVolume));
-            bgmRestored = true;
-        } catch (bgmRestoreError) {}
-        if (globalRestored && bgmRestored) {
-            clearPreviewRestoreTimer();
-            _previewBaseline = undefined;
-            return true;
-        }
-        // 任一 setter 失败都保留原始基线并重新挂恢复租约；下一次 timer、cancel
-        // 或 panel_closed 仍可继续恢复，不能把部分污染永久化。
-        armPreviewRestoreTimer();
+        clearPreviewRestoreTimer();
         return false;
     }
 
@@ -1024,7 +850,6 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
     }
 
     private static function markDirty():Void {
-        if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
         try { SaveManager.getInstance().markDirty(); } catch (dirtyError) {}
     }
 

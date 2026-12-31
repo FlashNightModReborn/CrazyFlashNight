@@ -266,7 +266,8 @@ async function runNative(root, args, plan) {
       } });
     write("candidate-and-clone.json", resolved);
     write("protected-saves-before.json", collateralBefore);
-    const prepared = Plan.readJson(path.join(root, "saves", args.slot + ".json"));
+    const prepared = CloneGuard.readExactSlot(root, args.slot).data;
+    assert(!prepared._store, "expected a fresh unbound seed");
     write("target-prepared.json", prepared);
     await start("first-start");
     const primary = plan.crafting[0];
@@ -305,13 +306,16 @@ async function runNative(root, args, plan) {
     write("first-responses.json", await messages());
     const firstExit = ok(await orchestrator.saveAndExit(), "durable save and exit before restart");
     write("first-exit.json", firstExit);
-    const saved = Plan.readJson(path.join(root, "saves", args.slot + ".json"));
+    const saved = CloneGuard.readExactSlot(root, args.slot).data;
+    assert(saved._store, "expected a bound Host commit after exit");
     write("target-after-commit.json", saved);
     write("commit-save-check.json", Plan.verifyCraftSave(prepared, saved, preview, commit));
     await start("restart");
     await inventoryReadback("inventory-after-restart", commit);
     write("second-exit.json", ok(await orchestrator.saveAndExit(), "readback save and exit"));
-    const restarted = Plan.readJson(path.join(root, "saves", args.slot + ".json"));
+    const restarted = CloneGuard.readExactSlot(root, args.slot).data;
+    assert(restarted._store?.saveId === saved._store.saveId && restarted._store.rev > saved._store.rev,
+      "restart must commit a new revision of the same role");
     write("target-after-restart.json", restarted);
     Plan.assertRestartInventory(saved, restarted);
     const collateralAfter = Generic.captureSaveUniverse(root, appData, args.slot);
