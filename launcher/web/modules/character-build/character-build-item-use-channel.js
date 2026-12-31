@@ -169,9 +169,7 @@
                     } else if (self._ports.toast) self._ports.toast('上次领取尚待恢复，请重试。');
                 });
             }
-            if (this._ports.openStorageSource) {
-                return !!this._ports.openStorageSource('stash');
-            }
+            if (this._ports.openStorageSource) return !!this._ports.openStorageSource('stash');
             if (this._ports.toast) this._ports.toast('暂存入口尚未就绪，请重试。');
             return false;
         };
@@ -240,9 +238,7 @@
                     authority:response.rewardAuthority || this._rewardAuthority
                 });
             }
-            if (response && response.rewardAuthority) {
-                this._rewardAuthority = response.rewardAuthority;
-            }
+            if (response && response.rewardAuthority) this._rewardAuthority = response.rewardAuthority;
             this._candidateCache = null;
             // 内容物揭晓受协议冻结面阻塞，且知情结果本就不需要独立页：
             // 全部结算走内联消息（状态条/toast/配给页 grantedNote），无待关闭层。

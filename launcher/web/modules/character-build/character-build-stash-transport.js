@@ -45,22 +45,13 @@
             return true;
         };
         Controller.prototype._acceptInbox = function(response) {
-            var hasAuthority = response && Object.prototype.hasOwnProperty.call(
-                response, 'rewardAuthority');
+            var hasAuthority = response && Object.prototype.hasOwnProperty.call(response, 'rewardAuthority');
             var authority = hasAuthority ? response.rewardAuthority : undefined;
-            var accepted = response && response.success === true
-                && response.inboxSummary
-                && typeof response.rewardReady === 'boolean'
-                && hasAuthority
-                && (authority === null || authority && typeof authority === 'object'
-                    && !Array.isArray(authority));
-            if (!accepted || response.rewardReady === false && authority !== null) {
-                return false;
-            }
-            this._inbox = {
-                summary:response.inboxSummary,
-                authority:authority || null
-            };
+            var accepted = response && response.success === true && response.inboxSummary
+                && typeof response.rewardReady === 'boolean' && hasAuthority
+                && (authority === null || authority && typeof authority === 'object' && !Array.isArray(authority));
+            if (!accepted || response.rewardReady === false && authority !== null) return false;
+            this._inbox = {summary:response.inboxSummary, authority:authority || null};
             if (response.recovery && this._state === 'idle') this._adoptStash(response.recovery);
             this._onInbox(this._inbox, response);
             return true;
