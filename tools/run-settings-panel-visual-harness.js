@@ -637,7 +637,7 @@ async function runViewport(browser, baseUrl, viewport, screenshotDir) {
   assert.strictEqual(await page.locator('.settings-mouse-binding').count(), 0);
   const beforeMouse = await page.evaluate(() => {
     const h = window.__settingsHarness;
-    Object.assign(h.model.hostPrefs, {mouseFireMode:'both',mouseTurnMode:'aim',mouseSwap:false});
+    Object.assign(h.model.hostPrefs, {mouseFireMode:'both',mouseTurnMode:'aim',mouseSwap:false,disableHitTurn:false});
     h.reopen();
     return JSON.stringify(h.model.keys);
   });
@@ -645,6 +645,67 @@ async function runViewport(browser, baseUrl, viewport, screenshotDir) {
   await page.click('.settings-tab[data-tab="keys"]');
   assert.strictEqual(await page.locator('.settings-mouse-binding').count(),1);
   assert.strictEqual(await page.locator('.settings-key-row').count(),36);
+  // #618: with every optional Host section advertised the key page may scroll,
+  // but no key row may be clipped behind a non-scrollable viewport.
+  assert.strictEqual(await page.locator('[data-host-key="disableHitTurn"]').count(), 0,
+    'combat control preferences belong to the visual tab, not the key page');
+  const fullKeyLayout = await page.evaluate(() => {
+    const content = document.querySelector('.settings-content');
+    const rows = Array.from(document.querySelectorAll('.settings-key-row'));
+    const overflowY = getComputedStyle(content).overflowY;
+    content.scrollTop = content.scrollHeight;
+    const box = content.getBoundingClientRect();
+    const result = {
+      overflowY, scrollHeight:content.scrollHeight, clientHeight:content.clientHeight,
+      scrolledTo:content.scrollTop,
+      boardBottom:document.querySelector('.settings-key-board').getBoundingClientRect().bottom,
+      mainBottom:box.bottom,
+      lastRowsHidden:rows.slice(-3).filter(row => row.getBoundingClientRect().bottom > box.bottom + 1)
+        .map(row => row.querySelector('.settings-key-label').textContent.trim())
+    };
+    return result;
+  });
+  assert(fullKeyLayout.scrollHeight <= fullKeyLayout.clientHeight + 1
+      || ['auto', 'scroll'].includes(fullKeyLayout.overflowY),
+    'overflowing key page must remain scrollable: ' + JSON.stringify(fullKeyLayout));
+  assert(fullKeyLayout.boardBottom <= fullKeyLayout.mainBottom + 1 && fullKeyLayout.lastRowsHidden.length === 0,
+    'scrolling to the end must reveal the last key rows: ' + JSON.stringify(fullKeyLayout));
+  if (screenshotDir) await page.screenshot({path:path.join(screenshotDir,viewport.width+'x'+viewport.height+'-keys-full-host-bottom.png')});
+  // Capturing a key near the bottom re-renders the tab; it must not jump back to the top.
+  const lastKey = page.locator('.settings-key-row').last().locator('.settings-key-button');
+  await lastKey.click();
+  await page.waitForSelector('.settings-key-button.capturing');
+  const captureView = await page.evaluate(() => {
+    const content = document.querySelector('.settings-content');
+    const button = document.querySelector('.settings-key-button.capturing').getBoundingClientRect();
+    const box = content.getBoundingClientRect();
+    return {scrollTop:content.scrollTop, visible:button.top >= box.top - 1 && button.bottom <= box.bottom + 1};
+  });
+  assert(captureView.scrollTop > 0 && captureView.visible,
+    'key capture must keep the scrolled key visible: ' + JSON.stringify(captureView));
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('.settings-key-button.capturing')
+    && document.querySelector('.settings-content').scrollTop > 0);
+  await page.locator('.settings-content').evaluate(content => { content.scrollTop = 0; });
+  await page.click('.settings-tab[data-tab="visual"]');
+  const hitTurn = page.locator('[data-host-key="disableHitTurn"]');
+  assert.strictEqual(await hitTurn.count(), 1, 'combat control must render on the visual tab');
+  await hitTurn.scrollIntoViewIfNeeded();
+  assert.strictEqual(await hitTurn.isChecked(), false);
+  await hitTurn.click();
+  await page.waitForFunction(() => window.__settingsHarness.model.hostPrefs.disableHitTurn === true);
+  await page.waitForFunction(() => !document.querySelector('[data-host-key="disableHitTurn"]:disabled'));
+  assert(await hitTurn.evaluate(el => {
+    const content = document.querySelector('.settings-content');
+    const card = el.closest('section').getBoundingClientRect();
+    const box = content.getBoundingClientRect();
+    return content.scrollWidth <= content.clientWidth + 1 && card.left >= box.left - 1 && card.right <= box.right + 1;
+  }), 'combat control card must not add horizontal overflow on the visual tab');
+  if (screenshotDir) await page.screenshot({path:path.join(screenshotDir,viewport.width+'x'+viewport.height+'-visual-combat-control.png')});
+  await hitTurn.click();
+  await page.waitForFunction(() => window.__settingsHarness.model.hostPrefs.disableHitTurn === false);
+  await page.waitForFunction(() => !document.querySelector('[data-host-key="disableHitTurn"]:disabled'));
+  await page.click('.settings-tab[data-tab="keys"]');
   await page.click('.settings-tab[data-tab="visual"]');
   assert.strictEqual(await page.locator('.settings-mouse-binding').count(),0);
   await page.click('.settings-tab[data-tab="keys"]');
@@ -748,7 +809,7 @@ async function runViewport(browser, baseUrl, viewport, screenshotDir) {
   assert.deepStrictEqual(pageErrors, []);
   assert.deepStrictEqual(failedRequests, []);
   await page.close();
-  return 85 + performanceChecked;
+  return 89 + performanceChecked;
 }
 
 async function runRejectedApplyViewport(browser,url,viewport) {
@@ -1011,6 +1072,61 @@ async function runGrowthViewport(browser, url, viewport, screenshotDir) {
   } finally { await page.close(); }
 }
 
+// Use the shipping overlay stylesheet order and real wheel input. Assigning
+// scrollTop in a test can move an overflow:hidden panel that players cannot scroll.
+async function runTabWheel(browser, url, viewport) {
+  const page = await browser.newPage({viewport});
+  try {
+    await page.route('https://cfn-fonts.local/**', route => route.fulfill({status:204,body:''}));
+    const overlay = fs.readFileSync(path.join(root, 'launcher/web/overlay.html'), 'utf8');
+    const styles = [...overlay.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)]
+      .map(m => '<link rel="stylesheet" href="/launcher/web/' + m[1] + '">').join('\n');
+    assert(styles.includes('settings-panel.css') && styles.includes('overlay.css'));
+    await page.route('**/settings/dev/harness.html*', async route => {
+      const response = await route.fetch();
+      const html = (await response.text()).replace(/<link rel="stylesheet"[^>]+>/g, '')
+        .replace('</head>', styles + '</head>');
+      await route.fulfill({response, body:html});
+    });
+    await page.goto(url);
+    await page.waitForSelector('.settings-status[data-state="ready"]');
+    await page.evaluate(() => {
+      const h = window.__settingsHarness;
+      Object.assign(h.model.hostPrefs, {mouseFireMode:'both',mouseTurnMode:'aim',mouseSwap:false,disableHitTurn:false});
+      h.reopen();
+    });
+    await page.waitForSelector('.settings-status[data-state="ready"]');
+    for (const tab of ['common','visual','prefs','keys']) {
+      await page.click('.settings-tab[data-tab="' + tab + '"]');
+      const panel = page.locator('.settings-content');
+      // Common normally fits. Exercise its overflow fallback with less room.
+      await panel.evaluate((el, tab) => {
+        el.closest('.settings-terminal-shell').style.bottom = tab === 'common' ? '140px' : '';
+      }, tab);
+      const before = await panel.evaluate(el => ({
+        top:el.scrollTop, range:el.scrollHeight-el.clientHeight, overflow:getComputedStyle(el).overflowY
+      }));
+      assert.strictEqual(before.top, 0, tab + ' must start at its top');
+      assert(['auto','scroll'].includes(before.overflow), tab + ' clips at the footer: ' + JSON.stringify(before));
+      if (before.range > 1) {
+        const box = await panel.boundingBox();
+        await page.mouse.move(box.x + 12, box.y + box.height / 2);
+        await page.mouse.wheel(0, 5000);
+        await page.waitForFunction(() => {
+          const el = document.querySelector('.settings-content');
+          return el.scrollHeight - el.clientHeight - el.scrollTop <= 1;
+        }, null, {timeout:3000});
+      }
+      assert(await panel.evaluate(el => {
+        const footer = document.querySelector('.settings-footer').getBoundingClientRect();
+        return el.lastElementChild.getBoundingClientRect().bottom <= footer.top + 2
+          && el.scrollWidth <= el.clientWidth + 1;
+      }), tab + ' last section must be reachable above the footer');
+    }
+    return 4;
+  } finally { await page.close(); }
+}
+
 async function main() {
   if (!fs.existsSync(playwrightPath)) throw new Error('Missing launcher/perf Playwright dependency');
   const executablePath = edgeExecutable();
@@ -1028,6 +1144,8 @@ async function main() {
   let passed = 0;
   try {
     for (const viewport of [{width:1024,height:576},{width:1600,height:900}]) {
+      passed += await runTabWheel(browser, url, viewport);
+      process.stdout.write('[PASS] settings wheel '+viewport.width+'x'+viewport.height+' (4/4)\n');
       const count = await runViewport(browser, url, viewport, screenshotDir);
       passed += count;
       process.stdout.write('[PASS] settings ' + browserLabel + ' ' + viewport.width + 'x' + viewport.height + ' (' + count + '/' + count + ')\n');

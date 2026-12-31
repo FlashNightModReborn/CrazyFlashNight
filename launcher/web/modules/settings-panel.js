@@ -509,6 +509,8 @@
 
     function renderCurrentTab() {
         if (!_content) return;
+        // 同页签重绘（键位捕获、Host 回执等）保留滚动位置；切页签由 showTab 先归零。
+        var keepScrollTop = _content.scrollTop;
         stopHitPreviewLoop();
         hideTooltips();
         _inlineCameraImage = null;
@@ -548,6 +550,7 @@
         else if (_activeTab === 'visual') renderVisual();
         else if (_activeTab === 'keys') renderKeys();
         else renderPrefs();
+        if (keepScrollTop) _content.scrollTop = keepScrollTop;
     }
 
     // ── 通用构建原语 ──
@@ -893,6 +896,9 @@
 
         // 4. 战斗信息 HUD 动效强度 + 纯 CSS 迷你血条示意
         renderHudMotionSection();
+
+        // 5. 本机战斗操作偏好（自键位页移来，避免挤压 36 项键位，#618）。
+        if (_snapshot.hostPrefs.disableHitTurnAvailable) renderCombatControlSection();
     }
 
     function renderMouseAimSection() {
@@ -1581,7 +1587,7 @@
     }
 
     // ══════════════════════════════════════════════════════════════
-    // 页签 3：36 项权威键位（保持 1024×576 零滚动 + 搜索高亮）
+    // 页签 3：36 项权威键位（鼠标操作可用时纵向滚动，否则 1024×576 一屏放下 + 搜索高亮）
     // ══════════════════════════════════════════════════════════════
     function retireKeySearchFocus() {
         if (!_retireKeySearchFocus) return;
@@ -1651,8 +1657,8 @@
     }
 
     function renderKeys() {
+        // 键位页可纵向滚动（#618）；非键位偏好仍放到其他页签，避免 36 项被挤出首屏。
         if (_snapshot.hostPrefs.mouseAimAvailable) renderMouseAimSection();
-        if (_snapshot.hostPrefs.disableHitTurnAvailable) renderCombatControlSection();
         var validation = SettingsRuntime.validateKeyDraft(_draft.keys, _snapshot.allowedKeyCodes, _snapshot.keys);
         var searchInput = document.createElement('input');
         searchInput.type = 'search';

@@ -213,8 +213,8 @@
 .settings-content::-webkit-scrollbar-track { background: var(--wb-scrollbar-track); }
 .settings-content::-webkit-scrollbar-thumb { background: var(--wb-scrollbar-thumb); border-radius: 3px; }
 .settings-content::-webkit-scrollbar-thumb:hover { background: var(--wb-scrollbar-thumb-hover); }
-.settings-content[data-active-tab="common"] { overflow: hidden; padding: 8px 16px; }
-.settings-content[data-active-tab="keys"] { overflow: hidden; padding: 8px 16px 0; }
+.settings-content[data-active-tab="common"] { padding: 8px 16px; }
+.settings-content[data-active-tab="keys"] { padding: 8px 16px 6px; }
 
 /* ── 卡片与区块头 ── */
 .settings-section {
@@ -1021,7 +1021,7 @@
 }
 
 /* ══════════════════════════════════════════════════════════════
-   页签 3：36 项权威键位（1024×576 零滚动 + 搜索高亮）
+   页签 3：36 项权威键位（无鼠标操作时 1024×576 一屏放下；有则纵向滚动，#618 + 搜索高亮）
    ══════════════════════════════════════════════════════════════ */
 .settings-key-summary {
     display: flex;
