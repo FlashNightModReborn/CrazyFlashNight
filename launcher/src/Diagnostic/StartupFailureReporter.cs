@@ -208,6 +208,7 @@ namespace CF7Launcher.Diagnostic
                 case "socket_connect_timeout": return "CF7-LAUNCH-SOCKET-TIMEOUT";
                 case "handshake_timeout": return "CF7-LAUNCH-HANDSHAKE-TIMEOUT";
                 case "protocol_mismatch": return "CF7-LAUNCH-SETTINGS-PROTOCOL";
+                case "cf6_progress_conflict":
                 case "save_recovery_required": return "CF7-LAUNCH-SAVE-RECOVERY";
                 case "settings_metadata_unavailable":
                 case "settings_receipt_schema_unsupported":
@@ -237,6 +238,8 @@ namespace CF7Launcher.Diagnostic
                     return "Flash 已启动但未完成启动握手。请重试一次；如果持续发生，请验证游戏文件完整性。";
                 case "protocol_mismatch":
                     return "启动器与游戏文件版本不配套，已阻止载入和保存。请保留现有存档，更新完整配套版本后再启动。";
+                case "cf6_progress_conflict":
+                    return "角色关联的《毒刺行动》有两份进度不一致的旧存档。请保留原件，勿覆盖或删除，并把诊断日志发给开发组。";
                 case "save_recovery_required":
                     return "无法核实这个角色的存档。请保留原件，勿手动覆盖或删除。可到存档库查看可恢复版本，或先选择其他角色。";
                 case "settings_metadata_unavailable":

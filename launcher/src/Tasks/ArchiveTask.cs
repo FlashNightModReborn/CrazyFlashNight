@@ -147,33 +147,86 @@ namespace CF7Launcher.Tasks
         internal void HandleAsync(JObject message, int generation, Action<string> respond)
             => QueueJson(message, generation, respond);
 
-        internal void ListJsonRoles(Action<JObject> respond)
+        private int _pickerListVersion;
+        private sealed record RoleList(string[] Keys, IDictionary<string, string> Names, LegacySaveImporter.ListIndex Index);
+
+        // A welcome page can show recent roles while the rest of a large
+        // library is scanned. Only its latest refresh may finish. Yield the
+        // FIFO between batches so admission never queues behind the whole list.
+        internal void ListJsonRoles(Action<JObject> respond, string[] recent = null)
         {
+            int version = 0;
+            RoleList plan = null;
+            string[] remaining = null;
+            var rows = new List<JObject>();
+            int offset = 0;
+            void Next()
+            {
+                if (recent != null && version != Volatile.Read(ref _pickerListVersion)) return;
+                JObject result;
+                try
+                {
+                    if (plan == null)
+                    {
+                        plan = PlanList();
+                        remaining = plan.Keys;
+                        if (recent != null && remaining.Length > 32)
+                        {
+                            var first = new HashSet<string>(recent, StringComparer.OrdinalIgnoreCase);
+                            var priority = remaining.Where(first.Contains).Take(12).ToArray();
+                            if (priority.Length == 0)
+                                priority = remaining.OrderByDescending(key => key.StartsWith("crazyflasher7_saves",
+                                    StringComparison.OrdinalIgnoreCase)).Take(12).ToArray();
+                            if (priority.Length != 0)
+                            {
+                                rows.AddRange(ReadRows(plan, priority, true));
+                                remaining = remaining.Except(priority, StringComparer.Ordinal).ToArray();
+                                if (rows.Any(r => (bool?)r["tombstoned"] != true && (bool?)r["corrupt"] != true))
+                                    respond(new JObject { ["success"] = true, ["partial"] = true, ["slots"] = new JArray(rows) });
+                            }
+                        }
+                    }
+                    int count = recent == null ? remaining.Length : Math.Min(8, remaining.Length - offset);
+                    rows.AddRange(ReadRows(plan, remaining[offset..(offset + count)], true));
+                    offset += count;
+                    if (offset < remaining.Length)
+                    {
+                        lock (_jsonGate)
+                        {
+                            if (_jsonClose == null) _opQueue.Add(Next);
+                            return;
+                        }
+                    }
+                    result = new JObject { ["success"] = true, ["slots"] = new JArray(
+                        rows.OrderBy(row => (string)row["slot"], StringComparer.Ordinal)) };
+                }
+                catch (Exception) { result = new JObject { ["success"] = false, ["error"] = "archive_list_unavailable" }; }
+                if (recent == null || version == Volatile.Read(ref _pickerListVersion)) respond(result);
+            }
             lock (_jsonGate)
             {
                 if (_jsonClose == null)
                 {
-                    _opQueue.Add(() =>
-                    {
-                        JObject result;
-                        try { result = new JObject { ["success"] = true, ["slots"] = ListSlots() }; }
-                        catch (Exception) { result = new JObject { ["success"] = false, ["error"] = "archive_list_unavailable" }; }
-                        respond(result);
-                    });
+                    if (recent != null) version = Interlocked.Increment(ref _pickerListVersion);
+                    _opQueue.Add(Next);
                     return;
                 }
             }
             respond(new JObject { ["success"] = false, ["error"] = "archive_closed" });
         }
 
-        internal JArray JsonCatalog() => RunOnFifo(() => new JArray(ListSlots(includeHistory: false).OfType<JObject>()
-            .Where(row => (bool?)row["tombstoned"] != true)
-            .Select(row => new JObject { ["slot"] = row["slot"], ["name"] = row["displayName"] ?? row["slot"] })));
+        internal JArray JsonCatalog() => RunOnFifo(() =>
+        {
+            var plan = PlanList();
+            return new JArray(ReadRows(plan, plan.Keys, false).Where(row => (bool?)row["tombstoned"] != true)
+                .Select(row => new JObject { ["slot"] = row["slot"], ["name"] = row["displayName"] ?? row["slot"] }));
+        });
 
-        private JArray ListSlots(bool includeHistory = true)
+        private RoleList PlanList()
         {
             var names = _slotCatalog.ReadAll();
             var slots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            LegacySaveImporter.ListIndex index = null;
             if (TrialSlot != null)
             {
                 if (DiscoverSlot(TrialSlot) != false) slots.Add(TrialSlot);
@@ -200,17 +253,41 @@ namespace CF7Launcher.Tasks
                 }
                 if (LegacyImporter != null)
                 {
-                    try { slots.UnionWith(LegacyImporter.Discover()); }
+                    try
+                    {
+                        slots.UnionWith(LegacyImporter.Discover());
+                        index = new LegacySaveImporter.ListIndex(LegacyImporter);
+                    }
                     catch (Exception e) { LogManager.Log("[ArchiveTask] legacy discovery unavailable: " + e.GetType().Name); }
                 }
                 // A display-name alias cannot change the physical spelling of a discovered slot.
                 slots.UnionWith(names.Keys);
             }
-            return new JArray(slots.Where(slot => AllowedSlot(slot) && BookshelfTask.IsPermanentSlot(slot))
-                .OrderBy(slot => slot, StringComparer.Ordinal).Select(slot => BuildListEntry(slot, names, includeHistory)));
+            return new RoleList(slots.Where(slot => AllowedSlot(slot) && BookshelfTask.IsPermanentSlot(slot))
+                .OrderBy(slot => slot, StringComparer.Ordinal).ToArray(), names, index);
         }
 
-        private JObject BuildListEntry(string slot, IDictionary<string, string> displayNames, bool includeHistory)
+        private JObject[] ReadRows(RoleList plan, string[] keys, bool includeHistory)
+        {
+            // Only stateless native parses of independent old files may run in
+            // parallel. History, journals and the current store stay on the FIFO.
+            var rows = new JObject[keys.Length];
+            void Preview(int i)
+            {
+                if (plan.Index.CanPreview(keys[i]))
+                    rows[i] = BuildListEntry(keys[i], plan.Names, includeHistory, plan.Index);
+            }
+            if (plan.Index?.ParallelReads == true && keys.Length > 1)
+                Parallel.For(0, keys.Length, new ParallelOptions { MaxDegreeOfParallelism = 4 }, Preview);
+            else if (plan.Index != null)
+                for (int i = 0; i < keys.Length; i++) Preview(i);
+            for (int i = 0; i < keys.Length; i++)
+                rows[i] ??= BuildListEntry(keys[i], plan.Names, includeHistory, null);
+            return rows;
+        }
+
+        private JObject BuildListEntry(string slot, IDictionary<string, string> displayNames, bool includeHistory,
+            LegacySaveImporter.ListIndex index)
         {
             string jsonPath = Path.Combine(_savesDir, slot + ".json");
             bool hasJson = File.Exists(jsonPath);
@@ -219,12 +296,16 @@ namespace CF7Launcher.Tasks
             bool legacyTombstone = false;
             try
             {
-                bool storeTombstone = LegacySaveImporter.CheckBackupPath(Path.Combine(_savesDir, slot + ".tombstone"));
-                legacyTombstone = LegacyImporter?.HasLegacyTombstone(slot) == true;
-                bool deleted = storeTombstone;
-                entry["tombstoned"] = storeTombstone || legacyTombstone;
-                entry["inconsistent"] = storeTombstone && hasJson;
-                var preview = !storeTombstone ? PreviewJsonSlot(slot, includeDeleted: true) : null;
+                var preview = index?.Preview(slot);
+                bool deleted = false;
+                if (index == null)
+                {
+                    deleted = LegacySaveImporter.CheckBackupPath(Path.Combine(_savesDir, slot + ".tombstone"));
+                    legacyTombstone = LegacyImporter?.HasLegacyTombstone(slot) == true;
+                    entry["tombstoned"] = deleted || legacyTombstone;
+                    entry["inconsistent"] = deleted && hasJson;
+                    if (!deleted) preview = PreviewJsonSlot(slot, includeDeleted: true);
+                }
                 if (preview?.Current?.Deleted == true || LegacySaveImporter.IsLegacyDeletedView(preview))
                 {
                     deleted = true;

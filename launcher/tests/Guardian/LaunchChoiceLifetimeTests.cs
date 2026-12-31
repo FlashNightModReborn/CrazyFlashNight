@@ -196,6 +196,7 @@ public sealed class LaunchChoiceLifetimeTests
 
     [Theory]
     [InlineData("save_recovery_required", "CF7-LAUNCH-SAVE-RECOVERY")]
+    [InlineData("cf6_progress_conflict", "CF7-LAUNCH-SAVE-RECOVERY")]
     [InlineData("settings_operation_unresolved", "CF7-LAUNCH-SETTINGS-RECOVERY")]
     [InlineData("dev_projector_exit_unconfirmed", "CF7-LAUNCH-PROJECTOR-EXIT")]
     [InlineData("flash_exit_unconfirmed", "CF7-LAUNCH-FLASH-EXIT")]

@@ -595,6 +595,8 @@ AS2 `MapFactsSampler → MapDomainBridge` 只提供窄事实并在执行前复�
 
 - `JsonSaveStore` 在当前安装根的 `saves/slots-v1/` 维护每槽一份现行 JSON，历史副本存于 `saves/slots-v1/.history/<slot>/`。同一身份恢复会追加修订，跨身份恢复会生成新 `saveId`。导入或恢复后的旧业务回执不能证明新身份的操作。
 - `LegacySaveImporter` 在首次迁移时只读检查已知旧 JSON、SOL 和交接记录。预览、旧源备份、冲突检查与正式发布分开处理。当前档案成立后按 JSON 读取，不在游戏中回读或双写 SOL。
+- 旧版可能在退出时把仍在变化的击杀统计写进 SOL。首次核对进行中的《毒刺行动》时，仅当同一后端恰有一对旧 JSON 和 SOL、保存时刻相同、有对应检查点且仅有击杀总数和分项一致递增时，才可采用 SOL。父子身份、各检查点、掉落状态和其他进度仍须核实，原件都保留。无法区分的进度分歧返回 `cf6_progress_conflict`，不靠文件时间裁决。
+- 前门的大型存档库可先发 `list_resp.partial=true` 展示近期角色，再发完整列表。目录索引只服务本次展示，未收到完整列表不能据此认定某槽不存在。分批读取之间允许进入请求先执行。进入和维护操作仍按各自合同重新核对存档。
 
 ### Launcher Host ↔ WebView2
 

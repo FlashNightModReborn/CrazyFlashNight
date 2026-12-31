@@ -1,6 +1,7 @@
 // BMH 拆分：所有 handler 共享的 helper（响应构造 / 数据归一化 / Idle 守卫 / archive 分发）。
 
 using System;
+using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using CF7Launcher.Config;
@@ -183,6 +184,11 @@ namespace CF7Launcher.Guardian.Handlers
 
         internal static void DispatchList(BootstrapPanel panel, ArchiveTask archive, UserPrefs prefs)
         {
+            var recent = prefs?.LastPlayedBySlot.Properties()
+                .OrderByDescending(p => p.Value.Type == JTokenType.Date ? (DateTime)p.Value :
+                    p.Value.Type == JTokenType.String && DateTime.TryParse((string)p.Value, out var stamp) ? stamp : DateTime.MinValue)
+                .Select(p => p.Name).Prepend(prefs.LastPlayedSlot).Where(SaveSlotKey.IsValidExisting)
+                .Distinct(StringComparer.OrdinalIgnoreCase).Take(12).ToArray() ?? Array.Empty<string>();
             archive.ListJsonRoles(result =>
             {
                 if (result?.Value<bool?>("success") != true || !(result["slots"] is JArray))
@@ -195,6 +201,7 @@ namespace CF7Launcher.Guardian.Handlers
                     ["type"] = "bootstrap", ["cmd"] = "list_resp", ["ok"] = true,
                     ["slots"] = result["slots"]
                 };
+                if ((bool?)result["partial"] == true) reply["partial"] = true;
                 if (prefs != null)
                 {
                     if (!string.IsNullOrEmpty(prefs.LastPlayedSlot) && (archive.TrialSlot == null || prefs.LastPlayedSlot == archive.TrialSlot)) reply["lastPlayedSlot"] = prefs.LastPlayedSlot;
@@ -209,7 +216,7 @@ namespace CF7Launcher.Guardian.Handlers
                     reply["uiFontScale"] = prefs.UiFontScale;
                 }
                 panel.PostToWeb(reply.ToString(Formatting.None));
-            });
+            }, recent);
         }
     }
 }

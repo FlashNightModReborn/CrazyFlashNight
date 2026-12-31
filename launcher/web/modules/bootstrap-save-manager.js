@@ -110,6 +110,7 @@
     var headerTools = createTools.parentElement;
     var buttons = document.getElementById('save-actions');
     var slots = [];
+    var reading = true;
     var rows = [];
     var deleted = false;
     var selectedKey = '';
@@ -180,7 +181,8 @@
       empty.hidden = !!slot;
       headings.hidden = !slot;
       stage.classList.toggle('archive-empty', !slot);
-      setText('save-empty-label', search.value.trim() ? '没有匹配的存档' : deleted ? '没有待处理的存档' : '暂无存档');
+      setText('save-empty-label', reading ? '正在读取存档…' :
+        search.value.trim() ? '没有匹配的存档' : deleted ? '没有待处理的存档' : '暂无存档');
       var toolsParent = !slot && !deleted ? empty : headerTools;
       if (createTools.parentElement !== toolsParent) {
         var focused = createTools.contains(document.activeElement) && document.activeElement;
@@ -402,7 +404,13 @@
     };
 
     return {
-      update: function (ordered) { slots = ordered; render(); },
+      update: function (ordered, partial) {
+        slots = ordered;
+        reading = !!partial;
+        // open() renders from the current array. Don't build thousands of
+        // hidden equipment and portrait nodes while the welcome page is live.
+        if (slots.length <= 32 || !document.getElementById('view-slots').hidden) render();
+      },
       open: function (fromWelcome, preferredKey) {
         more.open = false;
         if (fromWelcome) { deleted = false; search.value = ''; selectedKey = preferredKey || ''; technical.open = false; }

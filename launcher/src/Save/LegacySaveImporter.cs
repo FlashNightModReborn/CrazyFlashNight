@@ -194,11 +194,78 @@ internal sealed class LegacySaveImporter
         return hits.SingleOrDefault();
     }
 
+    private string IntentDirectory => Path.Combine(profile, "SharedObjects", "SWF2ES71", "localhost",
+        swf[Path.GetPathRoot(swf).Length..]);
+
+    // Lifetime is one FIFO list operation. This is a directory snapshot for
+    // projection only. No action, migration, or grant may consume the index.
+    internal sealed class ListIndex
+    {
+        private readonly LegacySaveImporter owner;
+        private readonly ILookup<string, string> fpSol, esSol;
+        private readonly HashSet<string> entries = new(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> journals = new(StringComparer.OrdinalIgnoreCase);
+
+        internal ListIndex(LegacySaveImporter owner)
+        {
+            this.owner = owner;
+            fpSol = Index(owner.fp);
+            esSol = Index(owner.es);
+            ILookup<string, string> Index(SolFileLocator locator) => locator.IndexForList(owner.swf)
+                .ToLookup(path => Path.GetFileNameWithoutExtension(path), StringComparer.OrdinalIgnoreCase);
+            foreach (string directory in new[] { owner.Legacy, owner.Peer, owner.saves, owner.IntentDirectory,
+                         Path.Combine(owner.saves, ".history"), Path.Combine(owner.Legacy, ".runtime-handoff") })
+                if (CheckBackupPath(directory)) entries.UnionWith(Directory.EnumerateFileSystemEntries(directory));
+            LegacySettingsJournal.IndexForList(owner.fpJournal, journals);
+            LegacySettingsJournal.IndexForList(Path.Combine(owner.profile, "SettingsWriteJournal"), journals);
+        }
+
+        // Only ordinary, unmigrated roles use the fast path. Reopen and
+        // validate every present source, including both SOL namespaces.
+        internal bool CanPreview(string slot)
+        {
+            if (entries.Contains(Path.Combine(owner.saves, slot + ".json"))
+                || entries.Contains(Path.Combine(owner.saves, ".history", slot))
+                || entries.Contains(Path.Combine(owner.saves, slot + ".tombstone"))
+                || entries.Contains(Path.Combine(owner.Legacy, slot + ".tombstone"))
+                || entries.Contains(Path.Combine(owner.Peer, slot + ".tombstone"))
+                || entries.Contains(Path.Combine(owner.IntentDirectory, slot + ".sol.intent"))
+                || entries.Contains(owner.Handoff(slot))) return false;
+            var key = new SettingsSaveContext(owner.context.ProjectRoot, owner.swf, slot);
+            return !journals.Contains(SettingsCanonical.Digest(key.ContextId) + ".json");
+        }
+
+        internal bool ParallelReads => owner.parser is NativeSolParser;
+
+        internal JsonRoleView Preview(string slot)
+        {
+            JsonSaveStore.ValidateSlot(slot);
+            string Present(string path) => entries.Contains(path) ? path : null;
+            var sources = new Sources(false);
+            CaptureImages(sources, Present(owner.OldJson(slot)), Present(Path.Combine(owner.Peer, slot + ".json")),
+                fpSol[slot].SingleOrDefault(), esSol[slot].SingleOrDefault(), false);
+            Stamp(sources);
+            return owner.PreviewLegacy(slot, sources);
+        }
+    }
+
+    private static void CaptureImages(Sources sources, string fpJson, string esJson, string fpSol, string esSol, bool allowEmpty)
+    {
+        sources.Add("fpJson", fpJson, allowEmpty);
+        sources.Add("esJson", esJson, allowEmpty);
+        sources.Add("fpSol", fpSol, allowEmpty);
+        sources.Add("esSol", esSol, allowEmpty);
+        sources.Manifest = new JObject(sources.Images) { ["handoff"] = Hash(sources.Receipt) };
+    }
+
+    private static void Stamp(Sources sources) =>
+        sources.Stamp = sources.Manifest.Properties().All(p => (string)p.Value == "-") ? ""
+            : Hash(Utf8.GetBytes(sources.Manifest.ToString(Formatting.None)));
+
     private Sources Capture(string slot, bool digestsOnly = false, bool allowTombstone = false)
     {
         JsonSaveStore.ValidateSlot(slot);
-        var intent = Path.Combine(profile, "SharedObjects", "SWF2ES71", "localhost",
-            swf[Path.GetPathRoot(swf).Length..], slot + ".sol.intent");
+        var intent = Path.Combine(IntentDirectory, slot + ".sol.intent");
         Require(!CheckBackupPath(intent), "legacy_sol_pending");
         Require(!HasStoreTombstone(slot), "legacy_deleted");
         bool deleted = HasLegacyTombstone(slot);
@@ -210,13 +277,10 @@ internal sealed class LegacySaveImporter
         // A removed marker can leave an empty original behind. Digest checks
         // still compare it with the preserved manifest. Live imports reject it.
         bool allowEmpty = deleted || (digestsOnly && allowTombstone);
-        sources.Add("fpJson", OldJson(slot), allowEmpty);
-        sources.Add("esJson", Path.Combine(Peer, slot + ".json"), allowEmpty);
-        sources.Add("fpSol", Sol(fp, slot), allowEmpty);
-        sources.Add("esSol", Sol(es, slot), allowEmpty);
+        CaptureImages(sources, OldJson(slot), Path.Combine(Peer, slot + ".json"),
+            Sol(fp, slot), Sol(es, slot), allowEmpty);
         // The old handoff certifies only the four role files. Bind each old
         // map to the imported child independently of its live checkpoint copy.
-        sources.Manifest = new JObject(sources.Images) { ["handoff"] = Hash(sources.Receipt) };
         if (deleted)
         {
             sources.Add("fpTombstone", Path.Combine(Legacy, slot + ".tombstone"), allowEmpty: true, index: sources.Manifest);
@@ -229,8 +293,7 @@ internal sealed class LegacySaveImporter
             sources.AddMaps("fp", Legacy, slot);
             sources.AddMaps("es", Peer, slot);
         }
-        sources.Stamp = sources.Manifest.Properties().All(p => (string)p.Value == "-") ? ""
-            : Hash(Utf8.GetBytes(sources.Manifest.ToString(Formatting.None)));
+        Stamp(sources);
         return sources;
     }
 
@@ -315,7 +378,49 @@ internal sealed class LegacySaveImporter
         SaveMigrator.NormalizeKnownEmptyArrays(data);
     }
 
-    private JObject Select(string slot, Sources sources, bool permitRepair = false)
+    // Old SaveManager stored a live reference to killStats in the SharedObject,
+    // but serialized the JSON shadow immediately. Quitting in a CF6 map could
+    // flush later kills without changing lastSaved or any other game state.
+    // Accept only a complete, monotone counter update in that exact save.
+    private static bool SameCf6FlushWithLaterKills(JObject shadow, JObject sol)
+    {
+        if (shadow["lastSaved"] is not JValue { Value: string clock }
+            || !DateTime.TryParseExact(clock, "yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out _)
+            || shadow["ext"]?["bookRun"] is not JObject run
+            || !JToken.DeepEquals(run["outcome"], "active") || !JToken.DeepEquals(run["started"], true)
+            || !SettingsCanonical.Integer(run["v"], 1, 1, true, out _)
+            || !SettingsCanonical.Integer(run["clockVersion"], 1, 1, true, out _)
+            || !SettingsCanonical.Integer(run["playTimeMs"], 0, SettingsCanonical.MaxSafeInteger, true, out _)
+            || shadow["others"]?["击杀统计"] is not JObject before
+            || sol["others"]?["击杀统计"] is not JObject after) return false;
+
+        static bool Counters(JObject stats, out Dictionary<string, long> counts, out long total)
+        {
+            counts = new(StringComparer.Ordinal);
+            if (!SettingsCanonical.Integer(stats["total"], 0, SettingsCanonical.MaxSafeInteger, true, out total)
+                || stats["byType"] is not JObject byType) return false;
+            long remaining = total;
+            foreach (var entry in byType.Properties())
+            {
+                if (string.IsNullOrWhiteSpace(entry.Name)
+                    || !SettingsCanonical.Integer(entry.Value, 1, remaining, true, out long n)) return false;
+                counts.Add(entry.Name, n);
+                remaining -= n;
+            }
+            return remaining == 0;
+        }
+
+        if (!Counters(before, out var old, out long previous) || !Counters(after, out var next, out long current)
+            || current <= previous || old.Any(p => next.GetValueOrDefault(p.Key) < p.Value)) return false;
+        var advanced = (JObject)shadow.DeepClone();
+        advanced["others"]["击杀统计"]["total"] = after["total"].DeepClone();
+        advanced["others"]["击杀统计"]["byType"] = after["byType"].DeepClone();
+        // This keeps dropPRD, the save clock, child identity and every asset in the comparison.
+        return JsonSaveSnapshot.SameValue(advanced, sol);
+    }
+
+    private JObject Select(string slot, Sources sources, bool permitRepair = false, JObject enrollment = null)
     {
         var copies = new Dictionary<string, JObject>();
         var damaged = new HashSet<string>();
@@ -342,6 +447,17 @@ internal sealed class LegacySaveImporter
                 && (string)receipt["sha256"] == (string)sources.Images[side] && copies.ContainsKey(side), "handoff_conflict");
             Require(permitRepair || !damaged.Contains(side), "legacy_damaged");
             return copies[side];
+        }
+        // Only the parent admission path supplies an enrollment. It still has
+        // to verify the run and every checkpoint before publishing either head.
+        if (copies.Count == 2 && damaged.Count == 0 && SaveSlotKey.IsRunSlot(slot)
+            && JToken.DeepEquals(enrollment?["bookId"], "cf6-sting")
+            && SettingsCanonical.Integer(enrollment["v"], 1, 1, true, out _))
+        {
+            string side = copies.ContainsKey("esJson") ? "es" : "fp";
+            if (copies.TryGetValue(side + "Json", out var shadow) && copies.TryGetValue(side + "Sol", out var sol)
+                && sources.MapFiles.Keys.Any(k => k.StartsWith(side + ".", StringComparison.Ordinal))
+                && SameCf6FlushWithLaterKills(shadow, sol)) return sol;
         }
         static bool HasDamagedStamp(JToken token) =>
             token?.Type == JTokenType.String && ((string)token).Contains(SaveCorruptionScanner.FFFD);
@@ -470,7 +586,11 @@ internal sealed class LegacySaveImporter
             Require(deleted.Manifest.ContainsKey("fpTombstone"), "source_changed");
             return new(slot, new JObject { ["deleted"] = true }, Token(slot, deleted), null);
         }
-        var sources = Capture(slot);
+        return PreviewLegacy(slot, Capture(slot));
+    }
+
+    private JsonRoleView PreviewLegacy(string slot, Sources sources)
+    {
         var data = Select(slot, sources, permitRepair: true);
         if (data == null) throw new FileNotFoundException("slot_absent");
         return new(slot, data, Token(slot, sources), null);
@@ -505,7 +625,8 @@ internal sealed class LegacySaveImporter
         return store.Read(slot, includeDeleted: true);
     }
 
-    private Candidate Inspect(JsonSaveStore store, string slot, bool fresh = false, string expected = null, JObject repair = null)
+    private Candidate Inspect(JsonSaveStore store, string slot, bool fresh = false, string expected = null,
+        JObject repair = null, JObject enrollment = null)
     {
         JsonSaveStore.ValidateSlot(slot);
         store.ResolvePendingPublication(slot);
@@ -518,7 +639,7 @@ internal sealed class LegacySaveImporter
         }
         var sources = Capture(slot);
         Require(expected == null || expected == Token(slot, sources), "baseline_changed");
-        var candidate = Select(slot, sources, repair != null);
+        var candidate = Select(slot, sources, repair != null, enrollment);
         if (candidate == null)
         {
             Require(!CheckBackupPath(Originals(slot)) && !CheckBackupPath(Path.Combine(Handoff(slot), "originals"))
@@ -709,7 +830,12 @@ internal sealed class LegacySaveImporter
         foreach (var active in enrollments)
         {
             Candidate child;
-            try { child = Inspect(store, (string)active["slot"]); }
+            try { child = Inspect(store, (string)active["slot"], enrollment: active); }
+            catch (InvalidDataException e) when (e.Message == "legacy_progress_conflict"
+                && JToken.DeepEquals(active["bookId"], "cf6-sting"))
+            {
+                throw new InvalidDataException("cf6_progress_conflict", e);
+            }
             catch (FileNotFoundException e) when (e.Message == "slot_absent" && parent.Current != null
                 && recoverEntry != null && refundPrior == null)
             {

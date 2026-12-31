@@ -714,7 +714,7 @@ namespace CF7Launcher.Guardian
                         && System.Text.RegularExpressions.Regex.IsMatch(ex.Message, @"\A[a-z][a-z0-9_]{0,63}\z")
                         ? ex.Message : ex.GetType().Name;
                     LogManager.Log("[LaunchFlow] role blocked before admission: " + reason);
-                    FailChoice(choice, "save_recovery_required");
+                    FailChoice(choice, reason == "cf6_progress_conflict" ? reason : "save_recovery_required");
                     return;
                 }
                 finally

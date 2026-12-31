@@ -376,6 +376,90 @@ public sealed class LegacySaveImporterTests : IDisposable
         Assert.False(Directory.Exists(Handoff));
     }
 
+    [Theory]
+    [InlineData("extra_sol")]
+    [InlineData("conflict")]
+    [InlineData("intent")]
+    [InlineData("journal")]
+    [InlineData("unregistered")]
+    [InlineData("missing_record")]
+    public async Task ListIndexIsPerRequestAndCannotAuthorizeChangedLegacyInputs(string change)
+    {
+        string path = Sol();
+        var before = await ListedRole();
+        Assert.Equal(archive.PreviewJsonSlot(Slot).Token, (string)before["saveToken"]);
+        switch (change)
+        {
+            case "extra_sol": Sol(hash: "second"); break;
+            case "conflict": Write(Peer, Game(789)); break;
+            case "intent": Write(Path.Combine(Profile, "SharedObjects", "SWF2ES71", "localhost", Swf[3..],
+                Slot + ".sol.intent"), new JObject()); break;
+            default:
+                var record = LegacySettingsJournalTests.Sample(Journal, new SettingsSaveContext(root, Swf, Slot));
+                if (change == "missing_record") File.Delete(record);
+                if (change == "unregistered")
+                    Write(Path.Combine(Journal, "contexts.json"), new JObject { ["schema"] = 1, ["contexts"] = new JArray() });
+                break;
+        }
+        Assert.Throws<InvalidDataException>(() => archive.AdmitJsonSlot(Slot, 0));
+        var after = await ListedRole();
+        Assert.True((bool)after["corrupt"]);
+        Assert.Null(after["saveToken"]);
+        Assert.True(File.Exists(path));
+        AssertUnpublished();
+    }
+
+    [Fact]
+    public async Task PickerReturnsRecentPhysicalKeysAndYieldsToQueuedWorkBeforeCompleting()
+    {
+        Write(OldJson, Game());
+        for (int i = 0; i < 40; i++) Write(Path.Combine(Legacy, $"cf7_agent_{i}.json"), Game(i));
+        var baseline = new TaskCompletionSource<JObject>(TaskCreationOptions.RunContinuationsAsynchronously);
+        archive.ListJsonRoles(baseline.SetResult);
+        var expected = await baseline.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        var partial = new TaskCompletionSource<JObject>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var final = new TaskCompletionSource<JObject>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var between = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        archive.ListJsonRoles(reply =>
+        {
+            if ((bool?)reply["partial"] == true)
+            {
+                partial.SetResult(reply);
+                archive.DispatchJsonMaintenance("load", new JObject { ["slot"] = Slot },
+                    result => between.SetResult((bool)result["success"] && !final.Task.IsCompleted));
+            }
+            else final.SetResult(reply);
+        }, new[] { Slot.ToUpperInvariant(), "cf7_agent_31", "missing" });
+        var early = await partial.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Equal(new[] { "cf7_agent_31", Slot }, early["slots"].Select(row => (string)row["slot"]));
+        Assert.True(await between.Task.WaitAsync(TimeSpan.FromSeconds(10)));
+        Assert.True(JToken.DeepEquals(expected, await final.Task.WaitAsync(TimeSpan.FromSeconds(10))));
+        AssertUnpublished();
+    }
+
+    [Fact]
+    public async Task NewPickerRequestSupersedesAnIncompleteList()
+    {
+        Write(OldJson, Game());
+        for (int i = 0; i < 35; i++) Write(Path.Combine(Legacy, $"role_{i}.json"), Game(i));
+        var latest = new TaskCompletionSource<JObject>(TaskCreationOptions.RunContinuationsAsynchronously);
+        int callbacks = 0;
+        archive.ListJsonRoles(reply =>
+        {
+            callbacks++;
+            if ((bool?)reply["partial"] != true) return;
+            Write(Peer, Game(987));
+            archive.ListJsonRoles(next =>
+            {
+                if ((bool?)next["partial"] != true) latest.SetResult(next);
+            }, new[] { Slot });
+        }, new[] { Slot });
+        var result = await latest.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Equal(1, callbacks);
+        Assert.True((bool)result["slots"].Single(row => (string)row["slot"] == Slot)["corrupt"]);
+        AssertUnpublished();
+    }
+
     private void AssertPreserved(string path, byte[] bytes)
     {
         Assert.Equal(bytes, File.ReadAllBytes(path));
@@ -1308,6 +1392,87 @@ public sealed class LegacySaveImporterTests : IDisposable
         child["ext"]["bookRun"] = active.DeepClone();
         Write(OldChild, child);
         return active;
+    }
+
+    [Theory]
+    [InlineData("fp")]
+    [InlineData("es")]
+    [InlineData("other_field")]
+    [InlineData("drop_state")]
+    [InlineData("different_clock")]
+    [InlineData("wrong_total")]
+    [InlineData("regression")]
+    [InlineData("fraction")]
+    [InlineData("backend_mismatch")]
+    [InlineData("terminal")]
+    [InlineData("no_checkpoint")]
+    [InlineData("no_enrollment")]
+    public void LegacyActiveCf6OnlyAcceptsSameFlushSolKillGrowth(string scenario)
+    {
+        var active = Pair();
+        var parent = JObject.Parse(File.ReadAllText(OldJson));
+        parent["ext"]["bookshelf"]["active"]["v"] = 1;
+        Write(OldJson, parent);
+        var shadow = JObject.Parse(File.ReadAllText(OldChild));
+        var run = shadow["ext"]["bookRun"];
+        run["started"] = true;
+        run["v"] = run["clockVersion"] = 1;
+        run["playTimeMs"] = 300;
+        if (scenario == "terminal") run["outcome"] = "victory";
+        shadow["others"] = new JObject { ["击杀统计"] = new JObject
+        {
+            ["total"] = 0, ["byType"] = new JObject(), ["dropPRD"] = new JObject()
+        }};
+        var sol = (JObject)shadow.DeepClone();
+        var stats = sol["others"]["击杀统计"];
+        stats["total"] = 8.0;
+        stats["byType"]["敌人-CF6普通男僵尸"] = 8.0;
+        switch (scenario)
+        {
+            case "other_field": sol["0"][4] = 999; break;
+            case "drop_state": stats["dropPRD"]["item"] = 1; break;
+            case "different_clock": sol["lastSaved"] = "2026-01-01 00:00:01"; break;
+            case "wrong_total": stats["total"] = 9; break;
+            case "regression":
+                shadow["others"]["击杀统计"]["total"] = 1;
+                shadow["others"]["击杀统计"]["byType"]["other"] = 1;
+                break;
+            case "fraction": stats["byType"]["敌人-CF6普通男僵尸"] = stats["total"] = 8.5; break;
+        }
+        bool es = scenario == "es";
+        string directory = es ? Path.Combine(Profile, "saves") : Legacy;
+        string jsonFile = Path.Combine(directory, Run + ".json");
+        if (es) File.Delete(OldChild);
+        string solFile = Path.Combine(Path.GetDirectoryName(SolPath(es || scenario == "backend_mismatch")), Run + ".sol");
+        Write(jsonFile, shadow);
+        Write(solFile, new JObject { ["test"] = sol });
+        if (scenario != "no_checkpoint") StageCheckpoint(directory, active, 24);
+        if (scenario == "no_enrollment")
+        {
+            Assert.Throws<InvalidDataException>(() => archive.LegacyImporter.Preview(store, Run));
+            return;
+        }
+        if (scenario is not ("fp" or "es"))
+        {
+            Assert.Equal("cf6_progress_conflict", Assert.Throws<InvalidDataException>(() => archive.AdmitJsonSlot(Slot, 0)).Message);
+            Assert.False(File.Exists(Child));
+            Assert.False(File.Exists(Primary));
+            return;
+        }
+        var hashes = new[] { Hash(jsonFile), Hash(solFile) };
+        var head = archive.AdmitJsonSlot(Slot, 0);
+        var child = store.Read(Run);
+        Assert.Equal(8, (int)child.BusinessData()["others"]["击杀统计"]["total"]);
+        Assert.Equal(8, (int)child.BusinessData()["others"]["击杀统计"]["byType"]["敌人-CF6普通男僵尸"]);
+        Assert.Equal(24, (int)child.BusinessData()["0"][4]);
+        Assert.Equal(hashes, new[] { Hash(jsonFile), Hash(solFile) });
+        foreach (string hash in hashes) Assert.Equal(hash, Hash(Path.Combine(Saves, ".legacy-originals", Run, hash + ".bak")));
+        Assert.True(archive.CloseJsonStore(10000));
+        Open();
+        Assert.Equal(head, archive.AdmitJsonSlot(Slot, 0));
+        Assert.Equal(child, archive.InspectJsonRun(Slot, Run));
+        Write(jsonFile, Game(321));
+        Assert.Throws<InvalidDataException>(() => archive.AdmitJsonSlot(Slot, 0));
     }
 
     private void StageCheckpoint(string directory, JObject active, int xp)

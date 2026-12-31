@@ -210,6 +210,7 @@ async function main() {
                     const message = typeof raw === 'string' ? JSON.parse(raw) : raw;
                     events.push({ direction: 'out', cmd: message.cmd, payload: message, at: performance.now() });
                     if (message.cmd === 'list') {
+                        if (sessionStorage.getItem('hold-first-list') === '1') return;
                         setTimeout(() => {
                             emit({
                                 cmd: 'list_resp', slots: [], introEnabled: false,
@@ -1895,6 +1896,41 @@ async function main() {
             await emit({cmd:'list_resp',ok:false,error:'test'});
             if (await page.locator('.save-row').count() !== 2) throw new Error('list failure erased the directory');
             return 'same-name, same-slot reopen, late messages, exact write rejection and failed directory refresh';
+        });
+
+        await check('welcome-recent-roles-before-full-list', async () => {
+            await page.evaluate(() => sessionStorage.setItem('hold-first-list', '1'));
+            await reloadArchivePage();
+            await page.evaluate(() => sessionStorage.removeItem('hold-first-list'));
+            const emit = payload => page.evaluate(x => window.__bootstrapHarnessEmit(x), payload);
+            const confirm = page.locator('#btn-confirm-start');
+            if (!await confirm.isDisabled() || !(await page.locator('#welcome-slot-name').innerText()).includes('正在读取'))
+                throw new Error('unanswered list offered a fresh role');
+            await emit({cmd:'list_resp',ok:false,error:'archive_task_failed'});
+            if (await confirm.isDisabled() || await confirm.innerText() !== '重新读取')
+                throw new Error('failed first list has no retry');
+            const recent = {slot:'cf7_agent_recent',characterName:'近期角色',saveToken:'r'};
+            await emit({cmd:'list_resp',partial:true,lastPlayedSlot:recent.slot,slots:[recent]});
+            if (await confirm.isDisabled() || await page.locator('#welcome-slot-name').innerText() !== '近期角色')
+                throw new Error('recent save cannot start');
+            await page.locator('#btn-switch-slot').click();
+            if (!(await page.locator('#save-notice').innerText()).includes('正在读取其余'))
+                throw new Error('partial list appeared complete');
+            const full = Array.from({length:40},(_,i) => ({slot:'archive_'+i,characterName:'档案'+i}));
+            await emit({cmd:'list_resp',slots:[...full,recent],lastPlayedSlot:recent.slot});
+            if (await page.locator('#cards .save-row').count() !== 41
+                    || await page.locator('#cards [aria-pressed="true"]').getAttribute('data-slot') !== recent.slot
+                    || await page.locator('#save-notice').textContent())
+                throw new Error('full list lost the recent selection');
+            await page.evaluate(() => { window.BootstrapAlert = text => { window.__conflict = text; }; });
+            await page.locator('#save-actions .btn-start').click();
+            const request = await page.evaluate(() => window.__bootstrapHarnessEvents
+                .filter(e => e.direction === 'out' && e.cmd === 'start_game').at(-1).payload);
+            await emit({...request,cmd:'start_game_resp',ok:false,error:'cf6_progress_conflict'});
+            if (!await page.evaluate(() => window.__conflict?.includes('毒刺行动') && window.__conflict.includes('保留原件')
+                && window.__bootstrapHarnessEvents.filter(e => e.direction === 'out' && e.cmd === 'list').length === 1))
+                throw new Error('conflict was hidden or triggered another scan');
+            return 'initial load, retry, recent selection, complete list and linked CF6 refusal';
         });
 
         await check('picker-refusal-releases-the-matching-request-only', async () => {

@@ -72,7 +72,8 @@
   function refreshBackendSwitch() {
     if (!backend) return;
     var locked = backendBusy || _launchInFlight || _lastLaunchState !== 'Idle';
-    btnConfirmStart.disabled = btnSwitchSlot.disabled = btnWelcomeNew.disabled = retryBtn.disabled = backendBusy;
+    btnConfirmStart.disabled = backendBusy || (!_prefsReceived && !_listFailed);
+    btnSwitchSlot.disabled = btnWelcomeNew.disabled = retryBtn.disabled = backendBusy;
     modeButtons.forEach(function(button) {
       var key = button.dataset.player, current = key === backend;
       button.hidden = trialLocked && !current;
@@ -157,6 +158,8 @@
   //   introEnabled:   默认 false, 与 Flash 原版"加载片头动画默认关"一致
   // 这俩跟 list_resp 一起从 launcher 推过来.
   var _prefsLastPlayedSlot = null;
+  var _listFailed = false;
+  var partialNotice = '正在读取其余存档，已显示的角色可以先进入。';
   var _prefsIntroEnabled = false;
   var _prefsSfxEnabled = true;
   var _prefsAmbientEnabled = false;
@@ -533,7 +536,7 @@
   }
 
   function renderWelcomeSlot() {
-    var s = pickDefaultSlot();
+    var s = _prefsReceived ? pickDefaultSlot() : null;
     _welcomeSlot = s;
     updateDecor();
     var plate = document.getElementById('welcome-slot');
@@ -551,7 +554,8 @@
       plate.dataset.state = 'none';
       plate.dataset.slotKey = '';
       kicker.textContent = '存档';
-      welcomeSlotNameEl.textContent = '无可用存档';
+      welcomeSlotNameEl.textContent = _listFailed ? '存档目录读取失败' : '正在读取存档…';
+      btnWelcomeNew.hidden = btnWelcomeNewSep.hidden = true;
       if (levelEl) { levelEl.textContent = ''; levelEl.hidden = true; }
       welcomeSlotTimeEl.textContent = '—';
       welcomeSlotTimeEl.title = '';
@@ -559,9 +563,11 @@
         avatar.hidden = true;
         if (window.BootstrapAppearance) window.BootstrapAppearance.releasePortrait(avatar);
       }
-      applyConfirmLabel('normal', null);
+      btnConfirmStart.disabled = backendBusy || !_listFailed;
+      btnConfirmStart.textContent = _listFailed ? '重新读取' : '读取中…';
       return;
     }
+    btnConfirmStart.disabled = backendBusy;
     var mode = effectiveMode(s);
     if (s.__empty) {
       plate.dataset.state = 'empty';
@@ -921,6 +927,13 @@
         || msg.ok !== false) return;
     setLaunchInFlight(false);
     hideLaunchOverlay();
+    if (msg.error === 'cf6_progress_conflict') {
+      // The parent and its child were refused before publication. Keep
+      // the current selection instead of rescanning the whole library.
+      showSlots();
+      window.BootstrapAlert(friendlyErrorSummary(msg.error), {title:'《毒刺行动》进度冲突'});
+      return;
+    }
     var text = msg.error === 'slot_not_found' ? '选中的角色已不在存档库，请重新选择。'
       : msg.error === 'not_idle' ? '启动器尚未空闲，请稍后再选。'
       : msg.error === 'flash_start_failed' ? '播放器无法启动，请查看诊断日志。'
@@ -1106,6 +1119,8 @@
   function friendlyErrorSummary(msg) {
     var raw = String(msg || '').trim();
     if (!raw) return '可重试或查看日志。';
+    if (raw === 'cf6_progress_conflict')
+      return '这个角色还有一局未结束的《毒刺行动》，旧存档里的进度不一致。请保留原件，勿覆盖或删除。可先选其他角色，并将诊断日志发给开发组。';
     if (raw === 'save_recovery_required')
       return '暂时无法核实这个角色的存档。请保留原件，勿手动覆盖或删除。可到存档库查看可恢复版本，或先选择其他角色。';
     if (/timeout/i.test(raw)) return '游戏响应超时，可重试或查看日志。';
@@ -1188,7 +1203,7 @@
       // 全局 Error 不得误关 cancel/reopen 后的新租约。
       if (!_characterCreatePrepToken) hideLaunchOverlay();
       // The one-line welcome banner may truncate the data-preservation warning.
-      if (!_characterCreatePrepToken && msg === 'save_recovery_required'
+      if (!_characterCreatePrepToken && (msg === 'save_recovery_required' || msg === 'cf6_progress_conflict')
           && prevState !== 'Error' && window.BootstrapAlert)
         window.BootstrapAlert(errorSummary, {title:'存档需要核对'});
       // 错误后 welcome 再可见, 确认按钮 .retry 样式 + 顶栏重试按钮
@@ -1450,7 +1465,8 @@
     var data = e.data, msg;
     try { msg = (typeof data === 'string') ? JSON.parse(data) : data; }
     catch (err) { logLine('tag-err', 'bad JSON from C#: ' + err.message); return; }
-    logLine('tag-in', '← ' + JSON.stringify(msg));
+    logLine('tag-in', '← ' + (msg.cmd === 'list_resp' && Array.isArray(msg.slots)
+      ? 'list_resp slots=' + msg.slots.length + ' partial=' + !!msg.partial : JSON.stringify(msg)));
 
     if (msg.cmd === 'state')            applyState(msg.state, msg.msg);
     else if (msg.cmd === 'history_list_resp' || msg.cmd === 'history_restore_resp') receiveRecovery(msg);
@@ -1462,9 +1478,17 @@
     }
     else if (msg.cmd === 'list_resp') {
       if (msg.ok === false || !Array.isArray(msg.slots)) {
+        _listFailed = true;
+        if (!_prefsReceived) renderWelcomeSlot();
         saveNotice('目录读取失败，可刷新重试。');
         return;
       }
+      // Only replace an empty first view with a partial list. Refreshes
+      // keep the existing selection and review tokens until the full reply.
+      if (msg.partial && _prefsReceived) return;
+      _listFailed = false;
+      if (msg.partial) saveNotice(partialNotice);
+      else if ([partialNotice, '目录读取失败，可刷新重试。'].includes(document.getElementById('save-notice').textContent)) saveNotice('');
       lastSlotsFromLauncher = msg.slots;
       channelEvent('目录同步 · ' + msg.slots.length + ' 个槽位');
       // Phase 2b: 接收 launcher 推的 UserPrefs
@@ -1479,7 +1503,7 @@
         // Ambient 的实际启停: AudioContext suspended 时 startAmbient 是 no-op, 等首次交互时恢复.
         Audio.setAmbientEnabled(_prefsAmbientEnabled);
       }
-      saveManager.update(orderedSlots(lastSlotsFromLauncher));
+      saveManager.update(orderedSlots(lastSlotsFromLauncher), !!msg.partial);
       if (focusAfterRefresh && activeView() === viewSlots) saveManager.open(true, focusAfterRefresh);
       focusAfterRefresh = null;
       renderWelcomeSlot();
@@ -1933,6 +1957,13 @@
 
   btnConfirmStart.onclick = function() {
     if (backendBusy) return;
+    if (!_prefsReceived) {
+      if (_listFailed) {
+        _listFailed = !send({cmd:'list'});
+        renderWelcomeSlot();
+      }
+      return;
+    }
     // Error 态 → retry 协议 + loading overlay 覆盖等待期
     if (_lastLaunchState === 'Error') {
       showLoadingOverlay();

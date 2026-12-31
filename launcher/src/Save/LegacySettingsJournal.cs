@@ -11,16 +11,17 @@ namespace CF7Launcher.Save
     // existing file exclusively while checking its index and the selected slot.
     internal static class LegacySettingsJournal
     {
-        internal static void Check(string directory, SettingsSaveContext key)
+        private static FileStream Lease(string directory)
         {
-            if (!LegacySaveImporter.CheckBackupPath(directory)) return;
             string owner = Path.Combine(directory, "writer.lock");
-            string index = Path.Combine(directory, "contexts.json");
-            string path = Path.Combine(directory, SettingsCanonical.Digest(key.ContextId) + ".json");
-            if (!LegacySaveImporter.CheckBackupPath(owner) || !LegacySaveImporter.CheckBackupPath(index))
-                throw new InvalidDataException("legacy_journal_incomplete");
+            if (!LegacySaveImporter.CheckBackupPath(owner)) throw new InvalidDataException("legacy_journal_incomplete");
+            return File.Open(owner, FileMode.Open, FileAccess.Read, FileShare.None);
+        }
 
-            using var lease = File.Open(owner, FileMode.Open, FileAccess.Read, FileShare.None);
+        private static HashSet<string> ReadIndex(string directory)
+        {
+            string index = Path.Combine(directory, "contexts.json");
+            if (!LegacySaveImporter.CheckBackupPath(index)) throw new InvalidDataException("legacy_journal_incomplete");
             using var manifest = File.OpenRead(index);
             var value = ReadBounded(manifest, 64 * 1024);
             if (!SettingsCanonical.Integer(value["schema"], 1, 1, false, out _)
@@ -31,7 +32,26 @@ namespace CF7Launcher.Save
                 if (entry.Type != JTokenType.String || !SettingsCanonical.IsOpaque((string)entry)
                     || !contexts.Add((string)entry)) throw new InvalidDataException("legacy_journal_context");
 
-            bool registered = contexts.Contains(key.ContextId);
+            return contexts;
+        }
+
+        // A list can skip contexts absent from BOTH sources. Missing or extra
+        // records still go through Check. Admission always opens its own lease.
+        internal static void IndexForList(string directory, HashSet<string> records)
+        {
+            if (!LegacySaveImporter.CheckBackupPath(directory)) return;
+            using var lease = Lease(directory);
+            foreach (string id in ReadIndex(directory)) records.Add(SettingsCanonical.Digest(id) + ".json");
+            foreach (string path in Directory.EnumerateFileSystemEntries(directory, "*.json"))
+                records.Add(Path.GetFileName(path));
+        }
+
+        internal static void Check(string directory, SettingsSaveContext key)
+        {
+            if (!LegacySaveImporter.CheckBackupPath(directory)) return;
+            using var lease = Lease(directory);
+            bool registered = ReadIndex(directory).Contains(key.ContextId);
+            string path = Path.Combine(directory, SettingsCanonical.Digest(key.ContextId) + ".json");
             if (registered != LegacySaveImporter.CheckBackupPath(path))
                 throw new InvalidDataException("legacy_journal_inconsistent");
             if (!registered) return;

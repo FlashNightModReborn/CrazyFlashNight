@@ -132,6 +132,25 @@ namespace CF7Launcher.Save
             }
         }
 
+        // For a single welcome-list projection. A wildcard walk skips links,
+        // whereas exact probes reject them. Fall back to exact probes if a
+        // direct directory could hide such a conflict from the index.
+        internal HashSet<string> IndexForList(string swfPath)
+        {
+            if (!Path.IsPathFullyQualified(swfPath ?? "")) throw new ArgumentException("invalid_game_path");
+            if (ExistsInShareRoot(_shareRoot))
+                foreach (string hash in Directory.GetDirectories(_shareRoot))
+                    foreach (var probe in BuildDirectProbes(hash, swfPath, "*.sol"))
+                    {
+                        string folder = Path.GetDirectoryName(probe.Path);
+                        if (!ExistsInShareRoot(folder)) continue;
+                        foreach (var entry in new DirectoryInfo(folder).EnumerateFileSystemInfos("*.sol"))
+                            if ((entry.Attributes & (FileAttributes.ReparsePoint | FileAttributes.Directory)) != 0)
+                                throw new IOException("invalid_sol_path");
+                    }
+            return ScopedFiles("*.sol", swfPath);
+        }
+
         private HashSet<string> ScopedFiles(string file, string swfPath)
         {
             var hits = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
