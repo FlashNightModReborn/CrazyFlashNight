@@ -9,6 +9,8 @@ namespace CF7Launcher.Bus
     {
         public bool IsClientReady => throw new NotSupportedException("No native socket in portable tests");
         public bool TrySend(string payload) => throw new NotSupportedException("No native socket in portable tests");
+        public int CurrentGeneration => throw new NotSupportedException("No native socket in portable tests");
+        internal bool TrySendIfGen(string data, int expectedGen, out bool writeStarted) => throw new NotSupportedException("No native socket in portable tests");
     }
 }
 
