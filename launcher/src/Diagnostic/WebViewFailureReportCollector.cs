@@ -30,6 +30,7 @@ namespace CF7Launcher.Diagnostic
         internal const long MaxTotalBytes = 24 * 1024 * 1024;
         internal const int MaxOmissionsRecorded = 32;
         internal const int MaxWarnings = 10;
+        internal const int MaxFixedDirsPerUdf = 8;
         internal static readonly TimeSpan MaxReportAge = TimeSpan.FromDays(14);
         internal static readonly string[] AllowedExtensions = { ".dmp", ".log", ".txt", ".json" };
 
@@ -43,6 +44,11 @@ namespace CF7Launcher.Diagnostic
             Path.Combine("launcher", "webview2_overlay_userdata"),
             Path.Combine("launcher", "webview2_userdata")
         };
+
+        // H11 显式豁免：诊断包排除 tmp/swf2es-dev/profile/webview/ 中的 Cookie/缓存/存储，
+        // 但允许 Crashpad 根内的崩溃报告文件由本采集器按同一白名单与上界受控回收。
+        private static readonly string DevProjectorCrashpadRelativeDir =
+            Path.Combine("tmp", "swf2es-dev", "profile", "webview", "EBWebView", "Crashpad");
 
         // jsonl 中可接受的报告目录字段名（主名按共享契约，别名兜底）。
         private static readonly string[] ReportPathFields =
@@ -156,13 +162,8 @@ namespace CF7Launcher.Diagnostic
             long totalBytes = 0;
             int filesTotal = 0;
 
-            string rootFull = Path.GetFullPath(projectRoot).TrimEnd('\\', '/');
-            List<string> allowedRoots = new List<string>();
-            foreach (string udf in UserDataRelativeDirs)
-            {
-                allowedRoots.Add(Path.GetFullPath(Path.Combine(rootFull, udf, "EBWebView", "Crashpad"))
-                    .TrimEnd('\\', '/'));
-            }
+            string rootFull = CanonicalRootOrPath(projectRoot);
+            List<string> allowedRoots = BuildAllowedRoots(rootFull);
 
             // ---- 1) 有界读取并落位 webview-failures.jsonl(+ .1 轮转份) 尾部 ----
             // 先当前文件后轮转份；解析顺序同此（新→旧）。
@@ -252,7 +253,7 @@ namespace CF7Launcher.Diagnostic
                     {
                         AddOmission(omitted, ref omittedOverflow, new JObject
                         {
-                            ["candidate"] = candidate, ["reason"] = reject
+                            ["candidate"] = RelativeOrLeaf(rootFull, candidate), ["reason"] = reject
                         });
                         continue;
                     }
@@ -294,23 +295,25 @@ namespace CF7Launcher.Diagnostic
             {
                 string tag = "r" + folderIndex.ToString("D2", CultureInfo.InvariantCulture);
                 folderIndex++;
-                if (ChainHasReparsePoint(folder.FullPath, rootFull))
+                string redactedRaw = folder.Raw != null ? RelativeOrLeaf(rootFull, folder.Raw) : null;
+                FolderSafety safety = InspectFolderUnderRoot(folder.FullPath, rootFull);
+                if (safety == FolderSafety.ReparseOrUnsafe)
                 {
                     AddOmission(omitted, ref omittedOverflow, new JObject
                     {
                         ["path"] = RelativeOrLeaf(rootFull, folder.FullPath),
-                        ["candidate"] = folder.Raw, ["reason"] = "reparse_point"
+                        ["candidate"] = redactedRaw, ["reason"] = "reparse_point"
                     });
                     continue;
                 }
-                if (!Directory.Exists(folder.FullPath))
+                if (safety == FolderSafety.MissingClean || !Directory.Exists(folder.FullPath))
                 {
                     if (folder.Origin == "log")
                     {
                         AddOmission(omitted, ref omittedOverflow, new JObject
                         {
                             ["path"] = RelativeOrLeaf(rootFull, folder.FullPath),
-                            ["candidate"] = folder.Raw, ["reason"] = "not_found"
+                            ["candidate"] = redactedRaw, ["reason"] = "not_found"
                         });
                     }
                     continue; // reports_scan 目录缺失是常态，不算省略
@@ -334,7 +337,7 @@ namespace CF7Launcher.Diagnostic
                     AddOmission(omitted, ref omittedOverflow, new JObject
                     {
                         ["path"] = RelativeOrLeaf(rootFull, folder.FullPath),
-                        ["candidate"] = folder.Raw, ["reason"] = "enumerate_failed",
+                        ["candidate"] = redactedRaw, ["reason"] = "enumerate_failed",
                         ["detail"] = ex.GetType().Name
                     });
                     continue;
@@ -493,6 +496,80 @@ namespace CF7Launcher.Diagnostic
             return result;
         }
 
+        // ---- 允许根构造：Evergreen + Fixed WebView2 (fixed-*) + swf2es Crashpad 豁免 ----
+
+        private static List<string> BuildAllowedRoots(string rootFull)
+        {
+            List<string> roots = new List<string>();
+            HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            void Add(string candidate)
+            {
+                string canonical = CanonicalRootOrPath(candidate);
+                if (seen.Add(canonical)) roots.Add(canonical);
+            }
+
+            string lockedVersion = null;
+            try { lockedVersion = FixedWebViewRuntime.ReadLock()?.Version; }
+            catch { }
+
+            foreach (string udf in UserDataRelativeDirs)
+            {
+                // 1) 保留既有 Evergreen 根（兼容旧布局与既有测试）
+                Add(Path.Combine(rootFull, udf, "EBWebView", "Crashpad"));
+
+                // 2) Fixed WebView2 锁版本根（fixed-<Version>/EBWebView/Crashpad）
+                if (!string.IsNullOrWhiteSpace(lockedVersion))
+                {
+                    Add(Path.Combine(rootFull, udf, "fixed-" + lockedVersion, "EBWebView", "Crashpad"));
+                }
+
+                // 3) 额外扫描当前 UDF 下最多 8 个现存非 reparse fixed-* 目录
+                string udfDir = Path.Combine(rootFull, udf);
+                if (Directory.Exists(udfDir) && IsSafeNonReparseUnderRoot(udfDir, rootFull))
+                {
+                    try
+                    {
+                        int added = 0;
+                        foreach (string fixedDir in Directory.EnumerateDirectories(
+                            udfDir, "fixed-*", SearchOption.TopDirectoryOnly)
+                            .OrderByDescending(d => d, StringComparer.OrdinalIgnoreCase))
+                        {
+                            if (added >= MaxFixedDirsPerUdf) break;
+                            if (!IsSafeNonReparseUnderRoot(fixedDir, rootFull)) continue;
+                            Add(Path.Combine(fixedDir, "EBWebView", "Crashpad"));
+                            added++;
+                        }
+                    }
+                    catch { }
+                }
+            }
+
+            // 4) swf2es 开发播放器 Crashpad 根（显式例外，仅限 Crashpad，不含 webview Cookies/缓存）
+            Add(Path.Combine(rootFull, DevProjectorCrashpadRelativeDir));
+            return roots;
+        }
+
+        private static string CanonicalRootOrPath(string path)
+        {
+            string full = Path.GetFullPath(path);
+            string driveRoot = Path.GetPathRoot(full);
+            if (!string.IsNullOrEmpty(driveRoot)
+                && string.Equals(full, driveRoot, StringComparison.OrdinalIgnoreCase))
+                return full;
+            return full.TrimEnd('\\', '/');
+        }
+
+        private static bool IsUnderCanonicalRoot(string canonicalFull, string canonicalRoot)
+        {
+            if (string.Equals(canonicalFull, canonicalRoot, StringComparison.OrdinalIgnoreCase))
+                return true;
+            string prefix = canonicalRoot.EndsWith("\\") || canonicalRoot.EndsWith("/")
+                ? canonicalRoot
+                : canonicalRoot + Path.DirectorySeparatorChar;
+            return canonicalFull.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
+        }
+
         // ---- 候选校验：必须规范化落在允许根内；不做任何 junction 跟随 ----
 
         private static string NormalizeCandidate(string raw, List<string> allowedRoots, out string reject)
@@ -503,36 +580,120 @@ namespace CF7Launcher.Diagnostic
             try
             {
                 if (!Path.IsPathRooted(raw)) { reject = "invalid_path"; return null; }
-                full = Path.GetFullPath(raw).TrimEnd('\\', '/');
+                full = CanonicalRootOrPath(raw);
             }
             catch { reject = "invalid_path"; return null; }
             foreach (string allowed in allowedRoots)
             {
-                if (string.Equals(full, allowed, StringComparison.OrdinalIgnoreCase) ||
-                    full.StartsWith(allowed + "\\", StringComparison.OrdinalIgnoreCase))
+                if (IsUnderCanonicalRoot(full, allowed))
                     return full;
             }
             reject = "outside_allowed_root";
             return null;
         }
 
-        // 从候选目录向上逐级检查到项目根（含），任一环节为 reparse point 即拒收。
-        // 边界必须贯穿允许根上方的已知 UDF/launcher/项目根祖先：这些目录被做成
-        // junction 时字符串路径仍落在允许根内，但真实字节已越界，须记省略而非跟随。
-        private static bool ChainHasReparsePoint(string dirPath, string projectRoot)
+        // H12 故障封闭路径校验：规范化双路径、校验在 rootFull 之下、不设步数截断地向上
+        // 逐级走到并正向命中 rootFull（含），任意环节存在 ReparsePoint 或任意异常一律返回 false。
+        internal static bool IsSafeNonReparseUnderRoot(string fullPath, string rootFull)
         {
-            string current = dirPath;
-            for (int i = 0; i < 64 && current != null; i++)
+            try
             {
-                FileAttributes attrs;
-                try { attrs = File.GetAttributes(current); }
-                catch { return false; } // 不存在由后续 not_found 处理
-                if ((attrs & FileAttributes.ReparsePoint) != 0) return true;
-                if (string.Equals(current, projectRoot, StringComparison.OrdinalIgnoreCase))
+                if (string.IsNullOrWhiteSpace(fullPath) || string.IsNullOrWhiteSpace(rootFull))
                     return false;
-                current = Path.GetDirectoryName(current);
+                string root = CanonicalRootOrPath(rootFull);
+                string full = CanonicalRootOrPath(fullPath);
+                if (!IsUnderCanonicalRoot(full, root))
+                    return false;
+
+                string current = full;
+                while (current != null)
+                {
+                    FileAttributes attrs = File.GetAttributes(current);
+                    if ((attrs & FileAttributes.ReparsePoint) != 0)
+                        return false;
+                    if (string.Equals(current, root, StringComparison.OrdinalIgnoreCase))
+                        return true;
+                    string parent = Path.GetDirectoryName(current);
+                    if (parent == null || parent.Length >= current.Length)
+                        return false;
+                    current = parent;
+                }
+                return false;
             }
-            return false;
+            catch
+            {
+                return false;
+            }
+        }
+
+        private enum FolderSafety
+        {
+            SafeExisting,
+            MissingClean,
+            ReparseOrUnsafe
+        }
+
+        // 区分「祖先链全部安全但叶目录尚不存在（clean not_found）」与「任意现存祖先为 reparse
+        // 或发生非缺失异常（fail-closed 拒收）」，避免未建目录的 reports_scan 误报 reparse_point。
+        private static FolderSafety InspectFolderUnderRoot(string dirPath, string rootFull)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(dirPath) || string.IsNullOrWhiteSpace(rootFull))
+                    return FolderSafety.ReparseOrUnsafe;
+                string root = CanonicalRootOrPath(rootFull);
+                string full = CanonicalRootOrPath(dirPath);
+                if (!IsUnderCanonicalRoot(full, root))
+                    return FolderSafety.ReparseOrUnsafe;
+
+                bool sawMissing = false;
+                bool reachedRoot = false;
+                string current = full;
+                while (current != null)
+                {
+                    bool isRoot = string.Equals(current, root, StringComparison.OrdinalIgnoreCase);
+                    try
+                    {
+                        FileAttributes attrs = File.GetAttributes(current);
+                        if ((attrs & FileAttributes.ReparsePoint) != 0)
+                            return FolderSafety.ReparseOrUnsafe;
+                    }
+                    catch (FileNotFoundException)
+                    {
+                        if (isRoot) return FolderSafety.ReparseOrUnsafe;
+                        sawMissing = true;
+                    }
+                    catch (DirectoryNotFoundException)
+                    {
+                        if (isRoot) return FolderSafety.ReparseOrUnsafe;
+                        sawMissing = true;
+                    }
+                    catch
+                    {
+                        return FolderSafety.ReparseOrUnsafe;
+                    }
+
+                    if (isRoot)
+                    {
+                        reachedRoot = true;
+                        break;
+                    }
+                    string parent = Path.GetDirectoryName(current);
+                    if (parent == null || parent.Length >= current.Length)
+                        return FolderSafety.ReparseOrUnsafe;
+                    current = parent;
+                }
+
+                if (!reachedRoot) return FolderSafety.ReparseOrUnsafe;
+                if (sawMissing) return FolderSafety.MissingClean;
+                return IsSafeNonReparseUnderRoot(full, root)
+                    ? FolderSafety.SafeExisting
+                    : FolderSafety.ReparseOrUnsafe;
+            }
+            catch
+            {
+                return FolderSafety.ReparseOrUnsafe;
+            }
         }
 
         // 文件级前置过滤；通过则 skip=null。
@@ -542,7 +703,8 @@ namespace CF7Launcher.Diagnostic
             skip = null;
             try
             {
-                if ((file.Attributes & FileAttributes.ReparsePoint) != 0)
+                if ((file.Attributes & FileAttributes.ReparsePoint) != 0
+                    || !IsSafeNonReparseUnderRoot(file.FullName, rootFull))
                 {
                     skip = Record(file, rootFull, "reparse_point", null, omitted, ref omittedOverflow);
                     return;
@@ -596,42 +758,167 @@ namespace CF7Launcher.Diagnostic
             if (result.Warnings.Count < MaxWarnings * 2) result.Warnings.Add(warning);
         }
 
-        // ---- IO：全部共享读，容忍被占用/不完整 ----
+        // ---- IO：全部共享读，容忍被占用/不完整；严格以打开时刻 snapshotLength 封顶 ----
 
-        private static byte[] ReadSharedTail(string path, long maxBytes, out bool truncated, out string error)
+        private static readonly UTF8Encoding StrictUtf8 = new UTF8Encoding(false, throwOnInvalidBytes: true);
+
+        internal static byte[] ReadSharedTail(string path, long maxBytes, out bool truncated, out string error)
         {
             truncated = false;
             error = null;
             try
             {
-                if (!File.Exists(path)) { error = "log_missing"; return null; }
+                if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+                {
+                    error = "log_missing";
+                    return null;
+                }
+                if (maxBytes <= 0)
+                    return Array.Empty<byte>();
+
                 using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read,
                     FileShare.ReadWrite | FileShare.Delete))
                 {
-                    long length = fs.Length;
-                    long start = Math.Max(0, length - maxBytes);
-                    fs.Seek(start, SeekOrigin.Begin);
-                    if (start > 0)
-                    {
-                        truncated = true;
-                        int b;
-                        while ((b = fs.ReadByte()) >= 0 && b != '\n') { }
-                    }
-                    // 读循环累计上限：共享读期间文件仍可能被追加，绝不因增长超界。
-                    using (MemoryStream ms = new MemoryStream())
-                    {
-                        byte[] buf = new byte[64 * 1024];
-                        int n;
-                        while (ms.Length < maxBytes &&
-                            (n = fs.Read(buf, 0, (int)Math.Min(buf.Length, maxBytes - ms.Length))) > 0)
-                            ms.Write(buf, 0, n);
-                        // 仅当容量截停且仍有未读字节才算截断；恰好读满不算。
-                        if (ms.Length >= maxBytes && fs.Position < fs.Length) truncated = true;
-                        return ms.ToArray();
-                    }
+                    byte[] data = ReadSharedTailFromStream(
+                        fs,
+                        IsJsonlPath(path),
+                        maxBytes,
+                        out long _,
+                        out long _,
+                        out bool prefixOmitted,
+                        out bool trailingPartialTrimmed);
+                    truncated = prefixOmitted || trailingPartialTrimmed;
+                    return data;
                 }
             }
-            catch { error = "log_unreadable"; return null; }
+            catch
+            {
+                error = "log_unreadable";
+                return null;
+            }
+        }
+
+        // 单句柄快照读尾：严格以一次 fs.Length 封顶，并显式区分「前部截断（prefixOmitted）」与
+        // 「尾部未落完 JSON 行裁除（trailingPartialTrimmed）」，供会话头保留逻辑复用同一句柄（B-P01/B-P02）。
+        internal static byte[] ReadSharedTailFromStream(
+            Stream fs,
+            bool isJsonl,
+            long maxBytes,
+            out long snapshotLength,
+            out long retainedTailStart,
+            out bool prefixOmitted,
+            out bool trailingPartialTrimmed)
+        {
+            snapshotLength = fs.Length;
+            retainedTailStart = 0;
+            prefixOmitted = false;
+            trailingPartialTrimmed = false;
+
+            if (maxBytes <= 0 || snapshotLength <= 0)
+                return Array.Empty<byte>();
+
+            long effectiveMax = Math.Min(maxBytes, int.MaxValue);
+            byte[] buffer;
+            int offset = 0;
+            int count;
+
+            if (snapshotLength <= effectiveMax)
+            {
+                fs.Seek(0, SeekOrigin.Begin);
+                buffer = ReadUpTo(fs, checked((int)snapshotLength), out count);
+                retainedTailStart = 0;
+            }
+            else
+            {
+                prefixOmitted = true;
+                long start = snapshotLength - effectiveMax;
+                // 先检查 start-1 的单字节：若恰为 '\n' 说明 start 已行对齐，避免误丢整行；
+                // 否则只在 [start, snapshotLength) 有界切片内找下一个 '\n'，绝不越界扫描正在增长的文件。
+                fs.Seek(start - 1, SeekOrigin.Begin);
+                int prevByte = fs.ReadByte();
+                buffer = ReadUpTo(fs, checked((int)effectiveMax), out count);
+                if (prevByte != '\n')
+                {
+                    int nl = Array.IndexOf(buffer, (byte)'\n', 0, count);
+                    if (nl < 0)
+                    {
+                        retainedTailStart = start + count;
+                        return Array.Empty<byte>();
+                    }
+                    offset = nl + 1;
+                    count -= offset;
+                    retainedTailStart = start + offset;
+                }
+                else
+                {
+                    retainedTailStart = start;
+                }
+            }
+
+            if (count > 0 && isJsonl)
+            {
+                count = TrimIncompleteJsonlTrailingLine(buffer, offset, count, out trailingPartialTrimmed);
+            }
+
+            if (count <= 0) return Array.Empty<byte>();
+            if (offset == 0 && count == buffer.Length) return buffer;
+            byte[] result = new byte[count];
+            Buffer.BlockCopy(buffer, offset, result, 0, count);
+            return result;
+        }
+
+        private static byte[] ReadUpTo(Stream stream, int maxToRead, out int totalRead)
+        {
+            using (MemoryStream ms = new MemoryStream(Math.Min(maxToRead, 64 * 1024)))
+            {
+                byte[] chunk = new byte[64 * 1024];
+                int remaining = maxToRead;
+                while (remaining > 0)
+                {
+                    int n = stream.Read(chunk, 0, Math.Min(chunk.Length, remaining));
+                    if (n <= 0) break;
+                    ms.Write(chunk, 0, n);
+                    remaining -= n;
+                }
+                totalRead = (int)ms.Length;
+                return ms.ToArray();
+            }
+        }
+
+        private static bool IsJsonlPath(string path)
+        {
+            return path.EndsWith(".jsonl", StringComparison.OrdinalIgnoreCase)
+                || path.EndsWith(".jsonl.1", StringComparison.OrdinalIgnoreCase);
+        }
+
+        // B-P09: 使用严格 UTF-8 解码，防止截断/损坏的多字节 UTF-8 序列被替换字符掩盖后误通过 JSON 解析。
+        private static int TrimIncompleteJsonlTrailingLine(
+            byte[] buffer, int offset, int count, out bool trimmed)
+        {
+            trimmed = false;
+            if (count <= 0) return 0;
+            if (buffer[offset + count - 1] == (byte)'\n') return count;
+
+            int lastNl = Array.LastIndexOf(buffer, (byte)'\n', offset + count - 1, count);
+            int tailStart = lastNl >= 0 ? lastNl + 1 : offset;
+            int tailLen = (offset + count) - tailStart;
+
+            try
+            {
+                string tailText = StrictUtf8.GetString(buffer, tailStart, tailLen).Trim();
+                if (tailText.Length == 0)
+                {
+                    trimmed = tailLen > 0;
+                    return lastNl >= 0 ? (lastNl - offset + 1) : 0;
+                }
+                JObject.Parse(tailText);
+                return count;
+            }
+            catch
+            {
+                trimmed = true;
+                return lastNl >= 0 ? (lastNl - offset + 1) : 0;
+            }
         }
 
         private static byte[] ReadSharedFile(string path, long maxBytes, out string error)
@@ -715,8 +1002,14 @@ namespace CF7Launcher.Diagnostic
             return null;
         }
 
+        private static readonly System.Text.RegularExpressions.Regex UserProfileRootRegex =
+            new System.Text.RegularExpressions.Regex(
+                @"^[A-Za-z]:[\\/]+Users[\\/]+[^\\/]+$",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
         private static string RelativeOrLeaf(string rootFull, string fullPath)
         {
+            if (string.IsNullOrEmpty(fullPath)) return fullPath;
             try
             {
                 if (fullPath.StartsWith(rootFull + "\\", StringComparison.OrdinalIgnoreCase) ||
@@ -725,7 +1018,21 @@ namespace CF7Launcher.Diagnostic
                 if (string.Equals(fullPath, rootFull, StringComparison.OrdinalIgnoreCase)) return ".";
             }
             catch { }
-            return Path.GetFileName(fullPath.TrimEnd('\\', '/')) ?? fullPath;
+            try
+            {
+                string trimmed = fullPath.TrimEnd('\\', '/');
+                string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)?.TrimEnd('\\', '/');
+                if ((!string.IsNullOrEmpty(userProfile)
+                        && string.Equals(trimmed.Replace('/', '\\'), userProfile, StringComparison.OrdinalIgnoreCase))
+                    || UserProfileRootRegex.IsMatch(trimmed))
+                    return "<USERPROFILE>";
+                int sep = trimmed.LastIndexOfAny(new[] { '\\', '/' });
+                return sep >= 0 ? trimmed.Substring(sep + 1) : trimmed;
+            }
+            catch
+            {
+                return "<redacted>";
+            }
         }
 
         private static string SanitizeName(string name)

@@ -96,3 +96,44 @@ test('teardown retires the visual observer once before destroying the player', (
   assert.equal(env.messages.length, 1);
   assert.equal(env.messages[0].ok, true);
 });
+
+test('shutdown drains one terminal probe before disposal even with phase profiling disabled or empty', () => {
+  for (const phase of ['off', 'empty', 'rows', 'throw-post']) {
+    const events = [];
+    const env = fixture({}, () => events.push('destroy'));
+    const counters = { total: { decodes: 2 } };
+    Object.assign(env, {
+      profile: phase === 'off' ? null : { drain() { return phase === 'rows' ? { type: 'phase-profile' } : null; } },
+      bitmapTelemetry: { snapshot(consume) {
+        assert.equal(consume, true);
+        events.push('snapshot');
+        return counters;
+      } },
+      denied: null, settings: {}, document: { hidden: false },
+      steps: 5, draws: 3, innerWidth: 100, innerHeight: 50, devicePixelRatio: 1,
+      canvas: {}, clock: {}, counts: {}, failures: 0, performance: { now: () => 1, timeOrigin: 1 },
+      lifetime: { abort() { events.push('dispose'); } }
+    });
+    env.player.root = { currentFrame: 1 };
+    env.post = m => {
+      if (phase === 'throw-post' && m.type === 'probe') throw Error('log transport unavailable');
+      env.messages.push(m);
+    };
+    runInNewContext(body('function reportProfile(', 'function shutdown('), env);
+    env.shutdown('final');
+    env.shutdown('duplicate');
+    assert.deepEqual(events, ['snapshot', 'dispose', 'destroy']);
+    const msgs = env.messages;
+    assert.equal(msgs.at(-1).type, 'stopped');
+    assert.equal(msgs.at(-1).ok, true);
+    if (phase === 'throw-post') {
+      assert.equal(msgs.length, 1);
+    } else {
+      assert.equal(msgs.length, phase === 'rows' ? 3 : 2);
+      assert.equal(msgs[0].type, 'probe');
+      assert.equal(msgs[0].final, true);
+      assert.equal(msgs[0].bitmaps, counters);
+      if (phase === 'rows') assert.equal(msgs[1].bitmaps, counters);
+    }
+  }
+});

@@ -10,7 +10,8 @@ internal sealed partial class WorldCompositorController
     private ulong _preparedLayoutRevision=ulong.MaxValue;
     private double _layoutStableAt;
     private Size _coverSize;
-    private bool _recoveryCover, _revealedWorld, _retryingGeometry;
+    private volatile bool _recoveryCover;
+    private bool _revealedWorld, _retryingGeometry;
     private RenderSelection _latestRenderSelection;
     private Action<Size> _latestRenderCompletion;
     private bool _hasPendingRenderSelection;
@@ -60,10 +61,12 @@ internal sealed partial class WorldCompositorController
     {
         double elapsed=_recovery.Elapsed(NowMs());
         if(!_recovery.SetDemand(demand)) return;
+        PublishWorldProbeSnapshot();
         _captureRepaint?.Cancel();
         InvalidatePresentedView();
         _schedulingAllowed=false;
         if(!demand) {
+            ResetUiTickAnchor();
             _hudOfferStartedMs=0;
             RetireDevRaster();
             // Retire timing only. Existing capture pause and business leases stay
@@ -78,6 +81,7 @@ internal sealed partial class WorldCompositorController
         } else if(_native!=null || CaptureInputBlocked) {
             BeginCaptureWait(PendingPresentationReason(),true);
         }
+        PublishWorldProbeSnapshot();
         LogManager.Log("event=world_compositor_demand phase="+(demand ? "requested" : "retired")
             +" transaction="+_recovery.Revision+" reason="+reason+" elapsedMs="+elapsed.ToString("F1",System.Globalization.CultureInfo.InvariantCulture)
             +" waitReason="+_waitReason+" scene="+(_frame?.Scene ?? 0));
@@ -103,6 +107,8 @@ internal sealed partial class WorldCompositorController
         }
         _native?.Active(active);
         _active=active;
+        UpdateActiveCompositorTracking(active);
+        ResetUiTickAnchor();
         _requiredFrameMs=NowMs();
         InvalidatePresentedView();
         if(active) BeginCaptureWait(CaptureWaitReason.Initial,true);
@@ -162,8 +168,25 @@ internal sealed partial class WorldCompositorController
     {
         if(_disposed || !_faulted || RecoveryHost==null || _getFlash()==IntPtr.Zero) return;
         _recovery.Retry();
+        PublishWorldProbeSnapshot();
         _retryingGeometry=true;
         _timer.Start();
+    }
+
+    private void UpdateRecoveryCoverState(bool enabled)
+    {
+        bool wasVisible = _recoveryCover;
+        _recoveryCover = enabled;
+        if (enabled)
+        {
+            if (!wasVisible)
+                System.Threading.Interlocked.Exchange(ref _recoveryCoverShownQpc, ReadProbeQpc());
+        }
+        else
+        {
+            System.Threading.Interlocked.Exchange(ref _recoveryCoverShownQpc, 0L);
+        }
+        PublishWorldProbeSnapshot();
     }
 
     private void SetRecoveryCover(bool enabled,Rectangle bounds)
@@ -173,7 +196,7 @@ internal sealed partial class WorldCompositorController
         if(enabled && _surface.Bounds!=bounds) _surface.Bounds=bounds;
         if(enabled==_recoveryCover && (!enabled || _coverSize==bounds.Size)) return;
         _compositionScene.Presentation(enabled,false,bounds.Width,bounds.Height);
-        _recoveryCover=enabled;
+        UpdateRecoveryCoverState(enabled);
         LogManager.Log("event=world_recovery_cover visible=" + enabled + " transaction=" + _recovery.Revision);
         _coverSize=bounds.Size;
         if(enabled && !_surface.Visible && CanShow()) {

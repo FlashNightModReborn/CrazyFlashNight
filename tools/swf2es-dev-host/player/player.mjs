@@ -4,7 +4,7 @@ import { RenderView } from '@swf2es/player/scene';
 import { MOVIE_URL, ORIGIN, resourcePath, readAsset, assetHost, socketBridge, sharedStorage, blockedCategory } from './bridge.mjs';
 import { createDirectBullets } from './direct-bullets.mjs';
 import { FrameClock } from './clock.mjs';
-import { devSettings, PhaseProfile } from './profiling.mjs';
+import { devSettings, PhaseProfile, createBitmapTelemetry } from './profiling.mjs';
 import { installDetail } from './detail.mjs';
 import { presentation } from './presentation.mjs';
 import { once as startMarker } from './marker.mjs';
@@ -35,17 +35,19 @@ const classifyDenied = denied ? request => {
   denied[name] = (denied[name] ?? 0) + 1;
 } : null;
 let profile = null;
+let bitmapTelemetry = null;
 let lastVisual = -Infinity;
 let marker = null, markerUsed = false, gpuClock = null, gpuUsed = false;
 const pointer = pointerBridge(() => loaded ? player.pointer : null, draw,
   height => display?.setHeight(height));
 
-function reportProfile() {
+function reportProfile(bitmapSnapshot = null) {
   if (!profile) return;
   try {
     const report = profile.drain(view, performance.now(), performance.timeOrigin);
     if (report) {
       settings.detail?.attach(report);
+      if (bitmapSnapshot) report.bitmaps = bitmapSnapshot;
       post(report);
     }
   } catch {
@@ -55,19 +57,28 @@ function reportProfile() {
   }
 }
 
-function probe() {
-  if (denied) post({ type: 'lab-schedule', denied });
-  post({ type: 'probe', loaded, visible: !document.hidden,
+function probe(final = false) {
+  if (!final && denied) post({ type: 'lab-schedule', denied });
+  let bmp = null;
+  if (bitmapTelemetry) {
+    try { bmp = bitmapTelemetry.snapshot(true); }
+    catch {
+      try { bitmapTelemetry.dispose(); } catch { }
+      bitmapTelemetry = null;
+    }
+  }
+  post({ type: 'probe', final, loaded, visible: !document.hidden,
     frame: loaded ? player.root.currentFrame : 0, steps, draws,
     width: innerWidth, height: innerHeight, stageWidth: canvas.width, stageHeight: canvas.height,
     dpr: devicePixelRatio, bufferWidth: view?.gl.drawingBufferWidth, bufferHeight: view?.gl.drawingBufferHeight,
     resolution: view?.resolution, quality: view?.quality, requestedSamples: view?.samples,
     displayBitmapCount: view?.displayBitmapCount, displayBitmapBytes: view?.displayBitmapBytes,
+    bitmaps: bmp,
     interpolationEnabled: false, midpoints: 0,
     ticks: clock.ticks, texture: false, requested: 0,
     socket: counts.connected, resources: counts.loaded, missing: counts.missing, blocked: counts.blocked,
     sent: counts.sent, received: counts.received, errors: failures, storageErrors: storageFailures });
-  reportProfile();
+  reportProfile(bmp);
 }
 
 function shutdown(id = null) {
@@ -76,6 +87,9 @@ function shutdown(id = null) {
   let ok = true;
   cancelAnimationFrame(animation);
   clearInterval(timer);
+  // Drain once before abort disposes the hooks. A phase profile is optional and
+  // may itself have no rows, so always send the final counters in a probe.
+  try { probe(true); } catch { /* Telemetry cannot veto or delay the stop receipt. */ }
   lifetime.abort();
   function attempt(name, fn) {
     try { fn(); } catch { ok = false; error(name + ' failed'); }
@@ -204,7 +218,6 @@ function receive(e) {
     catch { error('pointer dispatch failed'); }
     post({ type: 'cf7-pointer-ack', id: m.id, ok });
   } else if (m.type === 'shutdown') {
-    reportProfile();
     shutdown(m.id);
   }
   else if (m.type === 'dev-gpu-window' && globalThis.__cf7Lab?.gpuTiming === true && !gpuUsed) {
@@ -287,14 +300,27 @@ async function start() {
     fsCommand: command => { if (command.toLowerCase() === 'quit') post({ type: 'quit' }); }
   });
   vm.drawer = view;
-  if (globalThis.__cf7Lab) post({ type: 'dev-settings', ...settings,
+  post({ type: 'dev-settings', ...settings,
     imagesAtUse: vm.imagesAtUse, autoDrawerReady: view.drawerCounts != null });
+  try {
+    bitmapTelemetry = createBitmapTelemetry(() => player, vm);
+    signal.addEventListener('abort', () => {
+      try { bitmapTelemetry?.dispose(); } catch { }
+    }, { once: true });
+  } catch {
+    bitmapTelemetry = null;
+  }
   phase = 'movie parse';
   player = new Player(bytes, null, vm);
   view.setViewport(player.originX, player.originY, WIDTH, HEIGHT);
   phase = 'first frame';
   await player.start();
   if (closing) return;
+  try { bitmapTelemetry?.scan(); }
+  catch {
+    try { bitmapTelemetry?.dispose(); } catch { }
+    bitmapTelemetry = null;
+  }
   loaded = true;
   phase = 'initial render';
   if (settings.phaseProfile) profile = new PhaseProfile(view, performance.now());

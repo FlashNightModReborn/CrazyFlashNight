@@ -667,10 +667,17 @@ class org.flashNight.arki.lkwdkw.LkwdDieselController {
             // 原生枪口焰约定：scaleX 取射手朝向（左向为负，镜像素材），rotation 取局部偏移（左向时取反）。
             // 不能直接传世界角度，否则左向时镜像与角度叠加会出现枪焰反向。
             var fxRot:Number = (unit.方向 == "左") ? -offset : offset;
-            try { CombatFxBridge.tryMuzzle(fxName, x, y, unit._xscale, fxRot); } catch (eFx:Error) {}
+            try { emitMuzzle(fxName, x, y, unit._xscale, fxRot); } catch (eFx:Error) {}
         }
         commitShotRecoil(man, 1);
         return true;
+    }
+
+    private static function emitMuzzle(linkage:String, x:Number, y:Number, scale:Number, rotation:Number):Void {
+        if (CombatFxBridge.tryMuzzle(linkage, x, y, scale, rotation) || !CombatFxBridge.allowDirectVisualFallback()) return;
+        // 油罐走独立射击入口。与通用枪口焰共用对象池、镜像和局部角度，不重放弹体或音效。
+        var effect:MovieClip = EffectSystem.Effect(linkage, x, y, scale);
+        if (effect) effect._rotation = rotation;
     }
 
     /** 成功发射后提交持枪后坐：让手臂/枪身随发射抖动，和原生 ShootCore 成功射击的收尾一致。 */

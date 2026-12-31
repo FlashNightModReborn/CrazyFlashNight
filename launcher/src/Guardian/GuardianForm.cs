@@ -88,6 +88,7 @@ namespace CF7Launcher.Guardian
         // UI 线程心跳，同时记录进入前台真空的时刻。
         private System.Windows.Forms.Timer _foregroundWatchdog;
         private volatile int _lastWatchdogTickTick;
+        private long _lastWatchdogQpc;
         private long _guardianHwndForProbe;
         private UiFreezeProbe _uiFreezeProbe;
         private SessionForegroundOwnership? _lastObservedForeground;
@@ -251,7 +252,10 @@ namespace CF7Launcher.Guardian
                 delegate { return new IntPtr(Interlocked.Read(ref _guardianHwndForProbe)); },
                 delegate { return (_windowManager != null) ? _windowManager.FlashHwnd : IntPtr.Zero; },
                 delegate { return _lastWatchdogTickTick; },
-                delegate { return _sessionLocked || _exitStarted != 0; });
+                delegate { return _sessionLocked || _exitStarted != 0; },
+                this,
+                _activationState,
+                delegate { return (_windowManager != null) ? _windowManager.GetForegroundOwnership().ToString() : "Unknown"; });
             _uiFreezeProbe.Start();
         }
 
@@ -571,6 +575,7 @@ namespace CF7Launcher.Guardian
 
         private void StopInputObservation()
         {
+            Interlocked.Exchange(ref _lastWatchdogQpc, 0);
             StopUiFreezeProbe();
             if (_foregroundWatchdog != null)
             {
@@ -694,6 +699,8 @@ namespace CF7Launcher.Guardian
                 int previousSizeCode = _runtimeViewportLastSizeCode;
                 bool windowStateReportedMaximized = this.WindowState == FormWindowState.Maximized;
                 _activationState.OnMinimizeChanged(sizeCode == SIZE_MINIMIZED);
+                if (sizeCode == SIZE_MINIMIZED || previousSizeCode == SIZE_MINIMIZED)
+                    Interlocked.Exchange(ref _lastWatchdogQpc, 0);
                 if (sizeCode == SIZE_MINIMIZED) AppActivationChanged?.Invoke(false);
                 else if (previousSizeCode == SIZE_MINIMIZED) AppActivationChanged?.Invoke(_windowManager?.PassiveSessionForeground() == true);
 
@@ -773,12 +780,14 @@ namespace CF7Launcher.Guardian
                 case SessionSwitchReason.ConsoleDisconnect:
                 case SessionSwitchReason.RemoteDisconnect:
                     _sessionLocked = true;
+                    Interlocked.Exchange(ref _lastWatchdogQpc, 0);
                     _passiveInput?.SetForeground(false);
                     break;
                 case SessionSwitchReason.SessionUnlock:
                 case SessionSwitchReason.ConsoleConnect:
                 case SessionSwitchReason.RemoteConnect:
                     _sessionLocked = false;
+                    Interlocked.Exchange(ref _lastWatchdogQpc, 0);
                     break;
             }
         }
@@ -788,6 +797,24 @@ namespace CF7Launcher.Guardian
             _lastWatchdogTickTick = Environment.TickCount;
             if (this.IsHandleCreated)
                 Interlocked.Exchange(ref _guardianHwndForProbe, this.Handle.ToInt64());
+            long nowQpc = Stopwatch.GetTimestamp();
+            bool watchdogEligible = !_sessionLocked && _exitStarted == 0
+                && !_activationState.IsMinimized
+                && this.Visible && this.WindowState != FormWindowState.Minimized
+                && !IsDisposed && !WorldCompositor.WorldCompositorController.IsAnyCompositorActive;
+            if (!watchdogEligible)
+            {
+                Interlocked.Exchange(ref _lastWatchdogQpc, 0);
+            }
+            else
+            {
+                long prevQpc = Interlocked.Exchange(ref _lastWatchdogQpc, nowQpc);
+                if (prevQpc > 0)
+                {
+                    double deltaMs = (nowQpc - prevQpc) * 1000.0 / Stopwatch.Frequency;
+                    FlightRecorderRing.Default.RecordWatchdogTick(deltaMs, eligible: true);
+                }
+            }
             try
             {
                 if (_windowManager == null || _sessionLocked || !IsHandleCreated || IsDisposed) return;

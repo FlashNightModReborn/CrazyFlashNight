@@ -582,6 +582,7 @@ public:
             std::lock_guard guard(mutex_);
             if(active_!=active) {
                 ++historyEpoch_;++nightVisionEpoch_;
+                InvalidateGapAnchorLocked(QpcMs());
                 if(!active) {
                     shakeEngine_.Clear();
                     shakeResetRequested_=true;
@@ -920,6 +921,18 @@ public:
         result.presentP95Ms=percentile(&TimingSample::present,.95);
         result.freshAgeP95Ms=percentile(&TimingSample::age,.95);
     }
+    void WorldGapStats(ProbeWorldGapStats& result) {
+        std::lock_guard guard(mutex_);
+        const double live = (active_.load() && !geometry_.held && activeFreshAnchorQpcMs_ > 0.0)
+            ? std::max(0.0, QpcMs() - activeFreshAnchorQpcMs_) : 0.0;
+        worldGapStats_.sessionLongestGapMs = std::max(worldGapStats_.sessionLongestGapMs, live);
+        result = worldGapStats_;
+        result.size = sizeof(ProbeWorldGapStats);
+        result.route = route_ == Route::DirectVisual ? 1u : 0u;
+        result.currentNoNewWorldMs = live;
+        result.windowLongestGapMs = std::max(windowLongestGapMs_, live);
+        windowLongestGapMs_ = 0.0;
+    }
     void SceneLightStats(ProbeSceneLightStats& result) { std::lock_guard guard(mutex_); result=sceneLightStats_; }
     bool SceneLights(const float* lights,int count,float response) {
         if(count<0 || count>SceneLightCap || (count>0 && !lights) || !std::isfinite(response) || response<0 || response>.8f)return false;
@@ -948,7 +961,9 @@ public:
             std::lock_guard guard(mutex_);
             ViewportGeometryState next = geometry_;
             if (!buildNext(geometry_, next)) return false;
+            const bool heldChanged = (next.held != geometry_.held);
             geometry_ = next;
+            if (heldChanged) InvalidateGapAnchorLocked(QpcMs());
         }
         if (signalWorker) Signal();
         return true;
@@ -1330,6 +1345,15 @@ public:
     bool OutputSize(int32_t& width,int32_t& height) { std::lock_guard guard(mutex_); width=presentedOutputW_;height=presentedOutputH_;return stats_.state!=3 && width>0 && height>0; }
 
 private:
+    void InvalidateGapAnchorLocked(double nowMs) {
+        if (activeFreshAnchorQpcMs_ > 0.0) {
+            const double live = std::max(0.0, nowMs - activeFreshAnchorQpcMs_);
+            worldGapStats_.sessionLongestGapMs = std::max(worldGapStats_.sessionLongestGapMs, live);
+            windowLongestGapMs_ = std::max(windowLongestGapMs_, live);
+            activeFreshAnchorQpcMs_ = 0.0;
+        }
+        ++gapEpoch_;
+    }
     void Signal() { ++wakeVersion_; wake_.notify_all(); }
     void SignalArrival() {
         if(auto* pacing=pacing_.load()) {
@@ -1430,7 +1454,10 @@ private:
             captureStatus_.frameQpcMs=0;
             captureStatus_.itemWidth=captureStatus_.itemHeight=captureStatus_.poolWidth=captureStatus_.poolHeight=0;
             captureStatus_.acceptedMapping=0;
-            if (geometry_.mapping) geometry_.held=true;
+            if (geometry_.mapping) {
+                if (!geometry_.held) InvalidateGapAnchorLocked(QpcMs());
+                geometry_.held=true;
+            }
             refreshItem_=false;
         };
         auto startSession = [&] {
@@ -1680,6 +1707,10 @@ private:
             if(shakeResetRequested_.exchange(false))resetShakeStage(false,false);
             if(hudCostSampler.Started())hudCostSampler.Poll(context.get(),recordHudGpuCost);
             if (!active_) {
+                {
+                    std::lock_guard guard(mutex_);
+                    InvalidateGapAnchorLocked(QpcMs());
+                }
                 if(auto* probe=pacing_.load())probe->Suspend();
                 if(shakeResetRequested_.exchange(false))resetShakeStage(false,false);
                 feedbackHistory.Reset(postprocessWork,true);
@@ -1799,7 +1830,10 @@ private:
                             captureStatus_.width=w;captureStatus_.height=h;
                             captureStatus_.frameQpcMs=0;
                             captureStatus_.acceptedMapping=0;
-                            if(geometry_.mapping)geometry_.held=true;
+                            if(geometry_.mapping) {
+                                if (!geometry_.held) InvalidateGapAnchorLocked(QpcMs());
+                                geometry_.held=true;
+                            }
                         }
                     }
                     const auto& g=geometry_;
@@ -1831,7 +1865,8 @@ private:
             bool hasExtent=content.Width>0 && content.Height>0;
             if(frame && hasExtent)ValidateSize(content.Width,content.Height);
             bool held,textureStale,retryPresent;
-            uint64_t generation,extentRevision,mapping;
+            bool admittedGapActive = false;
+            uint64_t generation,extentRevision,mapping,admittedGapEpoch = 0;
             {
                 std::lock_guard guard(mutex_);
                 sourceCounters_=counters;
@@ -1840,7 +1875,10 @@ private:
                         ++captureStatus_.extentRevision;
                         captureStatus_.width=content.Width;captureStatus_.height=content.Height;
                         captureStatus_.acceptedMapping=0;
-                        if(geometry_.mapping)geometry_.held=true;
+                        if(geometry_.mapping) {
+                            if (!geometry_.held) InvalidateGapAnchorLocked(QpcMs());
+                            geometry_.held=true;
+                        }
                     }
                     captureStatus_.frameQpcMs=incomingQpcMs;
                     ++captureStatus_.observedFrames;
@@ -1850,6 +1888,8 @@ private:
                 }
                 generation=captureStatus_.generation;extentRevision=captureStatus_.extentRevision;
                 mapping=captureStatus_.acceptedMapping;held=geometry_.held;
+                admittedGapActive = active_.load() && !held;
+                admittedGapEpoch = gapEpoch_;
                 textureStale=geometry_.mapping && (!mapping || textureGeneration!=generation ||
                     textureExtentRevision!=extentRevision || textureMapping!=mapping || frameQpcMs<geometry_.notBefore);
                 retryPresent=mapping && captureStatus_.presentedMapping!=mapping;
@@ -1868,6 +1908,10 @@ private:
                 if(frame)frame.Close();
                 if(grabRequested_.load())ServiceGrab(device.get(),context.get(),nullptr,0,0);
                 previousTimingPresent=0;
+                if (held) {
+                    std::lock_guard guard(mutex_);
+                    InvalidateGapAnchorLocked(QpcMs());
+                }
                 presentation.unlock();
                 std::unique_lock lock(waitMutex_);
                 const double idleAt=pacing?QpcMs():0.;
@@ -2482,9 +2526,29 @@ private:
                 // Preserve the old received/superseded counters as WGC only.
                 if(fresh && !directFresh) { stats_.received+=1+drained;stats_.superseded+=drained; }
                 if (present == S_OK) {
-                    if(pacing)pacing->Present(sourceSerial,sourceSerial!=lastPresentedSerial,frameQpcMs,end);
-                    if(sourceSerial!=lastPresentedSerial) ++counters.freshPresents;
-                    else ++counters.repeatPresents;
+                    const bool isNewWorld = (sourceSerial != lastPresentedSerial);
+                    if(pacing)pacing->Present(sourceSerial,isNewWorld,frameQpcMs,end);
+                    if(isNewWorld) {
+                        ++counters.freshPresents;
+                        ++worldGapStats_.freshWorldFrames;
+                        if (admittedGapActive && active_.load() && !geometry_.held && admittedGapEpoch == gapEpoch_) {
+                            if (activeFreshAnchorQpcMs_ > 0.0) {
+                                const double gap = std::max(0.0, end - activeFreshAnchorQpcMs_);
+                                windowLongestGapMs_ = std::max(windowLongestGapMs_, gap);
+                                worldGapStats_.sessionLongestGapMs = std::max(worldGapStats_.sessionLongestGapMs, gap);
+                                if (gap > 66.7) {
+                                    ++worldGapStats_.over67Count;
+                                    worldGapStats_.excess67MsTotal += gap - 66.7;
+                                }
+                                if (gap >= 100.0) ++worldGapStats_.over100Count;
+                                if (gap >= 250.0) ++worldGapStats_.over250Count;
+                            }
+                            activeFreshAnchorQpcMs_ = end;
+                        }
+                    } else {
+                        ++counters.repeatPresents;
+                        ++worldGapStats_.repeatPresents;
+                    }
                     if(visualOnly && directFresh && layout.renderHeight==devHeight_) {
                         devShownAt_=frameQpcMs;devShownW_=counters.width;devShownH_=counters.height;
                     }
@@ -2736,6 +2800,10 @@ private:
     struct TimingSample { double interval,submit,present,age,at; };
     std::array<TimingSample,256> timingSamples_{};
     size_t timingNext_=0,timingCount_=0;
+    ProbeWorldGapStats worldGapStats_{sizeof(ProbeWorldGapStats)};
+    uint64_t gapEpoch_=0;
+    double activeFreshAnchorQpcMs_=0.0;
+    double windowLongestGapMs_=0.0;
     SceneLightState sceneLights_{};uint64_t sceneLightVersion_=0;
     ProbeSceneLightStats sceneLightStats_{sizeof(ProbeSceneLightStats)};
     struct ViewportGeometryState {
@@ -2972,6 +3040,10 @@ int __cdecl ProbeGetWorkStats(void* handle, ProbeWorkStats* stats) {
 int __cdecl ProbeGetTimingStats(void* handle, ProbeTimingStats* stats) {
     if(!handle || !stats || stats->size!=sizeof(ProbeTimingStats))return 0;
     static_cast<Capture*>(handle)->TimingStats(*stats);return 1;
+}
+int __cdecl ProbeGetWorldGapStats(void* handle, ProbeWorldGapStats* stats) {
+    if(!handle || !stats || stats->size!=sizeof(ProbeWorldGapStats))return 0;
+    static_cast<Capture*>(handle)->WorldGapStats(*stats);return 1;
 }
 int __cdecl ProbeSetDevTextureId(void* handle,const wchar_t* id) {
     if(!handle) return 0;

@@ -345,6 +345,68 @@ class org.flashNight.arki.render.CombatFxBridgeTest {
         CombatFxBridge.disconnect();
     }
 
+    private static function testDirectVisualFallback():Void {
+        var diesel:Object = org.flashNight.arki.lkwdkw.LkwdDieselController;
+        var projection:Object = org.flashNight.arki.render.WorkerProjectionPolicy;
+        var oldIsNone:Function = projection.isNone;
+        var base:Number = made;
+        var caps:Object = {version:1, generation:20, worldLights:false, styles:[], digest:""};
+        caps["native"] = false;
+        CombatFxBridge.configure(caps);
+        diesel.emitMuzzle("发射器枪火", 60, 50, 100, 30);
+        check(!CombatFxBridge.allowDirectVisualFallback() && made == base,
+            "legacy empty caps do not authorize native-only emitters to draw");
+
+        caps.directVisualFallback = true;
+        CombatFxBridge.configure(caps);
+        diesel.emitMuzzle("发射器枪火", 60, 50, -100, -30);
+        check(made == base + 1 && lastLinkage == "发射器枪火" && lastEffect._x == 60 && lastEffect._y == 50
+            && lastEffect._xscale < 0 && Math.abs(lastEffect._rotation + 30) < 0.1 && CombatFxBridge.getStats().queued == 0,
+            "DirectVisual mirrors a single diesel muzzle at the shot angle without a native spawn");
+        diesel.emitMuzzle("发射器枪火", 70, 55, 100, 30);
+        check(made == base + 2 && lastEffect._xscale > 0 && Math.abs(lastEffect._rotation - 30) < 0.1,
+            "right-facing diesel muzzle keeps its positive angle");
+        _root.暂停 = true;
+        diesel.emitMuzzle("发射器枪火", 60, 50, 100, 0);
+        _root.暂停 = false;
+        projection.isNone = function(name:String):Boolean {return name == "combatDecoration";};
+        diesel.emitMuzzle("发射器枪火", 60, 50, 100, 0);
+        projection.isNone = oldIsNone;
+        _root.是否视觉元素 = false;
+        diesel.emitMuzzle("发射器枪火", 60, 50, 100, 0);
+        _root.是否视觉元素 = true;
+        diesel.emitMuzzle("发射器枪火", -10000, 50, 100, 0);
+        check(made == base + 2, "pause, none, hidden visuals and offscreen shots cannot leak fallback clips");
+
+        check(!CombatFxBridge.tryShell("测试弹壳", 50, 50, 100, 1, 150)
+            && !CombatFxBridge.tryMuzzle("测试枪火", 50, 50, 100, 0),
+            "empty styles relinquish shell and ordinary muzzle ownership to the source");
+        EffectSystem.Effect("测试命中", 40, 40, 100, false, true);
+        check(made == base + 3 && lastLinkage == "测试命中" && CombatFxBridge.getStats().queuedImpacts == 0,
+            "empty styles restore ordinary impact clips without native replay");
+        BulletEffectHandler.createBulletEffect({击中效果:"飙血",_name:"fallbackBlood",Z轴坐标:120},40,40,100);
+        check(made == base + 4 && lastLinkage == "子弹碎片-飞血" && lastEffect.出血来源 == "fallbackBlood"
+            && BloodVisualBridge.getStats().queued == 0, "blood fallback preserves its source and has one owner");
+        check(org.flashNight.arki.render.EquipmentLightBridge.payload() == ""
+            && org.flashNight.arki.render.SceneLightBridge.installedCatalogDigest() == "",
+            "HUD-only route publishes no equipment or scene lighting");
+        var active:Object = {version:1, generation:21, directVisualFallback:true, worldLights:true,
+            digest:"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            styles:[{index:0, linkage:"发射器枪火", kind:"muzzle"}]};
+        active["native"] = true;
+        CombatFxBridge.configure(active);
+        CombatFxBridge.configure(caps);
+        diesel.emitMuzzle("发射器枪火", 60, 50, 100, 0);
+        check(!CombatFxBridge.allowDirectVisualFallback() && made == base + 4 && CombatFxBridge.getStats().queued == 1,
+            "native admission and a stale fallback offer cannot double draw");
+        caps.generation = 22;
+        CombatFxBridge.configure(caps);
+        CombatFxBridge.disconnect();
+        diesel.emitMuzzle("发射器枪火", 60, 50, 100, 0);
+        check(!CombatFxBridge.allowDirectVisualFallback() && made == base + 4,
+            "disconnect revokes the explicit DirectVisual fallback");
+    }
+
     public static function runAllTests():Void {
         passed = 0; failed = 0; made = 0; packet = "";heard=[];birthHeard=[];lastLinkage="";
         var oldWorld:MovieClip = _root.gameworld;
@@ -623,6 +685,11 @@ class org.flashNight.arki.render.CombatFxBridgeTest {
         runShakeTests();
         trace("CombatFxBridgeShakeTest Tests Passed: " + (passed - legacyPassed));
         trace("CombatFxBridgeShakeTest Tests Failed: " + (failed - legacyFailed));
+        var preVisualPassed:Number = passed;
+        var preVisualFailed:Number = failed;
+        testDirectVisualFallback();
+        trace("CombatFxDirectVisualTest Tests Passed: " + (passed - preVisualPassed));
+        trace("CombatFxDirectVisualTest Tests Failed: " + (failed - preVisualFailed));
         DecalStampQueue.clearCache();
         pixels.dispose();bloodPixels.dispose();bloodArt.dispose();
         BitmapEffectRenderer.bitmapDict=oldBloodDict;BitmapEffectRenderer.bloodstainInfos=oldBloodInfos;

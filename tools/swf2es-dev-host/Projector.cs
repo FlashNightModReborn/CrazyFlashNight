@@ -1,9 +1,11 @@
 using System;
 using System.Diagnostics;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
@@ -33,7 +35,18 @@ internal static class Program
                 if (session == null) return 1;
                 var home = session.State;
                 Disk.CheckPath(home);
-                using var file = new StreamWriter(new FileStream(Path.Combine(home, "failure-" + Environment.ProcessId + ".log"), FileMode.CreateNew));
+                string prefix = "failure-" + Environment.ProcessId;
+                string path = Path.Combine(home, prefix + ".log");
+                Disk.CheckPath(path);
+                FileStream fs;
+                try { fs = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.Read); }
+                catch (IOException e) when ((e.HResult & 0xffff) == 80 || (e.HResult & 0xffff) == 183)
+                {
+                    string next = Path.Combine(home, prefix + "-" + Guid.NewGuid().ToString("N") + ".log");
+                    Disk.CheckPath(next);
+                    fs = new FileStream(next, FileMode.CreateNew, FileAccess.Write, FileShare.Read);
+                }
+                using var file = new StreamWriter(fs);
                 file.WriteLine(error);
             }
             catch { }
@@ -47,11 +60,18 @@ internal sealed class Projector : Form
     readonly ProjectorSession session;
     readonly WebView2 view = new() { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.Black };
     readonly Timer tick = new() { Interval = 33 };
-    readonly StreamWriter trace;
+    readonly AsyncTraceWriter trace;
     readonly DevStorage storage;
     readonly System.Threading.EventWaitHandle? stop;
     readonly string stopRequest = Guid.NewGuid().ToString("N");
     const int StopGraceMs = 2500;
+    const int MaxNormalLineLength = 4096;
+    const int MaxPhaseProfileLength = 131072;
+    readonly string? profileRunId;
+    readonly int profileParentPid;
+    readonly long? profileQpcOrigin;
+    readonly long? profileQpcFreq;
+    readonly string? profileUtcOrigin;
     internal int ExitCode { get; private set; } = 2; // Missing, late or failed teardown receipt.
     readonly bool compare = Environment.GetEnvironmentVariable("CF7_DEV_COMPARE") == "1";
     System.Threading.EventWaitHandle? trialSignal;
@@ -83,60 +103,129 @@ internal sealed class Projector : Form
         if (Guid.TryParseExact(stopId, "N", out var id))
             stop = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.ManualReset,
                 @"Local\CF7DevStop_" + id.ToString("N"));
-        trace = OpenTrace(session.State);
-        // The visual handshake reuses the per-process session name only.
-        // A visual request must include a matching HUD and fixed source geometry.
-        string? idText = Environment.GetEnvironmentVariable("CF7_DEV_TEXTURE_ID");
-        Environment.SetEnvironmentVariable("CF7_DEV_TEXTURE_ID", null);
-        string? source = Environment.GetEnvironmentVariable("CF7_DEV_MAIN_SOURCE");
-        if (source == "texture-only")
+        trace = AsyncTraceWriter.Open(session.State);
+        try
         {
-            if (!compare || !Guid.TryParseExact(idText, "N", out _)
-                || Environment.GetEnvironmentVariable("CF7_DEV_VISUAL") != "1"
-                || Environment.GetEnvironmentVariable("CF7_DEV_VISUAL_HUD") != "1"
-                || Environment.GetEnvironmentVariable("CF7_DEV_INTERNAL_DRS") != "1")
-                throw new InvalidDataException("Incomplete direct visual configuration.");
-            visual = new VisualFrameSignal(idText!);
-            visualHud = new VisualHudReceiver(idText!, session.Parent.Id, Log);
+            profileRunId = ParseRunId(Environment.GetEnvironmentVariable("CF7_PROFILE_RUN_ID"));
+            profileParentPid = int.TryParse(Environment.GetEnvironmentVariable("CF7_PROFILE_PARENT_PID"),
+                NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsedParent) && parsedParent > 0
+                ? parsedParent : session.Parent.Id;
+            profileQpcOrigin = long.TryParse(Environment.GetEnvironmentVariable("CF7_PROFILE_QPC_ORIGIN"),
+                NumberStyles.Integer, CultureInfo.InvariantCulture, out long parsedQpcOrigin)
+                ? parsedQpcOrigin : null;
+            profileQpcFreq = long.TryParse(Environment.GetEnvironmentVariable("CF7_PROFILE_QPC_FREQ"),
+                NumberStyles.Integer, CultureInfo.InvariantCulture, out long parsedQpcFreq) && parsedQpcFreq > 0
+                ? parsedQpcFreq : null;
+            string? rawUtcOrigin = Environment.GetEnvironmentVariable("CF7_PROFILE_UTC_ORIGIN")?.Trim();
+            profileUtcOrigin = string.IsNullOrEmpty(rawUtcOrigin) ? null : rawUtcOrigin;
+
+            // The visual handshake reuses the per-process session name only.
+            // A visual request must include a matching HUD and fixed source geometry.
+            string? idText = Environment.GetEnvironmentVariable("CF7_DEV_TEXTURE_ID");
+            Environment.SetEnvironmentVariable("CF7_DEV_TEXTURE_ID", null);
+            string? source = Environment.GetEnvironmentVariable("CF7_DEV_MAIN_SOURCE");
+            if (source == "texture-only")
+            {
+                if (!compare || !Guid.TryParseExact(idText, "N", out _)
+                    || Environment.GetEnvironmentVariable("CF7_DEV_VISUAL") != "1"
+                    || Environment.GetEnvironmentVariable("CF7_DEV_VISUAL_HUD") != "1"
+                    || Environment.GetEnvironmentVariable("CF7_DEV_INTERNAL_DRS") != "1")
+                    throw new InvalidDataException("Incomplete direct visual configuration.");
+                visual = new VisualFrameSignal(idText!);
+                visualHud = new VisualHudReceiver(idText!, session.Parent.Id, Log);
+            }
+            else if (source != "wgc" || idText != null)
+                throw new InvalidDataException("Unknown presentation route.");
+            string routeName = visual == null ? "wgc" : "visual-hud";
+            Log("swf2es-0.1.75 Git host route=" + routeName);
+            EmitProfileAnchor(routeName);
+            trialSignal = TrialSignal.Arm(compare, visual != null, Log, out markerTrial);
+            storage = new DevStorage(session.State, Path.Combine(session.Root, ProjectorSession.Movie), Log, Log);
+            Text = "CF7 development player";
+            StartPosition = FormStartPosition.Manual;
+            FormBorderStyle = FormBorderStyle.None;
+            BackColor = Color.Black;
+            AutoScaleMode = AutoScaleMode.None;
+            Bounds = new Rectangle(-3000, -2000, 1024, 576);
+            if (visual == null) Controls.Add(view);
+            tick.Tick += Tick;
         }
-        else if (source != "wgc" || idText != null)
-            throw new InvalidDataException("Unknown presentation route.");
-        Log("swf2es-0.1.75 Git host route=" + (visual == null ? "wgc" : "visual-hud"));
-        trialSignal = TrialSignal.Arm(compare, visual != null, Log, out markerTrial);
-        storage = new DevStorage(session.State, Path.Combine(session.Root, ProjectorSession.Movie), Log);
-        Text = "CF7 development player";
-        StartPosition = FormStartPosition.Manual;
-        FormBorderStyle = FormBorderStyle.None;
-        BackColor = Color.Black;
-        AutoScaleMode = AutoScaleMode.None;
-        Bounds = new Rectangle(-3000, -2000, 1024, 576);
-        if (visual == null) Controls.Add(view);
-        tick.Tick += Tick;
+        catch
+        {
+            trace.Dispose();
+            throw;
+        }
     }
 
-    // A later launch can reuse the same Windows process ID. Preserve both traces
-    // without appending to a previous run or clobbering diagnostic evidence.
-    static StreamWriter OpenTrace(string state)
+    static string? ParseRunId(string? raw)
     {
-        var prefix = "projector-" + Environment.ProcessId;
-        string path = Path.Combine(state, prefix + ".log");
-        Disk.CheckPath(path);
-        try { return Open(path); }
-        catch (IOException e) when ((e.HResult & 0xffff) == 80 || (e.HResult & 0xffff) == 183)
+        if (string.IsNullOrWhiteSpace(raw)) return null;
+        string trimmed = raw.Trim();
+        if (trimmed.Length != 32) return null;
+        for (int i = 0; i < trimmed.Length; i++)
         {
-            string next = Path.Combine(state, prefix + "-" + Guid.NewGuid().ToString("N") + ".log");
-            Disk.CheckPath(next);
-            return Open(next);
+            char c = trimmed[i];
+            if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')))
+                return null;
         }
+        return trimmed.ToLowerInvariant();
+    }
 
-        static StreamWriter Open(string file) =>
-            new(new FileStream(file, FileMode.CreateNew, FileAccess.Write, FileShare.Read)) { AutoFlush = true };
+    void EmitProfileAnchor(string routeName)
+    {
+        string anchor = JsonSerializer.Serialize(new
+        {
+            type = "profile-anchor",
+            v = 2,
+            runId = profileRunId,
+            pid = Environment.ProcessId,
+            parentPid = profileParentPid,
+            route = routeName,
+            qpcOrigin = profileQpcOrigin,
+            qpcFreq = profileQpcFreq,
+            localQpcTicks = Stopwatch.GetTimestamp(),
+            localQpcFreq = Stopwatch.Frequency,
+            utcOrigin = profileUtcOrigin
+        });
+        LogJson("profile-anchor", anchor, isReceipt: true);
     }
 
     protected override bool ShowWithoutActivation => true;
     void Log(string message)
     {
-        if (!closed) trace.WriteLine(DateTime.UtcNow.ToString("O") + " " + message[..Math.Min(message.Length, 1024)]);
+        if (closed || message == null) return;
+        trace.TryEnqueueReceipt(message.Length <= MaxNormalLineLength ? message : message[..MaxNormalLineLength]);
+    }
+    void LogTelemetry(string message)
+    {
+        if (closed || message == null) return;
+        trace.TryEnqueueTelemetry(message.Length <= MaxNormalLineLength ? message : message[..MaxNormalLineLength]);
+    }
+    void LogJson(string type, string raw, bool isReceipt)
+    {
+        if (closed || raw == null) return;
+        if (raw.Length > MaxNormalLineLength)
+        {
+            trace.TryEnqueueReceipt($"event=dev_log_oversized type={type} length={raw.Length}");
+            return;
+        }
+        if (isReceipt) trace.TryEnqueueReceipt(raw);
+        else trace.TryEnqueueTelemetry(raw);
+    }
+    string EnrichDevSettings(JsonElement row)
+    {
+        var obj = new JsonObject
+        {
+            ["type"] = "dev-settings",
+            ["runId"] = profileRunId,
+            ["parentPid"] = profileParentPid
+        };
+        foreach (var prop in row.EnumerateObject())
+        {
+            if (prop.Name is "type" or "runId" or "parentPid") continue;
+            obj[prop.Name] = JsonNode.Parse(prop.Value.GetRawText());
+        }
+        return obj.ToJsonString();
     }
     void Post(object message)
     {
@@ -198,15 +287,22 @@ internal sealed class Projector : Form
             };
             core.AddHostObjectToScript("storage", storage);
             core.WebMessageReceived += Message;
-            // Deliver only the explicit experiment switches before the player script
-            // creates its AVM and renderer. No environment data or storage roundtrip.
-            if (phaseProfile || firstUse || gpuDrawer || skipUnchanged || visual != null || trialSignal != null)
+            // Always deliver explicit experiment switches before the player script
+            // creates its AVM and renderer so Arm A emits dev-settings unconditionally.
+            string options = JsonSerializer.Serialize(new
             {
-                string options = JsonSerializer.Serialize(new { phaseProfile, firstUse, gpuDrawer, deProfile = phaseProfile && deProfile, skipUnchanged, visual = visual != null, markerEnabled = markerTrial && trialSignal != null, gpuTiming = !markerTrial && trialSignal != null });
-                await core.AddScriptToExecuteOnDocumentCreatedAsync(
-                    "Object.defineProperty(globalThis,'__cf7Lab',{value:Object.freeze(" + options + ")});");
-                if (closed || stopping != 0) return;
-            }
+                phaseProfile,
+                firstUse,
+                gpuDrawer,
+                deProfile = phaseProfile && deProfile,
+                skipUnchanged,
+                visual = visual != null,
+                markerEnabled = markerTrial && trialSignal != null,
+                gpuTiming = !markerTrial && trialSignal != null
+            });
+            await core.AddScriptToExecuteOnDocumentCreatedAsync(
+                "Object.defineProperty(globalThis,'__cf7Lab',{value:Object.freeze(" + options + ")});");
+            if (closed || stopping != 0) return;
             core.Navigate(ProjectorSession.Page);
         }
         catch (Exception error) { Fail("Initialization " + error); }
@@ -253,19 +349,27 @@ internal sealed class Projector : Form
                     link.Dispose();
                     link = null;
                     break;
-                case "log": case "probe": case "error":
-                    Log(raw);
+                case "log":
+                    LogJson("log", raw, isReceipt: true);
+                    break;
+                case "error":
+                    LogJson("error", raw, isReceipt: true);
+                    break;
+                case "probe":
+                    LogJson("probe", raw, isReceipt: false);
                     break;
                 case "lab-schedule" when phaseProfile:
-                case "dev-settings" when phaseProfile || firstUse || gpuDrawer || skipUnchanged || visual != null:
-                    Log(raw);
+                    LogJson("lab-schedule", raw, isReceipt: false);
+                    break;
+                case "dev-settings":
+                    LogJson("dev-settings", EnrichDevSettings(row), isReceipt: true);
                     break;
                 case "phase-profile" when phaseProfile:
-                    // Batched numeric samples can exceed the regular 1 KiB log cap.
+                    // Batched numeric samples can exceed the regular 4 KiB log cap.
                     // Never truncate a JSON record into an apparently usable sample.
-                    if (raw.Length <= 131072)
-                        trace.WriteLine(DateTime.UtcNow.ToString("O") + " " + raw);
-                    else Log("event=dev_phase_profile result=oversized");
+                    if (raw.Length <= MaxPhaseProfileLength)
+                        trace.TryEnqueueTelemetry(raw);
+                    else Log($"event=dev_phase_profile result=oversized length={raw.Length}");
                     break;
                 case "quit": BeginInvoke((Action)Close); break;
                 case "stopped":
@@ -353,7 +457,7 @@ internal sealed class Projector : Form
         {
             probeAt = now + 3000;
             Post(new { type = "probe" });
-            if (phaseProfile && scene != null) Log(scene.HeartbeatSummary);
+            if (phaseProfile && scene != null) LogTelemetry(scene.HeartbeatSummary);
         }
     }
     protected override void OnFormClosing(FormClosingEventArgs e)
@@ -372,7 +476,7 @@ internal sealed class Projector : Form
             }
             return;
         }
-        if (scene != null) Log(scene.HeartbeatSummary);
+        if (scene != null) LogTelemetry(scene.HeartbeatSummary);
         Log($"event=dev_projector_shutdown phase=closing code={ExitCode} {storage.Summary}");
         closed = true;
         stop?.Dispose();
@@ -387,7 +491,17 @@ internal sealed class Projector : Form
         link?.Dispose();
         session.Parent.Dispose();
         tick.Dispose();
-        trace.Dispose();
+        trace.CloseAndDrain(AsyncTraceWriter.DefaultDrainTimeoutMs);
         base.OnFormClosing(e);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            closed = true;
+            trace.CloseAndDrain(AsyncTraceWriter.DefaultDrainTimeoutMs);
+        }
+        base.Dispose(disposing);
     }
 }

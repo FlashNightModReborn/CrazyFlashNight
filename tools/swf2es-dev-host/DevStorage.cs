@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
@@ -19,12 +21,14 @@ public interface IDevStorage
 public sealed class DevStorage : IDevStorage
 {
     const int Limit = 16 * 1024 * 1024;
+    const double SlowReadThresholdMs = 8.0;
     const string MoviePrefix = "/C:/resources/CRAZYFLASHER7MercenaryEmpire.swf/";
     readonly string sol, auxiliary;
     readonly object gate = new();
     readonly Dictionary<string, string> observed = new(StringComparer.OrdinalIgnoreCase);
     readonly HashSet<string> blocked = new(StringComparer.OrdinalIgnoreCase);
     readonly Action<string>? log;
+    readonly Action<string>? slowReadLog;
     int attempts, verified, errors;
     internal int Errors => errors;
     internal string Summary => $"attempts={attempts} verified={verified} storageErrors={errors}";
@@ -32,9 +36,10 @@ public sealed class DevStorage : IDevStorage
     internal Action<string, string>? Probe;
 #endif
 
-    internal DevStorage(string state, string swf, Action<string>? log = null)
+    internal DevStorage(string state, string swf, Action<string>? log = null, Action<string>? slowReadLog = null)
     {
         this.log = log;
+        this.slowReadLog = slowReadLog;
         // Match the Core's SolFileLocator SwfDropDrive probe only inside this profile.
         var path = Path.GetFullPath(swf);
         sol = Path.Combine(state, "SharedObjects", "SWF2ES71", "localhost", path[Path.GetPathRoot(path)!.Length..]);
@@ -83,6 +88,9 @@ public sealed class DevStorage : IDevStorage
 
     public string Read(string key)
     {
+        long startTicks = Stopwatch.GetTimestamp();
+        int byteCount = 0;
+        string result;
         lock (gate)
         {
             string path = Resolve(key);
@@ -91,7 +99,8 @@ public sealed class DevStorage : IDevStorage
                 CheckAvailable(path);
                 var bytes = Load(path);
                 observed[path] = Digest(bytes);
-                return bytes == null ? "" : bytes.Length == 0 ? "-" : Convert.ToBase64String(bytes);
+                byteCount = bytes?.Length ?? 0;
+                result = bytes == null ? "" : bytes.Length == 0 ? "-" : Convert.ToBase64String(bytes);
             }
             catch
             {
@@ -101,6 +110,20 @@ public sealed class DevStorage : IDevStorage
                 throw;
             }
         }
+        if (slowReadLog != null)
+        {
+            double elapsedMs = Stopwatch.GetElapsedTime(startTicks).TotalMilliseconds;
+            if (elapsedMs >= SlowReadThresholdMs)
+            {
+                try
+                {
+                    slowReadLog(string.Create(CultureInfo.InvariantCulture,
+                        $"event=dev_storage_read result=ok bytes={byteCount} elapsed={elapsedMs:0.###}"));
+                }
+                catch { /* Optional telemetry must never fail a verified read. */ }
+            }
+        }
+        return result;
     }
 
     public bool Write(string key, string base64)
@@ -129,7 +152,7 @@ public sealed class DevStorage : IDevStorage
 
     bool Apply(string path, byte[]? next)
     {
-        var start = Environment.TickCount64;
+        long startTicks = Stopwatch.GetTimestamp();
         string op = next == null ? "remove" : "write";
         string intent = path + ".intent", temp = path + "." + Guid.NewGuid().ToString("N") + ".pending";
         string desired = Digest(next), result = "refused";
@@ -183,7 +206,10 @@ public sealed class DevStorage : IDevStorage
         finally
         {
             if (next != null && !dispatched) try { File.Delete(temp); } catch (IOException) { }
-            log?.Invoke($"event=dev_storage id={id} op={op} result={result} sha256={desired} elapsed={Environment.TickCount64 - start}");
+            double elapsedMs = Stopwatch.GetElapsedTime(startTicks).TotalMilliseconds;
+            int byteCount = next?.Length ?? 0;
+            log?.Invoke(string.Create(CultureInfo.InvariantCulture,
+                $"event=dev_storage id={id} op={op} result={result} sha256={desired} bytes={byteCount} elapsed={elapsedMs:0.###}"));
         }
     }
 }

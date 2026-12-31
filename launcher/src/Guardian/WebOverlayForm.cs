@@ -1488,6 +1488,8 @@ namespace CF7Launcher.Guardian
         // Web→C# 任务桥：JS 端 Bridge.send({type:'task', task:'font_pack', callId, payload}) 透传到 MessageRouter，
         // 异步响应通过 PostToWeb 回送，前端按 callId 匹配。
         private CF7Launcher.Bus.MessageRouter _taskRouter;
+        private long _webOverlayHwndForProbe;
+        private IDisposable _freezeProbeHwndRegistration;
 
         public WebOverlayForm(Form owner, Control anchor, string webDir, string projectRoot,
             bool lowEffectsMode, bool disableCssAnimations, bool disableVisualizers,
@@ -1531,6 +1533,18 @@ namespace CF7Launcher.Guardian
             this.Owner = owner;
 
             CreateHandle();
+            Interlocked.Exchange(ref _webOverlayHwndForProbe, this.Handle.ToInt64());
+            this.HandleCreated += delegate
+            {
+                if (this.IsHandleCreated)
+                    Interlocked.Exchange(ref _webOverlayHwndForProbe, this.Handle.ToInt64());
+            };
+            this.HandleDestroyed += delegate
+            {
+                Interlocked.Exchange(ref _webOverlayHwndForProbe, 0);
+            };
+            _freezeProbeHwndRegistration = UiFreezeProbe.RegisterWebOverlayHwnd(
+                () => new IntPtr(Interlocked.Read(ref _webOverlayHwndForProbe)));
             // World input must remain operational even if Web initialization never reaches JS ready.
             EnsureCursorTimer();
             ApplyHiddenWarmupBounds("ctor_warmup");
@@ -1720,6 +1734,8 @@ namespace CF7Launcher.Guardian
 
         protected override void WndProc(ref Message m)
         {
+            if (m.Msg == 0x000F) // WM_PAINT
+                UiActivityCounters.IncWebOverlayWmPaint();
             if (m.Msg == WM_DPICHANGED)
             {
                 ScheduleSyncPosition("web_overlay_dpi_changed");
@@ -3043,6 +3059,15 @@ namespace CF7Launcher.Guardian
                 }
                 catch { }
 
+                if (type == "viewportMetrics")
+                    UiActivityCounters.IncWebMessageViewportMetrics();
+                else if (type == "cursorFeedback" || (type == null && json != null && json.Contains("\"cursorFeedback\"")))
+                    UiActivityCounters.IncWebMessageCursorFeedback();
+                else if (type == "interactiveRect" || (type == null && json != null && json.Contains("\"interactiveRect\"")))
+                    UiActivityCounters.IncWebMessageInteractiveRect();
+                else
+                    UiActivityCounters.IncWebMessageOther();
+
                 if (type == "stageMotion")
                 {
                     if (CanAcceptPanelDocumentMessages && ReferenceEquals(sender, _webView?.CoreWebView2)
@@ -3567,6 +3592,7 @@ namespace CF7Launcher.Guardian
             {
                 try
                 {
+                    UiActivityCounters.IncWebOverlayBeginInvoke();
                     this.BeginInvoke(new Action(delegate { PostToWebCore(json); }));
                     return true;
                 }
@@ -3618,7 +3644,11 @@ namespace CF7Launcher.Guardian
             if (_disposed) return "{\"success\":false}";
             if (InvokeRequired)
             {
-                try { BeginInvoke(new Action(() => ApplyCursorControl(state, dragging))); }
+                try
+                {
+                    UiActivityCounters.IncWebOverlayBeginInvoke();
+                    BeginInvoke(new Action(() => ApplyCursorControl(state, dragging)));
+                }
                 catch { return "{\"success\":false}"; }
                 return "{\"success\":true}";
             }
@@ -3960,6 +3990,7 @@ namespace CF7Launcher.Guardian
                     {
                         _cursorHookPostPending = true;
                         _cursorLatencyQueue = CF7Launcher.Diagnostic.InputLatencyProbe.Measure("cursor_queue");
+                        UiActivityCounters.IncWebOverlayBeginInvoke();
                         BeginInvoke(new Action(FlushHookCursorSample));
                     }
                 }
@@ -4476,6 +4507,7 @@ namespace CF7Launcher.Guardian
             if (pkt == null) return;
             if (this.InvokeRequired)
             {
+                UiActivityCounters.IncWebOverlayBeginInvoke();
                 this.BeginInvoke(new Action<CF7Launcher.Guardian.Hud.UiDataPacket>(HandleUiData), pkt);
                 return;
             }
@@ -4709,83 +4741,164 @@ namespace CF7Launcher.Guardian
 
             if (disposing)
             {
-                RetireActiveEndpointInput("web_overlay_disposed");
-                _webReadinessDeadline?.Dispose();
-                _webReadinessDeadline = null;
-                EndMotion("shutdown");
-                _stageFilm?.Watch.Dispose();
-                _jukeboxPlayback.Dispose();
-                Audio.AudioEngine.BgmNaturalEnded -= OnBgmNaturalEnded;
-                _bookshelfOriginalContent?.Dispose();
-                _hitNumberPreviewSandbox?.Dispose();
-                _hitNumberPreviewSandbox = null;
-                if (_materialShopNavigationCoordinator != null)
+                long totalStart = Stopwatch.GetTimestamp();
+                bool totalClean = true;
+                string totalErrorType = null;
+                try
                 {
-                    _materialShopNavigationCoordinator
-                        .CancelAll("web_overlay_dispose");
+                    Interlocked.Exchange(ref _webOverlayHwndForProbe, 0);
+                    _freezeProbeHwndRegistration?.Dispose();
+                    _freezeProbeHwndRegistration = null;
+
+                    RetireActiveEndpointInput("web_overlay_disposed");
+                    _webReadinessDeadline?.Dispose();
+                    _webReadinessDeadline = null;
+                    EndMotion("shutdown");
+                    _stageFilm?.Watch.Dispose();
+                    _jukeboxPlayback.Dispose();
+                    Audio.AudioEngine.BgmNaturalEnded -= OnBgmNaturalEnded;
+                    _bookshelfOriginalContent?.Dispose();
+                    _hitNumberPreviewSandbox?.Dispose();
+                    _hitNumberPreviewSandbox = null;
+                    if (_materialShopNavigationCoordinator != null)
+                    {
+                        _materialShopNavigationCoordinator
+                            .CancelAll("web_overlay_dispose");
+                    }
+                    if (_commandRouter != null)
+                    {
+                        _commandRouter
+                            .CancelAllPanelNavigationIntents(
+                                "web_overlay_dispose");
+                    }
+                    if (_panelHost != null)
+                    {
+                        _panelHost.PanelChanged -=
+                            OnAuthoritativePanelChanged;
+                        _panelHost.PanelOpenRejected -= OnUnpostedPanelOpenRejected;
+                    }
+                    ShowSystemCursor();
+                    if (_cursorTimer != null)
+                    {
+                        _cursorTimer.Stop();
+                        _cursorTimer.Dispose();
+                        _cursorTimer = null;
+                    }
+                    if (_cursorOverlay != null)
+                    {
+                        _cursorOverlay.Dispose();
+                        _cursorOverlay = null;
+                    }
+                    ReleaseCursorHook();
+                    if (_positionSettleTimer != null)
+                    {
+                        _positionSettleTimer.Stop();
+                        _positionSettleTimer.Dispose();
+                        _positionSettleTimer = null;
+                    }
+                    if (_positionLongSettleTimer != null)
+                    {
+                        _positionLongSettleTimer.Stop();
+                        _positionLongSettleTimer.Dispose();
+                        _positionLongSettleTimer = null;
+                    }
+                    if (_webWatcher != null)
+                    {
+                        _webWatcher.EnableRaisingEvents = false;
+                        _webWatcher.Dispose();
+                        _webWatcher = null;
+                    }
+                    if (_reloadDebounce != null)
+                    {
+                        _reloadDebounce.Dispose();
+                        _reloadDebounce = null;
+                    }
+                    if (_reloadTimeout != null)
+                    {
+                        _reloadTimeout.Dispose();
+                        _reloadTimeout = null;
+                    }
+                    if (_webView != null)
+                    {
+                        long wvStart = Stopwatch.GetTimestamp();
+                        int wvTid = Environment.CurrentManagedThreadId;
+                        // A009: Isolate pre-dispose begin marker so diagnostic failure cannot skip _webView.Dispose().
+                        EmitWebOverlayTeardownSpanSafe("begin", wvStart, wvTid, durationMs: null, clean: true, errorType: null, detail: "webview_dispose");
+                        try { PerfTrace.Mark("webOverlay.webview_dispose_begin"); } catch { }
+
+                        bool wvClean = true;
+                        string wvErrorType = null;
+                        try
+                        {
+                            _webView.Dispose();
+                            _webView = null;
+                        }
+                        catch (Exception ex)
+                        {
+                            wvClean = false;
+                            wvErrorType = ex.GetType().Name;
+                            throw;
+                        }
+                        finally
+                        {
+                            long wvEnd = Stopwatch.GetTimestamp();
+                            double wvDurationMs = Math.Round((wvEnd - wvStart) * 1000.0 / Stopwatch.Frequency, 3);
+                            EmitWebOverlayTeardownSpanSafe("webview_dispose", wvEnd, wvTid, wvDurationMs, wvClean, wvErrorType, detail: null);
+                            try { PerfTrace.Duration("webOverlay.webview_dispose", wvStart); } catch { }
+                        }
+                    }
                 }
-                if (_commandRouter != null)
+                catch (Exception ex)
                 {
-                    _commandRouter
-                        .CancelAllPanelNavigationIntents(
-                            "web_overlay_dispose");
+                    totalClean = false;
+                    totalErrorType = ex.GetType().Name;
+                    throw;
                 }
-                if (_panelHost != null)
+                finally
                 {
-                    _panelHost.PanelChanged -=
-                        OnAuthoritativePanelChanged;
-                    _panelHost.PanelOpenRejected -= OnUnpostedPanelOpenRejected;
-                }
-                ShowSystemCursor();
-                if (_cursorTimer != null)
-                {
-                    _cursorTimer.Stop();
-                    _cursorTimer.Dispose();
-                    _cursorTimer = null;
-                }
-                if (_cursorOverlay != null)
-                {
-                    _cursorOverlay.Dispose();
-                    _cursorOverlay = null;
-                }
-                ReleaseCursorHook();
-                if (_positionSettleTimer != null)
-                {
-                    _positionSettleTimer.Stop();
-                    _positionSettleTimer.Dispose();
-                    _positionSettleTimer = null;
-                }
-                if (_positionLongSettleTimer != null)
-                {
-                    _positionLongSettleTimer.Stop();
-                    _positionLongSettleTimer.Dispose();
-                    _positionLongSettleTimer = null;
-                }
-                if (_webWatcher != null)
-                {
-                    _webWatcher.EnableRaisingEvents = false;
-                    _webWatcher.Dispose();
-                    _webWatcher = null;
-                }
-                if (_reloadDebounce != null)
-                {
-                    _reloadDebounce.Dispose();
-                    _reloadDebounce = null;
-                }
-                if (_reloadTimeout != null)
-                {
-                    _reloadTimeout.Dispose();
-                    _reloadTimeout = null;
-                }
-                if (_webView != null)
-                {
-                    _webView.Dispose();
-                    _webView = null;
+                    long totalEnd = Stopwatch.GetTimestamp();
+                    double totalDurationMs = Math.Round((totalEnd - totalStart) * 1000.0 / Stopwatch.Frequency, 3);
+                    int totalTid = Environment.CurrentManagedThreadId;
+                    EmitWebOverlayTeardownSpanSafe("total", totalEnd, totalTid, totalDurationMs, totalClean, totalErrorType, detail: null);
                 }
             }
 
             base.Dispose(disposing);
             LogManager.Log("[WebOverlay] Disposed");
+        }
+
+        private static void EmitWebOverlayTeardownSpanSafe(
+            string phase,
+            long qpcTicks,
+            int tid,
+            double? durationMs,
+            bool clean,
+            string errorType,
+            string detail)
+        {
+            // A009: Best-effort non-throwing emission so diagnostic failures never replace original teardown exceptions.
+            try
+            {
+                LogManager.EnqueuePerfEvent(
+                    "teardown_span",
+                    1,
+                    qpcTicks,
+                    tid,
+                    () => new JObject
+                    {
+                        ["component"] = "web_overlay",
+                        ["phase"] = phase,
+                        ["durationMs"] = durationMs.HasValue ? (JToken)durationMs.Value : JValue.CreateNull(),
+                        ["clean"] = clean,
+                        ["errorType"] = errorType != null ? (JToken)errorType : JValue.CreateNull(),
+                        ["detail"] = detail != null ? (JToken)detail : JValue.CreateNull()
+                    },
+                    highPriority: true);
+            }
+            catch
+            {
+                // Swallow diagnostic emission exceptions.
+            }
         }
 
         #endregion

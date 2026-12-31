@@ -3,6 +3,8 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
 using CF7Launcher.Config;
+using CF7Launcher.Diagnostic;
+using Newtonsoft.Json.Linq;
 
 namespace CF7Launcher.Guardian
 {
@@ -143,6 +145,49 @@ namespace CF7Launcher.Guardian
                     "event=render_sample scene={0} seq={1} fps={2:F2} frames={3} ms={4} longFrames={5} maxMs={6} quality={7} tier={8} command={9} admitted={10} gate={11} recoveryMs={12}",
                     sample.Scene,sample.Sequence,sample.Fps,sample.Frames,sample.DurationMs,sample.LongFrames,
                     sample.MaxFrameMs,sample.Quality,sample.Tier,sample.AppliedCommand,admitted,gate,_renderSchedule.RecoveryMs));
+                int rsScene = sample.Scene;
+                long rsSeq = sample.Sequence;
+                double rsFps = Math.Round(sample.Fps, 2);
+                int rsFrames = sample.Frames;
+                int rsDurationMs = sample.DurationMs;
+                int rsLongFrames = sample.LongFrames;
+                int rsMaxFrameMs = sample.MaxFrameMs;
+                string rsQuality = sample.Quality;
+                int rsTier = sample.Tier;
+                long rsCommand = sample.AppliedCommand;
+                int rsRecoveryMs = _renderSchedule.RecoveryMs;
+                As2FrameBreakdown? rsBreakdown = sample.Breakdown;
+                LogManager.EnqueuePerfEvent("render_sample", tier: 1, () => new JObject
+                {
+                    ["scene"] = rsScene,
+                    ["seq"] = rsSeq,
+                    ["fps"] = rsFps,
+                    ["frames"] = rsFrames,
+                    ["durationMs"] = rsDurationMs,
+                    ["longFrames"] = rsLongFrames,
+                    ["maxFrameMs"] = rsMaxFrameMs,
+                    ["quality"] = rsQuality,
+                    ["renderTier"] = rsTier,
+                    ["command"] = rsCommand,
+                    ["admitted"] = admitted,
+                    ["gate"] = gate,
+                    ["recoveryMs"] = rsRecoveryMs,
+                    ["as2Breakdown"] = rsBreakdown.HasValue
+                        ? (JToken)new JObject
+                        {
+                            ["as2CurrentFrame"] = rsBreakdown.Value.As2CurrentFrame,
+                            ["as2TimerMs"] = rsBreakdown.Value.As2TimerMs,
+                            ["frameDomain"] = As2FrameBreakdown.FrameDomain,
+                            ["worstTaskMs"] = rsBreakdown.Value.WorstTaskMs,
+                            ["worstUnitsNavMs"] = rsBreakdown.Value.WorstUnitsNavMs,
+                            ["worstSceneWaveMs"] = rsBreakdown.Value.WorstSceneWaveMs,
+                            ["worstBetweenMs"] = rsBreakdown.Value.WorstBetweenMs,
+                            ["worstFxFlushMs"] = rsBreakdown.Value.WorstFxFlushMs,
+                            ["worstRenderIdleMs"] = rsBreakdown.Value.WorstRenderIdleMs
+                        }
+                        : JValue.CreateNull()
+                });
+                FlightRecorderRing.Default.RecordAs2Sample(rsScene, sample.Fps, rsMaxFrameMs, rsLongFrames, admitted);
                 if(_awaitCommand>0 && sample.AppliedCommand==_awaitCommand && _sentSelection.HasValue
                     && sample.Quality==_sentSelection.Value.Quality && sample.Tier==_sentSelection.Value.Tier) {
                     long command=_awaitCommand; _awaitCommand=0; _awaitVisual=true;

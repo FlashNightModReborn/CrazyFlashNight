@@ -36,14 +36,28 @@ namespace CF7Launcher.Guardian
         internal int Tier => Quality=="LOW" ? 1 : 0;
         internal int SoftPercent => EffectLevel*50;
     }
+    internal readonly record struct As2FrameBreakdown(
+        long As2CurrentFrame,
+        long As2TimerMs,
+        int WorstTaskMs,
+        int WorstUnitsNavMs,
+        int WorstSceneWaveMs,
+        int WorstBetweenMs,
+        int WorstFxFlushMs,
+        int WorstRenderIdleMs)
+    {
+        internal const string FrameDomain = "as2_server_current_frame";
+    }
     internal sealed class RenderSample
     {
         internal int Scene, Frames, DurationMs, LongFrames, MaxFrameMs, Tier;
         internal long Sequence, AppliedCommand;
         internal string Preset, Quality;
         internal bool Held, Paused;
+        internal As2FrameBreakdown? Breakdown;
+        internal bool HasBreakdown => Breakdown.HasValue;
         internal double Fps => Frames*1000.0/DurationMs;
-        // v2 retains the old preset/tier slots for paired wire compatibility; neither owns policy.
+        // v2/v3 retain the old preset/tier slots for paired wire compatibility; neither owns policy.
         internal static bool TryParse(string[] p,out RenderSample result)
         {
             if(!TryParseTelemetry(p,out result,out _)
@@ -57,15 +71,42 @@ namespace CF7Launcher.Guardian
         {
             result=null;
             reason="invalid_shape";
-            if (p==null || p.Length!=15 || p[4]!="v2" || !I(p[2],out int tier) || tier<0 || tier>1
+            if (p==null) return false;
+            bool isV2 = p.Length==15 && p[4]=="v2";
+            bool isV3 = p.Length==23 && p[4]=="v3";
+            if ((!isV2 && !isV3) || !I(p[2],out int tier) || tier<0 || tier>1
                 || !I(p[3],out int scene) || scene<0 || !I(p[5],out int frames) || frames<1 || frames>100000
                 || !I(p[6],out int ms) || ms<1 || ms>60000 || !I(p[7],out int slow) || slow<0 || slow>frames
                 || !I(p[8],out int max) || max<0 || max>ms || !QualityValid(p[9]) || !QualityValid(p[10])
                 || (p[11]!="0" && p[11]!="1") || (p[12]!="0" && p[12]!="1")
-                || !long.TryParse(p[13],NumberStyles.None,CultureInfo.InvariantCulture,out long seq) || seq<1
-                || !long.TryParse(p[14],NumberStyles.None,CultureInfo.InvariantCulture,out long command) || command<0) return false;
+                || !L(p[13],out long seq) || seq<1
+                || !L(p[14],out long command) || command<0) return false;
+
+            As2FrameBreakdown? breakdown = null;
+            if (isV3)
+            {
+                if (!L(p[15],out long as2CurrentFrame) || as2CurrentFrame<0
+                    || !L(p[16],out long as2TimerMs) || as2TimerMs<0
+                    || !I(p[17],out int worstTask) || worstTask<0
+                    || !I(p[18],out int worstUnitsNav) || worstUnitsNav<0
+                    || !I(p[19],out int worstSceneWave) || worstSceneWave<0
+                    || !I(p[20],out int worstBetween) || worstBetween<0
+                    || !I(p[21],out int worstFxFlush) || worstFxFlush<0
+                    || !I(p[22],out int worstRenderIdle) || worstRenderIdle<0)
+                    return false;
+                long bucketSum = (long)worstTask + worstUnitsNav + worstSceneWave
+                    + worstBetween + worstFxFlush + worstRenderIdle;
+                if (bucketSum != max)
+                    return false;
+                breakdown = new As2FrameBreakdown(
+                    as2CurrentFrame, as2TimerMs,
+                    worstTask, worstUnitsNav, worstSceneWave,
+                    worstBetween, worstFxFlush, worstRenderIdle);
+            }
+
             result=new RenderSample { Scene=scene,Frames=frames,DurationMs=ms,LongFrames=slow,MaxFrameMs=max,
-                Preset=p[9],Quality=p[10],Tier=tier,Held=p[11]=="1",Paused=p[12]=="1",Sequence=seq,AppliedCommand=command };
+                Preset=p[9],Quality=p[10],Tier=tier,Held=p[11]=="1",Paused=p[12]=="1",Sequence=seq,AppliedCommand=command,
+                Breakdown=breakdown };
             reason=null;
             return true;
         }
@@ -76,6 +117,7 @@ namespace CF7Launcher.Guardian
             return reason==null;
         }
         private static bool I(string s,out int value) => int.TryParse(s,NumberStyles.None,CultureInfo.InvariantCulture,out value);
+        private static bool L(string s,out long value) => long.TryParse(s,NumberStyles.None,CultureInfo.InvariantCulture,out value);
         internal static bool QualityValid(string value) => value=="LOW" || value=="MEDIUM" || value=="HIGH" || value=="BEST";
     }
     internal sealed class RenderSchedule

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
@@ -34,6 +35,83 @@ namespace CF7Launcher.Guardian
         private readonly SceneTransitionBackingForm _fallback;
         private readonly OverlayBase[] _overlays;
         private readonly Timer _timer = new() { Interval=25 };
+        private sealed class TransitionDiagSnapshot
+        {
+            internal static readonly TransitionDiagSnapshot Inactive = new TransitionDiagSnapshot(false, null);
+            internal readonly bool Active;
+            internal readonly string Phase;
+
+            internal TransitionDiagSnapshot(bool active, string phase)
+            {
+                Active = active;
+                Phase = phase;
+            }
+        }
+        private long _lastTransitionTimerTickQpc;
+        private volatile bool _transitionActive;
+        private volatile string _transitionPhase;
+        private volatile TransitionDiagSnapshot _transitionDiagSnapshot = TransitionDiagSnapshot.Inactive;
+        private IDisposable _freezeProbeTransitionRegistration;
+        internal Func<long> _probeQpcForTests;
+
+        private long ReadProbeQpc() => _probeQpcForTests != null ? _probeQpcForTests() : Stopwatch.GetTimestamp();
+
+        private void UpdateTransitionProbeSnapshot()
+        {
+            bool active;
+            string phase;
+            if (_disposed)
+            {
+                active = false;
+                phase = null;
+            }
+            else if (_resumeScene > 0)
+            {
+                active = true;
+                phase = "settlement_resume";
+            }
+            else
+            {
+                active = OwnsCurtain;
+                if (active)
+                {
+                    JToken phaseToken = _latest?["phase"];
+                    string rawPhase = phaseToken != null && phaseToken.Type == JTokenType.String
+                        ? phaseToken.Value<string>()
+                        : null;
+                    phase = string.IsNullOrEmpty(rawPhase) ? null : rawPhase;
+                }
+                else
+                {
+                    phase = null;
+                }
+            }
+
+            _transitionActive = active;
+            _transitionPhase = phase;
+            TransitionDiagSnapshot prev = _transitionDiagSnapshot;
+            if (prev.Active == active && string.Equals(prev.Phase, phase, StringComparison.Ordinal))
+                return;
+            _transitionDiagSnapshot = active ? new TransitionDiagSnapshot(true, phase) : TransitionDiagSnapshot.Inactive;
+        }
+
+        private SceneTransitionProbeState ReadSceneTransitionProbeState()
+        {
+            if (_disposed) return default;
+            TransitionDiagSnapshot snap = _transitionDiagSnapshot;
+            long lastTickQpc = System.Threading.Interlocked.Read(ref _lastTransitionTimerTickQpc);
+            double? lastTickAgeMs = lastTickQpc > 0
+                ? Math.Max(0.0, (ReadProbeQpc() - lastTickQpc) * 1000.0 / Stopwatch.Frequency)
+                : null;
+            return new SceneTransitionProbeState(snap.Active, snap.Phase, lastTickAgeMs);
+        }
+
+        private void OnTransitionTimerTick(object sender, EventArgs e)
+        {
+            if (!_disposed)
+                System.Threading.Interlocked.Exchange(ref _lastTransitionTimerTickQpc, ReadProbeQpc());
+            Tick();
+        }
         private JObject _latest, _pendingAction;
         private string _posted, _identity;
         private SessionInputAuthority _battleDoorInput;
@@ -113,6 +191,7 @@ namespace CF7Launcher.Guardian
                 // The authority close is already committed. Keep only the old view;
                 // ingress is blocked until a fresh full-window world is presented.
                 _resumeScene=scene; _resumeClose=closePayload; _resumeInstance=_surface.SettlementInstance;
+                UpdateTransitionProbeSnapshot();
                 _holdWorldInput(true); _requireFreshFrame(scene);
                 LogManager.Log("event=scene_settlement_resume_wait scene="+scene);
                 return;
@@ -128,6 +207,7 @@ namespace CF7Launcher.Guardian
             string close=_resumeClose, instance=_resumeInstance;
             var tail=_resumeTail;
             _resumeScene=0; _resumeClose=null; _resumeInstance=null; _resumeTail=null;
+            UpdateTransitionProbeSnapshot();
             if(_surface.SettlementInstance==instance) {
                 _surface.TryPostTransitionPanel(close);
                 _surface.ReleaseSettlementBinding();
@@ -173,9 +253,11 @@ namespace CF7Launcher.Guardian
                 if(_surface.SettlementInstance.Length>0) SettlementTransportFailed?.Invoke();
                 // COM callback only marks failure. Rebuild is deferred to the next UI tick.
                 _recovering=true; _posted=null; _revealed=false; _covered=false; _retryAt=DateTime.UtcNow.AddMilliseconds(750);
+                UpdateTransitionProbeSnapshot();
             };
             foreach(var overlay in _overlays) overlay.PresentationChanged+=OnOverlayPresented;
-            _timer.Tick+=(_,_)=>Tick(); _timer.Start();
+            _freezeProbeTransitionRegistration = UiFreezeProbe.RegisterSceneTransitionDiagnostics(ReadSceneTransitionProbeState);
+            _timer.Tick+=OnTransitionTimerTick; _timer.Start();
         }
         private void Present(JObject p) {
             ObserveBattleDoorProjection(p);
@@ -206,7 +288,8 @@ namespace CF7Launcher.Guardian
             }
             if(_revealed && p.Value<string>("phase")!="reveal") _revealed=false;
             InputLatencyProbe.Current?.SetPhase(p.Value<string>("phase"));
-            _latest=p; _holdWorldInput(OwnsCurtain); Tick();
+            _latest=p; UpdateTransitionProbeSnapshot(); _holdWorldInput(OwnsCurtain); Tick();
+            UpdateTransitionProbeSnapshot();
             if(panelAdmissionBlocked && !BlocksOrdinaryPanelOpen) PanelAdmissionAvailable?.Invoke();
         }
         private void ObserveBattleDoorProjection(JObject p)
@@ -252,6 +335,7 @@ namespace CF7Launcher.Guardian
                 || !_validateSettlementReceipt(_settlementReceipt)) return false;
             if(!Task.CompleteReportHandoff()) return false;
             _handoffSent=true; _revealed=true;
+            UpdateTransitionProbeSnapshot();
             LogManager.Log("event=scene_transition_settlement_ready id="+_identity+" panel="+_settlementReceipt.Value<string>("panelInstanceId"));
             return true;
         }
@@ -277,6 +361,7 @@ namespace CF7Launcher.Guardian
         private void Tick() {
             using var latency = InputLatencyProbe.Measure("transition_tick");
             if(_disposed || _owner.IsDisposed || _anchor.IsDisposed) return;
+            try {
             if(YieldToCaptureError()) return;
             if(_resumeScene>0) {
                 if(Task.Connected && _currentScene(_resumeScene) && _scenePresented(_resumeScene)) {
@@ -381,6 +466,7 @@ namespace CF7Launcher.Guardian
                 if (Task.Presented(synthetic)) {
                     _battleDoorInput?.ObserveBattleDoorReveal(_battleDoorRequest,projection.Value<long>("targetScene"));
                     _revealed = true;
+                    UpdateTransitionProbeSnapshot();
                     HidePresentation(handoff: true);
                     CurtainReleased?.Invoke();
                     LogManager.Log("event=scene_transition_headless_revealed id=" + _identity + " scene=" + projection.Value<long>("targetScene"));
@@ -392,6 +478,7 @@ namespace CF7Launcher.Guardian
             if(_pendingAction!=null && _surface.TransitionInputReleased) {
                 var action=_pendingAction; _pendingAction=null; Task.Action(action);
             }
+            } finally { UpdateTransitionProbeSnapshot(); }
         }
         private void OnMessage(JObject p) {
             if(_disposed || _resumeScene>0 || _latest==null || !Task.Connected || _captureErrorVisible?.Invoke()==true) return;
@@ -416,7 +503,7 @@ namespace CF7Launcher.Guardian
                 && _scenePresented(_latest.Value<long>("targetScene"))) {
                 if(!Task.Presented(p)) return;
                 _battleDoorInput?.ObserveBattleDoorReveal(_battleDoorRequest,_latest.Value<long>("targetScene"));
-                _revealed=true; HidePresentation(handoff:true);
+                _revealed=true; UpdateTransitionProbeSnapshot(); HidePresentation(handoff:true);
                 CurtainReleased?.Invoke();
                 LogManager.Log("event=scene_transition_revealed id="+_identity+" scene="+_latest.Value<long>("targetScene"));
             }
@@ -480,6 +567,7 @@ namespace CF7Launcher.Guardian
             bool handoff=held && (_surface.Visible || _fallback.Visible);
             _latest=null; _identity=null; _pendingAction=null; _posted=null; _revealed=false; _covered=false;
             _preparedScene=0;
+            UpdateTransitionProbeSnapshot();
             if(!retained) _settlementReceipt=null;
             if(retained) {
                 _fallback.Hide(); _holdWorldInput(!complete);
@@ -513,15 +601,23 @@ namespace CF7Launcher.Guardian
                 // The bookshelf remains visible. AS2 still owns frames 30..36 and
                 // sends hide before CompleteScene can reacquire the Web pause.
                 _revealed = true;
+                UpdateTransitionProbeSnapshot();
                 _bookshelfReturn.Confirm(p);
             }
         }
         public void Dispose() {
             if(_disposed)return; _disposed=true;
+            System.Threading.Interlocked.Exchange(ref _lastTransitionTimerTickQpc, 0L);
+            _transitionActive = false;
+            _transitionPhase = null;
+            _transitionDiagSnapshot = TransitionDiagSnapshot.Inactive;
+            _freezeProbeTransitionRegistration?.Dispose();
+            _freezeProbeTransitionRegistration = null;
             FinishSettlementResume();
             RetireIntro();
             foreach(var overlay in _overlays) overlay.PresentationChanged-=OnOverlayPresented;
             _holdWorldInput(false);
+            _timer.Tick-=OnTransitionTimerTick;
             _timer.Dispose(); _surface.Dispose(); _fallback.Dispose();
         }
     }

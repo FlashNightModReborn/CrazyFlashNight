@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -9,54 +10,154 @@ using System.Threading;
 namespace CF7Launcher.Guardian
 {
     /// <summary>
-    /// Lightweight JSONL performance trace. High-frequency paths should use Counter()
-    /// and flush snapshots at lifecycle boundaries instead of writing every event.
+    /// 轻量级异步 JSONL 性能追踪器（兼容 logs/perf-latest.jsonl 镜像 + 主 Profile v2 流）。
+    /// 高频路径使用无锁原子 Counter() 并在生命周期边界 FlushCounters()，所有写盘操作全部异步交给
+    /// CF7PerfWriter 后台线程，热路径绝不触盘。
     /// </summary>
     public static class PerfTrace
     {
-        private static readonly object _lock = new object();
-        private static readonly Dictionary<string, long> _counters = new Dictionary<string, long>();
-        private static long _startTimestamp = Stopwatch.GetTimestamp();
-        private static StreamWriter _writer;
-        private static string _tracePath;
-        private static bool _enabled;
-        public static bool PanelTimingEnabled { get; } =
-            Environment.GetEnvironmentVariable("CF7_PANEL_TIMING") == "1";
+        private const int StateInactive = 0;
+        private const int StateActive = 1;
+        private const int StateClosing = 2;
 
-        public static string TracePath { get { return _tracePath; } }
+        private sealed class CounterSlot
+        {
+            public long Value;
+        }
+
+        private static readonly string[] PreRegisteredCounters =
+        {
+            "socket.fastlane.F",
+            "socket.fastlane.R",
+            "socket.fastlane.S",
+            "socket.fastlane.S2_rejected",
+            "socket.fastlane.B",
+            "socket.fastlane.N",
+            "socket.fastlane.W",
+            "socket.fastlane.T",
+            "socket.fastlane.T_rejected",
+            "socket.fastlane.U",
+            "socket.fastlane.V",
+            "socket.fastlane.D",
+            "socket.frame_ui",
+            "socket.json",
+            "socket.json.oversize_native_dialogue",
+            "nativeHud.paintWidget",
+            "nativeHud.animTick",
+            "nativeHud.uiLegacy",
+            "nativeHud.uiPacket",
+            "nativeHud.uiChangedKeys",
+            "nativeHud.dispatchUi",
+            "nativeHud.dispatchLegacy",
+            "webOverlay.controllerBoundsSync",
+            "webOverlay.panelViewportRepair"
+        };
+
+        private static readonly object _initLock = new object();
+        private static readonly ConcurrentDictionary<string, CounterSlot> _counters = CreateInitializedCounters();
+        private static long _startTimestamp = Stopwatch.GetTimestamp();
+        private static int _writerState = StateInactive;
+        private static long _traceEpoch;
+        private static string _tracePath;
+        private static string _projectRoot;
+        private static volatile bool _panelTimingEnabled = ComputePanelTimingEnabled();
+
+        public static bool PanelTimingEnabled => _panelTimingEnabled;
+
+        public static string TracePath => _tracePath;
+
+        internal static void RefreshEnvFlagsForTests()
+        {
+            _panelTimingEnabled = ComputePanelTimingEnabled();
+        }
+
+        private static bool ComputePanelTimingEnabled()
+        {
+            return string.Equals(Environment.GetEnvironmentVariable("CF7_PANEL_TIMING"), "1", StringComparison.Ordinal)
+                || ProfileSession.IsDeepProfileRequested;
+        }
+
+        private static ConcurrentDictionary<string, CounterSlot> CreateInitializedCounters()
+        {
+            var dict = new ConcurrentDictionary<string, CounterSlot>(StringComparer.Ordinal);
+            PreRegisterHotCounters(dict);
+            return dict;
+        }
+
+        private static void PreRegisterHotCounters(ConcurrentDictionary<string, CounterSlot> dict)
+        {
+            for (int i = 0; i < PreRegisteredCounters.Length; i++)
+            {
+                dict.TryAdd(PreRegisteredCounters[i], new CounterSlot());
+            }
+        }
 
         public static void SetProcessStart(long timestamp)
         {
             if (timestamp > 0)
-                _startTimestamp = timestamp;
+                Interlocked.Exchange(ref _startTimestamp, timestamp);
         }
 
         public static void Init(string projectRoot)
         {
             if (string.IsNullOrEmpty(projectRoot))
                 return;
-            lock (_lock)
+
+            lock (_initLock)
             {
-                if (_writer != null)
+                if (Volatile.Read(ref _writerState) != StateInactive)
                     return;
+
+                PreRegisterHotCounters(_counters);
+                FileStream fs = null;
+                StreamWriter writer = null;
                 try
                 {
-                    string logDir = Path.Combine(projectRoot, "logs");
-                    if (!Directory.Exists(logDir))
-                        Directory.CreateDirectory(logDir);
+                    // A-002: 严禁穿越重解析点创建或覆写 perf-latest.jsonl
+                    string trustedRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(projectRoot));
+                    string logDir = Path.Combine(trustedRoot, "logs");
+                    if (!PathGuard.IsSafeNonReparsePathAllowMissingLeaf(logDir, trustedRoot))
+                        throw new IOException("perf_trace_unsafe_path");
 
-                    _tracePath = Path.Combine(logDir, "perf-latest.jsonl");
-                    FileStream fs = new FileStream(_tracePath, FileMode.Create, FileAccess.Write, FileShare.Read);
-                    _writer = new StreamWriter(fs, new UTF8Encoding(false));
-                    _writer.AutoFlush = true;
-                    _enabled = true;
-                    WriteEventLocked("session", "start", null, 0);
-                    LogManager.Log("[PerfTrace] writing " + _tracePath);
+                    Directory.CreateDirectory(logDir);
+                    if (!PathGuard.IsSafeNonReparseUnderRoot(logDir, trustedRoot))
+                        throw new IOException("perf_trace_unsafe_path");
+
+                    string candidateTracePath = Path.Combine(logDir, "perf-latest.jsonl");
+                    if (!PathGuard.IsSafeNonReparsePathAllowMissingLeaf(candidateTracePath, trustedRoot))
+                        throw new IOException("perf_trace_unsafe_path");
+
+                    _projectRoot = trustedRoot;
+                    _tracePath = candidateTracePath;
+                    fs = new FileStream(_tracePath, FileMode.Create, FileAccess.Write, FileShare.Read);
+                    writer = new StreamWriter(fs, new UTF8Encoding(false))
+                    {
+                        AutoFlush = false,
+                        NewLine = "\n"
+                    };
+                    fs = null;
+
+                    long epoch = DiagnosticsShutdown.EnsureLifecycleActive();
+                    long nowQpc = Stopwatch.GetTimestamp();
+                    int tid = Thread.CurrentThread.ManagedThreadId;
+                    string startLine = FormatLegacyLine(
+                        "session", "start", null, 0.0, detailIsJson: false,
+                        DateTime.Now, nowQpc, tid, includeRunId: true);
+
+                    if (!LogManager.AttachPerfTraceStream(epoch, writer, startLine))
+                        throw new IOException("perf_trace_epoch_superseded");
+                    writer = null;
+
+                    Volatile.Write(ref _traceEpoch, epoch);
+                    Volatile.Write(ref _writerState, StateActive);
+                    LogManager.Log("[PerfTrace] writing " + ProfileSession.RedactPath(_tracePath, _projectRoot));
                 }
                 catch (Exception ex)
                 {
-                    _enabled = false;
-                    _writer = null;
+                    try { writer?.Close(); } catch { }
+                    try { fs?.Close(); } catch { }
+                    Volatile.Write(ref _traceEpoch, 0);
+                    Volatile.Write(ref _writerState, StateInactive);
                     LogManager.Log("[PerfTrace] init failed: " + ex.Message);
                 }
             }
@@ -64,12 +165,12 @@ namespace CF7Launcher.Guardian
 
         public static IDisposable Scope(string name)
         {
-            return new PerfScope(name);
+            return new PerfScope(name, detail: null, tier: 1);
         }
 
         public static IDisposable PanelScope(string name, string detail = null)
         {
-            return PanelTimingEnabled ? new PerfScope(name, detail) : null;
+            return _panelTimingEnabled ? new PerfScope(name, detail, tier: 3) : null;
         }
 
         public static void Mark(string name)
@@ -79,11 +180,20 @@ namespace CF7Launcher.Guardian
 
         public static void Mark(string name, string detail)
         {
-            if (!_enabled) return;
-            lock (_lock)
-            {
-                WriteEventLocked("mark", name, detail, 0);
-            }
+            if (Volatile.Read(ref _writerState) != StateActive) return;
+            long epoch = Volatile.Read(ref _traceEpoch);
+            if (epoch == 0) return;
+
+            long nowQpc = Stopwatch.GetTimestamp();
+            int tid = Thread.CurrentThread.ManagedThreadId;
+            DateTime localNow = DateTime.Now;
+            DateTime utcNow = DateTime.UtcNow;
+            string safeDetail = ProfileSession.RedactDetail(detail, _projectRoot, 512);
+
+            string legacyLine = FormatLegacyLine(
+                "mark", name, safeDetail, 0.0, detailIsJson: false,
+                localNow, nowQpc, tid, includeRunId: false);
+            LogManager.EnqueuePerfTraceMark(epoch, name, safeDetail, tier: 1, nowQpc, tid, utcNow, legacyLine);
         }
 
         public static void Duration(string name, long startTimestamp)
@@ -93,12 +203,26 @@ namespace CF7Launcher.Guardian
 
         public static void Duration(string name, long startTimestamp, string detail)
         {
-            if (!_enabled) return;
-            double durationMs = ElapsedMs(startTimestamp);
-            lock (_lock)
-            {
-                WriteEventLocked("duration", name, detail, durationMs);
-            }
+            DurationCore(name, startTimestamp, detail, tier: 1);
+        }
+
+        private static void DurationCore(string name, long startTimestamp, string detail, int tier)
+        {
+            if (Volatile.Read(ref _writerState) != StateActive) return;
+            long epoch = Volatile.Read(ref _traceEpoch);
+            if (epoch == 0) return;
+
+            long nowQpc = Stopwatch.GetTimestamp();
+            double durationMs = ElapsedBetweenMs(startTimestamp, nowQpc);
+            int tid = Thread.CurrentThread.ManagedThreadId;
+            DateTime localNow = DateTime.Now;
+            DateTime utcNow = DateTime.UtcNow;
+            string safeDetail = ProfileSession.RedactDetail(detail, _projectRoot, 512);
+
+            string legacyLine = FormatLegacyLine(
+                "duration", name, safeDetail, durationMs, detailIsJson: false,
+                localNow, nowQpc, tid, includeRunId: false);
+            LogManager.EnqueuePerfTraceSpan(epoch, name, durationMs, safeDetail, tier, nowQpc, tid, utcNow, legacyLine);
         }
 
         public static void Counter(string name)
@@ -109,95 +233,176 @@ namespace CF7Launcher.Guardian
         public static void Counter(string name, long delta)
         {
             if (string.IsNullOrEmpty(name)) return;
-            lock (_lock)
-            {
-                long current;
-                _counters.TryGetValue(name, out current);
-                _counters[name] = current + delta;
-            }
+            if (!_counters.TryGetValue(name, out CounterSlot slot))
+                slot = _counters.GetOrAdd(name, static _ => new CounterSlot());
+            Interlocked.Add(ref slot.Value, delta);
+        }
+
+        internal static long ReadCounterForTests(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return 0;
+            return _counters.TryGetValue(name, out CounterSlot slot) ? Volatile.Read(ref slot.Value) : 0;
+        }
+
+        internal static void ResetCountersForTests()
+        {
+            foreach (KeyValuePair<string, CounterSlot> kv in _counters)
+                Interlocked.Exchange(ref kv.Value.Value, 0);
         }
 
         public static void FlushCounters(string reason)
         {
-            if (!_enabled) return;
-            lock (_lock)
+            if (Volatile.Read(ref _writerState) != StateActive) return;
+            long epoch = Volatile.Read(ref _traceEpoch);
+            if (epoch == 0) return;
+
+            KeyValuePair<string, long>[] snapshot = SnapshotNonZeroCounters();
+            string normalizedReason = reason ?? "unspecified";
+            long nowQpc = Stopwatch.GetTimestamp();
+            int tid = Thread.CurrentThread.ManagedThreadId;
+            DateTime localNow = DateTime.Now;
+            DateTime utcNow = DateTime.UtcNow;
+
+            string legacyLine = BuildLegacyCountersLine(normalizedReason, snapshot, localNow, nowQpc, tid);
+            if (snapshot.Length > 0 || LogManager.PerfDroppedEvents > 0)
             {
-                if (_counters.Count == 0)
+                LogManager.EnqueuePerfTraceCounters(epoch, normalizedReason, snapshot, nowQpc, tid, utcNow, legacyLine);
+            }
+        }
+
+        /// <summary>
+        /// 由 DiagnosticsShutdown 在关闭通道前调用（A-005 + A-011）：
+        /// 仅在 PerfTrace 属于 closingEpoch 且处于 Active 时，通过专用终态槽位递交末次计数与 session/end。
+        /// </summary>
+        internal static void EnqueueShutdownItems(long closingEpoch)
+        {
+            lock (_initLock)
+            {
+                if (Volatile.Read(ref _traceEpoch) != closingEpoch)
                     return;
-                StringBuilder detail = new StringBuilder();
-                detail.Append("{\"reason\":\"");
-                detail.Append(JsonEscape(reason ?? "unspecified"));
-                detail.Append("\",\"counters\":{");
-                bool first = true;
-                foreach (KeyValuePair<string, long> kv in _counters)
+                if (Interlocked.CompareExchange(ref _writerState, StateClosing, StateActive) != StateActive)
+                    return;
+            }
+
+            KeyValuePair<string, long>[] snapshot = SnapshotNonZeroCounters();
+            long nowQpc = Stopwatch.GetTimestamp();
+            int tid = Thread.CurrentThread.ManagedThreadId;
+            DateTime localNow = DateTime.Now;
+            DateTime utcNow = DateTime.UtcNow;
+
+            string legacyCountersLine = BuildLegacyCountersLine("shutdown", snapshot, localNow, nowQpc, tid);
+            string endLine = FormatLegacyLine(
+                "session", "end", null, 0.0, detailIsJson: false,
+                localNow, nowQpc, tid, includeRunId: true);
+
+            LogManager.SetTerminalPerfTraceItems(
+                closingEpoch, "shutdown", snapshot, legacyCountersLine, endLine, nowQpc, tid, utcNow);
+        }
+
+        internal static void MarkShutdownComplete(long closingEpoch, bool drainedCleanly)
+        {
+            lock (_initLock)
+            {
+                // A-005: 仅允许归属同一 epoch 的收尾复位 PerfTrace，严禁旧收尾擦掉并发启动的新 epoch
+                if (Volatile.Read(ref _traceEpoch) != closingEpoch)
+                    return;
+                Volatile.Write(ref _traceEpoch, 0);
+                if (Interlocked.Exchange(ref _writerState, StateInactive) != StateInactive)
                 {
-                    if (!first) detail.Append(',');
-                    first = false;
-                    detail.Append('"');
-                    detail.Append(JsonEscape(kv.Key));
-                    detail.Append("\":");
-                    detail.Append(kv.Value.ToString(CultureInfo.InvariantCulture));
+                    foreach (KeyValuePair<string, CounterSlot> kv in _counters)
+                        Interlocked.Exchange(ref kv.Value.Value, 0);
                 }
-                detail.Append("}}");
-                WriteEventLocked("counters", "snapshot", detail.ToString(), 0, true);
             }
         }
 
         public static void Shutdown()
         {
-            lock (_lock)
+            long deadlineQpc = DiagnosticsShutdown.ComputeDeadlineQpc(1000);
+            DiagnosticsShutdown.CompleteIfPending(deadlineQpc);
+        }
+
+        private static string BuildLegacyCountersLine(
+            string normalizedReason,
+            KeyValuePair<string, long>[] snapshot,
+            DateTime localNow,
+            long nowQpc,
+            int tid)
+        {
+            if (snapshot == null || snapshot.Length == 0)
+                return null;
+
+            StringBuilder detail = new StringBuilder(64 + snapshot.Length * 32);
+            detail.Append("{\"reason\":\"");
+            detail.Append(JsonEscape(normalizedReason));
+            detail.Append("\",\"counters\":{");
+            for (int i = 0; i < snapshot.Length; i++)
             {
-                try
-                {
-                    if (_writer != null)
-                    {
-                        if (_counters.Count > 0)
-                            FlushCounters("shutdown");
-                        WriteEventLocked("session", "end", null, 0);
-                        _writer.Flush();
-                        _writer.Close();
-                    }
-                }
-                catch { }
-                finally
-                {
-                    _writer = null;
-                    _enabled = false;
-                }
+                if (i > 0) detail.Append(',');
+                detail.Append('"');
+                detail.Append(JsonEscape(snapshot[i].Key));
+                detail.Append("\":");
+                detail.Append(snapshot[i].Value.ToString(CultureInfo.InvariantCulture));
             }
+            detail.Append("}}");
+            return FormatLegacyLine(
+                "counters", "snapshot", detail.ToString(), 0.0, detailIsJson: true,
+                localNow, nowQpc, tid, includeRunId: false);
         }
 
-        private static double ElapsedMs(long timestamp)
+        private static KeyValuePair<string, long>[] SnapshotNonZeroCounters()
         {
-            return (Stopwatch.GetTimestamp() - timestamp) * 1000.0 / Stopwatch.Frequency;
+            var list = new List<KeyValuePair<string, long>>();
+            foreach (KeyValuePair<string, CounterSlot> kv in _counters)
+            {
+                long val = Volatile.Read(ref kv.Value.Value);
+                if (val != 0)
+                    list.Add(new KeyValuePair<string, long>(kv.Key, val));
+            }
+            return list.Count == 0 ? Array.Empty<KeyValuePair<string, long>>() : list.ToArray();
         }
 
-        private static double SinceStartMs()
+        private static double ElapsedBetweenMs(long startTimestamp, long endTimestamp)
         {
-            return ElapsedMs(_startTimestamp);
+            double ms = (endTimestamp - startTimestamp) * 1000.0 / Stopwatch.Frequency;
+            return ms > 0.0 ? ms : 0.0;
         }
 
-        private static void WriteEventLocked(string kind, string name, string detail, double durationMs)
+        private static double SinceStartMs(long nowQpc)
         {
-            WriteEventLocked(kind, name, detail, durationMs, false);
+            long start = Volatile.Read(ref _startTimestamp);
+            double ms = (nowQpc - start) * 1000.0 / Stopwatch.Frequency;
+            return ms > 0.0 ? ms : 0.0;
         }
 
-        private static void WriteEventLocked(string kind, string name, string detail, double durationMs, bool detailIsJson)
+        private static string FormatLegacyLine(
+            string kind,
+            string name,
+            string detail,
+            double durationMs,
+            bool detailIsJson,
+            DateTime localNow,
+            long nowQpc,
+            int tid,
+            bool includeRunId)
         {
-            if (_writer == null) return;
-
             StringBuilder sb = new StringBuilder(256);
             sb.Append("{\"ts\":\"");
-            sb.Append(DateTime.Now.ToString("O", CultureInfo.InvariantCulture));
+            sb.Append(localNow.ToString("O", CultureInfo.InvariantCulture));
             sb.Append("\",\"t_ms\":");
-            sb.Append(SinceStartMs().ToString("0.###", CultureInfo.InvariantCulture));
+            sb.Append(SinceStartMs(nowQpc).ToString("0.###", CultureInfo.InvariantCulture));
             sb.Append(",\"thread\":");
-            sb.Append(Thread.CurrentThread.ManagedThreadId);
+            sb.Append(tid.ToString(CultureInfo.InvariantCulture));
             sb.Append(",\"kind\":\"");
             sb.Append(JsonEscape(kind ?? ""));
             sb.Append("\",\"name\":\"");
             sb.Append(JsonEscape(name ?? ""));
             sb.Append('"');
+            if (includeRunId)
+            {
+                sb.Append(",\"runId\":\"");
+                sb.Append(JsonEscape(ProfileSession.RunId));
+                sb.Append('"');
+            }
             if (durationMs > 0)
             {
                 sb.Append(",\"duration_ms\":");
@@ -207,7 +412,9 @@ namespace CF7Launcher.Guardian
             {
                 sb.Append(",\"detail\":");
                 if (detailIsJson)
+                {
                     sb.Append(detail);
+                }
                 else
                 {
                     sb.Append('"');
@@ -216,7 +423,7 @@ namespace CF7Launcher.Guardian
                 }
             }
             sb.Append('}');
-            try { _writer.WriteLine(sb.ToString()); } catch { }
+            return sb.ToString();
         }
 
         private static string JsonEscape(string value)
@@ -249,13 +456,15 @@ namespace CF7Launcher.Guardian
         {
             private readonly string _name;
             private readonly string _detail;
+            private readonly int _tier;
             private readonly long _start;
             private bool _disposed;
 
-            public PerfScope(string name, string detail = null)
+            public PerfScope(string name, string detail = null, int tier = 1)
             {
                 _name = name ?? "scope";
                 _detail = detail;
+                _tier = tier;
                 _start = Stopwatch.GetTimestamp();
             }
 
@@ -263,7 +472,7 @@ namespace CF7Launcher.Guardian
             {
                 if (_disposed) return;
                 _disposed = true;
-                Duration(_name, _start, _detail);
+                DurationCore(_name, _start, _detail, _tier);
             }
         }
     }

@@ -38,6 +38,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         private readonly CombatFxCatalog _combatFxCatalog;
         private readonly WorldShakeCatalog _shakeCatalog;
         private volatile bool _combatFxResourcesReady, _combatFxCapabilityAdvertised, _worldLightsAdvertised;
+        private bool _combatFxCapsPublishedOnce;
         private double _lastCombatFxCapAttemptMs;
         internal Func<bool,bool,int,int,int,bool> CombatFxCapabilityChanged;
         internal WorldShakeCatalog ShakeCatalog => _shakeCatalog;
@@ -247,9 +248,112 @@ namespace CF7Launcher.Guardian.WorldCompositor
         private bool _permissionChecked, _borderless;
         private double _waitingStateMs;
         private double _requiredFrameMs, _startedMs, _lastLogMs;
-        private readonly bool _profileHudCosts=Environment.GetEnvironmentVariable("CF7_PLAYER_HUD_PROFILE")=="1";
+        private static int _activeCompositorCount;
+        internal static bool IsAnyCompositorActive => System.Threading.Volatile.Read(ref _activeCompositorCount) > 0;
+        private bool _countedAsActiveCompositor;
+        private sealed class WorldDiagSnapshot
+        {
+            internal static readonly WorldDiagSnapshot Empty = new WorldDiagSnapshot(
+                IntPtr.Zero, false, 0L, false, false, CaptureWaitReason.None.ToString());
+
+            internal readonly IntPtr SurfaceHwnd;
+            internal readonly bool RecoveryCover;
+            internal readonly long RecoveryCoverShownQpc;
+            internal readonly bool RecoveryWaiting;
+            internal readonly bool RecoveryDemand;
+            internal readonly string RecoveryWaitReason;
+
+            internal WorldDiagSnapshot(
+                IntPtr surfaceHwnd,
+                bool recoveryCover,
+                long recoveryCoverShownQpc,
+                bool recoveryWaiting,
+                bool recoveryDemand,
+                string recoveryWaitReason)
+            {
+                SurfaceHwnd = surfaceHwnd;
+                RecoveryCover = recoveryCover;
+                RecoveryCoverShownQpc = recoveryCoverShownQpc;
+                RecoveryWaiting = recoveryWaiting;
+                RecoveryDemand = recoveryDemand;
+                RecoveryWaitReason = recoveryWaitReason;
+            }
+        }
+
+        private long _lastActiveUiTickQpc;
+        private long _lastOnTickQpc;
+        private long _recoveryCoverShownQpc;
+        private long _surfaceHwndForProbe;
+        private volatile WorldDiagSnapshot _worldDiagSnapshot = WorldDiagSnapshot.Empty;
+        private IDisposable _freezeProbeWorldRegistration;
+        private NativeCompositorSession.CaptureStatus? _lastCaptureStatusSnapshot;
+        internal Func<NativeCompositorSession.CaptureStatus?> _readCaptureStatusForTests;
+        internal Action<string> _geometryDiagnosticSinkForTests;
+        internal Func<long> _probeQpcForTests;
+        private readonly bool _profileHudCosts = IsHudCostProfilingRequested;
         private bool _hudCostProfiling;
         private string _hudCostProfileId;
+
+        private void ResetUiTickAnchor() => _lastActiveUiTickQpc = 0;
+
+        private long ReadProbeQpc() => _probeQpcForTests != null ? _probeQpcForTests() : Stopwatch.GetTimestamp();
+
+        private void PublishWorldProbeSnapshot()
+        {
+            if (_disposed)
+            {
+                _worldDiagSnapshot = WorldDiagSnapshot.Empty;
+                return;
+            }
+            IntPtr hwnd = new IntPtr(System.Threading.Interlocked.Read(ref _surfaceHwndForProbe));
+            bool cover = _recoveryCover;
+            long coverShownQpc = cover ? System.Threading.Interlocked.Read(ref _recoveryCoverShownQpc) : 0L;
+            bool waiting = _recovery.Waiting;
+            bool demand = _recovery.Demand;
+            string waitReason = _waitReason.ToString();
+
+            WorldDiagSnapshot prev = _worldDiagSnapshot;
+            if (prev.SurfaceHwnd == hwnd
+                && prev.RecoveryCover == cover
+                && prev.RecoveryCoverShownQpc == coverShownQpc
+                && prev.RecoveryWaiting == waiting
+                && prev.RecoveryDemand == demand
+                && string.Equals(prev.RecoveryWaitReason, waitReason, StringComparison.Ordinal))
+            {
+                return;
+            }
+            _worldDiagSnapshot = new WorldDiagSnapshot(hwnd, cover, coverShownQpc, waiting, demand, waitReason);
+        }
+
+        private void UpdateActiveCompositorTracking(bool active)
+        {
+            if (active == _countedAsActiveCompositor) return;
+            _countedAsActiveCompositor = active;
+            if (active) System.Threading.Interlocked.Increment(ref _activeCompositorCount);
+            else System.Threading.Interlocked.Decrement(ref _activeCompositorCount);
+        }
+
+        private CF7Launcher.Diagnostic.WorldProbeState ReadWorldProbeState()
+        {
+            if (_disposed) return default;
+            WorldDiagSnapshot snap = _worldDiagSnapshot;
+            long lastTickQpc = System.Threading.Interlocked.Read(ref _lastOnTickQpc);
+            long nowQpc = ReadProbeQpc();
+            double? recoveryCoverAgeMs = snap.RecoveryCover && snap.RecoveryCoverShownQpc > 0
+                ? Math.Max(0.0, (nowQpc - snap.RecoveryCoverShownQpc) * 1000.0 / Stopwatch.Frequency)
+                : null;
+            double? lastCompositorTickAgeMs = lastTickQpc > 0
+                ? Math.Max(0.0, (nowQpc - lastTickQpc) * 1000.0 / Stopwatch.Frequency)
+                : null;
+            return new CF7Launcher.Diagnostic.WorldProbeState(
+                snap.SurfaceHwnd,
+                snap.RecoveryCover,
+                snap.RecoveryWaiting,
+                snap.RecoveryWaitReason,
+                recoveryCoverAgeMs,
+                lastCompositorTickAgeMs,
+                snap.RecoveryDemand);
+        }
         private float[] _lastSettings;
         // LUT 路径（lut-set-v1）：_lutActive=原生当前在 LUT 分支；_lastLut/_lastLutLight 是变更检测
         // （变更才上传，不逐帧传）；会话重建（StopCapture/ResetSource）时随 _lastSettings 一并复位。
@@ -469,7 +573,9 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 return;
             }
             if (_faulted) return;
+            ResetUiTickAnchor();
             _recovery.Fault();
+            PublishWorldProbeSnapshot();
             PresentationContextRetired?.Invoke("world_capture_fault");
             SetWaitReason(CaptureWaitReason.TerminalFault);
             PerformanceUnavailable?.Invoke();
@@ -480,7 +586,11 @@ namespace CF7Launcher.Guardian.WorldCompositor
             if(ordinaryErrorView)
                 RecoveryHost.ShowWorldCaptureError(error.Message, error is GeometryRecoveryTimeout ? RetryGeometryRecovery : null);
             StopCapture();
-            if (!_bulletRevocation.Pending && !_rayRevocation.Pending && _capturePause?.AwaitsHoldAck!=true) _timer.Stop();
+            if (!_bulletRevocation.Pending && !_rayRevocation.Pending && _capturePause?.AwaitsHoldAck!=true)
+            {
+                _timer.Stop();
+                System.Threading.Interlocked.Exchange(ref _lastOnTickQpc, 0L);
+            }
             LogManager.Log("event=world_compositor_failed reason=" + reason + " " + error);
             // Rendering is a runtime requirement. Do not silently continue as a fully lit world.
             if (!ordinaryErrorView && !_owner.IsDisposed) {
@@ -686,6 +796,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
             _owner.Activated+=OnOwnerActivated; _owner.Deactivate+=OnOwnerDeactivated;
             _anchor.SizeChanged+=OnGeometryChanged; _anchor.LocationChanged+=OnGeometryChanged;
             if(_anchor!=_owner) _anchor.VisibleChanged+=OnPresentationVisibilityChanged;
+            _freezeProbeWorldRegistration = CF7Launcher.Diagnostic.UiFreezeProbe.RegisterWorldDiagnostics(ReadWorldProbeState);
             _timer.Start();
         }
         internal void Adopt(WorldLightingFrame frame)
@@ -728,7 +839,30 @@ namespace CF7Launcher.Guardian.WorldCompositor
         }
         private async void OnTick(object sender,EventArgs args)
         {
+            CF7Launcher.Diagnostic.UiActivityCounters.IncCompositorTicks();
             if (_disposed) return;
+            System.Threading.Interlocked.Exchange(ref _lastOnTickQpc, ReadProbeQpc());
+            bool uiTickEligible = _active && _recovery.Demand && !_faulted
+                && !_owner.IsDisposed && _owner.Visible && _owner.WindowState != FormWindowState.Minimized;
+            if (!uiTickEligible)
+            {
+                ResetUiTickAnchor();
+            }
+            else
+            {
+                long nowQpc = Stopwatch.GetTimestamp();
+                long prevQpc = _lastActiveUiTickQpc;
+                _lastActiveUiTickQpc = nowQpc;
+                if (prevQpc > 0)
+                {
+                    double tickDeltaMs = (nowQpc - prevQpc) * 1000.0 / Stopwatch.Frequency;
+                    CF7Launcher.Diagnostic.FlightRecorderRing.Default.RecordUiTick(
+                        tickDeltaMs,
+                        scene: (int)(_frame?.Scene ?? 0),
+                        flags: _recovery.Waiting ? 2 : 0,
+                        eligible: true);
+                }
+            }
             try {
                 SynchronizePresentationDemand();
                 // Also runs while repaint/resize awaits. An internal Active or
@@ -742,7 +876,10 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 if(_capturePause?.AwaitsHoldAck==true) _capturePause.Pump(NowMs());
                 if ((!_bulletRevocation.Pending && !_rayRevocation.Pending && _capturePause?.AwaitsHoldAck!=true)
                     || NowMs() >= _faultedRevokeDeadlineMs)
+                {
                     _timer.Stop();
+                    System.Threading.Interlocked.Exchange(ref _lastOnTickQpc, 0L);
+                }
                 return;
             }
             // A cross-process repaint can await for the entire recovery budget. The
@@ -827,9 +964,13 @@ namespace CF7Launcher.Guardian.WorldCompositor
                     _overlayOrder=new WorldOverlayOrder(_owner,_surface,_overlays,CanShow);
                     BindInput(_pointerBridge,_surface);
                     _surface.CreateControl();
+                    System.Threading.Interlocked.Exchange(ref _surfaceHwndForProbe, _surface.Handle.ToInt64());
+                    PublishWorldProbeSnapshot();
                     _compositionScene=CompositionSceneHost.Create(_surface.Handle,module);
                     _compositionSceneCommitted=false;
                     _recoveryCover=false; _revealedWorld=false;
+                    System.Threading.Interlocked.Exchange(ref _recoveryCoverShownQpc, 0L);
+                    PublishWorldProbeSnapshot();
                     if(RecoveryHost!=null) {
                         SetRecoveryCover(true,_anchor.RectangleToScreen(_anchor.ClientRectangle));
                         RecoveryHost.ClearWorldCaptureError();
@@ -889,8 +1030,12 @@ namespace CF7Launcher.Guardian.WorldCompositor
                         }
                     }
                     if (_combatFxCatalog!=null) {
-                        try { _native.CombatFxAtlas(_combatFxCatalog);_combatFxResourcesReady=true; }
-                        catch(Exception error) { LogManager.Log("event=combat_fx_atlas_unavailable "+error.Message); }
+                        if (ShouldEnableNativeCombatFx(out string combatFxSuppressReason)) {
+                            try { _native.CombatFxAtlas(_combatFxCatalog);_combatFxResourcesReady=true; }
+                            catch(Exception error) { LogManager.Log("event=combat_fx_atlas_unavailable "+error.Message); }
+                        } else {
+                            LogManager.Log("event=combat_fx_atlas_skipped reason="+(combatFxSuppressReason ?? "direct_visual_suppressed"));
+                        }
                     }
                     if (_bulletCandidateEnabled) {
                         try { _native.BulletStyles(_bulletCatalog); _bulletStylesReady=true; }
@@ -902,7 +1047,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
                     }
                     LogManager.Log("event=world_compositor_identity S=0x"+_owner.Handle.ToString("X")+" P=0x"+_surface.Handle.ToString("X")
                         +" F=0x"+_flash.ToString("X")+" hostPid="+Environment.ProcessId+" inputSession="+_pointerBridge.SessionIdentity);
-                    _crop=Rectangle.Empty; _lastClientOffset=Point.Empty; _lastFullClientSize=Size.Empty; _lastCaptureSize=Size.Empty; _lastAnchorClientSize=_anchor.ClientSize; _geometryChangedAtMs=double.NaN; _startedMs=NowMs(); _lastSettings=null; _active=true; _appliedSharpness=float.NaN;
+                    _crop=Rectangle.Empty; _lastClientOffset=Point.Empty; _lastFullClientSize=Size.Empty; _lastCaptureSize=Size.Empty; _lastAnchorClientSize=_anchor.ClientSize; _geometryChangedAtMs=double.NaN; _startedMs=NowMs(); _lastSettings=null; _active=true; UpdateActiveCompositorTracking(true); ResetUiTickAnchor(); _appliedSharpness=float.NaN;
                     _lastLut=null; _lutActive=false; _lutOwner=null; _lastNightMatrix=null; _lastNightShadowLift=double.NaN; _lastNightPhosphor=null; _appliedNightVision=null;
                     ResetUnitSeparation();
                     _appliedWeatherType=-1;
@@ -1016,6 +1161,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
                         bool wasWaiting=_recovery.Waiting;
                         long transaction=_recovery.Revision;
                         if(!_recovery.TryComplete(transaction,receiptAt)) return;
+                        PublishWorldProbeSnapshot();
                         if(wasWaiting)
                             LogManager.Log("event=world_compositor_geometry_recovered generation="+capture.Generation
                                 +" extentRevision="+capture.ExtentRevision+" mapping="+_mappingRevision+" present="+capture.PresentSerial
@@ -1201,41 +1347,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
                                 scope="sampled_gpu_tag_and_history",physicalScanoutVerified=false });
                         }
                     }
-                    var timing=CF7Launcher.Diagnostic.FocusTrace.Enabled ? _native.ReadTiming() : null;
-                    if(timing.HasValue) {
-                        var sample=timing.Value;
-                        CF7Launcher.Diagnostic.FocusTrace.Record("world.presentation_timing",new {
-                            scene=_frame?.Scene,ready,advancing,sourceFrameAgeMs=stats.LastFrameQpcMs>0 ? NowMs()-stats.LastFrameQpcMs : -1,
-                            presented=sample.Presented,count=sample.Count,intervalCount=sample.IntervalCount,freshCount=sample.FreshCount,
-                            lastPresentAgeMs=sample.LastPresentQpcMs>0 ? NowMs()-sample.LastPresentQpcMs : -1,
-                            intervalP50Ms=sample.IntervalP50Ms,intervalP95Ms=sample.IntervalP95Ms,intervalP99Ms=sample.IntervalP99Ms,
-                            intervalMaxMs=sample.IntervalMaxMs,submitP95Ms=sample.SubmitP95Ms,presentP95Ms=sample.PresentP95Ms,
-                            freshAgeP95Ms=sample.FreshAgeP95Ms,physicalScanoutVerified=false,
-                            rasterUploads=DamagePresentation.Uploads,rasterUploadedBytes=DamagePresentation.UploadedBytes });
-                    }
-                    if (_native.ReadDevPacingLog() is { } pacingLog) LogManager.Log(pacingLog);
-                    if((CF7Launcher.Config.DevSwfBackend.Enabled ||
-                        (CF7Launcher.Config.DevSwfBackend.CanChoose && Environment.GetEnvironmentVariable("CF7_DEV_WAVE_TRACE")=="1"))
-                        && _native.ReadSource() is { } sourceCounts) {
-                        string inputMode=sourceCounts.Mode switch {1=>"shared",2=>"wgc_fallback",3=>"texture_only",4=>"wgc_probe",5=>"visual_submit",6=>"texture_bare",_=>"wgc"};
-                        string reason=sourceCounts.Reason switch {
-                            0=>"ok",1=>"missing",2=>"waiting",3=>"invalid",4=>"size",5=>"stale",6=>"failed",7=>"geometry",_=>"unknown"
-                        };
-                        LogManager.Log("event=world_compositor_source mode="+inputMode+" reason="+reason
-                            +" wgcFrames="+sourceCounts.WgcFrames+" wgcConsumed="+sourceCounts.WgcConsumed
-                            +" wgcDiscarded="+(sourceCounts.WgcFrames-sourceCounts.WgcConsumed)
-                            +" gpuFrames="+sourceCounts.GpuFrames+" gpuConsumed="+sourceCounts.GpuConsumed
-                            +" gpuDiscarded="+sourceCounts.GpuDiscarded+" generation="+sourceCounts.Generation
-                            +" seq="+sourceCounts.Sequence+" content="+sourceCounts.Width+"x"+sourceCounts.Height
-                            +" freshPresent="+sourceCounts.FreshPresents+" repeatPresent="+sourceCounts.RepeatPresents
-                            +" fallbacks="+sourceCounts.Fallbacks+" failures="+sourceCounts.Failures
-                            +" wgcSessionAttempts="+sourceCounts.WgcSessionAttempts);
-                    }
-                    var postprocess=_native.ReadPostprocess();var casStage=_native.ReadCasStage();
-                    LogManager.Log(string.Format(CultureInfo.InvariantCulture,
-                        "event=world_compositor_frame received={0} presented={1} size={2}x{3} ageMs={4:F1} submitMs={5:F3} presentMs={6:F3} cpuReadbacks={7} adapter={8} light={9:F3} sourceHeight={10} output={11}x{12} everReady={13} advancing={14} nativeState={15} captureGeneration={16} nativeStage={17} casApplied={18} casStage={19} casSharpness={20:F3} casScale={21:F3}",
-                        stats.Received,stats.Presented,stats.Width,stats.Height,stats.LastFrameQpcMs==0 ? -1 : NowMs()-stats.LastFrameQpcMs,stats.SubmitMs,stats.PresentMs,stats.CpuReadbacks,stats.Adapter,_lighting.LastReadyLight,_appliedHeight,_surface.ClientSize.Width,_surface.ClientSize.Height,_everReady,_frameAdvancing,stats.State,_native.CaptureGeneration,stats.Message,
-                        postprocess.CasEnabled,casStage.AppliedStage,postprocess.AppliedSharpness,postprocess.InputScale));
+                    EmitCompositorDiagnostics(stats, ready, advancing);
                 }
             } catch (Exception error) {
                 EnterRenderFault("tick", error);
@@ -1292,6 +1404,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
             _flash=source;_pointerBridge=bridge;
             if(ProbeWithoutWgc) {
                 _waitReason=CaptureWaitReason.None;
+                PublishWorldProbeSnapshot();
                 var surface=new WorldCompositionSurface(_getFlash,bridge,_inputEpochLimit,(int)WorldPointerMapper.SequenceLimit);
                 BindInput(bridge,surface);
                 LogManager.Log("event=r1_probe_bridge_ready stimulus=r1_agent_probe wgcPresented=false reason=non_input_desktop_probe");
@@ -1656,6 +1769,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         }
         private void ObservePendingRefresh(NativeCompositorSession.CaptureStatus status)
         {
+            _lastCaptureStatusSnapshot = status;
             if(_waitReason!=CaptureWaitReason.RenderRefresh) return;
             var identity=ClassifyRefresh(_presentedView,CurrentView(status),RefreshAdmitted);
             bool owesFrame=_viewportHeld || !BudgetFenceSatisfied(status)
@@ -1687,6 +1801,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         {
             bool pointerWasBlocked=CaptureInputBlocked;
             _waitReason=reason;
+            PublishWorldProbeSnapshot();
             if(pointerWasBlocked!=CaptureInputBlocked) _surface?.SetCaptureInputBlocked(CaptureInputBlocked);
             SynchronizeInputAdmission();
         }
@@ -1701,6 +1816,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 (_waitReason==CaptureWaitReason.ScenePresentation && reason!=CaptureWaitReason.RenderRefresh) ||
                 reason is CaptureWaitReason.SourceRebuilt or CaptureWaitReason.TerminalFault)
                 SetWaitReason(reason);
+            PublishWorldProbeSnapshot();
             if(hold && !_viewportHeld && _native!=null) {
                 _native.HoldViewport();
                 _viewportHeld=true;
@@ -1716,32 +1832,124 @@ namespace CF7Launcher.Guardian.WorldCompositor
         }
         private void CheckGeometryRecoveryTimeout(double now)
         {
-            if(!_recovery.Demand) return;
-            _recovery.Begin(now);
-            double waited=_recovery.Elapsed(now);
-            if (now-_lastLogMs>1000) {
-                _lastLogMs=now;
-                var sample=_native?.ReadCaptureStatus();
-                string receipt=sample is {} s ? " generation="+s.Generation+" extentRevision="+s.ExtentRevision
-                    +" actual="+s.Width+"x"+s.Height+" item="+s.ItemWidth+"x"+s.ItemHeight+" pool="+s.PoolWidth+"x"+s.PoolHeight
-                    +" observed="+s.ObservedFrames+" accepted="+s.AcceptedMapping+" presented="+s.PresentedGeneration+"/"+s.PresentedExtentRevision+"/"+s.PresentedMapping
-                    +" serial="+s.PresentSerial+" fenceMs="+_requiredFrameMs+" sourceMs="+s.PresentedFrameQpcMs+" output="+s.OutputWidth+"x"+s.OutputHeight : "";
-                if (CF7Launcher.Config.DevSwfBackend.Enabled && _native == null)
-                    receipt += " native=absent passiveBridge=" + (_pointerBridge != null) + " inputClosed=" + _inputClosed
-                        + " retiring=" + (_retiringInput != null) + " starting=" + _starting + " permissionChecked=" + _permissionChecked;
-                LogManager.Log("event=world_compositor_geometry_pending waitMs="
-                    +waited.ToString("F1",CultureInfo.InvariantCulture)+" viewportHeld="+_viewportHeld
-                    +" transaction="+_recovery.Revision
-                    +" waitReason="+_waitReason+" pointerBlocked="+CaptureInputBlocked+" keyboardBlockRequested="+KeyboardBlockRequested
-                    +" "+(_lastGeometryRejection??"reason=presentation_pending")+receipt);
-            }
-            if (_recovery.Expired(now)) {
+            if (!_recovery.Demand) return;
+            if (_recovery.Begin(now)) PublishWorldProbeSnapshot();
+            double waited = _recovery.Elapsed(now);
+
+            // 1. Authoritative deadline check FIRST — NEVER call _native?.ReadCaptureStatus() on the
+            //    expired path (a blocked native mutex cannot be interrupted by try/catch and would
+            //    prevent GeometryRecoveryTimeout from reaching GuardianForm's "重试画面" Retry button!).
+            if (_recovery.Expired(now))
+            {
+                LogGeometryPendingFromManagedCache(waited, isFinalTimeout: true);
                 if (CF7Launcher.Config.DevSwfBackend.Enabled && _native == null && _inputClosed)
                     throw new InvalidOperationException("开发播放器输入通道未能安全关闭，请退出后重新启动开发候选。");
                 throw new GeometryRecoveryTimeout();
             }
+
+            // 2. Non-expired throttled diagnostic log: isolate ReadCaptureStatus() so a transient
+            //    native status error never aborts active recovery or suppresses Retry.
+            if (now - _lastLogMs > 1000)
+            {
+                _lastLogMs = now;
+                LogGeometryPendingWithNativeProbe(waited);
+            }
         }
-        private sealed class GeometryRecoveryTimeout() : TimeoutException("世界捕获几何没有恢复有效范围") { }
+
+        private static string FormatCaptureStatusReceipt(NativeCompositorSession.CaptureStatus? sample, double requiredFrameMs)
+        {
+            if (sample is not { } s) return "";
+            return " generation=" + s.Generation + " extentRevision=" + s.ExtentRevision
+                + " actual=" + s.Width + "x" + s.Height + " item=" + s.ItemWidth + "x" + s.ItemHeight
+                + " pool=" + s.PoolWidth + "x" + s.PoolHeight
+                + " observed=" + s.ObservedFrames + " accepted=" + s.AcceptedMapping
+                + " presented=" + s.PresentedGeneration + "/" + s.PresentedExtentRevision + "/" + s.PresentedMapping
+                + " serial=" + s.PresentSerial + " fenceMs=" + requiredFrameMs
+                + " sourceMs=" + s.PresentedFrameQpcMs + " output=" + s.OutputWidth + "x" + s.OutputHeight;
+        }
+
+        private void LogGeometryPendingFromManagedCache(double waited, bool isFinalTimeout)
+        {
+            try
+            {
+                string receipt = FormatCaptureStatusReceipt(_lastCaptureStatusSnapshot, _requiredFrameMs);
+                if (CF7Launcher.Config.DevSwfBackend.Enabled && _native == null)
+                    receipt += " native=absent passiveBridge=" + (_pointerBridge != null) + " inputClosed=" + _inputClosed
+                        + " retiring=" + (_retiringInput != null) + " starting=" + _starting + " permissionChecked=" + _permissionChecked;
+
+                string line = "event=world_compositor_geometry_pending waitMs="
+                    + waited.ToString("F1", CultureInfo.InvariantCulture) + " viewportHeld=" + _viewportHeld
+                    + " transaction=" + _recovery.Revision
+                    + " waitReason=" + _waitReason + " pointerBlocked=" + CaptureInputBlocked
+                    + " keyboardBlockRequested=" + KeyboardBlockRequested
+                    + " cached=true" + (isFinalTimeout ? " finalTimeout=true" : "")
+                    + " " + (_lastGeometryRejection ?? "reason=presentation_pending") + receipt;
+
+                _geometryDiagnosticSinkForTests?.Invoke(line);
+
+                long nowQpc = Stopwatch.GetTimestamp();
+                int tid = Environment.CurrentManagedThreadId;
+                string capturedDetail = line.Length > 512 ? line.Substring(0, 512) : line;
+                LogManager.EnqueuePerfEvent(
+                    "mark",
+                    1,
+                    nowQpc,
+                    tid,
+                    () => new JObject
+                    {
+                        ["name"] = isFinalTimeout ? "world.geometry_recovery_timeout" : "world.geometry_recovery_pending_cached",
+                        ["detail"] = capturedDetail
+                    },
+                    highPriority: isFinalTimeout);
+            }
+            catch
+            {
+                // Zero-throwing: diagnostic logging on timeout must never suppress GeometryRecoveryTimeout.
+            }
+        }
+
+        private void LogGeometryPendingWithNativeProbe(double waited)
+        {
+            NativeCompositorSession.CaptureStatus? sample = null;
+            string probeError = null;
+            try
+            {
+                sample = _readCaptureStatusForTests != null
+                    ? _readCaptureStatusForTests()
+                    : _native?.ReadCaptureStatus();
+                if (sample.HasValue)
+                    _lastCaptureStatusSnapshot = sample;
+            }
+            catch (Exception ex)
+            {
+                probeError = ex.GetType().Name;
+                sample = _lastCaptureStatusSnapshot;
+            }
+
+            string receipt = FormatCaptureStatusReceipt(sample, _requiredFrameMs);
+            if (probeError != null)
+                receipt += " captureStatusError=" + probeError;
+            if (CF7Launcher.Config.DevSwfBackend.Enabled && _native == null)
+                receipt += " native=absent passiveBridge=" + (_pointerBridge != null) + " inputClosed=" + _inputClosed
+                    + " retiring=" + (_retiringInput != null) + " starting=" + _starting + " permissionChecked=" + _permissionChecked;
+
+            string line = "event=world_compositor_geometry_pending waitMs="
+                + waited.ToString("F1", CultureInfo.InvariantCulture) + " viewportHeld=" + _viewportHeld
+                + " transaction=" + _recovery.Revision
+                + " waitReason=" + _waitReason + " pointerBlocked=" + CaptureInputBlocked + " keyboardBlockRequested=" + KeyboardBlockRequested
+                + " " + (_lastGeometryRejection ?? "reason=presentation_pending") + receipt;
+
+            try
+            {
+                _geometryDiagnosticSinkForTests?.Invoke(line);
+                LogManager.Log(line);
+            }
+            catch
+            {
+                // Isolate diagnostic log failures from active recovery.
+            }
+        }
+        internal sealed class GeometryRecoveryTimeout() : TimeoutException("世界捕获几何没有恢复有效范围") { }
 
         private bool RejectGeometry(string reason,Rectangle output,Rectangle source,Rectangle capture)
         {
@@ -2044,16 +2252,24 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 _worldShake.SetNativeReady(ready && _shakeProfilesReady && _native?.ReadWorldShake() is { Enabled: 1 });
                 _worldShake.SetSceneReady(sceneReady && capturedAt >= _shakeRequiredFrameMs);
 
-                bool spritesReady = _combatFxResourcesReady && _native.CombatFxReady;
+                bool suppress = IsCombatFxSuppressedForDirectVisual;
+                bool desiredLights = !suppress;
+                bool desiredSprites = !suppress && _combatFxResourcesReady && _native?.CombatFxReady == true;
                 if (ready && _combatFxCapsGeneration > 0 && _worldShake.CapsRetryDue
-                    && (!_worldLightsAdvertised || spritesReady != _combatFxCapabilityAdvertised)
+                    && (!_combatFxCapsPublishedOnce || desiredLights != _worldLightsAdvertised || desiredSprites != _combatFxCapabilityAdvertised)
                     && NowMs()-_lastCombatFxCapAttemptMs >= 500 && CombatFxCapabilityChanged != null)
                 {
                     _lastCombatFxCapAttemptMs = NowMs();
-                    _worldLightsAdvertised = true;
-                    _combatFxCapabilityAdvertised = spritesReady;
+                    _worldLightsAdvertised = desiredLights;
+                    _combatFxCapabilityAdvertised = desiredSprites;
                     if (!_worldShake.PublishCurrentCaps()) RevokeCombatFx("cap_send_failed");
-                    else LogManager.Log("event=combat_fx_cap_native sprites="+spritesReady+" worldLights=true");
+                    else
+                    {
+                        _combatFxCapsPublishedOnce = true;
+                        RecordDirectVisualCombatFxAudit(desiredSprites, desiredLights);
+                        LogManager.Log("event=combat_fx_cap_native sprites="+desiredSprites+" worldLights="+desiredLights
+                            +(suppress ? " suppressed=direct_visual" : ""));
+                    }
                 }
 
                 _worldShake.AdmitIfReady();
@@ -2067,6 +2283,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 if (_disposed || generation <= 0 || generation == _combatFxCapsGeneration) return;
                 _combatFxCapsGeneration = generation;
                 _lastCombatFxCapAttemptMs = 0;
+                _combatFxCapsPublishedOnce = false;
                 _worldShake.SetConnectionReady(true);
                 PublishCombatFxCapsLocked(0);
             }
@@ -2111,6 +2328,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
             {
                 bool advertised = _worldLightsAdvertised || _combatFxCapabilityAdvertised;
                 _worldLightsAdvertised = _combatFxCapabilityAdvertised = false;
+                _combatFxCapsPublishedOnce = false;
                 ClearCombatFx();
                 if (!advertised) return;
                 bool sent = _worldShake.PublishCurrentCaps();
@@ -2135,83 +2353,153 @@ namespace CF7Launcher.Guardian.WorldCompositor
         }
         private void StopCapture()
         {
-            _devHudLink?.Hide();
-            _hudOfferStartedMs=0;
-            RetireDevRaster();
-            ++_inputSourceRevision;
-            if(_r1!=null) {
-                _r1.SetBusinessEligible(false,"source_retired");
-                _r1.AttachNative(null);
-            }
-            InvalidateRecoveryReceipt();
-            _active=false;
-            lock (_weatherCameraLock) _worldShake.ResetCapture();
-            _sentSceneLightVersion=-1;
-            // Same-socket source loss must return visual ownership to Flash.
-            RevokeBulletCapability("capture_stopped",true);
-            RevokeCombatFx("capture_stopped");
-            _combatFxResourcesReady=false;_lastCombatFxCapAttemptMs=0;
-            _bulletStylesReady=false;
-            _lastBulletCapAttemptMs=0;
-            _lastBulletFrameLogTicks=0;
-            _surface?.Hide();
-            _hudCostProfiling=false;_hudCostProfileId=null;
-            DamagePresentation.Adopt(null, Rectangle.Empty, false);
-            ResourcePresentation.Adopt(null, Rectangle.Empty, false);
-            BottomPresentation.Adopt(null, Rectangle.Empty, false);
-            BuffPresentation.Adopt(null, Rectangle.Empty, false);
-            MainHudPresentation.Adopt(null, Rectangle.Empty, false);
-            _damageRasterScene=null;_resourceRasterScene=null;_bottomRasterScene=null;_buffRasterScene=null;_mainHudRasterScene=null;
-            if (_weatherCapabilityAdvertised) {
-                _weatherCapabilityAdvertised=false;
-                try { WeatherCapabilityChanged?.Invoke(false); }
-                catch (Exception error) { LogManager.Log("event=world_weather_cap_revoke_failed "+error.Message); }
-            }
-            _lastWeatherCapAttemptMs=0;
-            _lastGeometryRejection=null;
-            _preparedLayoutRevision=ulong.MaxValue;
-            _recoveryCover=false;
-            _revealedWorld=false;
-            _lastCaptureGeneration=0;
-            _appliedWeatherType=-1; _appliedWeatherIntensity=float.NaN;
-            _appliedWeatherQuality=-1; _appliedWeatherSeed=0;
-            _appliedWeatherStyleType=-1;
-            _appliedAtmospherePreset=-1; _appliedAtmosphereParameters=null;
-            _appliedAtmosphereName=null;
-            lock (_weatherCameraLock) {
-                _weatherCameraDispatchAllowed=false;
-                _appliedWeatherCameraX=_appliedWeatherCameraY=_appliedWeatherCameraScale=float.NaN;
-                _appliedWeatherGroundMin=_appliedWeatherGroundMax=float.NaN;
-                _weatherCameraX=0; _weatherCameraY=0; _weatherCameraScale=1;
-                _weatherCameraGroundMin=360; _weatherCameraGroundMax=520;
-            }
-            _inputRenewRequested=false;_inputClosed=false;
-            _mappedGeneration=_mappedExtent=_mappingRevision=_pendingGeneration=_pendingExtent=0;
-            _mappedOutput=Size.Empty; _wakeCommittedSource=_freshItemRequested=false;
-            _presentedView=null; _budgetPresentationPending=false;
-            _waitReason=_faulted ? CaptureWaitReason.TerminalFault : _disposed ? CaptureWaitReason.None : CaptureWaitReason.SourceRebuilt;
-            _viewportHeld=false; _paintFenceMs=0; _lastClientOffset=Point.Empty; _lastFullClientSize=Size.Empty; _lastCaptureSize=Size.Empty; _geometryChangedAtMs=double.NaN;
-            _everReady=false; _frameAdvancing=false; _progressKnown=false;
-            _transitionGradeScene=0; _transitionPresentedScene=0; _transitionGradeSubmittedAt=0;
-            _transitionPaintRequest=null; _transitionRequestedScene=0;
-            _surface?.Hide();
-            try { lock (_weatherCameraLock) { _native?.Dispose(); _native=null; } }
-            finally {
-                _native=null;
-                _devHudLink?.Dispose();
-                _devHudLink=null;
-                try { _compositionScene?.Dispose(); }
-                finally {
-                    _compositionScene=null; _compositionSceneCommitted=false; _overlayOrder?.Dispose(); _overlayOrder=null; _surface?.CancelPointer(); _surface?.Dispose(); _surface=null;
-                    if(_pointerBridge!=null)_retiringInput=_pointerBridge.CloseAsync(); _pointerBridge=null; _flash=IntPtr.Zero;
+            bool hadSession = _native != null || _compositionScene != null || _surface != null
+                || _devHudLink != null || _pointerBridge != null;
+            long stopStart = hadSession ? Stopwatch.GetTimestamp() : 0;
+            bool stopClean = true;
+            string stopErrorType = null;
+            ResetUiTickAnchor();
+            UpdateActiveCompositorTracking(false);
+            System.Threading.Interlocked.Exchange(ref _surfaceHwndForProbe, 0L);
+            System.Threading.Interlocked.Exchange(ref _recoveryCoverShownQpc, 0L);
+            _recoveryCover = false;
+            PublishWorldProbeSnapshot();
+            _lastCaptureStatusSnapshot = null;
+            try
+            {
+                _devHudLink?.Hide();
+                _hudOfferStartedMs=0;
+                RetireDevRaster();
+                ++_inputSourceRevision;
+                if(_r1!=null) {
+                    _r1.SetBusinessEligible(false,"source_retired");
+                    _r1.AttachNative(null);
                 }
+                InvalidateRecoveryReceipt();
+                _active=false;
+                lock (_weatherCameraLock) _worldShake.ResetCapture();
+                _sentSceneLightVersion=-1;
+                // Same-socket source loss must return visual ownership to Flash.
+                RevokeBulletCapability("capture_stopped",true);
+                RevokeCombatFx("capture_stopped");
+                _combatFxResourcesReady=false;_lastCombatFxCapAttemptMs=0;_combatFxCapsPublishedOnce=false;
+                _bulletStylesReady=false;
+                _lastBulletCapAttemptMs=0;
+                _lastBulletFrameLogTicks=0;
+                _surface?.Hide();
+                _hudCostProfiling=false;_hudCostProfileId=null;
+                DamagePresentation.Adopt(null, Rectangle.Empty, false);
+                ResourcePresentation.Adopt(null, Rectangle.Empty, false);
+                BottomPresentation.Adopt(null, Rectangle.Empty, false);
+                BuffPresentation.Adopt(null, Rectangle.Empty, false);
+                MainHudPresentation.Adopt(null, Rectangle.Empty, false);
+                _damageRasterScene=null;_resourceRasterScene=null;_bottomRasterScene=null;_buffRasterScene=null;_mainHudRasterScene=null;
+                if (_weatherCapabilityAdvertised) {
+                    _weatherCapabilityAdvertised=false;
+                    try { WeatherCapabilityChanged?.Invoke(false); }
+                    catch (Exception error) { LogManager.Log("event=world_weather_cap_revoke_failed "+error.Message); }
+                }
+                _lastWeatherCapAttemptMs=0;
+                _lastGeometryRejection=null;
+                _preparedLayoutRevision=ulong.MaxValue;
+                _recoveryCover=false;
+                System.Threading.Interlocked.Exchange(ref _recoveryCoverShownQpc, 0L);
+                _revealedWorld=false;
+                _lastCaptureGeneration=0;
+                _appliedWeatherType=-1; _appliedWeatherIntensity=float.NaN;
+                _appliedWeatherQuality=-1; _appliedWeatherSeed=0;
+                _appliedWeatherStyleType=-1;
+                _appliedAtmospherePreset=-1; _appliedAtmosphereParameters=null;
+                _appliedAtmosphereName=null;
+                lock (_weatherCameraLock) {
+                    _weatherCameraDispatchAllowed=false;
+                    _appliedWeatherCameraX=_appliedWeatherCameraY=_appliedWeatherCameraScale=float.NaN;
+                    _appliedWeatherGroundMin=_appliedWeatherGroundMax=float.NaN;
+                    _weatherCameraX=0; _weatherCameraY=0; _weatherCameraScale=1;
+                    _weatherCameraGroundMin=360; _weatherCameraGroundMax=520;
+                }
+                _inputRenewRequested=false;_inputClosed=false;
+                _mappedGeneration=_mappedExtent=_mappingRevision=_pendingGeneration=_pendingExtent=0;
+                _mappedOutput=Size.Empty; _wakeCommittedSource=_freshItemRequested=false;
+                _presentedView=null; _budgetPresentationPending=false;
+                _waitReason=_faulted ? CaptureWaitReason.TerminalFault : _disposed ? CaptureWaitReason.None : CaptureWaitReason.SourceRebuilt;
+                PublishWorldProbeSnapshot();
+                _viewportHeld=false; _paintFenceMs=0; _lastClientOffset=Point.Empty; _lastFullClientSize=Size.Empty; _lastCaptureSize=Size.Empty; _geometryChangedAtMs=double.NaN;
+                _everReady=false; _frameAdvancing=false; _progressKnown=false;
+                _transitionGradeScene=0; _transitionPresentedScene=0; _transitionGradeSubmittedAt=0;
+                _transitionPaintRequest=null; _transitionRequestedScene=0;
+                _surface?.Hide();
+                try { lock (_weatherCameraLock) { _native?.Dispose(); _native=null; } }
+                finally {
+                    _native=null;
+                    _devHudLink?.Dispose();
+                    _devHudLink=null;
+                    try { _compositionScene?.Dispose(); }
+                    finally {
+                        _compositionScene=null; _compositionSceneCommitted=false; _overlayOrder?.Dispose(); _overlayOrder=null; _surface?.CancelPointer(); _surface?.Dispose(); _surface=null;
+                        if(_pointerBridge!=null)_retiringInput=_pointerBridge.CloseAsync(); _pointerBridge=null; _flash=IntPtr.Zero;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                stopClean = false;
+                stopErrorType = ex.GetType().Name;
+                throw;
+            }
+            finally
+            {
+                if (hadSession)
+                {
+                    EmitStopCaptureTeardownSpanSafe(stopStart, stopClean, stopErrorType);
+                }
+            }
+        }
+
+        private static void EmitStopCaptureTeardownSpanSafe(long stopStart, bool clean, string errorType)
+        {
+            // A009: Best-effort non-throwing emission so diagnostic failures never replace original teardown exceptions.
+            try
+            {
+                long stopEnd = Stopwatch.GetTimestamp();
+                double stopMs = Math.Round((stopEnd - stopStart) * 1000.0 / Stopwatch.Frequency, 3);
+                int tid = Environment.CurrentManagedThreadId;
+                LogManager.EnqueuePerfEvent(
+                    "teardown_span",
+                    1,
+                    stopEnd,
+                    tid,
+                    () => new JObject
+                    {
+                        ["component"] = "world_compositor",
+                        ["phase"] = "stop_capture",
+                        ["durationMs"] = stopMs,
+                        ["clean"] = clean,
+                        ["errorType"] = errorType != null ? (JToken)errorType : JValue.CreateNull(),
+                        ["detail"] = JValue.CreateNull()
+                    },
+                    highPriority: true);
+            }
+            catch
+            {
+                // Swallow diagnostic emission exceptions.
             }
         }
         public void Dispose()
         {
             // Owner teardown ends the game/socket lifetime. Attempt one final
             // synchronous revoke; do not create a detached retry worker.
-            if (_disposed) return; _disposed=true; _recovery.Terminate(); _timer.Stop(); StopCapture(); _timer.Dispose();
+            if (_disposed) return; _disposed=true;
+            ResetUiTickAnchor();
+            UpdateActiveCompositorTracking(false);
+            System.Threading.Interlocked.Exchange(ref _surfaceHwndForProbe, 0L);
+            System.Threading.Interlocked.Exchange(ref _recoveryCoverShownQpc, 0L);
+            System.Threading.Interlocked.Exchange(ref _lastOnTickQpc, 0L);
+            _recoveryCover = false;
+            _worldDiagSnapshot = WorldDiagSnapshot.Empty;
+            _freezeProbeWorldRegistration?.Dispose();
+            _freezeProbeWorldRegistration = null;
+            _recovery.Terminate(); _timer.Stop(); StopCapture(); _timer.Dispose();
             DamagePresentation.Changed -= UpdateWorldShakeDamageReady;
             DamagePresentation.Dispose();
             ResourcePresentation.Dispose();

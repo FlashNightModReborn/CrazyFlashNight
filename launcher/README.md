@@ -51,6 +51,9 @@ Core 创建的 Flash SA 与 `--embedded` 通讯终端通过 `OwnedChildProcessJo
 | `logs/startup-failure-latest.txt` | 最近一次玩家可读失败摘要 |
 | `logs/dumps/` | Core native dump 与 createdump 日志 |
 | `logs/perf-latest.jsonl` | 托管入口后的启动性能时间线 |
+| `logs/perf-sessions/*.jsonl` | Profile Log v2 会话性能剖面（`cf7.perf-profile.v2`，QPC 时间轴、资源、渲染/卸载与冻结回放；离线分析见 [`tools/profile-analyze/`](../tools/profile-analyze/README.md)） |
+| `logs/focus-trace/` | `diagFocusTrace` 启用时的持续焦点录制、滚动分段与 `recording-context.json` |
+| `logs/webview-failures.jsonl` | WebView2 进程故障与恢复记录（有界单份轮转 `.1`） |
 | `logs/launcher.log` | Host、Bus、Flash、Panel、Audio 与运行期诊断 |
 ### 启动时序
 
@@ -124,6 +127,7 @@ Agent Runtime 的 wire、受信 runner、credential bootstrap、30 秒预算和 
 | [src/Program.cs](src/Program.cs) | Core 入口、运行模式、依赖装配和启动顺序 |
 | [src/FixedWebViewRuntime.cs](src/FixedWebViewRuntime.cs) | 随包固定 WebView2 引擎的完整性校验、缓存准备和所有生产宿主的显式版本/路径校验；见 [固定引擎与输入失败回收](../docs/fixed-webview2-runtime.md) |
 | [src/Guardian](src/Guardian/) | 主窗、WebView2、HUD、Panel、`InputOwnership/SessionInputAuthority` 与 `WorldCompositor`；对白见 [Hud/Dialogue](src/Guardian/Hud/Dialogue/)，图像见 [Dialogue](src/Guardian/Dialogue/) |
+| [src/Diagnostic](src/Diagnostic/) | 诊断包打包、WebView 故障与 Crashpad 回收、进程树采样、UiFreezeProbe、FlightRecorder 与焦点/层审计探针 |
 | [src/Fonts](src/Fonts/) | XML-hash runtime 投影、face-major 来源解析、已验证字节快照缓存、Native role 创建与 WebView2 exact-set/ETag 资源处理 |
 | [src/Tasks](src/Tasks/) | Flash/Host 任务与领域消息；[NativeDialogueTask](src/Tasks/NativeDialogueTask.cs) 校验对白快照与输入归属；竞技场标定仍按 session ID 反查 canonical roster |
 | [src/Tooltips](src/Tooltips/) | Tooltip 异步调度、源码工作区即时编译/包快照校验、独立 Logic V8 及现役响应边界增强；AS2 保留真实实例与事务权威 |
@@ -418,6 +422,16 @@ Flash 启动时由 `FlashStorageEnvironment` 根据实际 Roaming AppData 选择
 
 编辑器提供简易设置、原始编辑、差异对比与搜索。字段展示由 [archive-schema.js](web/modules/archive-schema.js) 定义。Host 经 [ArchiveTask.Maintenance](src/Tasks/ArchiveTask.Maintenance.cs) 校验外部内容，拒绝客户端提供的 `_store`，核实目标版本及活动书局。
 简易模式的系统卡片仍是迁移期可发现性补偿，不代表 Audio 平台验收。旧 `AudioTask.SetToastSink` 当前只是兼容 no-op，不能声称会弹出音量提示。事件起因、现役边界和退出条件见 [音频迁移期存档编辑器事件记录](../docs/launcher-save-editor-audio-migration-incident-2026-04-28.md)；高频 README 不保存事故时间线。
+
+[Profile Log v2](src/Guardian/LogManager.Rolling.cs) 的每秒采样与诊断事件经有界后台队列落盘。当前会话接近 12 MiB 时，在同一目录先写出含身份信息和近期完整行的至多 4 MiB 副本，再原子替换原路径并继续追加。
+
+启动时按目录 32 MiB 和 10 份会话的预算裁剪历史，预留活跃文件和滚动副本空间。文件被读者锁定时先保留旧文件，记录丢弃并退避重试。检查 `session_end.rollCount`、`droppedAfterCap`、`drops` 和 `packager_tail_gap.truncatedBytes`，区分滚动省略、写入丢失与导出裁切。保留的尾部可以诊断故障，存在缺口的整局不能作为严格 A/B 证据。
+
+[DiagnosticPackager](src/Diagnostic/DiagnosticPackager.cs) 响应显式 `diagnostic` 命令导出 `logs/diagnostic-*.zip`（fail-closed 拒绝 reparse point）：
+有界回收 `logs/perf-sessions/*.jsonl`（最近两份、单份 4 MiB 尾部，裁尾时保留 session_start 和 session_header 并累加 packager_tail_gap；优先扫描 64 KiB 前缀，必要时在单局限额内从省略段找回迟到的身份行）、`logs/focus-trace/*`、`logs/webview-failures.jsonl[.1]`，
+以及 `tmp/swf2es-dev/profile/` 顶层 `projector-*.log`（最近两份，每份 2 MiB，保留前 64 KiB 内的 profile-anchor 和 dev-settings 以及最近完整行）与路径脱敏后的 `failure-*.log`（两份各 256 KiB 尾部）至包内 `logs/swf2es-dev/`（排除 `saves/`、`SharedObjects/`、`other-objects/` 与 `webview/` 缓存）。
+[WebViewFailureReportCollector](src/Diagnostic/WebViewFailureReportCollector.cs) 另按扩展名白名单与数量/时效/体积上限收集 `webview-failures/` 下的 Crashpad 报告与 `manifest.json`，覆盖 Evergreen、Fixed WebView2 的 `fixed-<Version>`（及现存 `fixed-*`）目录和 `tmp/swf2es-dev/profile/webview/EBWebView/Crashpad` 显式例外。
+离线剖析与对比使用零依赖 CLI [`tools/profile-analyze/`](../tools/profile-analyze/README.md)（`summarize` / `compare` / `inspect-zip`），只读解析 `logs/perf-sessions/*.jsonl` Profile Log v2、按 `CF7_PROFILE_*` QPC 锚点关联 `projector-*.log` 并直接审阅诊断压缩包。
 ## 故障定位
 
 | 现象 | 首查 |

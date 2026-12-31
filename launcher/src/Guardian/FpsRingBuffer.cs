@@ -25,6 +25,8 @@ namespace CF7Launcher.Guardian
         internal bool? Foreground;
         internal bool? SurfaceGate;
         internal bool? Connected;
+        internal long? As2SampleFrame;
+        internal long? As2TimerMs;
     }
 
     /// <summary>
@@ -80,6 +82,8 @@ namespace CF7Launcher.Guardian
         private bool? _paused;
         private bool? _foreground;
         private bool? _surfaceGate;
+        private long? _as2SampleFrame;
+        private long? _as2TimerMs;
 
         public FpsRingBuffer(int capacity) : this(capacity,
             () => Stopwatch.GetTimestamp() * 1000.0 / Stopwatch.Frequency) { }
@@ -256,6 +260,16 @@ namespace CF7Launcher.Guardian
                 _sampleFrame = hostFrameOrdinal;
                 _sampleReceivedMs = receivedMs;
                 _sourceFps = sample.Fps;
+                if (sample.Breakdown.HasValue)
+                {
+                    _as2SampleFrame = sample.Breakdown.Value.As2CurrentFrame;
+                    _as2TimerMs = sample.Breakdown.Value.As2TimerMs;
+                }
+                else
+                {
+                    _as2SampleFrame = null;
+                    _as2TimerMs = null;
+                }
                 _paused = sample.Paused;
                 _foreground = foreground;
                 _surfaceGate = null;
@@ -283,6 +297,8 @@ namespace CF7Launcher.Guardian
             _paused = null;
             _foreground = null;
             _surfaceGate = null;
+            _as2SampleFrame = null;
+            _as2TimerMs = null;
         }
 
         private void ResetSampleTelemetryLocked()
@@ -333,7 +349,9 @@ namespace CF7Launcher.Guardian
                     Paused = _paused,
                     Foreground = _foreground,
                     SurfaceGate = _surfaceGate,
-                    Connected = transportMatches ? transport.Connected : (bool?)null
+                    Connected = transportMatches ? transport.Connected : (bool?)null,
+                    As2SampleFrame = _hasSourceSample ? _as2SampleFrame : (long?)null,
+                    As2TimerMs = _hasSourceSample ? _as2TimerMs : (long?)null
                 };
             }
         }

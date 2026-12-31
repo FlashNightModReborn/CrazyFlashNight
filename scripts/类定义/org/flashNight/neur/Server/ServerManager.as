@@ -81,6 +81,7 @@ class org.flashNight.neur.Server.ServerManager {
     public var socketHost:String = "localhost";
     public var socketPort:Number = null;
     public var isSocketConnected:Boolean = false;
+    private var _pendingTelemetryV3:Boolean = false;
 
     private var _inputCell:Object;
     private var _inputWire:Object;
@@ -569,6 +570,7 @@ class org.flashNight.neur.Server.ServerManager {
 
     public function initXMLSocket():Void {
         retirePassiveInput();
+        _pendingTelemetryV3 = false;
         var self = this;
         var socket:XMLSocket = new XMLSocket();
         xmlSocket = socket;
@@ -1253,8 +1255,17 @@ class org.flashNight.neur.Server.ServerManager {
             return;
         }
 
-        // 性能目标快车道：P{tier}|{softU100}|{quality}|{command}|{scene}。
+        // 性能目标快车道：P{tier}|{softU100}|{quality}|{command}|{scene}；Pv3 启用 v3 帧拆解遥测。
         if (prefix == "P") {
+            if (data == "Pv3") {
+                var schedV3:Object = _root.帧计时器.scheduler;
+                if (schedV3 != null) {
+                    schedV3.enableTelemetryV3();
+                } else {
+                    this._pendingTelemetryV3 = true;
+                }
+                return;
+            }
             var payload:String = data.substring(1);
             var perfParts:Array = payload.split("|");
             if (perfParts.length == 5) {
@@ -1755,6 +1766,7 @@ class org.flashNight.neur.Server.ServerManager {
         _pendingCallbacks = {};
 
         // 断连只关闭性能命令入口；保持最后有效表现目标。
+        this._pendingTelemetryV3 = false;
         var sched:Object = _root.帧计时器.scheduler;
         if (sched != null) {
             sched.onTransportDisconnected();
@@ -1783,6 +1795,12 @@ class org.flashNight.neur.Server.ServerManager {
         }
         if (xmlSocket === retiringSocket) xmlSocket = null;
         onSocketClose();
+        return true;
+    }
+
+    public function consumePendingTelemetryV3():Boolean {
+        if (!this._pendingTelemetryV3) return false;
+        this._pendingTelemetryV3 = false;
         return true;
     }
 

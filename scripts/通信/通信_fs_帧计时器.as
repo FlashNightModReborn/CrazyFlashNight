@@ -100,8 +100,11 @@ _root.帧计时器.初始化任务栈 = function():Void {
     // --------------------------
     this.eventBus.subscribe("frameUpdate", function(frameToken:Number):Void {
         org.flashNight.neur.Server.Issue205SourceProbe.mark(0);
+        var v3:Boolean = this.scheduler.isTelemetryV3Enabled();
+        var t0:Number = v3 ? getTimer() : 0;
         if (_root.GameInput != null && _root.GameInput.passiveActive === true) this.projectPassiveControl();
         _root.帧计时器.taskManager.updateFrame(frameToken);
+        var t1:Number = v3 ? getTimer() : 0;
         if (_root.server.gameFrameAdvanced) {
             _root.帧计时器.unitUpdateWheel.tick();
             // NAVIGATION_PUMP_BEGIN：搜索逐有效帧推进；AI 决策仍走原四帧时间轮。
@@ -121,10 +124,15 @@ _root.帧计时器.初始化任务栈 = function():Void {
             }
             // NAVIGATION_PUMP_END
         }
+        var t2:Number = v3 ? getTimer() : 0;
         SceneManager.instance.update(); // 场景管理器 update 函数
         WaveSpawner.instance.tick(); // 暂时把刷怪挂在这边
         org.flashNight.arki.camera.HorizontalScroller.observeDriver();
         StageManager.instance.tick(); // 波次结算后推进跨子图计时池，同帧通关优先
+        if (v3) {
+            var t3:Number = getTimer();
+            this.scheduler.evaluateWithStamps(t0, t1, t2, t3);
+        }
         org.flashNight.neur.Server.Issue205SourceProbe.mark(1);
         // _root.服务器.发布服务器消息("frameUpdate")
         // _root.服务器.发布服务器消息(_root.场景进入位置名)
@@ -134,6 +142,8 @@ _root.帧计时器.初始化任务栈 = function():Void {
 
     this.eventBus.subscribe("frameEnd", function():Void {
         org.flashNight.neur.Server.Issue205SourceProbe.mark(2);
+        var v3:Boolean = this.scheduler.isTelemetryV3Enabled();
+        var t4:Number = v3 ? getTimer() : 0;
         // 帧末批量处理伤害数字显示（序列化 hn 数据写入 FrameBroadcaster 数据槽）
         HitNumberBatchProcessor.flush();
         // 更新射线视觉效果管理器（支持 Tesla/Prism/Spectrum/Wave 多风格）
@@ -141,6 +151,10 @@ _root.帧计时器.初始化任务栈 = function():Void {
         // 只读当前 Flash 子弹显示状态；未收到配套 Host 能力时零序列化。
         org.flashNight.arki.render.BulletVisualProbe.flush();
         org.flashNight.arki.render.CombatFxBridge.flush();
+        if (v3) {
+            var t5:Number = getTimer();
+            this.scheduler.recordFrameEndStamps(t4, t5);
+        }
         // 帧末统一广播（收集 cam + 消费各子系统数据槽 → 单消息发送到 C#）
         FrameBroadcaster.send();
         org.flashNight.neur.Server.Issue205SourceProbe.mark(3);
@@ -891,7 +905,9 @@ _root.帧计时器.键盘输入控制目标 = function()
 // Key.addListener(_root.帧计时器);
 
 _root.帧计时器.eventBus.subscribe("frameUpdate", function() {
-    this.性能评估优化();
+    if (!this.scheduler.isTelemetryV3Enabled()) {
+        this.性能评估优化();
+    }
     this.定期更新天气();
     // D 前缀重试：DFA 已构建但 socket 当时未连接，等连接后自动发送
     if (this.dfaBuilt && !this.dfaSentToLauncher) {

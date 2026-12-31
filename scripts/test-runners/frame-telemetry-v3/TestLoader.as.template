@@ -1,0 +1,4 @@
+﻿trace("FocusedTestRunId frame-telemetry-v3 Start: __FOCUSED_RUN_ID__");
+org.flashNight.neur.PerformanceOptimizer.test.RenderScheduleBridgeTest.runAllTests();
+org.flashNight.neur.PerformanceOptimizer.test.FrameTelemetryV3Test.runAllTests();
+trace("FocusedTestRunId frame-telemetry-v3 Complete: __FOCUSED_RUN_ID__");

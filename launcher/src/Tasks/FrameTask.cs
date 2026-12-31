@@ -94,6 +94,7 @@ namespace CF7Launcher.Tasks
                     _decisionEngine?.ResetRenderSource();
                     _overlay?.UpdateFrame(reset);
                     PublishHitNumberSourceState();
+                    owner.TrySendIfGen("Pv3\0", generation);
                 };
                 _hitNumberDisconnected = generation =>
                 {

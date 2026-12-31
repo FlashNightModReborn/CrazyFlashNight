@@ -823,6 +823,7 @@ class Program
         AgentHarnessPolicy harnessPolicy)
     {
         long processStart = Stopwatch.GetTimestamp();
+        ProfileSession.SetProcessStart(processStart, DateTime.UtcNow);
         PerfTrace.SetProcessStart(processStart);
         DpiAwarenessBootstrap.Initialize();
 
@@ -1087,10 +1088,6 @@ class Program
             && unattendedBootstrapRequest == null && args.Length == 0
             && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("CF7_ARENA_ACCEPTANCE_SLOT")));
         string stateRoot = DevSwfBackend.StateRoot(projectRoot);
-        if (DevSwfBackend.Enabled)
-            LogManager.Log("[DevMain] " + DevSwfBackend.Mode + " isolated profile=" + stateRoot
-                + " source=" + DevSwfBackend.FrameSource
-                + " compare=" + DevSwfBackend.Comparing);
         SessionInputAuthority r1 = null;
         if (!busOnly && !arenaWorker)
             r1 = new SessionInputAuthority(PassiveFlashInputMode.Disabled,
@@ -1114,6 +1111,11 @@ class Program
                     ? "legacy_http_automation"
                     : "agent_runtime"));
         LogManager.InitFileLog(projectRoot);
+        if (DevSwfBackend.Enabled)
+            LogManager.Log("[DevMain] " + DevSwfBackend.Mode + " isolated profile="
+                + ProfileSession.RedactPath(stateRoot, projectRoot)
+                + " source=" + DevSwfBackend.FrameSource
+                + " compare=" + DevSwfBackend.Comparing);
         StartupDiagnostics.Mark("launcher_log.early_ready", "path=" + LogManager.LogFilePath);
         LogManager.Log("[Guardian] Early file log ready before WebView2 precheck");
         CF7Launcher.Fonts.RuntimeFontCatalog.Configure(projectRoot);
@@ -1161,7 +1163,8 @@ class Program
                     null,
                     null);
                 PerfTrace.Mark("guardian.exit", "webview2_missing");
-                PerfTrace.Shutdown();
+                ProfileSession.ShutdownDiagnostics(1000);
+                LogManager.Shutdown();
                 return 1;
             }
         }
@@ -1212,7 +1215,8 @@ class Program
                 config.SwfPath,
                 null);
             PerfTrace.Mark("guardian.exit", "session_keyboard_unavailable");
-            PerfTrace.Shutdown();
+            ProfileSession.ShutdownDiagnostics(1000);
+            LogManager.Shutdown();
             return 1;
         }
         if (keyboardlessProbe && form.KeyboardStartupFailure is string probeKeyboardFailure)
@@ -1230,7 +1234,7 @@ class Program
         LogManager.InitFileLog(projectRoot);
         StartupDiagnostics.Mark("launcher_log.ready", "path=" + LogManager.LogFilePath);
         if (!string.IsNullOrEmpty(PerfTrace.TracePath))
-            LogManager.Log("[PerfTrace] writing " + PerfTrace.TracePath);
+            LogManager.Log("[PerfTrace] writing " + ProfileSession.RedactPath(PerfTrace.TracePath, projectRoot));
 
         LogManager.Log("[Guardian] Project root: " + projectRoot);
 
@@ -1319,7 +1323,8 @@ class Program
                 config.SwfPath,
                 null);
             PerfTrace.Mark("guardian.exit", "steam_ownership_failed");
-            PerfTrace.Shutdown();
+            ProfileSession.ShutdownDiagnostics(1000);
+            LogManager.Shutdown();
             return 1;
         }
         StartupDiagnostics.Mark("steam.check_ok");
@@ -1775,6 +1780,52 @@ class Program
         }
         LogManager.Log("[WebView2] Runtime found: " + wv2ver);
         StartupDiagnostics.Mark("webview2.runtime_check_ok", "version=" + wv2ver);
+        {
+            string hdrRuntimeMode = isolatedRuntimeCandidate
+                ? "candidate"
+                : (string.Equals(
+                    Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory),
+                    Path.Combine(Path.GetFullPath(projectRoot), "runtime"),
+                    StringComparison.OrdinalIgnoreCase)
+                    ? "formal"
+                    : "dev");
+            string hdrBackendMode = DevSwfBackend.Enabled
+                ? (DevSwfBackend.DirectVisual ? DevSwfBackend.VisualMode : DevSwfBackend.Mode)
+                : "fp20";
+            string hdrCompositorRoute = busOnly ? "none" : (DevSwfBackend.DirectVisual ? "visual_only" : "wgc");
+            ProfileSession.ReadRuntimeManifestHashes(
+                typeof(LogManager).Assembly.Location,
+                out string hdrPayloadClosureHash,
+                out string hdrCoreSha256);
+            string hdrWebViewVersion = wv2ver;
+            string hdrGpuPref = config.GpuPreference;
+            string hdrPlayerLeaf = string.IsNullOrEmpty(selectedPlayer) ? null : Path.GetFileName(selectedPlayer);
+            bool? hdrPlayerIs64 = ProfileSession.TryDetectExecutableIs64Bit(selectedPlayer);
+            bool hdrPanelTiming = PerfTrace.PanelTimingEnabled;
+            bool hdrHudProfile = CF7Launcher.Guardian.WorldCompositor.WorldCompositorController.IsHudCostProfilingRequested;
+            bool hdrProfileDeep = ProfileSession.IsDeepProfileRequested;
+            bool hdrTriggerEnabled = ProfileSession.IsPerfTriggerEnabled;
+            bool hdrCombatFxSuppressed = CF7Launcher.Guardian.WorldCompositor.WorldCompositorController.IsCombatFxSuppressedForDirectVisual;
+
+            LogManager.EnqueuePerfEvent("session_header", tier: 1, () => new JObject
+            {
+                ["runtimeMode"] = hdrRuntimeMode,
+                ["backendMode"] = hdrBackendMode,
+                ["compositorRoute"] = hdrCompositorRoute,
+                ["payloadClosureHash"] = hdrPayloadClosureHash != null ? (JToken)hdrPayloadClosureHash : JValue.CreateNull(),
+                ["coreSha256"] = hdrCoreSha256 != null ? (JToken)hdrCoreSha256 : JValue.CreateNull(),
+                ["webViewVersion"] = hdrWebViewVersion != null ? (JToken)hdrWebViewVersion : JValue.CreateNull(),
+                ["gpuPreferenceMode"] = hdrGpuPref ?? "off",
+                ["flashPlayerLeaf"] = hdrPlayerLeaf != null ? (JToken)hdrPlayerLeaf : JValue.CreateNull(),
+                ["flashPlayerIs64Bit"] = hdrPlayerIs64.HasValue ? (JToken)hdrPlayerIs64.Value : JValue.CreateNull(),
+                ["panelTimingEnabled"] = hdrPanelTiming,
+                ["hudProfileRequested"] = hdrHudProfile,
+                ["profileDeepRequested"] = hdrProfileDeep,
+                ["triggerEnabled"] = hdrTriggerEnabled,
+                ["directVisualCombatFxSuppressed"] = hdrCombatFxSuppressed
+            });
+            ProcessTreeResourceSampler.Start();
+        }
         string webDir = Path.Combine(projectRoot, "launcher", "web");
         string dollPortraitsDir = DressupRenderAssets.LootPortraitDirectory(webDir);
         // 玩家启动不抢地图工作台恢复锁；地图定义与世界源进程内固定（作者应用后重启切换），
@@ -2086,9 +2137,11 @@ class Program
                         form.BeginInvoke(new Action(panelHost.PrewarmCompositionHelp));
                 };
             panelHost.ConfigureHelpTutorialPreference(new HelpTutorialPreferenceCommand(userPrefs, userPrefs.Save));
-            // 第二个只读消费者：intelligence（情报档案）。独立 WebView2 profile 目录
-            // （同一 user data folder 不能被两个并存 environment 共享）；查询转发与
-            // 关闭裁决仍归 WebOverlayForm 既有权威，本段只接线不复制业务。
+            // 第二个只读消费者：intelligence（情报档案）。当前使用独立 WebView2 profile 目录
+            // （tmp/unified-live-entry/web-profile-intelligence）隔离其 profile 状态与进程生命周期；
+            // 注：同进程同 options 的并存 environment 可共享 UDF（help 与 SceneTransition 已共享
+            // tmp/unified-live-entry/web-profile），后续如做共享或懒预热须先评估内存归因与冷启契约。
+            // 查询转发与关闭裁决仍归 WebOverlayForm 既有权威，本段只接线不复制业务。
             panelHost.ConfigureCompositionIntelligence(webDir,
                 Path.Combine(projectRoot, "tmp", "unified-live-entry", "web-profile-intelligence"),
                 json => webOverlay.HandleCompositionIntelligenceMessage(json),
@@ -2551,11 +2604,22 @@ class Program
                     kind=style.IsCasing?"casing":(style.IsBlood?"blood":(style.IsImpact?"impact":"muzzle")),skipOriginYZero=style.SkipOriginYZero,
                     variantSounds=style.VariantSounds,soundAtBirth=style.SoundAtBirth,randomRotation=style.RandomRotation });
             var shakeConfig=worldShakeCatalog.BuildCapsPayload();
-            bool PublishFxCaps(bool available,bool worldLights,int shakeVersion,int shakeGrant,int generation) => socketServer.TrySendIfGen(JsonSerializer.Serialize(new {
-                task="combat_fx_caps",version=1,generation,native=available,worldLights,bloodVersion=1,equipmentLights=worldLights?2:0,equipmentRadialLights=worldLights?1:0,
-                equipmentRadialPeak=worldLightSettings.EquipmentPeak,sceneLightsVersion=worldLights?1:0,digest=combatFxCatalog?.Sha256 ?? "",sceneLightsDigest=workerSceneLightDigest,styles=fxStyles,
-                shakeVersion,shakeGrant,shakeConfig
-            })+"\0",generation);
+            bool PublishFxCaps(bool available,bool worldLights,int shakeVersion,int shakeGrant,int generation)
+            {
+                var route = CF7Launcher.Guardian.WorldCompositor.WorldCompositorController.ResolveCombatFxCaps(
+                    available, worldLights,
+                    CF7Launcher.Guardian.WorldCompositor.WorldCompositorController.IsCombatFxSuppressedForDirectVisual);
+                return socketServer.TrySendIfGen(JsonSerializer.Serialize(new {
+                    task="combat_fx_caps",version=1,generation,
+                    native=route.Native,worldLights=route.WorldLights,bloodVersion=1,
+                    directVisualFallback=route.DirectVisualFallback,
+                    equipmentLights=route.WorldLights?2:0,equipmentRadialLights=route.WorldLights?1:0,
+                    equipmentRadialPeak=worldLightSettings.EquipmentPeak,sceneLightsVersion=route.WorldLights?1:0,
+                    digest=route.IncludeStyles ? (combatFxCatalog?.Sha256 ?? "") : "",sceneLightsDigest=workerSceneLightDigest,
+                    styles=route.IncludeStyles ? (object)fxStyles : Array.Empty<object>(),
+                    shakeVersion,shakeGrant,shakeConfig
+                })+"\0",generation);
+            }
             worldCompositor.CombatFxCapabilityChanged=(available,worldLights,shakeVersion,shakeGrant,generation) => {
                 bool sent=PublishFxCaps(available,worldLights,shakeVersion,shakeGrant,generation);
                 if (sent || !available) ObserveWorkerCatalogReady(4, available, sent);
@@ -3705,6 +3769,7 @@ class Program
                 audioQualificationHost.Dispose();
             if (frontdoorBgmLease != null)
                 frontdoorBgmLease.Dispose();
+            try { ProcessTreeResourceSampler.Stop(200); } catch { }
             CF7Launcher.Audio.AudioEngine.Shutdown();
             musicCatalog.Dispose();
             frameTask.Stop();
@@ -3788,6 +3853,7 @@ class Program
             try { audioSocketPublisher.Dispose(); } catch { }
             try { if (audioQualificationStimulusHost != null) audioQualificationStimulusHost.Dispose(); } catch { }
             try { if (audioQualificationHost != null) audioQualificationHost.Dispose(); } catch { }
+            try { ProcessTreeResourceSampler.Stop(200); } catch { }
             try { CF7Launcher.Audio.AudioEngine.Shutdown(); } catch { }
             try { musicCatalog.Dispose(); } catch { }
             try { gomokuTask.Dispose(); } catch { }
@@ -3829,6 +3895,7 @@ class Program
             try { harnessController?.Dispose(); } catch { }
             try { harnessEvents?.Dispose(); } catch { }
             try { if ((workerPolicy == null && harnessPolicy == null) || File.ReadAllText(portsFile) == portsJson) File.Delete(portsFile); } catch { }
+            try { ProfileSession.ShutdownDiagnostics(1000); } catch { }
             LogManager.Shutdown();
             StartupDiagnostics.Mark("bus_only.shutdown_complete");
 
@@ -3845,9 +3912,16 @@ class Program
             : new UriBuilder(new Uri(config.SwfPath)) { Query = "cf7R1PassiveInput=1" }.Uri.AbsoluteUri;
         ProcessManager processManager = new ProcessManager(
             selectedPlayer, flashLaunchTarget,
-            DevSwfBackend.Enabled
-                ? psi => DevSwfBackend.Prepare(psi, projectRoot, socketPort, httpPort)
-                : workerPolicy == null ? null : workerPolicy.ConfigureFlashStart);
+            psi =>
+            {
+                if (DevSwfBackend.Enabled)
+                    DevSwfBackend.Prepare(psi, projectRoot, socketPort, httpPort);
+                else if (workerPolicy != null)
+                    workerPolicy.ConfigureFlashStart(psi);
+                else
+                    CF7Launcher.Config.FlashStorageEnvironment.Prepare(psi);
+                ProfileSession.InjectChildEnvironment(psi);
+            });
         if (workerPolicy != null)
             arenaCalibrationTask.TransportPoisoned += _ => ThreadPool.QueueUserWorkItem(__ => processManager.KillFlash());
 
@@ -3878,6 +3952,7 @@ class Program
             windowManager.DetachFlash();
             if (frontdoorBgmLease != null)
                 frontdoorBgmLease.Dispose();
+            try { ProcessTreeResourceSampler.Stop(200); } catch { }
             CF7Launcher.Audio.AudioEngine.Shutdown();
             processManager.KillFlash();
         };
@@ -4854,6 +4929,7 @@ class Program
         try { if (audioQualificationStimulusHost != null) audioQualificationStimulusHost.Dispose(); } catch { }
         try { if (audioQualificationHost != null) audioQualificationHost.Dispose(); } catch { }
         try { if (frontdoorBgmLease != null) frontdoorBgmLease.Dispose(); } catch { }
+        try { ProcessTreeResourceSampler.Stop(200); } catch { }
         try { CF7Launcher.Audio.AudioEngine.Shutdown(); } catch { }
         try { musicCatalog.Dispose(); } catch { }
         try { processManager.Dispose(); } catch { }
@@ -4913,6 +4989,7 @@ class Program
         try { harnessController?.Dispose(); } catch { }
         try { harnessEvents?.Dispose(); } catch { }
         try { if ((workerPolicy == null && harnessPolicy == null) || File.ReadAllText(portsFile) == portsJson) File.Delete(portsFile); } catch { }
+        try { ProfileSession.ShutdownDiagnostics(1000); } catch { }
         LogManager.Shutdown();
         StartupDiagnostics.Mark("guardian.shutdown_complete");
 
@@ -4936,6 +5013,7 @@ class Program
 
             // UserGpuPreferences 注册表条目一律在退出时清理，避免玩家卸载后残留。
             try { if (workerPolicy == null && harnessPolicy == null) GpuPreferenceManager.Revert(projectRoot); } catch { }
+            try { ProfileSession.ShutdownDiagnostics(1000); } catch { }
             try { PerfTrace.Shutdown(); } catch { }
             StartupDiagnostics.Mark("core.run_finally_complete");
         }

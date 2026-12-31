@@ -24,11 +24,14 @@ function mockView() {
 
 test('switches require the explicit booleans injected by the developer host', () => {
   assert.deepEqual(devSettings(), {
-    phaseProfile: false, visual: false, drawer: 'auto', imageDecoding: 'load'
+    phaseProfile: false, visual: false, drawer: 'auto', imageDecoding: 'load',
+    deProfile: false, skipUnchanged: false
   });
-  assert.deepEqual(devSettings({ phaseProfile: '1', firstUse: 1, gpuDrawer: {}, visual: 1 }), devSettings());
-  assert.deepEqual(devSettings({ phaseProfile: true, firstUse: true, gpuDrawer: true, visual: true }),
-    { phaseProfile: true, visual: true, drawer: 'gpu', imageDecoding: 'first-use' });
+  assert.deepEqual(devSettings({ phaseProfile: '1', firstUse: 1, gpuDrawer: {}, visual: 1, deProfile: 1, skipUnchanged: 'true' }), devSettings());
+  assert.deepEqual(devSettings({ phaseProfile: true, firstUse: true, gpuDrawer: true, visual: true, deProfile: true, skipUnchanged: true }),
+    { phaseProfile: true, visual: true, drawer: 'gpu', imageDecoding: 'first-use', deProfile: true, skipUnchanged: true });
+  assert.deepEqual(devSettings({ phaseProfile: false, deProfile: true, skipUnchanged: true }),
+    { phaseProfile: false, visual: false, drawer: 'auto', imageDecoding: 'load', deProfile: false, skipUnchanged: true });
 });
 
 test('nearest-rank summaries include true zeros, preserve idle across batches, and omit absent phases', () => {

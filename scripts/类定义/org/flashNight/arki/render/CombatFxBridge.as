@@ -10,6 +10,7 @@ import org.flashNight.arki.render.SceneLightBridge;
 class org.flashNight.arki.render.CombatFxBridge {
     private static var enabled:Boolean = false;
     private static var worldLights:Boolean = false;
+    private static var directVisualFallback:Boolean = false;
     private static var generation:Number = -1;
     private static var digest:String = "";
     private static var byName:Object = {};
@@ -100,6 +101,9 @@ class org.flashNight.arki.render.CombatFxBridge {
             resetDecorations();
         }
         worldLights = caps.worldLights == undefined ? active : caps.worldLights === true;
+        // 仅直显候选显式撤回样式时允许原生专用发射器补画。断连、旧宿主和加载中都不推断为直显。
+        directVisualFallback = caps.directVisualFallback === true && caps["native"] === false
+            && caps.worldLights === false && caps.styles.length == 0 && caps.digest === "";
         if (digest != caps.digest) DecalStampQueue.clearCache();
         generation = caps.generation;
         digest = caps.digest;
@@ -218,8 +222,12 @@ class org.flashNight.arki.render.CombatFxBridge {
     // Births before flush first appear at age zero in its upcoming snapshot.
     public static function lightBirthTick():Number { return gameTick + (_root.暂停 ? 0 : 1); }
     public static function isEnabled():Boolean { return enabled; }
+    public static function allowDirectVisualFallback():Boolean {
+        return directVisualFallback && !_root.暂停 && !org.flashNight.arki.render.WorkerProjectionPolicy.isNone("combatDecoration");
+    }
     public static function disconnect():Void {
         enabled = false;
+        directVisualFallback = false;
         worldLights = false;
         generation = -1;
         EquipmentLightBridge.disconnect();

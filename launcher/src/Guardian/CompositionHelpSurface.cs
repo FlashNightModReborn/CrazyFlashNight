@@ -1,6 +1,8 @@
 #nullable enable
 using System;
+using System.Diagnostics;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -768,28 +770,121 @@ namespace CF7Launcher.Guardian
 
         private void TearDownEndpoint()
         {
-            DetachEndpointCallbacks();
-            _endpointCore=null;
-            _presentedViewport = _postedViewport = Rectangle.Empty;
-            _postedViewportGeneration = -1;
-            if (_web != null) {
-                var core = _web.CoreWebView2;
-                core.NavigationStarting -= OnNavigationStarting;
-                core.WebResourceRequested -= OnWebResourceRequested;
-                core.ProcessFailed -= OnWebProcessFailed;
-                core.WebMessageReceived -= OnWebMessage;
-                _web.AcceleratorKeyPressed -= OnAcceleratorKey;
-                _web.RootVisualTarget = null;
-                _web.Close();
-                _web = null;
+            bool hadResources = _web != null || _scene != null;
+            long totalStart = hadResources ? Stopwatch.GetTimestamp() : 0;
+            double closeMs = 0;
+            double sceneMs = 0;
+            bool clean = true;
+            string? errorType = null;
+            string comp = PanelName == "intelligence" ? "intel_surface" : "help_surface";
+            try
+            {
+                DetachEndpointCallbacks();
+                _endpointCore=null;
+                _presentedViewport = _postedViewport = Rectangle.Empty;
+                _postedViewportGeneration = -1;
+                if (_web != null) {
+                    long closeStart = Stopwatch.GetTimestamp();
+                    try
+                    {
+                        try
+                        {
+                            var core = _web.CoreWebView2;
+                            if (core != null)
+                            {
+                                core.NavigationStarting -= OnNavigationStarting;
+                                core.WebResourceRequested -= OnWebResourceRequested;
+                                core.ProcessFailed -= OnWebProcessFailed;
+                                core.WebMessageReceived -= OnWebMessage;
+                            }
+                            _web.AcceleratorKeyPressed -= OnAcceleratorKey;
+                            _web.RootVisualTarget = null;
+                        }
+                        finally
+                        {
+                            // A009: Close() always runs even if event detach throws; keep _web owned until Close() succeeds.
+                            _web.Close();
+                            _web = null;
+                        }
+                    }
+                    finally
+                    {
+                        closeMs = (Stopwatch.GetTimestamp() - closeStart) * 1000.0 / Stopwatch.Frequency;
+                    }
+                }
+                if (_webVisual != null && Marshal.IsComObject(_webVisual)) Marshal.ReleaseComObject(_webVisual);
+                _webVisual = null;
+                if (_scene != null)
+                {
+                    long sceneStart = Stopwatch.GetTimestamp();
+                    try
+                    {
+                        _scene.Dispose();
+                        _scene = null;
+                    }
+                    finally
+                    {
+                        sceneMs = (Stopwatch.GetTimestamp() - sceneStart) * 1000.0 / Stopwatch.Frequency;
+                    }
+                }
+                _environment = null;
+                _readyTcs?.TrySetCanceled();
+                _readyTcs = null;
             }
-            if (_webVisual != null && Marshal.IsComObject(_webVisual)) Marshal.ReleaseComObject(_webVisual);
-            _webVisual = null;
-            _scene?.Dispose();
-            _scene = null;
-            _environment = null;
-            _readyTcs?.TrySetCanceled();
-            _readyTcs = null;
+            catch (Exception ex)
+            {
+                clean = false;
+                errorType = ex.GetType().Name;
+                throw;
+            }
+            finally
+            {
+                if (hadResources)
+                {
+                    EmitTeardownSpanSafe(comp, totalStart, closeMs, sceneMs, clean, errorType);
+                }
+            }
+        }
+
+        private static void EmitTeardownSpanSafe(
+            string component,
+            long totalStart,
+            double closeMs,
+            double sceneMs,
+            bool clean,
+            string? errorType)
+        {
+            // A009: Best-effort non-throwing emission so diagnostic failures never replace original teardown exceptions.
+            try
+            {
+                long endQpc = Stopwatch.GetTimestamp();
+                double totalMs = Math.Round((endQpc - totalStart) * 1000.0 / Stopwatch.Frequency, 3);
+                int tid = Environment.CurrentManagedThreadId;
+                string capturedDetail = string.Format(
+                    CultureInfo.InvariantCulture,
+                    "closeMs={0:F3} sceneMs={1:F3}",
+                    closeMs,
+                    sceneMs);
+                LogManager.EnqueuePerfEvent(
+                    "teardown_span",
+                    1,
+                    endQpc,
+                    tid,
+                    () => new JObject
+                    {
+                        ["component"] = component,
+                        ["phase"] = "total",
+                        ["durationMs"] = totalMs,
+                        ["clean"] = clean,
+                        ["errorType"] = errorType != null ? (JToken)errorType : JValue.CreateNull(),
+                        ["detail"] = capturedDetail
+                    },
+                    highPriority: true);
+            }
+            catch
+            {
+                // Swallow diagnostic emission exceptions.
+            }
         }
 
         protected override void Dispose(bool disposing)

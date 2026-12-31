@@ -94,6 +94,8 @@ namespace CF7Launcher.Tests.Guardian
                 task.SamplePerfTelemetryForTests();
                 activation.OnMinimizeChanged(true);
                 task.SamplePerfTelemetryForTests();
+                task.Stop();
+                LogManager.Shutdown();
                 var samples=ReadEvents(path).Where(x=>x.Value<string>("event")=="perf_sample").ToArray();
                 Assert.Equal(2,samples.Length);
                 Assert.True(samples[0].Value<bool>("foreground"));
@@ -117,6 +119,8 @@ namespace CF7Launcher.Tests.Guardian
                 LogManager.InitFileLog(root,()=>utc,()=>now);
                 string path=LogManager.PerfSessionLogPath;
                 task.SamplePerfTelemetryForTests();
+                Assert.True(SpinWait.SpinUntil(() => ReadLinesShared(path).Any(line =>
+                    line.Contains("\"event\":\"perf_sample\"") && line.EndsWith("}")), 3000));
                 Assert.Equal(1,ReadEvents(path).Count(e=>e.Value<string>("event")=="perf_sample"));
                 task.Stop();
                 int lines=ReadLinesShared(path).Count();

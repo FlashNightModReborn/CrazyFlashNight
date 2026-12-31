@@ -55,34 +55,34 @@ test('all discovered modes lock switching in a trial, without blocking Start',as
   }
 });
 
-test('ordinary choice explains handoff and experimental display, one-shot never promises persistence',async()=>{
+test('ordinary choice explains shared local saves and experimental display, one-shot never promises persistence',async()=>{
   for (const remember of [true,false]) {
     const x=ui();
     x.status(fp,{remember});
     const note=x.nodes['dev-backend-note'];
-    assert.match(note.textContent,/角色进度互通 · SOL 独立/);
+    assert.equal(note.textContent,'两种渲染模式共用本机存档');
     assert.match(note.title,remember ? /记住/ : /仅本次/);
     let prompt;
     x.context.window.BootstrapConfirm=async(text,options)=>{prompt=text+options.detail;return true;};
     await x.buttons[visual].onclick();
     assert.match(prompt,/直显（实验）/);
     assert.match(prompt,/特效尚不完整/);
-    assert.match(prompt,/角色进度互通 · SOL 独立/);
+    assert.match(prompt,/两种渲染模式共用本机存档/);
     assert.match(prompt,remember ? /成功后.*记住/ : /不会修改/);
-    assert.doesNotMatch(prompt,/共用隔离存档|存档相互独立/);
+    assert.doesNotMatch(prompt,/共用隔离存档|存档相互独立|SOL 独立/);
     assert.equal(x.sent.length,1);
     assert.deepEqual(Object.keys(x.sent[0]).sort(),['backend','cmd']);
   }
 });
 
-test('handoff conflicts explain both preserved records and where to diagnose',()=>{
+test('unverified shared saves explain how to preserve originals and locate recovery versions',()=>{
   const js=read(script);
   const summary=vm.runInNewContext(js.slice(js.indexOf('  function friendlyErrorSummary('),
     js.indexOf('  function applyState(')) + 'friendlyErrorSummary');
-  const conflict=summary('runtime_handoff_conflict');
-  assert.match(conflict,/同一槽位.*各有进度.*写入尚未确认/);
-  assert.match(conflict,/两端数据均已保留.*查看启动日志.*勿手动覆盖 SOL/);
-  assert.doesNotMatch(conflict,/重试|runtime_handoff_conflict/);
+  const recovery=summary('save_recovery_required');
+  assert.match(recovery,/无法核实.*存档.*保留原件.*勿手动覆盖或删除/);
+  assert.match(recovery,/存档库查看可恢复版本.*选择其他角色/);
+  assert.doesNotMatch(recovery,/重试|save_recovery_required|runtime_handoff_conflict|SOL/);
   assert.match(summary('timeout'),/超时/);
 });
 

@@ -4,12 +4,15 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using CF7Launcher.Guardian;
 using CF7Launcher.Save;
+using Newtonsoft.Json.Linq;
 
 namespace CF7Launcher.Diagnostic
 {
@@ -30,6 +33,24 @@ namespace CF7Launcher.Diagnostic
     /// </summary>
     public static class DiagnosticPackager
     {
+        internal const long MaxLauncherLogTailBytes = 4L * 1024 * 1024;
+        internal const long MaxBootstrapLogTailBytes = 2L * 1024 * 1024;
+        internal const int MaxPerfSessionFiles = 2;
+        internal const long MaxPerfSessionTailBytes = 4L * 1024 * 1024;
+        // Startup marks and projector probes can precede identity receipts. Bound this scan independently
+        // of file size and count the entire retained prefix against the existing 4/2 MiB entry budget.
+        internal const int MaxPerfSessionHeaderBytes = 64 * 1024;
+        internal const int MaxProjectorLogFiles = 2;
+        internal const long MaxProjectorLogTailBytes = 2L * 1024 * 1024;
+        internal const int MaxFailureLogFiles = 2;
+        internal const long MaxFailureLogTailBytes = 256L * 1024;
+
+        private static readonly Regex WindowsUserProfileRegex = new Regex(
+            @"[A-Za-z]:(?:\\\\|\\|/)Users(?:\\\\|\\|/)[^\\/\r\n""'<>|]+",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
+
+        private static readonly UTF8Encoding StrictUtf8 = new UTF8Encoding(false, throwOnInvalidBytes: true);
+
         public static DiagnosticResult Pack(
             string projectRoot,
             string slot,
@@ -127,44 +148,418 @@ namespace CF7Launcher.Diagnostic
 
         private static void PackLogs(ZipArchive zip, string projectRoot, List<string> warnings)
         {
-            string current = Path.Combine(projectRoot, "logs", "launcher.log");
-            string backup = Path.Combine(projectRoot, "logs", "launcher.log.1");
-            string bootstrap = Path.Combine(projectRoot, "logs", "bootstrap.log");
-            string bootstrapOld = Path.Combine(projectRoot, "logs", "bootstrap.log.old");
-            string perfLatest = Path.Combine(projectRoot, "logs", "perf-latest.jsonl");
-            string startupExit = Path.Combine(projectRoot, "logs", "startup-exit.jsonl");
-            string startupFailure = Path.Combine(projectRoot, "logs", "startup-failure-latest.txt");
-            string dumpDir = Path.Combine(projectRoot, "logs", "dumps");
+            string rootFull = Path.GetFullPath(projectRoot).TrimEnd('\\', '/');
+            string current = Path.Combine(rootFull, "logs", "launcher.log");
+            string backup = Path.Combine(rootFull, "logs", "launcher.log.1");
+            string bootstrap = Path.Combine(rootFull, "logs", "bootstrap.log");
+            string bootstrapOld = Path.Combine(rootFull, "logs", "bootstrap.log.old");
+            string perfLatest = Path.Combine(rootFull, "logs", "perf-latest.jsonl");
+            string startupExit = Path.Combine(rootFull, "logs", "startup-exit.jsonl");
+            string startupFailure = Path.Combine(rootFull, "logs", "startup-failure-latest.txt");
+            string dumpDir = Path.Combine(rootFull, "logs", "dumps");
+            string perfSessionsDir = Path.Combine(rootFull, "logs", "perf-sessions");
+            string swf2esProfileDir = Path.Combine(rootFull, "tmp", "swf2es-dev", "profile");
+
             if (File.Exists(current))
-                AddFileShared(zip, current, "logs/launcher.log");
+                AddFileSharedTail(zip, current, rootFull, "logs/launcher.log", MaxLauncherLogTailBytes, warnings);
             else
                 warnings.Add("launcher.log missing");
             if (File.Exists(backup))
-                AddFileShared(zip, backup, "logs/launcher.log.1");
+                AddFileSharedTail(zip, backup, rootFull, "logs/launcher.log.1", MaxLauncherLogTailBytes, warnings);
             if (File.Exists(bootstrap))
-                AddFileShared(zip, bootstrap, "logs/bootstrap.log");
+                AddFileSharedTail(zip, bootstrap, rootFull, "logs/bootstrap.log", MaxBootstrapLogTailBytes, warnings);
             else
                 warnings.Add("bootstrap.log missing");
             if (File.Exists(bootstrapOld))
-                AddFileShared(zip, bootstrapOld, "logs/bootstrap.log.old");
+                AddFileSharedTail(zip, bootstrapOld, rootFull, "logs/bootstrap.log.old", MaxBootstrapLogTailBytes, warnings);
             if (File.Exists(perfLatest))
-                AddFileShared(zip, perfLatest, "logs/perf-latest.jsonl");
+                AddFileSharedSafe(zip, perfLatest, rootFull, "logs/perf-latest.jsonl", warnings);
             if (File.Exists(startupExit))
-                AddFileShared(zip, startupExit, "logs/startup-exit.jsonl");
+                AddFileSharedSafe(zip, startupExit, rootFull, "logs/startup-exit.jsonl", warnings);
             if (File.Exists(startupFailure))
-                AddFileShared(zip, startupFailure, "logs/startup-failure-latest.txt");
+                AddFileSharedSafe(zip, startupFailure, rootFull, "logs/startup-failure-latest.txt", warnings);
+
             foreach (string name in RollingFocusLog.Names)
             {
-                string focus = Path.Combine(projectRoot, "logs", "focus-trace", name);
-                if (File.Exists(focus)) AddFileShared(zip, focus, "logs/focus-trace/" + name);
+                string focus = Path.Combine(rootFull, "logs", "focus-trace", name);
+                if (File.Exists(focus))
+                    AddFileSharedSafe(zip, focus, rootFull, "logs/focus-trace/" + name, warnings);
             }
-            if (Directory.Exists(dumpDir))
+
+            if (Directory.Exists(dumpDir) && WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(dumpDir, rootFull))
             {
-                foreach (string dumpLog in Directory.GetFiles(dumpDir, "*.log").OrderByDescending(File.GetLastWriteTimeUtc).Take(5))
+                foreach (string dumpLog in Directory.GetFiles(dumpDir, "*.log")
+                    .OrderByDescending(File.GetLastWriteTimeUtc).Take(5))
                 {
-                    AddFileShared(zip, dumpLog, "logs/dumps/" + Path.GetFileName(dumpLog));
+                    AddFileSharedSafe(zip, dumpLog, rootFull, "logs/dumps/" + Path.GetFileName(dumpLog), warnings);
                 }
             }
+
+            // Profile Log v2 会话流：最近两份非 reparse .jsonl，单文件 4 MiB 尾部上限，截断时保留首部
+            // session_start + session_header 与合成截断标记，避免丢失 runId/qpcOrigin/buildIdentity。
+            PackPerfSessions(zip, perfSessionsDir, rootFull, warnings);
+
+            // swf2es 开发播放器日志：仅收顶层非 reparse projector-*.log 与 failure-*.log，
+            // 绝不打包 saves/、SharedObjects/、other-objects/ 或 webview/ cookies/缓存。
+            PackSwf2EsProfileLogs(zip, swf2esProfileDir, rootFull, warnings);
+        }
+
+        private static void PackPerfSessions(
+            ZipArchive zip, string perfSessionsDir, string rootFull, List<string> warnings)
+        {
+            if (!Directory.Exists(perfSessionsDir)) return;
+            if (!WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(perfSessionsDir, rootFull))
+            {
+                warnings.Add("perf-sessions dir skipped: reparse or outside root");
+                return;
+            }
+            try
+            {
+                List<string> files = Directory.EnumerateFiles(perfSessionsDir, "*.jsonl", SearchOption.TopDirectoryOnly)
+                    .Where(f => WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(f, rootFull))
+                    .OrderByDescending(File.GetLastWriteTimeUtc)
+                    .ThenByDescending(f => Path.GetFileName(f), StringComparer.OrdinalIgnoreCase)
+                    .Take(MaxPerfSessionFiles)
+                    .ToList();
+                foreach (string file in files)
+                {
+                    PackProfileLog(zip, file, rootFull, "logs/perf-sessions/" + Path.GetFileName(file),
+                        MaxPerfSessionTailBytes, projector: false, warnings);
+                }
+            }
+            catch (Exception ex)
+            {
+                warnings.Add("perf-sessions pack warning: " + ex.Message);
+            }
+        }
+
+        private static void PackSwf2EsProfileLogs(
+            ZipArchive zip, string profileDir, string rootFull, List<string> warnings)
+        {
+            if (!Directory.Exists(profileDir)) return;
+            if (!WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(profileDir, rootFull))
+            {
+                warnings.Add("swf2es profile dir skipped: reparse or outside root");
+                return;
+            }
+            try
+            {
+                List<string> projectors = Directory.EnumerateFiles(profileDir, "projector-*.log", SearchOption.TopDirectoryOnly)
+                    .Where(f => WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(f, rootFull))
+                    .OrderByDescending(File.GetLastWriteTimeUtc)
+                    .ThenByDescending(f => Path.GetFileName(f), StringComparer.OrdinalIgnoreCase)
+                    .Take(MaxProjectorLogFiles)
+                    .ToList();
+                foreach (string file in projectors)
+                {
+                    PackProfileLog(zip, file, rootFull, "logs/swf2es-dev/" + Path.GetFileName(file),
+                        MaxProjectorLogTailBytes, projector: true, warnings);
+                }
+
+                List<string> failures = Directory.EnumerateFiles(profileDir, "failure-*.log", SearchOption.TopDirectoryOnly)
+                    .Where(f => WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(f, rootFull))
+                    .OrderByDescending(File.GetLastWriteTimeUtc)
+                    .ThenByDescending(f => Path.GetFileName(f), StringComparer.OrdinalIgnoreCase)
+                    .Take(MaxFailureLogFiles)
+                    .ToList();
+                foreach (string file in failures)
+                {
+                    byte[] raw = WebViewFailureReportCollector.ReadSharedTail(
+                        file, MaxFailureLogTailBytes, out bool truncated, out string error);
+                    if (raw == null)
+                    {
+                        warnings.Add("swf2es failure log omitted (" + (error ?? "unreadable") + "): " + Path.GetFileName(file));
+                        continue;
+                    }
+                    string text = RedactUserProfilePaths(Encoding.UTF8.GetString(raw));
+                    AddText(zip, "logs/swf2es-dev/" + Path.GetFileName(file), text);
+                    if (truncated)
+                        warnings.Add("logs/swf2es-dev/" + Path.GetFileName(file) + " tail-truncated");
+                }
+            }
+            catch (Exception ex)
+            {
+                warnings.Add("swf2es profile logs warning: " + ex.Message);
+            }
+        }
+
+        private static void PackProfileLog(ZipArchive zip, string file, string rootFull, string entryName,
+            long maxBytes, bool projector, List<string> warnings)
+        {
+            if (!WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(file, rootFull))
+            {
+                warnings.Add("skipped unsafe/reparse log: " + entryName);
+                return;
+            }
+            byte[] content = ReadProfileLogWithPreservedHead(file, maxBytes, projector,
+                out bool truncated, out string error);
+            if (content == null)
+            {
+                warnings.Add(entryName + " omitted (" + (error ?? "unreadable") + ")");
+                return;
+            }
+            AddBytes(zip, entryName, content);
+            if (truncated) warnings.Add(entryName + " tail-truncated");
+        }
+
+        internal static byte[] ReadSessionJsonlWithPreservedHead(
+            string path, long maxBytes, out bool truncated, out string error) =>
+            ReadProfileLogWithPreservedHead(path, maxBytes, projector: false, out truncated, out error);
+
+        // Read each file through one snapshot handle. A missing prefix is distinct from a partial
+        // trailing line. Only the former warrants a gap, and existing rolling gaps count just once.
+        private static byte[] ReadProfileLogWithPreservedHead(
+            string path, long maxBytes, bool projector, out bool truncated, out string error)
+        {
+            truncated = false;
+            error = null;
+            try
+            {
+                if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+                {
+                    error = "log_missing";
+                    return null;
+                }
+                if (maxBytes <= 0) return Array.Empty<byte>();
+
+                using var fs = new FileStream(path, FileMode.Open, FileAccess.Read,
+                    FileShare.ReadWrite | FileShare.Delete);
+                byte[] tail = WebViewFailureReportCollector.ReadSharedTailFromStream(
+                    fs, isJsonl: !projector, maxBytes, out long snapshotLength,
+                    out long retainedTailStart, out bool prefixOmitted, out bool trailingPartialTrimmed);
+                truncated = prefixOmitted || trailingPartialTrimmed;
+                if (!prefixOmitted) return tail;
+
+                // A header may end exactly at the scan boundary. Reserve lookahead for its
+                // adjacent rolling marker so a later compaction cannot lose the prior byte count.
+                int headLimit = (int)Math.Min(MaxPerfSessionHeaderBytes + 1024, Math.Min(snapshotLength, maxBytes));
+                byte[] head = new byte[headLimit];
+                fs.Seek(0, SeekOrigin.Begin);
+                int read = 0;
+                while (read < headLimit)
+                {
+                    int n = fs.Read(head, read, headLimit - read);
+                    if (n == 0) return tail; // Concurrent truncation. Never mix snapshots.
+                    read += n;
+                }
+
+                int headerEnd = FindProfileHeaderEnd(head, projector);
+                if (headerEnd == 0) return tail;
+
+                int prefixEnd = headerEnd;
+                JObject gap = null;
+                long priorOmitted = 0;
+                if (!projector)
+                {
+                    int nl = Array.IndexOf(head, (byte)'\n', headerEnd);
+                    if (nl >= 0)
+                    {
+                        JObject next = ReadProfileRecord(head, headerEnd, nl, projector: false);
+                        if (next?["event"]?.ToString() == "packager_tail_gap"
+                            && next["truncatedBytes"]?.Type == JTokenType.Integer
+                            && long.TryParse(next["truncatedBytes"].ToString(), NumberStyles.None,
+                                CultureInfo.InvariantCulture, out long previous)
+                            && previous <= long.MaxValue - snapshotLength)
+                        {
+                            gap = next; // Keep rolling, rollCount and future marker attributes.
+                            priorOmitted = previous;
+                            prefixEnd = nl + 1;
+                        }
+                    }
+                }
+
+                int tailOffset = (int)Math.Clamp(prefixEnd - retainedTailStart, 0L, tail.Length);
+                if (retainedTailStart <= prefixEnd && prefixEnd + (long)tail.Length - tailOffset <= maxBytes)
+                {
+                    // A trimmed incomplete last row may make the entire snapshot fit after all.
+                    return JoinProfileLog(head, prefixEnd, Array.Empty<byte>(), tail, tailOffset);
+                }
+
+                bool checkDelayedHeader = !projector && headerEnd == Array.IndexOf(head, (byte)'\n') + 1;
+                gap ??= new JObject { ["event"] = "packager_tail_gap" };
+                while (true)
+                {
+                    // Only newly omitted source rows are added. The old marker itself is replaced.
+                    gap["truncatedBytes"] = priorOmitted + (retainedTailStart + tailOffset - prefixEnd);
+                    byte[] marker = Encoding.UTF8.GetBytes(gap.ToString(Newtonsoft.Json.Formatting.None) + "\n");
+                    long allowedTail = maxBytes - headerEnd - marker.Length;
+                    if (allowedTail < 0) return head[..prefixEnd]; // tiny caller budget
+                    if (tail.Length - tailOffset <= allowedTail)
+                    {
+                        // A busy startup may delay session_header beyond the normal prefix. Only
+                        // search rows actually being cut. A receipt already in the tail stays in
+                        // place, with all preceding samples intact. Never renumber writeSeq.
+                        if (checkDelayedHeader)
+                        {
+                            checkDelayedHeader = false;
+                            int room = (int)Math.Min(MaxPerfSessionHeaderBytes - headerEnd, allowedTail);
+                            byte[] delayed = ReadOmittedSessionHeader(
+                                fs, prefixEnd, retainedTailStart + tailOffset, room);
+                            if (delayed != null)
+                            {
+                                Buffer.BlockCopy(delayed, 0, head, headerEnd, delayed.Length);
+                                headerEnd += delayed.Length;
+                                // Exclude the rescued bytes from the new gap without crediting
+                                // the old marker twice. Recompute the tail budget including them.
+                                prefixEnd += delayed.Length;
+                                continue;
+                            }
+                        }
+                        return JoinProfileLog(head, headerEnd, marker, tail, tailOffset);
+                    }
+
+                    // Move forward by at least the overflow, rounding to a full line. Recompute
+                    // the marker if the digit count grew. Every iteration strictly advances.
+                    tailOffset = (int)(tail.Length - allowedTail);
+                    if (tailOffset < tail.Length && tail[tailOffset - 1] != (byte)'\n')
+                    {
+                        int nl = Array.IndexOf(tail, (byte)'\n', tailOffset);
+                        tailOffset = nl < 0 ? tail.Length : nl + 1;
+                    }
+                }
+            }
+            catch
+            {
+                error = "log_unreadable";
+                return null;
+            }
+        }
+
+        // Bounded fallback for delayed receipts. Read the omitted interval from the same file
+        // handle, never beyond the captured extent or one production session. Skip oversized rows
+        // through their newline so a JSON fragment within a large row cannot become a fake header.
+        private static byte[] ReadOmittedSessionHeader(Stream fs, long start, long end, int room)
+        {
+            end = Math.Min(end, LogManager.DefaultMaxPerfSessionFileBytes);
+            if (room <= 0 || start >= end) return null;
+            fs.Seek(start, SeekOrigin.Begin);
+            byte[] chunk = new byte[MaxPerfSessionHeaderBytes];
+            byte[] line = new byte[room];
+            int used = 0;
+            bool skip = false;
+            while (start < end)
+            {
+                int read = fs.Read(chunk, 0, (int)Math.Min(chunk.Length, end - start));
+                if (read == 0) break;
+                start += read;
+                for (int pos = 0; pos < read;)
+                {
+                    int nl = Array.IndexOf(chunk, (byte)'\n', pos, read - pos);
+                    int next = nl < 0 ? read : nl + 1;
+                    int length = next - pos;
+                    if (length > room - used) skip = true;
+                    if (!skip)
+                    {
+                        Buffer.BlockCopy(chunk, pos, line, used, length);
+                        used += length;
+                    }
+                    pos = next;
+                    if (nl < 0) break;
+                    if (!skip && line.AsSpan(0, used).IndexOf("\"session_"u8) >= 0)
+                    {
+                        string name = ReadProfileRecord(line, 0, used - 1, projector: false)?["event"]?.ToString();
+                        if (name == "session_header") return line[..used];
+                        if (name is "session_start" or "session_end") return null;
+                    }
+                    used = 0;
+                    skip = false;
+                }
+            }
+            return null;
+        }
+
+        private static byte[] JoinProfileLog(byte[] head, int headLength, byte[] marker, byte[] tail, int offset)
+        {
+            byte[] result = new byte[headLength + marker.Length + tail.Length - offset];
+            Buffer.BlockCopy(head, 0, result, 0, headLength);
+            Buffer.BlockCopy(marker, 0, result, headLength, marker.Length);
+            Buffer.BlockCopy(tail, offset, result, headLength + marker.Length, tail.Length - offset);
+            return result;
+        }
+
+        // Keep a contiguous startup prefix so interim marks, raw QPC integers and writeSeq remain
+        // unchanged. Real Core logs have marks before session_header (often line 18). Projector
+        // logs interleave timestamped text and probes with profile-anchor and dev-settings.
+        private static int FindProfileHeaderEnd(byte[] head, bool projector)
+        {
+            int end = 0;
+            bool anchor = false, settings = false;
+            int limit = Math.Min(head.Length, MaxPerfSessionHeaderBytes);
+            for (int pos = 0; pos < limit;)
+            {
+                int nl = Array.IndexOf(head, (byte)'\n', pos, limit - pos);
+                if (nl < 0) break;
+                JObject row = ReadProfileRecord(head, pos, nl, projector);
+                if (projector)
+                {
+                    string type = row?["type"]?.ToString();
+                    if (type == "profile-anchor" || type == "dev-settings")
+                    {
+                        end = nl + 1;
+                        anchor |= type == "profile-anchor";
+                        settings |= type == "dev-settings";
+                        if (anchor && settings) break;
+                    }
+                }
+                else
+                {
+                    string name = row?["event"]?.ToString();
+                    if (pos == 0)
+                    {
+                        if (name != "session_start") return 0;
+                        end = nl + 1;
+                    }
+                    else if (name == "session_header")
+                        return nl + 1;
+                    else if (name is "session_start" or "packager_tail_gap" or "session_end")
+                        break;
+                }
+                pos = nl + 1;
+            }
+            return end;
+        }
+
+        private static JObject ReadProfileRecord(byte[] buf, int offset, int end, bool projector)
+        {
+            try
+            {
+                string line = StrictUtf8.GetString(buf, offset, end - offset).TrimStart('\uFEFF').Trim();
+                if (projector)
+                {
+                    int start = line.IndexOf('{');
+                    if (start < 0) return null;
+                    line = line.Substring(start);
+                }
+                return JObject.Parse(line);
+            }
+            catch { return null; }
+        }
+
+        internal static string RedactUserProfilePaths(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            string result = text;
+            string[] replacements =
+            {
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "<LOCALAPPDATA>",
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "<APPDATA>",
+                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "<USERPROFILE>"
+            };
+            for (int i = 0; i < replacements.Length; i += 2)
+            {
+                string raw = replacements[i];
+                string token = replacements[i + 1];
+                if (string.IsNullOrEmpty(raw)) continue;
+                string escaped = raw.Replace("\\", "\\\\");
+                if (!string.Equals(escaped, raw, StringComparison.Ordinal))
+                    result = result.Replace(escaped, token, StringComparison.OrdinalIgnoreCase);
+                result = result.Replace(raw, token, StringComparison.OrdinalIgnoreCase);
+                string slash = raw.Replace('\\', '/');
+                if (!string.Equals(slash, raw, StringComparison.Ordinal))
+                    result = result.Replace(slash, token, StringComparison.OrdinalIgnoreCase);
+            }
+            result = WindowsUserProfileRegex.Replace(result, "<USERPROFILE>");
+            return result;
         }
 
         // WebView 故障元数据 + Crashpad 崩溃报告：有界收集，任何单点失败只记 warning，
@@ -208,9 +603,11 @@ namespace CF7Launcher.Diagnostic
 
         private static void PackMeta(ZipArchive zip, string projectRoot, string slot)
         {
+            string runId = LogManager.ProfileRunId;
             StringBuilder sb = new StringBuilder();
             sb.Append("{\n");
             sb.Append("  \"generatedAt\": \"").Append(DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ssK")).Append("\",\n");
+            sb.Append("  \"runId\": ").Append(string.IsNullOrEmpty(runId) ? "null" : "\"" + EscapeJson(runId) + "\"").Append(",\n");
             sb.Append("  \"slot\": ").Append(slot == null ? "null" : "\"" + EscapeJson(slot) + "\"").Append(",\n");
             sb.Append("  \"projectRoot\": \"").Append(EscapeJson(projectRoot)).Append("\",\n");
             sb.Append("  \"os\": \"").Append(EscapeJson(Environment.OSVersion.ToString())).Append("\",\n");
@@ -239,20 +636,29 @@ namespace CF7Launcher.Diagnostic
             {
                 sb.Append("save/        当前编辑的存档（JSON + 原始 SOL 二进制）\r\n");
             }
-            sb.Append("logs/        launcher.log + launcher.log.1（最近两份运行日志）\r\n");
-            sb.Append("             bootstrap.log / bootstrap.log.old（native 引导器 + Core 早期启动诊断）\r\n");
+            sb.Append("logs/        launcher.log + launcher.log.1（最近两份运行日志，每份有界 4 MiB 尾部）\r\n");
+            sb.Append("             bootstrap.log / bootstrap.log.old（引导器诊断，每份有界 2 MiB 尾部）\r\n");
             sb.Append("             perf-latest.jsonl（启动性能时间线，若存在）\r\n");
+            sb.Append("             perf-sessions/*.jsonl（最近两份会话性能剖面，单份上限 4 MiB，保留启动身份与日志尾部）\r\n");
+            sb.Append("             swf2es-dev/projector-*.log & failure-*.log（开发播放器日志保留启动锚点与尾部，failure 已脱敏用户路径；\r\n");
+            sb.Append("             不包含 saves/、SharedObjects/、other-objects/ 及 webview/ cookies/缓存）\r\n");
             sb.Append("             focus-trace/*（持续焦点诊断、滚动段与录制身份，若启用）\r\n");
             sb.Append("             startup-exit.jsonl（最近启动退出/失败原因码，若存在）\r\n");
             sb.Append("             startup-failure-latest.txt（玩家弹窗中的错误摘要，若存在）\r\n");
             sb.Append("             dumps/*.log（.NET dump 生成诊断日志；.dmp 本体请按需单独发送）\r\n");
             sb.Append("             webview-failures.jsonl[.1]（WebView 进程故障记录有界尾部，若存在）\r\n");
             sb.Append("webview-failures/  Crashpad 崩溃报告收集：reports/ 实际文件 + manifest.json\r\n");
-            sb.Append("             （只收 launcher WebView2 数据目录 Crashpad 根内、白名单扩展名、\r\n");
-            sb.Append("             限量限时限大小；manifest 带 SHA256、来源路径与全部省略原因）\r\n");
+            sb.Append("             （覆盖 Evergreen、Fixed WebView2 fixed-* 与开发播放器 webview/EBWebView/Crashpad 显式例外；\r\n");
+            sb.Append("             白名单扩展名、限量限时限大小、拒绝 reparse point；manifest 带 SHA256 与脱敏省略记录）\r\n");
             sb.Append("config/      config.toml + launcher_user_prefs.json（用户偏好）\r\n");
             sb.Append("runtime/     cf7-runtime-manifest.tsv（构建文件清单与 SHA256，若存在）\r\n");
-            sb.Append("meta.json    系统信息：OS / git HEAD / 时间戳 / 机器名等\r\n");
+            sb.Append("meta.json    系统信息：runId / OS / git HEAD / 时间戳 / 机器名等\r\n");
+            sb.Append("\r\n");
+            sb.Append("隐私分级说明（Contract B 授权支持诊断包）\r\n");
+            sb.Append("----------------------------------------\r\n");
+            sb.Append("本压缩包仅由玩家主动导出，用于开发者排障，可能包含当前存档、配置、机器元信息及\r\n");
+            sb.Append("WebView2 Crashpad 崩溃转储（含 swf2es Crashpad 显式例外）；与默认自动落盘的脱敏遥测\r\n");
+            sb.Append("日志（perf-sessions/*.jsonl）分属不同隐私层级。\r\n");
             sb.Append("\r\n");
             sb.Append("使用\r\n");
             sb.Append("----\r\n");
@@ -265,6 +671,44 @@ namespace CF7Launcher.Diagnostic
         private static void AddFile(ZipArchive zip, string sourcePath, string entryName)
         {
             zip.CreateEntryFromFile(sourcePath, entryName, CompressionLevel.Optimal);
+        }
+
+        private static void AddFileSharedSafe(
+            ZipArchive zip, string sourcePath, string rootFull, string entryName, List<string> warnings)
+        {
+            if (!WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(sourcePath, rootFull))
+            {
+                warnings.Add("skipped unsafe/reparse log: " + entryName);
+                return;
+            }
+            AddFileShared(zip, sourcePath, entryName);
+        }
+
+        private static void AddFileSharedTail(
+            ZipArchive zip, string sourcePath, string rootFull, string entryName, long maxBytes, List<string> warnings)
+        {
+            if (!WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(sourcePath, rootFull))
+            {
+                warnings.Add("skipped unsafe/reparse log: " + entryName);
+                return;
+            }
+            byte[] data = WebViewFailureReportCollector.ReadSharedTail(
+                sourcePath, maxBytes, out bool truncated, out string error);
+            if (data == null)
+            {
+                warnings.Add("log omitted (" + (error ?? "unreadable") + "): " + entryName);
+                return;
+            }
+            AddBytes(zip, entryName, data);
+            if (truncated)
+                warnings.Add(entryName + " tail-truncated to " + maxBytes + " bytes");
+        }
+
+        private static void AddBytes(ZipArchive zip, string entryName, byte[] data)
+        {
+            ZipArchiveEntry entry = zip.CreateEntry(entryName, CompressionLevel.Optimal);
+            using (Stream zs = entry.Open())
+                zs.Write(data, 0, data.Length);
         }
 
         // launcher.log 可能正被 launcher 自身写入，必须以 FileShare.ReadWrite 打开

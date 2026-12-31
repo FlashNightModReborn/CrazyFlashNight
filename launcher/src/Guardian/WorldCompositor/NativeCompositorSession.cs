@@ -14,6 +14,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         private readonly ReadDelegate _read;
         private readonly WorkReadDelegate _readWork;
         private readonly TimingReadDelegate _readTiming;
+        private readonly WorldGapReadDelegate _readWorldGap;
         private readonly SourceReadDelegate _readSource;
         private readonly HudRasterDelegate _hudRaster;
         private readonly HudRasterRectsDelegate _hudRasterRects;
@@ -79,6 +80,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 _stop = Export<StopDelegate>("ProbeStop"); _read = Export<ReadDelegate>("ProbeGetStats");
                 _readWork=TryExport<WorkReadDelegate>("ProbeGetWorkStats");
                 _readTiming=TryExport<TimingReadDelegate>("ProbeGetTimingStats");
+                _readWorldGap=TryExport<WorldGapReadDelegate>("ProbeGetWorldGapStats");
                 _readSource=TryExport<SourceReadDelegate>("ProbeGetSourceCounters");
                 _readPresentationDiag = TryExport<PresentationDiagReadDelegate>("ProbeGetPresentationDiagStats");
                 _hudRaster=TryExport<HudRasterDelegate>("ProbeSetHudRaster");
@@ -261,6 +263,13 @@ namespace CF7Launcher.Guardian.WorldCompositor
             if (_readTiming==null || _session==IntPtr.Zero) return null;
             var value=new TimingStats { Size=(uint)Marshal.SizeOf<TimingStats>() };
             return _readTiming(_session,ref value)==1 ? value : null;
+        }
+        internal bool WorldGapAvailable => _session != IntPtr.Zero && _readWorldGap != null;
+        internal WorldGapStats? ReadWorldGap()
+        {
+            if (_readWorldGap==null || _session==IntPtr.Zero) return null;
+            var value=new WorldGapStats { Size=(uint)Marshal.SizeOf<WorldGapStats>() };
+            return _readWorldGap(_session,ref value)==1 ? value : null;
         }
         internal bool TryAttachDevSource(string id)
         {
@@ -754,6 +763,13 @@ namespace CF7Launcher.Guardian.WorldCompositor
             public double SubmitP95Ms, PresentP95Ms, FreshAgeP95Ms;
         }
         [StructLayout(LayoutKind.Sequential)]
+        internal struct WorldGapStats
+        {
+            public uint Size, Route;
+            public ulong FreshWorldFrames, RepeatPresents, Over67Count, Over100Count, Over250Count;
+            public double Excess67MsTotal, WindowLongestGapMs, SessionLongestGapMs, CurrentNoNewWorldMs;
+        }
+        [StructLayout(LayoutKind.Sequential)]
         internal struct HudRasterStats
         {
             public uint Size,VisibleLayers;
@@ -789,6 +805,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int ReadDelegate(IntPtr handle,ref Stats stats);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int WorkReadDelegate(IntPtr handle,ref WorkStats stats);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int TimingReadDelegate(IntPtr handle,ref TimingStats stats);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int WorldGapReadDelegate(IntPtr handle,ref WorldGapStats stats);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int SourceReadDelegate(IntPtr handle,ref SourceCounters stats);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int SourceAttachDelegate(IntPtr handle,[MarshalAs(UnmanagedType.LPWStr)] string id);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int CaptureSizeDelegate(IntPtr handle,out int width,out int height,out ulong generation);

@@ -1,11 +1,14 @@
 // Development-only timing. Durations are JS wall time through the host call's
 // return. None of these readings is a GPU completion or display timestamp.
 export function devSettings(options) {
+  const phaseProfile = options?.phaseProfile === true;
   return {
-    phaseProfile: options?.phaseProfile === true,
+    phaseProfile,
     visual: options?.visual === true,
     imageDecoding: options?.firstUse === true ? 'first-use' : 'load',
-    drawer: options?.gpuDrawer === true ? 'gpu' : 'auto'
+    drawer: options?.gpuDrawer === true ? 'gpu' : 'auto',
+    deProfile: phaseProfile && options?.deProfile === true,
+    skipUnchanged: options?.skipUnchanged === true
   };
 }
 
@@ -94,4 +97,395 @@ export class PhaseProfile {
     this.dropped = 0;
     return report;
   }
+}
+
+const DECODED_IMAGE_SCOPE = 'observable_buffers_excluding_lazy_lossless';
+
+function emptyDecodeBucket() {
+  return { decodes: 0, totalMs: 0, maxMs: 0, over33: 0, over100: 0, errors: 0 };
+}
+
+function copyRoundedBucket(b) {
+  return {
+    decodes: b.decodes,
+    totalMs: rounded(b.totalMs),
+    maxMs: rounded(b.maxMs),
+    over33: b.over33,
+    over100: b.over100,
+    errors: b.errors
+  };
+}
+
+function recordBucket(b, dt, threw) {
+  b.decodes++;
+  b.totalMs += dt;
+  if (dt > b.maxMs) b.maxMs = dt;
+  if (dt > 33) b.over33++;
+  if (dt > 100) b.over100++;
+  if (threw) b.errors++;
+}
+
+function extractArrayBuffer(value) {
+  if (!value || typeof value !== 'object') return null;
+  const pxDesc = Object.getOwnPropertyDescriptor(value, 'pixels');
+  if (!pxDesc || !('value' in pxDesc)) return null;
+  const px = pxDesc.value;
+  if (!px) return null;
+  if (px instanceof ArrayBuffer) return px;
+  if (ArrayBuffer.isView(px) && px.buffer instanceof ArrayBuffer) return px.buffer;
+  return null;
+}
+
+function findInheritedMethod(owner, name) {
+  let proto = Object.getPrototypeOf(owner);
+  while (proto) {
+    const desc = Object.getOwnPropertyDescriptor(proto, name);
+    if (desc) {
+      return 'value' in desc && typeof desc.value === 'function' ? desc.value : null;
+    }
+    proto = Object.getPrototypeOf(proto);
+  }
+  return null;
+}
+
+// Observe bitmap decode spikes and observable decoded pixel buffers without
+// triggering lazy lossless getters (ch.pixels) or first-use getters (ch.late.pixels/shape),
+// and without replacing Avm1's decodeImage (preserving vm.imagesAtUse === true).
+// Restoration metadata is stored in a WeakMap + WeakRef set so unloaded SWF bitmaps
+// and decoded ArrayBuffers are never strongly retained by telemetry (B-P03).
+export function createBitmapTelemetry(playerRef, vm, now = () => performance.now()) {
+  const scannedLibs = new WeakSet();
+  const hookedLate = new WeakSet();
+  const observedDecodedLate = new WeakSet();
+  const beforeHookLate = new WeakSet();
+  // swf2es 0.1.75 commits made in the caller after decode() returns.
+  // Remember the exact successful result weakly so a later unrelated bypass
+  // cannot be mistaken for this call and unloaded pixel buffers remain collectible.
+  const pendingHookResults = new WeakMap();
+  const knownFormat = new WeakMap();
+  const trackedLibs = new Set(); // WeakRef<library>
+  const restoreMeta = new WeakMap(); // owner -> Map<propName, { prevDesc, wrapped }>
+  const hookedOwnerRefs = new Set(); // WeakRef<owner>
+
+  let disposed = false;
+  let startupDecodedUncovered = false;
+  let lateDecodedObserved = 0;
+  let lateDecodedBeforeHook = 0;
+  let lateDecodedUnwrappedDelta = 0;
+  let win = emptyDecodeBucket();
+  const total = emptyDecodeBucket();
+
+  function wrapOwnMethod(owner, name, buildWrapper) {
+    if (!owner || typeof owner !== 'object') return false;
+    // B-P07: Inspect own descriptor BEFORE reading owner[name] to avoid triggering
+    // getters or constructing an invalid mixed accessor+value descriptor.
+    const prevDesc = Object.getOwnPropertyDescriptor(owner, name);
+    let original;
+    if (prevDesc) {
+      if (!('value' in prevDesc) || typeof prevDesc.value !== 'function') return false;
+      if (!prevDesc.configurable && !prevDesc.writable) return false;
+      original = prevDesc.value;
+    } else {
+      original = findInheritedMethod(owner, name);
+      if (typeof original !== 'function') return false;
+    }
+
+    const wrapped = buildWrapper(original);
+    const nextDesc = prevDesc
+      ? { ...prevDesc, value: wrapped }
+      : { configurable: true, writable: true, enumerable: false, value: wrapped };
+    try {
+      Object.defineProperty(owner, name, nextDesc);
+    } catch {
+      return false;
+    }
+
+    let propMap = restoreMeta.get(owner);
+    if (!propMap) {
+      propMap = new Map();
+      restoreMeta.set(owner, propMap);
+      hookedOwnerRefs.add(new WeakRef(owner));
+    }
+    propMap.set(name, { prevDesc, wrapped });
+    return true;
+  }
+
+  function pruneDeadOwnerRefs() {
+    for (const ref of hookedOwnerRefs) {
+      if (!ref.deref()) hookedOwnerRefs.delete(ref);
+    }
+  }
+
+  function wrapLate(late, format) {
+    if (!late || typeof late !== 'object' || hookedLate.has(late)) return;
+    hookedLate.add(late);
+    if (format != null) knownFormat.set(late, format);
+    if (late.made != null) {
+      startupDecodedUncovered = true;
+      if (!beforeHookLate.has(late)) {
+        beforeHookLate.add(late);
+        lateDecodedBeforeHook++;
+      }
+      if (!observedDecodedLate.has(late)) {
+        observedDecodedLate.add(late);
+        lateDecodedObserved++;
+      }
+      return;
+    }
+    wrapOwnMethod(late, 'decode', original => function timedDecode() {
+      let t0 = 0;
+      let hasClock = true;
+      try { t0 = now(); } catch { hasClock = false; }
+      let threw = false;
+      let decoded;
+      try {
+        decoded = arguments.length === 0
+          ? original.call(this)
+          : Reflect.apply(original, this, arguments);
+        return decoded;
+      } catch (err) {
+        threw = true;
+        throw err;
+      } finally {
+        if (!disposed) {
+          if (hasClock) {
+            try {
+              const dt = Math.max(0, now() - t0);
+              recordBucket(win, dt, threw);
+              recordBucket(total, dt, threw);
+            } catch { /* Telemetry must never affect decode output or error. */ }
+          }
+          try {
+            const target = this && typeof this === 'object' ? this : late;
+            if (target.made == null && !threw && decoded && typeof decoded === 'object') {
+              pendingHookResults.set(target, new WeakRef(decoded));
+            } else if (target.made != null) {
+              if (!observedDecodedLate.has(target)) {
+                observedDecodedLate.add(target);
+                lateDecodedObserved++;
+              }
+            }
+          } catch { /* Telemetry must never affect decode output or error. */ }
+        }
+      }
+    });
+  }
+
+  function inspectLibrary(lib) {
+    if (disposed || !lib || typeof lib !== 'object' || scannedLibs.has(lib)) return;
+    const chars = lib.characters;
+    if (!chars || typeof chars.values !== 'function') return;
+    scannedLibs.add(lib);
+    trackedLibs.add(new WeakRef(lib));
+    for (const ch of chars.values()) {
+      if (!ch || ch.type !== 'bitmap') continue;
+      const fmt = ch.definition?.format;
+      if (ch.late && typeof ch.late === 'object') {
+        wrapLate(ch.late, fmt);
+        continue;
+      }
+      if (ch.definition?.type === 'image') {
+        const desc = Object.getOwnPropertyDescriptor(ch, 'pixels');
+        if (desc && 'value' in desc && extractArrayBuffer(desc.value) != null) {
+          startupDecodedUncovered = true;
+        }
+      }
+    }
+  }
+
+  function inspectClip(clip) {
+    if (!clip || typeof clip !== 'object') return;
+    if (clip.library) inspectLibrary(clip.library);
+    const content = vm?.contents?.get?.(clip);
+    if (content?.library) inspectLibrary(content.library);
+  }
+
+  function discoverNewLibraries() {
+    if (disposed) return;
+    const p = typeof playerRef === 'function' ? playerRef() : playerRef;
+    if (p?.library) inspectLibrary(p.library);
+    if (vm?.main?.library) inspectLibrary(vm.main.library);
+    if (Array.isArray(vm?.clips)) {
+      for (const clip of vm.clips) inspectClip(clip);
+    }
+    if (vm?.levels && typeof vm.levels.values === 'function') {
+      for (const clip of vm.levels.values()) inspectClip(clip);
+    }
+  }
+
+  // Install load hook immediately (before player.start()) when available.
+  // B-P06: Zero-rest fast path on empty movieLoads (99.9% of ticks).
+  if (vm?.loads && typeof vm.loads === 'object') {
+    wrapOwnMethod(vm.loads, 'loadsInitialized', original => function hookedLoadsInitialized() {
+      let movieLoads;
+      let skipScan = disposed;
+      if (!skipScan) {
+        try {
+          movieLoads = this?.movieLoads;
+          if (Array.isArray(movieLoads) && movieLoads.length === 0) {
+            skipScan = true;
+          }
+        } catch {
+          skipScan = true;
+        }
+      }
+      if (skipScan) {
+        return arguments.length === 0
+          ? original.call(this)
+          : Reflect.apply(original, this, arguments);
+      }
+
+      let targets = null;
+      let shouldScan = false;
+      try {
+        if (Array.isArray(movieLoads)) {
+          for (let i = 0; i < movieLoads.length; i++) {
+            const entry = movieLoads[i];
+            if (entry && entry.status !== 'pending') {
+              shouldScan = true;
+              if (entry.target) {
+                if (!targets) targets = [];
+                targets.push(entry.target);
+              }
+            }
+          }
+        } else {
+          shouldScan = true;
+        }
+      } catch { /* Never perturb VM load dispatch. */ }
+
+      const result = arguments.length === 0
+        ? original.call(this)
+        : Reflect.apply(original, this, arguments);
+
+      if (shouldScan && !disposed) {
+        try {
+          if (targets) {
+            for (const target of targets) inspectClip(target);
+          }
+          discoverNewLibraries();
+        } catch { /* Isolate telemetry inspection from VM tick. */ }
+      }
+      return result;
+    });
+  }
+
+  try {
+    discoverNewLibraries();
+  } catch (err) {
+    dispose();
+    throw err;
+  }
+
+  function snapshot(consumeWindow = false) {
+    if (disposed) return null;
+    discoverNewLibraries();
+    pruneDeadOwnerRefs();
+    const seenBuffers = new Set();
+    let libraries = 0;
+    let decodedBitmapCount = 0;
+    let decodedBitmapBytes = 0;
+    let pendingLateCount = 0;
+    let lateDecodedCount = 0;
+
+    for (const ref of trackedLibs) {
+      const lib = ref.deref();
+      if (!lib) {
+        trackedLibs.delete(ref);
+        continue;
+      }
+      libraries++;
+      const chars = lib.characters;
+      if (!chars || typeof chars.values !== 'function') continue;
+      for (const ch of chars.values()) {
+        if (!ch || ch.type !== 'bitmap') continue;
+        // Read own data property only; never invoke lazy lossless getters.
+        const desc = Object.getOwnPropertyDescriptor(ch, 'pixels');
+        if (desc && 'value' in desc) {
+          const ab = extractArrayBuffer(desc.value);
+          if (ab && !seenBuffers.has(ab)) {
+            seenBuffers.add(ab);
+            decodedBitmapCount++;
+            decodedBitmapBytes += ab.byteLength;
+          }
+        }
+        // Read ch.late.made directly; never touch ch.late.pixels or ch.late.shape.
+        const late = ch.late;
+        if (late && typeof late === 'object') {
+          if (!hookedLate.has(late)) {
+            wrapLate(late, ch.definition?.format);
+          }
+          const made = late.made;
+          if (made == null) {
+            pendingLateCount++;
+          } else {
+            lateDecodedCount++;
+            if (!observedDecodedLate.has(late)) {
+              observedDecodedLate.add(late);
+              lateDecodedObserved++;
+              const hooked = pendingHookResults.get(late)?.deref() === made;
+              pendingHookResults.delete(late);
+              if (!beforeHookLate.has(late) && !hooked) {
+                lateDecodedUnwrappedDelta++;
+              }
+            }
+            const ab = extractArrayBuffer(made);
+            if (ab && !seenBuffers.has(ab)) {
+              seenBuffers.add(ab);
+              decodedBitmapCount++;
+              decodedBitmapBytes += ab.byteLength;
+            }
+          }
+        }
+      }
+    }
+
+    const windowSnapshot = copyRoundedBucket(win);
+    if (consumeWindow) win = emptyDecodeBucket();
+
+    return {
+      decodedImageScope: DECODED_IMAGE_SCOPE,
+      startupDecodedUncovered,
+      libraries,
+      decodedBitmapCount,
+      decodedBitmapBytes,
+      pendingLateCount,
+      lateDecodedCount,
+      lateDecodedObserved,
+      lateDecodeHookedCalls: total.decodes,
+      lateDecodedBeforeHook,
+      lateDecodedUnwrappedDelta,
+      window: windowSnapshot,
+      total: copyRoundedBucket(total)
+    };
+  }
+
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    for (const ref of hookedOwnerRefs) {
+      const owner = ref.deref();
+      if (!owner) continue;
+      const propMap = restoreMeta.get(owner);
+      if (!propMap) continue;
+      for (const [name, meta] of propMap) {
+        try {
+          const cur = Object.getOwnPropertyDescriptor(owner, name);
+          if (!cur || !('value' in cur) || cur.value !== meta.wrapped) continue;
+          if (meta.prevDesc) Object.defineProperty(owner, name, meta.prevDesc);
+          else delete owner[name];
+        } catch { /* Ignore frozen or detached targets during teardown. */ }
+      }
+      restoreMeta.delete(owner);
+    }
+    hookedOwnerRefs.clear();
+    trackedLibs.clear();
+  }
+
+  return {
+    get startupDecodedUncovered() { return startupDecodedUncovered; },
+    scan: discoverNewLibraries,
+    snapshot,
+    dispose
+  };
 }

@@ -160,6 +160,22 @@ struct ProbePresentationDiagStats {
 };
 static_assert(sizeof(ProbePresentationDiagStats) == 232, "Presentation diagnostic layout");
 static_assert(sizeof(ProbeTimingStats)==88,"Presentation timing diagnostic layout");
+// Passive active-window world freshness gap diagnostics (additive ABI 13).
+// Read under mutex_ only; never signals worker, acquires presentationMutex_, or triggers GPU work.
+struct ProbeWorldGapStats {
+    uint32_t size;                  // 0:  sizeof == 80
+    uint32_t route;                 // 4:  0 = wgc, 1 = visual_only
+    uint64_t freshWorldFrames;      // 8:  successful presents where sourceSerial != lastPresentedSerial
+    uint64_t repeatPresents;        // 16: successful presents where sourceSerial == lastPresentedSerial
+    uint64_t over67Count;           // 24: new-world intervals > 66.7 ms while active & !held
+    uint64_t over100Count;          // 32: new-world intervals >= 100.0 ms while active & !held
+    uint64_t over250Count;          // 40: new-world intervals >= 250.0 ms while active & !held
+    double   excess67MsTotal;       // 48: sum of max(0.0, gap - 66.7)
+    double   windowLongestGapMs;    // 56: max gap since last poll (including live ongoing gap)
+    double   sessionLongestGapMs;   // 64: cumulative max active gap (persisted before anchor clear)
+    double   currentNoNewWorldMs;   // 72: live elapsed ms since last new-world present while active & !held
+};
+static_assert(sizeof(ProbeWorldGapStats) == 80, "World gap diagnostic layout");
 struct ProbeSceneLightStats {
     uint32_t size,count,width,height;
     uint64_t builds,cacheHits,updates;
@@ -321,6 +337,7 @@ __declspec(dllexport) int __cdecl ProbeGetContentStats(void* handle, ProbeConten
 __declspec(dllexport) int __cdecl ProbeGetStats(void* handle, ProbeStats* stats);
 __declspec(dllexport) int __cdecl ProbeGetWorkStats(void* handle, ProbeWorkStats* stats);
 __declspec(dllexport) int __cdecl ProbeGetTimingStats(void* handle, ProbeTimingStats* stats);
+__declspec(dllexport) int __cdecl ProbeGetWorldGapStats(void* handle, ProbeWorldGapStats* stats);
 __declspec(dllexport) int __cdecl ProbeSetDevTextureId(void* handle, const wchar_t* id);
 __declspec(dllexport) int __cdecl ProbeSetDevRenderHeight(void* handle, int height);
 __declspec(dllexport) int __cdecl ProbeGetDevPresentedSize(void* handle, int* width, int* height, double* frameQpcMs);
