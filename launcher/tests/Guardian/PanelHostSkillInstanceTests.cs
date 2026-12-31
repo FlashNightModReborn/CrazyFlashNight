@@ -232,7 +232,7 @@ namespace CF7Launcher.Tests.Guardian
                 "if (_activePanel == cmd.Name)",
                 StringComparison.Ordinal);
             int panelSwitch = execute.IndexOf(
-                "if (_activePanel != null) DoClose();",
+                "if (_activePanel != null) DoClose(true);",
                 StringComparison.Ordinal);
             Assert.True(authorityGate >= 0);
             Assert.True(deferIntent > authorityGate);
