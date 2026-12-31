@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="游戏/Lady2.0/总技能" itemID="69d8c150-00000509" lastModified="1798649029" lastUniqueIdentifier="183">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="游戏/Lady2.0/总技能" itemID="69d8c150-00000509" lastModified="1798726301" lastUniqueIdentifier="183">
   <timeline>
-    <DOMTimeline name="总技能" currentFrame="357" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-79&lt;/guideline&gt;&lt;guideline direction="h"&gt;0&lt;/guideline&gt;&lt;guideline direction="v"&gt;62&lt;/guideline&gt;&lt;guideline direction="h"&gt;-455&lt;/guideline&gt;&lt;/guidelines&gt;'>
+    <DOMTimeline name="总技能" currentFrame="172" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-79&lt;/guideline&gt;&lt;guideline direction="h"&gt;0&lt;/guideline&gt;&lt;guideline direction="v"&gt;62&lt;/guideline&gt;&lt;guideline direction="h"&gt;-455&lt;/guideline&gt;&lt;/guidelines&gt;'>
       <layers>
         <DOMLayer name="招式名字" color="#9933CC" locked="true" autoNamed="false">
           <frames>
@@ -81,7 +81,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="代码层" color="#9933CC" locked="true" autoNamed="false">
+        <DOMLayer name="代码层" color="#9933CC" locked="true" current="true" isSelected="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="80" keyMode="9728">
               <Actionscript>
@@ -263,8 +263,13 @@ gotoAndPlay(_parent.近战招式);]]></script>
             </DOMFrame>
             <DOMFrame index="80" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.动画完毕();
-]]></script>
+                <script><![CDATA[if (_parent.等级 >= 35) {
+    _parent.锁定方向 = false;
+    _parent.近战招式 = "爆炸狙击";
+    gotoAndPlay("爆炸狙击");
+} else {
+    _parent.动画完毕();
+}]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -344,8 +349,13 @@ gotoAndPlay(_parent.近战招式);]]></script>
             </DOMFrame>
             <DOMFrame index="172" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.动画完毕();
-]]></script>
+                <script><![CDATA[if (_parent.等级 >= 35) {
+	 _parent.锁定方向 = false;
+    _parent.近战招式 = "连喷";
+    gotoAndPlay(_parent.近战招式);
+} else {
+    _parent.动画完毕();
+}]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -858,7 +868,7 @@ gotoAndPlay(_parent.近战招式);]]></script>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="位移层" color="#66FFFF" outline="true" current="true" isSelected="true" useOutlineView="true" autoNamed="false">
+        <DOMLayer name="位移层" color="#66FFFF" outline="true" useOutlineView="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="331" keyMode="9728">
               <elements/>
