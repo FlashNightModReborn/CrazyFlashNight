@@ -711,3 +711,115 @@ test('0.1.75 caller assigns made after decode returns; only that exact result is
   }
   t.dispose();
 });
+
+test('phase probe observes copy before gather and arrived before first-frame callbacks, without preloading', async () => {
+  let time = 100, reads = 0, calls = 0;
+  function asset(id) {
+    const late = {
+      made: null,
+      get pixels() { reads++; throw Error('no read'); },
+      get shape() { reads++; throw Error('no read'); },
+      decode() { calls++; time += id; return { pixels: new Uint8Array(8) }; }
+    };
+    return { type: 'bitmap', id, definition: { type: 'image', format: 'jpeg' }, late };
+  }
+  const root = asset(1), imported = asset(14), dynamic = asset(35);
+  const library = { characters: new Map([[1, root]]) };
+  const loaded = { type: 'swf', library: { characters: new Map([[35, dynamic]]) } };
+  const copy = Promise.resolve({ library: { characters: new Map([[14, imported]]) } });
+  const job = { status: 'pending', url: 'file:///C:/resources/flashswf/arts/new/蓝环章鱼烧.swf?token=private' };
+  class Imports { copy() { return copy; } }
+  class Loads {
+    movieLoads = [];
+    arrived(item, result) {
+      assert.equal(this, vm.loads);
+      assert.equal(item, job);
+      assert.equal(result, loaded);
+      vm.clips.push({ library: result.library });
+      dynamic.late.made = dynamic.late.decode();
+      return 'original arrival';
+    }
+    loadsInitialized() {}
+  }
+  const vm = {
+    url: 'file:///C:/resources/CRAZYFLASHER7MercenaryEmpire.swf?cf7R1PassiveInput=1',
+    clips: [], media: { frames: 0 }, imports: new Imports(), loads: new Loads(),
+    importAssets() { root.late.made = root.late.decode(); }, load() {}
+  };
+  let player = null;
+  const original = dynamic.late.decode;
+  const t = createBitmapTelemetry(() => player, vm, () => time, { phaseProfile: true });
+  // Simulate Player construction after telemetry installation.
+  vm.main = player = { library };
+  vm.importAssets();
+  const pending = vm.imports.copy('file:///C:/resources/flashswf/arts/%E7%81%B0.swf#private');
+  assert.equal(pending, copy);
+  const importedLibrary = (await pending).library;
+  assert.equal(calls, 1);
+  library.characters.set(99, importedLibrary.characters.get(14)); // linked under a different local id
+  imported.late.made = imported.late.decode();
+  vm.media.frames++;
+  t.trace.enter('advance', 0);
+  assert.equal(vm.loads.arrived(job, loaded), 'original arrival');
+  t.trace.leave();
+  vm.loads.loadsInitialized();
+  assert.equal(calls, 3);
+  assert.equal(reads, 0);
+  const bmp = t.snapshot(true);
+  assert.equal(bmp.total.decodes, 3);
+  assert.equal(bmp.lateDecodedObserved, 3);
+  assert.equal(bmp.lateDecodedBeforeHook, 0);
+  assert.equal(bmp.lateDecodedUnwrappedDelta, 0);
+  assert.equal(bmp.libraries, 2);
+  assert.equal(bmp.pendingLateCount, 0);
+  const report = { rows: [[]] };
+  t.trace.attach(report);
+  assert.deepEqual(report.decodeTrace.rows, [
+    [100, 1, 0, null, 'outside', 'main', 'CRAZYFLASHER7MercenaryEmpire.swf', 1, 8, false],
+    [101, 14, 0, null, 'outside', 'import', 'flashswf/arts/灰.swf', 14, 8, false],
+    [115, 35, 1, 0, 'advance', 'arrived', 'flashswf/arts/new/蓝环章鱼烧.swf', 35, 8, false]
+  ]);
+  assert.equal(report.decodeTrace.dropped, 0);
+  assert.equal(Object.values(report.decodeTrace.hooks).every(Boolean), true);
+  t.trace.attach(report);
+  assert.equal(report.decodeTrace.rows.length, 0);
+  t.dispose();
+  assert.equal(dynamic.late.decode, original);
+  assert.equal(Object.hasOwn(vm.loads, 'arrived'), false);
+  assert.equal(Object.hasOwn(vm.imports, 'copy'), false);
+});
+
+test('early decoder trace is opt-in, bounded, redacts non-game URLs and preserves failures', async () => {
+  const error = Error('private');
+  const vm = {
+    imports: { copy() { return Promise.reject(error); } },
+    loads: { arrived(job, result) { return result.library.characters.get(50).late.decode(); } }
+  };
+  const original = vm.loads.arrived;
+  const off = createBitmapTelemetry(null, vm);
+  assert.equal(off.trace, null);
+  assert.equal(vm.loads.arrived, original);
+  off.dispose();
+  const t = createBitmapTelemetry(null, vm, () => 12, { phaseProfile: true });
+  await assert.rejects(vm.imports.copy('private'), e => e === error);
+  const urls = ['file:///C:/Users/private/aa.swf', 'file:///C:/resources/saves/private.swf',
+    'file:///C:/resources/flashswf/arts/%2E%2E/private.swf', 'https://private/a.swf',
+    'file:///C:/resources/flashswf/arts/bad%2Fprivate.swf'];
+  let accesses = 0;
+  for (let i = 0; i < 300; i++) {
+    const late = { decode() { throw error; }, get made() { accesses++; } };
+    const lib = { characters: new Map([[50, { type: 'bitmap', late }]]) };
+    const job = { status: 'pending', url: urls[i % urls.length] };
+    assert.throws(() => vm.loads.arrived(job, { type: 'swf', library: lib }), e => e === error);
+  }
+  const report = { rows: [] };
+  t.trace.attach(report);
+  assert.equal(accesses, 0);
+  assert.equal(report.decodeTrace.rows.length, 256);
+  assert.equal(report.decodeTrace.dropped, 44);
+  assert.equal(report.decodeTrace.rows.every(r => r[6] === null && r[9] === true), true);
+  assert.equal(JSON.stringify(report).includes('private'), false);
+  assert.equal(t.snapshot().total.errors, 300);
+  t.dispose();
+  assert.equal(vm.loads.arrived, original);
+});

@@ -105,12 +105,31 @@ struct ProbeTimingStats {
     double lastPresentQpcMs,intervalP50Ms,intervalP95Ms,intervalP99Ms,intervalMaxMs;
     double submitP95Ms,presentP95Ms,freshAgeP95Ms;
 };
-// Fixed damage/resource/bottom/Buff slots, copied on submission; GPU work stays on Capture's worker.
+// Optional DirectVisual diagnostic. Counts are instances on successful overlay
+// presents, not unique spawns or evidence of physical scanout.
+struct ProbeDirectFxStats {
+    uint32_t size,enabled;
+    uint64_t presents,spriteFrames,sprites,casings,muzzles,impacts,blood,clears;
+    uint64_t proofReads,proofPixels,invalidPremul,proofErrors;
+    uint64_t updates,coalesced;
+    double maxChangeMs; // Changed host snapshot to overlay Present, not world sync.
+};
+static_assert(sizeof(ProbeDirectFxStats)==128,"Direct FX diagnostic layout");
+// Five logical HUD layers, copied on submission. GPU work stays on Capture's worker.
 struct ProbeHudRasterStats {
     uint32_t size, visibleLayers;
     uint64_t accepted, copiedBytes, uploads, uploadedBytes, draws;
 };
 static_assert(sizeof(ProbeHudRasterStats)==48,"HUD raster diagnostic layout");
+// Optional per-plane totals since capture creation. Plane 5 is only the lower
+// strip of logical layer 4. Counts distinguish producer submissions from D3D
+// updates. copiedBytes includes patch copies discarded on a full-frame fallback.
+struct ProbeHudLayerStats {
+    uint32_t size,layer;
+    uint64_t fullAccepted,patchAccepted,clears,patchFallbacks,copiedBytes;
+    uint64_t fullUploads,patchUploads,uploadedBytes,textureCreates;
+};
+static_assert(sizeof(ProbeHudLayerStats)==80,"HUD layer diagnostic layout");
 // Explicit diagnostic extension; disabled in normal gameplay. GPU timestamps
 // split world/effects from HUD upload/draw, excluding Present and WGC capture.
 // CPU allocation/copy spans are recorded separately. Existing ABI 12 is intact.
@@ -222,7 +241,17 @@ __declspec(dllexport) uint32_t __cdecl ProbeGetHudRasterRectLayerMask();
 // 1 = patches accepted, 2 = a new full frame is needed, 0 = invalid or failed.
 __declspec(dllexport) int __cdecl ProbeSetHudRasterRects(void* handle,int layer,const void* pixels,
     int width,int height,int stride,int x,int y,const int* rectangles,int count);
+__declspec(dllexport) int __cdecl ProbeGetDirectFxStats(void* handle,ProbeDirectFxStats* stats);
+// Impact range includes blood. These optional exports leave the original frame ABI intact.
+__declspec(dllexport) int __cdecl ProbeSetDirectFxFrame(void* handle,const float* items,int count,int casings,
+    int impacts,int blood,const float* lights,int lightCount,float maximumResponse,float x,float y,float scale);
 __declspec(dllexport) int __cdecl ProbeGetHudRasterStats(void* handle, ProbeHudRasterStats* stats);
+__declspec(dllexport) int __cdecl ProbeGetHudLayerStats(void* handle,int layer,ProbeHudLayerStats* stats);
+// Two vertically disjoint XYWH regions of the visible main HUD, upper first.
+// Bit 0 replaces the upper strip, bit 1 the lower. Zero return keeps both
+// previous planes intact; the caller can resubmit the complete layer 4.
+__declspec(dllexport) int __cdecl ProbeSetHudRasterBands(void* handle,const void* pixels,
+    int width,int height,int stride,int x,int y,const int* bands,int mask);
 // enabled=1 starts a new measurement epoch; enabled=0 stops new samples while
 // already queued GPU queries may finish. Neither operation resets scene state.
 __declspec(dllexport) int __cdecl ProbeSetHudCostSampling(void* handle,int enabled);

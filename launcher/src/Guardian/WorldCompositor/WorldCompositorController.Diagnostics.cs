@@ -12,6 +12,51 @@ internal sealed partial class WorldCompositorController
 {
     private NativeCompositorSession _lastDiagSession;
     private ulong _lastDiagPresentedCount;
+    private long _hudRasterEpoch;
+
+    // The two legacy raster fields measure producer-side damage text only. The
+    // native counters distinguish CPU copies from actual D3D texture uploads.
+    // Snapshot on the owner thread, never borrow a native handle on the writer.
+    private NativeCompositorSession.HudLayerStats[] CaptureHudPlanes(NativeCompositorSession native)
+    {
+        try
+        {
+            var layers = new NativeCompositorSession.HudLayerStats[6];
+            for (int i = 0; i < layers.Length; i++)
+            {
+                if (native.ReadHudLayer(i) is not { } stats) return null;
+                layers[i] = stats;
+            }
+            return layers;
+        }
+        catch (Exception error) { ReportDiagException("hud_planes", error); return null; }
+    }
+
+    internal static JObject WithHudPlanes(JObject payload, NativeCompositorSession.HudLayerStats[] layers, long epoch)
+    {
+        if (layers == null) return payload;
+        var planes = new JArray();
+        ulong copied = 0, uploaded = 0, uploads = 0;
+        foreach (var p in layers)
+        {
+            copied += p.CopiedBytes;
+            uploaded += p.UploadedBytes;
+            uploads += p.Uploads;
+            planes.Add(new JObject {
+                ["plane"] = p.Layer, ["layer"] = p.Layer == 5 ? 4u : p.Layer,
+                ["full"] = p.FullAccepted, ["partial"] = p.PatchAccepted, ["clears"] = p.Clears,
+                ["fallbacks"] = p.PatchFallbacks, ["copiedBytes"] = p.CopiedBytes,
+                ["fullUploads"] = p.FullUploads, ["patchUploads"] = p.PatchUploads,
+                ["uploadedBytes"] = p.UploadedBytes, ["textureCreates"] = p.TextureCreates
+            });
+        }
+        payload["hudRaster"] = new JObject {
+            ["epoch"] = epoch, ["copiedBytes"] = copied, ["uploadedBytes"] = uploaded,
+            ["uploads"] = uploads, ["planes"] = planes
+        };
+        return payload;
+    }
+
     private (int Gen, bool Sprites, bool Lights, bool Suppressed)? _lastCombatFxAuditState;
     private string _lastDiagErrorType;
 
@@ -87,6 +132,17 @@ internal sealed partial class WorldCompositorController
         }
     }
 
+    private void LogDirectFx()
+    {
+        try
+        {
+            if (_native?.ReadDirectFx() is not { } d) return;
+            LogManager.Log(FormattableString.Invariant(
+                $"event=direct_fx_draw enabled={d.Enabled != 0} presents={d.Presents} spriteFrames={d.SpriteFrames} sprites={d.Sprites} casings={d.Casings} muzzles={d.Muzzles} impacts={d.Impacts} blood={d.Blood} clears={d.Clears} proofReads={d.ProofReads} proofPixels={d.ProofPixels} invalidPremul={d.InvalidPremul} proofErrors={d.ProofErrors} updates={d.Updates} coalesced={d.Coalesced} maxChangeMs={d.MaxChangeMs:F2}"));
+        }
+        catch (Exception ex) { LogManager.Log("event=direct_fx_diag_error error="+ex.GetType().Name); }
+    }
+
     private void EmitCompositorDiagnostics(NativeCompositorSession.Stats stats, bool ready, bool advancing)
     {
         try
@@ -97,6 +153,7 @@ internal sealed partial class WorldCompositorController
             if (!ReferenceEquals(native, _lastDiagSession))
             {
                 _lastDiagSession = native;
+                ++_hudRasterEpoch;
                 _lastDiagPresentedCount = 0;
                 _lastDiagErrorType = null;
             }
@@ -105,6 +162,8 @@ internal sealed partial class WorldCompositorController
             long scene = _frame?.Scene ?? 0L;
             int outputWidth = _surface != null && !_surface.IsDisposed ? _surface.ClientSize.Width : 0;
             int outputHeight = _surface != null && !_surface.IsDisposed ? _surface.ClientSize.Height : 0;
+            var planes = CaptureHudPlanes(native);
+            long epoch = _hudRasterEpoch;
             ulong rasterUploads = DamagePresentation.Uploads;
             ulong rasterUploadedBytes = DamagePresentation.UploadedBytes;
             bool hudCostEffective = _hudCostProfiling;
@@ -145,7 +204,10 @@ internal sealed partial class WorldCompositorController
                 () => native.ReadPostprocess(),
                 () => native.ReadCasStage(),
                 (eventName, tier, qpcTicks, tid, payloadBuilder, highPriority) =>
-                    LogManager.EnqueuePerfEvent(eventName, tier, qpcTicks, tid, payloadBuilder, highPriority),
+                    LogManager.EnqueuePerfEvent(eventName, tier, qpcTicks, tid,
+                        planes != null && eventName == "compositor_timing"
+                            ? () => WithHudPlanes(payloadBuilder(), planes, epoch)
+                            : payloadBuilder, highPriority),
                 (intervalMaxMs, submitP95Ms, presentP95Ms, longestNoNewWorldMs, sceneInt, route, presentedSerialChanged, eligible) =>
                     FlightRecorderRing.Default.RecordCompositorSample(
                         intervalMaxMs, submitP95Ms, presentP95Ms, longestNoNewWorldMs,

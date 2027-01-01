@@ -518,7 +518,10 @@ FVertex FVS(uint id:SV_VertexID) {
     float2 world=a.xy+float2(local.x*cs-local.y*sn,local.x*sn+local.y*cs);
     float2 stage=(fCamera.xy+world*fCamera.z)/float2(1024.0,576.0);
     FVertex v;v.pos=float4(stage.x*2.0-1.0,1.0-stage.y*2.0,0.5,1.0);
+    // The transparent DirectVisual surface cannot sample the WebView world.
+    // fRange.y is zero on the captured-world path, preserving its lighting.
     v.uv=lerp(d.xy,d.zw,q);v.look=float3(a.w,b.z,b.w);
+    if(fRange.y>0.5) { v.look.z=0;v.cam=0;return v; }
     v.cam=(pointControl.x>=0.5 && sceneControl.x>=0.5 && b.w>0.5)?ResolvePointCamera():pointCamera.xyz;return v;
 }
 float4 FPS(FVertex v):SV_TARGET {

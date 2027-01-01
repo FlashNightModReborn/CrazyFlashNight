@@ -1306,6 +1306,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
                     _lastLogMs=NowMs();
                     LogHudCosts(stats);
                     LogUnitMaskDiagnostics();
+                    LogDirectFx();
                     var bulletSync=_native.ReadBulletSync();
                     if(bulletSync.SubmittedVersion!=0) {
                         double bulletAge=bulletSync.PresentedVersion==0 ? -1
@@ -2429,6 +2430,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 _transitionGradeScene=0; _transitionPresentedScene=0; _transitionGradeSubmittedAt=0;
                 _transitionPaintRequest=null; _transitionRequestedScene=0;
                 _surface?.Hide();
+                LogDirectFx();
                 try { lock (_weatherCameraLock) { _native?.Dispose(); _native=null; } }
                 finally {
                     _native=null;

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { installDetail } from './detail.mjs';
-import { devSettings, PhaseProfile } from './profiling.mjs';
+import { devSettings, PhaseProfile, createBitmapTelemetry } from './profiling.mjs';
 
 const src = readFileSync(new URL('./player.mjs', import.meta.url), 'utf8');
 function section(start, end) {
@@ -102,4 +102,32 @@ test('visual forced refresh at 250 ms survives even with profiling off', () => {
   c.advance('raf');
   assert.equal(c.draws, 2);
   assert.deepEqual(messages.map(m => m.type), ['dev-visual-frame','dev-visual-frame']);
+});
+
+test('first-use rows join the real advance/draw/flush phase row including standalone paints', () => {
+  const { c, messages, jump } = fixture({ phaseProfile: true });
+  const vm = { media: { frames: 40 } };
+  const characters = new Map([1, 2, 3, 4].map(id => [id, {
+    type: 'bitmap', id, late: { decode() { jump(id); return { pixels: new Uint8Array(8) }; } }
+  }]));
+  const t = createBitmapTelemetry({ library: { characters } }, vm, c.performance.now, c.settings);
+  c.settings.decodeTrace = t.trace;
+  function use(i) {
+    const late = characters.get(i).late;
+    late.made = late.decode();
+  }
+  c.player.advance = () => { vm.media.frames++; c.player.changes++; use(2); return 1; };
+  c.view.render = () => use(c.draws === 0 ? 1 : 3);
+  c.view.gl.flush = () => { if (c.draws === 1) use(4); };
+  c.draw();
+  c.advance('raf');
+  c.reportProfile(t.snapshot(true));
+  const { rows, fields, decodeTrace, bitmaps } = messages[0];
+  assert.equal(bitmaps.total.decodes, 4);
+  assert.equal(rows.length, 2);
+  assert.deepEqual(decodeTrace.rows.map(r => r.slice(1, 5)), [
+    [1, 40, 0, 'draw'], [2, 41, 1, 'advance'], [3, 41, 1, 'draw'], [4, 41, 1, 'flush']
+  ]);
+  for (const [, ms, , i, stage] of decodeTrace.rows) assert.equal(rows[i][fields.indexOf(stage)], ms);
+  t.dispose();
 });

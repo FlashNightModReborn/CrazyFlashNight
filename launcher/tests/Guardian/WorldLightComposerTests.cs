@@ -33,6 +33,28 @@ namespace CF7Launcher.Tests.Guardian
         }
 
         [Fact]
+        public void DirectSpriteRangesSurviveCompositionAndClearTogether()
+        {
+            var composer = new WorldLightComposer(.78f);
+            var fx = Fx(0);
+            fx.BloodCount = 1;
+            composer.SetCombatFx(fx);
+            fx.BloodCount = 0;
+            var draw = composer.Compose(0, 0, 1);
+            Assert.Equal(1, draw.BloodCount);
+            Assert.Equal(0, draw.ImpactCount - draw.BloodCount);
+            Assert.Equal(1, draw.Count - draw.CasingCount - draw.ImpactCount);
+            fx.BloodCount = 2;
+            Assert.Throws<ArgumentException>(() => composer.SetCombatFx(fx));
+            fx.BloodCount = -1;
+            Assert.Throws<ArgumentException>(() => composer.SetCombatFx(fx));
+            composer.ClearCombatFx();
+            draw = composer.Compose(0, 0, 1);
+            Assert.Equal(0, draw.BloodCount);
+            Assert.Equal(0, draw.Count);
+        }
+
+        [Fact]
         public void SettersSnapshotBorrowedEngineBuffersBeforeTheProducerReusesThem()
         {
             var fx = Fx(1, Radial(1, 70, x:100));

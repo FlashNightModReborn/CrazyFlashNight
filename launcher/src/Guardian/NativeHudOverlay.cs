@@ -6,6 +6,7 @@ using System.Linq;
 using System.Windows.Forms;
 using CF7Launcher.Guardian.Hud;
 using CF7Launcher.Diagnostic;
+using CF7Launcher.Guardian.WorldCompositor;
 
 namespace CF7Launcher.Guardian
 {
@@ -29,7 +30,7 @@ namespace CF7Launcher.Guardian
 
         protected override bool CanShowOverlayNow
         {
-            get { return _sharedPresentation == null && (base.CanShowOverlayNow || IsOwnerSessionForeground()); }
+            get { return !PresentationRetired && _sharedPresentation == null && (base.CanShowOverlayNow || IsOwnerSessionForeground()); }
         }
 
         /// <summary>
@@ -139,6 +140,10 @@ namespace CF7Launcher.Guardian
         private int _padding = 6;
         private bool _suspendedForPanel;
         private bool _ready;
+        private bool _hudRetired;
+        // Only committed shutdown is terminal. A cancelled exit must leave the HUD live.
+        private bool PresentationRetired => _hudRetired || GuardianLifecycle.IsShuttingDown;
+        private bool CanRenderHud => _ready && !PresentationRetired && !FrontDoorVisible && !_suspendedForPanel;
         private readonly bool _presentationEnabled;
         private readonly bool _requireVisibleGamePanel;
         private bool FrontDoorVisible => _requireVisibleGamePanel && !_anchor.Visible;
@@ -174,7 +179,7 @@ namespace CF7Launcher.Guardian
         /// <summary>由 Program.cs 在所有 widget 注册完毕后调用。</summary>
         public void SetReady()
         {
-            if (!_presentationEnabled) return;
+            if (!_presentationEnabled || PresentationRetired) return;
             _ready = true;
             RecomputeBounds();
         }
@@ -210,6 +215,7 @@ namespace CF7Launcher.Guardian
         /// <summary>Panel 关闭后调用：重新评估 widget union 决定可见性。</summary>
         public void Resume()
         {
+            if (PresentationRetired) return;
             _pointerBoundary = unchecked((uint)Environment.TickCount);
             _suspendedForPanel = false;
             // 挂起期间 widget 未 tick：把这段时长老化给瞬时行，避免旧提示在面板关闭后复活
@@ -299,7 +305,7 @@ namespace CF7Launcher.Guardian
 
         private void AddWidgetInternal(INativeHudWidget widget, bool beforeNotch, bool tooltipBand = false)
         {
-            if (widget == null) return;
+            if (widget == null || _hudRetired) return;
             lock (_widgetsLock)
             {
                 if (tooltipBand)
@@ -364,7 +370,7 @@ namespace CF7Launcher.Guardian
 
         public void RemoveWidget(INativeHudWidget widget)
         {
-            if (widget == null) return;
+            if (widget == null || _hudRetired) return;
             lock (_widgetsLock)
             {
                 if (_widgets.Remove(widget))
@@ -413,14 +419,19 @@ namespace CF7Launcher.Guardian
                     }
                 }
             }
-            widget.BoundsOrVisibilityChanged -= OnWidgetBoundsChanged;
-            widget.RepaintRequested -= OnWidgetRepaintRequested;
-            widget.AnimationStateChanged -= OnWidgetAnimationStateChanged;
+            UnsubscribeWidget(widget);
             if (widget is RightContextWidget)
                 ((RightContextWidget)widget).ApplySlotOwner(RightContextSlotOwner.Hidden);
             if (widget is SafeExitPanelWidget)
                 ((SafeExitPanelWidget)widget).ApplySlotOwner(RightContextSlotOwner.Hidden);
             RecomputeBounds();
+        }
+
+        private void UnsubscribeWidget(INativeHudWidget widget)
+        {
+            widget.BoundsOrVisibilityChanged -= OnWidgetBoundsChanged;
+            widget.RepaintRequested -= OnWidgetRepaintRequested;
+            widget.AnimationStateChanged -= OnWidgetAnimationStateChanged;
         }
 
         private void OnWidgetBoundsChanged(object sender, EventArgs e)
@@ -554,6 +565,7 @@ namespace CF7Launcher.Guardian
 
         private void RecomputeBounds()
         {
+            if (PresentationRetired) return;
             InvalidateWholeBitmap();
             ReconcileRightContextSlotOwner();
             if (FocusTrace.Enabled)
@@ -690,7 +702,7 @@ namespace CF7Launcher.Guardian
 
         private void RenderToBitmapAndCommit()
         {
-            if (!_ready || FrontDoorVisible || _suspendedForPanel) return;
+            if (!CanRenderHud) return;
             if (_composedBitmap == null) return;
             var observer = RenderTimingObserver;
             var renderStart = observer == null ? 0 : System.Diagnostics.Stopwatch.GetTimestamp();
@@ -699,6 +711,11 @@ namespace CF7Launcher.Guardian
             lock (_widgetsLock) { snapshot = _widgets.ToArray(); }
 
             int painted = 0, visible = 0;
+            // Retain the existing single painter, hit test and widget order. Only the
+            // transport is split. Include unchanged widgets, not just this tick's damage.
+            bool planBands = _sharedPresentation?.SupportsBands == true && snapshot.Length is >= 2 and <= 32;
+            Span<Rectangle> ink = planBands ? stackalloc Rectangle[snapshot.Length] : default;
+            int inkCount = 0;
             using var dirty = TakeDirtyRegion(out var uploadDamage,out var clearBounds);
             if (FocusTrace.Enabled) _focusPaintGeneration++;
             using (Graphics g = Graphics.FromImage(_composedBitmap))
@@ -721,6 +738,12 @@ namespace CF7Launcher.Guardian
                     INativeHudWidget w = snapshot[i];
                     if (!w.Visible) continue;
                     visible++;
+                    if (planBands)
+                    {
+                        Rectangle bounds = LocalPaintBounds(w);
+                        if (bounds.Width <= 0 || bounds.Height <= 0) planBands = false;
+                        else ink[inkCount++] = bounds;
+                    }
                     if (dirty != null)
                     {
                         if (w is Hud.PlayerInfo.PlayerHudBottomWidget deck && !TouchesDeckInk(dirty,deck)) continue;
@@ -752,7 +775,8 @@ namespace CF7Launcher.Guardian
             }
             // 焦点观察只读取原有提交的结果，不切换 DC/提交实现。
             var commitStart = observer == null ? 0 : System.Diagnostics.Stopwatch.GetTimestamp();
-            if (!TryCommitSharedBitmap(uploadDamage)) CommitBitmap(_composedBitmap, _hudOrigin.X, _hudOrigin.Y, 255);
+            HudRasterBands? bands = planBands ? HudRasterBands.Plan(ink[..inkCount]) : null;
+            if (!TryCommitSharedBitmap(uploadDamage,bands)) CommitBitmap(_composedBitmap, _hudOrigin.X, _hudOrigin.Y, 255);
             if (observer != null)
             {
                 try { observer(System.Diagnostics.Stopwatch.GetElapsedTime(renderStart, commitStart).TotalMilliseconds,
@@ -886,7 +910,7 @@ namespace CF7Launcher.Guardian
 
         private void RequestRenderFromUi(string source, INativeHudWidget widget, HudRepaintRegions damage)
         {
-            if (!_ready || FrontDoorVisible || _suspendedForPanel) return;
+            if (!CanRenderHud) return;
             if (_composedBitmap == null) return;
             InvalidateWidget(widget, damage);
             if (!string.IsNullOrEmpty(source))
@@ -933,7 +957,7 @@ namespace CF7Launcher.Guardian
             if (!_authorityPending) return;
             _authorityPending = false;
             DispatchObserver?.Invoke("posted-wake", 0);
-            if (!_renderPending || !_ready || FrontDoorVisible || _suspendedForPanel || _composedBitmap == null || IsDisposed) return;
+            if (!_renderPending || !CanRenderHud || _composedBitmap == null || IsDisposed) return;
             _renderPending = false;
             DispatchObserver?.Invoke("posted-start", 0);
             RenderToBitmapAndCommit();
@@ -945,7 +969,7 @@ namespace CF7Launcher.Guardian
             if (_renderCoalesceTimer != null)
                 _renderCoalesceTimer.Stop();
             if (!_renderPending || _authorityPending) return;
-            if (!_ready || FrontDoorVisible || _suspendedForPanel || _composedBitmap == null)
+            if (!CanRenderHud || _composedBitmap == null)
             {
                 _renderPending = false;
                 return;
@@ -983,7 +1007,7 @@ namespace CF7Launcher.Guardian
 
         private void MaybeStartTick()
         {
-            if (!_ready || FrontDoorVisible || _suspendedForPanel) return;
+            if (!CanRenderHud) return;
             if (_animTick == null) return;
 
             INativeHudWidget[] snapshot;
@@ -1005,6 +1029,7 @@ namespace CF7Launcher.Guardian
         private int _lastTickMs;
         private void OnAnimTick(object sender, EventArgs e)
         {
+            if (!CanRenderHud) return;
             PerfTrace.Counter("nativeHud.animTick");
             int now = Environment.TickCount;
             int delta = ComputeAnimationDeltaForTest(_lastTickMs, now);
@@ -1777,9 +1802,21 @@ namespace CF7Launcher.Guardian
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing && _requireVisibleGamePanel) _anchor.VisibleChanged -= OnGamePanelVisibilityChanged;
-            if (disposing)
+            if (disposing && !_hudRetired)
             {
+                // StageMotion and Dialogue can raise bounds changes from Dispose.
+                // Retire first, before callbacks or any GDI resources are released.
+                _hudRetired = true;
+                _ready = _renderPending = _authorityPending = _authorityPosted = false;
+                if (_requireVisibleGamePanel) _anchor.VisibleChanged -= OnGamePanelVisibilityChanged;
+                INativeHudWidget[] widgetSnapshot;
+                lock (_widgetsLock)
+                {
+                    widgetSnapshot = _widgets.ToArray();
+                    _widgets.Clear();
+                    _tooltipBandWidgets.Clear();
+                }
+                foreach (var widget in widgetSnapshot) UnsubscribeWidget(widget);
                 CancelPointerGesture("hud_disposed");
                 DisposeSharedPresentation();
                 DisposeFocusInputProbe();
@@ -1791,8 +1828,6 @@ namespace CF7Launcher.Guardian
                 if (composed != null) composed.Dispose();
                 // widget 持有的实例 GDI handle（如 RightContextWidget._fontX / ComboWidget._scaledX）
                 // 走 IDisposable 主动释放；不依赖 finalizer 延迟回收。
-                INativeHudWidget[] widgetSnapshot;
-                lock (_widgetsLock) { widgetSnapshot = _widgets.ToArray(); }
                 for (int i = 0; i < widgetSnapshot.Length; i++)
                 {
                     IDisposable d = widgetSnapshot[i] as IDisposable;

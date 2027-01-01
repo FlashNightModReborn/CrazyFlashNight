@@ -25,7 +25,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         private readonly int _sceneReserve;
         private readonly HashSet<Identity> _previous = new();
         private readonly float _maximumResponse;
-        private int _fxCount, _casings, _impacts, _fxLightCount, _residentCount, _fxCandidateCount, _rayCount;
+        private int _fxCount, _casings, _impacts, _blood, _fxLightCount, _residentCount, _fxCandidateCount, _rayCount;
 
         private readonly record struct Identity(byte Source, long Key);
         private readonly record struct Point(double X, double Y);
@@ -65,6 +65,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
             if (frame == null) { ClearCombatFx(); return; }
             if (frame.Count < 0 || frame.Count > SpriteLimit || frame.Data.Length < frame.Count * 16
                 || frame.CasingCount < 0 || frame.ImpactCount < 0 || frame.CasingCount > frame.Count
+                || frame.BloodCount < 0 || frame.BloodCount > frame.ImpactCount
                 || frame.ImpactCount > frame.Count || frame.CasingCount + frame.ImpactCount > frame.Count
                 || frame.LightCount < 0 || frame.LightCount > Limit
                 || frame.Lights.Length < frame.LightCount * Stride || frame.LightIds.Length < frame.LightCount
@@ -76,7 +77,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
             Array.Copy(frame.Data, _draw.Data, frame.Count * 16);
             Array.Copy(frame.Lights, _fxLights, frame.LightCount * Stride);
             Array.Copy(frame.LightIds, _fxIds, frame.LightCount);
-            _fxCount = frame.Count; _casings = frame.CasingCount; _impacts = frame.ImpactCount;
+            _fxCount = frame.Count; _casings = frame.CasingCount; _impacts = frame.ImpactCount; _blood = frame.BloodCount;
             _fxLightCount = frame.LightCount; _residentCount = frame.ResidentLightCount;
             _fxCandidateCount = frame.CandidateLightCount;
             if (_fxCandidateCount > 0) Array.Copy(frame.CandidateLights, _fxCandidates, _fxCandidateCount);
@@ -110,8 +111,8 @@ namespace CF7Launcher.Guardian.WorldCompositor
 
         internal void ClearCombatFx()
         {
-            _fxCount = _casings = _impacts = _fxLightCount = _residentCount = _fxCandidateCount = 0;
-            _draw.Count = _draw.CasingCount = _draw.ImpactCount = 0;
+            _fxCount = _casings = _impacts = _blood = _fxLightCount = _residentCount = _fxCandidateCount = 0;
+            _draw.Count = _draw.CasingCount = _draw.ImpactCount = _draw.BloodCount = 0;
             _previous.RemoveWhere(key => key.Source < 2);
         }
 
@@ -142,7 +143,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 || Math.Abs(cameraX) > 1000000 || Math.Abs(cameraY) > 1000000
                 || Math.Abs(scale) < .0001f || Math.Abs(scale) > 20)
                 throw new ArgumentOutOfRangeException(nameof(scale), "Invalid world-light camera");
-            _draw.Count = _fxCount; _draw.CasingCount = _casings; _draw.ImpactCount = _impacts;
+            _draw.Count = _fxCount; _draw.CasingCount = _casings; _draw.ImpactCount = _impacts; _draw.BloodCount = _blood;
             _draw.MaximumLightResponse = _maximumResponse;
             _seen.Clear();
             int count = 0;

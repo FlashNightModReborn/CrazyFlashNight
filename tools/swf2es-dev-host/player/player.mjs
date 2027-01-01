@@ -48,6 +48,7 @@ function reportProfile(bitmapSnapshot = null) {
     if (report) {
       settings.detail?.attach(report);
       if (bitmapSnapshot) report.bitmaps = bitmapSnapshot;
+      settings.decodeTrace?.attach(report);
       post(report);
     }
   } catch {
@@ -133,6 +134,8 @@ function draw(source = 'paint', advanced = 0, now = performance.now(), sample = 
   }
   const drawStart = profile ? performance.now() : 0;
   const query = gpuClock?.begin();
+  const trace = profile && settings.decodeTrace;
+  trace?.enter('draw', profile.rows.length);
   try {
     view.render(player.stage);
     if (fx) {
@@ -143,10 +146,15 @@ function draw(source = 'paint', advanced = 0, now = performance.now(), sample = 
         fx = null;
       }
     }
-  } finally { if (query) gpuClock.finish(query); }
+  } finally {
+    trace?.leave();
+    if (query) gpuClock.finish(query);
+  }
   if (marker) marker();
   const flushStart = profile ? performance.now() : 0;
-  view.gl.flush();
+  trace?.enter('flush', profile.rows.length);
+  try { view.gl.flush(); }
+  finally { trace?.leave(); }
   const flushEnd = profile ? performance.now() : 0;
   if (view.gl.isContextLost()) return false;
   if (settings.visual) {
@@ -173,7 +181,10 @@ function advance(source, force = false) {
   if (dt <= 0) return;
   const sample = profile ? { at: now, source, gap: dt } : null;
   try {
-    if (sample) settings.detail?.begin();
+    if (sample) {
+      settings.detail?.begin();
+      settings.decodeTrace?.enter('advance', profile.rows.length);
+    }
     const begin = sample ? performance.now() : 0;
     fx?.beginAdvance();
     const advanced = player.advance(dt, busy);
@@ -181,6 +192,7 @@ function advance(source, force = false) {
     if (sample) {
       sample.advance = performance.now() - begin;
       sample.steps = advanced;
+      settings.decodeTrace?.leave();
       settings.detail?.drawing();
     }
     steps += advanced;
@@ -190,6 +202,7 @@ function advance(source, force = false) {
   } finally {
     busy = performance.now() - now;
     if (sample) {
+      settings.decodeTrace?.leave();
       sample.busy = busy;
       settings.detail?.finish(profile.rows.length);
       profile.record(sample);
@@ -303,7 +316,8 @@ async function start() {
   post({ type: 'dev-settings', ...settings,
     imagesAtUse: vm.imagesAtUse, autoDrawerReady: view.drawerCounts != null });
   try {
-    bitmapTelemetry = createBitmapTelemetry(() => player, vm);
+    bitmapTelemetry = createBitmapTelemetry(() => player, vm, undefined, settings);
+    settings.decodeTrace = bitmapTelemetry.trace;
     signal.addEventListener('abort', () => {
       try { bitmapTelemetry?.dispose(); } catch { }
     }, { once: true });

@@ -11,6 +11,16 @@ namespace CF7Launcher.Tests.Guardian;
 public sealed class CompositorDiagnosticsTests
 {
     [Fact]
+    public void OptionalDirectFxStatsHaveIndependentLayout()
+    {
+        Assert.Equal(128, Marshal.SizeOf<NativeCompositorSession.DirectFxStats>());
+        Assert.Equal(120, Marshal.OffsetOf<NativeCompositorSession.DirectFxStats>("MaxChangeMs").ToInt32());
+        Assert.Equal(8, Marshal.OffsetOf<NativeCompositorSession.DirectFxStats>("Presents").ToInt32());
+        Assert.Equal(72, Marshal.OffsetOf<NativeCompositorSession.DirectFxStats>("ProofReads").ToInt32());
+        Assert.Equal(96, Marshal.OffsetOf<NativeCompositorSession.DirectFxStats>("ProofErrors").ToInt32());
+    }
+
+    [Fact]
     public void NativeAbi13_StructLayoutsMatchFrozenSpec()
     {
         Assert.Equal(88, Marshal.SizeOf<NativeCompositorSession.TimingStats>());

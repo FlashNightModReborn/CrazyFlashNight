@@ -42,6 +42,19 @@ using namespace winrt::Windows::Graphics::DirectX;
 using namespace winrt::Windows::Graphics::DirectX::Direct3D11;
 
 namespace {
+struct DirectFxOptions { bool draw, proof; };
+
+// DirectVisual owns the sprite plane in production. Keep pixel readback opt-in
+// even when only the proof switch is left over from a diagnostic run.
+constexpr DirectFxOptions ResolveDirectFxOptions(bool directVisual, wchar_t draw, wchar_t proof) noexcept {
+    return {directVisual && draw != L'0', directVisual && draw == L'1' && proof == L'1'};
+}
+static_assert(ResolveDirectFxOptions(true, 0, 0).draw && !ResolveDirectFxOptions(true, 0, 0).proof);
+static_assert(!ResolveDirectFxOptions(true, 0, L'1').proof);
+static_assert(!ResolveDirectFxOptions(true, L'0', L'1').draw && !ResolveDirectFxOptions(true, L'0', L'1').proof);
+static_assert(ResolveDirectFxOptions(true, L'1', L'1').proof);
+static_assert(!ResolveDirectFxOptions(false, L'1', L'1').draw && !ResolveDirectFxOptions(false, L'1', L'1').proof);
+
 double QpcMs() {
     LARGE_INTEGER now, frequency;
     QueryPerformanceCounter(&now); QueryPerformanceFrequency(&frequency);
@@ -278,7 +291,7 @@ private:
     float region[4]{};
 };
 struct CombatFxState {
-    int count=0,casings=0,lightCount=0;float maximumLightResponse=0;
+    int count=0,casings=0,impacts=0,blood=0,lightCount=0;float maximumLightResponse=0;
     float cameraX=0,cameraY=0,cameraScale=1;float params[CombatFxCap*16]{},lights[PointLightCap*16]{};
 };
 
@@ -298,9 +311,15 @@ struct HudRasterFrame {
     int width=0,height=0,x=0,y=0;
     uint64_t version=0,baseVersion=0;
 };
-// Fixed slots: damage, resources, bottom, buffs. Keep raster/cache ownership split;
-// only the final backbuffer is shared. No additional HWND or readback is created.
+// The public raster ABI addresses damage, resources, bottom, buffs and main.
+// Only the paired main-HUD submission can publish its lower strip on plane 5.
 constexpr size_t HudRasterLayerCount=5;
+constexpr size_t HudLowerPlane=HudRasterLayerCount;
+constexpr size_t HudPlaneCount=HudRasterLayerCount+1;
+constexpr uint32_t HudPatchMask=(1u<<1)|(1u<<3)|(1u<<4);
+struct HudUploadCounts {
+    uint64_t full,patch,bytes,creates;
+};
 // Capture::mutex_ protects this cache. A buffer can be borrowed only when the
 // cache is its sole owner: published frames and worker snapshots stay immutable.
 // Busy/oversized submissions allocate normally; the cache never waits or drops.
@@ -326,7 +345,7 @@ public:
     }
     size_t Bytes() const {return retained_;}
 private:
-    std::array<std::array<std::shared_ptr<std::vector<uint8_t>>,3>,HudRasterLayerCount> layers_{};
+    std::array<std::array<std::shared_ptr<std::vector<uint8_t>>,3>,HudPlaneCount> layers_{};
     size_t retained_=0;
 };
 std::optional<WorldUiClipPolicy> WorldUiPolicyForHudLayer(size_t layer) noexcept {
@@ -342,12 +361,13 @@ class HudRasterGpu {
     FocusFillGpu focusGpu_;
 public:
     void Draw(ID3D11Device* device,ID3D11DeviceContext* context,
-        const std::array<HudRasterFrame,HudRasterLayerCount>& frames,const PresentGeometryContext& presentGeo,
-        ProbeHudRasterStats& stats,FocusCounts& focusStats,
+        const std::array<HudRasterFrame,HudPlaneCount>& frames,const PresentGeometryContext& presentGeo,
+        ProbeHudRasterStats& stats,std::array<HudUploadCounts,HudPlaneCount>& uploads,FocusCounts& focusStats,
         ID3D11RasterizerState* raster,ID3D11RasterizerState* shakeScissorRaster) {
         stats.visibleLayers=0;
         if(!frames[3].focus)focusGpu_.ClearAtlas();
-        for(const auto& frame:frames)if(frame.pixels)++stats.visibleLayers;
+        // Preserve logical layer counts even when the main HUD uses two textures.
+        for(size_t i=0;i<HudRasterLayerCount;++i)if(frames[i].pixels)++stats.visibleLayers;
         if(!stats.visibleLayers)return;
         if(!vertex) {
             check_hresult(device->CreateVertexShader(CompositorShaders::HVS.data,CompositorShaders::HVS.size,nullptr,vertex.put()));
@@ -368,7 +388,7 @@ public:
         auto constant=parameters.get();context->VSSetConstantBuffers(0,1,&constant);
         context->OMSetBlendState(blending.get(),nullptr,0xffffffff);
         // The opaque bottom chassis must stay behind the resource gauges.
-        for(size_t i:std::array<size_t,HudRasterLayerCount>{0,2,1,3,4}) {
+        for(size_t i:std::array<size_t,HudPlaneCount>{0,2,1,3,4,HudLowerPlane}) {
             const auto& frame=frames[i];if(!frame.pixels)continue;
             auto& layer=layers[i];
             if(!layer.texture || frame.width>layer.width || frame.height>layer.height) {
@@ -381,13 +401,16 @@ public:
                 check_hresult(device->CreateTexture2D(&description,nullptr,layer.texture.put()));
                 check_hresult(device->CreateShaderResourceView(layer.texture.get(),nullptr,layer.resource.put()));
                 layer.version=0;layer.baseVersion=0;
+                ++uploads[i].creates;
             }
             if(layer.version!=frame.version) {
                 if(layer.baseVersion!=frame.baseVersion) {
                     D3D11_BOX region{0,0,0,static_cast<UINT>(frame.width),static_cast<UINT>(frame.height),1};
                     context->UpdateSubresource(layer.texture.get(),0,&region,frame.pixels->data(),frame.width*4,0);
                     layer.baseVersion=frame.baseVersion;layer.version=frame.baseVersion;
-                    ++stats.uploads;stats.uploadedBytes+=frame.pixels->size();
+                    const uint64_t bytes=static_cast<uint64_t>(frame.width)*frame.height*4;
+                    ++stats.uploads;stats.uploadedBytes+=bytes;
+                    ++uploads[i].full;uploads[i].bytes+=bytes;
                 }
                 if(frame.patches)for(const auto& patch:*frame.patches) {
                     if(patch.version<=layer.version)continue;
@@ -395,6 +418,7 @@ public:
                         static_cast<UINT>(patch.x+patch.width),static_cast<UINT>(patch.y+patch.height),1};
                     context->UpdateSubresource(layer.texture.get(),0,&box,patch.pixels->data(),patch.width*4,0);
                     ++stats.uploads;stats.uploadedBytes+=patch.pixels->size();
+                    ++uploads[i].patch;uploads[i].bytes+=patch.pixels->size();
                 }
                 layer.version=frame.version;
             }
@@ -424,7 +448,7 @@ public:
 private:
     struct Layer { com_ptr<ID3D11Texture2D> texture;com_ptr<ID3D11ShaderResourceView> resource;
         int width=0,height=0;uint64_t version=0,baseVersion=0; };
-    std::array<Layer,HudRasterLayerCount> layers;
+    std::array<Layer,HudPlaneCount> layers;
     com_ptr<ID3D11VertexShader> vertex;com_ptr<ID3D11PixelShader> pixel;
     com_ptr<ID3D11Buffer> parameters;com_ptr<ID3D11BlendState> blending;
 };
@@ -774,48 +798,111 @@ public:
             diag.shakeBlitBypassMsTotal+=sample.shakeBlitMs;
         }
     }
+    struct HudCopy {
+        HudRasterFrame frame;
+        bool measure=false,reused=false;
+        uint64_t epoch=0;
+        double allocated=0,copied=0;
+    };
+    static bool ValidHudRaster(int width,int height,int stride,int x,int y) {
+        return width>=1 && height>=1 && width<=4096 && height<=4096 && stride>=width*4
+            && stride<=16384 && stride%4==0 && x>=0 && y>=0 && x<=16384 && y<=16384;
+    }
+    void PrepareHudCopy(HudCopy& copy,size_t plane,const uint8_t* pixels,int width,int height,int stride,int x,int y) {
+        auto& frame=copy.frame;
+        frame.width=width;frame.height=height;frame.x=x;frame.y=y;
+        copy.measure=hudCostSampling_.load();copy.epoch=copy.measure?hudCostEpoch_.load():0;
+        const double start=copy.measure?QpcMs():0;
+        const size_t bytes=static_cast<size_t>(width)*height*4;
+        {std::lock_guard guard(mutex_);frame.pixels=hudPixelCache_.Take(plane,bytes);}
+        copy.reused=static_cast<bool>(frame.pixels);
+        if(!frame.pixels) {
+            frame.pixels=std::make_shared<std::vector<uint8_t>>(bytes);
+            std::lock_guard guard(mutex_);hudPixelCache_.Keep(plane,frame.pixels);
+        }
+        const double copyStart=copy.measure?QpcMs():0;
+        for(int row=0;row<height;++row)std::memcpy(frame.pixels->data()+static_cast<size_t>(row)*width*4,
+            pixels+static_cast<size_t>(row)*stride,static_cast<size_t>(width)*4);
+        if(copy.measure) {copy.allocated=copyStart-start;copy.copied=QpcMs()-copyStart;}
+    }
+    void PublishHudCopyLocked(size_t plane,HudCopy& copy) {
+        auto& frame=copy.frame;
+        frame.baseVersion=frame.version=hudVersion_;
+        hudFrames_[plane]=frame;
+        auto& totals=hudLayerStats_[plane];
+        if(!frame.pixels) {++totals.clears;hudPixelCache_.Clear(plane);return;}
+        const uint64_t bytes=static_cast<uint64_t>(frame.width)*frame.height*4;
+        ++totals.fullAccepted;totals.copiedBytes+=bytes;
+        hudStats_.copiedBytes+=bytes;
+        if(copy.measure && copy.epoch==hudCostEpoch_) {
+            ++hudCostStats_.copySamples;hudCostStats_.copyBytes+=bytes;
+            hudCostStats_.allocationCpuMs+=copy.allocated;hudCostStats_.copyCpuMs+=copy.copied;
+            if(copy.reused)++hudCostStats_.poolReuses;else ++hudCostStats_.poolAllocations;
+        }
+    }
     bool HudRaster(int layer,const void* pixels,int width,int height,int stride,int x,int y) {
         if(layer<0 || layer>=static_cast<int>(HudRasterLayerCount) || stop_)return false;
-        HudRasterFrame frame;
-        bool measure=hudCostSampling_.load();uint64_t costEpoch=measure?hudCostEpoch_.load():0;
-        double allocated=0,copied=0;bool reused=false;
+        HudCopy copy;
         if(pixels) {
-            if(width<1 || height<1 || width>4096 || height>4096 || stride<width*4 || stride>16384
-                || stride%4!=0 || x<0 || y<0 || x>16384 || y>16384)return false;
-            frame.width=width;frame.height=height;frame.x=x;frame.y=y;
-            double start=measure?QpcMs():0;
-            const size_t bytes=static_cast<size_t>(width)*height*4;
-            {std::lock_guard guard(mutex_);frame.pixels=hudPixelCache_.Take(layer,bytes);}
-            reused=static_cast<bool>(frame.pixels);
-            if(!frame.pixels) {
-                frame.pixels=std::make_shared<std::vector<uint8_t>>(bytes);
-                std::lock_guard guard(mutex_);hudPixelCache_.Keep(layer,frame.pixels);
-            }
-            double copyStart=measure?QpcMs():0;
-            for(int row=0;row<height;++row)std::memcpy(frame.pixels->data()+static_cast<size_t>(row)*width*4,
-                static_cast<const uint8_t*>(pixels)+static_cast<size_t>(row)*stride,static_cast<size_t>(width)*4);
-            if(measure) {allocated=copyStart-start;copied=QpcMs()-copyStart;}
+            if(!ValidHudRaster(width,height,stride,x,y))return false;
+            PrepareHudCopy(copy,layer,static_cast<const uint8_t*>(pixels),width,height,stride,x,y);
         } else if(width || height || stride || x || y)return false;
-        { std::lock_guard guard(mutex_);
+        {
+            std::lock_guard guard(mutex_);
             if(layer==3) {
-                if(frame.pixels)frame.focus=pendingFocus_;
+                if(pixels)copy.frame.focus=pendingFocus_;
                 else {pendingFocus_.reset();focusAtlas_.reset();}
             }
-            frame.baseVersion=frame.version=++hudVersion_;hudFrames_[layer]=frame;
-            if(!frame.pixels)hudPixelCache_.Clear(layer);
-            ++hudStats_.accepted;if(frame.pixels) {
-                hudStats_.copiedBytes+=frame.pixels->size();
-                if(measure && costEpoch==hudCostEpoch_) {
-                    ++hudCostStats_.copySamples;hudCostStats_.copyBytes+=frame.pixels->size();
-                    hudCostStats_.allocationCpuMs+=allocated;hudCostStats_.copyCpuMs+=copied;
-                    if(reused)++hudCostStats_.poolReuses;else ++hudCostStats_.poolAllocations;
-                }
-            } }
+            ++hudVersion_;++hudStats_.accepted;
+            PublishHudCopyLocked(layer,copy);
+            if(layer==4 && hudFrames_[HudLowerPlane].pixels) {
+                HudCopy clear;
+                PublishHudCopyLocked(HudLowerPlane,clear);
+            }
+        }
+        Signal();return true;
+    }
+    bool HudRasterBands(const void* pixels,int width,int height,int stride,int x,int y,const int* bands,int mask) {
+        if(stop_ || !pixels || !bands || mask<1 || mask>3 || !ValidHudRaster(width,height,stride,x,y))return false;
+        for(int i=0;i<2;++i) {
+            const int* r=bands+4*i;
+            if(r[0]<0 || r[1]<0 || r[2]<=0 || r[3]<=0 || r[2]>width-r[0] || r[3]>height-r[1]
+                || x+r[0]>16384 || y+r[1]>16384)return false;
+        }
+        if(bands[1]+bands[3]>bands[5])return false;
+        // Both immutable copies must be ready before either becomes visible.
+        // A single-strip update cannot start a split or retain a moved strip.
+        const int kept=mask==1?1:0;
+        uint64_t retainedVersion=0;
+        if(mask!=3) {
+            std::lock_guard guard(mutex_);
+            const auto& previous=hudFrames_[4+kept];
+            const int* r=bands+4*kept;
+            if(!hudFrames_[HudLowerPlane].pixels || !previous.pixels || previous.x!=x+r[0]
+                || previous.y!=y+r[1] || previous.width!=r[2] || previous.height!=r[3])return false;
+            retainedVersion=previous.version;
+        }
+        HudCopy copies[2];
+        for(int i=0;i<2;++i)if(mask&(1<<i)) {
+            const int* r=bands+4*i;
+            const auto* src=static_cast<const uint8_t*>(pixels)+size_t(r[1])*stride+size_t(r[0])*4;
+            PrepareHudCopy(copies[i],4+i,src,r[2],r[3],stride,x+r[0],y+r[1]);
+        }
+        {
+            std::lock_guard guard(mutex_);
+            if(mask!=3 && hudFrames_[4+kept].version!=retainedVersion) {
+                // A clear/rebind raced the copy. The caller will rebase from the full image.
+                hudLayerStats_[5-kept].copiedBytes+=copies[1-kept].frame.pixels->size();
+                return false;
+            }
+            ++hudVersion_;++hudStats_.accepted;
+            for(int i=0;i<2;++i)if(mask&(1<<i))PublishHudCopyLocked(4+i,copies[i]);
+        }
         Signal();return true;
     }
     int HudRasterRects(int layer,const void* pixels,int width,int height,int stride,int x,int y,const int* rectangles,int count) {
-        if((layer!=1 && layer!=3) || stop_ || !pixels || !rectangles || count<1 || count>16 || width<1 || height<1 ||
-            width>4096 || height>4096 || stride<width*4 || stride>16384 || stride%4 || x<0 || y<0 || x>16384 || y>16384)return 0;
+        if(layer<0 || layer>=static_cast<int>(HudRasterLayerCount) || !(HudPatchMask&(1u<<layer))
+            || stop_ || !pixels || !rectangles || count<1 || count>16 || !ValidHudRaster(width,height,stride,x,y))return 0;
         const bool measure=hudCostSampling_.load();
         const auto epoch=measure?hudCostEpoch_.load():0;
         size_t bytes=0;
@@ -828,7 +915,12 @@ public:
             changes.push_back({r[0],r[1],r[2],r[3],0,{}});
         }
         const size_t fullBytes=static_cast<size_t>(width)*height*4;
-        if(bytes>=fullBytes)return 2;
+        if(bytes>=fullBytes || layer==4) {
+            std::lock_guard guard(mutex_);
+            if(bytes>=fullBytes || hudFrames_[HudLowerPlane].pixels) {
+                ++hudLayerStats_[layer].patchFallbacks;return 2;
+            }
+        }
         double allocateStart=measure?QpcMs():0;
         for(auto& change:changes)
             change.pixels=std::make_shared<std::vector<uint8_t>>(static_cast<size_t>(change.width)*change.height*4);
@@ -843,7 +935,11 @@ public:
         {
             std::lock_guard guard(mutex_);
             auto& frame=hudFrames_[layer];
-            if(!frame.pixels || frame.width!=width || frame.height!=height || frame.x!=x || frame.y!=y)return 2;
+            auto& stats=hudLayerStats_[layer];stats.copiedBytes+=bytes;
+            if(!frame.pixels || frame.width!=width || frame.height!=height || frame.x!=x || frame.y!=y
+                || (layer==4 && hudFrames_[HudLowerPlane].pixels)) {
+                ++stats.patchFallbacks;return 2;
+            }
             // The GPU can skip any number of producer versions. Keep a complete immutable
             // baseline and the latest still-visible edits in order, including transparent pixels.
             auto patches=std::make_shared<std::vector<HudRasterPatch>>();
@@ -857,7 +953,8 @@ public:
             size_t retained=0;
             for(const auto& patch:*patches)retained+=patch.pixels->size();
             // Rebase from the caller's complete current image if fragmented damage builds up.
-            if(patches->size()>64 || retained>fullBytes)return 2;
+            if(patches->size()>64 || retained>fullBytes) {++stats.patchFallbacks;return 2;}
+            ++stats.patchAccepted;
             frame.patches=std::move(patches);frame.version=++hudVersion_;
             if (layer==3) frame.focus=pendingFocus_;
             ++hudStats_.accepted;hudStats_.copiedBytes+=bytes;
@@ -890,7 +987,12 @@ public:
         focusAtlas_=material;pendingFocus_=std::make_shared<FocusFillFrame>(std::move(frame));++focusCounts_[0];return true;
     }
     void ReadFocus(uint64_t* values) {for(size_t i=0;i<focusCounts_.size();++i)values[i]=focusCounts_[i].load();}
+    void DirectFxStats(ProbeDirectFxStats& result) {std::lock_guard guard(mutex_);result=directFxStats_;}
     void HudRasterStats(ProbeHudRasterStats& result) {std::lock_guard guard(mutex_);result=hudStats_;}
+    void HudLayerStats(int plane,ProbeHudLayerStats& result) {
+        std::lock_guard guard(mutex_);result=hudLayerStats_[plane];
+        result.size=sizeof(ProbeHudLayerStats);result.layer=static_cast<uint32_t>(plane);
+    }
     void TimingStats(ProbeTimingStats& result) {
         std::array<TimingSample,256> samples;
         size_t count;
@@ -1270,8 +1372,8 @@ public:
         return stats_.state==1 && fxAtlas_ && fxReadyVersion_.load()==fxAtlasVersion_;
     }
     bool CombatFxFrame(const float* items,int count,int casings,const float* lights,int lightCount,float maximumResponse,
-        float cameraX,float cameraY,float cameraScale) {
-        if(count<0 || count>CombatFxCap || casings<0 || casings>count || (count>0 && !items)
+        float cameraX,float cameraY,float cameraScale,int impacts=0,int blood=0) {
+        if(count<0 || count>CombatFxCap || impacts<0 || blood<0 || blood>impacts || casings<0 || casings>count || impacts>count-casings || (count>0 && !items)
             || !std::isfinite(cameraX) || !std::isfinite(cameraY) || !std::isfinite(cameraScale)
             || std::abs(cameraX)>1000000.f || std::abs(cameraY)>1000000.f || cameraScale<=0 || cameraScale>20
             || lightCount<0 || lightCount>PointLightCap || (lightCount>0 && !lights)
@@ -1306,9 +1408,17 @@ public:
                 || p[12]<0 || p[13]<0 || p[14]>1 || p[15]>1 || p[14]<=p[12] || p[15]<=p[13]) return false;
         }
         { std::lock_guard guard(mutex_);
+            // A light-only refresh must not schedule a transparent-plane present.
+            if(directFxStats_.enabled && (count!=fxFrame_.count || (count>0 &&
+                (cameraX!=fxFrame_.cameraX || cameraY!=fxFrame_.cameraY || cameraScale!=fxFrame_.cameraScale ||
+                 std::memcmp(items,fxFrame_.params,static_cast<size_t>(count)*64)!=0)))) {
+                ++directSpriteVersion_;
+                directSpriteTime_=QpcMs();
+            }
             fxFrame_.cameraX=cameraX;fxFrame_.cameraY=cameraY;fxFrame_.cameraScale=cameraScale;
             if(lightCount>0)std::memcpy(fxFrame_.lights,lights,static_cast<size_t>(lightCount)*64);
             if(count>0)std::memcpy(fxFrame_.params,items,static_cast<size_t>(count)*64);
+            fxFrame_.impacts=impacts;fxFrame_.blood=blood;
             fxFrame_.count=count;fxFrame_.casings=casings;fxFrame_.lightCount=lightCount;
             fxFrame_.maximumLightResponse=maximumResponse;++fxVersion_; }
         Signal();return true;
@@ -1391,6 +1501,17 @@ private:
         State(0,S_OK,L"Creating capture device");
         if (!ValidSource() || !IsWindow(output_)) throw hresult_error(E_INVALIDARG, L"Invalid source/output HWND or PID");
         const bool visualOnly=route_==Route::DirectVisual;
+        auto devSwitch=[](const wchar_t* key) -> wchar_t {
+            wchar_t value[2]{};
+            return GetEnvironmentVariableW(key,value,2)==1 ? value[0] : L'\0';
+        };
+        const auto [directFxDraw, directFxProof] = ResolveDirectFxOptions(visualOnly,
+            devSwitch(L"CF7_DEV_DIRECT_FX_DRAW"), devSwitch(L"CF7_DEV_DIRECT_FX_PROOF"));
+        bool presentedSprites=false;
+        uint64_t drawnSpriteVersion=0,appliedSpriteVersion=0;
+        double spriteChangedAt=0;
+        unsigned proofAttempts=0;
+        { std::lock_guard guard(mutex_);directFxStats_.enabled=directFxDraw?1u:0u; }
         if (!visualOnly && !GraphicsCaptureSession::IsSupported()) throw hresult_error(E_NOTIMPL, L"WGC unsupported");
 
         com_ptr<IDXGIFactory1> factory;
@@ -1741,6 +1862,7 @@ private:
             uint64_t lutVersion; bool lutEnabled;
             float vision[16];uint64_t visionVersion;float visionUnits[8];int64_t visionScene;
             AtmosphereState atmosphere; AtmosphereStyleState atmosphereStyle; uint64_t atmosphereVersion;
+            bool directFxPending=false;
             WeatherStyleState weatherStyle; uint64_t bulletVersion,bulletAtlasObserved,fxVersion,fxAtlasVersion,rayVersion;
             { std::lock_guard guard(mutex_); settingsVersion=settingsVersion_; custom=custom_; settings=customSettings_;
                 std::memcpy(vision,nightVisionSettings_,64);visionVersion=nightVisionVersion_;
@@ -1753,6 +1875,11 @@ private:
                 weatherStyle=weatherStyle_; atmosphere=atmosphere_;
                 atmosphereStyle=atmosphereStyle_; atmosphereVersion=atmosphereVersion_;
                 bulletVersion=bulletVersion_;bulletAtlasObserved=bulletAtlasVersion_;
+                // The world can be static. Admit a new sprite snapshot, a new
+                // atlas or an explicit clear even when the HUD is also idle.
+                directFxPending=directFxDraw && (fxFrame_.count>0
+                    ? fxAtlas_ && (directSpriteVersion_!=drawnSpriteVersion || fxAtlasVersion_!=appliedFxAtlas)
+                    : presentedSprites);
                 fxVersion=fxVersion_;fxAtlasVersion=fxAtlasVersion_;rayVersion=rayVersion_; }
             bool weatherOn = weather.type!=0 && weather.intensity>0.f && weather.quality<3
                 && weatherStyle.type==weather.type && weatherStyle.count>0 && texture;
@@ -1921,7 +2048,7 @@ private:
             }
             RECT client{}; GetClientRect(output_, &client);
             const bool sourceTagNeedsFrame = sourceTagRequested_.load() || frameTagSampler.Pending();
-            const bool rawIdle=!sourceSerial || (!retryPresent && outputW==client.right && outputH==client.bottom
+            const bool rawIdle=!sourceSerial || (!retryPresent && !directFxPending && outputW==client.right && outputH==client.bottom
                 && appliedHudVersion==observedHudVersion);
             if (!fresh && (visualOnly ? rawIdle : (!texture || (!retryPresent && !shakeNeedsFrame && appliedPostprocess==postprocessVersion && !feedbackHistory.Pending()
                     && appliedMode == mode_.load() && !proofRequested_ && !grabRequested_
@@ -2091,6 +2218,8 @@ private:
                         && std::memcmp(fxFrame.params,fxFrame_.params,static_cast<size_t>(fxFrame_.count)*64)!=0))
                         fxItemsDirty=true;
                     fxFrame.cameraX=fxFrame_.cameraX;fxFrame.cameraY=fxFrame_.cameraY;fxFrame.cameraScale=fxFrame_.cameraScale;
+                    appliedSpriteVersion=directSpriteVersion_;spriteChangedAt=directSpriteTime_;
+                    fxFrame.impacts=fxFrame_.impacts;fxFrame.blood=fxFrame_.blood;
                     fxFrame.count=fxFrame_.count;fxFrame.casings=fxFrame_.casings;fxFrame.lightCount=fxFrame_.lightCount;
                     fxFrame.maximumLightResponse=fxFrame_.maximumLightResponse;
                     if(fxFrame.lightCount>0)std::memcpy(fxFrame.lights,fxFrame_.lights,static_cast<size_t>(fxFrame.lightCount)*64);
@@ -2157,8 +2286,27 @@ private:
             PresentGeometryContext presentGeo{w,h,contentViewport,
                 WorldShakeStage::ContentPixels(contentViewport,w,h),0,0};
             bool proof = proofRequested_.exchange(false);
+            auto drawFx=[&](int first,int count,bool useGradeLut) {
+                if(count<=0 || !fxSrv || proof) return;
+                float fp[8]{fxFrame.cameraX,fxFrame.cameraY,fxFrame.cameraScale,useGradeLut?1.f:0.f,
+                    static_cast<float>(first),visualOnly?1.f:0.f,0,0};
+                context->UpdateSubresource(fxParams.get(),0,nullptr,fp,0,0);
+                if(fxItemsDirty) {
+                    context->UpdateSubresource(fxItems.get(),0,nullptr,fxFrame.params,0,0);
+                    fxItemsDirty=false;++fxUploads;
+                }
+                context->VSSetShader(fxVs.get(),nullptr,0);context->PSSetShader(fxPs.get(),nullptr,0);
+                auto params=fxParams.get(),items=fxItems.get();auto sampler=fxSampler.get();auto resource=fxSrv.get();
+                context->VSSetConstantBuffers(1,1,&params);context->PSSetConstantBuffers(1,1,&params);
+                context->VSSetConstantBuffers(2,1,&items);context->PSSetShaderResources(2,1,&resource);
+                context->PSSetSamplers(2,1,&sampler);context->OMSetBlendState(fxBlend.get(),nullptr,0xffffffff);
+                context->Draw(count*6,0);context->OMSetBlendState(nullptr,nullptr,0xffffffff);
+            };
+            bool spritesDrawn=false;
+            uint64_t proofPixels=0,invalidPremul=0;
             if(visualOnly) {
-                // WebView2 owns the world. This path only submits the transparent HUD.
+                // WebView2 owns the world and bullets. Composite only F6 sprites
+                // below the HUD, in atlas order and the same stage viewport.
                 proof=false;
                 contentRequested_.store(false);
                 auto back=rtv.get();
@@ -2169,6 +2317,25 @@ private:
                     const float transparent[4]{};
                     context->ClearRenderTargetView(back,transparent);
                 context->OMSetRenderTargets(1,&back,nullptr);
+                if(directFxDraw && fxFrame.count>0 && fxSrv) {
+                    context->RSSetViewports(1,&contentViewport);
+                    drawFx(0,fxFrame.count,false);
+                    spritesDrawn=true;
+                    ID3D11ShaderResourceView* empty=nullptr;
+                    context->PSSetShaderResources(2,1,&empty);
+                    // Opt-in diagnostic only. Nothing but sprites has touched the
+                    // cleared target; never read back in a performance run.
+                    if(directFxProof && proofAttempts<3) {
+                        ++proofAttempts;
+                        try {
+                            InspectDirectFx(device.get(),context.get(),back,proofPixels,invalidPremul);
+                            std::lock_guard guard(mutex_);
+                            ++directFxStats_.proofReads;++stats_.cpuReadbacks;
+                        } catch(...) {
+                            std::lock_guard guard(mutex_);++directFxStats_.proofErrors;
+                        }
+                    }
+                }
                 if(measureHudGpu)hudCostSampler.BeforeShakeBlit(context.get());
             } else { // Full world pipeline
             int syncIdentity[4]{bulletFrame->ordinaryEpoch,bulletFrame->ordinaryFrame,bulletFrame->chainEpoch,bulletFrame->chainFrame};
@@ -2364,22 +2531,7 @@ private:
                 context->Draw((rainCount+splashCount)*6,0);
                 context->OMSetBlendState(nullptr,nullptr,0xffffffff);
             } else if (!weatherOn) lastWeatherDrawMs = 0;
-            auto drawFx=[&](int first,int count) {
-                if(count<=0 || !fxSrv || proof) return;
-                float fp[8]{fxFrame.cameraX,fxFrame.cameraY,fxFrame.cameraScale,gradeLutActive?1.f:0.f,static_cast<float>(first),0,0,0};
-                context->UpdateSubresource(fxParams.get(),0,nullptr,fp,0,0);
-                if(fxItemsDirty) {
-                    context->UpdateSubresource(fxItems.get(),0,nullptr,fxFrame.params,0,0);
-                    fxItemsDirty=false;++fxUploads;
-                }
-                context->VSSetShader(fxVs.get(),nullptr,0);context->PSSetShader(fxPs.get(),nullptr,0);
-                auto params=fxParams.get(),items=fxItems.get();auto sampler=fxSampler.get();auto resource=fxSrv.get();
-                context->VSSetConstantBuffers(1,1,&params);context->PSSetConstantBuffers(1,1,&params);
-                context->VSSetConstantBuffers(2,1,&items);context->PSSetShaderResources(2,1,&resource);
-                context->PSSetSamplers(2,1,&sampler);context->OMSetBlendState(fxBlend.get(),nullptr,0xffffffff);
-                context->Draw(count*6,0);context->OMSetBlendState(nullptr,nullptr,0xffffffff);
-            };
-            drawFx(0,fxFrame.casings);
+            drawFx(0,fxFrame.casings,gradeLutActive);
             frameSync.UpdateParams(context.get(),syncIdentity,textureW,textureH,contentViewport,syncActive,!proof,
                 clientOffX,clientOffY,fullClientW,fullClientH);
             auto syncSource=srv.get();context->VSSetShaderResources(4,1,&syncSource);
@@ -2454,7 +2606,7 @@ private:
                 drawRayPass(3,rayCache.buckets[RayBucketFlame],rayPsFlame.get(),lightBlend.get());
                 context->OMSetBlendState(nullptr,nullptr,0xffffffff);
             }
-            drawFx(fxFrame.casings,fxFrame.count-fxFrame.casings);
+            drawFx(fxFrame.casings,fxFrame.count-fxFrame.casings,gradeLutActive);
             ID3D11ShaderResourceView* emptyFx=nullptr;context->PSSetShaderResources(2,1,&emptyFx);
             context->VSSetShaderResources(9,1,&emptyFx);context->PSSetShaderResources(9,1,&emptyFx);
             appliedWeather = weatherVersion;
@@ -2493,14 +2645,21 @@ private:
             if(useShakeStage)shakeStage.BlitToBackbuffer(context.get(),rtv.get(),presentGeo,shakeSamples);
             } // Full world pipeline
             if(measureHudGpu)hudCostSampler.WorldComplete(context.get(),useShakeStage);
-            std::array<HudRasterFrame,HudRasterLayerCount> hudFrames;
+            std::array<HudRasterFrame,HudPlaneCount> hudFrames;
             {std::lock_guard guard(mutex_);hudFrames=hudFrames_;appliedHudVersion=hudVersion_;}
             ProbeHudRasterStats hudDraw{sizeof(ProbeHudRasterStats)};
-            if(!proof)hudGpu.Draw(device.get(),context.get(),hudFrames,presentGeo,hudDraw,focusCounts_,
+            std::array<HudUploadCounts,HudPlaneCount> hudUploads{};
+            if(!proof)hudGpu.Draw(device.get(),context.get(),hudFrames,presentGeo,hudDraw,hudUploads,focusCounts_,
                 raster.get(),shakeStage.ScissorRaster());
             if(measureHudGpu)hudCostSampler.Finish(context.get());
             {std::lock_guard guard(mutex_);hudStats_.visibleLayers=hudDraw.visibleLayers;
-                hudStats_.uploads+=hudDraw.uploads;hudStats_.uploadedBytes+=hudDraw.uploadedBytes;hudStats_.draws+=hudDraw.draws;}
+                hudStats_.uploads+=hudDraw.uploads;hudStats_.uploadedBytes+=hudDraw.uploadedBytes;hudStats_.draws+=hudDraw.draws;
+                if(hudDraw.uploads)for(size_t i=0;i<HudPlaneCount;++i) {
+                    auto& totals=hudLayerStats_[i];const auto& delta=hudUploads[i];
+                    totals.fullUploads+=delta.full;totals.patchUploads+=delta.patch;
+                    totals.uploadedBytes+=delta.bytes;totals.textureCreates+=delta.creates;
+                }
+            }
             double submit = QpcMs();
             if (proof) {
                 VerifyPixels(device.get(), context.get(), swap.get(), texture.get(), viewport, textureW, textureH, mode,
@@ -2526,6 +2685,24 @@ private:
                 // Preserve the old received/superseded counters as WGC only.
                 if(fresh && !directFresh) { stats_.received+=1+drained;stats_.superseded+=drained; }
                 if (present == S_OK) {
+                    if(visualOnly) {
+                        auto& d=directFxStats_;
+                        ++d.presents;
+                        if(directFxDraw && appliedSpriteVersion!=drawnSpriteVersion && (spritesDrawn || !fxFrame.count)) {
+                            d.coalesced+=appliedSpriteVersion-drawnSpriteVersion-1;
+                            drawnSpriteVersion=appliedSpriteVersion;
+                            ++d.updates;
+                            d.maxChangeMs=std::max(d.maxChangeMs,end-spriteChangedAt);
+                        }
+                        if(spritesDrawn) {
+                            ++d.spriteFrames;d.sprites+=fxFrame.count;d.casings+=fxFrame.casings;
+                            d.muzzles+=fxFrame.count-fxFrame.casings-fxFrame.impacts;
+                            d.impacts+=fxFrame.impacts-fxFrame.blood;d.blood+=fxFrame.blood;
+                            d.proofPixels+=proofPixels;d.invalidPremul+=invalidPremul;
+                            if(proofPixels)proofAttempts=3;
+                        } else if(presentedSprites) ++d.clears;
+                        presentedSprites=spritesDrawn;
+                    }
                     const bool isNewWorld = (sourceSerial != lastPresentedSerial);
                     if(pacing)pacing->Present(sourceSerial,isNewWorld,frameQpcMs,end);
                     if(isNewWorld) {
@@ -2622,6 +2799,29 @@ private:
         }
         context->ClearState(); context->Flush();
         { std::lock_guard guard(mutex_); if (stats_.state == 1) stats_.state = 2; }
+    }
+    static void InspectDirectFx(ID3D11Device* device,ID3D11DeviceContext* context,
+        ID3D11RenderTargetView* view,uint64_t& pixels,uint64_t& invalid) {
+        com_ptr<ID3D11Resource> resource;
+        view->GetResource(resource.put());
+        auto source=resource.as<ID3D11Texture2D>();
+        D3D11_TEXTURE2D_DESC d{};source->GetDesc(&d);
+        if(d.Format!=DXGI_FORMAT_B8G8R8A8_UNORM || d.SampleDesc.Count!=1)
+            throw hresult_invalid_argument();
+        d.Usage=D3D11_USAGE_STAGING;d.BindFlags=0;d.MiscFlags=0;d.CPUAccessFlags=D3D11_CPU_ACCESS_READ;
+        com_ptr<ID3D11Texture2D> copy;
+        check_hresult(device->CreateTexture2D(&d,nullptr,copy.put()));
+        context->CopyResource(copy.get(),source.get());
+        D3D11_MAPPED_SUBRESOURCE map{};
+        check_hresult(context->Map(copy.get(),0,D3D11_MAP_READ,0,&map));
+        for(UINT y=0;y<d.Height;++y) {
+            auto p=static_cast<const uint8_t*>(map.pData)+static_cast<size_t>(y)*map.RowPitch;
+            for(UINT x=0;x<d.Width;++x,p+=4) {
+                if(p[3])++pixels;
+                if(p[0]>p[3]+1 || p[1]>p[3]+1 || p[2]>p[3]+1)++invalid;
+            }
+        }
+        context->Unmap(copy.get(),0);
     }
     // Explicit diagnostic only: six 1-pixel CPU readbacks per request, never a per-frame path.
     void VerifyPixels(ID3D11Device* device, ID3D11DeviceContext* context, IDXGISwapChain1* swap,
@@ -2783,12 +2983,16 @@ private:
     bool shakeHealthy_=true;
     uint64_t shakeRtBytes_=0;
     std::atomic<bool> shakeResetRequested_{false};
-    std::array<HudRasterFrame,HudRasterLayerCount> hudFrames_;
+    std::array<HudRasterFrame,HudPlaneCount> hudFrames_;
+    std::array<ProbeHudLayerStats,HudPlaneCount> hudLayerStats_{};
     std::shared_ptr<const FocusFillFrame> pendingFocus_;
     std::shared_ptr<const FocusFillAtlas> focusAtlas_;
     FocusCounts focusCounts_{};
     HudPixelCache hudPixelCache_;
     uint64_t hudVersion_=0;
+    uint64_t directSpriteVersion_=0;
+    double directSpriteTime_=0;
+    ProbeDirectFxStats directFxStats_{sizeof(ProbeDirectFxStats)};
     ProbeHudRasterStats hudStats_{sizeof(ProbeHudRasterStats)};
     std::atomic<bool> hudCostSampling_{false};
     std::atomic<uint64_t> hudCostEpoch_{0};
@@ -3072,7 +3276,17 @@ int __cdecl ProbeSetHudRaster(void* handle,int layer,const void* pixels,int widt
     try {return static_cast<Capture*>(handle)->HudRaster(layer,pixels,width,height,stride,x,y)?1:0;}
     catch (...) {return 0;}
 }
-uint32_t __cdecl ProbeGetHudRasterRectLayerMask() { return (1u << 1) | (1u << 3); }
+uint32_t __cdecl ProbeGetHudRasterRectLayerMask() { return HudPatchMask; }
+int __cdecl ProbeSetHudRasterBands(void* handle,const void* pixels,int width,int height,int stride,
+    int x,int y,const int* bands,int mask) {
+    if(!handle)return 0;
+    try {return static_cast<Capture*>(handle)->HudRasterBands(pixels,width,height,stride,x,y,bands,mask)?1:0;}
+    catch(...) {return 0;}
+}
+int __cdecl ProbeGetHudLayerStats(void* handle,int layer,ProbeHudLayerStats* stats) {
+    if(!handle || !stats || stats->size!=sizeof(ProbeHudLayerStats) || layer<0 || layer>=static_cast<int>(HudPlaneCount))return 0;
+    static_cast<Capture*>(handle)->HudLayerStats(layer,*stats);return 1;
+}
 int __cdecl ProbeSetHudRasterRects(void* handle,int layer,const void* pixels,int width,int height,int stride,
     int x,int y,const int* rectangles,int count) {
     if(!handle)return 0;
@@ -3085,6 +3299,15 @@ extern "C" __declspec(dllexport) int __cdecl ProbeStageFocusFills(void* handle,c
 }
 extern "C" __declspec(dllexport) int __cdecl ProbeGetFocusFillStats(void* handle,uint64_t* values,int count) {
     if(!handle || !values || count!=6)return 0;static_cast<Capture*>(handle)->ReadFocus(values);return 1;
+}
+int __cdecl ProbeGetDirectFxStats(void* handle,ProbeDirectFxStats* stats) {
+    if(!handle || !stats || stats->size!=sizeof(ProbeDirectFxStats))return 0;
+    static_cast<Capture*>(handle)->DirectFxStats(*stats);return 1;
+}
+int __cdecl ProbeSetDirectFxFrame(void* handle,const float* items,int count,int casings,
+    int impacts,int blood,const float* lights,int lightCount,float maximumResponse,float x,float y,float scale) {
+    return handle && static_cast<Capture*>(handle)->CombatFxFrame(items,count,casings,lights,
+        lightCount,maximumResponse,x,y,scale,impacts,blood) ? 1 : 0;
 }
 int __cdecl ProbeGetHudRasterStats(void* handle,ProbeHudRasterStats* stats) {
     if(!handle || !stats || stats->size!=sizeof(ProbeHudRasterStats))return 0;

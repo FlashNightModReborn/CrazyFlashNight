@@ -22,7 +22,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         bool SupportsSharedWorldTransform { get; }
     }
 
-    internal sealed class OpaqueHudRasterScene : IWorldRasterScene, IWorldRasterDamageScene, ISharedWorldAnchoredScene
+    internal sealed class OpaqueHudRasterScene : IWorldRasterScene, IWorldRasterDamageScene, ISharedWorldAnchoredScene, IWorldRasterBandScene
     {
         private readonly NativeCompositorSession _native;
         private readonly int _layer;
@@ -31,7 +31,10 @@ namespace CF7Launcher.Guardian.WorldCompositor
             if(layer<0 || layer>4)throw new ArgumentOutOfRangeException(nameof(layer));
             _native=native ?? throw new ArgumentNullException(nameof(native));_layer=layer;
         }
-        public bool SupportsDamage => _layer == 1 && _native.SupportsRasterDamageFor(_layer);
+        public bool SupportsDamage => (_layer is 1 or 3 or 4) && _native.SupportsRasterDamageFor(_layer);
+        public bool SupportsBands => _layer == 4 && _native.HudBandsAvailable;
+        public bool TryUploadBands(IntPtr pixels,int width,int height,int stride,int x,int y,int[] bands,int mask)
+            => SupportsBands && _native.TrySetHudRasterBands(pixels,width,height,stride,x,y,bands,mask);
         // Native applies the world offset only to the damage-number layer.
         public bool SupportsSharedWorldTransform => _layer == 0;
         public bool TryUploadDamage(IntPtr pixels,int width,int height,int stride,int x,int y,int[] rectangles,int count)
@@ -72,6 +75,9 @@ namespace CF7Launcher.Guardian.WorldCompositor
         internal bool SupportsDamage => _scene is IWorldRasterDamageScene { SupportsDamage: true };
         internal bool SupportsSharedWorldTransform =>
             IsAvailable && _scene is ISharedWorldAnchoredScene { SupportsSharedWorldTransform: true };
+        internal bool SupportsBands => IsAvailable && _scene is IWorldRasterBandScene { SupportsBands: true };
+        private HudRasterBands? _lastBands;
+        private readonly int[] _bandCoordinates = new int[8];
         private WorldRasterRegion _lastRegion;
         internal ulong Uploads { get; private set; }
         internal ulong UploadedBytes { get; private set; }
@@ -100,7 +106,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         internal bool TryPresent(IntPtr pixels, int width, int height, int stride, Point screenOrigin)
             => TryPresent(pixels,width,height,stride,screenOrigin,null);
 
-        internal bool TryPresent(IntPtr pixels, int width, int height, int stride, Point screenOrigin, Rectangle[] damage)
+        internal bool TryPresent(IntPtr pixels, int width, int height, int stride, Point screenOrigin, Rectangle[] damage, HudRasterBands? bands = null)
         {
             if (!IsAvailable) return false;
             if (pixels == IntPtr.Zero || width < 1 || height < 1 || width > 4096 || height > 4096 || stride > 16384)
@@ -113,7 +119,36 @@ namespace CF7Launcher.Guardian.WorldCompositor
             var region = WorldRasterRegion.Clip(new Rectangle(screenOrigin, new Size(width, height)), output, stride);
             if (region.Width == 0 || region.Height == 0) { Hide(); return true; }
             IntPtr visiblePixels = IntPtr.Add(pixels, region.OffsetBytes);
-            if (_hasContent && _lastRegion == region && damage is { Length: > 0 and <= 16 } &&
+            if (bands is { } proposed && _scene is IWorldRasterBandScene { SupportsBands: true } split)
+            {
+                // Clip in DIB coordinates before translating to the visible source. The two
+                // bands are published under one native lock, with no intervening blank frame.
+                var crop = new Rectangle(output.Left + region.X - screenOrigin.X,
+                    output.Top + region.Y - screenOrigin.Y, region.Width, region.Height);
+                if (proposed.Clip(crop) is { } clipped)
+                {
+                    int mask = _hasContent && _lastRegion == region && _lastBands == clipped
+                        ? proposed.ChangedBands(damage) : 3;
+                    if (mask == 0) return true;
+                    clipped.Write(_bandCoordinates);
+                    try
+                    {
+                        if (split.TryUploadBands(visiblePixels,region.Width,region.Height,stride,
+                            region.X,region.Y,_bandCoordinates,mask))
+                        {
+                            _lastBands = clipped;
+                            _lastRegion = region;
+                            _hasContent = true;
+                            Uploads++;
+                            UploadedBytes += clipped.ByteCount(mask);
+                            return true;
+                        }
+                    }
+                    catch (Exception error) { Reject(error); return true; }
+                }
+            }
+            // A packed pair cannot be the baseline for patches of the single surface.
+            if (!_lastBands.HasValue && _hasContent && _lastRegion == region && damage is { Length: > 0 and <= 16 } &&
                 _scene is IWorldRasterDamageScene { SupportsDamage: true } sparse)
             {
                 var visible = new Rectangle(output.Left + region.X - screenOrigin.X, output.Top + region.Y - screenOrigin.Y,
@@ -147,6 +182,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
             if (!Upload(visiblePixels, region.Width, region.Height,
                 stride, region.X, region.Y)) return true;
             _lastRegion = region;
+            _lastBands = null;
             _hasContent = true;
             Uploads++;
             UploadedBytes += checked((ulong)region.Width * (ulong)region.Height * 4);
@@ -158,6 +194,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
             if (!_hasContent || _scene == null) return;
             Upload(_transparent, 1, 1, 4, 0, 0,clear:true);
             _hasContent = false;
+            _lastBands = null;
         }
 
         private bool Upload(IntPtr pixels, int width, int height, int stride, int x, int y,bool clear=false)

@@ -63,7 +63,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
             _blood.Reset();
             Array.Clear(_particles);Array.Clear(_lights);Array.Clear(_resident);_generation=-1;_epoch=-1;_sequence=-1;
             _tick=0;_nextId=0;_nextLightId=0;_eventSequence=0;_settled.Clear();_sounds.Clear();_groundHits=0;
-            _draw.Count=0;_draw.CasingCount=0;_draw.ImpactCount=0;_draw.LightCount=0;
+            _draw.Count=0;_draw.CasingCount=0;_draw.ImpactCount=0;_draw.BloodCount=0;_draw.LightCount=0;
             _draw.ResidentLightCount=0;_draw.CandidateLightCount=0;
         }
 
@@ -259,12 +259,12 @@ namespace CF7Launcher.Guardian.WorldCompositor
         // NativeCompositorSession copies synchronously; never queue this object to the UI.
         internal CombatFxDrawFrame BuildDraw()
         {
-            int count=0,casings=0,impacts=0;
+            int count=0,casings=0,impacts=0,blood=0;
             for (int order=0;order<TotalLimit;order++)
             {
                 if(order==CasingLimit+ImpactLimit)
                 {
-                    int before=count;count=_blood.AppendDraw(_draw,count);impacts+=count-before;
+                    int before=count;count=_blood.AppendDraw(_draw,count);blood=count-before;impacts+=blood;
                 }
                 // Draw order: casings, impacts, muzzles. Native inserts bullets after casings.
                 int i=order<CasingLimit?order:(order<CasingLimit+ImpactLimit?order+MuzzleLimit:order-ImpactLimit);
@@ -310,7 +310,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 _draw.Lights[at+7]=0;_draw.Lights[at+8]=0;_draw.Lights[at+9]=0;_draw.Lights[at+10]=0;_draw.Lights[at+11]=0;
                 _draw.Lights[at+12]=0;_draw.Lights[at+13]=0;_draw.Lights[at+14]=0;_draw.Lights[at+15]=0;
             }
-            _draw.Count=count;_draw.CasingCount=casings;_draw.ImpactCount=impacts;
+            _draw.Count=count;_draw.CasingCount=casings;_draw.ImpactCount=impacts;_draw.BloodCount=blood;
             _draw.LightCount=lights;_draw.CandidateLightCount=candidates;
             _draw.MaximumLightResponse=_catalog.MaximumLightResponse;return _draw;
         }
@@ -333,7 +333,8 @@ namespace CF7Launcher.Guardian.WorldCompositor
         // The original Lights remain the exact legacy selection. The composer
         // can additionally consider muzzle lights hidden by saturated residents.
         internal readonly WorldLightCandidate[] CandidateLights=new WorldLightCandidate[CombatFxEngine.LightLimit*2];
-        internal int Count,CasingCount,ImpactCount,LightCount,ResidentLightCount,CandidateLightCount;
+        // BloodCount is the subset of ImpactCount drawn after the impact sprites.
+        internal int Count,CasingCount,ImpactCount,BloodCount,LightCount,ResidentLightCount,CandidateLightCount;
         internal float MaximumLightResponse;
         internal CombatFxDrawFrame(int capacity) { Data=new float[capacity*16]; }
     }

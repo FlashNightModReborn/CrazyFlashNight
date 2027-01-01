@@ -1,3 +1,5 @@
+import { MOVIE, resourcePath } from './bridge.mjs';
+
 // Development-only timing. Durations are JS wall time through the host call's
 // return. None of these readings is a GPU completion or display timestamp.
 export function devSettings(options) {
@@ -148,12 +150,68 @@ function findInheritedMethod(owner, name) {
   return null;
 }
 
+// The player resolves AVM1 URLs into the development tree. Only keep names of
+// game assets, never raw URLs, query strings, user paths or unknown schemes.
+function assetName(url) {
+  const path = resourcePath(url);
+  if (!path) return null;
+  const name = decodeURIComponent(path.slice('/res/'.length));
+  if (name === MOVIE || /^scripts\/asLoader(?:Logic|Shared|Bootstrap)?\.swf$/i.test(name)) return name;
+  return name.length <= 160 && /^flashswf\/(?:arts|backgrounds|movies)\//i.test(name)
+    && /\.swf$/i.test(name) && !/[\x00-\x1f\x7f%?#]/.test(name) ? name : null;
+}
+
+function dataValue(obj, key) {
+  return obj && Object.getOwnPropertyDescriptor(obj, key)?.value;
+}
+
+// These rows contain only scalars. No SWF, Bitmap, decoded array or clip is
+// retained while a delayed probe waits. The row index is local to this drain.
+function createDecodeTrace(vm) {
+  const hooks = { copy: false, arrived: false, importAssets: false, load: false };
+  const traceFields = ['at', 'ms', 'logicFrame', 'row', 'phase', 'source', 'swf', 'id', 'bytes', 'error'];
+  let phase = 'outside', index = null, rows = [], dropped = 0;
+  return {
+    hooks,
+    enter(stage, i) {
+      phase = stage;
+      index = Number.isInteger(i) && i >= 0 && i < 512 ? i : null;
+    },
+    leave() { phase = 'outside'; index = null; },
+    record(at, ms, meta, result, threw) {
+      if (rows.length >= 256 || !Number.isFinite(at) || !Number.isFinite(ms)) { dropped++; return; }
+      const tick = dataValue(dataValue(vm, 'media'), 'frames');
+      const buffer = extractArrayBuffer(result);
+      rows.push([rounded(at), rounded(ms), Number.isSafeInteger(tick) ? tick : null, index, phase,
+        meta?.source ?? 'scan', meta?.swf ?? null, meta?.id ?? null, buffer?.byteLength ?? null, threw]);
+    },
+    attach(report) {
+      const trace = { version: 1, hooks, fields: traceFields, rows, dropped };
+      rows = [];
+      dropped = 0;
+      report.decodeTrace = trace;
+      // Projector.cs caps phase-profile at 131072 characters. Prefer dropping
+      // optional decode detail to losing the entire frame/bitmap window.
+      if (report.rows.length > 256 || trace.rows.length > 128) {
+        while (JSON.stringify(report).length > 130000) {
+          if (!trace.rows.length) { delete report.decodeTrace; break; }
+          const keep = trace.rows.length >> 1;
+          trace.dropped += trace.rows.length - keep;
+          trace.rows.length = keep;
+        }
+      }
+    },
+    clear() { rows = []; dropped = 0; }
+  };
+}
+
 // Observe bitmap decode spikes and observable decoded pixel buffers without
 // triggering lazy lossless getters (ch.pixels) or first-use getters (ch.late.pixels/shape),
 // and without replacing Avm1's decodeImage (preserving vm.imagesAtUse === true).
 // Restoration metadata is stored in a WeakMap + WeakRef set so unloaded SWF bitmaps
 // and decoded ArrayBuffers are never strongly retained by telemetry (B-P03).
-export function createBitmapTelemetry(playerRef, vm, now = () => performance.now()) {
+export function createBitmapTelemetry(playerRef, vm, now = () => performance.now(), options = null) {
+  const trace = options?.phaseProfile === true ? createDecodeTrace(vm) : null;
   const scannedLibs = new WeakSet();
   const hookedLate = new WeakSet();
   const observedDecodedLate = new WeakSet();
@@ -216,11 +274,11 @@ export function createBitmapTelemetry(playerRef, vm, now = () => performance.now
     }
   }
 
-  function wrapLate(late, format) {
+  function wrapLate(late, format, meta = null) {
     if (!late || typeof late !== 'object' || hookedLate.has(late)) return;
     hookedLate.add(late);
     if (format != null) knownFormat.set(late, format);
-    if (late.made != null) {
+    if (dataValue(late, 'made') != null) {
       startupDecodedUncovered = true;
       if (!beforeHookLate.has(late)) {
         beforeHookLate.add(late);
@@ -253,13 +311,15 @@ export function createBitmapTelemetry(playerRef, vm, now = () => performance.now
               const dt = Math.max(0, now() - t0);
               recordBucket(win, dt, threw);
               recordBucket(total, dt, threw);
+              trace?.record(t0, dt, meta, decoded, threw);
             } catch { /* Telemetry must never affect decode output or error. */ }
           }
           try {
             const target = this && typeof this === 'object' ? this : late;
-            if (target.made == null && !threw && decoded && typeof decoded === 'object') {
+            const made = dataValue(target, 'made');
+            if (made == null && !threw && decoded && typeof decoded === 'object') {
               pendingHookResults.set(target, new WeakRef(decoded));
-            } else if (target.made != null) {
+            } else if (made != null) {
               if (!observedDecodedLate.has(target)) {
                 observedDecodedLate.add(target);
                 lateDecodedObserved++;
@@ -280,8 +340,9 @@ export function createBitmapTelemetry(playerRef, vm, now = () => performance.now
     for (const ch of chars.values()) {
       if (!ch || ch.type !== 'bitmap') continue;
       const fmt = ch.definition?.format;
-      if (ch.late && typeof ch.late === 'object') {
-        wrapLate(ch.late, fmt);
+      const late = dataValue(ch, 'late');
+      if (late && typeof late === 'object') {
+        wrapLate(late, fmt, trace && bitmapMeta(ch, null, 'scan', null));
         continue;
       }
       if (ch.definition?.type === 'image') {
@@ -310,6 +371,61 @@ export function createBitmapTelemetry(playerRef, vm, now = () => performance.now
     }
     if (vm?.levels && typeof vm.levels.values === 'function') {
       for (const clip of vm.levels.values()) inspectClip(clip);
+    }
+  }
+
+  // In 0.1.75 import libraries can be consumed before the first frame and
+  // loadMovie callbacks can execute in netDelivered, before loadsInitialized.
+  // Arm only the actual lazy objects. The existing discovery path still owns
+  // the library/byte census: a copied or cancelled load is not a live clip.
+  function bitmapMeta(ch, key, source, swf) {
+    const id = dataValue(ch, 'id') ?? key;
+    return { source, swf, id: Number.isSafeInteger(id) && id >= 0 && id <= 65535 ? id : null };
+  }
+
+  function armLibrary(lib, source, url) {
+    if (disposed || !lib) return;
+    const chars = dataValue(lib, 'characters');
+    if (!(chars instanceof Map)) return;
+    const swf = assetName(url);
+    for (const [key, ch] of chars) {
+      if (dataValue(ch, 'type') !== 'bitmap') continue;
+      const late = dataValue(ch, 'late');
+      if (!late || hookedLate.has(late)) continue;
+      wrapLate(late, dataValue(dataValue(ch, 'definition'), 'format'), bitmapMeta(ch, key, source, swf));
+    }
+  }
+
+  if (trace) {
+    // Observe the original promise without chaining a replacement into gather.
+    // Register first so the consumer sees the timed decoder even on a cache hit.
+    trace.hooks.copy = wrapOwnMethod(vm?.imports, 'copy', original => function timedCopy(url) {
+      const result = Reflect.apply(original, this, arguments);
+      try {
+        Promise.prototype.then.call(result, value => {
+          try { armLibrary(dataValue(value, 'library'), 'import', url); } catch { /* optional */ }
+        }, () => {});
+      } catch { /* Unsupported import contract: keep the original result. */ }
+      return result;
+    });
+    trace.hooks.arrived = wrapOwnMethod(vm?.loads, 'arrived', original => function timedArrival(job, result) {
+      try {
+        if (dataValue(result, 'type') === 'swf' && dataValue(job, 'status') === 'pending') {
+          armLibrary(dataValue(result, 'library'), 'arrived', dataValue(job, 'url'));
+        }
+      } catch { /* Always deliver the original job exactly once. */ }
+      return Reflect.apply(original, this, arguments);
+    });
+    // Player.start populates the main JPEG wrappers before importAssets (if
+    // present) or load. Never touch Player's pixels/shape accessors ourselves.
+    for (const name of ['importAssets', 'load']) {
+      trace.hooks[name] = wrapOwnMethod(vm, name, original => function timedMain() {
+        try {
+          const p = typeof playerRef === 'function' ? playerRef() : playerRef;
+          armLibrary(dataValue(p, 'library'), 'main', dataValue(vm, 'url'));
+        } catch { /* Keep the first-frame fallback below. */ }
+        return Reflect.apply(original, this, arguments);
+      });
     }
   }
 
@@ -410,12 +526,12 @@ export function createBitmapTelemetry(playerRef, vm, now = () => performance.now
           }
         }
         // Read ch.late.made directly; never touch ch.late.pixels or ch.late.shape.
-        const late = ch.late;
+        const late = dataValue(ch, 'late');
         if (late && typeof late === 'object') {
           if (!hookedLate.has(late)) {
-            wrapLate(late, ch.definition?.format);
+            wrapLate(late, ch.definition?.format, trace && bitmapMeta(ch, null, 'scan', null));
           }
-          const made = late.made;
+          const made = dataValue(late, 'made');
           if (made == null) {
             pendingLateCount++;
           } else {
@@ -480,9 +596,11 @@ export function createBitmapTelemetry(playerRef, vm, now = () => performance.now
     }
     hookedOwnerRefs.clear();
     trackedLibs.clear();
+    trace?.clear();
   }
 
   return {
+    trace,
     get startupDecodedUncovered() { return startupDecodedUncovered; },
     scan: discoverNewLibraries,
     snapshot,

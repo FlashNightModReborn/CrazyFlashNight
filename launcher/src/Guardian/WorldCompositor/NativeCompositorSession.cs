@@ -18,8 +18,12 @@ namespace CF7Launcher.Guardian.WorldCompositor
         private readonly SourceReadDelegate _readSource;
         private readonly HudRasterDelegate _hudRaster;
         private readonly HudRasterRectsDelegate _hudRasterRects;
+        private readonly HudRasterBandsDelegate _hudRasterBands;
+        private readonly HudLayerReadDelegate _readHudLayer;
         private readonly uint _hudRasterRectLayerMask;
         private readonly HudRasterReadDelegate _readHudRaster;
+        private readonly DirectFxReadDelegate _readDirectFx;
+        private readonly DirectFxFrameDelegate _directFxFrame;
         private readonly HudCostSetDelegate _setHudCostSampling;
         private readonly HudCostReadDelegate _readHudCost;
         private readonly CaptureSizeDelegate _captureSize;
@@ -88,6 +92,8 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 if (_hudRasterRects != null)
                     _hudRasterRectLayerMask = TryExport<VersionDelegate>("ProbeGetHudRasterRectLayerMask")?.Invoke() ?? (1u << 3);
                 _readHudRaster=TryExport<HudRasterReadDelegate>("ProbeGetHudRasterStats");
+                _hudRasterBands=TryExport<HudRasterBandsDelegate>("ProbeSetHudRasterBands");
+                _readHudLayer=TryExport<HudLayerReadDelegate>("ProbeGetHudLayerStats");
                 _setHudCostSampling=TryExport<HudCostSetDelegate>("ProbeSetHudCostSampling");
                 _readHudCost=TryExport<HudCostReadDelegate>("ProbeGetHudCostStats");
                 _captureSize=Export<CaptureSizeDelegate>("ProbeGetCaptureSize"); // reject an old unpaired DLL
@@ -135,6 +141,8 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 if (textureOnly) {
                     if (sharedWorldVisual == IntPtr.Zero || interpolateMotion || hudSurface == null || hudSurface.IsInvalid)
                         throw new InvalidOperationException("DComp requires the shared HUD surface");
+                    _readDirectFx=TryExport<DirectFxReadDelegate>("ProbeGetDirectFxStats");
+                    _directFxFrame=TryExport<DirectFxFrameDelegate>("ProbeSetDirectFxFrame");
                     _session=Export<StartDevHudDelegate>("ProbeStartDevHudVisual")
                         (source,pid,output,vendor,hudSurface);
                 } else _session = sharedWorldVisual == IntPtr.Zero
@@ -373,6 +381,18 @@ namespace CF7Launcher.Guardian.WorldCompositor
         }
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int HudRasterRectsDelegate(
             IntPtr handle,int layer,IntPtr pixels,int width,int height,int stride,int x,int y,[In] int[] rectangles,int count);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int HudRasterBandsDelegate(
+            IntPtr handle,IntPtr pixels,int width,int height,int stride,int x,int y,[In] int[] bands,int mask);
+        internal bool HudBandsAvailable => _hudRasterBands!=null;
+        internal bool TrySetHudRasterBands(IntPtr pixels,int width,int height,int stride,int x,int y,int[] bands,int mask)
+            => _session!=IntPtr.Zero && HudBandsAvailable && bands is { Length: 8 } && mask is >=1 and <=3
+                && _hudRasterBands(_session,pixels,width,height,stride,x,y,bands,mask)==1;
+        internal HudLayerStats? ReadHudLayer(int layer)
+        {
+            if (_session==IntPtr.Zero || _readHudLayer==null || layer<0 || layer>5) return null;
+            var stats=new HudLayerStats {Size=(uint)Marshal.SizeOf<HudLayerStats>()};
+            return _readHudLayer(_session,layer,ref stats)==1 && stats.Layer==(uint)layer ? stats : null;
+        }
         internal HudRasterStats ReadHudRaster()
         {
             var value=new HudRasterStats {Size=(uint)Marshal.SizeOf<HudRasterStats>()};
@@ -689,9 +709,32 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 || frame.Data.Length<frame.Count*16 || frame.CasingCount<0 || frame.CasingCount>frame.Count
                 || frame.LightCount<0 || frame.LightCount>CombatFxEngine.LightLimit
                 || (frame.Lights==null ? 0 : frame.Lights.Length)<frame.LightCount*CombatFxEngine.LightStride
-                || _combatFxFrame(_session,frame.Data,frame.Count,frame.CasingCount,frame.Lights,frame.LightCount,
-                    frame.MaximumLightResponse,x,y,scale)!=1)
+                || (_directFxFrame!=null
+                    ? _directFxFrame(_session,frame.Data,frame.Count,frame.CasingCount,frame.ImpactCount,frame.BloodCount,
+                        frame.Lights,frame.LightCount,frame.MaximumLightResponse,x,y,scale)
+                    : _combatFxFrame(_session,frame.Data,frame.Count,frame.CasingCount,frame.Lights,frame.LightCount,
+                        frame.MaximumLightResponse,x,y,scale))!=1)
                 throw new InvalidOperationException("Native decorative frame rejected");
+        }
+        [StructLayout(LayoutKind.Sequential)]
+        internal struct DirectFxStats
+        {
+            public uint Size,Enabled;
+            public ulong Presents,SpriteFrames,Sprites,Casings,Muzzles,Impacts,Blood,Clears;
+            public ulong ProofReads,ProofPixels,InvalidPremul,ProofErrors;
+            public ulong Updates,Coalesced;
+            public double MaxChangeMs;
+        }
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate int DirectFxReadDelegate(IntPtr handle,ref DirectFxStats stats);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate int DirectFxFrameDelegate(IntPtr handle,[In] float[] items,int count,int casings,int impacts,
+            int blood,[In] float[] lights,int lightCount,float maximumResponse,float x,float y,float scale);
+        internal DirectFxStats? ReadDirectFx()
+        {
+            if (_session==IntPtr.Zero || _readDirectFx==null) return null;
+            var stats=new DirectFxStats {Size=(uint)Marshal.SizeOf<DirectFxStats>()};
+            return _readDirectFx(_session,ref stats)==1 ? stats : null;
         }
         internal void ClearCombatFxFrame()
         {
@@ -775,6 +818,16 @@ namespace CF7Launcher.Guardian.WorldCompositor
             public uint Size,VisibleLayers;
             public ulong Accepted,CopiedBytes,Uploads,UploadedBytes,Draws;
         }
+        [StructLayout(LayoutKind.Sequential)]
+        internal struct HudLayerStats
+        {
+            public uint Size,Layer;
+            public ulong FullAccepted,PatchAccepted,Clears,PatchFallbacks,CopiedBytes;
+            public ulong FullUploads,PatchUploads,UploadedBytes,TextureCreates;
+            public readonly ulong Uploads => FullUploads+PatchUploads;
+        }
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int HudLayerReadDelegate(
+            IntPtr handle,int layer,ref HudLayerStats stats);
         [StructLayout(LayoutKind.Sequential)]
         internal struct HudCostStats
         {
