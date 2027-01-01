@@ -1,4 +1,4 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="游戏/Lady2.0/4逐帧/倒地起身反击0" itemID="69d914f1-00001063" symbolType="graphic" lastModified="1798729274" lastUniqueIdentifier="678">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="游戏/Lady2.0/4逐帧/倒地起身反击0" itemID="69d914f1-00001063" symbolType="graphic" lastModified="1798775957" lastUniqueIdentifier="678">
   <timeline>
     <DOMTimeline name="倒地起身反击0" currentFrame="68" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-79&lt;/guideline&gt;&lt;guideline direction="h"&gt;0&lt;/guideline&gt;&lt;guideline direction="v"&gt;62&lt;/guideline&gt;&lt;/guidelines&gt;'>
       <layers>
@@ -24,8 +24,6 @@
               <Actionscript>
                 <script><![CDATA[if (_parent.hp > 0 && _parent.等级 >= 35) {
     _parent.倒地 = false;
-    _parent.刚体 = true;          // ← 加这里
-    _parent.免疫击退 = true;      // ← 加这里
     _parent.aabbCollider.updateFromUnitArea(_parent);
     var t = _root.gameworld[_parent.攻击目标];
     if (t) {
@@ -34,6 +32,10 @@
     }
     _parent.近战招式 = "连喷";
     _parent.状态改变("近战");
+
+    // 关键：状态切换之后再设，防止被状态初始化覆盖
+    _parent.刚体 = true;
+    _parent.免疫击退 = true;
 } else {
     _parent.动画完毕();
 }]]></script>

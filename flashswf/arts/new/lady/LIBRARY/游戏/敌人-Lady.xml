@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="游戏/敌人-Lady" itemID="69da1802-00000372" linkageExportForAS="true" linkageIdentifier="敌人-Lady" lastModified="1798725204" lastUniqueIdentifier="61">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="游戏/敌人-Lady" itemID="69da1802-00000372" linkageExportForAS="true" linkageIdentifier="敌人-Lady" lastModified="1798777539" lastUniqueIdentifier="61">
   <timeline>
-    <DOMTimeline name="敌人-Lady">
+    <DOMTimeline name="敌人-Lady" currentFrame="38">
       <layers>
         <DOMLayer name="Labels_Layer" color="#B5F5B0" autoNamed="false" heightLiteral="24">
           <frames>
@@ -90,7 +90,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="代码层" color="#A4EFED" outline="true" current="true" isSelected="true" useOutlineView="true" autoNamed="false" heightLiteral="24">
+        <DOMLayer name="代码层" color="#A4EFED" outline="true" useOutlineView="true" autoNamed="false" heightLiteral="24">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
@@ -157,17 +157,8 @@ if (等级 >= 50)
 if (等级 >= 60)
 {
 	中程技能库.push("fsc7");
-	中程技能库.push("fsc7");
-	中程技能库.push("fsc7");
 	远程技能库.push("fsc7");
-	远程技能库.push("fsc7");
-	中程技能库.push("众神之力");
-	中程技能库.push("众神之力");
-	中程技能库.push("众神之力");
-    远程技能库.push("众神之力");
-	远程技能库.push("众神之力");
     超远程技能库.push("众神之力");
-    超远程技能库.push("fsc7");
 }
 
 
@@ -503,7 +494,7 @@ if (等级 >= 60)
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="人物层" color="#EECCB6" autoNamed="false" heightLiteral="24">
+        <DOMLayer name="人物层" color="#EECCB6" current="true" isSelected="true" autoNamed="false" heightLiteral="24">
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements>
@@ -546,7 +537,7 @@ if (等级 >= 60)
             </DOMFrame>
             <DOMFrame index="37" duration="3" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/总技能" centerPoint3DX="1.85" centerPoint3DY="-68.05">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/总技能" selected="true" centerPoint3DX="1.85" centerPoint3DY="-68.05">
                   <matrix>
                     <Matrix a="0.329986572265625" d="0.329986572265625" tx="2.9" ty="9.7"/>
                   </matrix>
@@ -694,8 +685,6 @@ onClipEvent (unload) {
 }
 
 onClipEvent (unload) {
-	_parent.刚体 = false;
-	_parent.免疫击退 = false;
 	_parent.锁定方向 = false;
 	_parent.无敌 = false;
 }]]></script>

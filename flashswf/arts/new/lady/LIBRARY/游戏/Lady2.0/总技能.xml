@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="游戏/Lady2.0/总技能" itemID="69d8c150-00000509" lastModified="1798726301" lastUniqueIdentifier="183">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="游戏/Lady2.0/总技能" itemID="69d8c150-00000509" lastModified="1798778167" lastUniqueIdentifier="183">
   <timeline>
-    <DOMTimeline name="总技能" currentFrame="172" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-79&lt;/guideline&gt;&lt;guideline direction="h"&gt;0&lt;/guideline&gt;&lt;guideline direction="v"&gt;62&lt;/guideline&gt;&lt;guideline direction="h"&gt;-455&lt;/guideline&gt;&lt;/guidelines&gt;'>
+    <DOMTimeline name="总技能" currentFrame="565" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-79&lt;/guideline&gt;&lt;guideline direction="h"&gt;0&lt;/guideline&gt;&lt;guideline direction="v"&gt;62&lt;/guideline&gt;&lt;guideline direction="h"&gt;-455&lt;/guideline&gt;&lt;/guidelines&gt;'>
       <layers>
         <DOMLayer name="招式名字" color="#9933CC" locked="true" autoNamed="false">
           <frames>
@@ -263,10 +263,14 @@ gotoAndPlay(_parent.近战招式);]]></script>
             </DOMFrame>
             <DOMFrame index="80" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if (_parent.等级 >= 35) {
+                <script><![CDATA[if (_parent.等级 >= 60) {
+    _parent.锁定方向 = false;
+    _parent.近战招式 = "fsc7";
+    gotoAndPlay(_parent.近战招式);
+} else if (_parent.等级 >= 35) {
     _parent.锁定方向 = false;
     _parent.近战招式 = "爆炸狙击";
-    gotoAndPlay("爆炸狙击");
+    gotoAndPlay(_parent.近战招式);
 } else {
     _parent.动画完毕();
 }]]></script>
@@ -349,8 +353,12 @@ gotoAndPlay(_parent.近战招式);]]></script>
             </DOMFrame>
             <DOMFrame index="172" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if (_parent.等级 >= 35) {
-	 _parent.锁定方向 = false;
+                <script><![CDATA[if (_parent.等级 >= 60) {
+    _parent.锁定方向 = false;
+    _parent.近战招式 = "众神之力";
+    gotoAndPlay(_parent.近战招式);
+} else if (_parent.等级 >= 35) {
+    _parent.锁定方向 = false;
     _parent.近战招式 = "连喷";
     gotoAndPlay(_parent.近战招式);
 } else {
@@ -402,8 +410,17 @@ gotoAndPlay(_parent.近战招式);]]></script>
             </DOMFrame>
             <DOMFrame index="251" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.动画完毕();
-]]></script>
+                <script><![CDATA[if (_parent.等级 >= 60) {
+    _parent.锁定方向 = false;
+    _parent.近战招式 = "众神之力";
+    gotoAndPlay(_parent.近战招式);
+} else if (_parent.等级 >= 35) {
+    _parent.锁定方向 = false;
+    _parent.近战招式 = "连喷";
+    gotoAndPlay(_parent.近战招式);
+} else {
+    _parent.动画完毕();
+}]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -450,8 +467,17 @@ gotoAndPlay(_parent.近战招式);]]></script>
             </DOMFrame>
             <DOMFrame index="318" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.动画完毕();
-]]></script>
+                <script><![CDATA[if (_parent.等级 >= 60) {
+    _parent.锁定方向 = false;
+    _parent.近战招式 = "fsc7";
+    gotoAndPlay(_parent.近战招式);
+} else if (_parent.等级 >= 35) {
+    _parent.锁定方向 = false;
+    _parent.近战招式 = "爆炸狙击";
+    gotoAndPlay(_parent.近战招式);
+} else {
+    _parent.动画完毕();
+}]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -605,7 +631,7 @@ gotoAndPlay(_parent.近战招式);]]></script>
             <DOMFrame index="443" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="444" duration="39" keyMode="9728">
+            <DOMFrame index="444" duration="38" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[function 攻击时移动(慢速度, 快速度)
 {
@@ -643,17 +669,20 @@ gotoAndPlay(_parent.近战招式);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="483" keyMode="9728">
+            <DOMFrame index="482" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[_parent.动画完毕();
 ]]></script>
               </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="483" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="484" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="485" duration="81" keyMode="9728">
+            <DOMFrame index="485" duration="80" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[function 攻击时移动(慢速度, 快速度)
 {
@@ -691,11 +720,14 @@ gotoAndPlay(_parent.近战招式);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="566" keyMode="9728">
+            <DOMFrame index="565" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[_parent.动画完毕();
 ]]></script>
               </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="566" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="567" keyMode="9728">
