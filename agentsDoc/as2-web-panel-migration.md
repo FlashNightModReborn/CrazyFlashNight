@@ -1202,8 +1202,8 @@ NativeHud 的 × 始终保留安全退出路由，仅在既有按钮内部投影
 
 设置入口采用单路 Web-only：NativeHud `GAMESETTINGS` 与 AS2 `openSettings` 都只请求 `panel=settings`；旧 Flash 设置 MovieClip 保留为不可达归档，不设 fallback、双协议或兼容分流。面板使用 `1024×576`
 逻辑画布与 `PanelScale`，在 Host anchor 内走 `inset:0` 全屏布局。设置专门复用游戏启动前 Launcher bootstrap Web 壳的 `DLS cyan / launcher rust / bone` 令牌、品牌铭牌、终端状态与切角结构；不得使用双栏
-Workbench shell 冒充 Launcher 语言，也不建立第二套绿色卡片视觉系统。顶层只保留“游戏 / 键位 / 本机与 Web”三页，切换按钮与品牌、状态同处 Launcher 顶栏，不再另占一行；作弊码并入游戏首页而非第四个顶层页面。默认“游戏”页把流程救援、声音试听、
-画面/性能和紧凑作弊码入口聚合为一个首屏常用区；镜头缩放作为其后的二级专项入口，不得用内联预览挤压高频控制。面向玩家的常态文案只保留动作和状态，解释性内容通过项目通用 `PanelTooltip` 的 `simple-tooltip` profile 在鼠标与键盘聚焦时提供，禁止回退原生 `title`
+Workbench shell 冒充 Launcher 语言，也不建立第二套绿色卡片视觉系统。顶层保留“常用 / 画面与战斗 / 键位 / 界面与音频”四页，切换按钮与品牌、状态同处 Launcher 顶栏，不再另占一行；作弊码并入“常用”首页而非独立顶层页面。默认“常用”页把流程救援、声音试听、
+画面/性能、紧凑作弊码入口与内联镜头预览聚合为一个首屏常用区；完整镜头模拟器作为二级弹窗入口。面向玩家的常态文案只保留动作和状态，解释性内容通过项目通用 `PanelTooltip` 的 `simple-tooltip` profile 在鼠标与键盘聚焦时提供，禁止回退原生 `title`
 或另建注释系统。Host 拥有 mount、exact `panelInstanceId`、关闭确认与本机偏好落盘；AS2 的 `GameSettingsPanelService` 是 15 项游戏设置、36 项逻辑键位、作弊命令与流程救援的最终裁决者，Web 不直接写 `_root`，也不得访问
 localhost `/console`。
 
@@ -1216,7 +1216,16 @@ Host 的 `SettingsRecoveryGate` 从当前 JSON 读取原始投影，返回 `cold
 Bootstrap 双向核对生成合同的 protocol/canonical/receipt/digest/key schema 与语义 fingerprint，缺失、未来版本或错配均在载入存档前拒绝。缺少匹配元数据时，AS2 拒绝存档写入和角色切换。重握手期间保留未决事务和已有回执。
 现役 Runtime v2 policy、promotion 与最终每日包共同验证实际 Core 常量、三包编译来源和部署 Web；源码领先正式 runtime 仍只是 `pending_promotion`，不要求每提交编译或晋升。详见 [#499 交付与原生门](../docs/reports/CFN-499/README.md)。
 
-“画面与战斗”中的策略控件显式区分保存偏好和 AS2 只读 `growthPolicy.effective`。普通战斗允许过图升级；基地/非战斗、健身、挑战和书中临时角色按领域规则即时成长，偏好保留。切回即时在下一次合法成长入口或成功过图结算。过图只提交等级、技能点和身价并合入新角色初始化，沿原转场继承 HP/MP 绝对值，不另补升级回满或升级特效。文案须提示即时重建会清场内 Buff、过图期间没有局内升级回血/回蓝，以及旧包读档可能裁剪合法溢出经验的回退风险。生产玩家 HUD 由 Native 绘制，XP 轨道和百分比仅显示钳制，累计经验/分子事实保留；不恢复已归档 Flash HUD 或设置 fallback。
+“画面与战斗”中的策略控件显式区分保存偏好和 AS2 只读 `growthPolicy`
+（`{effective: "transition" | "immediate", reason?: "battle" | "non_battle" | "immediate"}`；
+`reason` 仅用于只读展示，不进入 15 项 `settings` canonical 载荷，缺失时 Web 按保存偏好兼容兜底）。
+2027-01-02 移除 `PlayerGrowthRules.specialMode()` 后，所有战斗关卡（含挑战模式与同槽 `bookRun` 临时角色，
+继续遵守各自 cap 与自然 SP 规则）按保存偏好生效；基地、健身房、外部地图及 `地图-测试空间` 等非战斗场景保持即时升级，偏好保留；
+健身房训练与 CF6 61 计划清房配额继续作为显式即时结算。
+切回即时在下一次合法成长入口或成功过图结算。过图只提交等级、技能点和身价并合入新角色初始化，
+沿原转场继承 HP/MP 绝对值，不另补升级回满或升级特效。文案须提示即时重建会清场内 Buff、过图期间没有局内升级回满，
+以及旧包读档可能裁剪合法溢出经验的回退风险。生产玩家 HUD 由 Native 绘制，XP 轨道和百分比仅显示钳制，
+累计经验/分子事实保留；不恢复已归档 Flash HUD 或设置 fallback。
 
 镜头倍率的视觉反馈复用 `PanelHostController` 打开任意面板时已有的 `FlashSnapshot.Capture`。只有 `settings` 初次打开且内容区不是空白黑帧时，Host 才把同一 16:9 内容裁切按原始像素尺寸编码为 JPEG quality 90，并以临时
 `flashPreview:{v:1,source:"entry_flash_snapshot",width:<实际宽>,height:<实际高>,dataUrl}` 附到 initData；禁止再生成 `512×288` 低清代理或静默降采样。协议只接受正 16:9、最大 `4096×2304`、data

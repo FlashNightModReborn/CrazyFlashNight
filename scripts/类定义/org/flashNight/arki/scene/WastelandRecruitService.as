@@ -146,9 +146,19 @@ class org.flashNight.arki.scene.WastelandRecruitService {
         org.flashNight.arki.skill.SkillLoadoutService.refreshFeaturePreferences();
         return true;
     }
+    private static function growthCap():Number {
+        var limit:Number = org.flashNight.arki.unit.PlayerGrowthRules.currentLimit();
+        return org.flashNight.arki.unit.PlayerGrowthRules.whole(limit) && limit > 0 && limit < 20 ? limit : 20;
+    }
     public static function shouldFinishAtCap():Boolean {
         var run:Object = current();
-        return run != null && org.flashNight.arki.scene.WastelandRecruitRules.canGraduate(run, Number(_root.等级));
+        if (run == null) return false;
+        var level:Number = Number(_root.等级);
+        if (org.flashNight.arki.unit.PlayerGrowthRules.isDeferred()) {
+            var reachable:Number = org.flashNight.arki.unit.PlayerGrowthRules.reachableLevel(level, Number(_root.经验值), growthCap());
+            if (org.flashNight.arki.unit.PlayerGrowthRules.whole(reachable)) level = reachable;
+        }
+        return org.flashNight.arki.scene.WastelandRecruitRules.canGraduate(run, level);
     }
     public static function noteAdvance():Void {
         var run:Object = current();
@@ -160,8 +170,13 @@ class org.flashNight.arki.scene.WastelandRecruitService {
     }
     public static function captureOutcome(run:Object):Void {
         if (!isBook(run.bookId) || run.slot !== String(_root.savePath)) return;
-        run.actor.level = Number(_root.等级);
-        run.actor.experience = Math.max(0, Number(_root.经验值));
+        if (typeof _root.提交经验成长 == "function") _root.提交经验成长(true);
+        var level:Number = Number(_root.等级);
+        var experience:Number = Math.max(0, Number(_root.经验值));
+        var settled:Number = org.flashNight.arki.unit.PlayerGrowthRules.reachableLevel(level, experience, growthCap());
+        if (org.flashNight.arki.unit.PlayerGrowthRules.whole(settled) && settled > level) level = settled;
+        run.actor.level = level;
+        run.actor.experience = experience;
         run.graduate = run.outcome == "victory" && run.debug !== true && run.actor.level === 20;
         var equipment:Object = {};
         var slots:Array = ["头部装备", "上装装备", "手部装备", "下装装备", "脚部装备", "颈部装备", "长枪", "手枪", "手枪2", "刀", "手雷"];

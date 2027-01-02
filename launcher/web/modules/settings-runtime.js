@@ -649,8 +649,12 @@
     }
     // Preference stays in settings; this is only the effective policy at the current scene boundary.
     function normalizeGrowthPolicy(value) {
-        return value && (value.effective === 'immediate' || value.effective === 'transition')
-            ? {effective:value.effective} : null;
+        if (!value || (value.effective !== 'immediate' && value.effective !== 'transition')) return null;
+        var normalized = {effective:value.effective};
+        if (value.reason === 'battle' || value.reason === 'non_battle' || value.reason === 'immediate') {
+            normalized.reason = value.reason;
+        }
+        return normalized;
     }
     // 只读展示；缺失或畸形时返回 null，不影响快照可用性。
     function normalizeDayNightClock(value) {

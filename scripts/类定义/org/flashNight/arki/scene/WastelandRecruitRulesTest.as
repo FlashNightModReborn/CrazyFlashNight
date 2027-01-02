@@ -288,6 +288,61 @@ class org.flashNight.arki.scene.WastelandRecruitRulesTest {
                 && _root.物品栏.背包.getItem("0").name === "普通hp药剂"
                 && _root.物品栏.背包.getItem("1") == null,
                 "initializeActor constructs loadout supplies via BaseItem.create and skips unrestorable items");
+
+            var growthKeys:Array = ["经验值", "levelUpPolicy", "当前为战斗地图", "等级限制", "根据等级得升级所需经验", "提交经验成长"];
+            var savedGrowth:Object = {};
+            var presentGrowth:Object = {};
+            for (var gk:Number = 0; gk < growthKeys.length; gk++) {
+                savedGrowth[growthKeys[gk]] = _root[growthKeys[gk]];
+                presentGrowth[growthKeys[gk]] = _root.hasOwnProperty(growthKeys[gk]);
+            }
+            try {
+                var deferredRun:Object = WastelandRecruitRules.createRun(route, "bookrun_deferred_grad", "origin_fixture", 1000, 1729);
+                _root.savePath = deferredRun.slot;
+                _root._saveExt = {bookRun:deferredRun};
+                _root.levelUpPolicy = "transition";
+                _root.当前为战斗地图 = true;
+                delete _root.等级限制;
+                delete _root.根据等级得升级所需经验;
+                delete _root.提交经验成长;
+                _root.等级 = 20; _root.经验值 = 0;
+                var unstubbedFallback:Boolean = WastelandRecruitService.shouldFinishAtCap() === true;
+                _root.根据等级得升级所需经验 = function(lv:Number):Number { return Math.floor(13 * lv * lv * lv * lv + 500); };
+                var lv20Threshold:Number = _root.根据等级得升级所需经验(19);
+                _root.等级 = 19; _root.经验值 = lv20Threshold - 1;
+                var belowCap:Boolean = WastelandRecruitService.shouldFinishAtCap() === false;
+                _root.经验值 = lv20Threshold;
+                var reachedCap:Boolean = WastelandRecruitService.shouldFinishAtCap() === true;
+                check(unstubbedFallback && belowCap && reachedCap,
+                    "shouldFinishAtCap evaluates deferred reachable Lv20 while falling back safely when thresholds are unstubbed");
+
+                var commitCalls:Number = 0;
+                _root.提交经验成长 = function(force:Boolean):Object {
+                    commitCalls++;
+                    if (force) _root.等级 = 20;
+                    return {level:20, skillPoints:30, changed:true};
+                };
+                deferredRun.outcome = "victory";
+                WastelandRecruitService.captureOutcome(deferredRun);
+                check(commitCalls === 1 && _root.等级 === 20 && deferredRun.actor.level === 20
+                    && deferredRun.graduate === true && deferredRun.graduateLevel === 20,
+                    "captureOutcome settles deferred growth facts before freezing level and graduation");
+
+                var fallbackRun:Object = WastelandRecruitRules.createRun(route, "bookrun_deferred_fallback", "origin_fixture", 1000, 1729);
+                _root.savePath = fallbackRun.slot;
+                _root._saveExt = {bookRun:fallbackRun};
+                delete _root.提交经验成长;
+                _root.等级 = 19; _root.经验值 = lv20Threshold;
+                fallbackRun.outcome = "victory";
+                WastelandRecruitService.captureOutcome(fallbackRun);
+                check(fallbackRun.actor.level === 20 && fallbackRun.graduate === true && fallbackRun.graduateLevel === 20,
+                    "captureOutcome reachableLevel fallback settles Lv20 graduation when root commit helper is absent");
+            } finally {
+                for (gk = 0; gk < growthKeys.length; gk++) {
+                    if (presentGrowth[growthKeys[gk]]) _root[growthKeys[gk]] = savedGrowth[growthKeys[gk]];
+                    else delete _root[growthKeys[gk]];
+                }
+            }
         } finally {
             definition._data = previous;
             org.flashNight.arki.item.ItemUtil.itemDataDict = previousItemData;

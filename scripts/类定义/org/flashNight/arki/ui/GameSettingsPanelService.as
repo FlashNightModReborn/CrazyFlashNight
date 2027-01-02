@@ -538,6 +538,7 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
 
     private static function buildSnapshot(readOnly:Boolean):Object {
         var settings:Object = readOnly === true ? SaveManager.getInstance().ReadRuntimeSettingsRaw() : readAuthoritySettings();
+        var policyDeferred:Boolean = org.flashNight.arki.unit.PlayerGrowthRules.isDeferred();
         return {
             keySchemaVersion:2,
             revision:_revision,
@@ -553,7 +554,8 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
             previewActive:_previewLease != null,
             keyMigrationNotice:buildKeyMigrationNotice(),
             dayNightClock:buildDayNightClock(),
-            growthPolicy:{effective:org.flashNight.arki.unit.PlayerGrowthRules.isDeferred() ? "transition" : "immediate"}
+            growthPolicy:{effective:policyDeferred ? "transition" : "immediate",
+                reason:policyDeferred ? "battle" : (_root.levelUpPolicy === "transition" ? "non_battle" : "immediate")}
         };
     }
 

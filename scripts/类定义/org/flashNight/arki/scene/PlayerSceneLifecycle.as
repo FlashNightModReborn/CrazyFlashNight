@@ -160,7 +160,6 @@ class org.flashNight.arki.scene.PlayerSceneLifecycle {
         if (ticket == null) return null;
         if (!SceneTransitionGuard.isCurrent(ticket) || !PlayerStatRefreshCoordinator.inputsReadable()
                 || org.flashNight.neur.Server.SaveManager.getInstance().hasRewardCommitPending()) return false;
-        if (org.flashNight.arki.unit.PlayerGrowthRules.specialMode()) return null;
         var plan:Object=org.flashNight.arki.unit.PlayerGrowthRules.plan(Number(_root.经验值),true);
         if (plan == null) return false;
         if (!plan.changed) return null;
@@ -216,7 +215,7 @@ class org.flashNight.arki.scene.PlayerSceneLifecycle {
             var currentGeneration:Object=generation;
             // 冷读基地是安全成长点；中途战斗恢复由 beginStage 建 gate，不走这里。
             // scope 的既有候选消费门先成立，不能在 Gym/reward 未确认时消费输入。
-            if (_root.当前为战斗地图 !== true && !org.flashNight.arki.unit.PlayerGrowthRules.specialMode()
+            if (_root.当前为战斗地图 !== true
                     && PlayerStatRefreshCoordinator.inputsReadable()
                     && !org.flashNight.neur.Server.SaveManager.getInstance().hasRewardCommitPending()
                     && org.flashNight.neur.Server.SaveManager.getInstance().settingsWriteAllowed()

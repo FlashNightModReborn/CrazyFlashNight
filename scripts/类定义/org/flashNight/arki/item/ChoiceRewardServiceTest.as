@@ -275,6 +275,7 @@ class org.flashNight.arki.item.ChoiceRewardServiceTest {
             check(archive.image.ext.rewardInbox.choiceOffers.offers.length==RewardStashService.peek().choiceOffers.offers.length,"direct inventory delivery and offer retirement share one durable save");
             testCf6Routes(slot);
             testCf6NovelMain(slot);
+            testDeferredSkillUnlock(slot);
         } finally {
             if (archive != null) ArchiveFixture.end(archive);
             archive = null;
@@ -454,5 +455,70 @@ class org.flashNight.arki.item.ChoiceRewardServiceTest {
         check(result.success && result.data.state=="committed" && new LiteJSON().stringify(RewardStashService.peek().choiceOffers)==frozen && _root.物品栏.背包.getItem(0).value==9,"exact query saves the original novel draw once without consulting new RNG or catalog");
         _root._saveExt=PersistedSnapshot.clone(archive.image.ext);
         check(org.flashNight.gesh.object.ObjectUtil.deepEquals(PersistedSnapshot.clone(RewardStashService.peek().choiceOffers),frozenSnapshot),"durable roundtrip preserves the exact replacement candidates");
+    }
+    private static function resetDeferredUnlockFixture(slot:String):Void {
+        var containers:Array=["背包","药剂栏","装备栏","仓库","战备箱"];
+        _root._saveExt={bookRun:{slot:slot,bookId:"repair-campus",seed:17,startedAt:100,outcome:"active"}};
+        for (var c:Number=0;c<containers.length;c++) _root.物品栏[containers[c]]=new org.flashNight.arki.item.itemCollection.ArrayInventory(null,50);
+        _root.物品栏.背包.add(0,BaseItem.create("选择测试礼包",5));
+    }
+    private static function testDeferredSkillUnlock(slot:String):Void {
+        var extraKeys:Array=["levelUpPolicy","当前为战斗地图","等级限制","根据等级得升级所需经验"];
+        var savedExtra:Object={};
+        var presentExtra:Object={};
+        for (var i:Number=0;i<extraKeys.length;i++) {
+            savedExtra[extraKeys[i]]=_root[extraKeys[i]];
+            presentExtra[extraKeys[i]]=_root.hasOwnProperty(extraKeys[i]);
+        }
+        try {
+            _root.主角技能表=[];
+            _root.技能表对象={
+                低阶技:{Name:"低阶技",Type:"武术",Passive:false,Equippable:true,MaxLevel:10,UnlockLevel:1,UnlockSP:10,UpgradeSP:10,MP:10,CD:1000,Description:"1级"},
+                六阶枪技:{Name:"六阶枪技",Type:"枪械",Passive:false,Equippable:true,MaxLevel:10,UnlockLevel:6,UnlockSP:20,UpgradeSP:20,MP:10,CD:1000,Description:"6级"},
+                八阶技:{Name:"八阶技",Type:"枪械",Passive:false,Equippable:true,MaxLevel:10,UnlockLevel:8,UnlockSP:20,UpgradeSP:20,MP:10,CD:1000,Description:"8级"}
+            };
+            var pools:Array=[{id:"repair-campus.style.test",version:1,title:"流派自选",itemName:"选择测试礼包",
+                scope:{kind:"book",bookId:"repair-campus"},respectSkillUnlock:true,skillUnlockCeiling:6,
+                groups:[
+                    {draw:1,entries:[{id:"opt.lv1",weight:1,title:"一阶",description:"一阶",grade:"medium",entries:[],skills:[{skillKey:"低阶技",level:1}],kCost:0}]},
+                    {draw:1,entries:[{id:"opt.lv6",weight:1,title:"六阶",description:"六阶",grade:"medium",entries:[],skills:[{skillKey:"六阶枪技",level:1}],kCost:0}]},
+                    {draw:1,entries:[{id:"opt.lv8",weight:1,title:"八阶",description:"八阶",grade:"medium",entries:[],skills:[{skillKey:"八阶技",level:1}],kCost:0}]}
+                ]}];
+            ItemUtil.itemDataDict["选择测试礼包"].data.rewardPack.poolId=pools[0].id;
+            ChoiceRewardService.setPoolsForTests(pools);
+            ChoiceRewardService.setRandomValuesForTests([0,0,0,0,0,0]);
+            _root.levelUpPolicy="transition";
+            _root.当前为战斗地图=true;
+            _root.等级限制=100;
+            _root.根据等级得升级所需经验=function(lv:Number):Number { return Math.floor(13*lv*lv*lv*lv+500); };
+
+            resetDeferredUnlockFixture(slot);
+            _root.等级=1; _root.经验值=9000;
+            var result:Object=resolveWrite("stashOpen",openRequest(),"confirmed");
+            var offer:Object=novelOffer();
+            check(result.success && offer.options.length==2 && offer.options[0].optionId=="opt.lv1" && offer.options[1].optionId=="opt.lv6",
+                "deferred Lv1 with Lv6 XP unlocks Lv6 style options before leaving the room");
+
+            resetDeferredUnlockFixture(slot);
+            _root.等级=1; _root.经验值=200000;
+            result=resolveWrite("stashOpen",openRequest(),"confirmed");
+            offer=novelOffer();
+            check(result.success && offer.options.length==2 && offer.options[1].optionId=="opt.lv6",
+                "skillUnlockCeiling still caps deferred reachable level");
+
+            resetDeferredUnlockFixture(slot);
+            delete _root.等级限制;
+            delete _root.根据等级得升级所需经验;
+            _root.等级=6; _root.经验值=0;
+            result=resolveWrite("stashOpen",openRequest(),"confirmed");
+            offer=novelOffer();
+            check(result.success && offer.options.length==2 && offer.options[1].optionId=="opt.lv6",
+                "unstubbed deferred NaN experienceLevel falls back to committed _root.等级 instead of clamping to Lv1");
+        } finally {
+            for (var r:Number=0;r<extraKeys.length;r++) {
+                if (presentExtra[extraKeys[r]]) _root[extraKeys[r]]=savedExtra[extraKeys[r]];
+                else delete _root[extraKeys[r]];
+            }
+        }
     }
 }

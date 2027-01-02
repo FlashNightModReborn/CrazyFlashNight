@@ -75,6 +75,8 @@ for (const [name, value] of [['missing',undefined], ['null',null], ['bool',true]
 }
 check('canonical_never_drops_unknown_fields_or_fills_missing_fields', () => {
     assert.equal(canonical.encode({...immediate, futurePolicy:true}, savedKeys, true), null);
+    assert.equal(canonical.encode({...immediate, growthPolicy:{effective:'immediate',reason:'immediate'}}, savedKeys, true), null);
+    assert.equal(canonical.encode({...deferred, reason:'battle'}, savedKeys, true), null);
     const missing = {...immediate}; delete missing.jukeboxPlayMode;
     assert.equal(canonical.encode(missing, savedKeys, true), null);
     assert.equal(canonical.encode({...oldSettings, futurePolicy:true}, savedKeys, true), null);
@@ -135,6 +137,43 @@ check('settings_apply_requires_new_field_and_exact_enums', () => {
         assert.equal(panel.validateSettings({...oldSettings,levelUpPolicy:policy}), null);
     }
     assert.equal(panel.validateSettings({...immediate,effective:'transition'}), null);
+    assert.equal(panel.validateSettings({...deferred,reason:'battle'}), null);
+    assert.equal(panel.validateSettings({...deferred,growthPolicy:{effective:'transition',reason:'battle'}}), null);
+});
+check('snapshot_projects_readonly_growthPolicy_reason_without_altering_15_field_canonical_bytes', () => {
+    const r = {levelUpPolicy:'transition', 当前为战斗地图:true, savePath:'slot_a',
+        gameworld:{}, isChallengeMode:() => false, _saveExt:{}};
+    const rules = source.methods('scripts/类定义/org/flashNight/arki/unit/PlayerGrowthRules.as',
+        ['whole','isDeferred'], {_root:r, Number:as2Number, isFinite, isNaN:as2NaN, Math});
+    const snapshotApi = source.methods(panelPath, ['buildSnapshot'], {
+        _root:r, _revision:7, _previewLease:null, PlayerGrowthRules:rules,
+        SaveManager:{getInstance:() => ({ReadRuntimeSettingsRaw:() => ({...oldSettings, levelUpPolicy:r.levelUpPolicy})})},
+        readAuthoritySettings:() => ({...oldSettings, levelUpPolicy:r.levelUpPolicy}),
+        projectKeyBindings:() => wireKeys, projectDefaultBindings:() => wireKeys, projectAllowedKeyCodes:() => [],
+        isChallengeMode:() => r.isChallengeMode(), modeLabel:() => r.isChallengeMode() ? '挑战' : '困难',
+        buildCheatHelp:() => [], buildForceControls:() => ({}),
+        buildKeyMigrationNotice:() => '', buildDayNightClock:() => null,
+        org:{flashNight:{arki:{unit:{PlayerGrowthRules:rules}, camera:{HorizontalScroller:{buildPreviewSnapshot:() => null}}}}}
+    });
+    const cases = [
+        ['transition', true, false, null, {effective:'transition', reason:'battle'}, deferredBytes],
+        ['transition', true, true, {bookId:'cf6-sting', slot:'slot_a'}, {effective:'transition', reason:'battle'}, deferredBytes],
+        ['transition', false, false, null, {effective:'immediate', reason:'non_battle'}, deferredBytes],
+        ['immediate', true, false, null, {effective:'immediate', reason:'immediate'}, immediateBytes],
+        ['immediate', false, false, null, {effective:'immediate', reason:'immediate'}, immediateBytes]
+    ];
+    for (const [policy, battle, challenge, bookRun, expected, expectedBytes] of cases) {
+        r.levelUpPolicy = policy;
+        r.当前为战斗地图 = battle;
+        r.isChallengeMode = () => challenge;
+        r._saveExt = bookRun ? {bookRun} : {};
+        const snap = snapshotApi.buildSnapshot(true);
+        assert.deepEqual(clone(snap.growthPolicy), expected);
+        assert.equal(Object.keys(snap.settings).length, 15);
+        assert.equal(snap.settings.growthPolicy, undefined);
+        assert.equal(snap.settings.reason, undefined);
+        assert.equal(canonical.encode(snap.settings, wireKeys, false), expectedBytes);
+    }
 });
 
 function buildAuthority(rawCanonical, confirmation, admission = 'allowed') {

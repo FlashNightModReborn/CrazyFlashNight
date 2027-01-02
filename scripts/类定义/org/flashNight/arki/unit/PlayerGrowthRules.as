@@ -3,13 +3,8 @@ class org.flashNight.arki.unit.PlayerGrowthRules {
     public static function whole(value:Number):Boolean {
         return isFinite(value) && value > -1 && value == Math.floor(value) && value < 9007199254740992;
     }
-    public static function specialMode():Boolean {
-        var run:Object = _root._saveExt.bookRun;
-        return (typeof _root.isChallengeMode == "function" && _root.isChallengeMode())
-            || (run != null && run.slot === String(_root.savePath));
-    }
     public static function isDeferred():Boolean {
-        if (_root.levelUpPolicy !== "transition" || specialMode()) return false;
+        if (_root.levelUpPolicy !== "transition") return false;
         var world:Object=_root.gameworld;
         var gate:Object=world.__playerSceneGate;
         // 返回基地获准后 clearStage 会先撤下 battle flag；旧世界到淡出清场才退出。

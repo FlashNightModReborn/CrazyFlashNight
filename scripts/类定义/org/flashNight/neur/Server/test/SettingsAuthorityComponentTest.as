@@ -240,6 +240,68 @@ class org.flashNight.neur.Server.test.SettingsAuthorityComponentTest {
         org.flashNight.neur.Server.test.CheckpointFixture.complete(fixture,"confirmed",true);
         check(wire.callId==45 && wire.outcome.durable && wire.outcome.confirmation=="archive_confirmed"
             && wire.success && !wire.state.needsSaveRetry, "save response carries this attempt's complete proof");
+        // End-to-end integration: Settings apply -> SettingsAuthority -> growthPolicy projection -> PlayerGrowthRules -> combat deferral & transition commit.
+        var growthKeys:Array=["当前为战斗地图","gameworld","_saveExt","isChallengeMode","等级","经验值","技能点数","基础身价值","身价","上次升级需要经验值","升级需要经验值"];
+        var savedGrowth:Object={};
+        var presentGrowth:Object={};
+        for(var gk:Number=0;gk<growthKeys.length;gk++) {
+            savedGrowth[growthKeys[gk]]=_root[growthKeys[gk]];
+            presentGrowth[growthKeys[gk]]=_root.hasOwnProperty(growthKeys[gk]);
+        }
+        try {
+            _root.当前为战斗地图=true; _root.gameworld=undefined; _root._saveExt={};
+            _root.isChallengeMode=function():Boolean {return false;};
+            _root.等级=40; _root.经验值=0; _root.技能点数=3; _root.基础身价值=10; _root.身价=400;
+            var immediateSnap:Object=GameSettingsPanelService.execute("snapshot",params);
+            check(immediateSnap.success && immediateSnap.snapshot.growthPolicy.effective==="immediate"
+                && immediateSnap.snapshot.growthPolicy.reason==="immediate"
+                && !org.flashNight.arki.unit.PlayerGrowthRules.isDeferred(),
+                "immediate policy projects effective=immediate and reason=immediate");
+            v.settings.levelUpPolicy="transition";
+            apply.operationToken="op.growth"; apply.saveAttemptId="save.growth"; apply.callId=46;
+            apply.expectedRevision=auth.revision(); apply.baseStateToken=auth.stateToken();
+            apply.expectedCanonical=SettingsCanonical.encode(v.settings,keys,false);
+            GameSettingsPanelService.handle("apply",apply);
+            var growthProjection:Object=auth.projection();
+            var growthReceipt:Object=auth.freezeReceipt(growthProjection);
+            auth.confirmPacked(growthProjection,growthReceipt);
+            org.flashNight.neur.Server.test.CheckpointFixture.complete(fixture,"confirmed",true);
+            check(wire.callId==46 && wire.success && wire.snapshot.settings.levelUpPolicy==="transition"
+                && wire.snapshot.growthPolicy.effective==="transition"
+                && wire.snapshot.growthPolicy.reason==="battle"
+                && org.flashNight.arki.unit.PlayerGrowthRules.isDeferred()===true,
+                "applying transition in battle flips PlayerGrowthRules live and projects effective=transition, reason=battle");
+            _root.当前为战斗地图=false;
+            var baseSnap:Object=GameSettingsPanelService.execute("snapshot",params);
+            check(baseSnap.success && baseSnap.snapshot.growthPolicy.effective==="immediate"
+                && baseSnap.snapshot.growthPolicy.reason==="non_battle"
+                && !org.flashNight.arki.unit.PlayerGrowthRules.isDeferred(),
+                "transition preference in non-battle Base projects effective=immediate, reason=non_battle");
+            _root.当前为战斗地图=true;
+            _root.isChallengeMode=function():Boolean {return true;};
+            _root._saveExt={bookRun:{bookId:"cf6-sting",routeId:"type61",slot:_root.savePath,outcome:"active"}};
+            var modeSnap:Object=GameSettingsPanelService.execute("snapshot",params);
+            check(modeSnap.success && modeSnap.snapshot.growthPolicy.effective==="transition"
+                && modeSnap.snapshot.growthPolicy.reason==="battle"
+                && org.flashNight.arki.unit.PlayerGrowthRules.isDeferred()===true,
+                "challenge mode and bookRun honor transition in battle after removing specialMode");
+            _root.isChallengeMode=function():Boolean {return false;}; _root._saveExt={};
+            _root.经验值=40000000;
+            _root.主角是否升级(40,40000000);
+            check(_root.等级==40 && _root.技能点数==3 && org.flashNight.arki.unit.PlayerGrowthRules.experienceLevel()==42,
+                "applied transition policy defers real combat level and SP release");
+            var settledPlan:Object=_root.提交经验成长(true);
+            check(settledPlan!=null && settledPlan.changed && _root.等级==42 && _root.技能点数==143 && _root.身价==420,
+                "scene-transition fact commit settles deferred level and SP once");
+            var repeatPlan:Object=_root.提交经验成长(true);
+            check(repeatPlan!=null && !repeatPlan.changed && _root.技能点数==143,
+                "repeated scene-transition commit is idempotent");
+        } finally {
+            for(gk=0;gk<growthKeys.length;gk++) {
+                if(presentGrowth[growthKeys[gk]]) _root[growthKeys[gk]]=savedGrowth[growthKeys[gk]];
+                else delete _root[growthKeys[gk]];
+            }
+        }
         var changed:Object=manager.ReadRuntimeSettingsRaw();
         var volumeBefore:Number=changed.setGlobalVolume;
         changed.setGlobalVolume=volumeBefore==75?70:75;

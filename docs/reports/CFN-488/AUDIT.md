@@ -91,6 +91,8 @@ node tools/audit-main-legacy-ui-reachability.js --source-only --json
 
 `_root.最大等级=60` 是单位属性/插值计算范围，与 `_root.等级限制=100` 的玩家成长 cap 不能混用。模式 cap 只限制后续等级与玩家击杀 XP 准入，不把已拥有累计 XP 截到 cap 阈值。超过 cap 的已提交等级不得被普通成长降级。
 
+> **2027-01-02 后续修订交叉索引**：上表中“挑战模式 / 同槽 `bookRun`（`repair-campus`、`wasteland-recruit`、`cf6-sting`、`lee-trial`、`cowboy-test`）强制即时”为 R0/R2 初始保守边界，已于 2027-01-02 随移除 `PlayerGrowthRules.specialMode()` 解除（详见 [ADR.md](ADR.md) §2 / §6）。上述模式在战斗关卡中现已服从 `levelUpPolicy`（保留各自 cap 与自然 SP 规则），其中 `wasteland-recruit` 与 `repair-campus` 奖励池已解耦，CF6 Type61 清房检查点配额继续保留显式即时结算。
+
 模式源：[BookRunService](../../../scripts/类定义/org/flashNight/arki/scene/BookRunService.as)、[WastelandRecruitService](../../../scripts/类定义/org/flashNight/arki/scene/WastelandRecruitService.as)、[WarlordActionEncounterService](../../../scripts/类定义/org/flashNight/arki/scene/WarlordActionEncounterService.as)、[场景脚本](../../../scripts/逻辑/关卡系统/关卡系统_lsy_场景转换.as)。宠物溢出是否调整，应另做数值设计与存读档验收；不能借此次玩家保护修复静默改变宠物成长速度。
 
 ## 5. 等级消费者分类

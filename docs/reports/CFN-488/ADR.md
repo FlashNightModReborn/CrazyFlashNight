@@ -41,6 +41,8 @@ Lv35/XP0、Lv40/XP0 等临时角色有效；已有超过 cap 的角色不被本�
 过图的可见定义是**获准导航实际完成旧世界清场**，不是开门动画起播、加载资源、换装、暂停解除或任意角色刷新。
 返回基地先把 battle flag 设为 false 的窗口仍以当前 world 的有效 stage gate 判为战斗；迟到奖励不能在旧体退出前升级。
 
+> **2027-01-02 修订（移除 `PlayerGrowthRules.specialMode()`）**：取消挑战模式与同槽 `bookRun` 临时角色的强制即时覆盖，统一为单一规则——战斗关卡中按玩家保存的 `levelUpPolicy` 生效，基地与非战斗场景（含外部地图、`地图-测试空间` 等）即时升级。对应解耦：`WastelandRecruitService` 的满级毕业判定与 outcome 结算在延迟态先使用可达等级/事实结算；`repair-campus` 的 `ChoiceRewardService.skillUnlockEligible` 使用 `PlayerGrowthRules.experienceLevel()`（保留 `ceiling` 上界）；`cf6-sting` Type61 的战斗击杀服从 `levelUpPolicy`，清房检查点配额继续作为显式即时结算保留（同健身房语义）。
+
 ## 3. XP 收益选择 B，其他等级消费者不变
 
 比较三个路线：A 继续以实际低 Lv 计算所有 XP；B 仅击杀收益/该入口的 cap 用累计 XP 可达 Lv；C 引入独立 pendingXP 或限制最多囤一级。
@@ -104,6 +106,8 @@ transition 在普通战斗内不触发完整重建，因此铁布衫、兴奋剂
 设置 canonical 由旧14项 payload.v1 扩到新15项 payload.v2；旧字节保留原摘要核验，不能在核验旧收据时补默认。
 新 Host 可以核对旧14收据；AS2 补第15项后形成新投影，不能继承旧 durable/operation，须经正规保存确认。
 旧 Host 拒绝新15项；本候选 Host/Web/AS2 必须按闭包配套。receipt 的 digestSchema 仍为1，无平行设置协议。
+
+> **2027-01-02 修订（只读 `growthPolicy.reason` 投影）**：AS2 设置快照的只读 `growthPolicy` 新增 `reason: "battle" | "non_battle" | "immediate"` 字段，用于向 Web 面板区分“当前为非战斗场景即时生效”与“偏好本身为即时升级”。`growthPolicy` 仍不进入 15 项 `settings` / `cf7.settings.payload.v2` canonical 字节，不改变 C# 协议校验或存档 schema。
 
 修复器把角色直接固定 tuple 的所有标量设为 manual：删除第1列也会移动 XP/Lv/SP，不能只保护四个成长列。
 嵌套键位标签、物品名称与独立列表的原修复能力保留。forced repair 仅允许文本损坏，不绕过成长数值验证。

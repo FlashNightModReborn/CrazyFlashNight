@@ -959,6 +959,15 @@
             : prefs.mouseFireMode === 'left' ? secondary + ' 仍可通过键盘使用。' : '鼠标瞄准与自动转向均已停用。';
     }
 
+    function growthPolicyStatusText(effective, savedPolicy) {
+        if (!effective) return '生效策略由当前玩法决定';
+        if (effective.effective === 'transition') return '本场景当前生效：过图升级';
+        if (effective.reason === 'non_battle' || (!effective.reason && savedPolicy === 'transition')) {
+            return '本场景当前生效：即时升级（当前为非战斗场景，进入战斗关卡后按过图升级生效）';
+        }
+        return '本场景当前生效：即时升级';
+    }
+
     function renderGrowthPolicySection() {
         var box = section('升级策略',
             '即时升级会按现有角色生命周期重建，清除场内 Buff，并在存活时恢复血蓝。过图升级保留本场战斗状态，等级、技能点、战斗属性及装备和技能等级门槛延后生效。',
@@ -969,15 +978,17 @@
             var select = selectControl('levelUpPolicy', [['immediate','即时升级'],['transition','过图升级']]);
             select.setAttribute('data-game-setting', 'levelUpPolicy');
             var effective = _snapshot.growthPolicy;
+            var savedPolicy = _snapshot.settings && _snapshot.settings.levelUpPolicy;
             box.appendChild(field('升级时机', select,
                 '应用并保存只更新偏好；已有待成长在下一次合法成长入口或成功过图时结算。',
-                effective ? '本场景当前生效：' + (effective.effective === 'transition' ? '过图升级' : '即时升级')
-                    : '生效策略由当前玩法决定'));
+                growthPolicyStatusText(effective, savedPolicy)));
         } else {
             box.appendChild(node('p', 'settings-card-footnote', '当前版本不支持升级策略设置。'));
         }
         box.appendChild(node('p', 'settings-card-footnote',
-            '基地、健身、挑战及书中肉鸽等临时角色按各自即时规则成长，保留你的偏好。过图升级期间没有局内升级回血、回蓝；过图沿原有资源继承，不另补升级回满。'));
+            '战斗关卡中按你的选择生效；基地、健身房与外部地图等非战斗场景仍即时升级。'));
+        box.appendChild(node('p', 'settings-card-footnote',
+            '过图升级在战斗内保留当前增益且不触发升级回满，待过图或返回基地时结算等级与技能点；健身房训练与 61 计划清房配额仍即时到账。'));
         box.appendChild(node('p', 'settings-card-footnote',
             '切回即时不会在设置页触发升级。保存待升级经验后，请勿直接用旧版本打开此存档，旧读档逻辑可能裁剪溢出经验。'));
         _content.appendChild(box);

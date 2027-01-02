@@ -173,7 +173,14 @@ class org.flashNight.arki.scene.Cf6LevelCapTest {
         check(_root.等级==42 && statRefreshes==1,"stale callback XP cannot grow current authority");
         setup("cf6-sting","historical",true); _root.levelUpPolicy="transition"; _root.等级=59; _root.经验值=1000000000000;
         _root.主角是否升级(59,_root.经验值);
-        check(_root.等级==60 && statRefreshes==1,"temporary mode overrides deferred preference and keeps cap");
+        check(_root.等级==59 && statRefreshes==0 && saves==0,"cf6-sting honors deferred preference during combat");
+        plan=_root.提交经验成长(true);
+        check(plan!=null && plan.changed && _root.等级==60 && _root.技能点数==80,"cf6-sting transition commit caps cleanly at 60");
+        setup("","",true); _root.isChallengeMode=function():Boolean { return true; }; _root.levelUpPolicy="transition"; _root.等级=40; _root.经验值=40000000;
+        _root.主角是否升级(40,40000000);
+        var challengeDeferred:Boolean = _root.等级==40 && _root.技能点数==0 && statRefreshes==0;
+        plan=_root.提交经验成长(true);
+        check(challengeDeferred && plan!=null && plan.changed && _root.等级==42 && _root.技能点数==30,"challenge mode defers in combat and commits exact 15 SP per level on transition");
         setup("lee-trial","",true); _root.等级=35; _root.经验值=0;
         plan=_root.提交经验成长(true);
         check(plan!=null && !plan.changed && _root.等级==35 && _root.经验值==0,"legitimate high-level zero-XP loadout stays intact");
@@ -215,9 +222,13 @@ class org.flashNight.arki.scene.Cf6LevelCapTest {
         target.findHero=function():MovieClip { return fixture.hero; };
         effect.Effect=function():MovieClip { effects++; return undefined; };
         transaction.requestStrongSave=function():Void { saves++; };
+        var admission:Object=org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
         try { includedFunctions(); fixedSixty(); loopBoundary(); unaffected("repair-campus","campus");
             unaffected("lee-trial","Lee trial"); unaffected("","ordinary character"); foreignIdentities(); petIndependence(); deferredPolicy(); }
-        finally { restore(); }
+        finally {
+            try { restore(); }
+            finally { org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(admission); }
+        }
         var restored:Boolean=true;
         for (var i:Number=0;i<keys.length;i++) {
             if (_root.hasOwnProperty(keys[i]) !== present[keys[i]]) restored=false;

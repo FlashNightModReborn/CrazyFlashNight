@@ -123,6 +123,7 @@
   var model={
     revision:7,
     challengeMode:false,
+    battleScene:true,
     reviveAvailable:true,
     settings:{
       setGlobalVolume:80,setBGMVolume:60,'性能等级上限':1,'是否阴影':true,
@@ -153,13 +154,20 @@
       {command:'#set / #_root / #func',description:'高级原始控制，影响范围未知',effectScope:'unknown'}
     ])
   }
+  function growthPolicy(){
+    var deferred=model.settings.levelUpPolicy==='transition' && model.battleScene===true;
+    return {
+      effective:deferred?'transition':'immediate',
+      reason:deferred?'battle':(model.settings.levelUpPolicy==='transition'?'non_battle':'immediate')
+    };
+  }
   function snapshot(){return{
     success:true,v:1,keySchemaVersion:2,operation:'snapshot',revision:model.revision,
     settings:clone(model.settings),keys:clone(model.keys),
     defaultKeys:model.keys.map(function(row){return{id:row.id,keyCode:row.keyCode}}),
     allowedKeyCodes:clone(allowed),hostPrefs:clone(model.hostPrefs),
     challengeMode:model.challengeMode,modeLabel:model.challengeMode?'挑战':'困难',dayNightClock:{currentMinutes:1290,frozenMinutes:model.settings['暂停昼夜系统']?1290:-1,sceneHold:false},
-    growthPolicy:{effective:model.challengeMode?'immediate':model.settings.levelUpPolicy==='transition'?'transition':'immediate'},
+    growthPolicy:growthPolicy(),
     cheatHelp:help(),forceControls:{returnBaseAvailable:true,
       tryReviveAvailable:model.reviveAvailable,resurrectionRestricted:false},
     previewActive:previewBaseline!==null,migrationPending:false,keyMigrationNotice:'',
@@ -327,6 +335,7 @@
   })();
   window.__settingsHarness={model:model,sent:sent,reopen:function(){Panels.open('settings')},
     setChallengeMode:function(value){model.challengeMode=value===true;Panels.open('settings')},
+    setBattleScene:function(value){model.battleScene=value===true;Panels.open('settings')},
     setDurable:function(value){durable=value===true},
     rejectBusyApply:function(switchOwner){rejectBusyApply=true;if(switchOwner)owner='owner.changed'},
     setMetadataBlocked:function(value){metadataBlocked=value===true},

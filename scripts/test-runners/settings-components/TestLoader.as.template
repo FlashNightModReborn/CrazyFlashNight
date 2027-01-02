@@ -1,6 +1,7 @@
 ﻿// GameSettingsPanelServiceTest 需要与独立 settings runner 相同的真实命令和函数引用。
 import org.flashNight.arki.task.*;
 import org.flashNight.arki.unit.UnitComponent.Targetcache.*;
+import org.flashNight.arki.component.Effect.*;
 import org.flashNight.gesh.pratt.*;
 import org.flashNight.gesh.string.*;
 #include "引擎/引擎_aka_作弊码.as"
@@ -11,5 +12,6 @@ trace("FocusedTestRunId settings-components Start: __FOCUSED_RUN_ID__");
 org.flashNight.arki.ui.GameSettingsPanelServiceTest.runAllTests();
 org.flashNight.arki.ui.GaragePurchasePanelServiceTest.runAllTests();
 org.flashNight.arki.ui.GymTrainingPanelServiceTest.runAllTests();
+#include "引擎/引擎_lsy_等级与经验值.as"
 org.flashNight.neur.Server.test.SettingsAuthorityComponentTest.runAllTests();
 trace("FocusedTestRunId settings-components Complete: __FOCUSED_RUN_ID__");

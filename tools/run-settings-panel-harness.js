@@ -131,7 +131,7 @@ test("snapshot adopts exact authority and leaves the retired performance field u
 
 test("growth preference is a saved draft while effective mode remains a read-only observation", () => {
   const snapshot = {revision:4, settings:runtime.copy(settings), keys:runtime.copy(keys),
-    growthPolicy:{effective:"immediate"}};
+    growthPolicy:{effective:"immediate", reason:"immediate"}};
   const draft = runtime.gameDraft(snapshot);
   draft.settings.levelUpPolicy = "transition";
   assert.strictEqual(snapshot.settings.levelUpPolicy, "immediate");
@@ -141,17 +141,50 @@ test("growth preference is a saved draft while effective mode remains a read-onl
   assert.strictEqual(payload.settings.levelUpPolicy, "transition");
   assert.strictEqual(payload.growthPolicy, undefined);
   assert.strictEqual(payload.settings.growthPolicy, undefined);
+  assert.strictEqual(payload.reason, undefined);
   for (const effective of ["immediate", "transition"]) {
     assert.deepStrictEqual(runtime.normalizeGrowthPolicy({effective}), {effective});
+    assert.strictEqual(Object.hasOwn(runtime.normalizeGrowthPolicy({effective}), "reason"), false);
+  }
+  for (const [effective, reason] of [["transition","battle"], ["immediate","non_battle"], ["immediate","immediate"]]) {
+    assert.deepStrictEqual(runtime.normalizeGrowthPolicy({effective, reason}), {effective, reason});
+  }
+  for (const badReason of ["challenge", "book_run", "", 1, null, true]) {
+    assert.deepStrictEqual(runtime.normalizeGrowthPolicy({effective:"immediate", reason:badReason}), {effective:"immediate"});
   }
   for (const value of [undefined, null, {}, {effective:"deferred"}, {effective:1}, {effective:true}]) {
     assert.strictEqual(runtime.normalizeGrowthPolicy(value), null);
   }
+  const v1Snap = runtime.normalizeSnapshot({
+    success:true, v:1, keySchemaVersion:2, keyMigrationNotice:"", revision:4,
+    settings:Object.assign({}, settings, {levelUpPolicy:"transition"}),
+    keys, defaultKeys:keys, allowedKeyCodes:allowed,
+    hostPrefs:{introEnabled:true,sfxEnabled:true,ambientEnabled:false},
+    growthPolicy:{effective:"immediate", reason:"non_battle"}
+  });
+  assert.deepStrictEqual(v1Snap.growthPolicy, {effective:"immediate", reason:"non_battle"});
   const legacy = {revision:4, settings:runtime.copy(settings), keys:runtime.copy(keys)};
   delete legacy.settings.levelUpPolicy;
   const oldDraft = runtime.gameDraft(legacy);
   assert.strictEqual(Object.hasOwn(oldDraft.settings, "levelUpPolicy"), false);
   assert.strictEqual(Object.hasOwn(runtime.applyPayload(legacy, oldDraft).settings, "levelUpPolicy"), false);
+
+  const src = fs.readFileSync(path.join(root, "launcher/web/modules/settings-panel.js"), "utf8");
+  const statusFn = require("node:vm").runInNewContext(
+    src.slice(src.indexOf("function growthPolicyStatusText("), src.indexOf("function renderGrowthPolicySection("))
+    + "\ngrowthPolicyStatusText");
+  const nonBattleText = "本场景当前生效：即时升级（当前为非战斗场景，进入战斗关卡后按过图升级生效）";
+  assert.strictEqual(statusFn({effective:"transition", reason:"battle"}, "transition"), "本场景当前生效：过图升级");
+  assert.strictEqual(statusFn({effective:"transition"}, "transition"), "本场景当前生效：过图升级");
+  assert.strictEqual(statusFn({effective:"immediate", reason:"non_battle"}, "transition"), nonBattleText);
+  assert.strictEqual(statusFn({effective:"immediate"}, "transition"), nonBattleText);
+  assert.strictEqual(statusFn({effective:"immediate"}, "immediate"), "本场景当前生效：即时升级");
+  assert.strictEqual(statusFn({effective:"immediate", reason:"immediate"}, "immediate"), "本场景当前生效：即时升级");
+  assert.strictEqual(statusFn({effective:"immediate", reason:"immediate"}, "transition"), "本场景当前生效：即时升级");
+  assert.strictEqual(statusFn(null, "transition"), "生效策略由当前玩法决定");
+  const renderBlock = src.slice(src.indexOf("function renderGrowthPolicySection("), src.indexOf("function renderHitNumberSandboxSection("));
+  assert(renderBlock.includes("_snapshot.settings && _snapshot.settings.levelUpPolicy"));
+  assert(!renderBlock.includes("挑战及书中肉鸽"));
 });
 
 test("performance state rejects malformed choices without manufacturing a saved default", () => {
@@ -842,12 +875,15 @@ test('failed snapshot with a complete cached body cannot manufacture a successfu
   const response=authorityResponse({operation:'snapshot',success:false,outcome:emptyOutcome('read_failed')});
   response.state.needsSaveRetry=false;
   response.snapshot={keySchemaVersion:2,revision:8,keyMigrationNotice:'',settings:runtime.copy(settings),keys,defaultKeys:keys,
-    allowedKeyCodes:allowed,challengeMode:false,modeLabel:'standard',cheatHelp:[],forceControls:{},previewActive:false};
+    allowedKeyCodes:allowed,challengeMode:false,modeLabel:'standard',cheatHelp:[],forceControls:{},previewActive:false,
+    growthPolicy:{effective:'transition',reason:'battle'}};
   response.hostPrefs={introEnabled:true,sfxEnabled:true,ambientEnabled:false,tutorialsAutoOpen:true};
   assert(runtime.parseAuthority(response));
   assert.equal(runtime.normalizeSnapshot(response),null);
   response.success=true;
-  assert(runtime.normalizeSnapshot(response));
+  const v2Normalized = runtime.normalizeSnapshot(response);
+  assert(v2Normalized);
+  assert.deepStrictEqual(v2Normalized.growthPolicy,{effective:'transition',reason:'battle'});
   delete response.snapshot.settings.levelUpPolicy;
   assert.equal(runtime.normalizeSnapshot(response),null,'a legacy cold payload is not current live authority');
 });

@@ -49,7 +49,8 @@ class org.flashNight.arki.item.ChoiceRewardService {
     }
     /** Style cards respect both the current level and the checkpoint's expected level. */
     private static function skillUnlockEligible(skills:Array, ceiling:Number):Boolean {
-        var level:Number = Number(_root.等级);
+        var level:Number = org.flashNight.arki.unit.PlayerGrowthRules.experienceLevel();
+        if (!isFinite(level)) level = Number(_root.等级);
         if (!isFinite(level) || level < 1) level = 1;
         if (isFinite(ceiling) && ceiling > 0 && ceiling < level) level = ceiling;
         for (var i:Number = 0; i < skills.length; i++) {

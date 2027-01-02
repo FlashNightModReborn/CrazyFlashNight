@@ -44,7 +44,7 @@ function environment(policy='immediate', old=false) {
     const book = source.methods(prefix+'arki/scene/BookRunService.as',['playerLevelLimit','playerLevelCapReached'],globals);
     org.flashNight.arki.scene.BookRunService=book;
     const rules = source.methods(prefix+'arki/unit/PlayerGrowthRules.as',
-        ['whole','specialMode','isDeferred','currentLimit','reachableLevel','experienceLevel','plan'],globals);
+        ['whole','isDeferred','currentLimit','reachableLevel','experienceLevel','plan'],globals);
     org.flashNight.arki.unit.PlayerGrowthRules=rules;
     const text = old ? cp.execFileSync('git',['show',baseline+':'+engine],{cwd:repo,encoding:'utf8'}) : source.read(engine).text;
     vm.runInNewContext(eraseTypes(text),globals,{timeout:3000,filename:engine});
@@ -330,15 +330,28 @@ test('settings switch has no effect until next production growth entry',()=>{
     e.root.levelUpPolicy='immediate';assert.equal(e.root.等级,40);assert.equal(e.counters.projection,0);
     e.root.主角是否升级(40,40000000);assert.equal(e.root.等级,42);assert.equal(e.counters.projection,1);
 });
-test('mode caps, temporary low-XP loadouts and challenge SP remain separate',()=>{
+test('challenge mode and bookRun defer in combat while preserving mode caps, low-XP loadouts and challenge SP',()=>{
     for(const [book,level,cap] of [['cf6-sting',59,60],['wasteland-recruit',19,20],['repair-campus',59,100],['lee-trial',35,100],['cowboy-test',40,100]]) {
         const e=environment('transition');Object.assign(e.root,{等级:level,经验值:1e12});
         e.root._saveExt.bookRun={bookId:book,routeId:'historical',slot:e.root.savePath};
-        e.root.主角是否升级(level,e.root.经验值);assert.equal(e.root.等级,cap);assert.equal(e.counters.projection,1);
+        assert.equal(e.rules.isDeferred(),true);
+        assert.equal(e.rules.currentLimit(),cap);
+        assert.equal(e.rules.experienceLevel(),cap);
+        e.root.主角是否升级(level,e.root.经验值);
+        assert.equal(e.root.等级,level);assert.equal(e.counters.projection,0);assert.equal(e.counters.saves,0);
+        assert.equal(scene(e).remove(),true);
+        assert.equal(e.root.等级,cap);assert.equal(e.counters.projection,0);assert.equal(e.counters.saves,1);
         e.root.经验值=0;assert.equal(e.rules.reachableLevel(cap,0,cap),cap);
     }
     const e=environment('transition');e.root.isChallengeMode=()=>true;e.root.经验值=40000000;
-    e.root.主角是否升级(40,40000000);assert.equal(e.root.技能点数,33);
+    assert.equal(e.rules.isDeferred(),true);
+    e.root.主角是否升级(40,40000000);
+    assert.equal(e.root.等级,40);assert.equal(e.root.技能点数,3);assert.equal(e.counters.projection,0);assert.equal(e.counters.saves,0);
+    assert.equal(scene(e).remove(),true);
+    assert.equal(e.root.等级,42);assert.equal(e.root.技能点数,33);assert.equal(e.counters.projection,0);assert.equal(e.counters.saves,1);
+    const immediateChallenge=environment('immediate');immediateChallenge.root.isChallengeMode=()=>true;immediateChallenge.root.经验值=40000000;
+    immediateChallenge.root.主角是否升级(40,40000000);
+    assert.equal(immediateChallenge.root.等级,42);assert.equal(immediateChallenge.root.技能点数,33);assert.equal(immediateChallenge.counters.projection,1);
 });
 test('task and gym planners use actual production bodies and preserve their owner boundary',()=>{
     const e=environment('transition');e.root.经验值=40000000;

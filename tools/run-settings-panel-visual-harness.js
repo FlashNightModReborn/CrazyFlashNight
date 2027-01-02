@@ -64,7 +64,7 @@ async function runPerformanceControls(page, viewport, screenshotDir) {
   const savedState = () => page.evaluate(() => window.__settingsHarness.model.hostPrefs.performance);
   const waitSaved = () => page.waitForFunction(() => {
     const message = document.querySelector('.settings-performance-message');
-    return message && message.textContent.includes('关闭设置后按方案运行');
+    return message && message.textContent.includes('关闭设置后再核对实际画质');
   });
 
   await page.click('.settings-tab[data-tab="visual"]');
@@ -1010,8 +1010,11 @@ async function runGrowthViewport(browser, url, viewport, screenshotDir) {
       ({client:content.clientWidth, scroll:content.scrollWidth}));
     assert(layout.scroll <= layout.client + 1, 'growth policy must not add horizontal overflow');
     const text = await page.locator('.settings-growth-policy').textContent();
-    assert(text.includes('没有局内升级回血、回蓝') && text.includes('不另补升级回满'));
+    assert(text.includes('本场景当前生效：即时升级') && !text.includes('当前为非战斗场景'));
+    assert(text.includes('战斗关卡中按你的选择生效') && text.includes('非战斗场景仍即时升级'));
+    assert(text.includes('不触发升级回满') && text.includes('健身房训练与 61 计划清房配额仍即时到账'));
     assert(text.includes('旧读档逻辑可能裁剪溢出经验'));
+    assert(!text.includes('挑战及书中肉鸽'));
     checked++;
 
     const before = await page.evaluate(() => window.__settingsHarness.sent.length);
@@ -1019,6 +1022,8 @@ async function runGrowthViewport(browser, url, viewport, screenshotDir) {
     assert.strictEqual(await page.evaluate(() => window.__settingsHarness.sent.length), before);
     assert.strictEqual(await page.evaluate(() => window.__settingsHarness.model.settings.levelUpPolicy), 'immediate');
     assert.strictEqual(await page.locator('.settings-footer .primary').isEnabled(), true);
+    const draftText = await page.locator('.settings-growth-policy').textContent();
+    assert(draftText.includes('本场景当前生效：即时升级') && !draftText.includes('当前为非战斗场景'));
     checked++;
 
     await page.locator('.settings-footer .primary').click();
@@ -1029,15 +1034,25 @@ async function runGrowthViewport(browser, url, viewport, screenshotDir) {
     assert.deepStrictEqual(writes.map(message => message.cmd), ['apply']);
     assert.strictEqual(writes[0].payload.settings.levelUpPolicy, 'transition');
     assert.strictEqual(writes[0].payload.growthPolicy, undefined);
+    assert((await page.locator('.settings-growth-policy').textContent()).includes('本场景当前生效：过图升级'));
     checked++;
 
     await page.evaluate(() => window.__settingsHarness.setChallengeMode(true));
     await showGrowth();
     assert.strictEqual(await page.inputValue(selector), 'transition');
-    assert((await page.locator('.settings-growth-policy').textContent()).includes('本场景当前生效：即时升级'));
+    assert((await page.locator('.settings-growth-policy').textContent()).includes('本场景当前生效：过图升级'));
+    await page.evaluate(() => window.__settingsHarness.setChallengeMode(false));
+    await page.evaluate(() => window.__settingsHarness.setBattleScene(false));
+    await showGrowth();
+    assert.strictEqual(await page.inputValue(selector), 'transition');
+    const nonBattleText = await page.locator('.settings-growth-policy').textContent();
+    assert(nonBattleText.includes('本场景当前生效：即时升级（当前为非战斗场景，进入战斗关卡后按过图升级生效）'));
+    const nonBattleLayout = await page.locator('.settings-content').evaluate(content =>
+      ({client:content.clientWidth, scroll:content.scrollWidth}));
+    assert(nonBattleLayout.scroll <= nonBattleLayout.client + 1, 'non-battle growth policy reason must not add horizontal overflow');
     assert.strictEqual(await page.evaluate(() => window.__settingsHarness.model.settings.levelUpPolicy), 'transition');
     if (screenshotDir) await page.screenshot({path:path.join(screenshotDir,
-      viewport.width + 'x' + viewport.height + '-growth-forced-immediate.png')});
+      viewport.width + 'x' + viewport.height + '-growth-non-battle-immediate.png')});
     checked++;
 
     const beforeReturn = await page.evaluate(() => window.__settingsHarness.sent.length);
@@ -1047,6 +1062,8 @@ async function runGrowthViewport(browser, url, viewport, screenshotDir) {
     await page.waitForFunction(() => window.__settingsHarness.model.settings.levelUpPolicy === 'immediate'
       && document.querySelector('.settings-status[data-state="ready"]'));
     assert.strictEqual(await page.evaluate(() => window.__settingsHarness.sent.filter(message => message.cmd === 'apply').length), 2);
+    const backImmediateText = await page.locator('.settings-growth-policy').textContent();
+    assert(backImmediateText.includes('本场景当前生效：即时升级') && !backImmediateText.includes('当前为非战斗场景'));
     checked++;
 
     const reopenWithoutPolicy = () => page.evaluate(() => {
