@@ -273,11 +273,22 @@ function Get-FlashVaSnapshot {
             } else { $null }
         }
     }
+    $cpuSeconds = $null
+    try {
+        $processorTime = $p.TotalProcessorTime
+        if ($null -ne $processorTime) { $cpuSeconds = [math]::Round($processorTime.TotalSeconds, 1) }
+    } catch {}
+    $responding = $null
+    try {
+        if ($null -ne $p.Responding) { $responding = [bool]$p.Responding }
+    } catch {}
     return [pscustomobject]@{
         Pid            = $p.Id
         VirtualMiB     = [math]::Round($p.VirtualMemorySize64 / 1MB, 1)
         PeakVirtualMiB = [math]::Round($p.PeakVirtualMemorySize64 / 1MB, 1)
         PrivateMiB     = [math]::Round($p.PrivateMemorySize64 / 1MB, 1)
+        Responding     = $responding
+        CpuSeconds     = $cpuSeconds
     }
 }
 
@@ -719,19 +730,7 @@ if (Test-Path $BomChecker) {
 
 
 function Resolve-Cf7ArtPython {
-    $pythonExe = $null
-    $pyOnPath = (Get-Command python -ErrorAction SilentlyContinue).Source
-    if ($pyOnPath -and -not ($pyOnPath -like '*Microsoft\WindowsApps*')) { $pythonExe = $pyOnPath }
-    if (-not $pythonExe) {
-        $pyVersions = Join-Path $env:USERPROFILE '.workbuddy\binaries\python\versions'
-        if (Test-Path -LiteralPath $pyVersions) {
-            $latestPy = Get-ChildItem -LiteralPath $pyVersions -Directory | Sort-Object Name -Descending | Select-Object -First 1
-            if ($latestPy -and (Test-Path -LiteralPath (Join-Path $latestPy.FullName 'python.exe'))) {
-                $pythonExe = Join-Path $latestPy.FullName 'python.exe'
-            }
-        }
-    }
-    return $pythonExe
+    return Resolve-Cf7Python -Optional
 }
 
 # Only production XFLs use these copies. Isolated migration/test trees have their own recipe.
@@ -925,12 +924,22 @@ if ($FocusedRunId) {
 [IO.File]::WriteAllText($TargetCfg,$targetUri,$utf8)
 $compileTriggered = $true
 $reopenRequestCount = 0
+$lastProgressLogSeconds = 0.0
 Start-ScheduledTask -TaskName 'CompileTriggerTask'
 
 while ($compileClock.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
     $vaSample = Get-FlashVaSnapshot
     if ($null -ne $vaSample -and $vaSample.PeakVirtualMiB -gt $maxPeakVirtualMiB) {
         $maxPeakVirtualMiB = $vaSample.PeakVirtualMiB
+    }
+    if ($TimeoutSeconds -ge 60 -and ($compileClock.Elapsed.TotalSeconds - $lastProgressLogSeconds) -ge 60) {
+        $lastProgressLogSeconds = $compileClock.Elapsed.TotalSeconds
+        if ($null -ne $vaSample) {
+            $progressCpu = if ($null -ne $vaSample.CpuSeconds) { ('{0}s' -f $vaSample.CpuSeconds) } else { 'n/a' }
+            $progressResp = if ($null -ne $vaSample.Responding) { [string]$vaSample.Responding } else { 'n/a' }
+            Write-Host ('[INFO] [CS6 编译进行中] 已等待 {0}s / {1}s | PID={2} VA={3} MiB (峰值 {4} MiB) | CPU={5} | Responding={6}' -f
+                [int]$compileClock.Elapsed.TotalSeconds, $TimeoutSeconds, $vaSample.Pid, $vaSample.VirtualMiB, $maxPeakVirtualMiB, $progressCpu, $progressResp)
+        }
     }
     if ((Test-Path -LiteralPath $Marker) -and (Test-Path -LiteralPath $ErrorMarker)) {
         $nonTerminalUncertainWritten = $true
@@ -1248,13 +1257,22 @@ while ($compileClock.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
     Start-Sleep -Seconds 1
 }
 
-Write-Host ('[TIMEOUT] {0} 秒未完成，可能原因：' -f $TimeoutSeconds)
+$vaAtTimeout = Get-FlashVaSnapshot
+if ($null -ne $vaAtTimeout -and $vaAtTimeout.PeakVirtualMiB -gt $maxPeakVirtualMiB) {
+    $maxPeakVirtualMiB = $vaAtTimeout.PeakVirtualMiB
+}
+$timeoutVaText = if ($null -ne $vaAtTimeout) { [string]$vaAtTimeout.VirtualMiB } else { 'exited' }
+$timeoutRespText = if ($null -ne $vaAtTimeout -and $null -ne $vaAtTimeout.Responding) { [string]$vaAtTimeout.Responding } else { 'unknown' }
+$timeoutCpuText = if ($null -ne $vaAtTimeout -and $null -ne $vaAtTimeout.CpuSeconds) { [string]$vaAtTimeout.CpuSeconds } else { 'unknown' }
+Write-Host ('[TIMEOUT] {0} 秒未完成 (target={1}, VA={2} MiB, maxPeakVaMiB={3} MiB, responding={4}, cpuSeconds={5})，可能原因：' -f
+    $TimeoutSeconds, $Target, $timeoutVaText, $maxPeakVirtualMiB, $timeoutRespText, $timeoutCpuText)
 Write-Host '  - Flash CS6 未运行'
 Write-Host '  - TestLoader 未在 Flash 中打开'
 Write-Host '  - CompileTriggerTask 计划任务未创建'
 Write-Host '  - 仍在弹 UAC 或旧任务卡住'
 Write-Host '  - 编译可能仍在进行。核对本轮 token、迟到回执与宿主，保留原始失败。'
-[void](Write-CompileUncertain ('timeout after {0}s; target={1}' -f $TimeoutSeconds, $Target))
+[void](Write-CompileUncertain ('timeout after {0}s; target={1}; maxPeakVaMiB={2}; responding={3}; cpuSeconds={4}' -f
+    $TimeoutSeconds, $Target, $maxPeakVirtualMiB, $timeoutRespText, $timeoutCpuText))
 $nonTerminalUncertainWritten = $true
 exit 1
 } finally {

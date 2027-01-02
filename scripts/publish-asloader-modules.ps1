@@ -32,18 +32,8 @@ function Update-Cf7SkillCatalog {
     } catch { Write-Warning ('技能库未刷新。' + $_.Exception.Message) }
 }
 Push-Location $repo
-    # python 解析：PATH 上的 python 可能是 WindowsApps stub（存在但一律 9009），过滤后回退 .workbuddy 便携安装。
-    $script:PythonExe = $null
-    $pyOnPath = (Get-Command python -ErrorAction SilentlyContinue).Source
-    if ($pyOnPath -and -not ($pyOnPath -like '*Microsoft\WindowsApps*')) { $script:PythonExe = $pyOnPath }
-    if (-not $script:PythonExe) {
-        $pyVersions = Join-Path $env:USERPROFILE '.workbuddy\binaries\python\versions'
-        if (Test-Path -LiteralPath $pyVersions) {
-            $latestPy = Get-ChildItem -LiteralPath $pyVersions -Directory | Sort-Object Name -Descending | Select-Object -First 1
-            if ($latestPy -and (Test-Path -LiteralPath (Join-Path $latestPy.FullName 'python.exe'))) { $script:PythonExe = Join-Path $latestPy.FullName 'python.exe' }
-        }
-    }
-    if (-not $script:PythonExe) { throw '未找到可用 python 解释器（PATH 仅有 WindowsApps stub）；asLoader 模块生成需要 python。' }
+    # python 解析：通过共享 Resolve-Cf7Python 过滤 WindowsApps stub 并自动探测官方与便携安装。
+    $script:PythonExe = Resolve-Cf7Python
 try {
     if([string]::IsNullOrWhiteSpace($previousLease)) {
         $mutex = Enter-Cf7HostMutex ('Local\CF7_FlashCompile_' + $repoHash) $repo -WaitSeconds $effectiveLockWait

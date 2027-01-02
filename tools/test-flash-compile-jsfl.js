@@ -62,7 +62,7 @@ function runHarness(options = {}) {
   if (options.setMarker) files.set(projectURI + "/tmp/asloader-artifact-set/" + options.setMarker, "{}");
   const controlCfg = `${projectURI}/scripts/testplayer_control.cfg`;
   const controlReceipt = `${projectURI}/scripts/testplayer_control.receipt`;
-  if (options.controlRequest) files.set(controlCfg, options.controlRequest + "\n" + (options.requestEpoch || epoch));
+  if (options.controlRequest) files.set(controlCfg, options.controlRequest + "\n" + (options.requestEpoch || epoch) + (options.controlSuffix ? "\n" + options.controlSuffix : ""));
   files.set(outputLog, "preserved prior diagnostics");
   files.set(compilerErrorsLog, "preserved prior compiler");
   if (options.preowned) files.set(`${projectURI}/scripts/testhost_ownership.marker`, `${"f".repeat(32)}\nexclusive=true`);
@@ -632,4 +632,78 @@ function testColdAutomationHostRotatesAcrossWorktreesWithoutSharedPoison() {
 }
 testColdAutomationHostRotatesAcrossWorktreesWithoutSharedPoison();
 console.log("[OK] machine-global automation host rotates cleanly across worktrees while protecting human/dirty docs");
+
+function testColdProbeClaimsOwnershipAndAllowsSafeRecovery() {
+  const probeNonce = "a".repeat(32);
+  const quitNonce = "b".repeat(32);
+  const projectA = "file:///C|/CF7/main";
+
+  // 1. Cold readiness probe on an empty host claims cold.owner, arms host guard,
+  //    preserves controlCfg, and returns cold_claimed=true.
+  const coldProbe = runHarness({
+    projectURI: projectA,
+    controlRequest: `probe_compile_host\n${probeNonce}`,
+    controlSuffix: "cold",
+    initialDocuments: false,
+    globalLedger: true,
+  });
+  assert.equal(coldProbe.files.get(coldProbe.controlReceipt), `${probeNonce}\nprobe=ready\nhost=${epoch}\ndocuments=0\ncold_claimed=true`);
+  assert.equal(coldProbe.files.get(coldProbe.hostDirectory + "/cold.owner"), probeNonce);
+  assert.ok(coldProbe.files.has(coldProbe.controlCfg));
+  for (const event of ["documentOpened", "documentNew", "documentChanged"]) {
+    assert.equal(typeof coldProbe.eventListeners.get(event), "function");
+  }
+  assert.deepEqual([coldProbe.opened, coldProbe.closed, coldProbe.published, coldProbe.tested], [[], [], [], []]);
+
+  // Even if the first compile never finishes, quit_owned_test_host can safely quit this host.
+  const coldQuit = runHarness({
+    projectURI: projectA,
+    previous: coldProbe,
+    globalLedger: true,
+    initialDocuments: false,
+    hadPlayers: false,
+    controlRequest: `quit_owned_test_host\n${quitNonce}`,
+  });
+  assert.deepEqual(coldQuit.quitCalls, [true]);
+  assert.match(coldQuit.files.get(coldQuit.controlReceipt), /\nowned=true\nexit_requested=true$/);
+
+  // 2. Cold probe on a non-empty (foreign document) host does NOT claim cold.owner.
+  const dirtyProbe = runHarness({
+    projectURI: projectA,
+    controlRequest: `probe_compile_host\n${probeNonce}`,
+    controlSuffix: "cold",
+    initialDocuments: false,
+    includeForeignDocument: true,
+    globalLedger: true,
+  });
+  assert.equal(dirtyProbe.files.has(dirtyProbe.hostDirectory + "/cold.owner"), false);
+  assert.equal(dirtyProbe.files.get(dirtyProbe.controlReceipt), `${probeNonce}\nprobe=ready\nhost=${epoch}\ndocuments=1`);
+
+  // 3. Cold probe followed by a coldStart compile (with different compile token) must NOT throw
+  //    "Conflicting editor record: cold.owner" and retains the probe's cold.owner.
+  const followUpCompile = runHarness({
+    projectURI: projectA,
+    previous: coldProbe,
+    globalLedger: true,
+    initialDocuments: false,
+    coldStart: true,
+  });
+  assert.equal(followUpCompile.files.get(followUpCompile.doneMarker), done);
+  assert.deepEqual(followUpCompile.published, ["asLoader.xfl"]);
+  assert.equal(followUpCompile.files.get(followUpCompile.hostDirectory + "/cold.owner"), probeNonce);
+
+  // 4. Non-probe control request carrying a 4th line "cold" is rejected as invalid.
+  const badControl = runHarness({
+    projectURI: projectA,
+    controlRequest: `quit_owned_test_host\n${quitNonce}`,
+    controlSuffix: "cold",
+    initialDocuments: false,
+    globalLedger: true,
+  });
+  assert.equal(badControl.files.has(badControl.controlReceipt), false);
+  assert.deepEqual(badControl.quitCalls, []);
+  assert.ok(badControl.traces.some((line) => /Invalid test player control request/.test(line)));
+}
+testColdProbeClaimsOwnershipAndAllowsSafeRecovery();
+console.log("[OK] cold readiness probe claims ownership safely without conflicting with follow-up cold compile");
 console.log("[OK] explicit target, loader binding, authoring ownership and conflicting receipts");

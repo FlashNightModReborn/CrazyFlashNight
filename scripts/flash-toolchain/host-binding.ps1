@@ -72,6 +72,129 @@ function Get-Cf7LockWaitSeconds {
     return $DefaultSeconds
 }
 
+function Get-Cf7TestLoaderMinTimeoutSeconds {
+    param([int]$DefaultSeconds = 1200)
+    $raw = [string]$env:CF7_TESTLOADER_MIN_TIMEOUT_SECONDS
+    if (-not [string]::IsNullOrWhiteSpace($raw)) {
+        $parsed = 0
+        if ([int]::TryParse($raw.Trim(), [ref]$parsed) -and $parsed -ge 0 -and $parsed -le 3600) {
+            return $parsed
+        }
+    }
+    return $DefaultSeconds
+}
+
+function Resolve-Cf7Python {
+    param(
+        [switch]$Optional,
+        [string]$LocalAppDataRoot = $env:LOCALAPPDATA,
+        [string]$UserProfileRoot = $env:USERPROFILE,
+        [string]$ProgramFilesRoot = $env:ProgramFiles,
+        [string]$ProgramFilesX86Root = ${env:ProgramFiles(x86)},
+        [string]$OverridePath = $env:CF7_PYTHON_EXE,
+        [switch]$SkipSystemLookup
+    )
+    $seen = @{}
+    $tryCandidate = {
+        param([string]$Candidate)
+        if ([string]::IsNullOrWhiteSpace($Candidate)) { return $null }
+        $trimmed = $Candidate.Trim().Trim('"')
+        if ([string]::IsNullOrWhiteSpace($trimmed) -or $trimmed -like '*Microsoft\WindowsApps*') { return $null }
+        try { $full = [IO.Path]::GetFullPath($trimmed) } catch { return $null }
+        $key = $full.ToLowerInvariant()
+        if ($seen[$key]) { return $null }
+        $seen[$key] = $true
+        if ([IO.File]::Exists($full)) { return $full }
+        return $null
+    }
+
+    $found = & $tryCandidate $OverridePath
+    if ($found) { return $found }
+
+    if (-not $SkipSystemLookup) {
+        foreach ($cmdName in @('python','python3')) {
+            $cmd = Get-Command $cmdName -ErrorAction SilentlyContinue
+            if ($cmd) {
+                $found = & $tryCandidate ([string]$cmd.Source)
+                if ($found) { return $found }
+            }
+        }
+    }
+
+    if (-not [string]::IsNullOrWhiteSpace($LocalAppDataRoot)) {
+        $localPyRoot = Join-Path $LocalAppDataRoot 'Programs\Python'
+        if (Test-Path -LiteralPath $localPyRoot -PathType Container) {
+            $localDirs = @(Get-ChildItem -LiteralPath $localPyRoot -Directory -ErrorAction SilentlyContinue |
+                Where-Object { $_.Name -match '^Python(\d+)$' } |
+                Sort-Object -Property @{ Expression = { [int]([regex]::Match($_.Name, '^Python(\d+)$').Groups[1].Value) }; Descending = $true }, @{ Expression = { $_.Name }; Descending = $true })
+            foreach ($dir in $localDirs) {
+                $found = & $tryCandidate (Join-Path $dir.FullName 'python.exe')
+                if ($found) { return $found }
+            }
+        }
+    }
+
+    if (-not [string]::IsNullOrWhiteSpace($UserProfileRoot)) {
+        $wbVersions = Join-Path $UserProfileRoot '.workbuddy\binaries\python\versions'
+        if (Test-Path -LiteralPath $wbVersions -PathType Container) {
+            $wbDirs = @(Get-ChildItem -LiteralPath $wbVersions -Directory -ErrorAction SilentlyContinue |
+                Sort-Object -Property Name -Descending)
+            foreach ($dir in $wbDirs) {
+                $found = & $tryCandidate (Join-Path $dir.FullName 'python.exe')
+                if ($found) { return $found }
+            }
+        }
+    }
+
+    foreach ($pfRoot in @($ProgramFilesRoot, $ProgramFilesX86Root)) {
+        if ([string]::IsNullOrWhiteSpace($pfRoot) -or -not (Test-Path -LiteralPath $pfRoot -PathType Container)) { continue }
+        $pfDirs = @(Get-ChildItem -LiteralPath $pfRoot -Directory -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -match '^Python(\d+)$' } |
+            Sort-Object -Property @{ Expression = { [int]([regex]::Match($_.Name, '^Python(\d+)$').Groups[1].Value) }; Descending = $true }, @{ Expression = { $_.Name }; Descending = $true })
+        foreach ($dir in $pfDirs) {
+            $found = & $tryCandidate (Join-Path $dir.FullName 'python.exe')
+            if ($found) { return $found }
+        }
+    }
+
+    if (-not $SkipSystemLookup) {
+        foreach ($scope in @('User','Machine')) {
+            $regPath = ''
+            try { $regPath = [string][Environment]::GetEnvironmentVariable('Path', $scope) } catch {}
+            if ([string]::IsNullOrWhiteSpace($regPath)) { continue }
+            foreach ($entry in ($regPath -split ';')) {
+                $trimmedEntry = $entry.Trim().Trim('"')
+                if ([string]::IsNullOrWhiteSpace($trimmedEntry) -or $trimmedEntry -like '*Microsoft\WindowsApps*') { continue }
+                $found = & $tryCandidate (Join-Path $trimmedEntry 'python.exe')
+                if ($found) { return $found }
+            }
+        }
+
+        $pyLaunchers = @()
+        if (-not [string]::IsNullOrWhiteSpace($LocalAppDataRoot)) {
+            $pyLaunchers += Join-Path $LocalAppDataRoot 'Programs\Python\Launcher\py.exe'
+        }
+        if (-not [string]::IsNullOrWhiteSpace($env:WINDIR)) {
+            $pyLaunchers += Join-Path $env:WINDIR 'py.exe'
+        }
+        $pyCmd = Get-Command py -ErrorAction SilentlyContinue
+        if ($pyCmd) { $pyLaunchers += [string]$pyCmd.Source }
+        foreach ($launcher in $pyLaunchers) {
+            if ([string]::IsNullOrWhiteSpace($launcher) -or -not [IO.File]::Exists($launcher)) { continue }
+            try {
+                $resolved = (& $launcher -3 -c "import sys; print(sys.executable)" 2>$null | Select-Object -First 1)
+                if ($LASTEXITCODE -eq 0) {
+                    $found = & $tryCandidate ([string]$resolved)
+                    if ($found) { return $found }
+                }
+            } catch {}
+        }
+    }
+
+    if ($Optional) { return $null }
+    throw 'PYTHON_NOT_FOUND: no usable python interpreter found (checked CF7_PYTHON_EXE, PATH, LOCALAPPDATA\Programs\Python, .workbuddy, ProgramFiles, registry Path, and py launcher).'
+}
+
 function Get-Cf7HostLedgerDirectory {
     param(
         [Parameter(Mandatory=$true)][string]$ScriptsDirectory,
@@ -157,7 +280,15 @@ function Open-Cf7EditorEpoch {
 }
 
 function Confirm-Cf7EditorReady {
-    param([string]$ScriptsDirectory,[string]$Epoch,[switch]$RequireEmpty,[string]$CommandsDirectory = '')
+    param(
+        [string]$ScriptsDirectory,
+        [string]$Epoch,
+        [switch]$RequireEmpty,
+        [string]$CommandsDirectory = '',
+        [int]$TimeoutSeconds = 120,
+        [int]$ProbeIntervalMs = 8000,
+        [int]$MaxAttempts = 12
+    )
     $path = Join-Path $ScriptsDirectory 'testplayer_control.cfg'
     $receipt = Join-Path $ScriptsDirectory 'testplayer_control.receipt'
     foreach ($file in @('compile_target.cfg','compile_mode.cfg','compile_quit_after_publish.cfg','compile_reopen.marker')) {
@@ -165,7 +296,7 @@ function Confirm-Cf7EditorReady {
     }
     $nonce = [Guid]::NewGuid().ToString('N')
     $editorPid = [int]($Epoch.Split('-')[0])
-    $body = "probe_compile_host`n$nonce`n$Epoch"
+    $body = if ($RequireEmpty) { "probe_compile_host`n$nonce`n$Epoch`ncold" } else { "probe_compile_host`n$nonce`n$Epoch" }
     $stream = [IO.File]::Open($path,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::Read)
     try { $bytes=[Text.Encoding]::UTF8.GetBytes($body); $stream.Write($bytes,0,$bytes.Length); $stream.Flush($true) }
     finally { $stream.Dispose() }
@@ -173,7 +304,8 @@ function Confirm-Cf7EditorReady {
         $timer = [Diagnostics.Stopwatch]::StartNew()
         $next = 0
         $attempts = 0
-        while ($timer.Elapsed.TotalSeconds -lt 60) {
+        $sleepMs = [Math]::Min(250, [Math]::Max(25, [int]($ProbeIntervalMs / 2)))
+        while ($timer.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
             $current = @(Get-Process -Name Flash -ErrorAction SilentlyContinue)
             # CompileTriggerTask briefly starts a second Flash.exe to deliver the
             # command. The original editor must survive and be alone at acceptance.
@@ -194,12 +326,12 @@ function Confirm-Cf7EditorReady {
                     return
                 }
             }
-            if ($taskReady -and $current.Count -eq 1 -and $attempts -lt 5 -and $timer.ElapsedMilliseconds -ge $next) {
+            if ($taskReady -and $current.Count -eq 1 -and $attempts -lt $MaxAttempts -and $timer.ElapsedMilliseconds -ge $next) {
                 Start-ScheduledTask -TaskName CompileTriggerTask -TaskPath '\' -ErrorAction Stop
                 $attempts++
-                $next = $timer.ElapsedMilliseconds + 8000
+                $next = $timer.ElapsedMilliseconds + $ProbeIntervalMs
             }
-            Start-Sleep -Milliseconds 250
+            Start-Sleep -Milliseconds $sleepMs
         }
         throw 'CS6_READINESS_TIMEOUT: the editor did not acknowledge the passive probe before dispatch.'
     } finally {

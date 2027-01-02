@@ -36,6 +36,7 @@ function Start-ScheduledTask {
         $path=Join-Path $PSScriptRoot $item
         if([IO.File]::Exists($path)){[IO.File]::Delete($path)}
     }
+    if ($env:CF7_DISPATCH_FIXTURE -eq 'timeout-telemetry') { return }
     if ($env:CF7_DISPATCH_FIXTURE -eq 'bad-reopen' -or ($env:CF7_DISPATCH_FIXTURE -eq 'reopen-ok' -and $count -eq 1)) {
         $body=if($env:CF7_DISPATCH_FIXTURE -eq 'bad-reopen'){'invalid'}else{"$uri`npublish`n$token"}
         [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'compile_reopen.marker'),$body)
@@ -60,7 +61,7 @@ function Start-ScheduledTask {
 '@
 try {
     $env:CF7_FLASH_COMPILE_LEASE=$null
-    foreach ($case in @('ok','reopen-ok','known-error','unknown-error','conflict','stale-done','bad-reopen','quit-ok','quit-error','quit-lingers','foreign-marker','foreign-cfg')) {
+    foreach ($case in @('ok','reopen-ok','known-error','unknown-error','conflict','stale-done','bad-reopen','quit-ok','quit-error','quit-lingers','foreign-marker','foreign-cfg','timeout-telemetry')) {
         $project=Join-Path $fixtures $case
         $scripts=Join-Path $project 'scripts'
         $env:LOCALAPPDATA=Join-Path $project 'local'
@@ -106,6 +107,13 @@ try {
         if($case -eq 'bad-reopen' -and [IO.File]::ReadAllText((Join-Path $scripts 'compile_reopen.marker')) -cne 'invalid'){throw 'Original reopen evidence was changed'}
         if($case -eq 'foreign-marker' -and [IO.File]::ReadAllText((Join-Path $scripts 'compile_state_uncertain.marker')) -cne 'different owner'){throw 'Foreign gate changed'}
         if($case -eq 'foreign-cfg' -and [IO.File]::ReadAllText((Join-Path $scripts 'compile_target.cfg')) -cne 'other request'){throw 'Foreign request changed'}
+        if($case -eq 'timeout-telemetry') {
+            $markerText = [IO.File]::ReadAllText((Join-Path $scripts 'compile_state_uncertain.marker'))
+            if ($markerText -notmatch 'timeout after 2s; target=sample\.fla; maxPeakVaMiB=.*responding=True; cpuSeconds=unknown' -or
+                $log -notmatch '\[TIMEOUT\].*maxPeakVaMiB=.*responding=True') {
+                throw "Missing timeout telemetry: marker=$markerText log=$log"
+            }
+        }
         if(-not $success -and -not @(Get-ChildItem -LiteralPath (Join-Path $project 'tmp/flash-toolchain/failures') -Directory).Count){throw 'Failure evidence missing'}
         $caseCount++
     }

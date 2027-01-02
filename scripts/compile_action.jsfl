@@ -27,6 +27,7 @@ function publishOutputKey(path) {
 }
 
 var compileRuntimeState = {phase:"bootstrap", projectURI:"", targetURI:"", token:"", identityVerified:false, enteredHost:false};
+var hostGuardArmed = false;
 
 // Each JSFL command may receive a new JS context. The caller verifies the real
 // process image, creation time and session before selecting this editor's ledger.
@@ -99,6 +100,8 @@ function assertHostDocuments(state) {
     for (var i = 0; i < fl.documents.length; i++) requireCleanDocument(state, fl.documents[i]);
 }
 function armHostGuard(state, projectURI) {
+    if (hostGuardArmed) return;
+    hostGuardArmed = true;
     function check() {
         var opening = String(FLfile.read(state.directory + "/opening") || "").split("\n");
         var activeProject = opening.length >= 3 && opening[2] ? opening[2] : projectURI;
@@ -187,13 +190,26 @@ function main() {
 	var playerControlCfg = projectURI + "/scripts/testplayer_control.cfg";
 	if (FLfile.exists(playerControlCfg)) {
 		var control = String(FLfile.read(playerControlCfg) || "");
-		var request = /^(probe_compile_host|stop_test_players|inspect_owned_test_host|quit_owned_test_host|clear_owned_test_output)\n([0-9a-f]{32})\n([1-9]\d*-[1-9]\d*-\d+)$/.exec(control);
-		if (!request) throw "Invalid test player control request";
+		var request = /^(probe_compile_host|stop_test_players|inspect_owned_test_host|quit_owned_test_host|clear_owned_test_output)\n([0-9a-f]{32})\n([1-9]\d*-[1-9]\d*-\d+)(?:\n(cold))?$/.exec(control);
+		if (!request || (request[4] && request[1] != "probe_compile_host")) throw "Invalid test player control request";
 		var receiptURI = projectURI + "/scripts/testplayer_control.receipt";
 		try {
             state = getHostState(projectURI, request[3]);
             if (request[1] == "probe_compile_host") {
-                FLfile.write(receiptURI, request[2] + "\nprobe=ready\nhost=" + request[3] + "\ndocuments=" + fl.documents.length);
+                var coldClaimed = false;
+                if (request[4] == "cold" && fl.documents.length == 0 && !state.lease
+                        && !FLfile.exists(state.directory + "/tainted")
+                        && !FLfile.exists(state.directory + "/shared-player")) {
+                    if (!state.coldToken) {
+                        state.coldToken = request[2];
+                        recordHostFact(state, "cold.owner", request[2]);
+                        armHostGuard(state, projectURI);
+                    }
+                    coldClaimed = true;
+                }
+                var probeReply = request[2] + "\nprobe=ready\nhost=" + request[3] + "\ndocuments=" + fl.documents.length;
+                if (coldClaimed) probeReply += "\ncold_claimed=true";
+                FLfile.write(receiptURI, probeReply);
                 return;
             }
             if (!FLfile.remove(playerControlCfg)) throw "Could not consume player control instruction";
@@ -298,9 +314,11 @@ function main() {
         throw new Error("Could not consume explicit compile request");
     if (fields[2] == "cold") {
         if (fl.documents.length) throw new Error("Foreign or unsaved document in newly started host");
-        state.coldToken = token[1];
-        recordHostFact(state, "cold.owner", token[1]);
-        armHostGuard(state, projectURI);
+        if (!state.coldToken) {
+            state.coldToken = token[1];
+            recordHostFact(state, "cold.owner", token[1]);
+            armHostGuard(state, projectURI);
+        }
     }
     if (state.lease && !hasExclusiveLease(state, projectURI)) throw new Error("Host lease changed");
     if (quitAfterPublish) {

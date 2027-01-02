@@ -1,5 +1,5 @@
 ﻿[CmdletBinding()]
-param([ValidateRange(1,3600)][int]$TimeoutSeconds=240)
+param([ValidateRange(1,3600)][int]$TimeoutSeconds=1200)
 $ErrorActionPreference='Stop'
 chcp.com 65001 | Out-Null
 $suiteFqns=@('org.flashNight.arki.ui.GameSettingsPanelServiceTest','org.flashNight.arki.ui.GaragePurchasePanelServiceTest',

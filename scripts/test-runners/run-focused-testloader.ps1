@@ -15,7 +15,7 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$SuccessSummary,
     [ValidateRange(1, 3600)]
-    [int]$TimeoutSeconds = 240,
+    [int]$TimeoutSeconds = 1200,
     [ValidateRange(1, 3600)]
     [int]$AsyncBehaviorTimeoutSeconds = 30,
     # Native-art suites may own an XFL with explicit shared-library imports.
@@ -447,8 +447,17 @@ try {
             if ($CompileTargetRelativePath) {
                 $targetArgs = @('-Target', $CompileTargetRelativePath, '-VerifySwf', $CompileSwfRelativePath)
             }
+            $effectiveTimeoutSeconds = $TimeoutSeconds
+            if ([string]::IsNullOrEmpty($CompileTargetRelativePath) -and $effectiveTimeoutSeconds -ge 60) {
+                $minTestLoaderTimeout = Get-Cf7TestLoaderMinTimeoutSeconds -DefaultSeconds 1200
+                if ($minTestLoaderTimeout -gt 0 -and $effectiveTimeoutSeconds -lt $minTestLoaderTimeout) {
+                    Write-Host ('[INFO] TestLoader.xfl 链接超时基线提升: {0}s -> {1}s (可用 CF7_TESTLOADER_MIN_TIMEOUT_SECONDS 覆盖)' -f
+                        $effectiveTimeoutSeconds, $minTestLoaderTimeout)
+                    $effectiveTimeoutSeconds = $minTestLoaderTimeout
+                }
+            }
             & powershell -NoProfile -ExecutionPolicy Bypass -File $compilePath `
-                @targetArgs -TimeoutSeconds $TimeoutSeconds -FocusedRunId $runId
+                @targetArgs -TimeoutSeconds $effectiveTimeoutSeconds -FocusedRunId $runId
         } finally {
             if ($null -eq $previousCompileLease) {
                 Remove-Item Env:CF7_FLASH_COMPILE_LEASE -ErrorAction SilentlyContinue

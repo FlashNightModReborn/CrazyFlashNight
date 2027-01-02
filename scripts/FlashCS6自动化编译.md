@@ -61,7 +61,8 @@ powershell -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target test -
 
 ```powershell
 # 测试构建（带 trace）：跑本机被 gitignore 的 TestLoader scratch 入口；仓库不保证固定 suite，专项施工须显式装入并记录 aggregate/template、suite 名与断言数
-powershell -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target test -TimeoutSeconds 180
+# 重型 TestLoader.xfl 在 .aso 失效后全量链接可能耗时 8-15 分钟，建议 >= 1200 秒（run-focused-testloader.ps1 自动提升至 1200 秒基线）
+powershell -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target test -TimeoutSeconds 1200
 
 # 发布构建：编 asLoader（别名自动走 doc.publish()，并启用 -VerifySwf scripts/asLoader.swf；无需再写 -PublishOnly）
 # 超时按实际发布的单个模块计算；首次建立本机基线会串行编译三次。
@@ -85,12 +86,14 @@ powershell -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flash
 
 `test/testloader` 运行 TestLoader。逻辑发布用 `scripts/publish-asloader-modules.ps1` 或兼容别名 `publish/asloader`，三包仍按模块清单发布。主工程用 `main/mainfile/empire`，自动验证仓库根对应 SWF。独立资源用 `-PublishOnly -VerifySwf` 明确产物。
 
+`run-focused-testloader.ps1` 对重型 `TestLoader.xfl` 目标默认使用 `1200` 秒编译超时，并对 `60..1199` 秒的调用自动提升至 `1200` 秒基线（通过 `CF7_TESTLOADER_MIN_TIMEOUT_SECONDS` 可覆写，设 `0` 关闭；显式轻量 `CompileTargetRelativePath` 或 `< 60` 秒短测试不受影响）。若同轮既需跑 focused `TestLoader` 又需发布三包 `asLoader`，**建议先跑 `TestLoader`、再跑 `publish-asloader-modules.ps1`**，避免 Overlay 隔离工作区编译刚令主仓 `.aso` 缓存失效后立即触发全量 `TestLoader.xfl` 重链接。长耗时编译（`TimeoutSeconds >= 60`）每 60 秒向控制台输出一次 VA / 峰值 VA / CPU 秒数 / `Responding` 心跳；若仍超时，`[TIMEOUT]` 与 `compile_state_uncertain.marker` 也会记录 `maxPeakVaMiB`、`responding` 与 `cpuSeconds` 以便区分慢链接与真挂死。
+
 `run-focused-testloader.ps1` 对异步 XML/SWF 加载和后续帧检查，在子编译成功后最多额外等待 `AsyncBehaviorTimeoutSeconds` 秒，从原始 Flash 日志补读本轮 domain/runId 的后续记录。`AsyncBehaviorTimeoutSeconds` 默认 30 秒，和 `TimeoutSeconds` 均接受 1 至 3600 秒；专用 runner 可明确覆盖异步等待值，例如盾冲入口为 600 秒，异步行为窗口独立于编译 `TimeoutSeconds` 计时。延长等待不改变用例、帧数 watchdog 或结果判据。取第一个本轮 Start 或 Complete 起的完整后缀，随后仍严格要求单 Start、单 Complete、顺序正确、期望断言唯一、无失败哨兵和零 32K 重试；不接受其他 runId 或从多个重复块中挑一段通过。无 GUI 回归入口为 `powershell -File tools/test-focused-testloader-trace.ps1`（10 个正确/错误 run、顺序、重复和失败哨兵夹具）。超时未闭合仍保留原有不确定状态恢复门。
 
 批量发布可显式指定 `-QuitFlashAfterPublish`。仅限已能核对归属的编辑器。父脚本等待本轮完成回执、编辑器实际退出和触发任务收束，再判定发布结果。done/error 并存会保留现场并返回失败。
 
 此外，由于 32 位 `Flash.exe` 用户态 VA 硬上限为 `4,095.9 MiB`，而 `asLoader` 单次发布峰值已达约 `3.75~3.97 GiB` 且关文档不释放编译器内存池，`compile_test.ps1` 内置了**机器级互斥锁与编译前 VA 水位自动轮换保护**：
-**三模块增量发布**使用已绑定的原生 CS6 触发任务，在仓库编译锁下按模块规划。默认布局为 Overlay Stubs。首轮建立本机原生全量基线。Overlay 从固定隔离目录 `tmp/asloader-p1/overlay-live` 读取本模块实现和外部类型声明；显式镜像使用 `tmp/asloader-p1/live`。每项 BUILD 均核验本轮 Compiler 0/0、Output 中的结束与零 32K 重试、SWF 刷新及类归属。SKIP 核验有效输入键、已安装 SWF 的原始 SHA 和原编译日志。三个模块保持既有装载次序和 SaveManager 的原 RSL 存档域。传统文件关联触发配置仍走旧全编入口；管理中的产物集要求已绑定的原生任务。
+**三模块增量发布**使用已绑定的原生 CS6 触发任务，在仓库编译锁下按模块规划，并通过共享 `Resolve-Cf7Python`（位于 `scripts/flash-toolchain/host-binding.ps1`，依次探测 `CF7_PYTHON_EXE`、`PATH`、`%LOCALAPPDATA%\Programs\Python\Python*`、`%USERPROFILE%\.workbuddy\binaries\python\versions\*`、`ProgramFiles`、用户/系统注册表 `Path` 与 `py -3`，自动跳过 `WindowsApps` stub）解析 Python 解释器，在非登录 Agent 子 shell 中也可直接运行。默认布局为 Overlay Stubs。首轮建立本机原生全量基线。Overlay 从固定隔离目录 `tmp/asloader-p1/overlay-live` 读取本模块实现和外部类型声明；显式镜像使用 `tmp/asloader-p1/live`。每项 BUILD 均核验本轮 Compiler 0/0、Output 中的结束与零 32K 重试、SWF 刷新及类归属。SKIP 核验有效输入键、已安装 SWF 的原始 SHA 和原编译日志。三个模块保持既有装载次序和 SaveManager 的原 RSL 存档域。传统文件关联触发配置仍走旧全编入口；管理中的产物集要求已绑定的原生任务。
 
 每轮报告在控制台所列的 `tmp/asloader-p1/runs/<run>/result.json`。其中记录实际发布次数、逐阶段墙钟、单件来源和编译回执。改变验证策略可以仅重验完整集合。三个文件全部通过归属和初始化顺序检查后才进入工作树安装。启动、工作树打包和发布共用集合读写保护；对照实验写到独立候选目录。
 
@@ -106,7 +109,7 @@ powershell -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flash
 - **空闲自动跨工作树重绑**：持锁后若 `flash_project_path.cfg` 指向本机另一空闲工作树，工具链自动校验旧工作树无未决 `compile_state_uncertain.marker` / `testloader_scratch_inflight.marker` / `testhost_ownership.marker`（旧目录已删除则按空闲恢复），随后自动同步配置到当前工作树，不再要求手工修改 cfg 或重跑 setup；若旧工作树存在未决恢复标记，则按 `PREVIOUS_WORKTREE_UNRESOLVED` fail-closed 拒切。
 - **编译前 VA 检查与干净自动化宿主轮换**：继续执行重型模块（`> 700 MiB`）与普通目标（`> 2400 MiB`）的 VA 阈值。只要 `Flash.exe` 由本工具冷启动（`cold.owner`）或持独占租约、未被 taint、无 `shared-player` 标记且当前全部已打开文档均为自动化打开且未修改（`canRevert() === false`），即为干净自动化宿主，可跨常规测试、大包发布和 `-OwnedReadOnlyHost` 自动经 `quit_owned_test_host` 安全轮换退出，无需人工手关。遇到人工打开的 CS6、非自动化文档、未保存脏文档或无法核实的状态时，立即按 `DOCUMENT_CONFLICT` / `shared-player` fail-closed，交由编辑器使用者保存并关闭自己的文档。
 
-冷启动先向 CS6 发出只读探测。编辑器返回本次随机标识和文档数后才派发编译；启动期间可重复同一探测。宿主台账默认位于机器级 `%LOCALAPPDATA%\Adobe\Flash CS6\<语言>\Configuration\Commands\cf7-hosts\<PID>-<进程创建时间>-<Windows 会话号>/`（旧离线夹具兼容回退到 `<项目>\tmp\flash-toolchain\hosts\<epoch>/`），使同一台机器的跨工作树调用能识别已冷启的干净自动化宿主。每次派发核对可执行文件和进程身份；CS6 跨命令按文档 ID、URI 及实际修改状态核对归属，并校验重开请求的 `opening` 三元组（含目标工作树 URI），不再受旧固定 9 个 XFL 路径白名单限制。同路径的已打开文档通过这些检查才可请求重开；关闭保留 CS6 保存提示；重开最多两阶段，两阶段使用同一宿主、精确 URI、模式和请求标识。
+冷启动先向 CS6 发出只读探测（`Confirm-Cf7EditorReady`，默认 `120s` 窗口、每 `8s` 一次、最多 `12` 次连续探测）。编辑器返回本次随机标识和文档数后才派发编译；冷启动带 `-RequireEmpty`（第 4 行 `cold`）且空编辑器干净就绪时，探针阶段即写入 `cold.owner`、挂接宿主文档守卫并返回 `cold_claimed=true`，确保即便紧随其后的首轮编译中途超时或异常，该冷启动宿主仍可被后续调用识别为干净自动化宿主并安全轮换。宿主台账默认位于机器级 `%LOCALAPPDATA%\Adobe\Flash CS6\<语言>\Configuration\Commands\cf7-hosts\<PID>-<进程创建时间>-<Windows 会话号>/`（旧离线夹具兼容回退到 `<项目>\tmp\flash-toolchain\hosts\<epoch>/`），使同一台机器的跨工作树调用能识别已冷启的干净自动化宿主。每次派发核对可执行文件和进程身份；CS6 跨命令按文档 ID、URI 及实际修改状态核对归属，并校验重开请求的 `opening` 三元组（含目标工作树 URI），不再受旧固定 9 个 XFL 路径白名单限制。同路径的已打开文档通过这些检查才可请求重开；关闭保留 CS6 保存提示；重开最多两阶段，两阶段使用同一宿主、精确 URI、模式和请求标识。
 
 > ⚠️ **编译单元归属铁律（踩过坑）**：`scripts/类定义/` 下的 **类**（如 `*PanelService`）与 `scripts/逻辑系统分区/*_WebView.as`、`scripts/展现/UI交互/*.as` 这些 **boot `#include` 脚本** 都编进 **asLoader**——asLoader 编译 class + 把方法注入 `_root`（`_root.gameCommands.*` 等）全局提供给主文件和其他 SWF 使用。**改这些必须 `-Target publish`（asLoader），`-Target main` 不会生效！** `-Target main` 只编主文件 FLA 自身的元件 / 时间轴帧脚本（如 `Symbol 1770`、主文件库元件增删）。判断方法：被改的东西在 `asLoaderManifest`(`grep 文件名 scripts/asLoaderManifest/`) 里 → 用 `publish`；路径属于 `CRAZYFLASHER7MercenaryEmpire/` → 用 `main`；路径属于 `flashswf/UI/*`、`flashswf/levels/*`、`flashswf/arts/*` 这类独立 XFL → 找同目录 `.xfl` 和 `PublishSettings.xml` 输出 SWF，用显式 `-Target <xfl> -PublishOnly -VerifySwf <swf>`；两边都动了 → 分别编。验证可 `ffdec -export script` 后 grep 改动标志串确认进了哪个 SWF。
 

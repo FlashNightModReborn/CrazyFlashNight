@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 . (Join-Path $repo 'scripts/flash-toolchain/host-binding.ps1')
 $parent = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
@@ -200,9 +200,78 @@ exit 0
         if([IO.File]::Exists($gate)){[IO.File]::Delete($gate)}
     }
     & {
+        $pyRoot = Join-Path $fixture 'py-probe'
+        $py39 = Join-Path $pyRoot 'local\Programs\Python\Python39\python.exe'
+        $py313 = Join-Path $pyRoot 'local\Programs\Python\Python313\python.exe'
+        $winAppsStub = Join-Path $pyRoot 'local\Microsoft\WindowsApps\python.exe'
+        $wbOld = Join-Path $pyRoot 'profile\.workbuddy\binaries\python\versions\3.11.4\python.exe'
+        $wbNew = Join-Path $pyRoot 'profile\.workbuddy\binaries\python\versions\3.12.9\python.exe'
+        $customPy = Join-Path $pyRoot 'override\custom-python.exe'
+        $emptyDir = Join-Path $pyRoot 'empty'
+        foreach ($f in @($py39, $py313, $winAppsStub, $wbOld, $wbNew, $customPy)) {
+            [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($f))
+            [IO.File]::WriteAllText($f, 'stub')
+        }
+        [void][IO.Directory]::CreateDirectory($emptyDir)
+        $r1 = Resolve-Cf7Python -SkipSystemLookup -OverridePath $winAppsStub -LocalAppDataRoot (Join-Path $pyRoot 'local') -UserProfileRoot (Join-Path $pyRoot 'profile') -ProgramFilesRoot $emptyDir -ProgramFilesX86Root $emptyDir
+        Confirm ($r1 -ieq $py313) "Resolve-Cf7Python should skip WindowsApps stub and prefer Python313 numerically over Python39; got $r1"
+        $r2 = Resolve-Cf7Python -SkipSystemLookup -OverridePath '' -LocalAppDataRoot $emptyDir -UserProfileRoot (Join-Path $pyRoot 'profile') -ProgramFilesRoot $emptyDir -ProgramFilesX86Root $emptyDir
+        Confirm ($r2 -ieq $wbNew) "Resolve-Cf7Python should fall back to newest .workbuddy python; got $r2"
+        $r3 = Resolve-Cf7Python -SkipSystemLookup -OverridePath $customPy -LocalAppDataRoot (Join-Path $pyRoot 'local') -UserProfileRoot (Join-Path $pyRoot 'profile') -ProgramFilesRoot $emptyDir -ProgramFilesX86Root $emptyDir
+        Confirm ($r3 -ieq $customPy) "Resolve-Cf7Python should prefer valid OverridePath; got $r3"
+        $r4 = Resolve-Cf7Python -Optional -SkipSystemLookup -OverridePath '' -LocalAppDataRoot $emptyDir -UserProfileRoot $emptyDir -ProgramFilesRoot $emptyDir -ProgramFilesX86Root $emptyDir
+        Confirm ($null -eq $r4) "Resolve-Cf7Python -Optional should return null when no candidate exists; got $r4"
+        Should-Reject { Resolve-Cf7Python -SkipSystemLookup -OverridePath '' -LocalAppDataRoot $emptyDir -UserProfileRoot $emptyDir -ProgramFilesRoot $emptyDir -ProgramFilesX86Root $emptyDir } 'PYTHON_NOT_FOUND'
+    }
+    & {
+        $oldMinTo = $env:CF7_TESTLOADER_MIN_TIMEOUT_SECONDS
+        try {
+            Remove-Item Env:CF7_TESTLOADER_MIN_TIMEOUT_SECONDS -ErrorAction SilentlyContinue
+            Confirm ((Get-Cf7TestLoaderMinTimeoutSeconds) -eq 1200) 'Default TestLoader min timeout should be 1200'
+            $env:CF7_TESTLOADER_MIN_TIMEOUT_SECONDS = '900'
+            Confirm ((Get-Cf7TestLoaderMinTimeoutSeconds) -eq 900) 'Env override 900 failed'
+            $env:CF7_TESTLOADER_MIN_TIMEOUT_SECONDS = '0'
+            Confirm ((Get-Cf7TestLoaderMinTimeoutSeconds) -eq 0) 'Env disable 0 failed'
+            $env:CF7_TESTLOADER_MIN_TIMEOUT_SECONDS = 'not-a-number'
+            Confirm ((Get-Cf7TestLoaderMinTimeoutSeconds) -eq 1200) 'Invalid env value should fall back to 1200'
+        } finally {
+            if ($null -eq $oldMinTo) { Remove-Item Env:CF7_TESTLOADER_MIN_TIMEOUT_SECONDS -ErrorAction SilentlyContinue }
+            else { $env:CF7_TESTLOADER_MIN_TIMEOUT_SECONDS = $oldMinTo }
+        }
+        $toProbe = @'
+$ErrorActionPreference='Stop'
+function powershell {
+    $toIdx=[Array]::IndexOf($args,'-TimeoutSeconds')
+    if ($toIdx -lt 0) { throw 'Missing -TimeoutSeconds' }
+    [IO.File]::WriteAllText((Join-Path $env:CF7_BINDING_TEST_ROOT 'observed-timeout'), [string]$args[$toIdx+1])
+    $global:LASTEXITCODE=1
+}
+$argsToRunner=@{DomainId='fixture';TemplateRelativePath='scripts/runner.template';SuiteRelativePaths=@('scripts/Suite.as');SuiteFqns=@('fixture.Suite');ExpectedTracePatterns=@('ok');SuccessSummary='fixture';TimeoutSeconds=$requestedTimeout}
+if ($useCustomTarget) {
+    $argsToRunner['CompileTargetRelativePath']='scripts/fixture.xfl'
+    $argsToRunner['CompileSwfRelativePath']='fixture.swf'
+}
+try { & (Join-Path $env:CF7_BINDING_TEST_ROOT 'scripts/test-runners/run-focused-testloader.ps1') @argsToRunner; exit 18 }
+catch { if($_.Exception.Message -notmatch 'TestLoader exited 1'){ Write-Error $_; exit 19 } }
+exit 0
+'@
+        $observedFile = Join-Path $fixture 'observed-timeout'
+        foreach ($spec in @(
+            @{ name='standard-240'; req=240; custom=$false; envVal=$null; expected='1200' }
+            @{ name='standard-30'; req=30; custom=$false; envVal=$null; expected='30' }
+            @{ name='custom-240'; req=240; custom=$true; envVal=$null; expected='240' }
+            @{ name='env-disabled'; req=240; custom=$false; envVal='0'; expected='240' }
+        )) {
+            if ([IO.File]::Exists($observedFile)) { [IO.File]::Delete($observedFile) }
+            $envPrefix = if ($null -eq $spec.envVal) { "Remove-Item Env:CF7_TESTLOADER_MIN_TIMEOUT_SECONDS -ErrorAction SilentlyContinue`n" } else { "`$env:CF7_TESTLOADER_MIN_TIMEOUT_SECONDS='$($spec.envVal)'`n" }
+            $code = Run-Child ($envPrefix + "`$requestedTimeout=$($spec.req)`n`$useCustomTarget=`$$($spec.custom)`n" + $toProbe)
+            Confirm ($code -eq 0 -and [IO.File]::Exists($observedFile) -and [IO.File]::ReadAllText($observedFile).Trim() -ceq $spec.expected) "TestLoader timeout floor case $($spec.name) failed"
+        }
+    }
+    & {
         $editor=[pscustomobject]@{Id=321;StartTime=[datetime]'2026-10-12T10:00:00Z';SessionId=[Diagnostics.Process]::GetCurrentProcess().SessionId;Path='C:\Flash.exe'}
         $epoch=Open-Cf7EditorEpoch $scripts $editor 'C:\Flash.exe'
-        $probeTestState=@{calls=0;shortLivedPeer=0;documents=0;probe=$null}
+        $probeTestState=@{calls=0;shortLivedPeer=0;documents=0;probe=$null;dropCount=1;expectCold=$true}
         $probePath=Join-Path $scripts 'testplayer_control.cfg'
         $replyPath=Join-Path $scripts 'testplayer_control.receipt'
         function Get-Process {
@@ -217,19 +286,36 @@ exit 0
             $request=[IO.File]::ReadAllText($probePath).Split("`n")
             if($TaskName -cne 'CompileTriggerTask' -or $request[0] -cne 'probe_compile_host' -or $request[2] -cne $epoch -or
                 [IO.File]::Exists((Join-Path $scripts 'compile_target.cfg'))){throw 'Unexpected business dispatch instead of a read-only probe'}
-            if($probeTestState.calls -eq 1){$probeTestState.probe=$request[1];$probeTestState.shortLivedPeer=1;return}
-            if($probeTestState.calls -eq 2 -and $request[1] -cne $probeTestState.probe){throw 'Probe retry changed nonce'}
-            [IO.File]::WriteAllText($replyPath,($request[1]+"`nprobe=ready`nhost="+$epoch+"`ndocuments="+$probeTestState.documents))
+            if($probeTestState.expectCold){
+                if($request.Length -ne 4 -or $request[3] -cne 'cold'){throw 'Cold probe missing 4th line cold marker'}
+            } else {
+                if($request.Length -ne 3){throw 'Non-cold probe should stay 3 lines'}
+            }
+            if($probeTestState.calls -eq 1){$probeTestState.probe=$request[1]}
+            elseif($request[1] -cne $probeTestState.probe){throw 'Probe retry changed nonce'}
+            if($probeTestState.calls -le $probeTestState.dropCount){
+                if($probeTestState.calls -eq 1){$probeTestState.shortLivedPeer=1}
+                return
+            }
+            $extra = if ($probeTestState.expectCold -and $probeTestState.documents -eq 0) { "`ncold_claimed=true" } else { '' }
+            [IO.File]::WriteAllText($replyPath,($request[1]+"`nprobe=ready`nhost="+$epoch+"`ndocuments="+$probeTestState.documents+$extra))
         }
         [IO.File]::WriteAllText($replyPath,(('0'*32)+"`nprobe=ready`nhost=$epoch`ndocuments=0"))
-        Confirm-Cf7EditorReady $scripts $epoch -RequireEmpty
+        Confirm-Cf7EditorReady $scripts $epoch -RequireEmpty -TimeoutSeconds 5 -ProbeIntervalMs 30 -MaxAttempts 5
         Confirm ($probeTestState.calls -eq 2 -and ![IO.File]::Exists($probePath)) 'A stale receipt, short-lived delivery process or dropped first probe broke readiness'
-        $probeTestState.documents=1
-        Should-Reject {Confirm-Cf7EditorReady $scripts $epoch -RequireEmpty} 'already contains a document'
+        $probeTestState.calls=0; $probeTestState.dropCount=6; $probeTestState.probe=$null
+        Confirm-Cf7EditorReady $scripts $epoch -RequireEmpty -TimeoutSeconds 5 -ProbeIntervalMs 30 -MaxAttempts 10
+        Confirm ($probeTestState.calls -eq 7 -and ![IO.File]::Exists($probePath)) 'Continuous probing beyond 5 dropped attempts failed'
+        $probeTestState.calls=0; $probeTestState.dropCount=0; $probeTestState.probe=$null; $probeTestState.expectCold=$false
+        Confirm-Cf7EditorReady $scripts $epoch -TimeoutSeconds 5 -ProbeIntervalMs 30 -MaxAttempts 5
+        Confirm ($probeTestState.calls -eq 1 -and ![IO.File]::Exists($probePath)) 'Non-cold 3-line probe failed'
+        $probeTestState.calls=0; $probeTestState.dropCount=0; $probeTestState.probe=$null; $probeTestState.expectCold=$true; $probeTestState.documents=1
+        Should-Reject {Confirm-Cf7EditorReady $scripts $epoch -RequireEmpty -TimeoutSeconds 5 -ProbeIntervalMs 30 -MaxAttempts 5} 'already contains a document'
         Confirm (![IO.File]::Exists($probePath) -and ![IO.File]::Exists($gate)) 'A rejected cold probe left a business instruction'
+        $callsBeforeForeign = $probeTestState.calls
         [IO.File]::WriteAllText($probePath,'another request')
         try {Confirm-Cf7EditorReady $scripts $epoch;throw 'Readiness replaced a pending request'} catch [IO.IOException] {}
-        Confirm ([IO.File]::ReadAllText($probePath) -ceq 'another request' -and $probeTestState.calls -eq 3) 'Foreign probe contents or task submissions changed'
+        Confirm ([IO.File]::ReadAllText($probePath) -ceq 'another request' -and $probeTestState.calls -eq $callsBeforeForeign) 'Foreign probe contents or task submissions changed'
     }
     Write-Host "Flash host binding: $count passed"
 } finally {

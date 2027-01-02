@@ -1,5 +1,5 @@
 ﻿[CmdletBinding()]
-param([ValidateRange(1, 3600)][int]$TimeoutSeconds = 360, [switch]$SkipCompile)
+param([ValidateRange(1, 3600)][int]$TimeoutSeconds = 1200, [switch]$SkipCompile)
 $ErrorActionPreference = 'Stop'
 $taskRoot = Split-Path -Parent $PSScriptRoot
 $taskTemplate = Get-Content -LiteralPath (Join-Path $taskRoot 'scripts/test-runners/cf6-level-cap/TestLoader.as.template') -Raw -Encoding utf8
