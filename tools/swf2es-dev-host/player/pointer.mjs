@@ -10,7 +10,7 @@ export function mapPoint({ x, y, width, height }) {
   return { x: (x - width / 2) / scale + WIDTH / 2, y: (y - height / 2) / scale + HEIGHT / 2 };
 }
 
-export function pointerBridge(getPointer, paint, setHeight) {
+export function pointerBridge(getPointer, paint, setHeight, setRootLayout, moveDown = false) {
   let session, seq = 0, floor = 1, command = 0, held = 0, last = null;
   const retired = new Set();
 
@@ -54,6 +54,9 @@ export function pointerBridge(getPointer, paint, setHeight) {
         p.handle('move', { ...point, buttons: held });
       } else {
         held |= buttons[button];
+        // The first down may enter user code and throw before input() returns.
+        // Keep a release target even if the pointer has never moved.
+        last = point;
         p.handle('down', { ...point, button, buttons: held });
       }
     } else if (release.has(message)) {
@@ -69,6 +72,15 @@ export function pointerBridge(getPointer, paint, setHeight) {
     } else return false;
     last = point;
     return true;
+  }
+  // Validate both parts before the first event. The new left press belongs to
+  // the next epoch. A canceled or retired session cannot reopen through a pair.
+  function validPart(w) {
+    return w?.op === 'input' && w.id === undefined && w.session === undefined &&
+      [w.seq, w.epoch, w.gesture, w.geometry, w.x, w.y, w.width, w.height, w.flags].every(Number.isSafeInteger) &&
+      w.geometry >= 0 && w.geometry <= 0xffffffff && w.width <= 0x7fffffff && w.height <= 0x7fffffff &&
+      w.x >= 0 && w.y >= 0 && w.x < w.width && w.y < w.height && w.data === 0 &&
+      Number.isFinite(w.acceptedQpcMs) && w.acceptedQpcMs >= 0;
   }
   function receive(msg) {
     const { session: s, id, epoch, seq: n, op } = msg;
@@ -88,8 +100,11 @@ export function pointerBridge(getPointer, paint, setHeight) {
     command = c;
     if (op === 'paint') {
       if (n !== 0 || epoch !== 0) return false;
-      if (msg.renderHeight !== undefined && msg.renderHeight !== 0 &&
-          setHeight?.(msg.renderHeight) !== true) return false;
+      if (msg.samples !== undefined && ![0, 1, 2, 4].includes(msg.samples)) return false;
+      if (setRootLayout) {
+        if (setRootLayout(msg.width, msg.height, msg.renderHeight, msg.samples) !== true) return false;
+      } else if (msg.renderHeight !== undefined && msg.renderHeight !== 0 &&
+          setHeight?.(msg.renderHeight, msg.samples) !== true) return false;
       return paint();
     }
     if (epoch < 1 || epoch > 8388606) return false;
@@ -99,6 +114,22 @@ export function pointerBridge(getPointer, paint, setHeight) {
       floor = Math.max(floor, epoch);
       cancel();
       return true;
+    }
+    if (moveDown && op === 'move-down') {
+      const a = msg.move, b = msg.down;
+      if (!validPart(a) || !validPart(b) || a.message !== 512 || b.message !== 513 ||
+          a.seq <= seq || b.seq !== a.seq + 1 || b.seq !== n || n > 2147483645 ||
+          a.epoch < floor || b.epoch !== a.epoch + 1 || b.epoch !== epoch || epoch > 8388605 ||
+          a.gesture !== 0 || b.gesture < 1 || b.gesture > 0xffffffff ||
+          a.flags < 0 || a.flags > 12 || (a.flags & ~12) !== 0 || b.flags !== (a.flags | 1) ||
+          a.x !== b.x || a.y !== b.y || a.width !== b.width || a.height !== b.height ||
+          a.geometry !== b.geometry) return false;
+      // Reserve the edge sequence before calling user code. A partial throw is
+      // unknown delivery. Only a later release may recover the owning pipe.
+      seq = n;
+      floor = epoch;
+      const p = getPointer();
+      return Boolean(p && input(a, p) && session === s && command === c && input(b, p));
     }
     if (op !== 'input' || epoch < floor || epoch > 8388605 || !Number.isSafeInteger(n) || n <= seq || n > 2147483645) return false;
     seq = n;

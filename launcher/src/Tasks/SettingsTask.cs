@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using CF7Launcher.Bus;
 using CF7Launcher.Config;
+using CF7Launcher.Diagnostic;
 using CF7Launcher.Guardian;
 using CF7Launcher.Save;
 using Newtonsoft.Json;
@@ -55,6 +56,9 @@ namespace CF7Launcher.Tasks
         private Action<Action> _invokeOnUI;
         private Action<string, JToken> _hostPreferenceApplied;
         private Func<int, int, JObject> _hitNumberLedgerProvider;
+        private string _performanceReportRoot;
+        private JObject _entryGraphics;
+        private bool _exportingReport;
         private Action _panelLifecycleEnded;
         private string _panelInstanceId;
         private string _lastClosedPanelInstanceId;
@@ -98,6 +102,7 @@ namespace CF7Launcher.Tasks
         }
 
         public void SetPostToWeb(Action<string> post) { _postToWeb = post; }
+        internal void SetPerformanceReportRoot(string projectRoot) => _performanceReportRoot = projectRoot;
         public void SetInvoker(Action<Action> invoker) { _invokeOnUI = invoker; }
         public void SetHostPreferenceApplied(Action<string, JToken> callback)
         {
@@ -125,6 +130,7 @@ namespace CF7Launcher.Tasks
                 previousInstance = _panelInstanceId;
                 _pendingCalls.Clear();
                 _panelInstanceId = panelInstanceId;
+                _entryGraphics = null;
                 _lastClosedPanelInstanceId = null;
                 _actionPending = false;
             }
@@ -191,6 +197,12 @@ namespace CF7Launcher.Tasks
                 return;
             }
             JObject payload = parsed["payload"] as JObject;
+            if (cmd == "export_performance")
+            {
+                if (!_pendingCalls.TryRememberRejected(callId)) return;
+                ExportPerformance(callId, requestedInstance, payload);
+                return;
+            }
             if (string.Equals(cmd, "hit_number_ledger", StringComparison.Ordinal))
             {
                 if (!_pendingCalls.TryRememberRejected(callId)) return;
@@ -228,6 +240,14 @@ namespace CF7Launcher.Tasks
             {
                 RejectAndRemember(callId, cmd, requestedInstance, "disconnected");
                 return;
+            }
+            // Freeze at the first read, before waiting for Flash. Reconcile and local
+            // preference changes must not replace gameplay data with paused frames.
+            if (cmd is "snapshot" or "reconcile")
+            {
+                lock (_lock)
+                    if (!_disposed && _panelInstanceId == requestedInstance)
+                        _entryGraphics ??= GraphicsLaunch.Snapshot();
             }
             // Web 的输入版本与 Flash 的写入协议分开。绑定前只允许兼容读、恢复试听及独立动作。
             if (RequiresAuthority(cmd) || (backendV2 && cmd is "snapshot" or "cancel"))
@@ -401,6 +421,8 @@ namespace CF7Launcher.Tasks
             bool oldReducedPresentation = _userPrefs.ReducedPresentation;
             bool oldCas = _userPrefs.CasEnabled;
             bool oldMotionFeedback = _userPrefs.MotionFeedbackEnabled;
+            string oldGpu = _userPrefs.GpuPreference;
+            bool oldMonitor = _userPrefs.DisplayMonitorEnabled;
             double oldScale = _userPrefs.UiFontScale;
             string oldMap = _userPrefs.MapDisplayPreference;
             string oldHudMotionMode = _userPrefs.HudMotionMode;
@@ -427,6 +449,8 @@ namespace CF7Launcher.Tasks
                 _userPrefs.ReducedPresentation = oldReducedPresentation;
                 _userPrefs.CasEnabled = oldCas;
                 _userPrefs.MotionFeedbackEnabled = oldMotionFeedback;
+                _userPrefs.GpuPreference = oldGpu;
+                _userPrefs.DisplayMonitorEnabled = oldMonitor;
                 _userPrefs.UiFontScale = oldScale;
                 _userPrefs.MapDisplayPreference = oldMap;
                 _userPrefs.HudMotionMode = oldHudMotionMode;
@@ -532,6 +556,16 @@ namespace CF7Launcher.Tasks
                     if (value?.Type != JTokenType.Boolean) return false;
                     _userPrefs.CasEnabled = value.Value<bool>();
                     normalized = new JValue(_userPrefs.CasEnabled);
+                    return true;
+                case "gpuPreference":
+                    if (value?.Type != JTokenType.String || !GraphicsLaunch.Valid(value.Value<string>())) return false;
+                    _userPrefs.GpuPreference = value.Value<string>();
+                    normalized = new JValue(_userPrefs.GpuPreference);
+                    return true;
+                case "displayMonitor":
+                    if (value?.Type != JTokenType.Boolean) return false;
+                    _userPrefs.DisplayMonitorEnabled = value.Value<bool>();
+                    normalized = new JValue(_userPrefs.DisplayMonitorEnabled);
                     return true;
                 case "motionFeedbackEnabled":
                     if (value?.Type != JTokenType.Boolean) return false;
@@ -653,12 +687,75 @@ namespace CF7Launcher.Tasks
             };
         }
 
+        private void ExportPerformance(string callId, string panel, JObject payload)
+        {
+            const string cmd = "export_performance";
+            if (!HasExactProperties(payload, "v") || !JToken.DeepEquals(payload["v"], new JValue(1)))
+            {
+                RespondError(callId, cmd, panel, "invalid_payload");
+                return;
+            }
+            string root = _performanceReportRoot;
+            long generation = LogManager.CurrentPerfSessionGeneration;
+            string session = LogManager.PerfSessionLogPath;
+            bool expectProjector = DevSwfBackend.Enabled;
+            JObject graphics;
+            string error;
+            lock (_lock)
+            {
+                if (_disposed || panel != _panelInstanceId) return;
+                graphics = _entryGraphics;
+                error = root == null || graphics == null || generation == 0 || session == null ||
+                    generation != LogManager.CurrentPerfSessionGeneration ? "report_unavailable" :
+                    _exportingReport ? "report_busy" : null;
+                if (error == null) _exportingReport = true;
+            }
+            if (error != null)
+            {
+                RespondError(callId, cmd, panel, error);
+                return;
+            }
+
+            _ = System.Threading.Tasks.Task.Run(() =>
+            {
+                JObject response;
+                try
+                {
+                    var result = PerformanceReport.Export(root, session,
+                        LogManager.ProfileRunId, graphics, expectProjector);
+                    response = new JObject
+                    {
+                        ["type"] = "panel_resp", ["panel"] = "settings", ["domain"] = "settings",
+                        ["cmd"] = cmd, ["callId"] = callId, ["panelInstanceId"] = panel,
+                        ["success"] = true, ["path"] = result.RelativePath,
+                        ["projectorMissing"] = result.ProjectorMissing, ["truncated"] = result.Truncated
+                    };
+                }
+                catch (Exception ex)
+                {
+                    LogManager.Log("[SettingsTask] performance report failed: " + ex.GetType().Name);
+                    response = BuildError(callId, cmd, panel, "report_failed");
+                }
+                finally
+                {
+                    lock (_lock) _exportingReport = false;
+                }
+                lock (_lock)
+                    if (_disposed || _panelInstanceId != panel || _entryGraphics != graphics) return;
+                PostToWeb(response.ToString(Formatting.None));
+            });
+        }
+
         private JObject BuildHostPrefs()
         {
             if (_userPrefs == null) return null;
+            var entry = _entryGraphics;
+            var graphics = entry != null ? (JObject)entry.DeepClone() : GraphicsLaunch.Snapshot();
+            graphics["reportAvailable"] = _performanceReportRoot != null && entry != null;
             return new JObject
             {
                 ["performance"] = BuildPerformanceState(),
+                ["customPerformanceAvailable"] = true,
                 ["introEnabled"] = _userPrefs.IntroEnabled,
                 ["sfxEnabled"] = _userPrefs.SfxEnabled,
                 ["ambientEnabled"] = _userPrefs.AmbientEnabled,
@@ -666,6 +763,9 @@ namespace CF7Launcher.Tasks
                 ["reducedPresentation"] = _userPrefs.ReducedPresentation,
                 ["casEnabled"] = _userPrefs.CasEnabled,
                 ["motionFeedbackEnabled"] = _userPrefs.MotionFeedbackEnabled,
+                ["gpuPreference"] = _userPrefs.GpuPreference ?? GraphicsLaunch.ConfigDefault,
+                ["displayMonitor"] = _userPrefs.DisplayMonitorEnabled,
+                ["graphics"] = graphics,
                 ["uiFontScale"] = _userPrefs.UiFontScale,
                 ["mapDisplayPreference"] =
                     UserPrefs.NormalizeMapDisplayPreference(_userPrefs.MapDisplayPreference),

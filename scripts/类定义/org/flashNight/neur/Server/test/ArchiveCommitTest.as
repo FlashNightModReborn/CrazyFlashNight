@@ -459,12 +459,142 @@ class org.flashNight.neur.Server.test.ArchiveCommitTest {
             clock.pauseDayNightCycle = false; clock.sceneClockHold = false;
             timer.当前帧数 += 20;
             check(clock.exportClockExt(null).flowMinutes === 124, "denial leaves no extra clock hold");
+            // Simulate a clock-only successor already in flight when the host gives up.
+            op = "dddddddddddddddddddddddddddddddd";
+            sm.safeExit({phase:"save",operationId:op});
+            write = calls[n+6];
+            write.cb(reply(write.payload,true,c)); SaveManager.pump();
+            timer.当前帧数 += 20;
+            sm.safeExit({phase:"check",operationId:op,commitId:proofs[5].commitId});
+            refresh = calls[n+7];
+            sm.safeExit({phase:"cancel",operationId:op});
+            check(refresh.payload.attempt === 2 && sm.hasProtectedCommit() && PauseManager.isPaused()
+                && clock.isClockFrozen(), "cancel leaves the clock successor protected");
+            refresh.cb(reply(refresh.payload,true,a)); SaveManager.pump();
+            check(proofs.length == 6 && manager._exitHold == null && sm.canBeginCheckpoint()
+                && !PauseManager.isPaused() && !clock.isClockFrozen(),
+                "late successor cannot reacquire final exit after cancel");
+            exerciseExitPrompt(sm,calls,check,socket,a,b);
             exerciseBookExit(sm,calls,check,socket,a,b);
         } finally {
             manager.releaseExitHold();
             _root.server = old.server; _root.金钱 = old.money; _root.仓库标志 = old.storage; _root.存盘标志 = old.save;
             timer.当前帧数 = old.ticks; clock.currentTime = old.time; clock.currentFrame = old.frame;
             clock.hourFrames = old.hour; clock.pauseDayNightCycle = old.paused; clock.sceneClockHold = old.scene;
+        }
+    }
+
+    // Host opt-in. Keep the real packing, callback, clock and pause authorities.
+    private static function exerciseExitPrompt(sm:SaveManager, calls:Array, check:Function,
+            socket:Object, a:String, b:String):Void {
+        var manager:Object = sm;
+        var weather:WeatherSystem = WeatherSystem.getInstance();
+        var timer:Object = _root.帧计时器;
+        var original:Object = {money:_root.金钱,pause:_root.暂停,ticks:timer.当前帧数,
+            time:weather.currentTime,frame:weather.currentFrame};
+        var other:String = null;
+        var observer:Object = {resumed:false};
+        var listener:String = PauseManager.subscribe(function(value:Boolean):Void {
+            if (!value) this.resumed = true;
+        },observer);
+        var cases:Array = ["cancel","paused","other","timeout","drift","confirm","denied","early","disconnect","unknown","lostReply"];
+        var realSend:Function = socket.sendSocketMessage;
+        var op:String;
+        try {
+            for (var i:Number = 0; i < cases.length; i++) {
+                var mode:String = cases[i];
+                op = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" + String(i);
+                if (i == 10) op = "ffffffffffffffffffffffffffffffab";
+                var n:Number = calls.length;
+                var index:Number = socket.proofs.length;
+                PauseManager.set(mode == "paused","manual");
+                if (mode == "other") other = PauseManager.lease(true,"fixture-other");
+                observer.resumed = false;
+                var time:Number = weather.getCurrentTime();
+                sm.safeExit({phase:"save",operationId:op,pauseForExit:true});
+                var write:Object = calls[n];
+                check(write != null && write.payload.attempt === 1 && PauseManager.isPaused()
+                    && weather.isClockFrozen() && sm.hasProtectedCommit(), "prompt capture guarded " + mode);
+                if (mode == "early" || mode == "unknown") {
+                    if (mode == "unknown") {
+                        write.cb({success:false,error:"timeout"}); SaveManager.pump();
+                        manager._exitPrompt.at = getTimer()-17000; SaveManager.pump();
+                    } else sm.safeExit({phase:"cancel",operationId:op});
+                    check(manager._exitPrompt == null && sm.hasProtectedCommit() && PauseManager.isPaused()
+                        && weather.isClockFrozen(), "prompt release cannot unlock a write " + mode);
+                    if (mode == "unknown") {
+                        if (calls.length == n+1) {
+                            manager._active.checkedAt = getTimer()-2000;
+                            SaveManager.pump();
+                        }
+                        var query:Object = calls[n+1];
+                        check(query.payload.op == "query" && query.payload.commitId === write.payload.commitId
+                            && query.payload.data === write.payload.data, "prompt timeout only queries original commit");
+                        write = query;
+                    }
+                }
+                if (mode == "lostReply") socket.sendSocketMessage = function(raw:String):Boolean { return false; };
+                write.cb(reply(write.payload,mode != "denied",write.payload.grant === a ? b : a));
+                SaveManager.pump();
+                socket.sendSocketMessage = realSend;
+                var proof:Object = socket.proofs[index];
+                if (mode == "early" || mode == "denied" || mode == "unknown" || mode == "lostReply") {
+                    check(manager._exitPrompt == null && !PauseManager.isPaused() && !weather.isClockFrozen()
+                        && sm.canBeginCheckpoint() && (proof == null || proof.covered === false),
+                        "late or failed response cannot revive prompt " + mode);
+                    continue;
+                }
+                timer.当前帧数 += 80;
+                check(proof.covered === true && proof.pausedForExit === true && proof.operationId === op
+                    && PauseManager.isPaused() && !observer.resumed && weather.getCurrentTime() === time
+                    && !sm.hasProtectedCommit(), "waiting covers combat and clock without locking commit " + mode);
+                sm.safeExit({phase:"cancel",operationId:"ffffffffffffffffffffffffffffffff"});
+                check(PauseManager.isPaused() && weather.isClockFrozen(), "foreign cancel has no effect " + mode);
+                if (mode == "timeout") {
+                    manager._exitPrompt.at = getTimer()-31000;
+                    SaveManager.pump();
+                    sm.safeExit({phase:"check",operationId:op,commitId:proof.commitId,pauseForExit:true});
+                    check(socket.proofs[index+1].covered === false, "expired proof cannot authorize exit");
+                } else if (mode == "drift" || mode == "confirm") {
+                    if (mode == "drift") _root.金钱++;
+                    sm.safeExit({phase:"check",operationId:op,commitId:proof.commitId,pauseForExit:true});
+                    var finalProof:Object = socket.proofs[index+1];
+                    check(calls.length == n+1 && finalProof.covered === (mode == "confirm")
+                        && (mode == "drift" || (sm.assetWritesBlocked() && PauseManager.isPaused() && !observer.resumed
+                        && weather.isClockFrozen() && finalProof.commitId === proof.commitId)),
+                        "no resume gap and no bypass of image comparison " + mode);
+                    _root.金钱 = original.money;
+                    if (mode == "confirm") manager.releaseExitHold();
+                } else if (mode == "disconnect") {
+                    SaveManager.disconnected();
+                    check(!PauseManager.isPaused() && !weather.isClockFrozen(), "disconnect releases prompt immediately");
+                    SaveManager.pump();
+                    var reopen:Object = calls[n+1];
+                    reopen.cb({task:"archive",success:true,status:"ready",slot:reopen.payload.slot,
+                        saveId:reopen.payload.saveId,rev:reopen.payload.rev,grant:a});
+                    SaveManager.pump();
+                } else {
+                    sm.safeExit({phase:"cancel",operationId:op});
+                    sm.safeExit({phase:"cancel",operationId:op});
+                    check(socket.proofs.length == index+1 && calls.length == n+1,"cancel is silent and idempotent " + mode);
+                }
+                check(manager._exitPrompt == null && !weather.isClockFrozen() && weather.getCurrentTime() === time
+                    && PauseManager.isPaused() === (mode == "other" || mode == "paused")
+                    && sm.canBeginCheckpoint(), "original pause and clocks restored " + mode);
+                if (other != null) {
+                    PauseManager.releaseLease(other); other = null;
+                    check(!PauseManager.isPaused(),"only the other owner remained");
+                }
+            }
+        } finally {
+            socket.sendSocketMessage = realSend;
+            if (manager._exitPrompt != null) manager.releaseExitPrompt(manager._exitPrompt.operationId);
+            manager.releaseExitHold();
+            if (other != null) PauseManager.releaseLease(other);
+            PauseManager.unsubscribe(listener);
+            PauseManager.set(original.pause,"fixture");
+            _root.金钱 = original.money;
+            timer.当前帧数 = original.ticks; weather.currentTime = original.time; weather.currentFrame = original.frame;
         }
     }
 
@@ -479,7 +609,7 @@ class org.flashNight.neur.Server.test.ArchiveCommitTest {
         var listener:String = PauseManager.subscribe(function(value:Boolean):Void {
             if (!value) this.resumed = true;
         },monitor);
-        var cases:Array = ["play","both","boundary","asset","detached","rewind","identity","paused"];
+        var cases:Array = ["play","both","boundary","asset","detached","rewind","identity","paused","prompt"];
         try {
             _root.gameworld = {__combatAdmitted:true};
             for (var i:Number=0; i<cases.length; i++) {
@@ -492,29 +622,34 @@ class org.flashNight.neur.Server.test.ArchiveCommitTest {
                 check(BookRunClock.resume(run), "book timer bound " + mode);
                 var first:Number = socket.proofs.length;
                 var n:Number = calls.length;
-                sm.safeExit({phase:"save",operationId:op});
+                var prompt:Boolean = mode == "prompt";
+                monitor.resumed = false;
+                sm.safeExit({phase:"save",operationId:op,pauseForExit:prompt});
                 var save:Object = calls[n];
                 save.cb(reply(save.payload,true,save.payload.grant === a ? b : a));
                 SaveManager.pump();
                 var proof:Object = socket.proofs[first];
                 var before:Object = socket.codec.parse(save.payload.data).ext;
                 check(proof.covered === true && proof.operationId === op && proof.phase == "save"
-                    && before.bookRun.playTimeMs === run.playTimeMs && _root.暂停 === (mode == "paused"),
-                    "book first receipt releases only its pause " + mode);
+                    && before.bookRun.playTimeMs === run.playTimeMs && _root.暂停 === (mode == "paused" || prompt),
+                    "book first receipt respects pause ownership " + mode);
 
                 clock._session.last = getTimer()-1500;
                 if (mode != "boundary") BookRunClock.tick();
-                if (mode == "both") _root.帧计时器.当前帧数 += 20;
+                if (mode == "both" || prompt) _root.帧计时器.当前帧数 += 20;
+                if (prompt) check(proof.pausedForExit === true && !monitor.resumed
+                    && run.playTimeMs === before.bookRun.playTimeMs,
+                    "prompt keeps the battle clock frozen across both gestures");
                 if (mode == "asset") _root.金钱++;
                 if (mode == "detached") clock._session = null;
                 if (mode == "rewind") clock._session.elapsed = run.playTimeMs = 70000;
                 if (mode == "identity") run.seed++;
-                check(sm.coversCurrent(proof) === (mode == "paused" || mode == "boundary"),
+                check(sm.coversCurrent(proof) === (mode == "paused" || mode == "boundary" || prompt),
                     "a running clock never grants stale coverage " + mode);
-                sm.safeExit({phase:"check",operationId:op,commitId:proof.commitId});
+                sm.safeExit({phase:"check",operationId:op,commitId:proof.commitId,pauseForExit:prompt});
                 var refresh:Object = calls[n+1];
                 var advance:Boolean = mode == "play" || mode == "both" || mode == "boundary";
-                var allowed:Boolean = advance || mode == "paused";
+                var allowed:Boolean = advance || mode == "paused" || prompt;
                 if (advance) {
                     var ext:Object = refresh == null ? null : socket.codec.parse(refresh.payload.data).ext;
                     check(refresh != null && refresh.payload.attempt === 2 && refresh.payload.operationId === op

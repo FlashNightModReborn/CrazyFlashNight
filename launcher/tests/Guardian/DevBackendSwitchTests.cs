@@ -10,8 +10,32 @@ namespace CF7Launcher.Tests.Guardian;
 public sealed class DevBackendSwitchTests
 {
     private const string Flash = "fp20";
-    private const string Wgc = "swf2es-0.1.75";
+    private const string Wgc = "swf2es-0.1.78";
     private const string Visual = Wgc + "-visual";
+    private const string Gpu = Wgc + "-gpu";
+    private const string Trial = "cf7_agent_r4_rc1_302bfc";
+
+    [Fact]
+    public void SwitchableTrialAdmitsInitialCloneAndImportedHeadWithoutClaimingSaveAuthority()
+    {
+        string root = Directory.CreateTempSubdirectory("rc1-clone-").FullName;
+        try
+        {
+            string saves = Directory.CreateDirectory(Path.Combine(root, "saves")).FullName;
+            string heads = Directory.CreateDirectory(Path.Combine(saves, "slots-v1")).FullName;
+            string seed = Path.Combine(saves, Trial + ".json");
+            string head = Path.Combine(heads, Trial + ".json");
+            Assert.False(DevSwfBackend.HasSwitchableSave(root, Trial));
+            File.WriteAllText(seed, "{}");
+            Assert.True(DevSwfBackend.HasSwitchableSave(root, Trial));
+            Assert.False(File.Exists(head));
+            Assert.False(DevSwfBackend.HasSwitchableSave(root, "../" + Trial));
+            File.WriteAllText(head, "{}");
+            File.Delete(seed);
+            Assert.True(DevSwfBackend.HasSwitchableSave(root, Trial));
+        }
+        finally { Directory.Delete(root, recursive: true); }
+    }
 
     [Fact]
     public void DeployedGitStartsOnFlashEvenWithStaleDeveloperFlags()
@@ -23,7 +47,7 @@ public sealed class DevBackendSwitchTests
 
     [Theory]
     [InlineData(Wgc)]
-    [InlineData(Visual)]
+    [InlineData(Gpu)]
     public void OnlyEligibleInteractiveGitCanRequestADeployedRestart(string target)
     {
         Assert.Throws<InvalidOperationException>(() =>
@@ -55,6 +79,49 @@ public sealed class DevBackendSwitchTests
     }
 
     [Fact]
+    public void GpuAndLegacyDCompCannotBeCombinedOrSelectedByAnIneligibleCaller()
+    {
+        Assert.Equal(Gpu, DevSwfBackend.Resolve(true, true, null, Wgc, "gpu-world", "0", trial: true));
+        Assert.Throws<InvalidOperationException>(() => DevSwfBackend.Resolve(true, true, null, Wgc, "gpu-world", "1"));
+        Assert.Throws<InvalidOperationException>(() => DevSwfBackend.Resolve(true, false, null, Wgc, "gpu-world", "0"));
+        Assert.Throws<InvalidOperationException>(() => DevSwfBackend.Resolve(false, true, Visual, null, null, null));
+        Assert.Throws<ArgumentException>(() => DevBackendSwitch.BuildRestart("root", false, Visual));
+        Assert.Throws<ArgumentException>(() => DevBackendSwitch.BuildRestart("root", true, Visual));
+        Assert.False(DevBackendSwitch.CanSwitch(Flash, Visual, "Idle", false, false));
+    }
+
+    [Theory]
+    [InlineData("cf7_agent_r4_f1_123abc")]
+    [InlineData("cf7_agent_r4_g103_123abc")]
+    [InlineData("cf7_agent_r4_w33_123abc")]
+    [InlineData("cf7_agent_r4_rc1_123ABC")]
+    [InlineData("cf7_agent_r4_rc1_123abc/../other")]
+    [InlineData("cf7_agent_r4_rc1_123abc\n")]
+    [InlineData("crazyflasher7_saves")]
+    public void LockedAndInvalidSlotsNeverEnterARestart(string slot)
+    {
+        Assert.False(DevSwfBackend.IsSwitchableSlot(slot));
+        Assert.Throws<ArgumentException>(() => DevBackendSwitch.BuildRestart("root", true, Gpu, true, slot));
+    }
+
+    [Theory]
+    [InlineData(Flash)]
+    [InlineData(Wgc)]
+    [InlineData(Gpu)]
+    public void TrialRestartRetainsOnlyTheValidatedSlotAndRequestedMode(string target)
+    {
+        Assert.True(DevSwfBackend.IsSwitchableSlot(Trial));
+        Assert.Throws<ArgumentException>(() => DevBackendSwitch.BuildRestart("root", false, target, true, Trial));
+        var next = DevBackendSwitch.BuildRestart("root", true, target, true, Trial);
+        Assert.Equal(Trial, next.Environment[DevSwfBackend.TrialSlotKey]);
+        Assert.Equal(target, next.Environment[DevSwfBackend.RememberKey]);
+        Assert.Equal(target, DevSwfBackend.Resolve(true, true, null,
+            next.Environment["CF7_DEV_MAIN_BACKEND"], next.Environment["CF7_DEV_MAIN_SOURCE"], null, trial: true));
+        Assert.DoesNotContain(Trial, next.ArgumentList);
+        Assert.False(next.Environment.ContainsKey("CF7_DEV_GPU_ROOT_PACE"));
+    }
+
+    [Fact]
     public void CandidateUsesAnExplicitChoiceAndKeepsTheTwoPresentationPaths()
     {
         Assert.Equal(Flash, DevSwfBackend.Resolve(true, true, null, null, null, null));
@@ -66,9 +133,21 @@ public sealed class DevBackendSwitchTests
             DevSwfBackend.Projector);
     }
 
+    [Fact]
+    public void RejectOtherCandidatesVersionBeforeSwitch()
+    {
+        string other = Wgc.EndsWith("75", StringComparison.Ordinal) ? "swf2es-0.1.78" : "swf2es-0.1.75";
+        foreach (string mode in new[] { other, other + "-gpu", other + "-visual" })
+            NoUnrecognizedModeCanScheduleARestart(mode);
+        Assert.Throws<InvalidOperationException>(() =>
+            DevSwfBackend.Resolve(true, true, null, other, "wgc", null));
+    }
+
     [Theory]
+    [InlineData("swf2es-0.1.75")]
+    [InlineData("swf2es-0.1.75-visual")]
     [InlineData("swf2es-0.1.72")]
-    [InlineData(Wgc + "-gpu")]
+    [InlineData(Wgc + "-gpu-unknown")]
     [InlineData(Wgc + "-bare")]
     [InlineData(Wgc + "-raster")]
     [InlineData(Wgc + "-direct")]
@@ -83,10 +162,10 @@ public sealed class DevBackendSwitchTests
     }
 
     [Theory]
-    [InlineData(Flash, "FP20")]
-    [InlineData(Wgc, "Swf2Es")]
-    [InlineData(Visual, "Swf2EsDirect")]
-    public void DeployedAndCandidateReentryUseDistinctVerifiedEntrypoints(string target, string option)
+    [InlineData(Flash)]
+    [InlineData(Wgc)]
+    [InlineData(Gpu)]
+    public void DeployedAndCandidateReentryUseDistinctVerifiedEntrypoints(string target)
     {
         string root = Path.Combine(Path.GetTempPath(), "git 开发", "resources");
         var normal = DevBackendSwitch.BuildRestart(root, false, target);
@@ -98,11 +177,14 @@ public sealed class DevBackendSwitchTests
         var restart = normal.Environment.TryGetValue(DevSwfBackend.RestartKey, out var value) ? value : null;
         Assert.Equal(target, DevSwfBackend.Resolve(false, true, restart, null, null, null));
         var isolated = DevBackendSwitch.BuildRestart(root, true, target);
-        Assert.Contains(Path.Combine(root, "automation", "dev.ps1"), isolated.ArgumentList);
-        Assert.Contains("-ReuseOnly", isolated.ArgumentList);
-        Assert.Equal(option, isolated.ArgumentList.Last());
-        Assert.Equal(target == Visual ? "1" : "0", isolated.Environment["CF7_DEV_VISUAL_HUD"]);
-        Assert.Equal(target == Flash ? "0" : "1", isolated.Environment["CF7_DEV_INTERNAL_DRS"]);
+        Assert.Equal(Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe"), isolated.FileName);
+        Assert.Contains(Path.Combine(root, "automation", "start.ps1"), isolated.ArgumentList);
+        Assert.DoesNotContain("-ReuseOnly", isolated.ArgumentList);
+        Assert.Equal("-CandidateRoot", isolated.ArgumentList[^2]);
+        Assert.Equal(Directory.GetParent(Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory)).FullName,
+            isolated.ArgumentList.Last());
+        Assert.Equal(target, DevSwfBackend.Resolve(true, true, null,
+            isolated.Environment["CF7_DEV_MAIN_BACKEND"], isolated.Environment["CF7_DEV_MAIN_SOURCE"], null));
         Assert.False(isolated.Environment.ContainsKey(DevSwfBackend.RestartKey));
         Assert.False(isolated.Environment.ContainsKey("CF7_DEV_TRIAL_SLOT"));
     }
@@ -110,7 +192,7 @@ public sealed class DevBackendSwitchTests
     [Fact]
     public void BusyOrActiveGameRejectsSwitchWhileSilentPrewarmCanBeCancelled()
     {
-        Assert.True(DevBackendSwitch.CanSwitch(Flash, Visual, "Idle", false, false));
+        Assert.True(DevBackendSwitch.CanSwitch(Flash, Gpu, "Idle", false, false));
         Assert.True(DevBackendSwitch.CanSwitch(Visual, Wgc, "Prewarm", true, false));
         Assert.False(DevBackendSwitch.CanSwitch(Wgc, Flash, "Playing", false, false));
         Assert.False(DevBackendSwitch.CanSwitch(Wgc, Flash, "Idle", false, true));

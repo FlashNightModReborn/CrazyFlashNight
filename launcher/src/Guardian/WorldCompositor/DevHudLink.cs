@@ -51,10 +51,9 @@ namespace CF7Launcher.Guardian.WorldCompositor
             return last != p.ReadInt32(28) || last != p.ReadInt32(52);
         }
 
-        internal static DevHudLink Open(uint pid)
+        internal static DevHudLink Open(uint pid, string id)
         {
             if (!Enabled) return null;
-            string id = Config.DevSwfBackend.TextureId;
             if (!Guid.TryParseExact(id, "N", out _)) throw new InvalidOperationException("Missing visual session");
             using var child = Process.GetProcessById(checked((int)pid));
             if (child.HasExited || !string.Equals(child.MainModule?.FileName, Config.DevSwfBackend.Projector,

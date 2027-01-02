@@ -199,7 +199,7 @@ public sealed class WorldRecoveryLifecycleTests
         surface.Bounds = f.Owner.RectangleToScreen(f.Owner.ClientRectangle);
         surface.Show();
         FieldInfo Field(string name) => typeof(WorldCompositorController).GetField(name, BindingFlags.NonPublic|BindingFlags.Instance);
-        Field("_surface").SetValue(world, surface);
+        Field("_surface").SetValue(world, surface.Input);
         Field("_compositionScene").SetValue(world, CompositionSceneHost.Create(surface.Handle, module));
         Field("_active").SetValue(world, true);
         world.PanelTakingOver = () => true;

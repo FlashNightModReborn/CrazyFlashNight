@@ -39,6 +39,38 @@ public sealed class GpuPreferenceManagerTests : IDisposable
         catch { }
     }
 
+    [Fact]
+    public void EcoRecovery_OnlyRevertsOwnedUnchangedValues()
+    {
+        var store = new InMemoryGpuPreferenceStore();
+        var journal = new GpuPreferenceManager.FileGpuPreferenceOwnershipStore(_tempRoot);
+        string browser = @"C:\game\msedgewebview2.exe";
+        string player = @"C:\game\CF7.Swf2Es.Dev.exe";
+        string user = @"C:\game\other\msedgewebview2.exe";
+        store.SetValue(user, GpuPreferenceManager.PowerSavingValue);
+        GpuPreferenceManager.ApplyIfNeededWithStore(_tempRoot, "eco", store,
+            () => new List<string> { browser, player, user }, () => false, () => false, journal);
+        Assert.Equal(GpuPreferenceManager.PowerSavingValue, store.Entries[browser]);
+        Assert.Equal(2, journal.Load().Count);
+        GpuPreferenceManager.ResetStateForTests();
+        store.SetValue(player, GpuPreferenceManager.HighPerformanceValue);
+        GpuPreferenceManager.RevertWithStore(_tempRoot, store, journal);
+        Assert.False(store.Entries.ContainsKey(browser));
+        Assert.Equal(GpuPreferenceManager.HighPerformanceValue, store.Entries[player]);
+        Assert.Equal(GpuPreferenceManager.PowerSavingValue, store.Entries[user]);
+        Assert.Empty(journal.Load());
+    }
+
+    [Theory]
+    [InlineData(true, "on", "auto", "eco", "off")]
+    [InlineData(false, "on", "eco", "off", "on")]
+    [InlineData(false, null, "off", "on", "off")]
+    [InlineData(false, "?", null, "auto", "auto")]
+    [InlineData(false, null, "eco", "on", "eco")]
+    [InlineData(false, null, "?", "?", "off")]
+    public void StartupPolicy(bool safe, string launch, string saved, string fallback, string expected)
+        => Assert.Equal(expected, GraphicsLaunch.Resolve(safe, launch, saved, fallback));
+
     private sealed class InMemoryGpuPreferenceStore : GpuPreferenceManager.IGpuPreferenceStore
     {
         public Dictionary<string, string> Entries { get; } = new(StringComparer.OrdinalIgnoreCase);

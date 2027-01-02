@@ -49,5 +49,11 @@ internal sealed class WorldHudInputLayers : IWorldHudInput
         if(hit!=null)hit.Owner.Dispatch(message,screen,data,hit.Target);
         else if(message!=0x200)Cancel();
     }
-    public void Cancel() { _hover=null;_pressedOwner=null;_heldButtons=0;_front.Cancel();_back.Cancel(); }
+    public void Cancel()
+    {
+        _hover=null;_pressedOwner=null;_heldButtons=0;
+        // Release both domains even if a widget throws while retiring.
+        try { _front.Cancel(); }
+        finally { _back.Cancel(); }
+    }
 }

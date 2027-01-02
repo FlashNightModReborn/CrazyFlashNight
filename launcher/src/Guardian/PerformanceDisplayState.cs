@@ -14,7 +14,7 @@ namespace CF7Launcher.Guardian
             "panic" => "严重掉帧", "sustained_low_fps" => "持续低帧率", "sustained_headroom" => "稳定恢复",
             "policy_changed" => "方案应用", "viewport_changed" => "窗口变化", _ => ""
         };
-        public string Details => (Preset=="quality" ? "画质" : Preset=="performance" ? "性能" : "通用")
+        public string Details => (Preset=="custom" ? "自定义" : Preset=="quality" ? "画质" : Preset=="performance" ? "性能" : "通用")
             +" · "+(Mode=="fixed" ? "固定" : "自动")+" · "+StatusLabel
             +(Height>0 ? " · "+Width+"×"+Height+" "+Quality : "")
             +" · 效果 "+(EffectLevel==0 ? "完整" : EffectLevel==1 ? "适中" : "精简")

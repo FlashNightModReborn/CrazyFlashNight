@@ -83,7 +83,7 @@ if (!$producer -and (Test-Path -LiteralPath $record -PathType Leaf)) {
     try {
         $inputs = @(Get-ProjectorInputs)
         if ([IO.File]::ReadAllText($record) -ceq (Get-ProjectorManifest $bin)) {
-            Write-Host 'swf2es 0.1.75 development projector: verified cached files.'
+            Write-Host 'swf2es 0.1.78 development projector: verified cached files.'
             return
         }
     } catch {
@@ -167,7 +167,7 @@ if ($producer) {
     # Runtime v2 covers all eleven files with the same payload manifest as Core.
     Copy-Item -LiteralPath $stage -Destination $bin -Recurse
     if ($manifest -cne (Get-ProjectorManifest $bin)) { throw 'Runtime projector differs from the checked publish.' }
-    Write-Host 'swf2es 0.1.75 projector: verified runtime payload.'
+    Write-Host 'swf2es 0.1.78 projector: verified runtime payload.'
     return
 }
 [IO.File]::WriteAllText((Join-Path $stage $stamp), $manifest)
@@ -180,4 +180,4 @@ try {
     }
     throw
 }
-Write-Host 'swf2es 0.1.75 development projector: built and verified.'
+Write-Host 'swf2es 0.1.78 development projector: built and verified.'

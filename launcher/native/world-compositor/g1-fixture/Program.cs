@@ -233,13 +233,13 @@ namespace G1Fixture
         }
         private long Intake(int message, int tag)
         {
-            // 生产入口：surface.IntakePointer（无按键 Down 推进 _inputEpoch）→ Drain →
+            // 生产入口：surface.Input.IntakePointer（无按键 Down 推进 _inputEpoch）→ Drain →
             // bridge.Send（先写 issuedEpoch 再 PostMessage）。直接调 Drain 与 BeginInvoke
             // 调度等价——Drain 是同一生产方法；反射读私有计数器仅作证据关联。
-            _surface.IntakePointer(message, _surface.PointToScreen(new Point(tag, tag)), 0);
-            _lastSeq = (long)F(_surface, "_sequence").GetValue(_surface);
-            _lastEpoch = (uint)F(_surface, "_inputEpoch").GetValue(_surface);
-            _surface.Drain();
+            _surface.Input.IntakePointer(message, _surface.PointToScreen(new Point(tag, tag)), 0);
+            _lastSeq = (long)F(_surface.Input, "_sequence").GetValue(_surface.Input);
+            _lastEpoch = (uint)F(_surface.Input, "_inputEpoch").GetValue(_surface.Input);
+            _surface.Input.Drain();
             HostLog($"intake msg=0x{message:X} tag={tag} epoch={_lastEpoch} seq={_lastSeq} | {Snap()}");
             return _lastSeq;
         }
@@ -484,7 +484,7 @@ namespace G1Fixture
             var anchor = new Control();
             _controller = new WorldCompositorController(Owner, anchor, () => _child,
                 () => false, m => HostLog("notify:" + m), _opt.Root, () => false, setFlashRenderHeight: _ => { });
-            F(_controller, "_surface").SetValue(_controller, _surface);
+            F(_controller, "_surface").SetValue(_controller, _surface.Input);
             HostLog("controller_attached (real owner.Deactivate->CancelPointer wiring)");
 
             int mark2 = await StallIntakeActivateResume(44, "s2");
@@ -514,7 +514,7 @@ namespace G1Fixture
             while (fillers < 60000 && PostMessage(_child, _fillerMsg, IntPtr.Zero, IntPtr.Zero)) fillers++;
             HostLog($"queue_full fillers_posted={fillers} | {Snap()}");
             Assert(fillers > 1000, "s3_queue_saturated", $"fillers={fillers}");
-            _surface.CancelPointer("g1_queue_full");
+            _surface.Input.CancelPointer("g1_queue_full");
             Assert(await WaitLog("post=post_failed", 4000), "s3_cancel_post_failed", "cancel packet could not be posted");
             Resume();
             Assert(await WaitConsumed(s3, 15000), "s3_down_processed_after_drain", $"consumed={_bridge.EndpointConsumedSeq}");
@@ -536,7 +536,7 @@ namespace G1Fixture
             File.WriteAllText(_stallPath,"1");PostCmd(4,0);
             await WaitTargetSince(s4mark,"STALL_BEGIN",4000);
             int filled=0;while(PostMessage(_child,_fillerMsg,IntPtr.Zero,IntPtr.Zero) && filled<12000)filled++;
-            _surface.CancelPointer("s4_no_followup_data");
+            _surface.Input.CancelPointer("s4_no_followup_data");
             int cancelTicket=Shared(104);
             File.Delete(_stallPath);
             var releaseWait=Stopwatch.StartNew();
@@ -661,7 +661,7 @@ namespace G1Fixture
             var wait=Stopwatch.StartNew();
             while(!_controller.SchedulingAllowed && wait.ElapsedMilliseconds<15000)await Task.Delay(50);
             Assert(_controller.SchedulingAllowed,"geometry_capture_ready","real production Controller + native WGC/D3D");
-            _surface=(WorldCompositionSurface)F(_controller,"_surface").GetValue(_controller);
+            _surface=(WorldCompositionSurface)((WorldPointerSession)F(_controller,"_surface").GetValue(_controller)).Output;
             _bridge=_controller.InputBridgeForDiagnostics;
             if(_surface==null || !_surface.Visible)throw new InvalidOperationException("No visible presentation");
             var native=(NativeCompositorSession)F(_controller,"_native").GetValue(_controller);
@@ -849,7 +849,7 @@ namespace G1Fixture
                 Assert(!resolved && _controller.CaptureInputBlocked && held.AcceptedMapping==0,"unknown_blocks_world_input","hold reached the real native session");
                 int inputMark=TargetIndex();
                 var center=_surface.PointToScreen(new Point(60,50));
-                _surface.IntakePointer(0x201,center,0);_surface.IntakePointer(0x202,center,0);_surface.Drain();
+                _surface.Input.IntakePointer(0x201,center,0);_surface.Input.IntakePointer(0x202,center,0);_surface.Input.Drain();
                 var watch=Stopwatch.StartNew();
                 long newItemObservedAt=-1;
                 while(watch.ElapsedMilliseconds<7000) {
@@ -879,7 +879,7 @@ namespace G1Fixture
             Environment.SetEnvironmentVariable("CF7_INPUT_SESSION_TEST_CAP", RenewalEpochLimit.ToString());
             _controller = new WorldCompositorController(Owner, anchor, () => _child, () => false,
                 _ => { }, _opt.Root, () => false, setFlashRenderHeight: _ => { });
-            _controller.BindInput(_bridge,_surface);
+            _controller.BindInput(_bridge,_surface.Input);
             ulong session=_bridge.SessionIdentity;
             bool refused=false;try {var duplicate=await NativePointerBridge.Start(_child,Owner.Handle);duplicate.Dispose();}catch {refused=true;}
             Assert(refused,"parallel_install_refused","same target instance remains singly owned");
@@ -893,7 +893,7 @@ namespace G1Fixture
             _injectLateInit=true;_retiringCookie=session;
             int tag=60;
             for(int cycle=1;cycle<=3;cycle++) {
-                for(int i=0;i<12 && !_surface.InputRenewing && _controller.InputRenewals<cycle;i++) {
+                for(int i=0;i<12 && !_surface.Input.InputRenewing && _controller.InputRenewals<cycle;i++) {
                     Intake(0x201,tag);await Task.Delay(60);Intake(0x202,tag);await Task.Delay(60);tag++;
                 }
                 var wait=Stopwatch.StartNew();

@@ -19,6 +19,28 @@ void Reject<T>(Action attempt, string name) where T : Exception
     throw new InvalidOperationException(name);
 }
 
+Check(ProjectorSession.MatchesPlayer(JsonSerializer.SerializeToElement(
+    new { playerVersion = ProjectorSession.PlayerVersion })), "matching player");
+string foreign = ProjectorSession.PlayerVersion == "0.1.75" ? "0.1.78" : "0.1.75";
+Check(!ProjectorSession.MatchesPlayer(JsonSerializer.SerializeToElement(new { playerVersion = foreign })), "mixed player");
+Check(!ProjectorSession.MatchesPlayer(JsonSerializer.SerializeToElement(new { playerVersion = 75 })), "numeric version");
+Check(!ProjectorSession.MatchesPlayer(JsonSerializer.SerializeToElement(new { })), "missing version");
+
+var earlyStop = new MovieAdmission();
+Check(!earlyStop.TryCancel(false, true, true), "no stop event");
+Check(!earlyStop.TryCancel(true, false, true), "orphan is not a clean cancellation");
+Check(!earlyStop.TryCancel(true, true, false), "storage activity requires an acknowledgement");
+Check(earlyStop.TryCancel(true, true, true) && earlyStop.Cancelled, "stop before admission");
+Check(!earlyStop.TryGrant(), "late ready cannot start a cancelled movie");
+var grantedMovie = new MovieAdmission();
+Check(grantedMovie.TryGrant() && !grantedMovie.TryGrant(), "one grant per document");
+Check(!grantedMovie.TryCancel(true, true, true), "grant requires final ack even before first draw");
+var failedMovie = new MovieAdmission();
+failedMovie.Fail();
+Check(!failedMovie.TryGrant() && !failedMovie.TryCancel(true, true, true), "error cannot become clean stop");
+earlyStop.Fail();
+Check(!earlyStop.Cancelled, "later error dominates early cancellation");
+
 void Storage(string root)
 {
     const string prefix = "/C:/resources/" + ProjectorSession.Movie + "/";

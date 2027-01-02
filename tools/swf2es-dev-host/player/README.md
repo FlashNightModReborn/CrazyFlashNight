@@ -13,7 +13,7 @@ node build.mjs
 node build.mjs --check
 ```
 
-`package-lock.json` 锁定依赖。`build.mjs` 校验全部 7 个 `@swf2es/*` 包版本为 `0.1.75` 并校验 `codegen.wasm` 哈希，输出 `dist/index.html`、`player.js`、`codegen.wasm`、`LICENSES.txt`。`--check` 对现有 dist 逐字节复核，并拒绝额外文件。上级脚本成功发布后，`-ReuseOnly` 依据源文件和发布目录的哈希核验缓存。它无需 Node，也不会重新构建或重建用户配置。
+`package-lock.json` 锁定依赖。`build.mjs` 校验全部 7 个 `@swf2es/*` 包版本为 `0.1.78` 并校验 `codegen.wasm` 哈希，输出 `dist/index.html`、`player.js`、`codegen.wasm`、`LICENSES.txt`。`--check` 对现有 dist 逐字节复核，并拒绝额外文件。上级脚本成功发布后，`-ReuseOnly` 依据源文件和发布目录的哈希核验缓存。它无需 Node，也不会重新构建或重建用户配置。
 
 ## 运行边界
 

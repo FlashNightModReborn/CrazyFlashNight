@@ -104,7 +104,7 @@ try {
         Assert-Equal "Git player source enters the immutable runtime request: $playerInput" $true `
             $repositoryRuntimeInputSet.Contains('tools/swf2es-dev-host/' + $playerInput)
     }
-    foreach ($worldInput in @('Compositor.cpp','Compositor.h','CompositionScene.cpp','CompositionScene.h','DevVisualSource.h','DevFramePacing.h','InputBridge.cpp','InputBridge.h','InputBroker.cpp','build.bat')) {
+    foreach ($worldInput in @('Compositor.cpp','Compositor.h','CompositionScene.cpp','CompositionScene.h','DevVisualSource.h','GpuFrameIpc.h','GpuFramePublisher.h','GpuFrameSource.h','GpuRootPacing.h','DevFramePacing.h','InputBridge.cpp','InputBridge.h','InputBroker.cpp','build.bat')) {
         Assert-Equal "world compositor input is bound to the immutable request: $worldInput" $true `
             $repositoryRuntimeInputSet.Contains('launcher/native/world-compositor/' + $worldInput)
     }

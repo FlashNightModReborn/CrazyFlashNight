@@ -16,6 +16,7 @@ internal sealed class DevBackendSwitch
     private const string TrialLockReason = "试验槽已锁定主运行时，请结束本次试验后再切换。";
     private const string Flash = "fp20";
     private const string Test = DevSwfBackend.Mode;
+    private const string Gpu = DevSwfBackend.GpuMode;
     private const string Visual = DevSwfBackend.VisualMode;
     private readonly string _root, _flashPath;
     private readonly GuardianForm _form;
@@ -26,8 +27,8 @@ internal sealed class DevBackendSwitch
     private static ProcessStartInfo _restart;
 
     private static string Current => !DevSwfBackend.Enabled ? Flash :
-        DevSwfBackend.DirectVisual ? Visual : Test;
-    private static bool Known(string mode) => mode is Flash or Test or Visual;
+        DevSwfBackend.GpuWorld ? Gpu : DevSwfBackend.DirectVisual ? Visual : Test;
+    private static bool Selectable(string mode) => mode is Flash or Test or Gpu;
 
     internal DevBackendSwitch(string root, string flashPath, GuardianForm form, GameLaunchFlow flow)
     {
@@ -53,13 +54,13 @@ internal sealed class DevBackendSwitch
     }
 
     private static string Entry(string root, bool candidate) => candidate
-        ? Path.Combine(root, "automation", "dev.ps1")
+        ? Path.Combine(root, "automation", "start.ps1")
         : Path.Combine(root, "CRAZYFLASHER7MercenaryEmpire.exe");
 
     private bool Available(string target) => File.Exists(Entry(_root, DevSwfBackend.Candidate))
         && (target switch {
             Flash => File.Exists(_flashPath),
-            Test or Visual => DevSwfBackend.Installed(),
+            Test or Gpu => DevSwfBackend.Installed(),
             _ => false
         });
 
@@ -67,10 +68,11 @@ internal sealed class DevBackendSwitch
     {
         if (_panel.IsDisposed || _form.IsShutdownAdmissionClosed) return;
         _panel.PostToWeb(JsonConvert.SerializeObject(new {
-            type = "bootstrap", cmd = "dev_backend_status_resp", backend = Current,
+            type = "bootstrap", cmd = "dev_backend_status_resp", backend = Current, wgcBackend = Test,
             available = Available(Current == Flash ? Test : Flash),
-            fpAvailable = Available(Flash), wgcAvailable = Available(Test), visualAvailable = Available(Visual),
-            comparison = DevSwfBackend.Comparing, trialLocked = DevSwfBackend.TrialActive,
+            fpAvailable = Available(Flash), wgcAvailable = Available(Test), visualAvailable = false, gpuAvailable = Available(Gpu),
+            comparison = DevSwfBackend.Comparing, trialLocked = DevSwfBackend.TrialLocked,
+            switchableTrial = DevSwfBackend.SwitchableTrial,
             remember = DevSwfBackend.Preference?.CanRemember == true,
             notice = DevSwfBackend.Preference?.Notice,
             busy = _panel.DevBackendChanging, interpolationEnabled = false, error
@@ -79,7 +81,7 @@ internal sealed class DevBackendSwitch
 
     internal static bool CanSwitch(string current, string target, string state, bool silent, bool busy)
         => !busy && (state == "Idle" || silent)
-            && Known(current) && Known(target) && current != target;
+            && (Selectable(current) || current == Visual) && Selectable(target) && current != target;
 
     // Neither swf2es presentation path admits interpolation in this test release.
     // Leave any older preference in the isolated profile untouched.
@@ -91,7 +93,7 @@ internal sealed class DevBackendSwitch
         if ((string)message["cmd"] == "dev_backend_status") { Status(); return; }
         if ((string)message["cmd"] != "dev_backend_switch") return;
         // Reject before cancelling a silent prewarm or scheduling a restart.
-        if (DevSwfBackend.TrialActive) { Status(TrialLockReason); return; }
+        if (DevSwfBackend.TrialLocked) { Status(TrialLockReason); return; }
         var target = message["backend"]?.Type == JTokenType.String ? (string)message["backend"] : null;
         if (!CanSwitch(Current, target, _flow.CurrentState, _flow.IsInSilentPrewarm, _panel.DevBackendChanging))
         {
@@ -127,7 +129,7 @@ internal sealed class DevBackendSwitch
     private void Commit(int request, string target)
     {
         if (_panel.IsDisposed || _form.IsShutdownAdmissionClosed || request != _request) return;
-        if (DevSwfBackend.TrialActive) { Abort(TrialLockReason); return; }
+        if (DevSwfBackend.TrialLocked) { Abort(TrialLockReason); return; }
         if (!_panel.DevDocumentActive || _flow.CurrentState != "Idle" || !Available(target) || target == Current)
         {
             Abort("启动状态已变化，切换已取消。");
@@ -135,7 +137,7 @@ internal sealed class DevBackendSwitch
         }
         _timeout.Stop();
         var next = BuildRestart(_root, DevSwfBackend.Candidate, target,
-            DevSwfBackend.Preference?.CanRemember == true);
+            DevSwfBackend.Preference?.CanRemember == true, DevSwfBackend.TrialSlot);
         LogManager.Log("[DevMain] switch " + Current + " -> " + target + ", prior state=Idle");
         _form.Close();
         if (_form.IsShutdownAdmissionClosed) _restart = next;
@@ -144,14 +146,17 @@ internal sealed class DevBackendSwitch
 
     // The document supplies only a known mode. A deployed Git install re-enters
     // the verified root bootstrap, never a PowerShell build or an arbitrary exe.
-    internal static ProcessStartInfo BuildRestart(string root, bool candidate, string target, bool remember = false)
+    internal static ProcessStartInfo BuildRestart(string root, bool candidate, string target,
+        bool remember = false, string slot = null)
     {
-        if (!Known(target)) throw new ArgumentException("Unknown player.", nameof(target));
+        if (!Selectable(target)) throw new ArgumentException("Unknown player.", nameof(target));
+        if (slot != null && (!candidate || !DevSwfBackend.IsSwitchableSlot(slot)))
+            throw new ArgumentException("Invalid selectable trial.", nameof(slot));
         var next = new ProcessStartInfo {
             FileName = candidate
                 ? Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe")
                 : Entry(root, false),
-            UseShellExecute = false, WorkingDirectory = root
+            UseShellExecute = false, CreateNoWindow = candidate, WorkingDirectory = root
         };
         next.Environment.Remove(DevSwfBackend.RestartKey);
         next.Environment.Remove(DevSwfBackend.RememberKey);
@@ -165,16 +170,15 @@ internal sealed class DevBackendSwitch
             next.Environment[DevSwfBackend.RestartKey] = target;
             return next;
         }
+        // start.ps1 validates this exact v2 root and its closure. Never rebuild or
+        // follow the mutable dev pointer, even after another candidate is built.
+        string runtime = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
         foreach (var value in new [] { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File",
-            Entry(root, true), "-ReuseOnly", "-MainBackend", target switch {
-                Visual => "Swf2EsDirect", Test => "Swf2Es", Flash => "FP20",
-                _ => throw new InvalidOperationException("Unknown player.")
-            } })
+            Entry(root, true), "-CandidateRoot", Directory.GetParent(runtime).FullName })
             next.ArgumentList.Add(value);
-        next.Environment["CF7_DEV_VISUAL"] = target == Visual ? "1" : "0";
-        next.Environment["CF7_DEV_VISUAL_HUD"] = target == Visual ? "1" : "0";
-        next.Environment["CF7_DEV_INTERNAL_DRS"] = target == Flash ? "0" : "1";
-        next.Environment["CF7_DEV_EXPECTED_RUNTIME"] = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
+        if (slot != null) next.Environment[DevSwfBackend.TrialSlotKey] = slot;
+        next.Environment["CF7_DEV_MAIN_BACKEND"] = target == Flash ? Flash : Test;
+        next.Environment["CF7_DEV_MAIN_SOURCE"] = target == Gpu ? "gpu-world" : "wgc";
         return next;
     }
 

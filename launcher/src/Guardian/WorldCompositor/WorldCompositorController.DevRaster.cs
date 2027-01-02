@@ -31,7 +31,7 @@ internal sealed partial class WorldCompositorController
     private void PumpDevRaster()
     {
         if(_devRaster is {} pending) {
-            if(pending.Layout!=_layoutRevision || pending.Client!=_surface.ClientSize
+            if(pending.Layout!=_layoutRevision || pending.Client!=_surface.OutputSize
                 || !ReferenceEquals(pending.Bridge,_pointerBridge) || pending.Height!=_targetHeight
                 || !ReferenceEquals(pending.Request,_renderCompletion)) RetireDevRaster();
             else {
@@ -42,7 +42,7 @@ internal sealed partial class WorldCompositorController
         }
         bool first=_appliedHeight<0;
         if(!first && _targetHeight==_appliedHeight && _renderCompletion==null) return;
-        if(_surface.ClientSize.IsEmpty || _inputClosed || _surface.InputRenewing || _surface.IsDragging || _pointerBridge==null) return;
+        if(_surface.OutputSize.IsEmpty || _inputClosed || _surface.InputRenewing || _surface.IsDragging || _pointerBridge==null) return;
         if(!first && (_transitionInputHeld || CaptureInputBlocked || _frame?.Ready!=true
             || _lighting.WaitingForCapture || _lighting.ReadyScene!=_frame.Scene)) return;
         // AS2's matching command and quality were acknowledged before the
@@ -52,11 +52,11 @@ internal sealed partial class WorldCompositorController
             ApplyWeatherCamera(true);
             ApplyWeather(true);
         }
-        if (Config.DevSwfBackend.DirectVisual) _native.SetDevRenderHeight(_targetHeight);
+        if (Config.DevSwfBackend.UsesPlayerGeometry) _native.SetDevRenderHeight(_targetHeight);
         double started=NowMs(), deadline=started+10000;
         var stop=new CancellationTokenSource();
-        var receipt=_pointerBridge.RepaintDevTextureAsync(_targetHeight,started,deadline,stop.Token);
-        _devRaster=new(_pointerBridge,_targetHeight,_renderCompletion,_layoutRevision,_surface.ClientSize,started,deadline,stop,receipt);
+        var receipt=_pointerBridge.RepaintDevTextureAsync(_targetHeight,started,deadline,stop.Token,_requestedSamples);
+        _devRaster=new(_pointerBridge,_targetHeight,_renderCompletion,_layoutRevision,_surface.OutputSize,started,deadline,stop,receipt);
         LogManager.Log("event=dev_raster_request height="+_targetHeight+" quality="+_imageQuality+" first="+first);
     }
 
@@ -92,12 +92,13 @@ internal sealed partial class WorldCompositorController
         if(pending==null || !pending.Receipt.IsCompletedSuccessfully || pending.Height!=_targetHeight
             || !ReferenceEquals(pending.Request,_renderCompletion) || !ReferenceEquals(pending.Bridge,_pointerBridge))return;
         double painted=pending.Receipt.Result;
-        if (pending.Layout!=_layoutRevision || pending.Client!=_surface.ClientSize) return;
+        if (pending.Layout!=_layoutRevision || pending.Client!=_surface.OutputSize) return;
         Size pixels;
-        if (Config.DevSwfBackend.DirectVisual) {
+        if (Config.DevSwfBackend.UsesPlayerGeometry) {
             var present=_native.ReadDevPresentedSize();
             if(!MatchesDevRaster(new Size(capture.Width,capture.Height),pending.Height,painted,
                 capture.PresentedFrameQpcMs,present))return;
+            if(GpuRoot && !_native.RootPresented(capture.PresentedMapping,pending.Bridge.RootPaintPts))return;
             pixels=new Size(present.Width,present.Height);
         } else {
             if(!GetClientRect(_flash,out Rect rect) ||

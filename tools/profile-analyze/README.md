@@ -43,6 +43,21 @@ node tools/profile-analyze/index.mjs compare armA.jsonl armB.jsonl --projectorA 
 - 两臂分别给出 `readyByScene`（采样窗口数、覆盖帧数、有效毫秒、加权 FPS、各 AS2 档位时长）与 `resolutionTimeline`（实际呈现尺寸及切换时刻，末段无下一次切换则时长为空）。`scene` 只在本局内标识场景，需另核对地图、波次、存档与操作。`maxFrameMs` 是采样窗口中的最慢帧，`excess67MsTotal` 是整局累计超额间隔，包含非战斗区间。
 - 动态分辨率、场景档位变动、单场景有效时长差同时超过 1 秒和较短臂的 10%、系统初始可用内存差覆盖最低点差异等会提示 `WARN`。这些是对照风险提示，不能用来推断因果。解码次数只覆盖已挂钩调用。缺少关停位图快照的旧日志可能遗漏最后一段，也会提示 `WARN`。
 
+#### 2.1 只改变主片帧源
+
+```powershell
+node tools/profile-analyze/index.mjs compare wgc.jsonl gpu.jsonl --projectorA wgc.log --projectorB gpu.log --frame-source --strict --json
+```
+
+- 默认 `compare` 保留同路线检查。只有显式 `--frame-source` 才允许同一 swf2es 0.1.75 构建的一侧为 WGC，另一侧为 GPU 直送，顺序不限。不同解码策略、画质档位、抗锯齿请求、输出尺寸或实际后处理配置均不能通过。原有日志完整性、时间锚点与环境检查仍生效。
+- 每侧核对 Core 的 `session_header`、Projector 主机头、`profile-anchor`、`dev-settings` 与实际 `compositor_timing`。WGC 需要捕获启动及实际消费。GPU 需要 `sourceMode=6`、`gapRoute=2`、正数 GPU 消费与新帧，并且 WGC 会话尝试、取帧和消费均为零。缺少上述必要回执、混用、失败或回退均拒绝。旧 DComp 直显不属于 GPU 供帧对照。
+- `gpuRoot` 记录隐藏播放器的实验拓扑。普通同路比较不得混用可见和隐藏版本。WGC 与隐藏 GPU 比较标记 `frameSourceComparison.includesTopologyChange=true`，这组差异同时包含窗口拓扑变化，不能只归因于纹理传输。
+- 同路比较严格检查主片时钟 `rootPace`、原生调度 `gpuPacing`、诊断开关 `paceStats` 和隐藏控制器 `rootController`。历史 75d 未声明这些字段时标成 `unreported`，历史双方仍可比较。早期第三代允许双方都未声明控制器。字段残缺、未知值或与播放器回执冲突会导致判定无效。
+- 显式 `--frame-source` 允许隐藏 GPU 专用的时钟、原生调度及控制器差异，并将变项列入 `frameSourceComparison.changedControls`。两侧诊断开关仍须一致。含变项的结果不能单独归因于纹理传输。若有 `gpu_pacing` 记录，核对模式与标志位，只保留批次数和模式，不从配置推断实际呈现。
+- 仅 `--frame-source` 按首次有效呈现区分预热与后续画布。Projector 可能在欢迎页先报告 1024×576，隐藏主片在游戏期仍会报告 `visible=false`，不能用可见性筛选。要求 QPC 对齐、时钟稳定和三份时间依据齐全，取最早的已确认画质、合成就绪、准入逻辑窗口起点，并为时钟偏差留余量。更早的已加载探针列在 `frameSource.warmup`，仍核查身份和帧源。缺少首屏后有效探针不能通过。`pacing.projectorPhaseProfile` 保留全部已加载记录，默认同路比较继续使用原口径。
+- `header.frameSource` 和比较结果 `armA.frameSource`、`armB.frameSource` 含原生计数峰值、生产者最后上报、画质和缺口。计数峰值不跨重建求和，不能当作每秒新画面数。`VALID` 仅确认上述记录可比，地图、波次、相同初始状态、真实出图显卡与画面仍须单独核实。
+- `frameSource.tail` 记录最后一条合成样本及其距会话结束的时长。若观察到 `currentNoNewWorldMs >= 2000`，随后未在同会话同路径的就绪样本中确认世界新帧计数增加并恢复供帧，比较至少为 `WARN`，`--strict` 返回 2。正常退出、HUD 重复呈现和 `sourceFailures=0` 均不能证明此后恢复。未观测的尾段不计作停供时长，警告不判断是正常暂停、故障还是其他原因。
+
 ### 3. 直接检查诊断压缩包（`inspect-zip`）
 
 ```powershell

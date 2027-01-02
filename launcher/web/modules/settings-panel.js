@@ -779,7 +779,7 @@
             }, 'settings-seg-three settings-perf-preset-seg');
             perfCard.appendChild(perfSeg);
             var perfSub = node('p', 'settings-card-footnote',
-                '当前生效：' + performanceLabel(perfState.current));
+                '已保存 · ' + performanceLabel(perfState.current));
             perfCard.appendChild(perfSub);
         } else {
             perfCard.appendChild(node('p', 'settings-card-footnote', '性能方案暂不可用，请重新打开设置。'));
@@ -1348,7 +1348,7 @@
 
     function renderPerformanceSection() {
         var group = section('性能方案与画面增强',
-            '性能方案保存在这台电脑。修改下方高级项后点击“应用方案”；底部“应用并保存”只处理游戏存档设置与键位。',
+            '点击“应用方案”保存本机画质。各运行模式共用这份设置，底部“应用并保存”只处理存档设置与键位。',
             {scope: 'local'});
         group.classList.add('settings-performance');
         var state = _snapshot.hostPrefs.performance;
@@ -1356,9 +1356,10 @@
             group.appendChild(node('p', 'settings-performance-message', '性能方案暂不可用，请重新打开设置。'));
         } else {
             var fields = node('div', 'settings-grid three settings-performance-fields');
-            fields.appendChild(performanceSelect('preset', '推荐方案',
-                [['balanced', '通用'], ['performance', '性能'], ['quality', '画质']],
-                '通用兼顾流畅与清晰，性能优先减少绘制负担，画质优先保留清晰度。切换方案不会清除手动分辨率上限。'));
+            var presets = [['balanced', '通用'], ['performance', '性能'], ['quality', '画质']];
+            if (_snapshot.hostPrefs.customPerformanceAvailable === true) presets.push(['custom', '自定义 · 固定']);
+            fields.appendChild(performanceSelect('preset', '画质方案', presets,
+                '通用兼顾流畅与清晰，性能优先帧率，画质优先清晰。自定义可固定各项参数，便于跨模式对照。'));
             fields.appendChild(performanceSelect('mode', '调节方式', [['auto', '自动'], ['fixed', '固定']],
                 '自动按游戏运行速度调整。固定保持该方案允许的最高完整档位，绘制尺寸仍受手动上限、当前窗口与显示缩放限制。'));
             fields.appendChild(performanceSelect('maxRenderHeight', '绘制高度上限',
@@ -1366,6 +1367,7 @@
                     return [value, value === 0 ? '方案默认上限' : '最高 ' + value + 'p'];
                 }), '只限制游戏内部绘制高度，不改变窗口大小。实际绘制状态可查看顶部性能显示。'));
             group.appendChild(fields);
+            group.appendChild(node('div', 'settings-custom-render'));
 
             var statusBar = node('div', 'settings-performance-bar');
             statusBar.appendChild(node('p', 'settings-performance-saved', '已保存：' + performanceLabel(state.current)));
@@ -1373,10 +1375,10 @@
             actions.appendChild(annotate(button('恢复推荐值', 'settings-button secondary settings-performance-reset', function() {
                 if (_busy || _requiresReconcile) return;
                 _performanceDraft = SettingsRuntime.recommendedPerformanceConfig(_performanceDraft);
-                _performanceMessage = '已恢复自动调节；所选方案和分辨率上限保留，应用后保存。';
+                _performanceMessage = '已恢复自动调节，保留绘制高度上限。点击“应用方案”保存。';
                 _performanceMessageState = 'ready';
                 refreshPerformanceControls();
-            }), '将当前方案的调节方式恢复为自动，保留所选方案和手动分辨率上限；尚未保存。', 'top'));
+            }), '恢复自动调节并保留绘制高度上限。自定义将切回通用方案。', 'top'));
             actions.appendChild(annotate(button('撤销上次应用', 'settings-button secondary settings-performance-undo', function() {
                 savePerformance(true);
             }), '恢复上一次保存前的整组性能方案，只影响本机性能设置。', 'top'));
@@ -1391,9 +1393,11 @@
             group.appendChild(message);
         }
 
+        if (_snapshot.hostPrefs.graphics) group.appendChild(graphicsPreferences(_snapshot.hostPrefs));
+
         if (_snapshot.hostPrefs.imageEnhancementAvailable) {
-            var enhanceBlock = node('div', 'settings-subband');
-            enhanceBlock.appendChild(node('h3', 'settings-subband-title', '后处理画面增强（修改即刻保存）'));
+            var enhanceBlock = node('div', 'settings-subband settings-preset-effects');
+            enhanceBlock.appendChild(node('h3', 'settings-subband-title', '预设方案的画面增强（修改即刻保存）'));
             var imageGrid = node('div', 'settings-grid two');
             imageGrid.appendChild(hostBoolean('casEnabled', '清晰度增强',
                 '温和锐化世界画面，界面文字保持清晰不变'));
@@ -1405,6 +1409,123 @@
 
         _content.appendChild(group);
         refreshPerformanceControls();
+    }
+
+    function graphicsPreferences(prefs) {
+        var graphics = prefs.graphics;
+        var labels = {off: '跟随系统', auto: '自动', on: '优先高性能', eco: '优先节能'};
+        var block = node('div', 'settings-subband settings-graphics');
+        var grid = node('div', 'settings-grid settings-graphics-controls');
+        var select = node('select', 'settings-select');
+        select.setAttribute('data-host-key', 'gpuPreference');
+        Object.keys(labels).forEach(function(mode) {
+            var option = node('option', '', labels[mode]);
+            option.value = mode;
+            select.appendChild(option);
+        });
+        select.value = prefs.gpuPreference;
+        select.addEventListener('change', function() {
+            setHostPreference('gpuPreference', select.value, select, '显卡偏好已保存，下次完整启动生效');
+        });
+        grid.appendChild(field('显卡偏好（下次完整启动生效）', select, '',
+            '自动模式仅在接电且检测到独显时优先高性能'));
+        grid.appendChild(hostBoolean('displayMonitor', '采集详细性能统计', graphics.safe
+            ? '本次暂停，修改后将在下次正常启动时生效'
+            : '开启后回到游戏运行几秒，再打开设置查看快照',
+            graphics.safe ? '监视偏好已保存，下次正常启动生效' : ''));
+        block.appendChild(grid);
+
+        var facts = node('div', 'settings-graphics-facts');
+        var policy = graphics.safe ? 'Shift 安全启动，本次暂停显卡偏好和性能监视'
+            : '本次启动策略 · ' + (labels[graphics.mode] || '未知') + (graphics.status ? ' · ' + graphics.status : '');
+        facts.appendChild(node('span', '', policy));
+        facts.appendChild(node('span', '', '主片显卡 · ' + (graphics.player || '未知')));
+        facts.appendChild(node('span', '', '合成器显卡 · ' + (graphics.adapter || '未知')));
+        block.appendChild(performanceDetails(graphics, facts));
+        if (graphics.reportAvailable) block.appendChild(performanceExport(graphics));
+        return block;
+    }
+
+    function performanceDetails(g, facts) {
+        function value(number, unit, digits) {
+            return typeof number === 'number' ? number.toFixed(digits || 0) + unit : '未知';
+        }
+        function size(w, h) { return w && h ? w + ' × ' + h : '未知'; }
+        function enabled(on) { return on === true ? '开' : on === false ? '关' : '未知'; }
+        var details = node('details', 'settings-perf-details');
+        var title = node('summary', 'settings-perf-heading', '性能详情 · 进入设置前的快照');
+        if (g.ageSec != null) title.appendChild(node('span', '', '采样于打开前 ' + value(g.ageSec, ' 秒', 1)));
+        details.appendChild(title);
+        details.appendChild(facts);
+        var flow = '逻辑 ' + value(g.logicHz, ' FPS', 1) + ' · 新画面 ' + value(g.freshHz, '/s', 1)
+            + ' · 重复率 ' + value(g.repeatPct, '%', 1)
+            + ' · ≥100 ms 间隔 本段新增 ' + value(g.newGaps100, ' 次') + ' / 累计 ' + value(g.gaps100, ' 次');
+        details.appendChild(node('p', 'settings-perf-flow', flow));
+        details.appendChild(node('p', 'settings-graphics-sample', g.ageSec == null
+            ? '暂无有效采样。开启详细统计后回到游戏运行几秒，再打开设置。'
+            : '逻辑帧反映游戏更新速度。新画面只计内容更新的帧，重复率表示重复呈现的占比。'
+                + '本段为最近两次采样之间（约 1 秒），只统计相邻新画面的间隔。'));
+        var list = node('dl', 'settings-perf-readings');
+        function metric(label, text) {
+            var pair = node('div');
+            pair.appendChild(node('dt', '', label));
+            pair.appendChild(node('dd', '', text));
+            list.appendChild(pair);
+        }
+        metric('画面来源', g.source || '未知');
+        metric('内部绘制 → 输出', size(g.width, g.height) + ' → ' + size(g.outputWidth, g.outputHeight));
+        metric('启动器内存（仅 Core 工作集）', value(g.workingSetMiB, ' MiB'));
+        var quality = ({LOW:'低', MEDIUM:'中', HIGH:'高', BEST:'最高'})[g.quality] || '未知';
+        metric('实际画质 / 特效等级', quality + ' / ' + value(g.effectLevel, ''));
+        metric('抗锯齿（请求 → 实际）', value(g.requestedSamples, '×') + ' → ' + value(g.actualSamples, '×'));
+        metric('锐化 / 动态模糊', enabled(g.casApplied)
+            + (g.casApplied && g.casSharpness != null ? ' (' + value(g.casSharpness, '', 2) + ')' : '')
+            + ' / ' + enabled(g.feedbackEnabled));
+        details.appendChild(list);
+        return details;
+    }
+
+    // A tab change rebuilds the controls. Keep progress associated with the same
+    // snapshot only, and route the result to the most recent render of that tab.
+    var _performanceReports = new WeakMap();
+    function performanceExport(graphics) {
+        var group = node('div', 'settings-perf-export');
+        var action = node('button', 'settings-button secondary term-btn settings-perf-export-button', '导出本局性能报告');
+        action.type = 'button';
+        var status = node('p', 'settings-graphics-sample');
+        status.setAttribute('role', 'status');
+        var state = _performanceReports.get(graphics) || {busy:false,
+            text:'仅保存本次运行的性能日志、版本、画质和硬件信息。不会上传，也不含存档或配置文件。'};
+        _performanceReports.set(graphics, state);
+        state.render = function() {
+            action.disabled = state.busy;
+            status.textContent = state.text;
+            status.setAttribute('data-state', state.error ? 'error' : 'ready');
+        };
+        function finish(reply) {
+            state.busy = false;
+            state.error = !reply || reply.success !== true || typeof reply.path !== 'string' || !reply.path;
+            state.text = !state.error ? '已保存到游戏目录下的 ' + reply.path
+                + (reply.projectorMissing ? '（未找到本局播放器日志）' : '')
+                + (reply.truncated ? '（日志有截断）' : '')
+                : reply && reply.error === 'report_busy' ? '上一份报告仍在生成，请稍后查看。'
+                : reply && reply.error === 'client_timeout' ? '生成时间较长，请查看游戏目录下的 logs/performance-reports。'
+                : '未能导出，请检查本局日志和游戏目录的写入权限。';
+            state.render();
+        }
+        action.addEventListener('click', function() {
+            if (state.busy) return;
+            state.busy = true;
+            state.error = false;
+            state.text = '正在整理本局性能日志…';
+            state.render();
+            if (!_mux.request('export_performance', {v:1}, {kind:'export_performance'}, finish) && state.busy)
+                finish(null);
+        });
+        group.appendChild(action);
+        group.appendChild(status);
+        state.render();
+        return group;
     }
 
     // 昼夜三态：映射到既有“开启/暂停昼夜系统”两个存档设置；设置页只读显示时刻，不提供调时入口。
@@ -2002,6 +2123,8 @@
     // ── 性能方案控制与快速提交 ──
     function performanceLabel(value) {
         if (!value) return '暂不可用';
+        if (value.custom) return '自定义 · 固定 · ' + (value.maxRenderHeight || '随窗口')
+            + (value.maxRenderHeight ? 'p' : '') + ' · ' + value.custom.quality;
         var preset = {balanced: '通用', performance: '性能', quality: '画质'}[value.preset];
         return preset + ' · ' + (value.mode === 'fixed' ? '固定' : '自动') + ' · '
             + (value.maxRenderHeight === 0 ? '方案默认上限' : '最高 ' + value.maxRenderHeight + 'p');
@@ -2027,6 +2150,87 @@
         savePerformance(true, true);
     }
 
+    function renderCustomPerformance(block) {
+        var fields = node('div', 'settings-grid three settings-performance-fields');
+        fields.appendChild(performanceSelect('quality', '绘制质量 · Quality',
+            [['LOW','低 · LOW'], ['MEDIUM','中 · MEDIUM'], ['HIGH','高 · HIGH']],
+            '调整矢量图形的绘制质量。选择独立采样后，调整质量不会改变采样请求。'));
+        fields.appendChild(performanceSelect('effectLevel', '世界效果',
+            [[0,'完整'], [1,'适中'], [2,'精简']], '调整弹壳、拖尾、天气粒子等效果的绘制预算。'));
+        fields.appendChild(performanceSelect('requestedSamples', '抗锯齿请求 · MSAA',
+            [[0,'跟随 Quality'], [1,'关闭 · 1×'], [2,'2×'], [4,'4×']],
+            '跟随质量时，低、中、高分别请求 1×、2×、4× 采样。实际采样取决于设备和渲染器。'));
+        var toggles = [[true,'开启'], [false,'关闭']];
+        fields.appendChild(performanceSelect('casEnabled', '清晰度增强 · CAS', toggles,
+            '对世界画面进行锐化。关闭时保留强度设置。'));
+        var wrap = node('div', 'settings-range-wrap');
+        var slider = document.createElement('input');
+        slider.type = 'range';
+        slider.min = '0';
+        slider.max = '1';
+        slider.step = '0.01';
+        slider.setAttribute('data-performance-key', 'casStrength');
+        slider.addEventListener('input', function() { editPerformance('casStrength', Number(slider.value)); });
+        wrap.appendChild(slider);
+        wrap.appendChild(node('output', 'settings-cas-strength'));
+        fields.appendChild(field('CAS 强度', wrap, '调节锐化强度，范围从 0 到 1。要停用锐化，请关闭 CAS。'));
+        fields.appendChild(performanceSelect('motionFeedbackEnabled', '动态模糊', toggles,
+            '加入短时运动残影。用于对照时可单独关闭。'));
+        block.appendChild(fields);
+        block.appendChild(node('p', 'settings-performance-note',
+            '绘制高度受窗口和设备限制。独立采样仅向 swf2es 请求，Flash Player 20 保留设置并跟随 Quality。'));
+
+        var share = node('div', 'settings-performance-share');
+        var code = document.createElement('input');
+        code.type = 'text';
+        code.maxLength = 96;
+        code.placeholder = '在此粘贴画质码，再点“读入草稿”';
+        code.setAttribute('aria-label', '自定义画质码');
+        code.spellcheck = false;
+        code.addEventListener('focus', function() { code.select(); });
+        share.appendChild(button('复制画质码', 'settings-button secondary', function() {
+            var text = SettingsRuntime.performanceCode(_performanceDraft);
+            if (!text) return;
+            code.value = text;
+            function finish(ok) {
+                if (!code.isConnected || code.value !== text) return;
+                if (!ok) { code.focus(); code.select(); }
+                setStatus(ok ? '已复制当前草稿的画质码。' : '请按 Ctrl+C 复制已选中的画质码。', ok ? 'ready' : 'warning');
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function() { finish(true); }, function() { finish(legacyCopy(text)); });
+            } else finish(legacyCopy(text));
+        }));
+        share.appendChild(code);
+        share.appendChild(button('读入草稿', 'settings-button secondary', function() {
+            if (_busy || _requiresReconcile || _performanceBusy) return;
+            var next = SettingsRuntime.parsePerformanceCode(code.value);
+            if (next) _performanceDraft = next;
+            _performanceMessage = next ? '画质码已读入草稿。核对各项后点击“应用方案”保存。' : '画质码无效，已保留原草稿。';
+            _performanceMessageState = next ? 'ready' : 'error';
+            refreshPerformanceControls();
+        }));
+        block.appendChild(share);
+    }
+
+    function editPerformance(key, value) {
+        if (_busy || _requiresReconcile || _performanceBusy) { refreshPerformanceControls(); return; }
+        if (key === 'preset') {
+            _performanceDraft = SettingsRuntime.selectPerformancePreset(_performanceDraft, value, _snapshot.hostPrefs)
+                || _performanceDraft;
+        } else if (Object.prototype.hasOwnProperty.call(_performanceDraft, key)) {
+            _performanceDraft[key] = key === 'maxRenderHeight' ? Number(value) : value;
+        } else {
+            var custom = _performanceDraft.custom;
+            if (!custom) return;
+            custom[key] = typeof custom[key] === 'boolean' ? value === 'true'
+                : typeof custom[key] === 'number' ? Number(value) : value;
+        }
+        _performanceMessage = '';
+        _performanceMessageState = 'ready';
+        refreshPerformanceControls();
+    }
+
     function performanceSelect(key, label, values, note) {
         var select = document.createElement('select');
         select.className = 'settings-select';
@@ -2036,17 +2240,7 @@
             option.value = String(row[0]);
             select.appendChild(option);
         });
-        select.value = String(_performanceDraft[key]);
-        select.addEventListener('change', function() {
-            if (_busy || _requiresReconcile) {
-                select.value = String(_performanceDraft[key]);
-                return;
-            }
-            _performanceDraft[key] = key === 'maxRenderHeight' ? Number(select.value) : select.value;
-            _performanceMessage = '';
-            _performanceMessageState = 'ready';
-            refreshPerformanceControls();
-        });
+        select.addEventListener('change', function() { editPerformance(key, select.value); });
         return field(label, select, note);
     }
 
@@ -2056,11 +2250,24 @@
         if (!group || !state || !_performanceDraft) return;
         var locked = _busy || _requiresReconcile || _performanceBusy;
         var dirty = SettingsRuntime.hasPerformanceChanges(state, _performanceDraft);
+        var custom = _performanceDraft.custom;
+        var block = group.querySelector('.settings-custom-render');
+        if (custom && !block.hasChildNodes()) renderCustomPerformance(block);
+        if (!custom && block.hasChildNodes()) block.replaceChildren();
+        var presetEffects = group.querySelector('.settings-preset-effects');
+        if (presetEffects) presetEffects.hidden = !!custom;
+        if (custom) {
+            block.querySelector('.settings-cas-strength').textContent = custom.casStrength.toFixed(2);
+            block.querySelectorAll('.settings-performance-share input,.settings-performance-share button')
+                .forEach(function(item) { item.disabled = locked; });
+        }
         var controls = group.querySelectorAll('[data-performance-key]');
         for (var i = 0; i < controls.length; i++) {
             var control = controls[i];
-            control.disabled = locked;
-            control.value = String(_performanceDraft[control.getAttribute('data-performance-key')]);
+            var key = control.getAttribute('data-performance-key');
+            control.disabled = locked || (key === 'mode' && !!custom) || (key === 'casStrength' && !custom.casEnabled);
+            if (key === 'maxRenderHeight') control.options[0].textContent = custom ? '随窗口 · 最高 2160p' : '方案默认上限';
+            control.value = String(custom && Object.prototype.hasOwnProperty.call(custom, key) ? custom[key] : _performanceDraft[key]);
         }
         var applyBtn = group.querySelector('.settings-performance-apply');
         var undoBtn = group.querySelector('.settings-performance-undo');
@@ -2073,6 +2280,7 @@
         if (savedEl) savedEl.textContent = '已保存：' + performanceLabel(state.current);
         if (message) {
             message.textContent = _performanceMessage || (dirty ? '性能方案有未应用的改动。'
+                : custom ? '已保存自定义方案。实际绘制状态请查看性能监视。'
                 : _performanceDraft.mode === 'fixed'
                     ? '固定使用方案允许的最高档；实际绘制尺寸受分辨率上限、窗口与显示缩放限制。'
                     : '自动调节流畅度与清晰度，实际状态见顶部性能显示。');
@@ -2107,7 +2315,7 @@
             if (ok) _performanceDraft = SettingsRuntime.copy(authoritative.current);
             else if (fromQuickPreset && authoritative) _performanceDraft = SettingsRuntime.copy(authoritative.current);
             _performanceMessage = ok
-                ? (undo ? '已保存上次性能方案；关闭设置后按方案运行。' : '方案已保存；关闭设置后按方案运行。')
+                ? (undo ? '已恢复上次方案。' : '方案已保存。') + '关闭设置后再核对实际画质。'
                 : '性能方案未保存：' + errorText(response && response.error || 'malformed_response');
             _performanceMessageState = ok ? 'ready' : 'error';
             setStatus(ok ? '性能方案已保存。' : _performanceMessage, _performanceMessageState);
@@ -2130,9 +2338,9 @@
     }
 
     // ── Host 本机偏好通用控件 ──
-    function hostBoolean(key, label, desc) {
+    function hostBoolean(key, label, desc, toastText) {
         var input = toggleSwitchInput(_snapshot.hostPrefs[key] === true, function(val, el) {
-            setHostPreference(key, val, el, label + '已' + (val ? '开启' : '关闭'));
+            setHostPreference(key, val, el, toastText || label + '已' + (val ? '开启' : '关闭'));
         }, key);
         return field(label, input, '', desc);
     }
@@ -2164,7 +2372,9 @@
         setHostControlDisabled(control, true);
         var id = _mux.request('host_set', {v: 1, key: key, value: value}, {kind: 'host.' + key}, function(response) {
             _busy = false;
-            var hasAuthority = response && response.currentValue !== undefined;
+            var hasAuthority = response && response.currentValue !== undefined
+                && (key !== 'gpuPreference' || SettingsRuntime.validGpuPreference(response.currentValue))
+                && (key !== 'displayMonitor' || typeof response.currentValue === 'boolean');
             var authoritative = hasAuthority ? response.currentValue : previous;
             _snapshot.hostPrefs[key] = authoritative;
             if (key === 'mouseFireMode' || key === 'mouseSwap') updateMouseBinding();

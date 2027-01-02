@@ -13,6 +13,26 @@ function body(start, end) {
   assert.ok(a >= 0 && b > a);
   return source.slice(a, b);
 }
+test('no VM or storage access before the host grant, duplicate and late grants do nothing', () => {
+  const init = body('let startGranted = false;', 'function receive(');
+  const footer = source.slice(source.lastIndexOf("post({ type: 'player-ready'"));
+  const receive = body('function receive(', 'function guardedStorage(');
+  assert.doesNotMatch(footer, /\bstart\(/);
+  const grants = [], calls = [];
+  const context = {dead:false, closing:false, start:async()=>calls.push('start'),
+    post:msg=>grants.push(msg.type),__CF7_PLAYER_VERSION__:'test'};
+  runInNewContext(init + receive + footer, context);
+  assert.deepEqual(grants,['player-ready']);
+  assert.deepEqual(calls,[]);
+  const msg = {data:{type:'start-movie'}};
+  context.receive(msg);context.receive(msg);
+  assert.deepEqual(calls,['start']);
+  const cancelled = {...context, closing:true};
+  runInNewContext(init + receive, cancelled);
+  cancelled.receive(msg);
+  assert.deepEqual(calls,['start']);
+});
+
 const teardown = body('function shutdown(', 'function fail(');
 const adapter = body('function guardedStorage(', 'async function start(');
 

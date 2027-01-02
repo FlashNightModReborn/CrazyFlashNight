@@ -27,6 +27,30 @@ namespace CF7Launcher.Tests.Config
         public void InvalidPoliciesAreRejectedAsAWhole(string json)
             => Assert.False(PerformancePolicy.TryParse(JObject.Parse(json),out _));
 
+        private static PerformancePolicy Custom() => new PerformancePolicy("custom","fixed",2160,
+            new CustomRenderSettings("HIGH",2,1,false,.67f,true));
+
+        [Fact] public void FixedCustomPolicyIsStrictAndDoesNotExtendOldPresetShapes()
+        {
+            var policy=Custom();
+            Assert.True(PerformancePolicy.TryParse(JObject.Parse(policy.ToJson().ToString()),out var decoded));
+            Assert.Equal(policy,decoded);
+            foreach (var bad in new[] { policy with { Preset="balanced" }, policy with { Mode="auto" },
+                policy with { Custom=null }, policy with { MaxRenderHeight=180 },
+                policy with { Custom=policy.Custom with { Quality="BEST" } },
+                policy with { Custom=policy.Custom with { EffectLevel=3 } },
+                policy with { Custom=policy.Custom with { RequestedSamples=8 } },
+                policy with { Custom=policy.Custom with { CasStrength=1.01f } } })
+                Assert.False(PerformancePolicy.TryParse(bad.ToJson(),out _));
+            foreach (var (key,value) in new (string,JToken)[] {
+                ("casStrength",double.NaN),("casStrength","0.5"),("casEnabled",1),
+                ("requestedSamples",long.MaxValue),("effectLevel",1.5),("unknown",true) }) {
+                var obj=policy.ToJson();
+                obj["custom"][key]=value;
+                Assert.False(PerformancePolicy.TryParse(obj,out _));
+            }
+        }
+
         private sealed class Fixture : IDisposable
         {
             internal readonly string Root=Path.Combine(Path.GetTempPath(),"cf7-performance-"+Guid.NewGuid().ToString("N"));
@@ -76,6 +100,31 @@ namespace CF7Launcher.Tests.Config
             f.Send("performanceUndo",true,"undo.fail");
             Assert.Equal(first,f.Prefs.Performance); Assert.Equal(PerformancePolicy.Default,f.Prefs.PreviousPerformance);
             Assert.Equal(1,f.Observed); Assert.Equal(0,f.SentToFlash);
+        }
+        [Fact] public void CustomApplyAndUndoAcrossRestartLeavePresetEnhancementsUntouched()
+        {
+            using var f=new Fixture();
+            var first=Custom();
+            var second=first with { Custom=first.Custom with { RequestedSamples=4,CasEnabled=true } };
+            f.Send("performance",first.ToJson(),"first");
+            f.Send("performance",second.ToJson(),"second");
+            Assert.True(f.Replies[1].Value<bool>("success"));
+            var loaded=new UserPrefs(f.Root,f.Root);
+            Assert.Equal(second,loaded.Performance);
+            Assert.Equal(first,loaded.PreviousPerformance);
+            Assert.True(loaded.CasEnabled);
+            Assert.False(loaded.MotionFeedbackEnabled);
+            f.SaveOk=false;
+            f.Send("performanceUndo",true,"undo.fail");
+            Assert.Equal(second,f.Prefs.Performance);
+            Assert.Equal(first,f.Prefs.PreviousPerformance);
+            f.SaveOk=true;
+            f.Send("performanceUndo",true,"undo");
+            loaded=new UserPrefs(f.Root,f.Root);
+            Assert.Equal(first,loaded.Performance);
+            Assert.Null(loaded.PreviousPerformance);
+            Assert.Equal(3,f.Observed);
+            Assert.Equal(0,f.SentToFlash);
         }
     }
 }

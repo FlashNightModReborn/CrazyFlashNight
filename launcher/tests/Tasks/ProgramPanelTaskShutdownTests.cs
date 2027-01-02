@@ -493,13 +493,23 @@ namespace Launcher.Tests.Tasks
             Assert.Contains(
                 "case \"EXIT_CONFIRM\":",
                 launcherRouter);
-            Assert.Contains(
-                "if (readyExit?.Phase == \"ready\" && ConsumeSafeExitConfirmCapability())",
-                launcherRouter);
-            Assert.Contains("IsCurrentExitCommit?.Invoke(generation,request.Operation,commit,saveId,rev)", launcherRouter);
-            Assert.Contains(
-                "if (final) ForceExit();",
-                launcherRouter);
+            string confirm = Slice(launcherRouter, "case \"EXIT_CONFIRM\":", "default:");
+            Assert.DoesNotContain("ForceExit(", confirm);
+            string beforeCheck = Slice(confirm, "if (_presentingSafeExit || readyExit?.Phase != \"ready\") break;",
+                "RouteSafeExit(readyExit with { Phase = \"check\"");
+            Assert.Contains("NowSafeExitMs() >= readyExit.ReadyUntil || !SafeExitConnected(readyExit.Generation)", beforeCheck);
+            Assert.Contains("|| !ConsumeSafeExitConfirmCapability()", beforeCheck);
+            Assert.Contains("FailSafeExit(readyExit, false);", beforeCheck);
+            Assert.Contains("if (ReferenceEquals(_exitRequest, readyExit))", beforeCheck);
+
+            Assert.Contains("IsCurrentExitCommit?.Invoke(request.Generation, request.Operation, commit, saveId, rev) == true",
+                Slice(launcherRouter, "private bool VerifySafeExitCommit(", "internal void AcceptSafeExitResponse("));
+            string response = Slice(launcherRouter, "internal void AcceptSafeExitResponse(", "private void FailSafeExit(");
+            Assert.Equal(1, CountOccurrences(response, "ForceExit("));
+            string beforeExit = Slice(response, "bool final = request.Phase == \"check\";", "if (final) ForceExit();");
+            Assert.Contains("|| !VerifySafeExitCommit(request, commit, saveId, rev)", beforeExit);
+            Assert.Contains("if (!shown || !SafeExitConnected(generation)", beforeExit);
+            Assert.Contains("if (final) _exitRequest = null;", beforeExit);
             Assert.DoesNotContain(
                 "case \"EXIT_CONFIRM\": ForceExit();",
                 launcherRouter);

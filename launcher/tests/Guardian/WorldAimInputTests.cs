@@ -43,29 +43,29 @@ public sealed class WorldAimInputTests
         var sink = new AimSink();
         using var surface = new WorldCompositionSurface(() => source.Handle, sink, physicalButtons: () => 0);
         surface.ClientSize = new Size(1024, 576);
-        surface.BindPassiveInput(input, () => true);
+        surface.Input.BindPassiveInput(input, () => true);
         surface.Show();
         var hud = new AimHud { Covers = true };
-        surface.SetHudInput(hud);
+        surface.Input.SetHudInput(hud);
         Point p = surface.PointToScreen(new Point(400, 200));
         Assert.Equal("0", PollLeft(input, 1));
-        surface.IntakePointer(0x201, p, 0);
-        surface.IntakePointer(0x202, p, 0);
-        surface.Drain();
+        surface.Input.IntakePointer(0x201, p, 0);
+        surface.Input.IntakePointer(0x202, p, 0);
+        surface.Input.Drain();
         Assert.Equal("0", PollLeft(input, 2));
         hud.Covers = false;
-        surface.IntakePointer(0x201, p, 0);
-        surface.Drain();
+        surface.Input.IntakePointer(0x201, p, 0);
+        surface.Input.Drain();
         Assert.Equal("1", PollLeft(input, 3));
         hud.Covers = true;
-        surface.IntakePointer(0x200, p, 0);
-        surface.IntakePointer(0x202, p, 0);
-        surface.Drain();
+        surface.Input.IntakePointer(0x200, p, 0);
+        surface.Input.IntakePointer(0x202, p, 0);
+        surface.Input.Drain();
         Assert.Equal("0", PollLeft(input, 4));
         hud.Covers = false;
-        surface.IntakePointer(0x201, p, 0);
-        surface.IntakePointer(0x202, p, 0);
-        surface.Drain();
+        surface.Input.IntakePointer(0x201, p, 0);
+        surface.Input.IntakePointer(0x202, p, 0);
+        surface.Input.Drain();
         Assert.Equal("2", PollLeft(input, 5));
         Assert.Equal("0", PollLeft(input, 6));
     }
@@ -112,43 +112,43 @@ public sealed class WorldAimInputTests
         int physical = 0;
         using var world = new WorldCompositionSurface(() => source.Handle, sink, physicalButtons: () => physical);
         world.ClientSize = source.ClientSize;
-        world.BindPassiveInput(input, () => true);
+        world.Input.BindPassiveInput(input, () => true);
         world.Show();
         var p = world.PointToScreen(new Point(400, 240));
 
         physical = 1;
         input.ObserveSourceLost("user_return_gesture");
         input.SetBusinessEligible(false, "user_return_gesture");
-        world.FlushMove(); // The compositor sees the revoked grant while the return Down is held.
+        world.Input.FlushMove(); // The compositor sees the revoked grant while the return Down is held.
         R1UiAdapterTests.SettleGameCancel(input);
 
         // The return Up bypasses the world. Until Windows reports all-up, a
         // concurrent right Down must stay behind the physical release barrier.
-        world.ObserveNeutralAdmission();
+        world.Input.ObserveNeutralAdmission();
         physical = 3;
-        world.IntakePointer(0x204, p, 0);
-        world.Drain();
-        Assert.True(world.IsDragging); // Only the barrier tracks this Down while R1 is revoked.
+        world.Input.IntakePointer(0x204, p, 0);
+        world.Input.Drain();
+        Assert.True(world.Input.IsDragging); // Only the barrier tracks this Down while R1 is revoked.
         Assert.Equal(0, sink.Sends);
         physical = 1;
-        world.IntakePointer(0x205, p, 0);
+        world.Input.IntakePointer(0x205, p, 0);
 
         physical = 0;
         input.SetBusinessEligible(true, "fixture_ready");
         input.SetForeground(true, static _ => false);
         Assert.True(input.IsGameKeyboardAdmitted);
-        world.ObserveNeutralAdmission();
+        world.Input.ObserveNeutralAdmission();
         Assert.Equal("0/0/0", PollBoth(input, 1));
 
         // No render tick or pointer motion between re-admission and the next click.
         physical = bit;
-        world.IntakePointer(down, p, 0);
-        world.Drain();
+        world.Input.IntakePointer(down, p, 0);
+        world.Input.Drain();
         Assert.Equal(1, sink.Sends);
         Assert.Equal(held, PollBoth(input, 2));
         physical = 0;
-        world.IntakePointer(up, p, 0);
-        world.Drain();
+        world.Input.IntakePointer(up, p, 0);
+        world.Input.Drain();
         Assert.Equal(2, sink.Sends);
         Assert.Equal("0/0/2", PollBoth(input, 3));
         Assert.Equal(1, input.LastGestureId);
@@ -167,13 +167,13 @@ public sealed class WorldAimInputTests
         var sink = new AimSink();
         using var surface = new WorldCompositionSurface(() => source.Handle, sink, physicalButtons: () => 0);
         surface.ClientSize = new Size(1024, 576);
-        surface.BindPassiveInput(input, () => true);
+        surface.Input.BindPassiveInput(input, () => true);
         surface.Show();
         var p = surface.PointToScreen(new Point(400, 240));
         int request = 0;
         void Check(int message, string expected) {
-            surface.IntakePointer(message, p, 0);
-            surface.Drain();
+            surface.Input.IntakePointer(message, p, 0);
+            surface.Input.Drain();
             Assert.Equal(expected, PollBoth(input, ++request));
         }
         Assert.Equal("0/0/0", PollBoth(input, ++request));
@@ -487,12 +487,12 @@ public sealed class WorldAimInputTests
         var sink = new AimSink();
         using var surface = new WorldCompositionSurface(() => source.Handle, sink,
             physicalButtons: () => 0, captureWindow: () => source.Handle);
-        surface.BindPassiveInput(input, () => true);
+        surface.Input.BindPassiveInput(input, () => true);
         surface.Show();
         Arm(input);
         input.ObserveWorldAim(new Point(500, 600));
         Assert.True(input.Receive(1, Request(input, 2)));
-        surface.RefreshPointer();
+        surface.Input.RefreshPointer();
         Assert.Equal("0", Reply(input)[10]);
         Assert.Equal(0, sink.Sends);
         Assert.True(input.IsGameKeyboardAdmitted);
@@ -506,18 +506,18 @@ public sealed class WorldAimInputTests
         var sink = new AimSink();
         using var surface = new WorldCompositionSurface(() => source.Handle, sink, physicalButtons: () => 0);
         surface.ClientSize = new Size(1024, 576);
-        surface.BindPassiveInput(input, () => true);
+        surface.Input.BindPassiveInput(input, () => true);
         surface.Show();
         Arm(input);
-        surface.IntakePointer(0x200, surface.PointToScreen(new Point(200, 200)), 0);
+        surface.Input.IntakePointer(0x200, surface.PointToScreen(new Point(200, 200)), 0);
         var flags = BindingFlags.NonPublic | BindingFlags.Instance;
-        typeof(WorldCompositionSurface).GetMethod("LeaveFlashForHud", flags)!.Invoke(surface, null);
-        var queue = (PointerQueue)typeof(WorldCompositionSurface).GetField("_queue", flags)!.GetValue(surface)!;
+        typeof(WorldPointerSession).GetMethod("LeaveFlashForHud", flags)!.Invoke(surface.Input, null);
+        var queue = (PointerQueue)typeof(WorldPointerSession).GetField("_queue", flags)!.GetValue(surface.Input)!;
         Assert.True(queue.TryDequeue(out var queuedHover));
         Assert.Equal(0x200, queuedHover.Message);
         // Observe between the queued old Move and the queued Leave, exactly where
         // the socket writer/request can interleave with UI-thread delivery.
-        typeof(WorldCompositionSurface).GetMethod("Deliver", flags)!.Invoke(surface, new object[] { queuedHover });
+        typeof(WorldPointerSession).GetMethod("Deliver", flags)!.Invoke(surface.Input, new object[] { queuedHover });
         Assert.Equal(1, sink.Sends); // Existing native pointer ordering is preserved.
         Assert.True(input.Receive(1, Request(input, 2)));
         Assert.Equal("0", Reply(input)[10]);

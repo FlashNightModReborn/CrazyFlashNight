@@ -31,7 +31,7 @@ namespace CF7Launcher.Guardian
         }
     }
     // Height is the Flash raster budget, before Windows DPI virtualization, never output height.
-    internal readonly record struct RenderSelection(int Stage,int Height,string Quality,int EffectLevel)
+    internal readonly record struct RenderSelection(int Stage,int Height,string Quality,int EffectLevel,int RequestedSamples=0)
     {
         internal int Tier => Quality=="LOW" ? 1 : 0;
         internal int SoftPercent => EffectLevel*50;
@@ -141,6 +141,13 @@ namespace CF7Launcher.Guardian
         }
         internal static RenderSelection[] Stages(PerformancePolicy policy,int sourceHeight)
         {
+            if (policy.Custom is { } custom) {
+                // A fixed request is independent of preset ceilings. Re-evaluate
+                // the available viewport on resize without changing the saved cap.
+                int cap=policy.MaxRenderHeight>0 ? Math.Min(2160,policy.MaxRenderHeight) : 2160;
+                return new[] { new RenderSelection(0,Math.Clamp(sourceHeight,1,cap),
+                    custom.Quality,custom.EffectLevel,custom.RequestedSamples) };
+            }
             var specs=policy.Preset switch {
                 "performance" => new[] {(100,"LOW",1),(75,"LOW",2),(50,"LOW",2)},
                 "quality" => new[] {(100,"HIGH",0),(85,"HIGH",0),(85,"MEDIUM",1),(75,"MEDIUM",1),(75,"LOW",2)},
@@ -197,7 +204,8 @@ namespace CF7Launcher.Guardian
             _window.Clear(); _windowMs=_warmup=_down=_up=_panic=0; MeanFps=0;
         }
         private bool SameTarget(int index) => _stages[index].Height==Current.Height
-            && _stages[index].Quality==Current.Quality && _stages[index].EffectLevel==Current.EffectLevel;
+            && _stages[index].Quality==Current.Quality && _stages[index].EffectLevel==Current.EffectLevel
+            && _stages[index].RequestedSamples==Current.RequestedSamples;
         private int NextDistinct(int direction)
         {
             for(int i=_stage+direction;i>=0 && i<_stages.Length;i+=direction)

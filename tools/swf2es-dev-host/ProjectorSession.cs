@@ -9,8 +9,37 @@ using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
 
+// STA-only. Before a start grant the document cannot open the movie, VM,
+// storage or TCP link. After the grant, even a failed delivery requires the
+// usual shutdown acknowledgement. A failure can never become a cancellation.
+internal sealed class MovieAdmission
+{
+    private enum Phase { Waiting, Granted, Cancelled, Failed }
+    private Phase phase;
+    internal bool Cancelled => phase == Phase.Cancelled;
+    internal bool TryGrant()
+    {
+        if (phase != Phase.Waiting) return false;
+        phase = Phase.Granted;
+        return true;
+    }
+    internal bool TryCancel(bool stopSignalled, bool parentAlive, bool untouched)
+    {
+        if (phase != Phase.Waiting || !stopSignalled || !parentAlive || !untouched) return false;
+        phase = Phase.Cancelled;
+        return true;
+    }
+    internal void Fail() => phase = Phase.Failed;
+}
+
 internal sealed class ProjectorSession
 {
+    internal const string PlayerVersion = "0.1.78";
+    internal const string Backend = "swf2es-" + PlayerVersion;
+    internal static bool MatchesPlayer(JsonElement row) =>
+        row.TryGetProperty("playerVersion", out var version) &&
+        version.ValueKind == JsonValueKind.String && version.GetString() == PlayerVersion;
+
     internal const string Origin = "https://cf7-dev.local/";
     internal const string Page = Origin + "index.html";
     internal const string Movie = "CRAZYFLASHER7MercenaryEmpire.swf";
@@ -32,7 +61,7 @@ internal sealed class ProjectorSession
         Parent = Process.GetProcessById(Number("PARENT"));
         Port = Number("SOCKET");
         int http = Number("HTTP");
-        if (args.Length != 1 || Env("MAIN_BACKEND") != "swf2es-0.1.75" || Port > 65535 || http > 65535
+        if (args.Length != 1 || Env("MAIN_BACKEND") != Backend || Port > 65535 || http > 65535
             || Parent.HasExited || Parent.SessionId != Process.GetCurrentProcess().SessionId
             || Parent.MainModule?.FileName is not string parentPath
             || !string.Equals(Path.GetFileName(parentPath), "CRAZYFLASHER7MercenaryEmpire.Core.exe", StringComparison.OrdinalIgnoreCase)

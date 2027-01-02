@@ -64,8 +64,39 @@
   var backendNote = document.getElementById('dev-backend-note');
   var backend = null, available = {}, backendBusy = false, backendTimer = null;
   var trialLocked = false, rememberChoice = false, backendNotice = '';
-  var labels = { 'fp20':'FP20', 'swf2es-0.1.75':'swf2es 0.1.75 WGC 窗口捕获',
-    'swf2es-0.1.75-visual':'swf2es 0.1.75 DComp 直显（实验）' };
+  // The same web files can run on old Git installations. Only a Core that
+  // advertises gpuAvailable replaces its DComp choice with GPU direct delivery.
+  var wgcKey, gpuKey, visualKey, gpuCore, switchableTrial = false, labels = { 'fp20':'FP20' };
+  function bindPlayer(msg) {
+    var key = msg.wgcBackend, modern = typeof msg.gpuAvailable === 'boolean';
+    if (msg.gpuAvailable !== undefined && !modern) return false;
+    if (key === undefined && !modern) {
+      // The original 175 Core omitted wgcBackend, even while on FP20.
+      key = wgcKey || (msg.backend === 'fp20' ? 'swf2es-0.1.75' : msg.backend.replace(/-visual$/, ''));
+    }
+    if (key !== 'swf2es-0.1.75' && key !== 'swf2es-0.1.78') return false;
+    if (msg.backend !== 'fp20' && msg.backend !== key && msg.backend !== key + '-visual'
+        && !(modern && msg.backend === key + '-gpu')) return false;
+    if (wgcKey) return wgcKey === key && gpuCore === modern;
+    wgcKey = key;
+    gpuCore = modern;
+    gpuKey = key + '-gpu';
+    visualKey = key + '-visual';
+    var version = key.slice('swf2es-'.length), short = version.slice(2).replace('.', '');
+    var name = 'swf2es ' + version;
+    labels[wgcKey] = name + ' WGC 窗口捕获' + (modern ? '（推荐）' : '');
+    labels[gpuKey] = name + ' GPU 直送（实验）';
+    labels[visualKey] = name + ' DComp 直显（实验）';
+    var keys = { fp20:'fp20', wgc:wgcKey, gpu:gpuKey, visual:visualKey };
+    modeButtons.forEach(function(button) {
+      var role = button.dataset.player;
+      button.dataset.player = keys[role];
+      if (role === 'wgc') button.textContent = short + ' 窗口捕获' + (modern ? ' · 推荐' : '');
+      if (role === 'gpu') button.textContent = short + ' GPU 直送 · 实验';
+    });
+    interpolationBox.textContent = name + ' 测试期间固定关闭主片插帧。';
+    return true;
+  }
   var visualWarning = document.getElementById('dev-visual-warning');
   var interpolationBox = document.getElementById('dev-interpolation');
 
@@ -76,11 +107,16 @@
     btnSwitchSlot.disabled = btnWelcomeNew.disabled = retryBtn.disabled = backendBusy;
     modeButtons.forEach(function(button) {
       var key = button.dataset.player, current = key === backend;
-      button.hidden = trialLocked && !current;
+      button.hidden = !current && (trialLocked || (key === gpuKey && !gpuCore) || (key === visualKey && gpuCore));
       button.setAttribute('aria-pressed', String(current));
       button.disabled = trialLocked || current || locked || !available[key];
       button.title = labels[key] + (trialLocked ? ' · 试验槽已锁定主片' : current ? ' · 当前主片' : available[key] ? ' · 切换并重启' : ' · 请更新播放器组件');
     });
+  }
+
+  function sharedProfile() {
+    if (switchableTrial) return '共用隔离试玩存档和设置';
+    return gpuCore ? '共用本机存档和设置' : '两种渲染模式共用本机存档';
   }
 
   function showBackendState(busy, error) {
@@ -88,9 +124,9 @@
     backendBox.hidden = false;
     backendBox.dataset.state = busy ? 'busy' : error ? 'error' : 'idle';
     // Keep the visual limitation visible even while locked, switching or reporting an error.
-    visualWarning.hidden = backend !== 'swf2es-0.1.75-visual';
+    visualWarning.hidden = backend !== visualKey;
     interpolationBox.hidden = backend === 'fp20';
-    var profile = trialLocked ? '试验槽 · 主片已锁定' : '两种渲染模式共用本机存档';
+    var profile = trialLocked ? '试验槽 · 主片已锁定' : sharedProfile();
     if (backend !== 'fp20') profile += ' · 插帧关';
     var memory = trialLocked ? '' : rememberChoice ? ' · 预热或启动成功后记住选择' : ' · 仅本次';
     backendNote.textContent = busy ? '正在校验并重启…' : error || backendNotice || profile;
@@ -104,15 +140,21 @@
 
   function acceptBackendStatus(msg) {
     if (msg.type !== 'bootstrap' || typeof msg.backend !== 'string'
-        || !Object.prototype.hasOwnProperty.call(labels, msg.backend)
-        || typeof msg.available !== 'boolean' || typeof msg.busy !== 'boolean') return;
+        || typeof msg.available !== 'boolean' || typeof msg.busy !== 'boolean'
+        || !bindPlayer(msg)) return;
     var error = typeof msg.error === 'string' ? msg.error : '';
     if (backendBusy && msg.backend === backend && !msg.busy && !error) return;
     var failed = backendBusy && !msg.busy && error;
     backend = msg.backend;
-    available = { 'fp20':msg.fpAvailable === true, 'swf2es-0.1.75':msg.wgcAvailable === true,
-      'swf2es-0.1.75-visual':msg.visualAvailable === true };
+    available = { 'fp20':msg.fpAvailable === true, [wgcKey]:msg.wgcAvailable === true,
+      [visualKey]:!gpuCore && msg.visualAvailable === true, [gpuKey]:gpuCore && msg.gpuAvailable === true };
+    switchableTrial = msg.switchableTrial === true;
     trialLocked = msg.trialLocked === true;
+    var storageHint = document.getElementById('dev-storage-hint');
+    if (gpuCore && storageHint) {
+      storageHint.textContent = (trialLocked ? '试验槽已锁定主运行时' : '三种模式' + sharedProfile())
+        + '。画面只在本机处理，不录制或上传。';
+    }
     rememberChoice = msg.remember === true;
     backendNotice = typeof msg.notice === 'string' ? msg.notice : '';
     showBackendState(msg.busy, error);
@@ -121,17 +163,19 @@
 
   modeButtons.forEach(function(button) {
     button.onclick = async function() {
-      if (!backend || trialLocked || button.disabled || viewWelcome.hidden || !window.BootstrapConfirm) return;
+      if (!backend || trialLocked || button.hidden || button.disabled || viewWelcome.hidden || !window.BootstrapConfirm) return;
       var target = button.dataset.player, from = backend;
+      if (available[target] !== true || target === from) return;
       var ok = await window.BootstrapConfirm('主片将从 ' + labels[from] + ' 切换至 ' + labels[target] + '。', {
         title:'切换主运行时并重启',
-        detail:'两种渲染模式共用本机存档。'
-          + (rememberChoice ? '预热或启动成功后，本机将记住此项目的选择。' : '本次切换不会修改已记住的选择。')
-          + (target === 'swf2es-0.1.75-visual' ? '直显仍在实验中，世界特效尚不完整。' : '')
+        detail:sharedProfile() + '。'
+          + (rememberChoice ? '预热或启动成功后，本机将记住此选择。' : '本次切换不会修改已记住的选择。')
+          + (target === visualKey ? '直显仍在实验中，世界特效尚不完整。' : '')
+          + (target === gpuKey ? 'GPU 直送仍在实验中，遇到显示异常可切回窗口捕获。' : '')
           + '校验期间请勿重复启动。',
         okText:'切换并重启', danger:false
       });
-      if (!ok || trialLocked || button.disabled || viewWelcome.hidden || backend !== from) return;
+      if (!ok || trialLocked || button.hidden || button.disabled || viewWelcome.hidden || backend !== from || target !== button.dataset.player || available[target] !== true) return;
       showBackendState(true, '');
       if (!send({cmd:'dev_backend_switch', backend:target})) showBackendState(false, '未能发送切换请求，请重试');
     };

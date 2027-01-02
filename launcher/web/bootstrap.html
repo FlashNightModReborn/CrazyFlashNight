@@ -36,8 +36,9 @@
   <div id="dev-backend" hidden>
     <div class="dev-modes" role="group" aria-label="主运行时，切换将重启启动器">
       <button type="button" data-player="fp20" aria-haspopup="dialog" title="FP20 · 默认运行时" disabled>FP20</button>
-      <button type="button" data-player="swf2es-0.1.75" aria-haspopup="dialog" title="swf2es 0.1.75 · WGC 窗口捕获" disabled>175 窗口捕获</button>
-      <button type="button" data-player="swf2es-0.1.75-visual" aria-haspopup="dialog" title="swf2es 0.1.75 · DComp 直显实验" disabled>DComp 直显 · 实验</button>
+      <button type="button" data-player="wgc" aria-haspopup="dialog" disabled>窗口捕获</button>
+      <button type="button" data-player="gpu" aria-haspopup="dialog" hidden disabled>GPU 直送 · 实验</button>
+      <button type="button" data-player="visual" aria-haspopup="dialog" hidden disabled>DComp 直显 · 实验</button>
     </div>
     <span id="dev-visual-warning" hidden>世界特效不完整</span>
     <span id="dev-backend-note" role="status"></span>
@@ -213,7 +214,7 @@
 <div id="display-options-home" hidden>
   <div id="display-options">
     <label class="chk-intro"><input type="checkbox" id="chk-intro"> <span>片头动画</span></label>
-    <p id="dev-interpolation" class="fs-hint" hidden>swf2es 0.1.75 测试期间固定关闭主片插帧。</p>
+    <p id="dev-interpolation" class="fs-hint" hidden>swf2es 测试期间固定关闭主片插帧。</p>
         <!-- 字体扩展条：异步检测，未装时显示一键安装；装好/暂不/进行中各状态由 bootstrap-main.js 切换 -->
         <div class="welcome-fontpack" id="welcome-fontpack" hidden>
           <div class="welcome-fontpack-row">
@@ -228,7 +229,7 @@
             <span class="welcome-fontpack-bytes" id="welcome-fontpack-bytes">0 / 0 KB · 0%</span>
           </div>
         </div>
-    <p class="fs-hint">两种渲染模式共用本机存档。新渲染模式只在本机处理游戏窗口画面，不录制或上传。</p>
+    <p id="dev-storage-hint" class="fs-hint">两种渲染模式共用本机存档。新渲染模式只在本机处理游戏窗口画面，不录制或上传。</p>
   </div>
 </div>
 

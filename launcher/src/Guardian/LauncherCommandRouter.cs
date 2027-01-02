@@ -3007,18 +3007,37 @@ namespace CF7Launcher.Guardian
         // The final check can require one new full publication when the clock
         // crossed a minute. Both phases use the saving panel's deadline.
         internal const int SafeExitTimeoutMs = 15000;
-        private sealed record ExitRequest(string Operation, int Generation, long SentAt,
-            string Phase, string Commit = null, string SaveId = null, long Rev = 0);
+        internal const int SafeExitDecisionMs = 25000;
+        // AS2 starts its 30 s prompt lease before our receipt. Count from the
+        // earliest possible start and leave a second for delivery of the check.
+        private const int SafeExitPromptLimitMs = 29000;
+        internal sealed record ExitRequest(string Operation, int Generation, long SentAt,
+            string Phase, string Commit = null, string SaveId = null, long Rev = 0,
+            bool Paused = false, long ReadyUntil = 0);
         private ExitRequest _exitRequest;
+        private bool _presentingSafeExit;
+        // The HUD retains the exact phase it presented. The check has the same operation
+        // as the preceding decision, but an obsolete decision cannot cancel that check.
+        internal ExitRequest CurrentSafeExit => _exitRequest;
 #if CF7_TEST_SEAMS
         internal Func<long> SafeExitNowMsForTests;
+        internal Func<int, bool> SafeExitConnectionForTests;
 #endif
-        private long NowSafeExitMs()
+        internal long NowSafeExitMs()
         {
 #if CF7_TEST_SEAMS
             if (SafeExitNowMsForTests != null) return SafeExitNowMsForTests();
 #endif
             return Environment.TickCount64;
+        }
+
+        internal bool SafeExitConnected(int generation)
+        {
+#if CF7_TEST_SEAMS
+            if (SafeExitConnectionForTests != null) return SafeExitConnectionForTests(generation);
+#endif
+            if (_socketServer == null) return generation == 0 && _gameCommandSenderOverride != null;
+            return _socketServer.TryGetReadyGeneration(out int current) && current == generation;
         }
 
         /// <summary>
@@ -3067,15 +3086,18 @@ namespace CF7Launcher.Guardian
                 case "HELP": OpenPanel("help", null); break;
                 case "SAFEEXIT":
                 {
+                    if (_presentingSafeExit) break;
                     int generation = _socketServer?.CurrentGeneration ?? 0;
                     long now = NowSafeExitMs();
                     var active = _exitRequest;
                     if (active != null && active.Phase is "save" or "check" && active.Generation == generation
-                        && now - active.SentAt < SafeExitTimeoutMs)
+                        && now - active.SentAt < SafeExitTimeoutMs && SafeExitConnected(generation))
                     {
                         LogManager.Log($"[Router] SAFEEXIT ignored while phase={active.Phase} is already in-flight");
                         break;
                     }
+                    if (active != null) CancelSafeExit(active, "replaced");
+                    if (_exitRequest != null) break; // A reentrant sender installed a newer request.
                     RouteSafeExit(new ExitRequest(Guid.NewGuid().ToString("N"), generation, now, "save"));
                     break;
                 }
@@ -3254,7 +3276,14 @@ namespace CF7Launcher.Guardian
                     break;
                 case "EXIT_CONFIRM":
                     var readyExit = _exitRequest;
-                    if (readyExit?.Phase == "ready" && ConsumeSafeExitConfirmCapability())
+                    if (_presentingSafeExit || readyExit?.Phase != "ready") break;
+                    if (NowSafeExitMs() >= readyExit.ReadyUntil || !SafeExitConnected(readyExit.Generation)
+                        || !ConsumeSafeExitConfirmCapability())
+                    {
+                        FailSafeExit(readyExit, false);
+                        break;
+                    }
+                    if (ReferenceEquals(_exitRequest, readyExit))
                         RouteSafeExit(readyExit with { Phase = "check", SentAt = NowSafeExitMs() });
                     break;
                 default:
@@ -5487,22 +5516,69 @@ namespace CF7Launcher.Guardian
         private void RouteSafeExit(ExitRequest request)
         {
             _exitRequest = request;
-            OnSafeExitArm?.Invoke();
-            var message = new JObject { ["task"]="cmd", ["action"]="safeExit", ["phase"]=request.Phase,
-                ["operationId"]=request.Operation, ["commitId"]=request.Commit ?? "" };
-            string wire = message.ToString(Formatting.None) + "\0";
-            try {
-                if (_gameCommandSenderOverride?.Invoke(wire)
-                    ?? (_socketServer != null && _socketServer.TrySendIfGen(wire, request.Generation))) return;
-            } catch (Exception ex) { LogManager.Log("[Router] SAFEEXIT send threw: " + ex.Message); }
+            try { OnSafeExitArm?.Invoke(); }
+            catch (Exception ex)
+            {
+                LogManager.Log("[Router] SAFEEXIT arm threw: " + ex.Message);
+                FailSafeExit(request, false);
+                return;
+            }
+            if (!ReferenceEquals(request, _exitRequest)) return;
+            if (OnSafeExitArm != null && SafeExitConnected(request.Generation)
+                && SendSafeExit(request, request.Phase)) return;
             FailSafeExit(request, true);
+        }
+
+        private bool SendSafeExit(ExitRequest request, string phase)
+        {
+            var message = new JObject { ["task"]="cmd", ["action"]="safeExit", ["phase"]=phase,
+                ["operationId"]=request.Operation };
+            if (phase != "cancel")
+            {
+                message["commitId"] = request.Commit ?? "";
+                message["pauseForExit"] = true;
+            }
+            try
+            {
+                string wire = message.ToString(Formatting.None) + "\0";
+                return _gameCommandSenderOverride?.Invoke(wire)
+                    ?? (_socketServer != null && _socketServer.TrySendIfGen(wire, request.Generation));
+            }
+            catch (Exception ex)
+            {
+                LogManager.Log($"[Router] SAFEEXIT {phase} send threw: " + ex.Message);
+                return false;
+            }
+        }
+
+        // UI thread only. Revoke first, even on an ambiguous send. A cancel releases
+        // only this pause lease and must never retry a save or wait for an answer.
+        internal void CancelSafeExit(ExitRequest request, string reason)
+        {
+            if (request == null || !ReferenceEquals(request, _exitRequest)) return;
+            _exitRequest = null;
+            bool sent = SendSafeExit(request, "cancel");
+            LogManager.Log($"[Router] SAFEEXIT cancel phase={request.Phase} generation={request.Generation} reason={reason} sent={sent}");
+        }
+
+        private bool VerifySafeExitCommit(ExitRequest request, string commit, string saveId, long rev)
+        {
+            try
+            {
+                return IsCurrentExitCommit?.Invoke(request.Generation, request.Operation, commit, saveId, rev) == true;
+            }
+            catch (Exception ex)
+            {
+                LogManager.Log("[Router] SAFEEXIT verification threw: " + ex.Message);
+                return false;
+            }
         }
 
         internal void AcceptSafeExitResponse(JObject message, int generation)
         {
             var request = _exitRequest;
-            if (request == null || request.Phase == "ready" || generation != request.Generation
-                || (_socketServer?.CurrentGeneration ?? 0) != generation || message == null
+            if (request == null || request.Phase is not ("save" or "check") || generation != request.Generation
+                || message == null
                 || message["operationId"]?.Type != JTokenType.String || (string)message["operationId"] != request.Operation
                 || message["phase"]?.Type != JTokenType.String || (string)message["phase"] != request.Phase) return;
 
@@ -5516,23 +5592,49 @@ namespace CF7Launcher.Guardian
                 || message["rev"]?.Type != JTokenType.Integer || !long.TryParse(message["rev"].ToString(), out long rev) || rev <= 0
                 || final && (saveId != request.SaveId || (commit == request.Commit
                     ? rev != request.Rev : rev != request.Rev + 1))
-                || IsCurrentExitCommit?.Invoke(generation,request.Operation,commit,saveId,rev) != true)
+                || !SafeExitConnected(generation)
+                || !VerifySafeExitCommit(request, commit, saveId, rev))
             {
-                LogManager.Log($"[Router] SAFEEXIT rejected phase={request.Phase} elapsedMs={elapsedMs}");
+                string reason = elapsedMs >= SafeExitTimeoutMs ? "late"
+                    : message["covered"]?.Type != JTokenType.Boolean ? "invalid_coverage"
+                    : !(bool)message["covered"] ? "not_covered"
+                    : "commit_unverified";
+                LogManager.Log($"[Router] SAFEEXIT rejected phase={request.Phase} elapsedMs={elapsedMs} reason={reason} priorSaveRev={request.Rev}");
                 FailSafeExit(request, false);
                 return;
             }
-            _exitRequest = final ? null : request with { Phase="ready", Commit=commit, SaveId=saveId, Rev=rev };
-            if (PresentSafeExit?.Invoke(final) != true) { _exitRequest=null; return; }
-            LogManager.Log($"[Router] SAFEEXIT accepted phase={request.Phase} elapsedMs={elapsedMs} rev={rev}");
+            if (!ReferenceEquals(_exitRequest, request)) return;
+            // Older AS2 builds omit the optional acknowledgement. Neither the request
+            // nor this display hint grants authority to skip the final check.
+            bool paused = message["pausedForExit"]?.Type == JTokenType.Boolean && (bool)message["pausedForExit"];
+            var pending = final ? request with { Phase = "final" } : request with
+            {
+                Phase = "ready", Commit = commit, SaveId = saveId, Rev = rev, Paused = paused,
+                ReadyUntil = Math.Min(NowSafeExitMs() + SafeExitDecisionMs, request.SentAt + SafeExitPromptLimitMs)
+            };
+            _exitRequest = pending;
+            bool shown = false;
+            _presentingSafeExit = true; // A synchronous bounds callback must not authorize before presentation returns.
+            try { shown = PresentSafeExit?.Invoke(final) == true; }
+            catch (Exception ex) { LogManager.Log("[Router] SAFEEXIT receipt threw: " + ex.Message); }
+            finally { _presentingSafeExit = false; }
+            if (!ReferenceEquals(_exitRequest, pending)) return;
+            if (!shown || !SafeExitConnected(generation) || NowSafeExitMs() - request.SentAt >= SafeExitTimeoutMs)
+            {
+                FailSafeExit(pending, false);
+                return;
+            }
+            if (final) _exitRequest = null;
+            LogManager.Log($"[Router] SAFEEXIT accepted phase={request.Phase} elapsedMs={elapsedMs} rev={rev} pausedForExit={pending.Paused}");
             if (final) ForceExit();
         }
 
         private void FailSafeExit(ExitRequest request, bool transport)
         {
             if (!ReferenceEquals(request, _exitRequest)) return;
-            _exitRequest = null;
+            CancelSafeExit(request, transport ? "send_failed" : "rejected");
             if (transport) LogManager.Log("[Router] SAFEEXIT command was not delivered.");
+            if (_exitRequest != null) return;
             try { OnSafeExitSendFailed?.Invoke(); }
             catch (Exception ex)
             {

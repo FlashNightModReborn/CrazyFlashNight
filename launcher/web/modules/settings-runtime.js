@@ -10,7 +10,7 @@
     'use strict';
     if (!PanelRuntime || !PanelRuntime.PanelRequestMux) throw new Error('PanelRuntime is required');
 
-    var COMMAND = /^(snapshot|preview|apply|cancel|save|reconcile|cheat|return_base|try_revive|host_set|hit_number_ledger)$/;
+    var COMMAND = /^(snapshot|preview|apply|cancel|save|reconcile|cheat|return_base|try_revive|host_set|hit_number_ledger|export_performance)$/;
     var CONTROL_CHARACTERS = /[\u0000-\u001f\u007f-\u009f]/;
     var PERFORMANCE_HEIGHTS = [0,360,540,720,900,1080,1440,2160];
     var KEY_IDS = [
@@ -28,7 +28,8 @@
     function requiresAuthorityReconcile(cmd) {
         // Preview/cancel only affect the existing audio lease. A missing reply keeps
         // that lease and its explicit recovery path; it does not create a save intent.
-        return cmd !== 'snapshot' && cmd !== 'preview' && cmd !== 'cancel' && cmd !== 'reconcile' && cmd !== 'hit_number_ledger';
+        return cmd !== 'snapshot' && cmd !== 'preview' && cmd !== 'cancel' && cmd !== 'reconcile'
+            && cmd !== 'hit_number_ledger' && cmd !== 'export_performance';
     }
     function integer(value, min, max) {
         return typeof value === 'number' && isFinite(value) && Math.floor(value) === value
@@ -50,6 +51,20 @@
         });
     }
     function normalizePerformanceConfig(value) {
+        if (value && value.preset === 'custom') {
+            var c = value.custom;
+            if (!exactProperties(value, ['preset','mode','maxRenderHeight','custom'])
+                || value.mode !== 'fixed' || PERFORMANCE_HEIGHTS.indexOf(value.maxRenderHeight) < 0
+                || !exactProperties(c, ['quality','effectLevel','requestedSamples','casEnabled','casStrength','motionFeedbackEnabled'])
+                || ['LOW','MEDIUM','HIGH'].indexOf(c.quality) < 0 || !integer(c.effectLevel, 0, 2)
+                || [0,1,2,4].indexOf(c.requestedSamples) < 0
+                || typeof c.casEnabled !== 'boolean' || typeof c.motionFeedbackEnabled !== 'boolean'
+                || typeof c.casStrength !== 'number' || !isFinite(c.casStrength)
+                || c.casStrength < 0 || c.casStrength > 1) return null;
+            return {preset:'custom',mode:'fixed',maxRenderHeight:value.maxRenderHeight,
+                custom:{quality:c.quality,effectLevel:c.effectLevel,requestedSamples:c.requestedSamples,
+                    casEnabled:c.casEnabled,casStrength:c.casStrength,motionFeedbackEnabled:c.motionFeedbackEnabled}};
+        }
         if (!exactProperties(value, ['preset','mode','maxRenderHeight'])
             || ['balanced','performance','quality'].indexOf(value.preset) < 0
             || ['auto','fixed'].indexOf(value.mode) < 0
@@ -63,15 +78,86 @@
         if (!current || (value.previous !== null && !previous)) return null;
         return {v:1, current:current, previous:previous};
     }
+    function validGpuPreference(value) {
+        return ['off','auto','on','eco'].indexOf(value) >= 0;
+    }
+    // 只读快照与已保存偏好分开。旧 Host 不暴露这组控件，缺测也不能推断显卡或补零。
+    function normalizeGraphics(prefs) {
+        var value = prefs.graphics;
+        if (!value || typeof value !== 'object' || Array.isArray(value)
+            || !validGpuPreference(prefs.gpuPreference) || typeof prefs.displayMonitor !== 'boolean') return null;
+        function label(text) {
+            return typeof text === 'string' && !CONTROL_CHARACTERS.test(text) ? usableLabel(text) || null : null;
+        }
+        function rate(hz) {
+            return typeof hz === 'number' && isFinite(hz) && hz >= 0 ? hz : null;
+        }
+        var result = {
+            mode:validGpuPreference(value.mode) ? value.mode : null,
+            safe:value.safe === true, status:label(value.status), source:label(value.source),
+            adapter:label(value.adapter), player:label(value.player),
+            freshHz:rate(value.freshHz), logicHz:rate(value.logicHz),
+            gaps100:integer(value.gaps100, 0, Number.MAX_SAFE_INTEGER) ? value.gaps100 : null
+        };
+        // Optional detail fields. Retain the original shape for earlier hosts.
+        if (value.reportAvailable !== undefined) result.reportAvailable = value.reportAvailable === true;
+        ['ageSec','workingSetMiB','casSharpness','repeatPct'].forEach(function(key) {
+            if (value[key] !== undefined) result[key] = key === 'repeatPct' && value[key] > 100 ? null : rate(value[key]);
+        });
+        ['newGaps100','width','height','outputWidth','outputHeight','requestedSamples','actualSamples','effectLevel'].forEach(function(key) {
+            var min = /width|height/i.test(key) ? 1 : 0;
+            if (value[key] !== undefined) result[key] = integer(value[key], min, Number.MAX_SAFE_INTEGER) ? value[key] : null;
+        });
+        ['casApplied','feedbackEnabled'].forEach(function(key) {
+            if (value[key] !== undefined) result[key] = typeof value[key] === 'boolean' ? value[key] : null;
+        });
+        if (value.quality !== undefined)
+            result.quality = ['LOW','MEDIUM','HIGH','BEST'].indexOf(value.quality) >= 0 ? value.quality : null;
+        return result;
+    }
     function hasPerformanceChanges(state, draft) {
-        return !!(state && draft && (state.current.preset !== draft.preset
-            || state.current.mode !== draft.mode
-            || state.current.maxRenderHeight !== draft.maxRenderHeight));
+        return !!(state && draft && JSON.stringify(normalizePerformanceConfig(state.current))
+            !== JSON.stringify(normalizePerformanceConfig(draft)));
     }
     function recommendedPerformanceConfig(draft) {
         var value = normalizePerformanceConfig(draft);
+        if (value && value.custom) return {preset:'balanced',mode:'auto',maxRenderHeight:value.maxRenderHeight};
         if (value) value.mode = 'auto';
         return value;
+    }
+    function selectPerformancePreset(draft, preset, prefs) {
+        if (preset !== 'custom') return normalizePerformanceConfig({
+            preset:preset,mode:draft.mode,maxRenderHeight:draft.maxRenderHeight
+        });
+        if (prefs.customPerformanceAvailable !== true) return null;
+        // Start from the preset's first stage. A manually set cap always wins.
+        var saved = prefs.performance && prefs.performance.current;
+        var seed = {performance:[720,'LOW',1,0.27],balanced:[1080,'MEDIUM',0,0.25],quality:[1440,'HIGH',0,0.10]}[draft.preset];
+        if (saved && saved.custom) return normalizePerformanceConfig({
+            preset:'custom',mode:'fixed',maxRenderHeight:draft.maxRenderHeight,custom:saved.custom
+        });
+        if (!seed) return null;
+        return normalizePerformanceConfig({preset:'custom',mode:'fixed',maxRenderHeight:draft.maxRenderHeight || seed[0],
+            custom:{quality:seed[1],effectLevel:seed[2],requestedSamples:0,casEnabled:prefs.casEnabled,
+                casStrength:seed[3],motionFeedbackEnabled:prefs.motionFeedbackEnabled}});
+    }
+    // A compact, versioned description of the requested fixed settings only.
+    // No device, save, or session state is accepted from the clipboard.
+    function performanceCode(draft) {
+        var value = normalizePerformanceConfig(draft);
+        if (!value || !value.custom) return '';
+        var c = value.custom;
+        return 'CF7Q1 ' + value.maxRenderHeight + 'p ' + c.quality + ' FX' + c.effectLevel
+            + ' AA' + c.requestedSamples + ' CAS' + Number(c.casEnabled) + '@' + c.casStrength
+            + ' MB' + Number(c.motionFeedbackEnabled);
+    }
+    function parsePerformanceCode(text) {
+        if (typeof text !== 'string' || text.length > 96) return null;
+        var m = /^CF7Q1 (\d{1,4})p (LOW|MEDIUM|HIGH) FX(\d) AA(\d) CAS([01])@(\d(?:\.\d+)?(?:e-\d+)?) MB([01])$/.exec(text.trim());
+        if (!m) return null;
+        return normalizePerformanceConfig({preset:'custom',mode:'fixed',maxRenderHeight:Number(m[1]),
+            custom:{quality:m[2],effectLevel:Number(m[3]),requestedSamples:Number(m[4]),casEnabled:m[5] === '1',
+                casStrength:Number(m[6]),motionFeedbackEnabled:m[7] === '1'}});
     }
 
     function normalizeFlashPreview(value) {
@@ -540,6 +626,7 @@
         hostPrefs.casEnabled = typeof hostPrefs.casEnabled === 'boolean' ? hostPrefs.casEnabled : true;
         hostPrefs.motionFeedbackEnabled = hostPrefs.motionFeedbackEnabled === true;
         hostPrefs.performance = normalizePerformanceState(response.hostPrefs.performance);
+        hostPrefs.graphics = normalizeGraphics(hostPrefs);
         hostPrefs.mouseAimAvailable = ['off','left','both'].indexOf(hostPrefs.mouseFireMode) >= 0
             && ['off','fire','aim'].indexOf(hostPrefs.mouseTurnMode) >= 0
             && typeof hostPrefs.mouseSwap === 'boolean';
@@ -626,8 +713,11 @@
         computeCameraPreviewTransform:computeCameraPreviewTransform,
         normalizePerformanceConfig:normalizePerformanceConfig,
         normalizePerformanceState:normalizePerformanceState,
+        validGpuPreference:validGpuPreference,
         hasPerformanceChanges:hasPerformanceChanges,
         recommendedPerformanceConfig:recommendedPerformanceConfig,
+        selectPerformancePreset:selectPerformancePreset,
+        performanceCode:performanceCode, parsePerformanceCode:parsePerformanceCode,
         PERFORMANCE_HEIGHTS:PERFORMANCE_HEIGHTS.slice(),
         selectCheatHelpMarkdown:selectCheatHelpMarkdown,
         gameDraft:gameDraft, applyPayload:applyPayload, hasGameChanges:hasGameChanges,

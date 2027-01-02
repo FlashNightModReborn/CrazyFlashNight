@@ -13,8 +13,8 @@
     "test": "node --test *.test.mjs"
   },
   "dependencies": {
-    "@swf2es/codegen": "0.1.75",
-    "@swf2es/player": "0.1.75"
+    "@swf2es/codegen": "0.1.78",
+    "@swf2es/player": "0.1.78"
   },
   "devDependencies": {
     "esbuild": "0.25.12"

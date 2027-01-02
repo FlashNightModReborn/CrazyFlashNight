@@ -8,12 +8,16 @@ namespace CF7Launcher.Guardian.WorldCompositor;
 internal sealed class CaptureRecoveryTransaction
 {
     internal const double TimeoutMs = 10000;
+    // Only a live GPU producer stalled after its first presentation may
+    // start with this budget. No layout invalidation can extend a pending wait.
+    internal const double StreamTimeoutMs = 20000;
+    internal double BudgetMs { get; private set; } = TimeoutMs;
     internal bool Demand { get; private set; }
     internal bool Faulted { get; private set; }
     internal long Revision { get; private set; }
     internal double StartedAtMs { get; private set; } = double.NaN;
     internal bool Waiting => !double.IsNaN(StartedAtMs);
-    internal double Deadline => Waiting ? StartedAtMs + TimeoutMs : double.PositiveInfinity;
+    internal double Deadline => Waiting ? StartedAtMs + BudgetMs : double.PositiveInfinity;
     internal double Elapsed(double now) => Waiting ? Math.Max(0, now - StartedAtMs) : 0;
 
     internal bool SetDemand(bool demand)
@@ -25,10 +29,11 @@ internal sealed class CaptureRecoveryTransaction
         return true;
     }
 
-    internal bool Begin(double now)
+    internal bool Begin(double now, bool stalledStream=false)
     {
         if (!Demand || Faulted || Waiting) return false;
         if (!double.IsFinite(now)) throw new ArgumentOutOfRangeException(nameof(now));
+        BudgetMs = stalledStream ? StreamTimeoutMs : TimeoutMs;
         StartedAtMs = now;
         ++Revision;
         return true;
@@ -38,7 +43,7 @@ internal sealed class CaptureRecoveryTransaction
     internal bool IsCurrent(long revision) => Demand && !Faulted && revision == Revision;
     internal bool Expired(double now) => Waiting && now >= Deadline;
 
-    // The deadline wins at exactly 10s, even if a success arrives in that tick.
+    // The deadline wins at the original deadline, even if a success arrives in that tick.
     // Only a caller that has verified the native receipt may complete the wait.
     internal bool TryComplete(long revision, double now)
     {

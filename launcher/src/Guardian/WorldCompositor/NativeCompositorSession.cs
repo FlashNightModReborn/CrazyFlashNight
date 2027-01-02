@@ -75,7 +75,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
 
         internal NativeCompositorSession(string modulePath, IntPtr source, uint pid, IntPtr output, uint vendor = 0, bool borderless = false,
             IntPtr sharedWorldVisual = default, bool interpolateMotion = false, bool textureOnly = false,
-            Microsoft.Win32.SafeHandles.SafeFileHandle hudSurface = null)
+            Microsoft.Win32.SafeHandles.SafeFileHandle hudSurface = null, string gpuSession = null)
         {
             try
             {
@@ -104,7 +104,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 _clientGeometry=TryExport<ClientGeometryDelegate>("ProbeSetClientGeometry");
                 _matrix=Export<MatrixDelegate>("ProbeSetMatrix"); _active=Export<ActiveDelegate>("ProbeSetActive");
                 _viewport=Export<ViewportDelegate>("ProbeSetViewport"); _viewportGeometry=TryExport<ViewportGeometryDelegate>("ProbeSetViewportGeometry"); _sharpness=Export<SharpnessDelegate>("ProbeSetSharpness");
-                _postprocess=Export<PostprocessDelegate>("ProbeSetPostprocessV2");
+                _postprocess=Export<PostprocessDelegate>("ProbeSetPostprocessV3");
                 _resetFeedback=Export<FeedbackResetDelegate>("ProbeResetFeedback");
                 _readPostprocess=Export<PostprocessReadDelegate>("ProbeGetPostprocessStats");
                 _readCasStage=Export<CasStageReadDelegate>("ProbeGetCasStageStats");
@@ -138,7 +138,14 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 _mapPose=TryExport<MapPoseDelegate>("ProbeSetMapPose");
                 _mapStats=TryExport<MapStatsDelegate>("ProbeReadMapStats");
                 _unitMask=NativeUnitMaskBinding.Resolve(TryExportAddress);
-                if (textureOnly) {
+                if (gpuSession != null) {
+                    if (textureOnly || interpolateMotion || hudSurface != null || sharedWorldVisual == IntPtr.Zero ||
+                        !Guid.TryParseExact(gpuSession, "N", out _)) throw new InvalidOperationException("Invalid GPU world route.");
+                    _session=CF7Launcher.Config.DevSwfBackend.GpuRoot
+                        ? Export<StartRootDelegate>("ProbeStartGpuRoot")(pid,output,sharedWorldVisual,gpuSession)
+                        : Export<StartGpuWorldDelegate>("ProbeStartGpuWorld")(
+                        source,pid,output,vendor,sharedWorldVisual,gpuSession);
+                } else if (textureOnly) {
                     if (sharedWorldVisual == IntPtr.Zero || interpolateMotion || hudSurface == null || hudSurface.IsInvalid)
                         throw new InvalidOperationException("DComp requires the shared HUD surface");
                     _readDirectFx=TryExport<DirectFxReadDelegate>("ProbeGetDirectFxStats");
@@ -288,6 +295,17 @@ namespace CF7Launcher.Guardian.WorldCompositor
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int DevShown(IntPtr s,out int width,out int height,out double stamp);
         private DevHeight _devHeight;
         private DevShown _devShown;
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl, CharSet = CharSet.Unicode)]
+        private delegate IntPtr StartRootDelegate(uint pid,IntPtr output,IntPtr visual,string id);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate int RootPtsDelegate(IntPtr session,out ulong mapping,out ulong pts);
+        private RootPtsDelegate _rootPts;
+        internal bool RootPresented(ulong mapping,ulong minimum)
+        {
+            if(_session==IntPtr.Zero || minimum==0 || mapping==0)return false;
+            return (_rootPts ??= Export<RootPtsDelegate>("ProbeGetRootPresentedPts"))(_session,out var shown,out var pts)==1
+                && shown==mapping && pts>=minimum;
+        }
         internal void SetDevRenderHeight(int height)
         {
             if(_session==IntPtr.Zero || (_devHeight ??= Export<DevHeight>("ProbeSetDevRenderHeight"))(_session,height)!=1)
@@ -502,8 +520,8 @@ namespace CF7Launcher.Guardian.WorldCompositor
         }
         internal void HoldViewport() { _holdViewport(_session); }
         internal void Sharpness(float value) { if (_sharpness(_session,value)!=1) throw new InvalidOperationException("Invalid sharpness"); }
-        internal void Postprocess(bool cas,float strength,bool feedback,int stage=0) {
-            if(_postprocess(_session,cas?1:0,strength,feedback?1:0,stage)!=1)
+        internal void Postprocess(bool cas,float strength,bool feedback,int stage=0,bool fixedStrength=false) {
+            if(_postprocess(_session,cas?1:0,strength,feedback?1:0,stage,fixedStrength?1:0)!=1)
                 throw new InvalidOperationException("Postprocess options rejected");
         }
         internal void ResetFeedback() {
@@ -531,7 +549,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
             public ulong HistoryUpdates,HistoryResets,HistoryBytes,Passes;
         }
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        private delegate int PostprocessDelegate(IntPtr session,int cas,float strength,int feedback,int stage);
+        private delegate int PostprocessDelegate(IntPtr session,int cas,float strength,int feedback,int stage,int fixedStrength);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate int CasStageReadDelegate(IntPtr session,ref CasStageStats stats);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -853,6 +871,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate void ActiveDelegate(IntPtr handle,int active);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate IntPtr StartDelegate(IntPtr source,uint pid,IntPtr output,uint vendor,int borderless);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate IntPtr StartVisualDelegate(IntPtr source,uint pid,IntPtr output,uint vendor,int borderless,IntPtr visual);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl, CharSet = CharSet.Unicode)] private delegate IntPtr StartGpuWorldDelegate(IntPtr source, uint pid, IntPtr output, uint vendor, IntPtr worldVisual, string session);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate IntPtr StartDevHudDelegate(IntPtr source, uint pid, IntPtr output, uint vendor, Microsoft.Win32.SafeHandles.SafeFileHandle hudSurface);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate void StopDelegate(IntPtr handle);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int ReadDelegate(IntPtr handle,ref Stats stats);

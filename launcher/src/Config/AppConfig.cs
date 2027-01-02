@@ -24,8 +24,10 @@ namespace CF7Launcher.Config
         /// </summary>
         public bool WebView2DeveloperMode { get; private set; }
         public bool NativeCursorOverlayEnabled { get; private set; }
-        /// <summary>"off" | "auto" | "on"。控制是否把 launcher 与 WebView2 标记为高性能 GPU。见 GpuPreferenceManager。</summary>
+        /// <summary>"off" | "auto" | "on" | "eco"。本机图形策略默认值。见 GpuPreferenceManager。</summary>
         public string GpuPreference { get; private set; }
+        internal string GpuDefault { get; private set; } = "off";
+        internal string GpuOverride { get; private set; }
         /// <summary>开发用：Ctrl+G 切换 WebView2 opaque + Flash 隐藏的合成成本探针。玩家版必须 false。</summary>
         public bool DevGpuProbeHotkey { get; private set; }
         /// <summary>
@@ -215,9 +217,13 @@ namespace CF7Launcher.Config
             if (!string.IsNullOrEmpty(nativeCursorOverlay))
                 NativeCursorOverlayEnabled = ParseBoolLike(nativeCursorOverlay, NativeCursorOverlayEnabled);
 
+            GpuDefault = GpuPreference;
             string gpuPref = Environment.GetEnvironmentVariable("CF7_GPU_PREFERENCE");
             if (!string.IsNullOrEmpty(gpuPref))
-                GpuPreference = NormalizeGpuPreference(gpuPref, GpuPreference);
+            {
+                GpuOverride = NormalizeGpuPreference(gpuPref, null);
+                GpuPreference = GpuOverride ?? GpuPreference;
+            }
 
             string gpuProbe = Environment.GetEnvironmentVariable("CF7_DEV_GPU_PROBE");
             if (!string.IsNullOrEmpty(gpuProbe))
@@ -275,7 +281,7 @@ namespace CF7Launcher.Config
         {
             if (string.IsNullOrEmpty(val)) return fallback;
             string n = val.Trim().ToLowerInvariant();
-            if (n == "off" || n == "auto" || n == "on") return n;
+            if (GraphicsLaunch.Valid(n)) return n;
             // 容忍 bool-like 输入：true→on / false→off
             if (n == "1" || n == "yes" || n == "true") return "on";
             if (n == "0" || n == "no" || n == "false") return "off";

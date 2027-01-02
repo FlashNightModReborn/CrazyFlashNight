@@ -17,12 +17,19 @@ namespace CF7Launcher.Tests.Guardian
             public List<string> Posts = new List<string>();
             public int Exit;
             public int Sends;
+            public List<JObject> Cancels = new List<JObject>();
             public JObject Last;
             public bool Current=true;
             public bool Send(string wire)
             {
+                var message = JObject.Parse(wire.TrimEnd('\0'));
+                if ((string)message["phase"] == "cancel")
+                {
+                    Cancels.Add(message);
+                    return true; // No response. Last still identifies the in-flight write/check.
+                }
                 Sends++;
-                Last=JObject.Parse(wire.TrimEnd('\0'));
+                Last=message;
                 return true;
             }
             public JObject Reply(bool covered=true) => new JObject {
@@ -67,6 +74,209 @@ namespace CF7Launcher.Tests.Guardian
                 c.Current && generation==0 && operation==(string)c.Last["operationId"]
                 && commit=="commit" && saveId=="role" && rev==9;
             return w;
+        }
+
+        private static void AssertCancel(Capture capture, JObject request)
+        {
+            string op = (string)request["operationId"];
+            Assert.Matches("^[0-9a-f]{32}$", op);
+            Assert.True(JToken.DeepEquals(new JObject {
+                ["task"]="cmd", ["action"]="safeExit", ["phase"]="cancel", ["operationId"]=op
+            }, Assert.Single(capture.Cancels)));
+        }
+
+        [Theory]
+        [InlineData(null, "存盘成功")]
+        [InlineData("false", "存盘成功")]
+        [InlineData("\"true\"", "存盘成功")]
+        [InlineData("true", "已存·已暂停")]
+        public void PauseHintNeedsAnExplicitAcknowledgementAndDoesNotChangeTheExitProof(string ack, string text)
+        {
+            var panel = MakeWidget(out var router, out var capture);
+            router.Dispatch("SAFEEXIT");
+            Assert.True(JToken.DeepEquals(new JValue(true), capture.Last["pauseForExit"]));
+            var saved = capture.Reply();
+            if (ack != null) saved["pausedForExit"] = JToken.Parse(ack);
+            router.AcceptSafeExitResponse(saved, 0);
+            Assert.Equal(text, panel.ReceiptText);
+            var decision = router.CurrentSafeExit;
+            router.Dispatch("EXIT_CONFIRM");
+            Assert.Equal("check", (string)capture.Last["phase"]);
+            Assert.True(JToken.DeepEquals(new JValue(true), capture.Last["pauseForExit"]));
+            router.CancelSafeExit(decision, "stale_decision");
+            router.AcceptSafeExitResponse(saved, 0);
+            Assert.True(panel.IsSavingState);
+            router.AcceptSafeExitResponse(capture.Reply(), 0);
+            router.CancelSafeExit(decision, "stale_decision");
+            panel.HandleUiData(new UiDataPacket("s:0"));
+            Assert.Equal(1, capture.Exit);
+            Assert.Empty(capture.Cancels);
+        }
+
+        [Theory]
+        [InlineData("user")]
+        [InlineData("idle")]
+        [InlineData("slot")]
+        [InlineData("disconnect")]
+        [InlineData("not_ready")]
+        [InlineData("replaced")]
+        public void RetiringADecisionCancelsExactlyItsOperationAndNeverChecks(string reason)
+        {
+            var panel = MakeWidget(out var router, out var capture);
+            router.Dispatch("SAFEEXIT");
+            var saved = capture.Reply();
+            router.AcceptSafeExitResponse(saved, 0);
+            var decision = router.CurrentSafeExit;
+            switch (reason)
+            {
+                case "user":
+                    panel.InternalDownIndex = 0;
+                    panel.TryFireButtonClick(0);
+                    break;
+                case "idle": panel.Tick(5000); break;
+                case "slot": panel.ApplySlotOwner(RightContextSlotOwner.StageDecision); break;
+                case "disconnect": router.SafeExitConnectionForTests = _ => false; panel.Tick(1); break;
+                case "not_ready": panel.HandleUiData(new UiDataPacket("s:0|s:1|sv:2")); break;
+                case "replaced": router.Dispatch("SAFEEXIT"); break;
+            }
+            router.CancelSafeExit(decision, "stale");
+            router.AcceptSafeExitResponse(saved, 0);
+            router.Dispatch("EXIT_CONFIRM");
+            AssertCancel(capture, saved);
+            Assert.Equal(0, capture.Exit);
+            if (reason == "replaced")
+            {
+                Assert.Equal(2, capture.Sends);
+                Assert.NotEqual((string)saved["operationId"], (string)capture.Last["operationId"]);
+                Assert.True(panel.IsSavingState);
+            }
+            else
+            {
+                Assert.Equal(1, capture.Sends);
+                Assert.False(panel.IsArmed);
+                Assert.Null(router.CurrentSafeExit);
+            }
+        }
+
+        [Theory]
+        [InlineData(0, 25000)]
+        [InlineData(14000, 29000)]
+        public void HoverNeverExtendsTheGameLeaseEvenWithoutAnimationTicks(int receiptAt, int deadline)
+        {
+            var panel = MakeWidget(out var router, out var capture);
+            long now = 0;
+            router.SafeExitNowMsForTests = () => now;
+            router.Dispatch("SAFEEXIT");
+            var saved = capture.Reply();
+            now = receiptAt;
+            router.AcceptSafeExitResponse(saved, 0);
+            panel.SetHoverForTest(1);
+            now = deadline - 1;
+            panel.Tick(1);
+            Assert.True(panel.IsDoneState);
+            now++;
+            panel.InternalDownIndex = 1;
+            panel.TryFireButtonClick(1);
+            router.Dispatch("EXIT_CONFIRM");
+            Assert.False(panel.Visible);
+            AssertCancel(capture, saved);
+            Assert.Equal(1, capture.Sends);
+            Assert.Equal(0, capture.Exit);
+        }
+
+        [Fact]
+        public void HoverKeepsOnlyTheUnusedPartOfTheFiveSecondsWhenAnimationWasSuspended()
+        {
+            var panel = MakeWidget(out var router, out var capture);
+            long now = 0;
+            router.SafeExitNowMsForTests = () => now;
+            router.Dispatch("SAFEEXIT");
+            router.AcceptSafeExitResponse(capture.Reply(), 0);
+            now = 4000;
+            panel.SetHoverForTest(1);
+            now = 13000;
+            panel.SetHoverForTest(-1);
+            Assert.Equal(1000, panel.DoneAutoDismissRemainingMsForTest);
+            now += 1000;
+            router.Dispatch("EXIT_CONFIRM");
+            AssertCancel(capture, capture.Last);
+            Assert.False(panel.IsArmed);
+            Assert.Equal(1, capture.Sends);
+            Assert.Equal(0, capture.Exit);
+        }
+
+        [Fact]
+        public void ReentrantExplicitSaveDuringCancelDoesNotInheritThePreviousFailure()
+        {
+            var panel = MakeWidget(out var router, out var capture);
+            router.Dispatch("SAFEEXIT");
+            var previous = capture.Reply(false);
+            router.SetGameCommandSenderForTests(wire =>
+            {
+                capture.Send(wire);
+                if (capture.Sends == 1 && capture.Cancels.Count == 1) router.Dispatch("SAFEEXIT");
+                return true;
+            });
+            router.AcceptSafeExitResponse(previous, 0);
+            AssertCancel(capture, previous);
+            Assert.True(panel.IsSavingState);
+            Assert.Equal(2, capture.Sends);
+            router.AcceptSafeExitResponse(capture.Reply(), 0);
+            Assert.True(panel.IsDoneState);
+        }
+
+        [Theory]
+        [InlineData("save", "missing")]
+        [InlineData("save", "reentrant")]
+        [InlineData("save", "throw")]
+        [InlineData("save", "not_ready")]
+        [InlineData("save", "late")]
+        [InlineData("check", "missing")]
+        [InlineData("check", "throw")]
+        [InlineData("check", "not_ready")]
+        [InlineData("check", "late")]
+        [InlineData("check", "disconnect")]
+        [InlineData("check", "send")]
+        [InlineData("check", "verify")]
+        public void UnavailableReceiptRevokesThePhaseEvenIfAValidResponseArrivesLater(string phase, string fault)
+        {
+            var panel = MakeWidget(out var router, out var capture);
+            long now = 0;
+            router.SafeExitNowMsForTests = () => now;
+            router.Dispatch("SAFEEXIT");
+            if (phase == "check")
+            {
+                router.AcceptSafeExitResponse(capture.Reply(), 0);
+                if (fault == "send")
+                    router.SetGameCommandSenderForTests(wire => { capture.Send(wire); return false; });
+                router.Dispatch("EXIT_CONFIRM");
+            }
+            var saved = capture.Reply();
+            switch (fault)
+            {
+                case "missing": router.PresentSafeExit = _ => false; break;
+                case "reentrant":
+                    router.PresentSafeExit = final =>
+                    {
+                        panel.AcceptReceipt(final);
+                        router.Dispatch("EXIT_CONFIRM");
+                        return false;
+                    };
+                    break;
+                case "throw": router.PresentSafeExit = _ => throw new InvalidOperationException(); break;
+                case "verify": router.IsCurrentExitCommit = (_, _, _, _, _) => throw new InvalidOperationException(); break;
+                case "not_ready": panel.HandleUiData(new UiDataPacket("s:0|s:1")); break;
+                case "late": now += LauncherCommandRouter.SafeExitTimeoutMs; break;
+                case "disconnect": router.SafeExitConnectionForTests = _ => false; break;
+            }
+            router.AcceptSafeExitResponse(saved, 0);
+            router.AcceptSafeExitResponse(saved, 0);
+            router.Dispatch("EXIT_CONFIRM");
+            AssertCancel(capture, saved);
+            Assert.Null(router.CurrentSafeExit);
+            Assert.False(panel.TryAuthorizeExitConfirm());
+            Assert.Equal(phase == "check" ? 2 : 1, capture.Sends);
+            Assert.Equal(0, capture.Exit);
         }
 
         [Fact]
@@ -265,6 +475,29 @@ namespace CF7Launcher.Tests.Guardian
             Assert.Equal(0, cap.Exit);
         }
 
+        [Fact]
+        public void RejectedCheckKeepsThePriorSaveDistinctAndNeverReplaysTheWrite()
+        {
+            var widget = MakeWidget(out var router, out var cap);
+            router.Dispatch("SAFEEXIT");
+            Assert.Equal("存盘中…", widget.ReceiptText);
+            router.AcceptSafeExitResponse(cap.Reply(), 0);
+            Assert.Equal("存盘成功", widget.ReceiptText);
+            router.Dispatch("EXIT_CONFIRM");
+            Assert.Equal("退出复核中…", widget.ReceiptText);
+            router.AcceptSafeExitResponse(cap.Reply(false), 0);
+            Assert.Equal("已存·未退出", widget.ReceiptText);
+            Assert.Equal(2, cap.Sends);
+            Assert.Equal(0, cap.Exit);
+            Assert.False(widget.TryAuthorizeExitConfirm());
+            string prior = (string)cap.Last["operationId"];
+            router.Dispatch("SAFEEXIT");
+            Assert.NotEqual(prior, (string)cap.Last["operationId"]);
+            router.AcceptSafeExitResponse(cap.Reply(false), 0);
+            Assert.Equal("存盘未确认", widget.ReceiptText);
+            Assert.Equal(0, cap.Exit);
+        }
+
         [Theory]
         [InlineData("rev")]
         [InlineData("commitId")]
@@ -308,6 +541,7 @@ namespace CF7Launcher.Tests.Guardian
             Assert.True(widget.IsSavingState);
             widget.Tick(1);
             Assert.True(widget.IsFailedState);
+            AssertCancel(cap, cap.Last);
             router.AcceptSafeExitResponse(cap.Reply(), 0);
             Assert.False(widget.IsDoneState);
             Assert.Equal(0, cap.Exit);
@@ -381,13 +615,6 @@ namespace CF7Launcher.Tests.Guardian
             SafeExitPanelWidget w = MakeWidget(out router, out cap);
             long now = 0;
             router.SafeExitNowMsForTests = () => now;
-            int sends = 0;
-            router.SetGameCommandSenderForTests(
-                delegate
-                {
-                    sends++;
-                    return true;
-                });
             router.Dispatch("SAFEEXIT");
             w.OnUiDataChanged(Snapshot("sv:1"), new HashSet<string> { "sv" });
             now += LauncherCommandRouter.SafeExitTimeoutMs;
@@ -418,7 +645,8 @@ namespace CF7Launcher.Tests.Guardian
             w.FailAttempt();
 
             Assert.True(w.IsFailedState);
-            Assert.Equal(3, sends);
+            Assert.Equal(3, cap.Sends);
+            Assert.Equal(3, cap.Cancels.Count);
             Assert.Equal(0, cap.Exit);
             Assert.Empty(cap.Posts);
         }
@@ -429,17 +657,17 @@ namespace CF7Launcher.Tests.Guardian
             LauncherCommandRouter router; Capture cap;
             SafeExitPanelWidget w =
                 MakeWidget(out router, out cap);
-            int sends = 0;
             router.SetGameCommandSenderForTests(
-                delegate
+                wire =>
                 {
-                    sends++;
+                    cap.Send(wire);
                     return false;
                 });
 
             router.Dispatch("SAFEEXIT");
 
-            Assert.Equal(1, sends);
+            Assert.Equal(1, cap.Sends);
+            AssertCancel(cap, cap.Last);
             Assert.True(w.Visible);
             Assert.True(w.IsArmed);
             Assert.True(w.IsFailedState);
@@ -454,18 +682,18 @@ namespace CF7Launcher.Tests.Guardian
             LauncherCommandRouter router; Capture cap;
             SafeExitPanelWidget w =
                 MakeWidget(out router, out cap);
-            int sends = 0;
             router.SetGameCommandSenderForTests(
-                delegate
+                wire =>
                 {
-                    sends++;
+                    cap.Send(wire);
                     throw new System.InvalidOperationException(
                         "safe exit transport down");
                 });
 
             router.Dispatch("SAFEEXIT");
 
-            Assert.Equal(1, sends);
+            Assert.Equal(1, cap.Sends);
+            AssertCancel(cap, cap.Last);
             Assert.True(w.Visible);
             Assert.True(w.IsArmed);
             Assert.True(w.IsFailedState);

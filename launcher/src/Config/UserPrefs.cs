@@ -59,6 +59,9 @@ namespace CF7Launcher.Config
         public bool ReducedPresentation { get; set; }
         public bool CasEnabled { get; set; } = true;
         public bool MotionFeedbackEnabled { get; set; }
+        // Missing means inherit config.toml. Explicit off must override even an older auto/on setting.
+        public string GpuPreference { get; set; }
+        public bool DisplayMonitorEnabled { get; set; }
         /// <summary>游戏内设置页/插话配置窗的「启动游戏时自动启动终端」；默认不自动拉起。</summary>
         public bool RagTerminalAutoStart { get; set; }
         public PerformancePolicy Performance { get; set; } = PerformancePolicy.Default;
@@ -184,6 +187,10 @@ namespace CF7Launcher.Config
                     CasEnabled = obj.Value<bool>("casEnabled");
                 if (obj["motionFeedbackEnabled"]?.Type == JTokenType.Boolean)
                     MotionFeedbackEnabled = obj.Value<bool>("motionFeedbackEnabled");
+                if (obj["gpuPreference"]?.Type == JTokenType.String &&
+                    GraphicsLaunch.Valid(obj.Value<string>("gpuPreference")))
+                    GpuPreference = obj.Value<string>("gpuPreference");
+                DisplayMonitorEnabled = obj["displayMonitor"]?.Type == JTokenType.Boolean && obj.Value<bool>("displayMonitor");
                 if (obj["ragTerminalAutoStart"]?.Type == JTokenType.Boolean)
                     RagTerminalAutoStart = obj.Value<bool>("ragTerminalAutoStart");
                 if (readPath == _legacyPath && _path != _legacyPath)
@@ -247,6 +254,8 @@ namespace CF7Launcher.Config
                 obj["reducedPresentation"] = ReducedPresentation;
                 obj["casEnabled"] = CasEnabled;
                 obj["motionFeedbackEnabled"] = MotionFeedbackEnabled;
+                if (GraphicsLaunch.Valid(GpuPreference)) obj["gpuPreference"] = GpuPreference;
+                obj["displayMonitor"] = DisplayMonitorEnabled;
                 obj["ragTerminalAutoStart"] = RagTerminalAutoStart;
                 obj["performance"] = Performance.ToJson();
                 obj["previousPerformance"] = PreviousPerformance?.ToJson();

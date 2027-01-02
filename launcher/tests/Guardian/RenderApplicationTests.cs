@@ -46,6 +46,32 @@ namespace CF7Launcher.Tests.Guardian
             Assert.Equal(0,f.Buffer.Performance.Height);
             f.Complete(); Assert.Equal(1080,f.Buffer.Performance.Height); Assert.Equal("ready",f.Buffer.Performance.Status);
         }
+        [Theory]
+        [InlineData("LOW",0,"P1|0|LOW|")]
+        [InlineData("MEDIUM",1,"P0|50|MEDIUM|")]
+        [InlineData("HIGH",2,"P0|100|HIGH|")]
+        public void CustomUsesTheAs2QualityWireAndResendsForSamplingOnly(string quality,int effects,string prefix)
+        {
+            var f=new Fixture();
+            var custom=new CustomRenderSettings(quality,effects,1,true,.37f,false);
+            var policy=new PerformancePolicy("custom","fixed",900,custom);
+            f.Engine.ConfigurePerformancePolicy(policy);
+            f.Sample();
+            Assert.Equal(prefix+"1|1",Assert.Single(f.Wire));
+            f.Sample(1,quality);
+            Assert.Equal(1,Assert.Single(f.Applications).Selection.RequestedSamples);
+            f.Engine.ConfigurePerformancePolicy(policy with { Custom=custom with { RequestedSamples=4 } });
+            f.Complete();
+            Assert.Equal(0,f.Buffer.Performance.Height);
+            f.Sample(1,quality);
+            Assert.Equal(prefix+"2|1",f.Wire[1]);
+            f.Sample(2,quality);
+            Assert.Equal(4,f.Applications[1].Selection.RequestedSamples);
+            f.Complete(1);
+            Assert.Equal(900,f.Buffer.Performance.Height);
+            Assert.Equal(quality,f.Buffer.Performance.Quality);
+            Assert.Equal(effects,f.Buffer.Performance.EffectLevel);
+        }
         [Fact] public void ChangingPolicyDiscardsOldQueuedCompletionAndRequiresExactQuality()
         {
             var f=new Fixture(); f.Sample(); f.Sample(1);

@@ -76,7 +76,7 @@ internal sealed partial class HoverHost
         mEpoch++;mTicket++;mBeginSeq=0;
         // mHeld/mKnown survive cancellation, even when the owner is hidden.
         Wire("CANCEL");Log("M_CANCEL "+JsonSerializer.Serialize(new{cause,mHeld,mKnown,mEpoch,mTicket}));
-        surface?.CancelPointer("cooperative_fixture_"+cause);
+        surface?.Input.CancelPointer("cooperative_fixture_"+cause);
     }
     private async Task OpenCooperative()
     {

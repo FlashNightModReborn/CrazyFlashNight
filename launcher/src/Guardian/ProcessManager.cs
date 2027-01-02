@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO.MemoryMappedFiles;
 using System.Runtime.InteropServices;
 using System.Threading;
 
@@ -28,6 +29,83 @@ namespace CF7Launcher.Guardian
 
         private Process _flashProcess;
         private string _devStopId;
+        private static readonly object RendererLock = new();
+        private static MemoryMappedFile _rendererPage;
+        private static string _rendererSession;
+
+        // Both swf2es routes share the child-specific random stop ID, never
+        // the stop event itself. Keep the read side alive only for this launch.
+        private static void OpenRendererPage(string id)
+        {
+            lock (RendererLock)
+            {
+                _rendererPage?.Dispose();
+                _rendererPage = null;
+                _rendererSession = id;
+                try { _rendererPage = MemoryMappedFile.CreateNew(@"Local\CF7DevRenderer_" + id, 4096); }
+                catch (Exception) { /* Optional diagnostic. */ }
+            }
+        }
+
+        private static void CloseRendererPage(string id)
+        {
+            lock (RendererLock)
+            {
+                if (id == null || id != _rendererSession) return;
+                _rendererPage?.Dispose();
+                _rendererPage = null;
+                _rendererSession = null;
+            }
+        }
+
+        internal static void ReadRasterReceipt(Newtonsoft.Json.Linq.JObject result)
+        {
+            lock (RendererLock)
+            {
+                if (_rendererPage == null) return;
+                try
+                {
+                    using var page = _rendererPage.CreateViewAccessor(512, 24, MemoryMappedFileAccess.Read);
+                    int seq = page.ReadInt32(0);
+                    if (seq == 0 || (seq & 1) != 0) return;
+                    Thread.MemoryBarrier();
+                    int w = page.ReadInt32(4), h = page.ReadInt32(8), q = page.ReadInt32(12);
+                    int request = page.ReadInt32(16), actual = page.ReadInt32(20);
+                    Thread.MemoryBarrier();
+                    if (page.ReadInt32(0) != seq || w is < 1 or > 16384 || h is < 1 or > 16384 ||
+                        q is < 1 or > 4 || request is not (1 or 2 or 4) || actual is < 0 or > 64) return;
+                    result["width"] = w;
+                    result["height"] = h;
+                    result["quality"] = q switch { 1 => "LOW", 2 => "MEDIUM", 3 => "HIGH", _ => "BEST" };
+                    result["requestedSamples"] = request;
+                    result["actualSamples"] = actual == 0 ? null : new Newtonsoft.Json.Linq.JValue(actual);
+                }
+                catch (Exception) { /* Leave unknown fields absent. */ }
+            }
+        }
+
+        internal static string ReadPlayerRenderer()
+        {
+            lock (RendererLock)
+            {
+                if (_rendererPage == null) return null;
+                try
+                {
+                    using var page = _rendererPage.CreateViewAccessor(0, 260, MemoryMappedFileAccess.Read);
+                    int size = page.ReadInt32(0);
+                    if (size is < 1 or > 256) return null;
+                    Thread.MemoryBarrier();
+                    var bytes = new byte[size];
+                    if (page.ReadArray(4, bytes, 0, size) != size) return null;
+                    foreach (byte b in bytes) if (b is < 32 or > 126) return null;
+                    Thread.MemoryBarrier();
+                    if (page.ReadInt32(0) != size) return null;
+                    var name = System.Text.Encoding.ASCII.GetString(bytes).Trim();
+                    return name.Length == 0 ? null : name;
+                }
+                catch (Exception) { return null; }
+            }
+        }
         internal bool ExitConfirmed { get; private set; }
         private Process _ownedFpStop;
         private Process _closeRequested;
@@ -108,6 +186,7 @@ namespace CF7Launcher.Guardian
                 if (CF7Launcher.Config.DevSwfBackend.Enabled &&
                     string.Equals(psi.FileName, CF7Launcher.Config.DevSwfBackend.Projector, StringComparison.OrdinalIgnoreCase))
                     psi.Environment["CF7_DEV_STOP_ID"] = devStopId = Guid.NewGuid().ToString("N");
+                string textureId = devStopId == null ? null : CF7Launcher.Config.DevSwfBackend.PreparedTexture(psi);
                 string flashTemp = psi.Environment["TEMP"];
                 LogManager.Log("[FlashStorage] child TEMP/TMP=" + flashTemp + " environment="
                     + CF7Launcher.Config.FlashStorageEnvironment.Snapshot().ToString(Newtonsoft.Json.Formatting.None));
@@ -138,13 +217,16 @@ namespace CF7Launcher.Guardian
                     }
                     _deliveredSave = _closeRequested = null;
                     _ownedFpStop = null;
-                    _flashProcess = OwnedChildProcessJob.Start(psi, showWithoutActivating);
+                    if (devStopId != null) OpenRendererPage(devStopId);
+                    try { _flashProcess = OwnedChildProcessJob.Start(psi, showWithoutActivating); }
+                    catch { CloseRendererPage(devStopId); throw; }
                     _devStopId = devStopId;
-                    if (_flashProcess == null)
-                        return false;
+                    if (_flashProcess == null) { CloseRendererPage(devStopId); return false; }
 
                     _flashProcess.EnableRaisingEvents = true;
                     _flashProcess.Exited += OnProcessExited;
+                    if (textureId != null && !_flashProcess.HasExited)
+                        CF7Launcher.Config.DevSwfBackend.PublishTexture(_flashProcess, textureId);
                 }
 
                 LogManager.Log("[Guardian] Flash Player started, PID=" + _flashProcess.Id
@@ -175,6 +257,8 @@ namespace CF7Launcher.Guardian
                         + (exited != null ? exited.Id.ToString() : "null") + ")");
                     return;
                 }
+                CloseRendererPage(_devStopId);
+                CF7Launcher.Config.DevSwfBackend.RetireTexture(exited);
                 try { exitCode = _flashProcess.ExitCode; } catch { }
                 try { uptime = DateTime.Now - _flashProcess.StartTime; } catch { }
             }
@@ -431,8 +515,10 @@ namespace CF7Launcher.Guardian
                         ForcedFpStop = all.Forced;
                     }
                     catch { ExitConfirmed = false; }
+                    CF7Launcher.Config.DevSwfBackend.RetireTexture(_flashProcess);
                     _flashProcess.Dispose();
                     _flashProcess = null;
+                    CloseRendererPage(_devStopId);
                     _devStopId = null;
                 }
             }

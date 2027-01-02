@@ -73,7 +73,7 @@ public sealed class PlayerHudSharedPresentationTests
                 using var surface=new WorldCompositionSurface(()=>owner.Handle,new Flash()) {Owner=owner};
                 surface.Bounds=owner.RectangleToScreen(owner.ClientRectangle);surface.Show();
                 using var world=new WorldCompositorController(owner,owner,()=>owner.Handle,()=>true,_=>{},root,()=>false,_=>{});
-                Set(world,"_surface",surface);Set(world,"_active",true);
+                Set(world,"_surface",surface.Input);Set(world,"_active",true);
                 var scenes=new[]{new Raster(),new Raster(),new Raster(),new Raster(),new Raster()};
                 string[] names={"_damageRasterScene","_resourceRasterScene","_bottomRasterScene","_buffRasterScene","_mainHudRasterScene"};
                 for(int i=0;i<names.Length;i++)Set(world,names[i],scenes[i]);

@@ -86,8 +86,10 @@ internal sealed partial class WorldCompositorController
         Environment.GetEnvironmentVariable("CF7_PLAYER_HUD_PROFILE") == "1"
         || Environment.GetEnvironmentVariable("CF7_PROFILE_DEEP") == "1";
 
-    private string ResolveCompositorRoute() =>
-        DevSwfBackend.DirectVisual ? "visual_only" : "wgc";
+    internal static string ConfiguredCompositorRoute =>
+        DevSwfBackend.GpuWorld ? "gpu_world" : DevSwfBackend.DirectVisual ? "visual_only" : "wgc";
+
+    private string ResolveCompositorRoute() => ConfiguredCompositorRoute;
 
     private bool ShouldEnableNativeCombatFx(out string suppressReason)
     {
@@ -160,8 +162,12 @@ internal sealed partial class WorldCompositorController
 
             double nowMs = NowMs();
             long scene = _frame?.Scene ?? 0L;
-            int outputWidth = _surface != null && !_surface.IsDisposed ? _surface.ClientSize.Width : 0;
-            int outputHeight = _surface != null && !_surface.IsDisposed ? _surface.ClientSize.Height : 0;
+            // In root mode the logical input adapter need not own a window. Never
+            // create a handle as a side effect of sampling an output rectangle.
+            Form output = _surface?.Output;
+            bool hasOutput = output != null && !output.IsDisposed && output.IsHandleCreated;
+            int outputWidth = hasOutput ? output.ClientSize.Width : 0;
+            int outputHeight = hasOutput ? output.ClientSize.Height : 0;
             var planes = CaptureHudPlanes(native);
             long epoch = _hudRasterEpoch;
             ulong rasterUploads = DamagePresentation.Uploads;
@@ -171,10 +177,14 @@ internal sealed partial class WorldCompositorController
             bool eligibleForTrigger = _active && !_viewportHeld && !_faulted && ready && !_recoveryCover
                 && !_disposed && !_owner.IsDisposed && _owner.Visible
                 && _owner.WindowState != FormWindowState.Minimized
-                && (_surface?.Visible == true);
+                && hasOutput && _surface.IsPresented;
             bool includeSourceCounters = DevSwfBackend.Enabled
                 || (DevSwfBackend.CanChoose && Environment.GetEnvironmentVariable("CF7_DEV_WAVE_TRACE") == "1");
 
+            // ReadWorldGap consumes the native longest-gap window. Reuse that
+            // same sample even when profiling and focus tracing are disabled.
+            NativeCompositorSession.WorldGapStats? observedGap = null;
+            NativeCompositorSession.PostprocessStats? observedPost = null;
             ProcessCompositorDiagnosticsSample(
                 stats,
                 ready,
@@ -197,11 +207,11 @@ internal sealed partial class WorldCompositorController
                 includeSourceCounters,
                 ref _lastDiagPresentedCount,
                 () => native.ReadTiming(),
-                () => native.ReadWorldGap(),
+                () => observedGap = native.ReadWorldGap(),
                 () => native.ReadPresentationDiag(),
                 () => native.ReadDevPacingLog(),
                 () => native.ReadSource(),
-                () => native.ReadPostprocess(),
+                () => (observedPost = native.ReadPostprocess()).Value,
                 () => native.ReadCasStage(),
                 (eventName, tier, qpcTicks, tid, payloadBuilder, highPriority) =>
                     LogManager.EnqueuePerfEvent(eventName, tier, qpcTicks, tid,
@@ -215,6 +225,9 @@ internal sealed partial class WorldCompositorController
                 (name, data) => FocusTrace.Record(name, data),
                 LogManager.Log,
                 ReportDiagException);
+            DisplayMonitor.Observe(nowMs, stats.Adapter, eligibleForTrigger ? observedGap : null,
+                observedPost, outputWidth, outputHeight);
+            if(DevSwfBackend.GpuRoot)native.EmitRootPacing(scene);
         }
         catch (Exception error)
         {
@@ -290,9 +303,28 @@ internal sealed partial class WorldCompositorController
             catch (Exception ex) { onError?.Invoke("read_presentation_diag", ex); }
         }
 
-        string route = gap.HasValue
-            ? (gap.Value.Route == 1u ? "visual_only" : "wgc")
-            : (string.IsNullOrEmpty(defaultRoute) ? "wgc" : defaultRoute);
+        // Preserve the native route even on a configuration mismatch. A missing
+        // export must never manufacture zero WGC attempts or a successful GPU arm.
+        string route = gap?.Route switch
+        {
+            0u => "wgc",
+            1u => "visual_only",
+            2u => "gpu_world",
+            null => string.IsNullOrEmpty(defaultRoute) ? "wgc" : defaultRoute,
+            _ => "unknown"
+        };
+        NativeCompositorSession.SourceCounters? source = null;
+        if (includeSourceCounters)
+        {
+            try { source = readSourceCounters?.Invoke(); }
+            catch (Exception ex) { onError?.Invoke("source_counters", ex); }
+        }
+        NativeCompositorSession.PostprocessStats? postprocess = null;
+        NativeCompositorSession.CasStageStats? casStage = null;
+        try { postprocess = readPostprocess?.Invoke(); }
+        catch (Exception ex) { onError?.Invoke("read_postprocess", ex); }
+        try { casStage = readCasStage?.Invoke(); }
+        catch (Exception ex) { onError?.Invoke("read_cas_stage", ex); }
 
         bool presentedSerialChanged = stats.Presented != lastDiagPresentedCount;
         lastDiagPresentedCount = stats.Presented;
@@ -333,7 +365,11 @@ internal sealed partial class WorldCompositorController
                     rasterUploads,
                     rasterUploadedBytes,
                     hudCostEffective,
-                    capturedPresDiag),
+                    capturedPresDiag,
+                    captureGeneration,
+                    source,
+                    postprocess,
+                    casStage),
                 false);
         }
         catch (Exception ex)
@@ -370,6 +406,11 @@ internal sealed partial class WorldCompositorController
                     ready,
                     advancing,
                     compositorRoute = route,
+                    gapRoute = capturedGap?.Route,
+                    sourceMode = source?.Mode,
+                    wgcSessionAttempts = source?.WgcSessionAttempts,
+                    wgcConsumed = source?.WgcConsumed,
+                    gpuConsumed = source?.GpuConsumed,
                     sourceFrameAgeMs,
                     presented = sample.Presented,
                     count = sample.Count,
@@ -410,7 +451,7 @@ internal sealed partial class WorldCompositorController
         {
             try
             {
-                if (readSourceCounters?.Invoke() is { } sourceCounts)
+                if (source is { } sourceCounts)
                 {
                     string inputMode = sourceCounts.Mode switch
                     {
@@ -419,8 +460,9 @@ internal sealed partial class WorldCompositorController
                         3 => "texture_only",
                         4 => "wgc_probe",
                         5 => "visual_submit",
-                        6 => "texture_bare",
-                        _ => "wgc"
+                        6 => "gpu_world",
+                        0 => "wgc",
+                        _ => "unknown"
                     };
                     string reason = sourceCounts.Reason switch
                     {
@@ -453,31 +495,6 @@ internal sealed partial class WorldCompositorController
 
         try
         {
-            NativeCompositorSession.PostprocessStats postprocess = default;
-            NativeCompositorSession.CasStageStats casStage = default;
-            bool hasPostprocess = false;
-            try
-            {
-                if (readPostprocess != null)
-                {
-                    postprocess = readPostprocess();
-                    hasPostprocess = true;
-                }
-            }
-            catch (Exception ex)
-            {
-                onError?.Invoke("read_postprocess", ex);
-            }
-            try
-            {
-                if (readCasStage != null)
-                    casStage = readCasStage();
-            }
-            catch (Exception ex)
-            {
-                onError?.Invoke("read_cas_stage", ex);
-            }
-
             string longestGapText = longestNoNewWorldMs.HasValue
                 ? longestNoNewWorldMs.Value.ToString("F1", CultureInfo.InvariantCulture)
                 : "na";
@@ -503,10 +520,10 @@ internal sealed partial class WorldCompositorController
                 stats.State,
                 captureGeneration,
                 stats.Message,
-                hasPostprocess ? postprocess.CasEnabled : 0u,
-                casStage.AppliedStage,
-                hasPostprocess ? postprocess.AppliedSharpness : 0f,
-                hasPostprocess ? postprocess.InputScale : 0f,
+                postprocess?.CasEnabled ?? 0u,
+                casStage?.AppliedStage ?? 0u,
+                postprocess?.AppliedSharpness ?? 0f,
+                postprocess?.InputScale ?? 0f,
                 route,
                 longestGapText));
         }
@@ -531,11 +548,35 @@ internal sealed partial class WorldCompositorController
         ulong rasterUploads,
         ulong rasterUploadedBytes,
         bool hudCostEffective,
-        NativeCompositorSession.PresentationDiagStats? presentationDiag)
+        NativeCompositorSession.PresentationDiagStats? presentationDiag,
+        ulong captureGeneration,
+        NativeCompositorSession.SourceCounters? source,
+        NativeCompositorSession.PostprocessStats? postprocess,
+        NativeCompositorSession.CasStageStats? casStage)
     {
         return new JObject
         {
             ["compositorRoute"] = route,
+            ["gapRoute"] = gap?.Route,
+            ["captureGeneration"] = captureGeneration,
+            ["sourceMode"] = source?.Mode,
+            ["sourceReason"] = source?.Reason,
+            ["sourceGeneration"] = source?.Generation,
+            ["sourceSequence"] = source?.Sequence,
+            ["wgcSessionAttempts"] = source?.WgcSessionAttempts,
+            ["wgcFrames"] = source?.WgcFrames,
+            ["wgcConsumed"] = source?.WgcConsumed,
+            ["gpuFrames"] = source?.GpuFrames,
+            ["gpuConsumed"] = source?.GpuConsumed,
+            ["gpuDiscarded"] = source?.GpuDiscarded,
+            ["sourceFallbacks"] = source?.Fallbacks,
+            ["sourceFailures"] = source?.Failures,
+            ["casEnabled"] = postprocess.HasValue ? (JToken)(postprocess.Value.CasEnabled != 0) : JValue.CreateNull(),
+            ["casSharpness"] = postprocess?.AppliedSharpness,
+            ["casStage"] = casStage?.AppliedStage,
+            ["feedbackEnabled"] = postprocess.HasValue ? (JToken)(postprocess.Value.FeedbackEnabled != 0) : JValue.CreateNull(),
+            ["feedbackHistoryValid"] = postprocess.HasValue ? (JToken)(postprocess.Value.HistoryValid != 0) : JValue.CreateNull(),
+            ["feedbackHistoryWeight"] = postprocess?.HistoryWeight,
             ["scene"] = scene,
             ["ready"] = ready,
             ["advancing"] = advancing,

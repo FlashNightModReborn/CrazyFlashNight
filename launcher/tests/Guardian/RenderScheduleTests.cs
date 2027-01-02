@@ -29,6 +29,27 @@ namespace CF7Launcher.Tests.Guardian
             Feed(p,30,2,ref now,complete:false); Assert.Equal(0,p.Current.Stage);
             Assert.True(p.Pending);
         }
+        [Theory]
+        [InlineData(0,3100,2160)]
+        [InlineData(2160,1800,1800)]
+        [InlineData(1440,2160,1440)]
+        [InlineData(720,540,540)]
+        public void CustomUsesOneViewportBoundStageAndNeverDropsUnderPressure(int cap,int source,int expected)
+        {
+            var policy=new PerformancePolicy("custom","fixed",cap,new CustomRenderSettings("HIGH",2,1,true,.4f,false));
+            var p=Ready(policy,source);
+            Assert.Single(RenderSchedule.Stages(policy,source));
+            var expectedStage=new RenderSelection(0,expected,"HIGH",2,1);
+            Assert.Equal(expectedStage,p.Current);
+            double now=0;
+            Feed(p,60,2,ref now);
+            Assert.Equal(expectedStage,p.Current);
+            Assert.False(p.Pending);
+            Assert.True(p.Configure(policy,360));
+            Assert.Equal(expectedStage with { Height=360 },p.Current);
+            Assert.True(p.Configure(policy,source));
+            Assert.Equal(expectedStage,p.Current);
+        }
         [Fact] public void SustainedPressureStepsDownAndNeverExceedsAbsoluteBudget()
         {
             var p=Ready(new PerformancePolicy("balanced","auto",540)); double now=0;

@@ -3,7 +3,7 @@
 #include "Compositor.h"
 #include "RayPassBuckets.h"
 #include <d3d11.h>
-#include <dxgi1_3.h>
+#include <dxgi1_6.h>
 #include <CompositorShaders.g.h>
 #include <dcomp.h>
 #include <windows.graphics.capture.interop.h>
@@ -31,6 +31,8 @@
 #include "NightVisionStage.h"
 #include "FrameSyncSurface.h"
 #include "DevVisualSource.h"
+#include "GpuFrameSource.h"
+#include "GpuRootPacing.h"
 #include "DevFramePacing.h"
 #define CF7_WORLD_SHAKE_D3D11
 #include "WorldShakeStage.h"
@@ -544,9 +546,10 @@ private:
 
 class Capture {
 public:
-    enum class Route { Normal, DirectVisual };
+    enum class Route { Normal, DirectVisual, GpuWorld, GpuRoot };
     Capture(HWND source, DWORD pid, HWND output, uint32_t vendor, int fps = 0, bool borderless = false,
-            IUnknown* target = nullptr, Route route = Route::Normal, HANDLE hudSurface = nullptr)
+            IUnknown* target = nullptr, Route route = Route::Normal, HANDLE hudSurface = nullptr,
+            const wchar_t* gpuId = nullptr)
         : source_(source), output_(output), pid_(pid), vendor_(vendor), route_(route), fps_(fps), borderless_(borderless) {
         stats_.size = sizeof(ProbeStats);
         bulletSyncStats_.submittedOrdinaryEpoch=bulletSyncStats_.submittedOrdinaryFrame
@@ -554,6 +557,25 @@ public:
         bulletSyncStats_.presentedOrdinaryEpoch=bulletSyncStats_.presentedOrdinaryFrame
             =bulletSyncStats_.presentedChainEpoch=bulletSyncStats_.presentedChainFrame=-1;
         if (target) check_hresult(target->QueryInterface(__uuidof(IDCompositionVisual), externalVisual_.put_void()));
+        if(route==Route::GpuRoot) {
+            DWORD uiPid=0;
+            if(source || !pid || !output || !GetWindowThreadProcessId(output,&uiPid) ||
+               uiPid!=GetCurrentProcessId()) throw hresult_invalid_argument();
+            producer_.attach(OpenProcess(SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,pid));
+            if(!producer_ || GetProcessId(producer_.get())!=pid || !ValidSource())
+                throw hresult_error(E_ACCESSDENIED,L"Cannot pin GPU producer process");
+        }
+        if(route==Route::GpuWorld || route==Route::GpuRoot) {
+            if(!target || !cf7gpu::ValidId(gpuId))throw hresult_invalid_argument();
+            devTextureName_=gpuId;
+            sourceCounters_.mode=6;
+            sourceCounters_.reason=DevVisualSource::Waiting;
+        }
+        if(route==Route::GpuRoot) {
+            const auto mode=cf7gpu::Pacing();
+            if(mode!=cf7gpu::PacingMode::Off)
+                gpuPacing_=std::make_unique<cf7gpu::RootPacing>(mode==cf7gpu::PacingMode::Arrival);
+        }
         if (hudSurface) {
             if (route!=Route::DirectVisual || target) throw hresult_invalid_argument();
             check_bool(DuplicateHandle(GetCurrentProcess(), hudSurface, GetCurrentProcess(),
@@ -570,10 +592,50 @@ public:
         Signal();
         return true;
     }
-    bool SetDevHeight(int height) {
-        if(route_!=Route::DirectVisual || height<0 || height>4096)return false;
+    bool RootAttached() const {
+        return route_==Route::GpuRoot && rootAttached_.load() && ValidSource();
+    }
+    // Also called for same-size scene changes: no old show receipt can authorize
+    // input until the retained texture has been replaced under the new fence.
+    void InvalidateRootLocked() {
+        // Root transitions bypass CommitGeometryTransaction. Disarm the gap
+        // clock here, even on same-extent DRS changes or rapid pause/resume.
+        if(!geometry_.held)InvalidateGapAnchorLocked(QpcMs());
+        rootPresentedPts_=0;
+        ++rootRevision_;
+        rootFence_=QpcMs();
+        geometry_.held=true;
+        captureStatus_.acceptedMapping=0;
+        captureStatus_.presentedMapping=0;
+        captureStatus_.frameQpcMs=captureStatus_.presentedFrameQpcMs=0;
+        devShownAt_=0;devShownW_=devShownH_=0;
+        ++historyEpoch_;++nightVisionEpoch_;
+        if(stats_.state==1) {
+            stats_.state=0;
+            wcsncpy_s(stats_.message,L"GPU root awaiting a fresh world",_TRUNCATE);
+        }
+    }
+    bool GetRootPresentedPts(uint64_t& mapping,uint64_t& pts) {
+        RECT client{};
+        if(!RootAttached() || IsIconic(output_) || !GetClientRect(output_,&client))return false;
         std::lock_guard guard(mutex_);
-        if(devHeight_!=height) {
+        const auto& status=captureStatus_;
+        if(stop_ || !active_ || stats_.state!=1 || geometry_.held || !rootPresentedPts_ ||
+           status.presentedGeneration!=status.generation || status.presentedExtentRevision!=status.extentRevision ||
+           status.presentedMapping!=rootRevision_ || status.presentedMapping!=status.acceptedMapping ||
+           status.outputWidth!=client.right || status.outputHeight!=client.bottom)return false;
+        mapping=status.presentedMapping;
+        pts=rootPresentedPts_;
+        return true;
+    }
+    bool SetDevHeight(int height) {
+        if(route_==Route::Normal || height<0 || height>4096)return false;
+        std::lock_guard guard(mutex_);
+        if(route_==Route::GpuRoot) {
+            if(!height || stats_.state>=2)return false;
+            InvalidateRootLocked();
+        }
+        if(devHeight_!=height || route_==Route::GpuRoot) {
             devHeight_=height;
             devShownAt_=0;devShownW_=devShownH_=0;
             Signal();
@@ -581,13 +643,17 @@ public:
         return true;
     }
     bool GetDevShown(int& width,int& height,double& stamp) {
-        if(route_!=Route::DirectVisual)return false;
+        if(route_==Route::Normal)return false;
         std::lock_guard guard(mutex_);
         width=devShownW_;height=devShownH_;stamp=devShownAt_;
         return true;
     }
     void SourceCounters(ProbeSourceCounters& result) {
         std::lock_guard guard(mutex_);result=sourceCounters_;
+    }
+    int ReadGpuPacing(uint64_t after,GpuPacingRow* rows,int capacity) {
+        std::lock_guard guard(mutex_);
+        return gpuPacing_?gpuPacing_->Read(after,rows,capacity):-1;
     }
     bool EnablePacing(bool arrival) {
         std::lock_guard guard(mutex_);
@@ -611,6 +677,7 @@ public:
                     shakeEngine_.Clear();
                     shakeResetRequested_=true;
                 }
+                if(route_==Route::GpuRoot)InvalidateRootLocked();
                 active_=active;
             }
         }
@@ -658,11 +725,12 @@ public:
             shakeEngine_.TailPending()?1u:0u,0,counts.accepted,counts.rejectedGrant,counts.droppedCapacity,
             counts.clears,counts.activePasses,counts.tailPasses,shakeRtBytes_};
     }
-    bool Postprocess(int cas,float sharp,int feedback,int stage=0) {
+    bool Postprocess(int cas,float sharp,int feedback,int stage=0,bool fixedStrength=false) {
         if((cas!=0 && cas!=1) || (feedback!=0 && feedback!=1)
                 || (stage!=0 && stage!=1) || !std::isfinite(sharp) || sharp<0 || sharp>1)return false;
         {std::lock_guard guard(mutex_);
-            if(casEnabled_!=(cas!=0) || casSharpness_!=sharp || feedbackEnabled_!=(feedback!=0) || casStage_!=stage) {
+            if(casEnabled_!=(cas!=0) || casSharpness_!=sharp || feedbackEnabled_!=(feedback!=0) || casStage_!=stage || casFixed_!=fixedStrength) {
+                casFixed_=fixedStrength;
                 casEnabled_=cas!=0;casSharpness_=sharp;feedbackEnabled_=feedback!=0;casStage_=stage;
                 ++postprocessVersion_;++historyEpoch_;
             }
@@ -1030,7 +1098,7 @@ public:
         worldGapStats_.sessionLongestGapMs = std::max(worldGapStats_.sessionLongestGapMs, live);
         result = worldGapStats_;
         result.size = sizeof(ProbeWorldGapStats);
-        result.route = route_ == Route::DirectVisual ? 1u : 0u;
+        result.route = route_ == Route::DirectVisual ? 1u : (route_ == Route::Normal ? 0u : 2u);
         result.currentNoNewWorldMs = live;
         result.windowLongestGapMs = std::max(windowLongestGapMs_, live);
         windowLongestGapMs_ = 0.0;
@@ -1057,6 +1125,7 @@ public:
     }
     template<typename BuilderFn>
     bool CommitGeometryTransaction(bool acquirePresentationLock, bool signalWorker, BuilderFn&& buildNext) {
+        if(route_==Route::GpuRoot)return false; // no external crop, source or viewport ownership
         std::unique_lock presentation(presentationMutex_, std::defer_lock);
         if (acquirePresentationLock) presentation.lock();
         {
@@ -1444,7 +1513,7 @@ public:
         });
     }
     bool RefreshCaptureItem(uint64_t generation,uint64_t extentRevision) {
-        if(route_==Route::DirectVisual)return false;
+        if(route_!=Route::Normal)return false;
         return CommitGeometryTransaction(true,true,[&](const ViewportGeometryState&,ViewportGeometryState& next) {
             if (!next.held || !generation || generation!=captureStatus_.generation
                 || extentRevision!=captureStatus_.extentRevision || refreshItem_) return false;
@@ -1464,7 +1533,10 @@ private:
         }
         ++gapEpoch_;
     }
-    void Signal() { ++wakeVersion_; wake_.notify_all(); }
+    void Signal() {
+        ++wakeVersion_; wake_.notify_all();
+        if(gpuPacing_ && (stop_ || !active_ || grabRequested_))gpuPacing_->Interrupt();
+    }
     void SignalArrival() {
         if(auto* pacing=pacing_.load()) {
             std::lock_guard guard(waitMutex_);
@@ -1475,9 +1547,22 @@ private:
     void State(uint32_t value, HRESULT error, const wchar_t* message) {
         std::lock_guard guard(mutex_);
         stats_.state = value; stats_.error = error;
+        if(route_==Route::GpuRoot && value>=2) {
+            InvalidateRootLocked();
+            rootAttached_=false;
+        }
+        if((route_==Route::GpuWorld || route_==Route::GpuRoot) && value==3) {
+            ++sourceCounters_.failures;
+            sourceCounters_.reason=DevVisualSource::Failed;
+        }
         wcsncpy_s(stats_.message, message, _TRUNCATE);
     }
     bool ValidSource() const {
+        if(route_==Route::GpuRoot) {
+            DWORD uiPid=0;
+            return producer_ && WaitForSingleObject(producer_.get(),0)==WAIT_TIMEOUT &&
+                GetWindowThreadProcessId(output_,&uiPid)!=0 && uiPid==GetCurrentProcessId();
+        }
         DWORD actual = 0;
         GetWindowThreadProcessId(source_, &actual);
         return IsWindow(source_) && actual == pid_;
@@ -1512,19 +1597,60 @@ private:
         double spriteChangedAt=0;
         unsigned proofAttempts=0;
         { std::lock_guard guard(mutex_);directFxStats_.enabled=directFxDraw?1u:0u; }
-        if (!visualOnly && !GraphicsCaptureSession::IsSupported()) throw hresult_error(E_NOTIMPL, L"WGC unsupported");
+        const bool wgc=route_==Route::Normal;
+        if (wgc && !GraphicsCaptureSession::IsSupported()) throw hresult_error(E_NOTIMPL, L"WGC unsupported");
+        std::unique_ptr<GpuFrameSource> gpu;
+        LUID sourceAdapter{};
+        const bool root=route_==Route::GpuRoot;
+        auto* trace=gpuPacing_.get();
+        const bool arrival=trace && trace->Enabled();
+        if(route_==Route::GpuWorld || root) {
+            State(0,S_OK,L"Waiting for GPU producer adapter");
+            gpu=std::make_unique<GpuFrameSource>(devTextureName_,pid_);
+            // Layout may not yet be committed. Only the producer chooses the
+            // adapter. No UI lock and no speculative WGC session during startup.
+            double deadline=QpcMs()+10000.;
+            while(!stop_) {
+                if(root && !ValidSource())throw hresult_error(E_ABORT,L"GPU root producer exited during startup");
+                if(!active_) {
+                    std::unique_lock wait(waitMutex_);
+                    wake_.wait_for(wait,std::chrono::milliseconds(100),[this] {return stop_.load() || active_.load();});
+                    deadline=QpcMs()+10000.;
+                    continue;
+                }
+                if(!ValidSource())throw hresult_error(E_ABORT,L"GPU source closed during startup");
+                if(gpu->TryAdapter(sourceAdapter))break;
+                if(QpcMs()>=deadline)
+                    throw hresult_error(HRESULT_FROM_WIN32(ERROR_TIMEOUT),L"GPU producer did not publish an adapter");
+                std::unique_lock wait(waitMutex_);
+                wake_.wait_for(wait,std::chrono::milliseconds(10));
+            }
+            if(stop_)return;
+        }
 
+        if(arrival)trace->Open(devTextureName_); // after page identity validation
         com_ptr<IDXGIFactory1> factory;
         check_hresult(CreateDXGIFactory1(__uuidof(IDXGIFactory1), factory.put_void()));
+        // Core already exists when the local preference is read. Resolve the D3D11
+        // device here, before creation. Vendor probes retain their explicit selection.
+        auto requested = vendor_ ? L'0' : devSwitch(L"CF7_CORE_DXGI_PREFERENCE");
+        auto preference = requested == L'2' ? DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE :
+            requested == L'1' ? DXGI_GPU_PREFERENCE_MINIMUM_POWER : DXGI_GPU_PREFERENCE_UNSPECIFIED;
+        com_ptr<IDXGIFactory6> factory6;
+        if (preference != DXGI_GPU_PREFERENCE_UNSPECIFIED) factory6 = factory.try_as<IDXGIFactory6>();
         com_ptr<IDXGIAdapter1> adapter;
         for (UINT index = 0;; ++index) {
             com_ptr<IDXGIAdapter1> candidate;
-            HRESULT hr = factory->EnumAdapters1(index, candidate.put());
+            HRESULT hr = factory6
+                ? factory6->EnumAdapterByGpuPreference(index, preference, __uuidof(IDXGIAdapter1), candidate.put_void())
+                : factory->EnumAdapters1(index, candidate.put());
             if (hr == DXGI_ERROR_NOT_FOUND) break;
             check_hresult(hr);
             DXGI_ADAPTER_DESC1 desc{}; check_hresult(candidate->GetDesc1(&desc));
             if (desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) continue;
             if (vendor_ && desc.VendorId != vendor_) continue;
+            if(gpu && (desc.AdapterLuid.LowPart!=sourceAdapter.LowPart ||
+                       desc.AdapterLuid.HighPart!=sourceAdapter.HighPart))continue;
             adapter = candidate;
             std::lock_guard guard(mutex_);
             stats_.vendor = desc.VendorId; stats_.device = desc.DeviceId;
@@ -1547,7 +1673,7 @@ private:
         Direct3D11CaptureFramePool pool{nullptr};
         GraphicsCaptureSession session{nullptr};
         Direct3D11CaptureFramePool::FrameArrived_revoker arrived{};
-        if(!visualOnly) {
+        if(wgc) {
             com_ptr<IInspectable> inspectable;
             check_hresult(CreateDirect3D11DeviceFromDXGIDevice(dxgiDevice.get(), inspectable.put()));
             runtimeDevice=inspectable.as<IDirect3DDevice>();
@@ -1563,8 +1689,8 @@ private:
             GetWindowLongW(source_,GWL_STYLE)&(WS_CAPTION|WS_THICKFRAME),GetDpiForWindow(source_)); };
         decltype(frameSignature()) sessionFrame{};
         ProbeSourceCounters counters{sizeof(ProbeSourceCounters)};
-        if(visualOnly) {
-            counters.mode=5u;
+        if(!wgc) {
+            counters.mode=gpu?6u:5u;
             counters.reason=DevVisualSource::Waiting;
         }
         auto invalidateCapture=[&] {
@@ -1575,6 +1701,10 @@ private:
             captureStatus_.frameQpcMs=0;
             captureStatus_.itemWidth=captureStatus_.itemHeight=captureStatus_.poolWidth=captureStatus_.poolHeight=0;
             captureStatus_.acceptedMapping=0;
+            if(gpu) {
+                devShownAt_=0;devShownW_=devShownH_=0;
+                gpu->ResetDeadline();
+            }
             if (geometry_.mapping) {
                 if (!geometry_.held) InvalidateGapAnchorLocked(QpcMs());
                 geometry_.held=true;
@@ -1582,7 +1712,7 @@ private:
             refreshItem_=false;
         };
         auto startSession = [&] {
-            if(visualOnly)throw hresult_error(E_UNEXPECTED,L"WGC disabled for DComp world");
+            if(!wgc)throw hresult_error(E_UNEXPECTED,L"WGC disabled for direct world sources");
             ++counters.wgcSessionAttempts;
             sessionFrame=frameSignature();
             session = pool.CreateCaptureSession(item);
@@ -1616,6 +1746,7 @@ private:
             swapDesc.Scaling = DXGI_SCALING_STRETCH;
             check_hresult(factory2->CreateSwapChainForComposition(device.get(), &swapDesc, nullptr, swap.put()));
             check_hresult(externalVisual_->SetContent(swap.get()));
+            if(root)rootAttached_=true; // caller may now commit its IDCompositionDevice
         } else if (GetWindowLongPtr(output_, GWL_EXSTYLE) & WS_EX_LAYERED) {
             swapDesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL;
             swapDesc.Scaling = DXGI_SCALING_STRETCH;
@@ -1760,9 +1891,10 @@ private:
         DevVisualSource direct;
         std::wstring textureName;
         uint64_t sourceSerial=0,lastPresentedSerial=0;
-        State(0,S_OK,visualOnly ? L"Waiting for DComp world" : L"Starting WGC capture");
+        uint64_t texturePts=0; // follows this private texture, including HUD-only redraws
+        State(0,S_OK,gpu ? L"Waiting for GPU world" : (visualOnly ? L"Waiting for DComp world" : L"Starting WGC capture"));
         invalidateCapture();
-        if(!visualOnly)startSession();
+        if(wgc)startSession();
         uint64_t appliedSettings = 0;
         // lut-set-v1 工作线程状态：纹理惰性创建，版本驱动的 UpdateSubresource（变更才上传）。
         com_ptr<ID3D11Texture3D> lutTexture;
@@ -1823,7 +1955,7 @@ private:
         ProbeCasStageStats casStageWork{sizeof(ProbeCasStageStats)};
         uint64_t appliedPostprocess=0;
         ProbePostprocessStats postprocessWork{sizeof(ProbePostprocessStats)};
-        State(1, S_OK, L"GPU display path; optional diagnostic readback");
+        if(!gpu)State(1, S_OK, L"GPU display path; optional diagnostic readback");
         while (!stop_) {
             if(shakeResetRequested_.exchange(false))resetShakeStage(false,false);
             if(hudCostSampler.Started())hudCostSampler.Poll(context.get(),recordHudGpuCost);
@@ -1833,31 +1965,52 @@ private:
                     InvalidateGapAnchorLocked(QpcMs());
                 }
                 if(auto* probe=pacing_.load())probe->Suspend();
+                if(trace)trace->Suspend();
                 if(shakeResetRequested_.exchange(false))resetShakeStage(false,false);
                 feedbackHistory.Reset(postprocessWork,true);
                 casSource.Reset(casStageWork);
                 previousTimingPresent=0;
                 lightCacheValid=false;
-                if (visualOnly) {
+                if (!wgc) {
                     invalidateCapture();
+                    if(gpu) {texture=nullptr;srv=nullptr;}
                 } else if (session) {
                     invalidateCapture();
                     session.Close(); session=nullptr; arrived.revoke(); pool.Close();
                 }
                 std::unique_lock lock(waitMutex_);
-                wake_.wait(lock,[this] { return stop_.load() || active_.load() || grabRequested_.load(); });
+                auto resume=[this] {return stop_.load() || active_.load() || grabRequested_.load();};
+                if(root) {
+                    while(!resume()) {
+                        wake_.wait_for(lock,std::chrono::milliseconds(100),resume);
+                        if(!stop_ && !ValidSource())throw hresult_error(E_ABORT,L"Paused GPU producer exited");
+                    }
+                } else wake_.wait(lock,resume);
                 if (stop_) break;
                 if (!active_) { ServiceGrab(nullptr,nullptr,nullptr,0,0); continue; }
-                if (visualOnly) continue;
+                if (!wgc) continue;
                 size=item.Size(); ValidateSize(size.Width,size.Height);
                 pool=Direct3D11CaptureFramePool::CreateFreeThreaded(runtimeDevice,DirectXPixelFormat::B8G8R8A8UIntNormalized,2,size);
                 arrived=pool.FrameArrived(auto_revoke,[this](auto const&, auto const&) { SignalArrival(); });
                 startSession();
             }
+            if(arrival) {
+                // Match the old visible, changed HUD override as observed at
+                // gate entry. Refresh the actual world and HUD snapshots only
+                // AFTER waiting. No gate holds either compositor mutex.
+                bool boost;
+                { std::lock_guard guard(mutex_);
+                  boost=hudVersion_!=appliedHudVersion && std::any_of(hudFrames_.begin(),hudFrames_.end(),
+                      [](const auto& frame){return static_cast<bool>(frame.pixels);}); }
+                trace->Wait(producer_.get(),boost,
+                    [this]{return stop_.load() || !active_.load() || grabRequested_.load();},QpcMs);
+                if(stop_)break;
+                if(!active_)continue;
+            }
             uint64_t observedWake=wakeVersion_.load();
-            bool casOn,feedbackOn;float casStrength;int casStage;uint64_t postprocessVersion;
+            bool casOn,feedbackOn,casFixed;float casStrength;int casStage;uint64_t postprocessVersion;
             {std::lock_guard guard(mutex_);casOn=casEnabled_;feedbackOn=feedbackEnabled_;
-                casStrength=casSharpness_;casStage=casStage_;postprocessVersion=postprocessVersion_;}
+                casStrength=casSharpness_;casFixed=casFixed_;casStage=casStage_;postprocessVersion=postprocessVersion_;}
             uint64_t settingsVersion; bool custom; Settings settings; WeatherState weather; WeatherCameraState weatherCamera; uint64_t weatherVersion;
             uint64_t lutVersion; bool lutEnabled;
             float vision[16];uint64_t visionVersion;float visionUnits[8];int64_t visionScene;
@@ -1899,14 +2052,22 @@ private:
             // Preserve independent HUD animation responsiveness; static HUD does not force redraw.
             if(hudVisible && observedHudVersion!=appliedHudVersion)paceFps=60;
             auto* pacing=pacing_.load();
-            if (paceFps>0) {
+            if (paceFps>0 && !arrival) {
+                const double beforeWait=trace?QpcMs():0.;
                 if(shakeNeedsFrame && previousTimingPresent==0)nextPresent=std::chrono::steady_clock::now();
                 std::unique_lock lock(waitMutex_);
                 auto interrupted=[this] { return stop_.load() || !active_.load() || grabRequested_.load(); };
                 if(pacing)pacing->Wait(wake_,lock,nextPresent,interrupted);
                 else wake_.wait_until(lock,nextPresent,interrupted);
+                if(trace)trace->Waited(QpcMs()-beforeWait);
                 if (stop_) break;
                 if (!active_) continue;
+            }
+            if(root && !ValidSource())throw hresult_error(E_ABORT,L"GPU producer process ended or root was destroyed");
+            if(root && grabRequested_.load()) {
+                bool stale;
+                { std::lock_guard guard(mutex_); stale=!active_ || !devShownAt_ || rootRevision_!=textureMapping; }
+                if(stale) { ServiceGrab(nullptr,nullptr,nullptr,0,0); continue; }
             }
             if (grabRequested_.load() && (!grabComposite_.load() || !texture)) {
                 ServiceGrab(device.get(),context.get(),texture.get(),textureW,textureH);continue;
@@ -1915,7 +2076,7 @@ private:
             if (!IsWindow(output_)) break;
             bool freshItem;
             { std::lock_guard guard(mutex_); freshItem=refreshItem_; }
-            if(!visualOnly && !IsIconic(source_) && (freshItem || frameSignature()!=sessionFrame)) {
+            if(wgc && !IsIconic(source_) && (freshItem || frameSignature()!=sessionFrame)) {
                 // Recreate the WGC session, not just its buffers. On this path a
                 // pool-only resize can retain the old non-client capture origin
                 // even though ContentSize already reports the maximized size.
@@ -1935,26 +2096,29 @@ private:
                 continue;
             }
             std::unique_lock presentation(presentationMutex_);
-            // T keeps WGC for geometry/recovery; T0 observes only the input
-            // client's extent. Neither the extent nor a mapping is a receipt.
+            // Both direct sources report client-space geometry. The private
+            // raster may be smaller and contains the fitted stage without bars.
             DevVisualSource::Layout layout{};
             if(textureName.empty()) {
                 std::lock_guard guard(mutex_);
                 if(!devTextureName_.empty()) textureName=devTextureName_;
             }
+            uint64_t observedRoot=0;
             bool directFresh=false;
             double directStamp=0;
             RECT sourceBounds{};
             if(!textureName.empty()) {
-                const bool sized=GetClientRect(source_,&sourceBounds)!=FALSE;
+                const bool sized=GetClientRect(root?output_:source_,&sourceBounds)!=FALSE &&
+                    (!root || !IsIconic(output_));
                 {
                     std::lock_guard guard(mutex_);
-                    if(visualOnly) {
+                    if(!wgc) {
                         int w=sized ? sourceBounds.right : 0,h=sized ? sourceBounds.bottom : 0;
                         if(w>0 && h>0) ValidateSize(w,h);
                         if(w!=captureStatus_.width || h!=captureStatus_.height) {
                             ++captureStatus_.extentRevision;
                             captureStatus_.width=w;captureStatus_.height=h;
+                            if(root)InvalidateRootLocked();
                             captureStatus_.frameQpcMs=0;
                             captureStatus_.acceptedMapping=0;
                             if(geometry_.mapping) {
@@ -1963,19 +2127,35 @@ private:
                             }
                         }
                     }
+                    if(root) {
+                        observedRoot=rootRevision_;
+                        const int cw=captureStatus_.width,ch=captureStatus_.height;
+                        if(active_ && devHeight_>0 && cw>0 && ch>0 && !captureStatus_.acceptedMapping) {
+                            ViewportGeometryState next{};
+                            if(!ViewportGeometryState::TryBuildTransaction(geometry_,0,0,cw,ch,0,0,cw,ch,
+                                    cw,ch,rootFence_,true,next))throw hresult_error(E_INVALIDARG,L"GPU root viewport rejected");
+                            next.mapping=observedRoot;
+                            if(geometry_.held!=next.held)InvalidateGapAnchorLocked(QpcMs());
+                            geometry_=next;captureStatus_.acceptedMapping=next.mapping;
+                            gpu->ResetDeadline();
+                        }
+                    }
                     const auto& g=geometry_;
                     const bool sameBounds=g.clientWidth==sourceBounds.right && g.clientHeight==sourceBounds.bottom;
                     layout={g.CroppedWidth(),g.CroppedHeight(),g.clientWidth,g.clientHeight,g.clientOffsetX,g.clientOffsetY,
                         g.notBefore,!g.held && g.mapping && g.mapping==captureStatus_.acceptedMapping &&
                         g.captureWidth==captureStatus_.width && g.captureHeight==captureStatus_.height && sized && sameBounds};
-                    if(visualOnly)layout.renderHeight=devHeight_;
+                    if(!wgc)layout.renderHeight=devHeight_;
                 }
                 const double now=QpcMs();
-                directFresh=direct.ObserveVisual(textureName,layout,now,frameQpcMs,directStamp,counters);
+                if(gpu) {
+                    directFresh=gpu->Take(device.get(),context.get(),layout,now,frameQpcMs,directStamp,counters,texture,srv,root);
+                    if(trace)trace->Taken(now,QpcMs());
+                } else directFresh=direct.ObserveVisual(textureName,layout,now,frameQpcMs,directStamp,counters);
             }
             Direct3D11CaptureFrame frame{nullptr};
             if(pacing)pacing->BeforeTake();
-            if(!visualOnly) frame=pool.TryGetNextFrame();
+            if(wgc) frame=pool.TryGetNextFrame();
             uint64_t drained=0;
             if(frame) {
                 for(int i=0;i<2;++i) {
@@ -1997,6 +2177,10 @@ private:
             {
                 std::lock_guard guard(mutex_);
                 sourceCounters_=counters;
+                if(root && (!active_ || observedRoot!=rootRevision_)) {
+                    layout.admitted=false;
+                    directFresh=false;
+                }
                 if(frame) {
                     if(content.Width!=captureStatus_.width || content.Height!=captureStatus_.height) {
                         ++captureStatus_.extentRevision;
@@ -2009,7 +2193,7 @@ private:
                     }
                     captureStatus_.frameQpcMs=incomingQpcMs;
                     ++captureStatus_.observedFrames;
-                } else if(visualOnly && directFresh) {
+                } else if(directFresh) {
                     captureStatus_.frameQpcMs=directStamp;
                     ++captureStatus_.observedFrames;
                 }
@@ -2031,22 +2215,33 @@ private:
                 continue;
             }
             const bool fresh=directFresh || static_cast<bool>(frame);
-            if(held || (!fresh && textureStale)) {
+            // A stale/merged hint never earns an extra animation redraw.
+            // Re-enter the single gate after releasing the presentation lock.
+            const bool suppress=arrival && !fresh && trace->EarlyAttempt() && !grabRequested_;
+            if(held || (!fresh && textureStale) || (gpu && !layout.admitted) || suppress) {
                 if(frame)frame.Close();
                 if(grabRequested_.load())ServiceGrab(device.get(),context.get(),nullptr,0,0);
-                previousTimingPresent=0;
+                if(!suppress || held)previousTimingPresent=0;
                 if (held) {
                     std::lock_guard guard(mutex_);
                     InvalidateGapAnchorLocked(QpcMs());
                 }
                 presentation.unlock();
+                if(trace) {
+                    trace->Idle(QpcMs(),held || !layout.admitted,layout.admitted && counters.reason==DevVisualSource::Waiting);
+                    if(arrival)continue;
+                }
                 std::unique_lock lock(waitMutex_);
-                const double idleAt=pacing?QpcMs():0.;
-                wake_.wait_for(lock,std::chrono::milliseconds(100),[this,observedWake] {return stop_.load() || wakeVersion_.load()!=observedWake;});
+                const double idleAt=(pacing || trace)?QpcMs():0.;
+                wake_.wait_for(lock,std::chrono::milliseconds(root && layout.admitted?3:100),[this,observedWake] {return stop_.load() || wakeVersion_.load()!=observedWake;});
                 if(pacing)pacing->Idle(QpcMs()-idleAt,true);
+                if(trace)trace->Waited(QpcMs()-idleAt);
                 continue;
             }
             RECT client{}; GetClientRect(output_, &client);
+            if(root && (client.right!=sourceBounds.right || client.bottom!=sourceBounds.bottom || IsIconic(output_))) {
+                std::lock_guard guard(mutex_);InvalidateRootLocked();continue;
+            }
             const bool sourceTagNeedsFrame = sourceTagRequested_.load() || frameTagSampler.Pending();
             const bool rawIdle=!sourceSerial || (!retryPresent && !directFxPending && outputW==client.right && outputH==client.bottom
                 && appliedHudVersion==observedHudVersion);
@@ -2062,12 +2257,17 @@ private:
                     && sceneGpu.version==observedSceneLightVersion && appliedHudVersion==observedHudVersion && vision[0]==0)))) {
                 previousTimingPresent=0;
                 presentation.unlock();
+                if(trace) {
+                    trace->Idle(QpcMs(),false,layout.admitted && counters.reason==DevVisualSource::Waiting);
+                    if(arrival)continue;
+                }
                 std::unique_lock lock(waitMutex_);
                 // Shared slots have no event; the normal frame limiter above
                 // still bounds this poll when no native animation is running.
-                const double idleAt=pacing?QpcMs():0.;
+                const double idleAt=(pacing || trace)?QpcMs():0.;
                 wake_.wait_for(lock,std::chrono::milliseconds(textureName.empty()?100:3),[this,observedWake] { return stop_.load() || wakeVersion_.load()!=observedWake; });
                 if(pacing)pacing->Idle(QpcMs()-idleAt,false);
+                if(trace)trace->Waited(QpcMs()-idleAt);
                 continue;
             }
             uint64_t measuredHudEpoch=hudCostSampling_.load()?hudCostEpoch_.load():0;
@@ -2090,6 +2290,7 @@ private:
             }
             double start = QpcMs();
             if(directFresh) {
+                if(root)texturePts=gpu->SelectedPts();
                 textureW=layout.w;textureH=layout.h;frameQpcMs=directStamp;
                 textureGeneration=generation;textureExtentRevision=extentRevision;textureMapping=mapping;
                 ++sourceSerial;
@@ -2265,7 +2466,7 @@ private:
             const bool measureHudGpu=measuredHudEpoch
                 && hudCostSampler.Begin(device.get(),context.get(),measuredHudEpoch,recordHudGpuCost);
             int clientOffX=0,clientOffY=0,fullClientW=textureW,fullClientH=textureH;
-            { std::lock_guard guard(mutex_);
+            if(!gpu) { std::lock_guard guard(mutex_);
                 geometry_.ResolveClientForTexture(textureW,textureH,clientOffX,clientOffY,fullClientW,fullClientH);
             }
             float scale = std::min(static_cast<float>(w)/fullClientW, static_cast<float>(h)/fullClientH);
@@ -2277,6 +2478,13 @@ private:
             float stageScale=std::min(static_cast<float>(fullClientW)/1024.f,static_cast<float>(fullClientH)/576.f)*scale;
             D3D11_VIEWPORT contentViewport{clientLeft+(fullClientW*scale-1024.f*stageScale)/2.f,
                 clientTop+(fullClientH*scale-576.f*stageScale)/2.f,1024.f*stageScale,576.f*stageScale,0,1};
+            if(gpu) {
+                // RGBA is the bare stage (including DRS rounding), never the
+                // input HWND. Fit exactly once, independently of source pixels.
+                stageScale=std::min(w/1024.f,h/576.f);
+                viewport=contentViewport=D3D11_VIEWPORT{(w-1024.f*stageScale)/2.f,(h-576.f*stageScale)/2.f,
+                    1024.f*stageScale,576.f*stageScale,0.f,1.f};
+            }
             bool lightDrawn=false,lightCacheHit=false;
             uint64_t fxUploads=0;
             int32_t shakeDx=0,shakeDy=0;
@@ -2420,7 +2628,7 @@ private:
             else if(lightsOn) lightCacheHit=true;
             else lightCacheValid=false;
             float imageScale=std::max(viewport.Width/textureW,viewport.Height/textureH);
-            float adjustedCas=std::clamp(casStrength+.08f*std::clamp(imageScale-1.f,0.f,1.f),0.f,1.f);
+            float adjustedCas=casFixed ? casStrength : std::clamp(casStrength+.08f*std::clamp(imageScale-1.f,0.f,1.f),0.f,1.f);
             postprocessWork.casEnabled=casOn && !proof?1u:0u;
             postprocessWork.appliedSharpness=postprocessWork.casEnabled?adjustedCas:0;
             postprocessWork.inputScale=imageScale;
@@ -2675,16 +2883,22 @@ private:
                 ServiceGrab(device.get(),context.get(),grabTexture.get(),w,h);
             }
             double presentStart = QpcMs();
+            if(root) {
+                if(!ValidSource())throw hresult_error(E_ABORT,L"GPU producer retired before Present");
+                std::lock_guard guard(mutex_);
+                if(!active_ || observedRoot!=rootRevision_)continue;
+            }
             HRESULT present = swap->Present(1, 0);
             check_hresult(present);
             double end = QpcMs();
-            if(pacing && paceFps>0) nextPresent=pacing->AfterPresent(nextPresent,std::chrono::steady_clock::now(),paceFps);
+            if(arrival)trace->Charged(fresh);
+            else if(pacing && paceFps>0) nextPresent=pacing->AfterPresent(nextPresent,std::chrono::steady_clock::now(),paceFps);
             else if (paceFps>0) nextPresent=std::max(nextPresent+std::chrono::microseconds(1000000/paceFps),std::chrono::steady_clock::now());
             {
                 std::lock_guard guard(mutex_);
                 // Preserve the old received/superseded counters as WGC only.
                 if(fresh && !directFresh) { stats_.received+=1+drained;stats_.superseded+=drained; }
-                if (present == S_OK) {
+                if (present == S_OK && (!root || (active_ && observedRoot==rootRevision_))) {
                     if(visualOnly) {
                         auto& d=directFxStats_;
                         ++d.presents;
@@ -2705,6 +2919,8 @@ private:
                     }
                     const bool isNewWorld = (sourceSerial != lastPresentedSerial);
                     if(pacing)pacing->Present(sourceSerial,isNewWorld,frameQpcMs,end);
+                    if(trace)trace->Present(gpu->SelectedSerial(),texturePts,textureMapping,appliedHudVersion,
+                        counters.gpuFrames,counters.gpuDiscarded,isNewWorld,directFresh,frameQpcMs,presentStart,end);
                     if(isNewWorld) {
                         ++counters.freshPresents;
                         ++worldGapStats_.freshWorldFrames;
@@ -2726,13 +2942,18 @@ private:
                         ++counters.repeatPresents;
                         ++worldGapStats_.repeatPresents;
                     }
-                    if(visualOnly && directFresh && layout.renderHeight==devHeight_) {
+                    if(gpu && directFresh && stats_.state==0) {
+                        stats_.state=1;
+                        wcsncpy_s(stats_.message,L"GPU world RGBA8; shared D3D11 source",_TRUNCATE);
+                    }
+                    if(directFresh && layout.renderHeight==devHeight_) {
                         devShownAt_=frameQpcMs;devShownW_=counters.width;devShownH_=counters.height;
                     }
                     lastPresentedSerial=sourceSerial;
                     captureStatus_.presentedGeneration=textureGeneration;
                     captureStatus_.presentedExtentRevision=textureExtentRevision;
                     captureStatus_.presentedMapping=textureMapping;
+                    if(root)rootPresentedPts_=texturePts;
                     captureStatus_.presentedFrameQpcMs=frameQpcMs;
                     captureStatus_.outputWidth=w; captureStatus_.outputHeight=h;
                     ++captureStatus_.presentSerial;
@@ -2752,7 +2973,10 @@ private:
                     bulletSyncStats_.presentedSubmittedQpcMs=bulletFrame->submittedQpcMs;
                     bulletSyncStats_.presentedCaptureQpcMs=frameQpcMs;bulletSyncStats_.presentedQpcMs=end;
                     ++bulletSyncStats_.presentedCount;
-                } else previousTimingPresent=0;
+                } else {
+                    if(root)rootPresentedPts_=0;
+                    previousTimingPresent=0;
+                }
                 stats_.width = textureW; stats_.height = textureH;
                 if (fresh) {
                     stats_.ageMs = start - frameQpcMs;
@@ -2792,7 +3016,7 @@ private:
             presentation.unlock();
             if (present == DXGI_STATUS_OCCLUDED) std::this_thread::sleep_for(std::chrono::milliseconds(40));
         }
-        if(!visualOnly) {
+        if(wgc) {
             arrived.revoke();
             if (session) session.Close();
             pool.Close();
@@ -2823,6 +3047,19 @@ private:
         }
         context->Unmap(copy.get(),0);
     }
+    // The native world pipeline samples typed SRVs directly. Only explicit
+    // diagnostic readbacks need the old BGRA byte contract for an RGBA source.
+    static void ReadbackFormat(ID3D11Texture2D* source,D3D11_TEXTURE2D_DESC& desc) {
+        D3D11_TEXTURE2D_DESC input{};
+        source->GetDesc(&input);
+        if(input.Format!=DXGI_FORMAT_R8G8B8A8_UNORM && input.Format!=DXGI_FORMAT_B8G8R8A8_UNORM)
+            throw hresult_error(E_INVALIDARG,L"Unsupported diagnostic texture format");
+        desc.Format=input.Format;
+    }
+    static uint32_t AsBgra(uint32_t value,DXGI_FORMAT format) {
+        return format==DXGI_FORMAT_R8G8B8A8_UNORM ?
+            (value&0xff00ff00u) | ((value&0xffu)<<16) | ((value>>16)&0xffu) : value;
+    }
     // Explicit diagnostic only: six 1-pixel CPU readbacks per request, never a per-frame path.
     void VerifyPixels(ID3D11Device* device, ID3D11DeviceContext* context, IDXGISwapChain1* swap,
             ID3D11Texture2D* input, D3D11_VIEWPORT vp, int width, int height, int mode, const uint8_t* lut) {
@@ -2830,12 +3067,18 @@ private:
         check_hresult(swap->GetBuffer(0, __uuidof(ID3D11Texture2D), output.put_void()));
         D3D11_TEXTURE2D_DESC td{}; td.Width = td.Height = td.MipLevels = td.ArraySize = td.SampleDesc.Count = 1;
         td.Format = DXGI_FORMAT_B8G8R8A8_UNORM; td.Usage = D3D11_USAGE_STAGING; td.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+        com_ptr<ID3D11Texture2D> sourceStaging;
         check_hresult(device->CreateTexture2D(&td,nullptr,staging.put()));
+        ReadbackFormat(input,td);
+        if(td.Format==DXGI_FORMAT_R8G8B8A8_UNORM)
+            check_hresult(device->CreateTexture2D(&td,nullptr,sourceStaging.put()));
         auto read = [&](ID3D11Texture2D* tex, int x, int y) {
             D3D11_BOX box{static_cast<UINT>(x),static_cast<UINT>(y),0,static_cast<UINT>(x+1),static_cast<UINT>(y+1),1};
-            context->CopySubresourceRegion(staging.get(),0,0,0,0,tex,0,&box);
-            D3D11_MAPPED_SUBRESOURCE mapped{}; check_hresult(context->Map(staging.get(),0,D3D11_MAP_READ,0,&mapped));
-            uint32_t value; std::memcpy(&value,mapped.pData,4); context->Unmap(staging.get(),0); return value;
+            auto* dest=tex==input && sourceStaging ? sourceStaging.get() : staging.get();
+            context->CopySubresourceRegion(dest,0,0,0,0,tex,0,&box);
+            D3D11_MAPPED_SUBRESOURCE mapped{}; check_hresult(context->Map(dest,0,D3D11_MAP_READ,0,&mapped));
+            uint32_t value; std::memcpy(&value,mapped.pData,4); context->Unmap(dest,0);
+            return tex==input ? AsBgra(value,td.Format) : value;
         };
         uint32_t ins[3]{}, outs[3]{}, error = 0;
         auto settings = ColorMode(mode);
@@ -2893,7 +3136,7 @@ private:
             } else {
                 try {
                     D3D11_TEXTURE2D_DESC td{}; td.Width = outW; td.Height = outH;
-                    td.MipLevels = 1; td.ArraySize = 1; td.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+                    td.MipLevels = 1; td.ArraySize = 1; ReadbackFormat(texture,td);
                     td.SampleDesc.Count = 1; td.Usage = D3D11_USAGE_STAGING; td.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
                     com_ptr<ID3D11Texture2D> staging;
                     check_hresult(device->CreateTexture2D(&td, nullptr, staging.put()));
@@ -2905,6 +3148,8 @@ private:
                             static_cast<const uint8_t*>(mapped.pData) + static_cast<size_t>(row) * mapped.RowPitch,
                             static_cast<size_t>(outW) * 4);
                     context->Unmap(staging.get(), 0);
+                    if(td.Format==DXGI_FORMAT_R8G8B8A8_UNORM)
+                        for(size_t k=0;k<needed;k+=4)std::swap(grabBuffer_[k],grabBuffer_[k+2]);
                     { std::lock_guard guard(mutex_); ++stats_.cpuReadbacks; }
                     result = 1;
                 } catch (...) { result = -5; }
@@ -2928,8 +3173,10 @@ private:
         D3D11_TEXTURE2D_DESC td{}; td.Width=width; td.Height=height;
         td.MipLevels=td.ArraySize=td.SampleDesc.Count=1; td.Format=DXGI_FORMAT_B8G8R8A8_UNORM;
         td.Usage=D3D11_USAGE_STAGING; td.CPUAccessFlags=D3D11_CPU_ACCESS_READ;
-        check_hresult(device->CreateTexture2D(&td,nullptr,staging.put()));
         auto read=[&](ID3D11Texture2D* tex,int x,int y) {
+            ReadbackFormat(tex,td);
+            staging=nullptr;
+            check_hresult(device->CreateTexture2D(&td,nullptr,staging.put()));
             D3D11_BOX box{static_cast<UINT>(x),static_cast<UINT>(y),0,static_cast<UINT>(x+width),static_cast<UINT>(y+height),1};
             context->CopySubresourceRegion(staging.get(),0,0,0,0,tex,0,&box);
             D3D11_MAPPED_SUBRESOURCE mapped{}; check_hresult(context->Map(staging.get(),0,D3D11_MAP_READ,0,&mapped));
@@ -2937,7 +3184,10 @@ private:
             for(int row=0;row<height;++row)
                 std::memcpy(pixels.data()+static_cast<size_t>(row)*width,
                     static_cast<const uint8_t*>(mapped.pData)+static_cast<size_t>(row)*mapped.RowPitch,static_cast<size_t>(width)*4);
-            context->Unmap(staging.get(),0); return pixels;
+            context->Unmap(staging.get(),0);
+            if(td.Format==DXGI_FORMAT_R8G8B8A8_UNORM)
+                for(auto& pixel:pixels)pixel=AsBgra(pixel,td.Format);
+            return pixels;
         };
         auto in=read(input,0,0), out=read(output.get(),static_cast<int>(vp.TopLeftX),static_cast<int>(vp.TopLeftY));
         uint64_t ih=14695981039346656037ull, oh=ih; uint32_t error=0;
@@ -2957,6 +3207,11 @@ private:
     }
     HWND source_, output_; DWORD pid_; uint32_t vendor_;
     const Route route_;
+    winrt::handle producer_;
+    uint64_t rootRevision_=1;
+    uint64_t rootPresentedPts_=0; // mutex_, committed beside presentedMapping
+    double rootFence_=0;
+    std::atomic<bool> rootAttached_{false};
     com_ptr<IDCompositionVisual> externalVisual_;
     winrt::handle devHudSurface_;
     std::atomic<bool> stop_{false}; std::atomic<int> mode_{0};
@@ -2967,6 +3222,7 @@ private:
     std::thread worker_; std::mutex mutex_; ProbeStats stats_{};
     std::wstring devTextureName_;
     std::unique_ptr<DevFramePacing> pacingOwner_;
+    std::unique_ptr<cf7gpu::RootPacing> gpuPacing_;
     std::atomic<DevFramePacing*> pacing_{nullptr};
     int devHeight_=0,devShownW_=0,devShownH_=0;
     double devShownAt_=0.;
@@ -2974,6 +3230,7 @@ private:
     bool casEnabled_=false,feedbackEnabled_=false;
     float casSharpness_=0;
     int casStage_=0;
+    bool casFixed_=false;
     uint64_t postprocessVersion_=0;
     std::atomic<uint64_t> historyEpoch_{0};
     ProbePostprocessStats postprocessStats_{sizeof(ProbePostprocessStats)};
@@ -3168,6 +3425,29 @@ void* __cdecl ProbeStartWorldVisual(HWND source, DWORD sourcePid, HWND output, u
     if (!visual) return nullptr;
     try { return new Capture(source, sourcePid, output, vendor, 30, borderless != 0, visual); } catch (...) { return nullptr; }
 }
+void* __cdecl ProbeStartGpuRoot(DWORD producerPid, HWND output, IUnknown* worldVisual, const wchar_t* id) {
+    if(!output || !worldVisual || !producerPid || !cf7gpu::ValidId(id))return nullptr;
+    try {return new Capture(nullptr,producerPid,output,0,30,false,worldVisual,Capture::Route::GpuRoot,nullptr,id);}
+    catch(...) {return nullptr;}
+}
+int __cdecl ProbeGetRootPresentedPts(void* session,uint64_t* mapping,uint64_t* pts) {
+    if(mapping)*mapping=0;
+    if(pts)*pts=0;
+    if(!session || !mapping || !pts || mapping==pts)return 0;
+    return static_cast<Capture*>(session)->GetRootPresentedPts(*mapping,*pts) ? 1 : 0;
+}
+int __cdecl ProbeGpuRootAttached(void* capture) {
+    return capture && static_cast<Capture*>(capture)->RootAttached() ? 1 : 0;
+}
+void* __cdecl ProbeStartGpuWorld(HWND source, DWORD sourcePid, HWND output, uint32_t vendor, IUnknown* worldVisual, const wchar_t* id) {
+    wchar_t selected[32]{},compare[2]{},enabled[2]{};
+    const DWORD count=GetEnvironmentVariableW(L"CF7_DEV_MAIN_SOURCE",selected,32);
+    if(!worldVisual || !sourcePid || !cf7gpu::ValidId(id) || !count || count>=32 || wcscmp(selected,L"gpu-world") ||
+        GetEnvironmentVariableW(L"CF7_DEV_COMPARE",compare,2)!=1 || compare[0]!=L'1' ||
+        GetEnvironmentVariableW(L"CF7_DEV_GPU_WORLD",enabled,2)!=1 || enabled[0]!=L'1')return nullptr;
+    try {return new Capture(source,sourcePid,output,vendor,30,false,worldVisual,Capture::Route::GpuWorld,nullptr,id);}
+    catch(...) {return nullptr;}
+}
 void* __cdecl ProbeStartDevHudVisual(HWND source, DWORD sourcePid, HWND output, uint32_t vendor, HANDLE surface) {
     auto flag=[](const wchar_t* key) {
         wchar_t value[2]{};
@@ -3204,6 +3484,10 @@ int __cdecl ProbeSetSharpness(void* handle, float value) {
 }
 int __cdecl ProbeSetPostprocess(void* handle,int cas,float sharp,int feedback) {
     return handle && static_cast<Capture*>(handle)->Postprocess(cas,sharp,feedback)?1:0;
+}
+int __cdecl ProbeSetPostprocessV3(void* handle,int cas,float sharp,int feedback,int stage,int fixedStrength) {
+    return handle && (fixedStrength==0 || fixedStrength==1) &&
+        static_cast<Capture*>(handle)->Postprocess(cas,sharp,feedback,stage,fixedStrength==1)?1:0;
 }
 int __cdecl ProbeSetPostprocessV2(void* handle,int cas,float sharp,int feedback,int stage) {
     return handle && static_cast<Capture*>(handle)->Postprocess(cas,sharp,feedback,stage)?1:0;
@@ -3266,6 +3550,10 @@ int __cdecl ProbeGetSourceCounters(void* handle,ProbeSourceCounters* stats) {
 extern "C" __declspec(dllexport) int __cdecl ProbeEnableDevPacing(void* handle,int mode) {
     if(!handle || (mode!=1 && mode!=2))return 0;
     try { return static_cast<Capture*>(handle)->EnablePacing(mode==2)?1:0; } catch(...) { return 0; }
+}
+extern "C" __declspec(dllexport) int __cdecl ProbeReadGpuPacingV1(void* handle,uint64_t after,GpuPacingRow* rows,int capacity,int stride) {
+    if(!handle || !rows || capacity<1 || capacity>1024 || stride!=sizeof(GpuPacingRow))return -1;
+    return static_cast<Capture*>(handle)->ReadGpuPacing(after,rows,capacity);
 }
 extern "C" __declspec(dllexport) int __cdecl ProbeReadDevPacingV1(void* handle,uint64_t after,DevPacingSample* rows,int capacity,int stride) {
     if(!handle || !rows || capacity<1 || capacity>1024 || stride!=sizeof(DevPacingSample))return -1;

@@ -857,6 +857,38 @@
     padding: 8px 10px;
 }
 .settings-performance-fields .settings-select { width: 100%; min-width: 0; }
+.settings-preset-effects[hidden] { display: none; }
+.settings-custom-render:not(:empty) { margin-top: 8px; }
+.settings-custom-render .settings-range-wrap {
+    grid-template-columns: minmax(0, 1fr) 42px;
+    min-height: 30px;
+    min-width: 0;
+}
+.settings-custom-render .settings-range-wrap input { min-width: 0; }
+.settings-performance-note {
+    margin: 8px 0;
+    color: var(--appearance-muted);
+    font-size: var(--settings-fs-note);
+    line-height: 1.4;
+}
+.settings-performance-share {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
+}
+.settings-performance-share input {
+    min-width: 0;
+    padding: 4px 8px;
+    border: 1px solid var(--settings-line-dim);
+    border-radius: var(--settings-radius);
+    background: var(--appearance-control-inset);
+    color: var(--term-ink-hi);
+    font: var(--settings-fs-ui)/1.25 Consolas, "Microsoft YaHei", monospace;
+    user-select: text;
+}
+.settings-performance-share input:focus-visible {
+    outline: 1px solid var(--settings-dls);
+}
 .settings-performance-bar {
     display: flex;
     align-items: center;
@@ -898,6 +930,23 @@
     font-weight: 600;
 }
 .settings-subband-head .settings-subband-title { margin: 0; }
+
+.settings-graphics-controls { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.settings-graphics-facts,
+.settings-graphics-sample {
+    margin: 5px 0 0;
+    overflow-wrap: anywhere;
+    color: var(--appearance-secondary-text);
+    font-size: var(--settings-fs-ui);
+    line-height: 1.4;
+}
+.settings-graphics-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+.settings-graphics-facts span:first-child { color: var(--settings-bone); }
+.settings-graphics-sample { color: var(--appearance-muted); font-variant-numeric: tabular-nums; }
 
 /* 世界画面开关 + Andy Law 对话立绘双图对比 */
 .settings-world-portrait-grid {
@@ -1620,3 +1669,49 @@
         transition: none !important;
     }
 }
+
+.settings-perf-details {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: var(--settings-surface-well);
+    border: 1px solid var(--settings-line-dim);
+    border-radius: var(--settings-radius);
+}
+.settings-perf-heading {
+    font-size: var(--settings-fs-label);
+    font-weight: 600;
+    color: var(--settings-dls);
+    cursor: pointer;
+}
+.settings-perf-heading span {
+    margin-left: 12px;
+    color: var(--appearance-secondary-text);
+    font-weight: 400;
+}
+.settings-perf-flow {
+    margin: 8px 0 0;
+    color: var(--term-ink-hi);
+    font-size: var(--settings-fs-body);
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+}
+.settings-perf-readings {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 8px 10px;
+    margin: 8px 0 0;
+    padding-top: 8px;
+    border-top: 1px solid var(--settings-line-soft);
+    overflow-wrap: anywhere;
+}
+.settings-perf-readings dt { color: var(--appearance-muted); font-size: var(--settings-fs-ui); }
+.settings-perf-readings dd {
+    margin: 2px 0 0;
+    color: var(--settings-bone);
+    font-size: var(--settings-fs-label);
+    font-variant-numeric: tabular-nums;
+}
+.settings-perf-export { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.settings-perf-export-button { flex: none; }
+.settings-perf-export .settings-graphics-sample { margin: 0; min-width: 0; user-select: text; }
+.settings-perf-export [data-state="error"] { color: var(--wb-semantic-danger); }

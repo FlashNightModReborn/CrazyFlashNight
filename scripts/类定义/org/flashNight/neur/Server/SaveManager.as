@@ -336,6 +336,7 @@ class org.flashNight.neur.Server.SaveManager {
 
     public function bindStore(value:Object, slot:String):Boolean {
         if (_active != null || _rewardCandidate != null || !ArchiveCommitWire.validBinding(value,slot)) return false;
+        if (_exitPrompt != null) releaseExitPrompt(_exitPrompt.operationId);
         _store = {slot:slot, saveId:value.saveId, rev:value.rev, grant:value.grant};
         _bootstrapSnapshot = null;
         _runtimeSaveLoaded = false;
@@ -475,6 +476,16 @@ class org.flashNight.neur.Server.SaveManager {
             if (kind == "transition" && reason == "safe_exit") {
                 a.exitClock = WeatherSystem.getInstance();
                 a.exitClock.setExitClockHold(true);
+                if (a.attempt === 1 && options.pauseForExit === true) {
+                    // The protected commit already pauses combat. Add a separate
+                    // claim before that protection ends, never on a late callback.
+                    a.pauseForExit = true;
+                    var leaseId:String = org.flashNight.arki.pause.PauseManager.lease(true,"safe_exit_prompt");
+                    if (leaseId == null) throw new Error("exit_pause_unavailable");
+                    _exitPrompt = {operationId:a.operationId, commitId:a.commitId, leaseId:leaseId,
+                        binding:_store, owner:a.owner, slot:a.slot, saveId:a.saveId, linkEpoch:a.linkEpoch,
+                        at:getTimer(), ready:false};
+                }
             }
             FrameBroadcaster.pushUiState("sv:1");
             freezeAttempt(a);
@@ -548,6 +559,7 @@ class org.flashNight.neur.Server.SaveManager {
     }
     public static function disconnected():Void {
         if (_instance == null || _instance._store == null) return;
+        if (_instance._exitPrompt != null) _instance.releaseExitPrompt(_instance._exitPrompt.operationId);
         _instance._linkEpoch++;
         _instance._reconnect = true;
         _instance._openExchange = null;
@@ -555,6 +567,7 @@ class org.flashNight.neur.Server.SaveManager {
     }
 
     private function onSaveFrame():Void {
+        if (_exitPrompt != null && !promptLive()) releaseExitPrompt(_exitPrompt.operationId);
         if (_exitHold != null && (_reconnect || elapsed(_exitAt,EXIT_HOLD_MS))) releaseExitHold();
         var a:Object = _active;
         if (a == null) {
@@ -746,12 +759,14 @@ class org.flashNight.neur.Server.SaveManager {
             var context:Object = a.context;
             a.context = null; a.settle = null; a.done = null; a.reward = null; a.transaction = null;
             a.data = null; a.patch = null; a.batch = null; a.grant = null;
-            // 完成回调在同一帧核对镜像。等待玩家确认期间恢复走时。
+            // Without the opt-in the original two-gesture clock behaviour is unchanged.
             if (a.exitClock != null) {
-                a.exitClock.setExitClockHold(false);
+                proof.pauseForExit = a.pauseForExit === true;
+                proof.exitCancelled = a.exitCancelled === true;
+                a.exitClock.setExitClockHold(_exitPrompt != null || _exitHold != null);
                 a.exitClock = null;
                 // 仅补写成功时接住暂停，防止释放写锁与最后核对之间重新累计竞速毫秒。
-                if (a.attempt === 2 && a.rawConfirmed && proof.replyLive)
+                if (a.attempt === 2 && !proof.exitCancelled && a.rawConfirmed && proof.replyLive)
                     exitLease = org.flashNight.arki.pause.PauseManager.lease(true,"safe_exit");
             }
             _active = null;
@@ -769,14 +784,39 @@ class org.flashNight.neur.Server.SaveManager {
     // The Host allows 15 s for either step, measured before dispatch. Start
     // this guard once at check receipt. A clock refresh never renews it.
     private static var EXIT_HOLD_MS:Number = 16000;
+    // Host waits at most 15 s for save, then at most 25 s for the second
+    // gesture. This independent watchdog runs even while the world is paused.
+    private static var EXIT_PROMPT_MS:Number = 30000;
+    private var _exitPrompt:Object;
+    private var _exitHoldOperation:String;
     private var _exitHold:String;
     private var _exitAt:Number;
+
+    private function promptLive():Boolean {
+        var p:Object = _exitPrompt;
+        return p != null && !_reconnect && p.linkEpoch === _linkEpoch && sameBinding(p)
+            && !elapsed(p.at, p.ready ? EXIT_PROMPT_MS : EXIT_HOLD_MS);
+    }
+
+    private function releaseExitPrompt(op:String):Void {
+        var p:Object = _exitPrompt;
+        if (p == null || p.operationId !== op) return;
+        _exitPrompt = null;
+        // Never release a pending/unknown write or the final proof's own clock.
+        try {
+            if (_exitHold == null && (_active == null || _active.exitClock == null))
+                WeatherSystem.getInstance().setExitClockHold(false);
+        } finally {
+            org.flashNight.arki.pause.PauseManager.releaseLease(p.leaseId);
+        }
+    }
 
     private function releaseExitHold():Void {
         if (_exitHold == null) return;
         var lease:String = _exitHold;
-        WeatherSystem.getInstance().setExitClockHold(false);
+        WeatherSystem.getInstance().setExitClockHold(_exitPrompt != null || (_active != null && _active.exitClock != null));
         _exitHold = null;
+        _exitHoldOperation = null;
         org.flashNight.arki.pause.PauseManager.releaseLease(lease);
     }
 
@@ -791,12 +831,16 @@ class org.flashNight.neur.Server.SaveManager {
         var payload:Object = {task:"safe_exit_response", phase:phase, operationId:operation, covered:proof != null};
         if (proof != null) {
             payload.commitId=proof.commitId; payload.saveId=proof.saveId; payload.rev=proof.rev;
+            if (phase == "save" && proof.pauseForExit === true) payload.pausedForExit = true;
         }
         return _root.server.sendSocketMessage(_jsonParser.stringify(payload)) === true;
     }
 
     private function savedForExit(status:String, proof:Object, context:Object):Void {
-        if (!proof.replyLive) return;
+        if (!proof.replyLive || proof.exitCancelled === true) {
+            releaseExitPrompt(proof.operationId);
+            return;
+        }
         var covered:Boolean=false;
         // Attempt 2 checks the whole image exactly once, after acquiring the pause.
         try { covered = status == "confirmed" && exitReady() && (proof.attempt === 2 || coversCurrent(proof)); }
@@ -804,6 +848,18 @@ class org.flashNight.neur.Server.SaveManager {
         if (proof.attempt === 2) {
             if (covered && holdForExit(proof) == "sent") return;
             sendExitProof(proof.operationId,"check",null);
+        } else if (proof.pauseForExit === true) {
+            var sent:Boolean = false;
+            try {
+                if (covered && promptLive() && _exitPrompt.operationId === proof.operationId
+                        && _exitPrompt.commitId === proof.commitId) {
+                    _exitPrompt.at = getTimer();
+                    _exitPrompt.ready = true;
+                    sent = sendExitProof(proof.operationId, "save", proof);
+                } else sendExitProof(proof.operationId, "save", null);
+            } finally {
+                if (!sent) releaseExitPrompt(proof.operationId);
+            }
         } else sendExitProof(proof.operationId, "save", covered ? proof : null);
     }
 
@@ -813,6 +869,7 @@ class org.flashNight.neur.Server.SaveManager {
         try {
             _exitHold = org.flashNight.arki.pause.PauseManager.lease(true,"safe_exit");
             if (_exitHold != null) {
+                _exitHoldOperation = proof.operationId;
                 WeatherSystem.getInstance().setExitClockHold(true);
                 difference = compareImage(proof,false);
                 if (difference == "same" && !elapsed(_exitAt,EXIT_HOLD_MS)
@@ -826,28 +883,51 @@ class org.flashNight.neur.Server.SaveManager {
     public function safeExit(params:Object):Void {
         if (typeof params.operationId != "string" || params.operationId.length != 32) return;
         var op:String=params.operationId;
+        if (params.phase == "cancel") {
+            // Withdraw exit permission only. A pending write, including a clock-only
+            // successor, must still settle or be queried using its original ID.
+            if (_active != null && _active.reason == "safe_exit" && _active.operationId === op)
+                _active.exitCancelled = true;
+            releaseExitPrompt(op);
+            if (_exitHoldOperation === op) releaseExitHold();
+            return;
+        }
         if (params.phase == "save") {
-            if (exitReady() && canBeginCheckpoint()) {
+            if (_exitPrompt != null && !promptLive()) releaseExitPrompt(_exitPrompt.operationId);
+            if (_exitPrompt != null && _exitPrompt.operationId === op) return;
+            if (_exitPrompt == null && exitReady() && canBeginCheckpoint()) {
                 _root.仓库标志=0;
                 _root.存盘标志=0;
                 if (checkpoint("safe_exit", {kind:"transition",operationId:op,attempt:1,
-                        context:this,done:savedForExit}) == "pending") return;
+                        pauseForExit:params.pauseForExit === true,context:this,done:savedForExit}) == "pending") return;
             }
         } else if (params.phase == "check") {
             var a:Object=_lastProof;
-            if (a != null && a.operationId === op && a.commitId === params.commitId && a.linkEpoch === _linkEpoch
+            var needsPrompt:Boolean = params.pauseForExit === true || (a != null && a.pauseForExit === true);
+            if (a != null && a.attempt === 1 && a.exitCancelled !== true && a.operationId === op
+                    && a.commitId === params.commitId && a.linkEpoch === _linkEpoch
+                    && (!needsPrompt || (promptLive() && _exitPrompt.ready && _exitPrompt.operationId === op
+                        && _exitPrompt.commitId === a.commitId))
                     && a.reason == "safe_exit" && exitReady() && canBeginCheckpoint()) {
                 _exitAt = getTimer();
                 var proof:Object={operationId:op,commitId:a.commitId,saveId:a.saveId,rev:a.baseRev+1};
                 var outcome:String = holdForExit(proof);
-                if (outcome == "sent") return;
+                if (outcome == "sent") {
+                    // The final proof now owns its own claim, with no unpaused frame.
+                    releaseExitPrompt(op);
+                    return;
+                }
                 // 仅计时推进时可在同一退出操作下补交一次完整快照。
                 if (outcome == "clock" && a === _lastProof && a.attempt === 1
                         && !elapsed(_exitAt,EXIT_HOLD_MS) && sameCapture(a) && !hasPendingChanges()
                         && _pending == null && exitReady() && canBeginCheckpoint()
                         && checkpoint("safe_exit",{kind:"transition",operationId:op,
-                            attempt:2,context:this,done:savedForExit}) == "pending") return;
+                            attempt:2,context:this,done:savedForExit}) == "pending") {
+                    releaseExitPrompt(op);
+                    return;
+                }
             }
+            releaseExitPrompt(op);
         } else return;
         sendExitProof(op,params.phase,null);
     }

@@ -271,7 +271,9 @@ namespace CF7Launcher.Guardian
         }
         private void ApplyPassiveStyle(IntPtr flash)
         {
-            if(flash!=IntPtr.Zero && IsWindowEnabled(flash))
+            // A hidden projector disables itself before announcing its HWND.
+            // Never send a synchronous cross-process WM_ENABLE to that STA.
+            if(!HiddenGpuSource && flash!=IntPtr.Zero && IsWindowEnabled(flash))
                 EnableWindow(flash,false);
         }
         private static bool InsideFlash(IntPtr flash, IntPtr window)
@@ -326,8 +328,8 @@ namespace CF7Launcher.Guardian
             if (flash != IntPtr.Zero && GetWindowThreadProcessId(flash, out uint pid) != 0
                 && pid == _flashProcessId && IsWindowEnabled(flash))
             {
-                // A foreign re-enable closes admission on this sample. Enforce the disabled
-                // style, then require a later observation before any new grant.
+                // A foreign re-enable closes admission. A hidden projector treats
+                // this as a terminal identity fault, other routes restore the style.
                 Interlocked.Increment(ref _runtimeStyleViolations);
                 ApplyPassiveStyle(flash);
                 LogManager.Log($"event=passive_source_style_violation flash=0x{flash:X} enabledAfter={IsWindowEnabled(flash)}");
@@ -545,6 +547,38 @@ namespace CF7Launcher.Guardian
         /// 调度：WaitForInputIdle 仅在外层调一次（process 进入消息循环空闲就结束阻塞），
         /// 之后 5ms 紧凑轮询直到 hwnd 出现或超时. 原版 100ms 轮询的"flash 200ms"主因是这.
         /// </summary>
+        private static bool HiddenGpuSource => CF7Launcher.Config.DevSwfBackend.GpuRoot;
+        [DllImport("user32.dll", EntryPoint="IsWindowVisible")]
+        private static extern bool IsProducerVisible(IntPtr handle);
+        // The technical Form is only an identity for the existing process / pipe /
+        // passive input checks. It never becomes a child, render target or layout authority.
+        private static bool ValidProducerHost(IntPtr hwnd,IntPtr host) => HiddenGpuSource
+            ? hwnd!=IntPtr.Zero && GetParent(hwnd)==IntPtr.Zero && !IsProducerVisible(hwnd) && !IsWindowEnabled(hwnd)
+            : GetParent(hwnd)==host;
+
+        private static IntPtr ReadHiddenProducer(Process child,CancellationToken cancel)
+        {
+            // A successful AS2 handshake implies the publisher was opened before
+            // navigation. Never search desktop titles or adopt a replacement HWND.
+            try {
+                string id=CF7Launcher.Config.DevSwfBackend.TextureFor(child);
+                if(cancel.IsCancellationRequested || child.HasExited || !Guid.TryParseExact(id,"N",out _))
+                    return IntPtr.Zero;
+                using var map=System.IO.MemoryMappedFiles.MemoryMappedFile.OpenExisting(
+                    @"Local\CF7GpuWorld1_"+id,System.IO.MemoryMappedFiles.MemoryMappedFileRights.Read);
+                using var page=map.CreateViewAccessor(0,136,System.IO.MemoryMappedFiles.MemoryMappedFileAccess.Read);
+                if(page.ReadUInt32(0)!=0x37475055u || page.ReadInt32(4)!=child.Id ||
+                   page.ReadInt32(8)!=Environment.ProcessId || page.ReadInt32(32)!=0)return IntPtr.Zero;
+                IntPtr hwnd=new IntPtr(page.ReadInt64(128));
+                return ValidProducerHost(hwnd,IntPtr.Zero) && GetWindowThreadProcessId(hwnd,out uint pid)!=0 &&
+                    pid==(uint)child.Id && !child.HasExited && !cancel.IsCancellationRequested &&
+                    id==CF7Launcher.Config.DevSwfBackend.TextureFor(child) ? hwnd : IntPtr.Zero;
+            } catch(Exception ex) when(ex is System.IO.IOException or UnauthorizedAccessException or InvalidOperationException) {
+                LogManager.Log("event=gpu_root_identity_failed reason="+ex.GetType().Name);
+                return IntPtr.Zero;
+            }
+        }
+
         private static IntPtr PollMainWindowHandle(Process flashProcess, int timeoutMs)
         {
             try { flashProcess.WaitForInputIdle(2000); } catch { }
@@ -620,6 +654,7 @@ namespace CF7Launcher.Guardian
         public void ArmEarlyReparent(Process flashProc, Panel hiddenHost, Action<IntPtr> afterFlashHides = null)
         {
             if (flashProc == null || hiddenHost == null) return;
+            if (HiddenGpuSource) return; // no early parking, cross-process styles or focus correction
             int pid = flashProc.Id;
 
             // 立即记录 pid，EmbedFlashWindow 据此做身份校验（attempt 换一轮时清零）
@@ -766,7 +801,8 @@ namespace CF7Launcher.Guardian
 
             if (needFullEmbed)
             {
-                hwnd = PollMainWindowHandle(flashProcess, 10000);
+                hwnd = HiddenGpuSource ? ReadHiddenProducer(flashProcess,cancellation)
+                    : PollMainWindowHandle(flashProcess, 10000);
                 if (hwnd == IntPtr.Zero)
                 {
                     LogManager.Log("[WindowManager] Flash window not found (full-embed path), embedding skipped");
@@ -863,6 +899,25 @@ namespace CF7Launcher.Guardian
                     || GetWindowThreadProcessId(hwndSnap, out uint sourcePid) == 0 || sourcePid != (uint)pid)
                 {
                     FireEmbedResult(completed, EmbedResult.Failed);
+                    return;
+                }
+                if (HiddenGpuSource) {
+                    if(passive==null || !ValidProducerHost(hwndSnap,hostPanel.Handle) || flashProcess.HasExited) {
+                        FireEmbedResult(completed,EmbedResult.Failed);
+                        return;
+                    }
+                    lock(_embedClaimLock) {
+                        if(cancellation.IsCancellationRequested || EmbedEpoch!=queuedEpoch || _currentFlashPid!=pid)return;
+                        if(_flashHwnd==IntPtr.Zero)SetTrackedFlashWindow(hwndSnap);
+                        _embedPhase=EmbedPhase.RevealedOrFullEmbedded;
+                    }
+                    ApplyPassiveStyle(hwndSnap);
+                    ResizeFlashToPanelCore();
+                    LogManager.Log($"event=gpu_root_bind pid={pid} embedded=false visible={IsProducerVisible(hwndSnap)}");
+                    StagePassiveBootstrapPublication(hwndSnap,sourcePid,EmbedEpoch,hostPanel,cancellation,completed);
+                    // Preserve the bounded foreground audit only while publication
+                    // is pending. Process exit and the bridge own subsequent liveness.
+                    if(Volatile.Read(ref _pendingPassiveBootstrap)!=null)StartEmbedWatchdog();
                     return;
                 }
                 bool full = fullSnap || GetParent(hwndSnap) != hostPanel.Handle;
@@ -975,6 +1030,7 @@ namespace CF7Launcher.Guardian
                 return;
             }
 
+            if(HiddenGpuSource) { StopWatchdog(); return; }
             IntPtr flash = _flashHwnd;
             long epoch = EmbedEpoch;
             if (flash == IntPtr.Zero) return;
@@ -1009,6 +1065,13 @@ namespace CF7Launcher.Guardian
         {
             if (_flashHwnd == IntPtr.Zero || _hostPanel == null)
                 return false;
+            if(HiddenGpuSource) {
+                if(_sessionRoot==null || _sessionRoot.IsDisposed)return false;
+                var size=_sessionRoot.ClientSize;
+                _availableFlashSourceHeight=Math.Max(1,size.Height);
+                _flashSourceSize=new FlashSourceSize(Math.Max(1,size.Width),_availableFlashSourceHeight);
+                return true;
+            }
             ApplyPassiveStyle(_flashHwnd);
             var physical = ResolveFlashRenderSize();
             if (!MoveWindow(_flashHwnd, 0, 0, physical.Width, physical.Height, true)) {
@@ -1057,6 +1120,7 @@ namespace CF7Launcher.Guardian
             if (_flashHwnd == IntPtr.Zero) return;
             if (_hostPanel != null)
                 _hostPanel.Resize -= OnHostPanelResize;
+            if (HiddenGpuSource) { SetTrackedFlashWindow(IntPtr.Zero); return; }
             if (KeepPreparingPassiveRevealUnderHiddenHost(_flashHwnd))
             {
                 // A previously issued show can still finish while the owned source exits.

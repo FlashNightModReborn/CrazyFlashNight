@@ -1,7 +1,40 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { presentation, fittedScale } from './presentation.mjs';
+import { presentation, fittedScale, playerRenderer, stageSamples } from './presentation.mjs';
 import { pointerBridge, mapPoint } from './pointer.mjs';
+
+test('stage sample receipt uses the actual renderbuffer and restores binding on failure', () => {
+  const before={}, color={};
+  let active=before;
+  const gl={isContextLost:()=>false, drawingBufferWidth:800, drawingBufferHeight:450,
+    getContextAttributes:()=>({antialias:false}), isRenderbuffer:v=>v===color,
+    getParameter:()=>before, bindRenderbuffer:(_,v)=>active=v,
+    getRenderbufferParameter:()=>{assert.equal(active,color);return 4;}};
+  const v={gl, samples:2, webgl:{samples:2,stage:{stageMsaa:{color,width:800,height:450}}}};
+  assert.equal(stageSamples(v),4);
+  assert.equal(active,before);
+  gl.getRenderbufferParameter=()=>{throw Error('lost')};
+  assert.equal(stageSamples(v),null);
+  assert.equal(active,before);
+  v.webgl.samples=1;
+  assert.equal(stageSamples(v),1);
+  assert.equal(stageSamples({gl}),null);
+});
+
+test('movie renderer comes only from the active unmasked WebGL context', () => {
+  const name = 'ANGLE (NVIDIA, GeForce RTX 4050 Laptop GPU, D3D11)';
+  const gl = {
+    isContextLost: () => false,
+    getExtension: key => key === 'WEBGL_debug_renderer_info' ? { UNMASKED_RENDERER_WEBGL: 0x9246 } : null,
+    getParameter: key => key === 0x9246 ? name : 'unrelated'
+  };
+  assert.equal(playerRenderer(gl), name);
+  assert.equal(playerRenderer({ ...gl, isContextLost: () => true }), null);
+  assert.equal(playerRenderer({ ...gl, getExtension: () => null }), null);
+  assert.equal(playerRenderer({ ...gl, getExtension() { throw Error('disabled'); } }), null);
+  for (const value of [null, 3, '', '  ', 'unknown', 'WebKit WebGL', 'a\nb', 'x'.repeat(257)])
+    assert.equal(playerRenderer({ ...gl, getParameter: () => value }), null);
+});
 
 test('internal raster budget includes the bars without remapping stage input', () => {
   const raster = (w, h, height) => {

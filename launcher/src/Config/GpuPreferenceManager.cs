@@ -17,17 +17,22 @@ namespace CF7Launcher.Config
     ///   off  = 启动时只回收历史由 CF7 自身登记过的遗留条目，不写入新条目。默认。
     ///   auto = 同时满足"探测到独显"与"接 AC 电源"才写入；否则仅回收 CF7 自身遗留条目。
     ///   on   = 跳过显卡、电源判断，尝试写入缺失的候选条目。
+    ///   eco = 优先节能。
     ///   写入前必须成功保存所有权清单，否则本轮跳过新增条目。
     ///
     /// 管理 Core launcher、Evergreen/Fixed WebView2 (msedgewebview2.exe) 与 CF7.Swf2Es.Dev.exe；
     /// 始终排除 Adobe Flash Player 20.exe（引擎与独显驱动兼容性存疑）。
     /// 严格按显式所有权清单管理：绝不覆盖或删除任何预先存在的用户条目（即使值同为 GpuPreference=2;），
-    /// 退出时仅回收本轮或崩溃清单中由 CF7 实际写入且当前值仍为 GpuPreference=2; 的条目。
+    /// 退出时仅回收本轮或崩溃清单中由 CF7 实际写入且当前值仍为本次写入值的条目。
     /// </summary>
     public static class GpuPreferenceManager
     {
         private const string RegistryPath = @"Software\Microsoft\DirectX\UserGpuPreferences";
         internal const string HighPerformanceValue = "GpuPreference=2;";
+        internal const string PowerSavingValue = "GpuPreference=1;";
+        // v1 null entries represent an absent prior value and a high-performance write.
+        // A typed object on disk keeps eco receipts invisible to pre-eco clients.
+        private const string OwnedEco = "\0owned-eco";
         private const string ExcludedFlashPlayerLeaf = "Adobe Flash Player 20.exe";
         private const string OwnershipManifestFileName = "gpu-pref-owned.v1.json";
         private static readonly HashSet<string> ManagedExecutableLeaves = new(StringComparer.OrdinalIgnoreCase)
@@ -131,7 +136,10 @@ namespace CF7Launcher.Config
                             continue;
                         if (prop.Value.Type == JTokenType.Null)
                             result[prop.Name] = null;
-                        else if (prop.Value.Type == JTokenType.String)
+                        else if (prop.Value is JObject receipt && receipt.Count == 1 &&
+                            receipt["written"]?.Type == JTokenType.String && receipt.Value<string>("written") == PowerSavingValue)
+                            result[prop.Name] = OwnedEco;
+                        else if (prop.Value.Type == JTokenType.String && prop.Value.Value<string>() != OwnedEco)
                             result[prop.Name] = prop.Value.Value<string>();
                     }
                 }
@@ -171,7 +179,9 @@ namespace CF7Launcher.Config
                     var ownedObj = new JObject();
                     foreach (KeyValuePair<string, string> entry in owned)
                     {
-                        ownedObj[entry.Key] = entry.Value == null
+                        ownedObj[entry.Key] = entry.Value == OwnedEco
+                            ? new JObject { ["written"] = PowerSavingValue }
+                            : entry.Value == null
                             ? JValue.CreateNull()
                             : new JValue(entry.Value);
                     }
@@ -242,6 +252,56 @@ namespace CF7Launcher.Config
         /// 根据 mode 计算并应用 effective 状态。启动时调用一次即可。
         /// 调用前仅按显式所有权清单回收上一次异常退出遗留的 CF7 条目，绝不删除预先存在的用户配置。
         /// </summary>
+        // Restrict interactive overrides to the selected CF7 fixed runtime and sidecar.
+        // Core selects its own D3D11 adapter explicitly. Never enumerate unrelated Evergreen installs.
+        internal static List<string> SessionTargets()
+        {
+            var paths = new List<string>();
+            string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            if (!string.IsNullOrWhiteSpace(local))
+                CollectFixedWebViewCandidates(Path.Combine(local, "CF7Launcher", "WebView2", "Fixed"),
+                    local, FixedWebViewRuntime.ReadLock(), false, paths.Add);
+            if (DevSwfBackend.Enabled && IsSafeExistingStandaloneFile(DevSwfBackend.Projector))
+                paths.Add(DevSwfBackend.Projector);
+            return paths;
+        }
+
+        internal static bool MatchesOrAbsent(IGpuPreferenceStore store, string path, string value)
+            => !string.IsNullOrEmpty(path) && store.TryGetValue(path, out var existing, out var exists)
+                && (!exists || string.Equals(existing, value, StringComparison.Ordinal));
+
+        internal static int ApplyForSession(string projectRoot, string mode, out string status)
+        {
+            var store = RegistryGpuPreferenceStore.Instance;
+            var ownership = DefaultOwnershipStore();
+            ApplyIfNeededWithStore(projectRoot, "off", store, null, HasDiscreteGpu, IsOnACPower, ownership);
+            if (mode == "off" || (mode == "auto" && (!IsOnACPower() || !HasDiscreteGpu())))
+            {
+                status = mode == "off" ? "跟随系统" : "自动条件未满足，跟随系统";
+                return 0;
+            }
+            var paths = SessionTargets();
+            string desired = mode == "eco" ? PowerSavingValue : HighPerformanceValue;
+            if (paths.Count != (DevSwfBackend.Enabled ? 2 : 1)
+                || !MatchesOrAbsent(store, Environment.ProcessPath, desired)
+                || !paths.TrueForAll(p => MatchesOrAbsent(store, p, desired)))
+            {
+                status = "已有系统设置或设备路径不可用，保留原配置";
+                return 0;
+            }
+            ApplyIfNeededWithStore(projectRoot, mode == "eco" ? "eco" : "on", store,
+                () => paths, HasDiscreteGpu, IsOnACPower, ownership);
+            if (!paths.TrueForAll(p => store.TryGetValue(p, out string current, out bool exists)
+                    && exists && current == desired))
+            {
+                RevertWithStore(projectRoot, store, ownership);
+                status = "显卡申请未完成，跟随系统";
+                return 0;
+            }
+            status = mode == "eco" ? "已申请节能" : "已申请高性能";
+            return mode == "eco" ? 1 : 2;
+        }
+
         public static void ApplyIfNeeded(string projectRoot, string mode)
         {
             ApplyIfNeededWithStore(
@@ -268,10 +328,10 @@ namespace CF7Launcher.Config
 
             bool shouldApply = false;
             string reason;
-            if (normalized == "on")
+            if (normalized is "on" or "eco")
             {
                 shouldApply = true;
-                reason = "mode=on (forced)";
+                reason = "mode=" + normalized;
             }
             else if (normalized == "auto")
             {
@@ -310,7 +370,8 @@ namespace CF7Launcher.Config
                     return;
                 }
 
-                Dictionary<string, string> written = WriteRegistryEntries(store, applyCandidates, ownershipStore, uncleanedOwned);
+                Dictionary<string, string> written = WriteRegistryEntries(store, applyCandidates, ownershipStore, uncleanedOwned,
+                    normalized == "eco" ? PowerSavingValue : HighPerformanceValue);
                 _appliedPaths = written;
                 LogManager.Log("[GpuPref] wrote " + written.Count + " entries (launcher + webview2 + dev-projector)");
             }
@@ -318,7 +379,7 @@ namespace CF7Launcher.Config
 
         /// <summary>
         /// 进程退出时清理本轮写入的条目。幂等，可多次调用。
-        /// 仅删除/恢复记录在显式所有权清单中且当前值仍为 HighPerformanceValue 的条目，
+        /// 仅删除/恢复记录在显式所有权清单中且当前值仍为本次写入值的条目，
         /// 绝不覆盖用户在运行期间修改的值，也不删除预先存在的外部偏好。
         /// </summary>
         public static void Revert(string projectRoot)
@@ -809,17 +870,16 @@ namespace CF7Launcher.Config
             try
             {
                 SYSTEM_POWER_STATUS status;
-                if (!GetSystemPowerStatus(out status)) return true; // 读取失败时假设台式机（AC 在线）
+                if (!GetSystemPowerStatus(out status)) return false;
                 // 1 = Online, 0 = Offline, 255 = Unknown
                 if (status.ACLineStatus == 1) return true;
                 if (status.ACLineStatus == 0) return false;
-                // Unknown (255): 多数台式机会回 255，按 AC 在线处理
-                return true;
+                return false; // Unknown supply never forces high performance.
             }
             catch (Exception ex)
             {
                 LogManager.Log("[GpuPref] GetSystemPowerStatus failed: " + ex.Message);
-                return true;
+                return false;
             }
         }
 
@@ -827,7 +887,7 @@ namespace CF7Launcher.Config
             IGpuPreferenceStore store,
             List<string> paths,
             IGpuPreferenceOwnershipStore ownershipStore,
-            Dictionary<string, string> carryOverOwned)
+            Dictionary<string, string> carryOverOwned, string desired)
         {
             var planned = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             if (paths != null)
@@ -841,11 +901,11 @@ namespace CF7Launcher.Config
                         if (exists)
                         {
                             // 保留用户或其它进程已有条目（含已有 GpuPreference=2;），不覆盖也不纳管删除。
-                            if (!string.Equals(existing, HighPerformanceValue, StringComparison.OrdinalIgnoreCase))
+                            if (!string.Equals(existing, desired, StringComparison.OrdinalIgnoreCase))
                                 LogManager.Log("[GpuPref] preserving existing user preference for " + Path.GetFileName(path));
                             continue;
                         }
-                        planned[path] = null;
+                        planned[path] = desired == PowerSavingValue ? OwnedEco : null;
                     }
                     catch (Exception ex)
                     {
@@ -883,8 +943,9 @@ namespace CF7Launcher.Config
             {
                 try
                 {
-                    store.SetValue(path, HighPerformanceValue);
-                    written[path] = null;
+                    if (!store.TryGetValue(path, out _, out bool exists) || exists) continue;
+                    store.SetValue(path, desired);
+                    written[path] = planned[path];
                 }
                 catch (Exception ex)
                 {
@@ -908,17 +969,18 @@ namespace CF7Launcher.Config
             foreach (KeyValuePair<string, string> entry in owned)
             {
                 string path = entry.Key;
-                string priorValue = entry.Value;
+                string expected = entry.Value == OwnedEco ? PowerSavingValue : HighPerformanceValue;
+                string priorValue = entry.Value == OwnedEco ? null : entry.Value;
                 try
                 {
                     if (!store.TryGetValue(path, out string current, out bool exists))
                     {
-                        remaining[path] = priorValue;
+                        remaining[path] = entry.Value;
                         continue;
                     }
                     if (!exists)
                         continue;
-                    if (!string.Equals(current, HighPerformanceValue, StringComparison.OrdinalIgnoreCase))
+                    if (!string.Equals(current, expected, StringComparison.Ordinal))
                         continue;
                     if (priorValue == null)
                         store.DeleteValue(path);
@@ -928,7 +990,7 @@ namespace CF7Launcher.Config
                 catch (Exception ex)
                 {
                     LogManager.Log("[GpuPref] revert failed for " + path + ": " + ex.Message);
-                    remaining[path] = priorValue;
+                    remaining[path] = entry.Value;
                 }
             }
             return remaining;

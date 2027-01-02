@@ -22,3 +22,19 @@ test('forced prewarm and hidden clocks cannot double-spend elapsed time', () => 
   assert.equal(c.delta(80, 'timer', true), 30);
   assert.equal(c.delta(82, 'raf'), 2);
 });
+
+test('aim hints are bounded; press and release never inherit the aim throttle',()=>{
+  const c = new FrameClock();
+  c.inputTurn(512, 0, 1);
+  assert.equal(c.response, 0);
+  c.inputTurn(512, 1, 76);
+  assert.equal(c.response, 0);
+  c.inputTurn(513, 1, 77);
+  assert.equal(c.response, 1);
+  c.inputTurn(514, 2, 80);
+  assert.equal(c.response, 2);
+  c.clearInput();
+  assert.equal(c.response, null);
+  c.inputTurn(512, 3, 81);
+  assert.equal(c.response, 3);
+});

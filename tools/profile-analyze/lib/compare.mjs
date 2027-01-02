@@ -12,6 +12,7 @@ import {
   round,
   sanitizeSourceLabel
 } from './stats.mjs';
+import { validateFrameSources, readPacingFields, formatPacing } from './frame-source.mjs';
 
 function makeDelta(a, b, digits = 2) {
   const aVal = isFiniteNumber(a) ? round(a, digits) : null;
@@ -35,6 +36,7 @@ function isRecognizedImageDecodingPair(imageDecoding, imagesAtUse) {
 
 function checkArmValidity(summary, label, issues, warnings) {
   const h = summary.header;
+  for (const warning of h.frameSource.warnings) warnings.push(`${label}: ${warning}`);
   const ig = h.integrity;
   const align = h.timeline.alignment;
 
@@ -181,7 +183,8 @@ function checkArmValidity(summary, label, issues, warnings) {
 /**
  * Compare two summarized sessions (Arm A vs Arm B) with strict #609 T1/T2/T5 validation.
  */
-export function buildComparison(armA, armB) {
+export function buildComparison(armA, armB, { frameSource = false } = {}) {
+  if (typeof frameSource !== 'boolean') throw new TypeError('frameSource must be boolean');
   const issues = [];
   const warnings = [];
 
@@ -190,6 +193,7 @@ export function buildComparison(armA, armB) {
 
   const hA = armA.header;
   const hB = armB.header;
+  const sourceComparison = validateFrameSources(armA, armB, frameSource, issues);
 
   // B03: Case-insensitive normalized self-comparison guard.
   const runIdA = normalizeRunId(hA.runId);
@@ -204,7 +208,7 @@ export function buildComparison(armA, armB) {
     ['payloadClosureHash', hA.payloadClosureHash, hB.payloadClosureHash],
     ['runtimeMode', hA.runtimeMode, hB.runtimeMode],
     ['backendMode', hA.backendMode, hB.backendMode],
-    ['compositorRoute', hA.compositorRoute, hB.compositorRoute],
+    ...(!frameSource ? [['compositorRoute', hA.compositorRoute, hB.compositorRoute]] : []),
     ['webViewVersion', hA.webViewVersion, hB.webViewVersion],
     ['gpuPreferenceMode', hA.gpuPreferenceMode, hB.gpuPreferenceMode],
     ['flashPlayerLeaf', hA.flashPlayerLeaf, hB.flashPlayerLeaf],
@@ -266,7 +270,9 @@ export function buildComparison(armA, armB) {
         issues.push(`dev-settings mismatch on ${key}: A=${dsA[key]} vs B=${dsB[key]}`);
       }
     }
-    if (dsA.imageDecoding !== dsB.imageDecoding) {
+    if (frameSource) {
+      experimentKind = 'SWF2ES_FRAME_SOURCE';
+    } else if (dsA.imageDecoding !== dsB.imageDecoding) {
       experimentKind =
         dsA.imageDecoding === 'load' && dsB.imageDecoding === 'first-use'
           ? 'T2_IMAGE_DECODING_LOAD_VS_FIRST_USE'
@@ -304,8 +310,13 @@ export function buildComparison(armA, armB) {
   }
 
   // Resolution / quality window drift warnings.
-  const ppA = armA.pacing.projectorPhaseProfile;
-  const ppB = armB.pacing.projectorPhaseProfile;
+  // Only the explicitly selected frame-source test compares post-prewarm
+  // dimensions. Preserve all loaded samples for the original T2/T3 checks.
+  const projectorWindow = arm => frameSource
+    ? { buffers: arm.header.frameSource.projectorBuffers, qualityAndSamples: arm.header.frameSource.qualityAndSamples }
+    : arm.pacing.projectorPhaseProfile;
+  const ppA = projectorWindow(armA);
+  const ppB = projectorWindow(armB);
   const timelineA = armA.pacing.render.resolutionTimeline;
   const timelineB = armB.pacing.render.resolutionTimeline;
   if (timelineA.length > 1 || timelineB.length > 1 || ppA?.buffers.length > 1 || ppB?.buffers.length > 1) {
@@ -526,6 +537,7 @@ export function buildComparison(armA, armB) {
     valid: issues.length === 0,
     strictValid: verdict === 'VALID',
     experimentKind,
+    frameSourceComparison: sourceComparison,
     issues: [...new Set(issues)],
     warnings: [...new Set(warnings)],
     environmentMismatches,
@@ -535,6 +547,9 @@ export function buildComparison(armA, armB) {
       source: sanitizeSourceLabel(hA.source),
       projectorSource: sanitizeSourceLabel(hA.projectorSource),
       compositorRoute: hA.compositorRoute,
+      gpuRoot: hA.gpuRoot,
+      ...readPacingFields(hA),
+      frameSource: hA.frameSource,
       imageDecoding: dsA.imageDecoding,
       imagesAtUse: dsA.imagesAtUse,
       directVisualCombatFxSuppressed: hA.directVisualCombatFxSuppressed,
@@ -548,6 +563,9 @@ export function buildComparison(armA, armB) {
       source: sanitizeSourceLabel(hB.source),
       projectorSource: sanitizeSourceLabel(hB.projectorSource),
       compositorRoute: hB.compositorRoute,
+      gpuRoot: hB.gpuRoot,
+      ...readPacingFields(hB),
+      frameSource: hB.frameSource,
       imageDecoding: dsB.imageDecoding,
       imagesAtUse: dsB.imagesAtUse,
       directVisualCombatFxSuppressed: hB.directVisualCombatFxSuppressed,
@@ -564,6 +582,17 @@ export function formatComparisonText(cmp) {
   const lines = [];
   lines.push('========================================================================');
   lines.push(`A/B COMPARISON REPORT  [verdict=${cmp.verdict} | kind=${cmp.experimentKind}]`);
+  for (const [label, arm] of [['A', cmp.armA], ['B', cmp.armB]]) {
+    if (arm.gpuRoot != null || arm.rootPace !== undefined) lines.push('  Arm ' + label + ' controls: ' + formatPacing(arm));
+  }
+  if (cmp.frameSourceComparison) {
+    const changed = cmp.frameSourceComparison.changedControls;
+    if (changed.length) lines.push('  Changed pacing controls: ' + changed.join(', '));
+    lines.push(`  Scope: ${cmp.frameSourceComparison.scope} (A gpuRoot=${cmp.armA.gpuRoot}, B gpuRoot=${cmp.armB.gpuRoot})`);
+    for (const arm of [cmp.armA, cmp.armB]) {
+      lines.push(`  ${arm.compositorRoute}: peakCounters=${JSON.stringify(arm.frameSource.peakCounters)}`);
+    }
+  }
   lines.push('========================================================================');
   lines.push(
     `  Arm A: runId=${cmp.armA.runId ?? 'n/a'}  route=${cmp.armA.compositorRoute ?? 'n/a'}  imageDecoding=${cmp.armA.imageDecoding ?? 'n/a'}(atUse=${cmp.armA.imagesAtUse ?? 'n/a'})  dur=${formatNum(cmp.armA.durationSec, 1, 's')}`

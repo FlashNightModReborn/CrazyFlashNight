@@ -6,7 +6,8 @@ param(
     [switch]$Status,
     [string]$CandidateLeaf,
     [string]$WebView2CacheDirectory,
-    [ValidateSet('Auto','FP20','Swf2Es','Swf2EsDirect')][string]$MainBackend = 'Auto'
+    # Swf2EsDirect is the internal DComp probe. The interactive GPU route uses Swf2EsGpu.
+    [ValidateSet('Auto','FP20','Swf2Es','Swf2EsDirect','Swf2EsGpu')][string]$MainBackend = 'Auto'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -313,7 +314,7 @@ function Invoke-Cf7DevChildPowerShell {
         [string[]]$Arguments = @(),
         [Parameter(Mandatory=$true)][string]$Description
     )
-    $windowsPowerShell = (Get-Command powershell.exe -ErrorAction Stop).Source
+    $windowsPowerShell = Join-Path ([Environment]::SystemDirectory) 'WindowsPowerShell\v1.0\powershell.exe'
     & $windowsPowerShell -NoProfile -ExecutionPolicy Bypass -File $ScriptPath @Arguments
     $exitCode = $LASTEXITCODE
     if ($exitCode -ne 0) {
@@ -512,13 +513,13 @@ try {
         $env:CF7_DEV_MAIN_BACKEND = switch ($MainBackend) {
             'Auto' { $null }
             'FP20' { 'fp20' }
-            default { 'swf2es-0.1.75' }
+            default { 'swf2es-0.1.78' }
         }
         $direct = $MainBackend -eq 'Swf2EsDirect'
-        $env:CF7_DEV_MAIN_SOURCE = if ($direct) { 'texture-only' } else { 'wgc' }
+        $env:CF7_DEV_MAIN_SOURCE = if ($direct) { 'texture-only' } elseif ($MainBackend -eq 'Swf2EsGpu') { 'gpu-world' } else { 'wgc' }
         $env:CF7_DEV_VISUAL = if ($direct) { '1' } else { '0' }
         $env:CF7_DEV_VISUAL_HUD = $env:CF7_DEV_VISUAL
-        $env:CF7_DEV_INTERNAL_DRS = if ($MainBackend -in 'Swf2Es','Swf2EsDirect') { '1' } else { '0' }
+        $env:CF7_DEV_INTERNAL_DRS = if ($MainBackend -in 'Swf2Es','Swf2EsDirect','Swf2EsGpu') { '1' } else { '0' }
         # Compare native frames only. Leave the previous interpolation preference intact.
         $env:CF7_DEV_COMPARE = '1'
         Invoke-Cf7DevChildPowerShell -ScriptPath $startPath -Arguments @(

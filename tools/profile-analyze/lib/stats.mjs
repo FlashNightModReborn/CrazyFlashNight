@@ -422,7 +422,7 @@ export function decodeFlightEntry(raw) {
         intervalMaxMs: a,
         longestNoNewWorldMs: b,
         presentP95Ms: c,
-        route: (flags & 1) !== 0 ? 'visual_only' : 'wgc',
+        route: (flags & 9) === 9 ? 'conflict' : (flags & 8) !== 0 ? 'gpu_world' : (flags & 1) !== 0 ? 'visual_only' : 'wgc',
         presentedSerialChanged: (flags & 2) !== 0,
         eligibleForTrigger: (flags & 4) !== 0
       };

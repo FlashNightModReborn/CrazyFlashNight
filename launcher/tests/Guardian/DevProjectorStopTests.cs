@@ -135,7 +135,7 @@ public sealed class DevProjectorStopTests
     [Fact]
     public void AnErrorDoesNotAuthorizeAWelcomePageRestart()
     {
-        foreach (string current in new[] { "swf2es-0.1.75", "swf2es-0.1.75-visual" })
+        foreach (string current in new[] { "swf2es-0.1.78", "swf2es-0.1.78-visual" })
             Assert.False(DevBackendSwitch.CanSwitch(current, "fp20", "Error", silent: false, busy: false));
     }
 }

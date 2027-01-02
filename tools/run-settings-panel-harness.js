@@ -181,6 +181,68 @@ test("performance state rejects malformed choices without manufacturing a saved 
   assert.strictEqual(previous.maxRenderHeight, 540);
 });
 
+test("custom fixed quality starts at a preset and returns to the same three-key contract", () => {
+  const prefs = {customPerformanceAvailable:true,casEnabled:false,motionFeedbackEnabled:true};
+  for (const [preset,maxRenderHeight,quality,effectLevel,casStrength] of [
+    ["performance",720,"LOW",1,0.27],["balanced",1080,"MEDIUM",0,0.25],["quality",1440,"HIGH",0,0.1]
+  ]) {
+    const current = {preset,mode:"auto",maxRenderHeight:0};
+    const custom = runtime.selectPerformancePreset(current,"custom",prefs);
+    assert.deepStrictEqual(custom,{preset:"custom",mode:"fixed",maxRenderHeight,
+      custom:{quality,effectLevel,requestedSamples:0,casEnabled:false,casStrength,motionFeedbackEnabled:true}});
+    assert.strictEqual(runtime.selectPerformancePreset(current,"custom",{}),null);
+    assert.deepStrictEqual(runtime.recommendedPerformanceConfig(custom),{preset:"balanced",mode:"auto",maxRenderHeight});
+    assert.deepStrictEqual(runtime.selectPerformancePreset(custom,preset,prefs),{preset,mode:"fixed",maxRenderHeight});
+    const capped = runtime.selectPerformancePreset({...current,maxRenderHeight:540},"custom",prefs);
+    assert.strictEqual(capped.maxRenderHeight,540);
+    assert.deepStrictEqual(runtime.normalizePerformanceState({v:1,current,previous:custom}),{v:1,current,previous:custom});
+  }
+});
+
+test("custom controls independently dirty the host draft and survive cross-mode code exchange", () => {
+  const current = {preset:"custom",mode:"fixed",maxRenderHeight:1080,
+    custom:{quality:"HIGH",effectLevel:1,requestedSamples:4,casEnabled:true,casStrength:0.27,motionFeedbackEnabled:false}};
+  const state = {v:1,current,previous:null};
+  assert.strictEqual(runtime.hasPerformanceChanges(state,runtime.copy(current)),false);
+  assert.strictEqual(runtime.performanceCode(current),"CF7Q1 1080p HIGH FX1 AA4 CAS1@0.27 MB0");
+  for (const [key,change] of Object.entries({quality:"LOW",effectLevel:2,requestedSamples:1,
+      casEnabled:false,casStrength:0.98,motionFeedbackEnabled:true})) {
+    const next = runtime.normalizePerformanceState(state).current;
+    next.custom[key] = change;
+    assert.strictEqual(runtime.hasPerformanceChanges(state,next),true);
+    assert.deepStrictEqual(runtime.parsePerformanceCode(runtime.performanceCode(next)),next);
+  }
+  for (const maxRenderHeight of runtime.PERFORMANCE_HEIGHTS) for (const requestedSamples of [0,1,2,4]) {
+    for (const casStrength of [0,0.25,1]) {
+      const draft = {...current,maxRenderHeight,custom:{...current.custom,requestedSamples,casStrength}};
+      assert.deepStrictEqual(runtime.parsePerformanceCode(runtime.performanceCode(draft)),draft);
+    }
+  }
+  const game = {revision:9,settings:runtime.copy(settings),keys:runtime.copy(keys),hostPrefs:{performance:state}};
+  const body = runtime.applyPayload(game,runtime.gameDraft(game));
+  assert.strictEqual(body.performance,undefined);
+  assert.strictEqual(body.custom,undefined);
+  assert.deepStrictEqual(body.settings,settings);
+});
+
+test("invalid custom parameters and pasted codes never produce a partial draft", () => {
+  const code = "CF7Q1 2160p HIGH FX2 AA1 CAS0@1 MB1";
+  const valid = runtime.parsePerformanceCode(code);
+  assert(valid);
+  for (const bad of [{quality:"BEST"},{effectLevel:-1},{effectLevel:3},{effectLevel:"0"},
+    {requestedSamples:8},{requestedSamples:3},{requestedSamples:"4"},{casEnabled:1},{casStrength:NaN},
+    {casStrength:"1"},{casStrength:1.1},{casStrength:-0.1},{motionFeedbackEnabled:null},{other:1}]) {
+    assert.strictEqual(runtime.normalizePerformanceConfig({...valid,custom:{...valid.custom,...bad}}),null);
+  }
+  for (const bad of [{mode:"auto"},{maxRenderHeight:180},{preset:"quality"},{custom:null},{other:1}]) {
+    assert.strictEqual(runtime.normalizePerformanceConfig({...valid,...bad}),null);
+  }
+  for (const bad of [null,"",code.replace("Q1","Q2"),code.replace("2160","541"),code.replace("HIGH","BEST"),
+    code.replace("AA1","AA8"),code.replace("@1","@2"),code.replace("FX2","FX3"),code+" extra",code+" ".repeat(96)]) {
+    assert.strictEqual(runtime.parsePerformanceCode(bad),null);
+  }
+});
+
 test("performance recommendations retain the selected preset and manual cap without touching game drafts", () => {
   const state = {v:1,current:{preset:"balanced",mode:"auto",maxRenderHeight:540},previous:null};
   const draft = runtime.copy(state.current);
@@ -197,6 +259,87 @@ test("performance recommendations retain the selected preset and manual cap with
   assert.strictEqual(payload.performance, undefined);
   assert.deepStrictEqual(payload.settings, settings);
   assert.strictEqual(runtime.hasGameChanges(game, gameDraft), false);
+});
+
+test("graphics snapshots preserve unknown devices, zeros and independent game and performance drafts", () => {
+  const performance = {v:1,current:{preset:'balanced',mode:'auto',maxRenderHeight:0},previous:null};
+  const snapshot = prefs => runtime.normalizeSnapshot({
+    success:true, v:1, keySchemaVersion:2, keyMigrationNotice:"", revision:4,
+    settings, keys, defaultKeys:keys, allowedKeyCodes:allowed, hostPrefs:{performance,...prefs}
+  });
+  const prefs = {gpuPreference:'off',displayMonitor:false};
+  for (const legacy of [{}, prefs, {graphics:{}}, {...prefs,graphics:[]}, {...prefs,graphics:{},displayMonitor:1}]) {
+    assert.strictEqual(snapshot(legacy).hostPrefs.graphics, null);
+  }
+  const graphics = {mode:'auto',safe:false,status:'已申请高性能',source:'主片',player:null,adapter:'GPU A',
+    freshHz:0,logicHz:29.8,gaps100:0};
+  for (const gpuPreference of ['off','auto','on','eco']) {
+    const model = snapshot({...prefs,graphics,gpuPreference});
+    const draft = runtime.gameDraft(model);
+    assert.strictEqual(model.hostPrefs.gpuPreference, gpuPreference);
+    assert.deepStrictEqual(model.hostPrefs.graphics, graphics);
+    assert.strictEqual(runtime.hasGameChanges(model,draft), false);
+    assert.deepStrictEqual(runtime.applyPayload(model,draft).settings, settings);
+    assert.deepStrictEqual(model.hostPrefs.performance, performance);
+  }
+  const malformed = snapshot({...prefs,graphics:{mode:'invalid',player:42,adapter:' ',freshHz:'60',gaps100:-1}});
+  for (const key of ['mode','player','adapter','freshHz','logicHz','gaps100']) {
+    assert.strictEqual(malformed.hostPrefs.graphics[key], null);
+  }
+});
+
+test("graphics controls save only their own host preference and never infer the actual player GPU", () => {
+  const src = fs.readFileSync(path.join(root, "launcher/web/modules/settings-panel.js"), "utf8");
+  const part = (first,next) => src.slice(src.indexOf('function '+first+'('),src.indexOf('function '+next+'('));
+  const hostPrefs = {gpuPreference:'off',displayMonitor:false,graphics:{
+    mode:'auto',status:'已申请高性能',player:null,adapter:'GPU A',freshHz:null,logicHz:null,gaps100:null}};
+  const controls = {}, texts = [], writes = [], toasts = [];
+  let currentValue, reconcile = 0;
+  const env = {
+    _snapshot:{hostPrefs}, _previewTimer:null, _busy:false, _requiresReconcile:false, _content:null,
+    SettingsRuntime:runtime, refreshFooter(){}, setStatus(){}, cue(){}, notifyToast(text){toasts.push(text);},
+    reconcileUnknownWrite(message,keep){assert(keep);reconcile++;},
+    _mux:{request(cmd,payload,opts,callback){
+      writes.push([cmd,payload.key,payload.value]);
+      callback({success:true,key:payload.key,currentValue});
+      return 'id';
+    }},
+    document:{createElement(){return {
+      appendChild(){}, set textContent(text){texts.push(text);},
+      setAttribute(key,value){if(key==='data-host-key')controls[value]=this;},
+      addEventListener(name,fn){this[name]=fn;}
+    };}}
+  };
+  const render = require("node:vm").runInNewContext([
+    part('node','button'),part('field','checkbox'),part('graphicsPreferences','formatClockMinutes'),
+    part('hostBoolean','volumeField'),'graphicsPreferences'
+  ].join('\n'),env);
+  render(hostPrefs);
+  assert(texts.includes('主片显卡 · 未知') && texts.includes('合成器显卡 · GPU A'));
+  assert(!texts.some(t => t.includes('读取设置时')));
+  currentValue = controls.gpuPreference.value = 'eco';
+  controls.gpuPreference.change();
+  assert.strictEqual(hostPrefs.gpuPreference,'eco');
+  assert.strictEqual(hostPrefs.graphics.mode,'auto');
+  assert.strictEqual(controls.displayMonitor.checked,false);
+  currentValue = controls.displayMonitor.checked = true;
+  controls.displayMonitor.change();
+  assert.strictEqual(hostPrefs.displayMonitor,true);
+  assert.deepStrictEqual(writes,[['host_set','gpuPreference','eco'],['host_set','displayMonitor',true]]);
+  currentValue = 'bad';
+  controls.gpuPreference.value = 'on';
+  controls.gpuPreference.change();
+  assert.strictEqual(reconcile,1);
+  assert.strictEqual(hostPrefs.gpuPreference,'eco');
+  Object.assign(hostPrefs.graphics,{freshHz:0,gaps100:0});
+  render(hostPrefs);
+  assert(texts.some(t => t.includes('新画面 0.0/s') && t.includes('逻辑 未知') && t.includes('累计 0 次')));
+  Object.assign(hostPrefs.graphics,{safe:true,status:null,freshHz:null,gaps100:null});
+  render(hostPrefs);
+  assert(texts.some(t => t.includes('本次暂停显卡偏好')));
+  currentValue = controls.displayMonitor.checked = false;
+  controls.displayMonitor.change();
+  assert(toasts.pop().includes('下次正常启动'));
 });
 
 test("placeholder key labels fall back to stable logical ids", () => {
@@ -750,5 +893,56 @@ test('day-night clock projection is optional and read-only',()=> {
     {currentMinutes:1290,frozenMinutes:null,sceneHold:false});
   assert.deepEqual(runtime.normalizeDayNightClock({currentMinutes:'9',frozenMinutes:0,sceneHold:true}),
     {currentMinutes:null,frozenMinutes:0,sceneHold:true});
+});
+test('performance detail keeps real zeroes and distinguishes requested, applied and unknown', () => {
+  const snap = graphics => runtime.normalizeSnapshot({
+    success:true,v:1,keySchemaVersion:2,keyMigrationNotice:"",revision:4,settings,keys,defaultKeys:keys,
+    allowedKeyCodes:allowed,hostPrefs:{gpuPreference:'off',displayMonitor:true,graphics}
+  }).hostPrefs.graphics;
+  const detail = snap({freshHz:0,logicHz:29.9,gaps100:6,newGaps100:0,repeatPct:0,ageSec:0.8,
+    width:1280,height:720,outputWidth:1920,outputHeight:1080,requestedSamples:4,actualSamples:2,
+    quality:'BEST',effectLevel:0,casApplied:false,feedbackEnabled:true,workingSetMiB:110.7,reportAvailable:true});
+  assert.strictEqual(detail.reportAvailable,true);
+  assert.strictEqual(detail.repeatPct,0);
+  const invalid = snap({repeatPct:101,workingSetMiB:'3',newGaps100:-1,quality:'bad',casApplied:1});
+  for (const key of ['repeatPct','workingSetMiB','newGaps100','quality','casApplied']) assert.strictEqual(invalid[key],null);
+  const src = fs.readFileSync(path.join(root,'launcher/web/modules/settings-panel.js'),'utf8');
+  const render = require('node:vm').runInNewContext(src.slice(src.indexOf('function performanceDetails('),
+    src.indexOf('function performanceExport(')) + '\nperformanceDetails', {
+    node(tag,style,text) { return {tag,text,children:[],appendChild(child){this.children.push(child);}}; }
+  });
+  const text = JSON.stringify(render(detail,{}));
+  for (const field of ['进入设置前的快照','重复率 0.0%','本段新增 0 次 / 累计 6 次','1280 × 720 → 1920 × 1080',
+    '4× → 2×','最高 / 0','关 / 开','111 MiB']) assert(text.includes(field),field);
+});
+test('performance export survives tab rebuild, coalesces clicks and never asks for save reconciliation', () => {
+  const sent = [], timers = [];
+  const mux = new runtime.RequestMux({send(msg){sent.push(msg);return true;},
+    setTimer(fn){timers.push(fn);return timers.length;},clearTimer(){}});
+  assert(mux.openSession('performance.panel'));
+  const src = fs.readFileSync(path.join(root,'launcher/web/modules/settings-panel.js'),'utf8');
+  const render = require('node:vm').runInNewContext(src.slice(src.indexOf('var _performanceReports ='),
+    src.indexOf('var DAY_NIGHT_MODES ='))+'\nperformanceExport',{
+    _mux:mux,node(){return {children:[],appendChild(child){this.children.push(child);},setAttribute(){},
+      addEventListener(event,fn){this[event]=fn;}};}
+  });
+  const graphics = {};
+  const [button] = render(graphics).children;
+  button.click();button.click();
+  assert.strictEqual(sent.length,1);
+  assert.strictEqual(sent[0].cmd,'export_performance');
+  assert.deepStrictEqual(sent[0].payload,{v:1});
+  const [again,status] = render(graphics).children;
+  assert.strictEqual(again.disabled,true);
+  assert(mux.handleResponse({...sent[0],type:'panel_resp',success:true,path:'logs/performance-reports/a.zip',
+    projectorMissing:true,truncated:true}));
+  assert.strictEqual(again.disabled,false);
+  assert(status.textContent.includes('a.zip') && status.textContent.includes('截断') && status.textContent.includes('未找到'));
+  let reply;
+  mux.request('export_performance',{v:1},{},r=>{reply=r;});
+  timers.at(-1)();
+  assert.strictEqual(reply.error,'client_timeout');
+  assert(!reply.requiresReconcile);
+  mux.destroy();
 });
 process.stdout.write("Settings panel harness: " + passed + "/" + passed + " passed\n");

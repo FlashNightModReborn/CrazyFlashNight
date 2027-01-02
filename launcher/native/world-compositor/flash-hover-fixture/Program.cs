@@ -37,8 +37,8 @@ internal sealed partial class HoverHost : Form
     private int hookDropped;
     private readonly ConcurrentQueue<object> hookObservations=new();
     private Process externalProbe;
-    private static readonly FieldInfo EpochField=typeof(WorldCompositionSurface).GetField("_inputEpoch",BindingFlags.NonPublic|BindingFlags.Instance);
-    private static readonly FieldInfo SequenceField=typeof(WorldCompositionSurface).GetField("_sequence",BindingFlags.NonPublic|BindingFlags.Instance);
+    private static readonly FieldInfo EpochField=typeof(WorldPointerSession).GetField("_inputEpoch",BindingFlags.NonPublic|BindingFlags.Instance);
+    private static readonly FieldInfo SequenceField=typeof(WorldPointerSession).GetField("_sequence",BindingFlags.NonPublic|BindingFlags.Instance);
     private static readonly string[] PoisonCounters={"pressCommits","releaseCommits","outsideCommits","dragCommits","keyCommits","deferredCommits","globalDown","globalUp"};
     private static long Value(Sample sample,string key){using var j=JsonDocument.Parse(sample.Raw);return j.RootElement.GetProperty(key).GetInt64();}
     private long Mark(string label){phase=label;phaseMark=Stopwatch.GetTimestamp();Log("MARK "+JsonSerializer.Serialize(new{label,qpc=phaseMark,as2Seq=samples.IsEmpty?0:Value(samples.Last(),"seq")}));return phaseMark;}
@@ -113,7 +113,7 @@ internal sealed partial class HoverHost : Form
             await WaitFor(()=>{flash.Refresh();return flash.MainWindowHandle!=IntPtr.Zero;},"projector HWND");
             source=flash.MainWindowHandle;
             SetMenu(source,IntPtr.Zero);SetWindowLongPtr(source,-16,new IntPtr(0x50000000));SetParent(source,Handle);
-            ResizeSource(1);
+            ResizeSource(ClientSize.Height);
             await WaitFor(()=>samples.Any(x=>x.Event=="ready"),"actual AS2 ready");
             var identityFiles=new[]{movie,Path.Combine(root,"Adobe Flash Player 20.exe"),Path.Combine(AppContext.BaseDirectory,"FlashHoverHost.dll"),Path.Combine(AppContext.BaseDirectory,"FlashInputBridge.dll"),Path.Combine(AppContext.BaseDirectory,"FlashInputBroker.exe"),Path.Combine(AppContext.BaseDirectory,"FlashCompositorNative.dll")}.ToList();
             if(cooperative)identityFiles.Add(Path.Combine(Path.GetDirectoryName(movie),"CooperativeChild.swf"));
@@ -124,11 +124,12 @@ internal sealed partial class HoverHost : Form
             if(Environment.GetEnvironmentVariable("CF7_HOVER_SETUP_WAIT")=="1") await WaitFor(()=>File.Exists(Path.Combine(evidence,"continue.flag")),"setup continuation",120000);
             if(GetForegroundWindow()!=Handle && GetForegroundWindow()!=source)throw new InvalidOperationException("Fixture setup is not foreground; no test stimulus may run; actual="+GetForegroundWindow()+" expected="+Handle+" source="+source);
             if(direct) {directBridge=await NativePointerBridge.Start(source,Handle);} else {
-            controller=new WorldCompositorController(this,this,()=>source,()=>true,Log,root,()=>true,ResizeSource,FocusFlash);
+            controller=new WorldCompositorController(this,this,()=>source,()=>true,Log,root,()=>true,
+                setFlashRenderHeight:ResizeSource);
             controller.Adopt(new WorldLightingFrame{Sequence=1,Scene=1,Ready=true,Light=7,Mode="光照",Parameters=new double[]{1,1,1,1,0,0,0,0}});
-            controller.ApplyRenderSelection(new RenderSelection(3,.67,"LOW"),0);
+            controller.ApplyRenderSelection(new RenderSelection(4,(int)Math.Round(ClientSize.Height*.67),"LOW",2),0);
             await WaitFor(()=>controller.SchedulingAllowed,"capture ready",18000);
-            surface=(WorldCompositionSurface)typeof(WorldCompositorController).GetField("_surface",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(controller);
+            surface=(WorldCompositionSurface)((WorldPointerSession)typeof(WorldCompositorController).GetField("_surface",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(controller)).Output;
             }
             Log("fixture ownerVisible="+Visible+" surfaceVisible="+(surface?.Visible??false)+" owner="+Handle+" P="+(surface?.Handle??IntPtr.Zero)+" direct="+direct);
 
@@ -148,13 +149,13 @@ internal sealed partial class HoverHost : Form
             await Hover("stationary-67",false);
             await Hover("motion-67",true);
             await Clicks("clicks-67");
-            controller.ApplyRenderSelection(new RenderSelection(0,1,"HIGH"),0);
+            controller.ApplyRenderSelection(new RenderSelection(0,ClientSize.Height,"HIGH",0),0);
             await WaitFor(()=>controller.SchedulingAllowed,"100 percent settled");await Task.Delay(300);
             await Hover("stationary-100",false);
             await Hover("motion-100",true);
             await Clicks("clicks-100");
             } else {
-                controller.ApplyRenderSelection(new RenderSelection(0,1,"HIGH"),0);
+                controller.ApplyRenderSelection(new RenderSelection(0,ClientSize.Height,"HIGH",0),0);
                 await WaitFor(()=>controller.SchedulingAllowed,"boundary scale settled");await Task.Delay(300);
             }
             await Boundaries();
@@ -173,7 +174,8 @@ internal sealed partial class HoverHost : Form
             LogManager.SetSink(_=>{});Close();
         }
     }
-    private void ResizeSource(double scale)=>SetWindowPos(source,IntPtr.Zero,0,0,(int)(ClientSize.Width*scale),(int)(ClientSize.Height*scale),0x34);
+    private void ResizeSource(int height)=>SetWindowPos(source,IntPtr.Zero,0,0,
+        (int)Math.Round(ClientSize.Width*(double)height/Math.Max(1,ClientSize.Height)),height,0x34);
     private void FocusFlash()
     {
         uint other=GetWindowThreadProcessId(source,out _),current=GetCurrentThreadId();
@@ -259,7 +261,7 @@ internal sealed partial class HoverHost : Form
         Check(returned.Count(x=>x.Event=="press")==1 && returned.Count(x=>x.Event=="release")==1,"fresh_click_after_focus_return",returned.Select(x=>x.Event).ToArray());
         Check(returned.Length==2 && returned[0].Event=="press" && returned[1].Event=="release" && returned.All(x=>x.Target=="A") && Value(returned[0],"pressId")==Value(returned[1],"pressId") && Value(returned[0],"pressId")>Value(atCancel,"pressId"),"fresh_click_has_new_press_identity",returned.Select(x=>new{x.Event,x.Target,press=Value(x,"pressId")}).ToArray());
         phase="owner-move";Location=new Point(180,140);await Task.Delay(500);await Hover("hover-after-move",true);
-        phase="owner-resize";ClientSize=new Size(1120,630);ResizeSource(1);await Task.Delay(700);await Hover("hover-after-resize",true);
+        phase="owner-resize";ClientSize=new Size(1120,630);ResizeSource(ClientSize.Height);await Task.Delay(700);await Hover("hover-after-resize",true);
         phase="minimize-restore";WindowState=FormWindowState.Minimized;await Task.Delay(250);WindowState=FormWindowState.Normal;Activate();FocusFlash();await Task.Delay(700);
         MovePointer(280,270);await Task.Delay(150);MovePointer(160,150);Edge(2);await Task.Delay(100);Edge(4);await Task.Delay(200);
         await Hover("hover-after-restore",true);
@@ -270,7 +272,7 @@ internal sealed partial class HoverHost : Form
             var data=Marshal.PtrToStructure<MouseHook>(lp);
             bool consumed=cooperative ? RouteCooperative(data,wp.ToInt32()) : controller!=null && controller.RouteCapturedPointer(data.point.X,data.point.Y,wp.ToInt32(),data.data);
             if(wp.ToInt32()!=0x200) {
-                if(hookObservations.Count<1024)hookObservations.Enqueue(new{qpc=Stopwatch.GetTimestamp(),message=wp.ToInt32(),stimulusId=data.extra.ToUInt64(),flags=data.flags,consumed,foreground=GetForegroundWindow().ToInt64(),epoch=surface==null?0u:(uint)EpochField.GetValue(surface),sequence=surface==null?0L:(long)SequenceField.GetValue(surface)});
+                if(hookObservations.Count<1024)hookObservations.Enqueue(new{qpc=Stopwatch.GetTimestamp(),message=wp.ToInt32(),stimulusId=data.extra.ToUInt64(),flags=data.flags,consumed,foreground=GetForegroundWindow().ToInt64(),epoch=surface==null?0u:(uint)EpochField.GetValue(surface.Input),sequence=surface==null?0L:(long)SequenceField.GetValue(surface.Input)});
                 else hookDropped++;
             }
             if(consumed)return new IntPtr(1);

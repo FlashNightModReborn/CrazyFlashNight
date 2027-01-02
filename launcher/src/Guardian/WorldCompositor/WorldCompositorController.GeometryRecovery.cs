@@ -68,13 +68,14 @@ internal sealed partial class WorldCompositorController
         if(!demand) {
             ResetUiTickAnchor();
             _hudOfferStartedMs=0;
+            _streamStalledAt=0;
             RetireDevRaster();
             // Retire timing only. Existing capture pause and business leases stay
             // owned until a verified new presentation or their own exact teardown.
             _pendingGeneration=0;
             _freshItemRequested=false;
             _wakeCommittedSource=false;
-            bool coverPanel = _active && _surface?.Visible == true && _compositionScene != null
+            bool coverPanel = _active && _surface?.IsPresented == true && _compositionScene != null
                 && !_owner.IsDisposed && _owner.Visible && _owner.WindowState != FormWindowState.Minimized
                 && _anchor.Visible && PanelTakingOver?.Invoke() == true;
             SetCaptureActive(false, coverPanel);
@@ -95,7 +96,7 @@ internal sealed partial class WorldCompositorController
             _captureRepaint?.Cancel();
             lock(_weatherCameraLock) _worldShake.ResetCapture();
             if (coverPanel) {
-                SetRecoveryCover(true, _surface.Bounds);
+                SetRecoveryCover(true, _surface.OutputBounds);
                 // The window remains visible, so OnVisibleChanged cannot do this for us.
                 _surface.CancelPointer("hidden");
             }
@@ -114,7 +115,7 @@ internal sealed partial class WorldCompositorController
         if(active) BeginCaptureWait(CaptureWaitReason.Initial,true);
         else {
             _revealedWorld=false;
-            if (!coverPanel || !_recoveryCover) _surface?.Hide();
+            if (!coverPanel || !_recoveryCover) _surface?.HideOutput();
             RefreshHudPresentations();
         }
     }
@@ -145,6 +146,12 @@ internal sealed partial class WorldCompositorController
         if(CF7Launcher.Config.DevSwfBackend.InternalDrs) {
             // The HWND always follows the panel. A raster budget is not an input viewport.
             _setRenderHeight(0);
+            if(GpuRoot) {
+                // A viewport change needs an explicit ordered redraw even at
+                // the same render budget. No HWND resize reaches the producer.
+                RetireDevRaster();
+                _appliedHeight=-1;
+            }
         } else {
             if(_appliedHeight<=0) _appliedHeight=_targetHeight;
             if(_appliedHeight>0) _setRenderHeight(_appliedHeight);
@@ -193,14 +200,14 @@ internal sealed partial class WorldCompositorController
     {
         if (enabled) _devHudLink?.Hide();
         if(_compositionScene==null || _surface==null || _surface.IsDisposed || bounds.Width<=0 || bounds.Height<=0) return;
-        if(enabled && _surface.Bounds!=bounds) _surface.Bounds=bounds;
+        if(enabled && _surface.OutputBounds!=bounds) _surface.OutputBounds=bounds;
         if(enabled==_recoveryCover && (!enabled || _coverSize==bounds.Size)) return;
         _compositionScene.Presentation(enabled,false,bounds.Width,bounds.Height);
         UpdateRecoveryCoverState(enabled);
         LogManager.Log("event=world_recovery_cover visible=" + enabled + " transaction=" + _recovery.Revision);
         _coverSize=bounds.Size;
-        if(enabled && !_surface.Visible && CanShow()) {
-            _surface.Show();
+        if(enabled && !_surface.IsPresented && CanShow()) {
+            _surface.PresentOutput();
             PlaceBelowHud();
         }
     }

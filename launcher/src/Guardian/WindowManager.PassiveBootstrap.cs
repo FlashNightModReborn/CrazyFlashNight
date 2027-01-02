@@ -67,6 +67,18 @@ namespace CF7Launcher.Guardian
                     RetirePassiveBootstrapLocked(EmbedResult.Cancelled, reason);
         }
 
+        private static bool TryMakeBootstrapCloseTarget(IntPtr source, PassiveBootstrapWindows windows,
+            out UnpublishedBootstrapCloseTarget target)
+        {
+            target = default;
+            if (!ValidProducerHost(source, windows.Host) || IsWindowEnabled(source)) return false;
+            // Root still needs the startup-close ticket and connection fence.
+            // A null Host makes this ticket ineligible for a child WM_CLOSE.
+            // ProcessManager signals only the exact development process's stop event.
+            target = new(source, HiddenGpuSource ? IntPtr.Zero : windows.Host);
+            return true;
+        }
+
         internal bool TryGetUnpublishedBootstrapCloseTarget(CancellationToken ticket, uint pid,
             out UnpublishedBootstrapCloseTarget target)
         {
@@ -75,13 +87,11 @@ namespace CF7Launcher.Guardian
             {
                 PassiveBootstrapPublication pending = _pendingPassiveBootstrap;
                 if (pending == null)
-                    return TryGetPreparingPassiveRevealCloseTarget(ticket, pid, out target);
+                    return !HiddenGpuSource && TryGetPreparingPassiveRevealCloseTarget(ticket, pid, out target);
                 if (!ticket.CanBeCanceled || pending.Cancellation != ticket || pending.Pid != pid
                     || !IsCurrentBootstrapAttempt(pending) || !IsBootstrapSourceAlive(pending)
-                    || !TryReadBootstrapWindows(pending, out PassiveBootstrapWindows windows)
-                    || GetParent(pending.Source) != windows.Host || IsWindowEnabled(pending.Source)) return false;
-                target = new(pending.Source, windows.Host);
-                return true;
+                    || !TryReadBootstrapWindows(pending, out PassiveBootstrapWindows windows)) return false;
+                return TryMakeBootstrapCloseTarget(pending.Source, windows, out target);
             }
         }
 
@@ -97,10 +107,8 @@ namespace CF7Launcher.Guardian
                 if (published == null || !ticket.CanBeCanceled || published.Cancellation != ticket || published.Pid != pid
                     || !HasCurrentBootstrapSource(published) || !IsBootstrapSourceAlive(published)
                     || published.OfferedWindows is not PassiveBootstrapWindows offered
-                    || !TryReadBootstrapWindows(published, out var windows) || windows != offered
-                    || GetParent(published.Source) != windows.Host || IsWindowEnabled(published.Source)) return false;
-                target = new(published.Source, windows.Host);
-                return true;
+                    || !TryReadBootstrapWindows(published, out var windows) || windows != offered) return false;
+                return TryMakeBootstrapCloseTarget(published.Source, windows, out target);
             }
         }
 
@@ -166,7 +174,7 @@ namespace CF7Launcher.Guardian
                 FailPassiveBootstrap(pending, "invalid_window");
                 return;
             }
-            if (GetParent(source) != windows.Host)
+            if (!ValidProducerHost(source,windows.Host))
             {
                 FailPassiveBootstrap(pending, "source_parent_mismatch");
                 return;
@@ -209,7 +217,7 @@ namespace CF7Launcher.Guardian
             return ReferenceEquals(Volatile.Read(ref _pendingPassiveBootstrap), pending)
                 && IsCurrentBootstrapAttempt(pending) && IsBootstrapSourceAlive(pending)
                 && TryReadBootstrapWindows(pending, out var windows) && windows == expected
-                && GetParent(pending.Source) == windows.Host;
+                && ValidProducerHost(pending.Source,windows.Host);
         }
 
         private bool IsExactBootstrapForeground(IntPtr root) => root != IntPtr.Zero
@@ -286,8 +294,9 @@ namespace CF7Launcher.Guardian
                 FailPassiveBootstrap(pending, "host_lost");
                 return;
             }
-            if (GetParent(pending.Source) != windows.Host)
+            if (!ValidProducerHost(pending.Source,windows.Host))
             {
+                if(HiddenGpuSource) { FailPassiveBootstrap(pending,"hidden_producer_changed"); return; }
                 try { DoEmbedOrReveal(pending.Source, needFullEmbed: true); }
                 catch (Exception ex)
                 {

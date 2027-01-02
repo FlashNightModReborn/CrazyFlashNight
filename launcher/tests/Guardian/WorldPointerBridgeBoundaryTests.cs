@@ -169,19 +169,19 @@ namespace CF7Launcher.Tests.Guardian
             using var surface=new WorldCompositionSurface(()=>flash.Handle,sink,physicalButtons:()=>held);
             surface.Show();
             var point=new Point(5,5);
-            surface.IntakePointer(Down,point,0);
-            surface.SetCaptureInputBlocked(true);
+            surface.Input.IntakePointer(Down,point,0);
+            surface.Input.SetCaptureInputBlocked(true);
             uint floor=sink.Floor;
-            surface.SetCaptureInputBlocked(true);
-            foreach(int message in new[]{Move,Down,Wheel,Up})surface.IntakePointer(message,point,0);
-            surface.FlushMove();surface.Drain();
+            surface.Input.SetCaptureInputBlocked(true);
+            foreach(int message in new[]{Move,Down,Wheel,Up})surface.Input.IntakePointer(message,point,0);
+            surface.Input.FlushMove();surface.Input.Drain();
             Assert.Equal(floor,sink.Floor);
             Assert.Single(sink.Sent);Assert.Equal(CancelMode,sink.Sent[0].Message);
-            surface.SetCaptureInputBlocked(false);
-            surface.IntakePointer(Down,point,0);
-            held=0; surface.IntakePointer(Up,point,0); surface.IntakePointer(Up,point,0);
-            surface.Drain();Assert.Single(sink.Sent);
-            surface.IntakePointer(Down,point,0);surface.IntakePointer(Up,point,0);surface.Drain();
+            surface.Input.SetCaptureInputBlocked(false);
+            surface.Input.IntakePointer(Down,point,0);
+            held=0; surface.Input.IntakePointer(Up,point,0); surface.Input.IntakePointer(Up,point,0);
+            surface.Input.Drain();Assert.Single(sink.Sent);
+            surface.Input.IntakePointer(Down,point,0);surface.Input.IntakePointer(Up,point,0);surface.Input.Drain();
             Assert.Equal(new[]{CancelMode,Down,Up},sink.Sent.ConvertAll(p=>p.Message));
         }
         [Theory]
@@ -196,31 +196,31 @@ namespace CF7Launcher.Tests.Guardian
             using var surface = new WorldCompositionSurface(() => flash.Handle, sink,
                 physicalButtons: () => held, captureWindow: () => foreignCapture ? flash.Handle : IntPtr.Zero);
             var authority = R1UiAdapterTests.StartGameAuthority();
-            surface.BindPassiveInput(authority, () => true);
+            surface.Input.BindPassiveInput(authority, () => true);
             surface.Show();
             var inside = surface.PointToScreen(new Point(50, 50));
-            surface.IntakePointer(Down, inside, 0);
-            surface.Drain();
+            surface.Input.IntakePointer(Down, inside, 0);
+            surface.Input.Drain();
             Assert.Single(sink.Sent);
             Assert.Equal(Down, sink.Sent[0].Message);
 
-            surface.CancelWorldPointer("geometry_changed");
+            surface.Input.CancelWorldPointer("geometry_changed");
             Assert.True(authority.TryTakeOutput(out var control, controlOnly: true));
-            surface.CancelWorldPointer("geometry_changed");
+            surface.Input.CancelWorldPointer("geometry_changed");
             Assert.False(authority.TryTakeOutput(out _, controlOnly: true));
             Assert.True(authority.Receive(control.Connection,
                 control.Payload.Replace("|WorldPointerCancel|", "|WorldPointerCancelled|") + "|1"));
-            surface.CancelWorldPointer("geometry_changed");
+            surface.Input.CancelWorldPointer("geometry_changed");
             Assert.False(authority.TryTakeOutput(out _, controlOnly: true));
             Assert.Equal(new[] { Down, CancelMode }, sink.Sent.Select(packet => packet.Message));
 
             // The low-level hook still sees the button held until this callback returns.
             // This real Up belongs outside P, so it is never forwarded to Flash.
-            Assert.False(surface.RouteCapturedPointer(-32000, -32000, Up, 0));
+            Assert.False(surface.Input.RouteCapturedPointer(-32000, -32000, Up, 0));
             held = otherHeldButton;
-            surface.IntakePointer(Down, inside, 0);
+            surface.Input.IntakePointer(Down, inside, 0);
             held |= 1;
-            surface.Drain();
+            surface.Input.Drain();
             if (otherHeldButton != 0)
             {
                 Assert.Equal(new[] { Down, CancelMode }, sink.Sent.Select(packet => packet.Message));
@@ -231,9 +231,9 @@ namespace CF7Launcher.Tests.Guardian
 
             // A later release outside the mapped client belongs to the new
             // admitted gesture, and must carry its own epoch and outside point.
-            surface.IntakePointer(Up, surface.PointToScreen(new Point(-15, -20)), 0);
+            surface.Input.IntakePointer(Up, surface.PointToScreen(new Point(-15, -20)), 0);
             held = 0;
-            surface.Drain();
+            surface.Input.Drain();
             Assert.Equal(new[] { Down, CancelMode, Down, Up }, sink.Sent.Select(packet => packet.Message));
             Assert.Equal(sink.Sent[^2].Epoch, sink.Sent[^1].Epoch);
             Assert.True(sink.Points[^1].X < 0);
@@ -254,7 +254,7 @@ namespace CF7Launcher.Tests.Guardian
                 surface.Show();
                 var controller=new WorldCompositorController(owner,anchor,()=>IntPtr.Zero,()=>false,_=>{},root,()=>false,_=>{});
                 SetSurface(controller,surface);
-                surface.IntakePointer(Down,new Point(5,5),0); // in-flight gesture mints epoch 2
+                surface.Input.IntakePointer(Down,new Point(5,5),0); // in-flight gesture mints epoch 2
                 owner.RaiseDeactivated();
                 Assert.Contains("floor:3",sink.Calls);
                 Assert.Single(sink.Sent);
@@ -264,8 +264,8 @@ namespace CF7Launcher.Tests.Guardian
                 // Recovery in the same scenario: the next physical down mints a
                 // fresh epoch (no other path needs to advance it) and is
                 // admissible under the new floor.
-                surface.IntakePointer(Down,new Point(6,6),0);
-                surface.Drain();
+                surface.Input.IntakePointer(Down,new Point(6,6),0);
+                surface.Input.Drain();
                 Assert.Equal(2,sink.Sent.Count);
                 Assert.Equal(4u,sink.Sent[1].Epoch);
                 Assert.False(WorldPointerMapper.IsStaleEpoch(sink.Sent[1].Epoch,sink.Floor));
@@ -290,7 +290,7 @@ namespace CF7Launcher.Tests.Guardian
             typeof(WorldCompositorController).GetField("_schedulingAllowed",BindingFlags.NonPublic|BindingFlags.Instance)
                 .SetValue(controller,true);
             Assert.True(controller.SchedulingAllowed);
-            surface.IntakePointer(Down,new Point(5,5),0);
+            surface.Input.IntakePointer(Down,new Point(5,5),0);
             controller.HoldTransitionInput(true);
             Assert.False(controller.SchedulingAllowed);
             uint floor=sink.Floor;int calls=sink.Calls.Count;
@@ -312,7 +312,7 @@ namespace CF7Launcher.Tests.Guardian
         }
         private sealed class TestOwnerForm : Form { internal void RaiseDeactivated() => OnDeactivate(EventArgs.Empty); }
         private static void SetSurface(WorldCompositorController controller,WorldCompositionSurface surface)
-            => typeof(WorldCompositorController).GetField("_surface",BindingFlags.NonPublic|BindingFlags.Instance).SetValue(controller,surface);
+            => typeof(WorldCompositorController).GetField("_surface",BindingFlags.NonPublic|BindingFlags.Instance).SetValue(controller,surface.Input);
         [Fact] public void OwnerTranslationKeepsPresentationVisibleWithoutWaitingForRenderTimer()
         {
             using var owner=new Form {StartPosition=FormStartPosition.Manual,Bounds=new Rectangle(100,100,640,400)};
@@ -342,25 +342,25 @@ namespace CF7Launcher.Tests.Guardian
             using var source=FakeSource();var sink=new FakeSink();
             using var surface=new WorldCompositionSurface(()=>source.Handle,sink,8,128,()=>0);
             surface.Show();var handle=surface.Handle;Point p=surface.PointToScreen(new Point(10,10));
-            for(int i=0;i<5;i++){surface.IntakePointer(Down,p,0);surface.Drain();surface.IntakePointer(Up,p,0);surface.Drain();}
+            for(int i=0;i<5;i++){surface.Input.IntakePointer(Down,p,0);surface.Input.Drain();surface.Input.IntakePointer(Up,p,0);surface.Input.Drain();}
             int before=sink.Sent.Count;
-            surface.IntakePointer(Down,p,0);surface.Drain();
-            Assert.True(surface.InputRenewing);Assert.True(surface.GracefulRenewal);
+            surface.Input.IntakePointer(Down,p,0);surface.Input.Drain();
+            Assert.True(surface.Input.InputRenewing);Assert.True(surface.Input.GracefulRenewal);
             Assert.Equal(before,sink.Sent.Count);Assert.Equal(Up,sink.Sent.Last().Message);
             Assert.Equal(0u,sink.Floor); // no terminal floor before graceful completion
-            var next=new FakeSink();surface.Rebind(next);
+            var next=new FakeSink();surface.Input.Rebind(next);
             Assert.Equal(handle,surface.Handle);
-            surface.IntakePointer(Up,p,0);surface.Drain();Assert.Empty(next.Sent);
-            surface.IntakePointer(Down,p,0);surface.Drain();
+            surface.Input.IntakePointer(Up,p,0);surface.Input.Drain();Assert.Empty(next.Sent);
+            surface.Input.IntakePointer(Down,p,0);surface.Input.Drain();
             Assert.Single(next.Sent);Assert.Equal(2u,next.Sent[0].Epoch);
         }
         [Fact] public void RepeatedCancelDoesNotInvalidateTheQueuedRenewalNotification()
         {
             using var source=FakeSource();var sink=new FakeSink();
             using var surface=new WorldCompositionSurface(()=>source.Handle,sink,8,128,()=>0);
-            surface.Show();int requests=0;surface.RenewalRequested+=()=>requests++;
-            for(int i=0;i<9;i++)surface.CancelPointer("hide");
-            Assert.True(surface.InputRenewing);
+            surface.Show();int requests=0;surface.Input.RenewalRequested+=()=>requests++;
+            for(int i=0;i<9;i++)surface.Input.CancelPointer("hide");
+            Assert.True(surface.Input.InputRenewing);
             Application.DoEvents();Assert.Equal(1,requests);
         }
         [Fact] public void HardSequenceLimitExplicitlyCancelsAHeldGesture()
@@ -368,9 +368,9 @@ namespace CF7Launcher.Tests.Guardian
             using var source=FakeSource();var sink=new FakeSink();
             using var surface=new WorldCompositionSurface(()=>source.Handle,sink,32,16);
             surface.Show();Point p=surface.PointToScreen(new Point(10,10));
-            surface.IntakePointer(Down,p,0);surface.Drain();
-            for(int i=0;i<20;i++){surface.IntakePointer(Move,p,0);surface.FlushMove();}
-            Assert.True(surface.InputRenewing);Assert.False(surface.GracefulRenewal);
+            surface.Input.IntakePointer(Down,p,0);surface.Input.Drain();
+            for(int i=0;i<20;i++){surface.Input.IntakePointer(Move,p,0);surface.Input.FlushMove();}
+            Assert.True(surface.Input.InputRenewing);Assert.False(surface.Input.GracefulRenewal);
             Assert.Equal(WorldPointerMapper.EpochLimit+1,sink.Floor);
             Assert.All(sink.Sent,packet=>Assert.InRange(packet.Sequence,1,16));
         }
@@ -402,10 +402,10 @@ namespace CF7Launcher.Tests.Guardian
             using var source=FakeSource();var sink=new FakeSink();
             using var surface=Surface(sink,()=>source.Handle);surface.Show();
             Point p=surface.PointToScreen(new Point(20,20));
-            surface.IntakePointer(Down,p,0);
-            surface.IntakePointer(Up,p,0);
-            surface.IntakePointer(Move,new Point(p.X+100,p.Y+100),0);
-            surface.FlushMove(); // render timer runs before BeginInvoke(Drain)
+            surface.Input.IntakePointer(Down,p,0);
+            surface.Input.IntakePointer(Up,p,0);
+            surface.Input.IntakePointer(Move,new Point(p.X+100,p.Y+100),0);
+            surface.Input.FlushMove(); // render timer runs before BeginInvoke(Drain)
             Assert.Equal(new[]{Down,Up,Move},sink.Sent.Select(packet=>packet.Message));
             Assert.Equal(new long[]{1,2,3},sink.Sent.Select(packet=>packet.Sequence));
             Assert.Equal(sink.Points[0],sink.Points[1]);
@@ -415,8 +415,8 @@ namespace CF7Launcher.Tests.Guardian
         {
             var sink=new FakeSink();
             using var surface=Surface(sink,()=>IntPtr.Zero);
-            surface.IntakePointer(Move,new Point(5,5),0); // mark the pointer inside
-            surface.CancelPointer("test");
+            surface.Input.IntakePointer(Move,new Point(5,5),0); // mark the pointer inside
+            surface.Input.CancelPointer("test");
             // The shared floor write must precede the cancel post: the receiver can
             // already see the new epoch before the cancel message is dequeued.
             Assert.Equal(2,sink.Calls.Count);
@@ -431,13 +431,13 @@ namespace CF7Launcher.Tests.Guardian
         {
             var sink=new FakeSink();
             using var surface=Surface(sink,()=>IntPtr.Zero);
-            surface.IntakePointer(Down,new Point(5,5),0); // gesture opens at epoch 2; down sits in the queue
-            surface.CancelPointer("test");
-            surface.Drain();
+            surface.Input.IntakePointer(Down,new Point(5,5),0); // gesture opens at epoch 2; down sits in the queue
+            surface.Input.CancelPointer("test");
+            surface.Input.Drain();
             // Only the cancel packet was ever posted; the stale down never left.
             Assert.Single(sink.Sent);
             Assert.Equal(CancelMode,sink.Sent[0].Message);
-            Assert.False(surface.IsDragging);
+            Assert.False(surface.Input.IsDragging);
             // Anything stamped with a pre-floor epoch is stale — including the
             // revoked gesture's own epoch 2. The cancel's epoch (the floor) stays
             // admissible.
@@ -454,13 +454,13 @@ namespace CF7Launcher.Tests.Guardian
                 using var surface=Surface(sink,()=>flash.Handle);
                 surface.Bounds=new Rectangle(10,10,50,40);
                 surface.Show();
-                surface.IntakePointer(Down,new Point(5,5),0); // gesture at epoch 2
-                surface.Drain();
+                surface.Input.IntakePointer(Down,new Point(5,5),0); // gesture at epoch 2
+                surface.Input.Drain();
                 Assert.Single(sink.Sent);
                 // The cancel packet's own post fails; the shared floor raised
                 // before it still revokes every pre-floor packet on its own.
                 sink.Next=PointerPostStatus.PostFailed;
-                surface.CancelPointer("test");
+                surface.Input.CancelPointer("test");
                 Assert.Equal(3u,sink.Floor);
                 Assert.Contains("floor:3",sink.Calls);
                 Assert.Single(sink.Sent); // the cancel never left the queue
@@ -481,11 +481,11 @@ namespace CF7Launcher.Tests.Guardian
             using var surface=Surface(sink,()=>flash.Handle);
             surface.Bounds=new Rectangle(10,10,50,40);
             surface.Show();
-            surface.IntakePointer(Down,new Point(5,5),0);
-            surface.IntakePointer(Up,new Point(5,5),0);
-            surface.Drain();
-            surface.IntakePointer(Down,new Point(6,6),0);
-            surface.Drain();
+            surface.Input.IntakePointer(Down,new Point(5,5),0);
+            surface.Input.IntakePointer(Up,new Point(5,5),0);
+            surface.Input.Drain();
+            surface.Input.IntakePointer(Down,new Point(6,6),0);
+            surface.Input.Drain();
             var downs=sink.Sent.Where(p=>p.Message==Down).ToList();
             Assert.Equal(2,downs.Count);
             Assert.Equal(2u,downs[0].Epoch); // surface starts at 1; first gesture mints 2
@@ -502,10 +502,10 @@ namespace CF7Launcher.Tests.Guardian
                 using var surface=Surface(sink,()=>flash.Handle);
                 surface.Bounds=new Rectangle(10,10,50,40);
                 surface.Show();
-                surface.IntakePointer(Down,new Point(15,15),0);
+                surface.Input.IntakePointer(Down,new Point(15,15),0);
                 sink.Next=PointerPostStatus.PostFailed;
-                surface.Drain();
-                Assert.False(surface.IsDragging);
+                surface.Input.Drain();
+                Assert.False(surface.Input.IsDragging);
                 // The failed down is not 'posted'; the follow-up cancel is the only packet out.
                 Assert.Single(sink.Sent);
                 Assert.Equal(CancelMode,sink.Sent[0].Message);
@@ -520,9 +520,9 @@ namespace CF7Launcher.Tests.Guardian
             var logs=new List<string>(); LogManager.SetSink(logs.Add);
             try {
                 using var surface=Surface(sink,()=>IntPtr.Zero);
-                surface.IntakePointer(Down,new Point(5,5),0);
-                for(int i=0;i<PointerQueue.Capacity;i++) surface.IntakePointer(Wheel,new Point(5,5),0x00780000u);
-                Assert.False(surface.IsDragging);
+                surface.Input.IntakePointer(Down,new Point(5,5),0);
+                for(int i=0;i<PointerQueue.Capacity;i++) surface.Input.IntakePointer(Wheel,new Point(5,5),0x00780000u);
+                Assert.False(surface.Input.IsDragging);
                 Assert.Single(sink.Sent);
                 Assert.Equal(CancelMode,sink.Sent[0].Message);
                 Assert.Contains(logs,l=>l.Contains("event=world_pointer_cancel") && l.Contains("queue_full"));
@@ -538,11 +538,11 @@ namespace CF7Launcher.Tests.Guardian
                 surface.Bounds=new Rectangle(400,300,200,100);
                 surface.Show();
                 var screen=new Point(450,350);
-                surface.IntakePointer(Down,screen,0);
+                surface.Input.IntakePointer(Down,screen,0);
                 // Geometry changes before the queued packet drains: the stored client
                 // point is stale, but the physical screen point still remaps correctly.
                 surface.ClientSize=new Size(400,200);
-                surface.Drain();
+                surface.Input.Drain();
                 Assert.Single(sink.Sent);
                 var expected=WorldPointerMapper.Map(surface.PointToClient(screen),surface.ClientSize,flash.ClientSize);
                 Assert.Equal(expected,sink.Points[0]);
@@ -557,12 +557,12 @@ namespace CF7Launcher.Tests.Guardian
             using var surface=Surface(sink,()=>flash.Handle);
             surface.Bounds=new Rectangle(10,10,50,40);
             surface.Show();
-            surface.IntakePointer(Up,new Point(15,15),0); // up with no open gesture
-            surface.Drain();
+            surface.Input.IntakePointer(Up,new Point(15,15),0); // up with no open gesture
+            surface.Input.Drain();
             Assert.Single(sink.Sent);
             Assert.Equal(Up,sink.Sent[0].Message);
             Assert.Equal(0u,sink.Sent[0].Gesture); // receiver classifies it as unowned, no click
-            Assert.False(surface.IsDragging);
+            Assert.False(surface.Input.IsDragging);
         }
         [Fact] public void RebuiltTargetNeverReceivesPacketsChosenForTheOldTarget()
         {
@@ -573,17 +573,17 @@ namespace CF7Launcher.Tests.Guardian
             using var surface=Surface(sink,()=>target);
             surface.Bounds=new Rectangle(10,10,50,40);
             surface.Show();
-            surface.IntakePointer(Down,new Point(15,15),0);
-            surface.Drain();
+            surface.Input.IntakePointer(Down,new Point(15,15),0);
+            surface.Input.Drain();
             Assert.Single(sink.Sent);
             Assert.Equal(Down,sink.Sent[0].Message);
             target=newFlash.Handle; // source HWND destroyed and recreated
-            surface.IntakePointer(Up,new Point(15,15),0);
-            surface.Drain();
+            surface.Input.IntakePointer(Up,new Point(15,15),0);
+            surface.Input.Drain();
             // The stale gesture's up is not posted to the new target; only the cancel leaves.
             Assert.Equal(2,sink.Sent.Count);
             Assert.Equal(CancelMode,sink.Sent[1].Message);
-            Assert.False(surface.IsDragging);
+            Assert.False(surface.Input.IsDragging);
         }
     }
 }

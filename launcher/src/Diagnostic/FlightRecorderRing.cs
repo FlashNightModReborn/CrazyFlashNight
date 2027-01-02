@@ -230,12 +230,17 @@ namespace CF7Launcher.Diagnostic
             double safeLongestGap = double.IsFinite(longestNoNewWorldMs) && longestNoNewWorldMs >= 0 ? longestNoNewWorldMs : 0.0;
 
             bool isVisualOnly = string.Equals(route, "visual_only", StringComparison.OrdinalIgnoreCase);
-            double spikeThreshold = isVisualOnly ? VisualOnlyCompositorThresholdMs : WgcCompositorSpikeThresholdMs;
-            double gapThreshold = isVisualOnly ? VisualOnlyCompositorThresholdMs : WgcCompositorGapThresholdMs;
+            bool isGpuWorld = string.Equals(route, "gpu_world", StringComparison.OrdinalIgnoreCase);
+            // Both direct sources may redraw an unchanged stage only once per 250 ms.
+            // This affects automatic dumps only. Keep every raw gap and interval.
+            bool sparseRefresh = isVisualOnly || isGpuWorld;
+            double spikeThreshold = sparseRefresh ? VisualOnlyCompositorThresholdMs : WgcCompositorSpikeThresholdMs;
+            double gapThreshold = sparseRefresh ? VisualOnlyCompositorThresholdMs : WgcCompositorGapThresholdMs;
 
             int flags = (isVisualOnly ? 1 : 0)
                 | (presentedSerialChanged ? 2 : 0)
-                | (eligibleForTrigger ? 4 : 0);
+                | (eligibleForTrigger ? 4 : 0)
+                | (isGpuWorld ? 8 : 0);
 
             long nowQpc;
             bool triggerGap = false;

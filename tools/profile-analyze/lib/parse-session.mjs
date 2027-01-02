@@ -5,6 +5,7 @@
 import { createReadStream } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
+import { readPacingFields } from './frame-source.mjs';
 import {
   decodeFlightEntry,
   decodeQueueStatusHiWord,
@@ -114,6 +115,7 @@ export function createEmptySessionParseResult(sourceLabel = null) {
     renderScheduleRequests: [],
     renderSchedulePresented: [],
     compositorTimings: [],
+    nativePacing: { batches: 0, mode: null, invalid: false },
     processResources: [],
     audioCounters: [],
     freezeProbes: [],
@@ -244,6 +246,9 @@ function ingestEvent(result, row, rawLine) {
         runId: normalizeRunId(row.runId),
         runtimeMode: typeof row.runtimeMode === 'string' ? row.runtimeMode : null,
         backendMode: typeof row.backendMode === 'string' ? row.backendMode : null,
+        gpuRoot: typeof row.gpuRoot === 'boolean' ? row.gpuRoot : null,
+        invalidGpuRoot: Object.hasOwn(row, 'gpuRoot') && typeof row.gpuRoot !== 'boolean',
+        ...readPacingFields(row),
         compositorRoute: typeof row.compositorRoute === 'string' ? row.compositorRoute : null,
         payloadClosureHash: typeof row.payloadClosureHash === 'string' ? row.payloadClosureHash : null,
         coreSha256: typeof row.coreSha256 === 'string' ? row.coreSha256 : null,
@@ -431,7 +436,26 @@ function ingestEvent(result, row, rawLine) {
       });
       break;
 
+    case 'gpu_pacing': {
+      // Keep bounded evidence, not a second copy of every frame.
+      const p = result.nativePacing;
+      const mode = row.mode === 'baseline' || row.mode === 'arrival' ? row.mode : null;
+      if (p.batches && p.mode !== mode) p.invalid = true;
+      if (!mode || !Array.isArray(row.samples) || !row.samples.length ||
+          row.samples.some(s => !Array.isArray(s) || s.length !== 16 || !Number.isSafeInteger(s[3]) ||
+            s[3] < 0 || s[3] > 63 || Boolean(s[3] & 32) !== (mode === 'arrival'))) p.invalid = true;
+      p.mode = mode;
+      p.batches++;
+      break;
+    }
+
     case 'compositor_timing': {
+      const counters = {};
+      for (const key of ['sourceMode', 'gapRoute', 'wgcSessionAttempts', 'wgcFrames', 'wgcConsumed',
+        'gpuFrames', 'gpuConsumed', 'gpuDiscarded', 'sourceGeneration', 'sourceSequence',
+        'sourceFallbacks', 'sourceFailures', 'captureGeneration', 'sourceReason', 'casStage']) {
+        counters[key] = Number.isSafeInteger(row[key]) && row[key] >= 0 ? row[key] : null;
+      }
       const hasExplicitFlag = typeof row.worldGapAvailable === 'boolean';
       const worldGapAvailable = hasExplicitFlag
         ? row.worldGapAvailable
@@ -439,6 +463,12 @@ function ingestEvent(result, row, rawLine) {
           toFiniteNumber(row.sessionLongestNoNewWorldMs) !== null;
 
       result.compositorTimings.push({
+        ...counters,
+        casEnabled: typeof row.casEnabled === 'boolean' ? row.casEnabled : null,
+        casSharpness: isFiniteNumber(row.casSharpness) ? row.casSharpness : null,
+        feedbackEnabled: typeof row.feedbackEnabled === 'boolean' ? row.feedbackEnabled : null,
+        feedbackHistoryValid: typeof row.feedbackHistoryValid === 'boolean' ? row.feedbackHistoryValid : null,
+        feedbackHistoryWeight: isFiniteNumber(row.feedbackHistoryWeight) ? row.feedbackHistoryWeight : null,
         tMs,
         utc: typeof row.utc === 'string' ? row.utc : null,
         compositorRoute: typeof row.compositorRoute === 'string' ? row.compositorRoute : null,

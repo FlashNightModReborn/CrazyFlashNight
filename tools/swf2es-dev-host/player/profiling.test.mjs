@@ -3,7 +3,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { devSettings, PhaseProfile, createBitmapTelemetry } from './profiling.mjs';
+import { FrameClock } from './clock.mjs';
+import { openGpuWorld } from './gpu-world.mjs';
+import { devSettings, PhaseProfile, PaceStats, createBitmapTelemetry } from './profiling.mjs';
 
 class FakeLate {
   constructor(definition, fn) {
@@ -822,4 +824,107 @@ test('early decoder trace is opt-in, bounded, redacts non-game URLs and preserve
   assert.equal(t.snapshot().total.errors, 300);
   t.dispose();
   assert.equal(vm.loads.arrived, original);
+});
+
+test('pace telemetry requires an explicit boolean and cannot change the clock', () => {
+  assert.equal(devSettings({ paceStats: '1' }).paceStats, undefined);
+  const options = { gpuRoot: true, gpuWorld: true, paceStats: true };
+  assert.equal(devSettings(options).paceStats, true);
+  for (const rootPace of ['prearm', 'deadline'])
+    assert.deepEqual(devSettings({ ...options, rootPace }), devSettings(options));
+});
+
+test('stats include idle, advancement, zero-step and multiple-step calls across boundaries',()=>{
+  const m=new PaceStats(0);
+  m.moved(35,35,2,0);m.complete(35,9);m.enqueued(2);
+  const a=m.drain(500);assert.equal(a.zero,1);assert.equal(a.pending,2);
+  m.moved(540,505,180,2);m.complete(540,200);m.enqueued(0);
+  const b=m.drain(1000);
+  assert.equal(b.costs.idle.sum,496);assert.equal(b.costs.busy.ge100,1);
+  assert.equal(a.costs.busy.max,9);assert.equal(b.steps,2);assert.equal(b.multi,1);
+  assert.equal(b.hiPending,2);assert.equal(b.pending,0);
+  assert.equal(b.v, 1);
+  assert.equal(b.rescues, 0);
+  assert.equal(b.costs.late.n, 0);
+  assert.equal('schedule' in b, false);
+  assert.ok(JSON.stringify(b).length < 1500);
+});
+
+test('real adapter records elapsed time and static paint refreshes',()=>{
+  const src=readFileSync(new URL('./player.mjs',import.meta.url),'utf8');
+  const code=src.slice(src.indexOf('function draw('),src.indexOf('function frame('));
+  let t=0;
+  const metrics=new PaceStats(0),calls=[],posted=[];
+  const c={settings:{metrics,world:{submit(required,at){t+=2;posted.push([required,at]);return true}}},
+    fx:null,marker:null,gpuClock:null,closing:false,loaded:true,repaint:false,drawn:-1,draws:0,steps:0,busy:0,lastVisual:-Infinity,
+    performance:{now:()=>t},clock:new FrameClock(),profile:null,document:{hidden:true},
+    display:{sync:()=>false},view:{render(){t+=4},gl:{isContextLost:()=>false,flush(){t+=1}}},
+    player:{changes:1,advance(dt,busy){calls.push([dt,busy]);t+=7;return 0;}},
+    fail(message){throw Error(message)}
+  };
+  runInNewContext(code,c);
+  for(const sample of [34,68,102,136,170,204,238,272,306,12200]){t=sample;c.advance('timer',true)}
+  assert.deepEqual(posted,[[false,34],[false,306],[false,12200]]);
+  assert.deepEqual(calls.slice(0,3),[[34,0],[34,14],[34,7]]);
+  assert.deepEqual(calls.at(-1),[11894,14]);
+  const report=metrics.drain(t);
+  assert.equal(report.zero,10);assert.equal(report.steps,0);assert.equal(report.costs.advance.sum,70);
+  assert.equal(report.costs.draw.sum,12);assert.equal(report.costs.flush.sum,3);assert.equal(report.costs.submit.sum,6);
+});
+
+test('measurement keeps the original media timestamps, bounded queue and immediate close', async()=>{
+  for (const toggled of [false,true]) {
+    const stats=toggled?new PaceStats(0):null, life=new AbortController(), stamps=[], tasks=[];
+    let closed=0;
+    class Track { writable={getWriter:()=>({closed:new Promise(()=>{}),abort:async()=>{},
+      write(frame){stamps.push(frame.timestamp);return new Promise(resolve=>tasks.push(resolve))}})};stop(){} }
+    class Frame { constructor(c,o){Object.assign(this,{format:'RGBA',displayWidth:1600,displayHeight:900},o)}close(){closed++} }
+    const w=await openGpuWorld({width:1600,height:900},{registerTextureStream:async()=>{}},life.signal,
+      assert.fail,()=>{},{MediaStreamTrackGenerator:Track,VideoFrame:Frame},stats);
+    assert.ok(w.submit(false,10));assert.ok(w.submit(false,10));
+    assert.equal(w.submit(false,12),false);assert.ok(w.submit(true,11));assert.equal(w.submit(true,11),false);
+    assert.deepEqual(stamps,[10000,10001,11000]);assert.equal(closed,3);
+    if(stats){const m=stats.drain(200);assert.equal(m.hiPending,3);assert.equal(m.costs.write.n,3);assert.equal(m.costs.make.n,3);}
+    tasks.forEach(resolve=>resolve());await Promise.resolve();
+    if(stats){const m=stats.drain(300);assert.equal(m.costs.settle.n,3);assert.equal(m.pending,0);}
+    life.abort();
+  }
+});
+
+test('phase tracing keeps advance first and shares draw and flush timing with pace stats', () => {
+  const settings = devSettings({
+    gpuWorld: true, gpuRoot: true, rootPace: 'overlap', paceStats: true, phaseProfile: true
+  });
+  assert.equal(settings.rootPace, undefined);
+  const src = readFileSync(new URL('./player.mjs', import.meta.url), 'utf8');
+  const code = src.slice(src.indexOf('function draw('), src.indexOf('function frame('));
+  let time = 34, stage = null;
+  const calls = [], profile = { rows: [], record(row) { this.rows.push(row); } };
+  settings.metrics = new PaceStats(0);
+  settings.decodeTrace = {
+    enter(name, i) { assert.equal(i, 0); stage = name; },
+    leave() { stage = null; }
+  };
+  settings.world = { submit() { calls.push(stage); time += 2; return true; } };
+  const context = {
+    settings, profile, clock: new FrameClock(), performance: { now: () => time },
+    loaded: true, closing: false, document: { hidden: false },
+    repaint: false, drawn: -1, draws: 0, steps: 0, busy: 0, lastVisual: -Infinity,
+    fx: null, marker: null, gpuClock: null, display: { sync: () => false },
+    player: { changes: 1, advance() { calls.push(stage); time += 7; return 1; } },
+    view: { render() { calls.push(stage); time += 4; },
+      gl: { isContextLost: () => false, flush() { calls.push(stage); time++; } } },
+    fail: assert.fail
+  };
+  runInNewContext(code, context);
+  context.advance('raf');
+  assert.deepEqual(calls, ['advance', 'draw', 'flush', null]);
+  assert.equal(settings.metrics.submittedStep, 1);
+  assert.equal(profile.rows.length, 1);
+  const { costs } = settings.metrics.drain(time);
+  for (const [k, value] of Object.entries({ advance: 7, draw: 4, flush: 1, busy: 14 })) {
+    assert.equal(profile.rows[0][k], value);
+    assert.equal(costs[k].sum, value);
+  }
+  assert.equal(costs.submit.sum, 2);
 });

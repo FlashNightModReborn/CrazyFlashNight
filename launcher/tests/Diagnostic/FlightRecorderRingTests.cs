@@ -125,6 +125,29 @@ namespace CF7Launcher.Tests.Diagnostic
         }
 
         [Fact]
+        public void GpuWorldRoute_RecordsSeparateFlagAndRaw250msIdleWithoutDump()
+        {
+            double nowMs = 1000.0;
+            var dumps = new List<JObject>();
+            var ring = new FlightRecorderRing(
+                enabledOverride: true, qpcNow: () => MsToTicks(nowMs), qpcFreq: FakeFreq,
+                emitSink: (_, _, _, _, build, _) => dumps.Add(build()));
+            ring.RecordCompositorSample(250, 2, 3, 250, 3, "gpu_world", true, true);
+            Assert.Empty(dumps);
+            nowMs += 1000;
+            ring.RecordCompositorSample(20, 2, 3, 400, 3, "gpu_world", false, true);
+            JObject dump = Assert.Single(dumps);
+            Assert.Equal("compositor_gap", (string)dump["trigger"]);
+            Assert.Equal(400.0, (double)dump["thresholdMs"]);
+            JArray rows = (JArray)dump["entries"];
+            Assert.Equal(2, rows.Count);
+            Assert.Equal(3, (int)rows[0][1]);
+            Assert.Equal(250.0, (double)rows[0][4]);
+            Assert.Equal(8 | 4 | 2, (int)rows[0][6]);
+            Assert.Equal(8 | 4, (int)rows[1][6]);
+        }
+
+        [Fact]
         public void WgcRoute_FreshnessGateRejectsStaleIntervalMaxAndUnchangedGapWhileRecordingAllSamples()
         {
             double nowMs = 1000.0;

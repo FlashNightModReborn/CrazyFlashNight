@@ -21,21 +21,23 @@ namespace CF7Launcher.Guardian.WorldCompositor
         private readonly Queue<Pending> _queue=new();
         private readonly record struct Pending(int Message,Point Screen,uint Data,object Target);
         private Pending? _move;
-        private IWorldHudInput _input;
+        private IWorldHudInput _input, _delivered;
+        private bool _retired;
         private object _pressedTarget;
         private int _held,_releaseBarrier;
         private bool _hover,_scheduled;
         private long _generation;
         internal const int Capacity=256;
         internal bool CoversWorldAim(Point screen) => _input?.HitTest(screen) != null;
-        internal bool IsDragging => _held!=0 || _releaseBarrier!=0;
+        internal bool AwaitingRelease => _releaseBarrier!=0;
+        internal bool IsDragging => _held!=0 || AwaitingRelease;
         // A release barrier gates new business but never owns a desktop gesture.
         internal int HeldButtons => _held;
 
         internal WorldHudPointerRouter(Action<Action> post) => _post=post;
         internal void SetInput(IWorldHudInput input)
         {
-            if(ReferenceEquals(input,_input))return;
+            if(_retired || ReferenceEquals(input,_input))return;
             Cancel();_input=input;
         }
         internal void ObserveReleased(int physicalButtons)
@@ -71,12 +73,35 @@ namespace CF7Launcher.Guardian.WorldCompositor
             if(!_hover)return;
             _hover=false;Enqueue(new Pending(0x2A3,Point.Empty,0,null));
         }
-        internal void Cancel()
+        private void ClearPending()
         {
             ++_generation;_scheduled=false;_queue.Clear();_move=null;
             _releaseBarrier|=_held;_held=0;_hover=false;_pressedTarget=null;
+        }
+        internal void Cancel()
+        {
+            ClearPending();
             var input=_input;
-            if(input!=null)_post(input.Cancel);
+            if(input!=null)_post(()=> {
+                if(_retired)return;
+                if(ReferenceEquals(input,_delivered))_delivered=null;
+                try { input.Cancel(); }
+                catch(Exception error) { LogManager.Log("event=world_hud_cancel_failed error="+error.GetType().Name); }
+            });
+        }
+        // UI teardown can dispose the dispatcher before a posted cancel runs.
+        // Only the receiver of delivered events needs a synchronous release.
+        // SetInput may already have replaced it. Never drain old business here.
+        internal void Retire()
+        {
+            if(_retired)return;
+            _retired=true;
+            ClearPending();
+            _releaseBarrier=0;
+            var delivered=_delivered;
+            _delivered=_input=null;
+            try { delivered?.Cancel(); }
+            catch(Exception error) { LogManager.Log("event=world_hud_retire_failed error="+error.GetType().Name); }
         }
         private void Enqueue(Pending packet)
         {
@@ -106,7 +131,11 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 Cancel();
             }
         }
-        private void Deliver(Pending packet) => _input?.Dispatch(packet.Message,packet.Screen,packet.Data,packet.Target);
+        private void Deliver(Pending packet)
+        {
+            _delivered=_input;
+            _delivered?.Dispatch(packet.Message,packet.Screen,packet.Data,packet.Target);
+        }
         internal static bool IsDown(int message) => message is 0x201 or 0x204 or 0x207 or 0x20B;
         internal static bool IsUp(int message) => message is 0x202 or 0x205 or 0x208 or 0x20C;
         internal static int ButtonBit(int message,uint data) => message>=0x20B && message<=0x20D

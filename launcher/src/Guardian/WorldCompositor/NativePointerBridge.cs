@@ -35,6 +35,11 @@ namespace CF7Launcher.Guardian.WorldCompositor
         private bool _closing,_ended;
         private Task<bool> _closeTask;
         private DevPointerEndpoint _dev;
+        internal DevPointerEndpoint BeginRootInputDrain()
+        {
+            var dev = _dev;
+            return dev != null && dev.BeginInputDrain() ? dev : null;
+        }
         internal bool IsAlive { get {if (_dev != null) return _dev.IsAlive; lock(_gate)return !_closing && !_ended;} }
         internal ulong SessionIdentity => _cookie;
         private NativePointerBridge(IntPtr source) {
@@ -51,10 +56,10 @@ namespace CF7Launcher.Guardian.WorldCompositor
             // FP-specific bridge into it, or fall back to it on a failed bind.
             if (CF7Launcher.Config.DevSwfBackend.Enabled) {
                 var shim = new NativePointerBridge(source);
-                if (shim._pid == 0 || GetAncestor(source, 2) != owner ||
+                if (shim._pid == 0 || GetAncestor(source, 2) != (CF7Launcher.Config.DevSwfBackend.GpuRoot ? source : owner) ||
                     GetWindowThreadProcessId(owner, out uint pid) == 0 || pid != Environment.ProcessId)
                     throw new InvalidOperationException("Invalid developer projector window");
-                shim._dev = await DevPointerEndpoint.Connect(source, shim._pid, shim._cookie);
+                shim._dev = await DevPointerEndpoint.Connect(source, shim._pid, shim._cookie, owner);
                 return shim;
             }
             string exe=Path.Combine(AppContext.BaseDirectory,"FlashInputBroker.exe");
@@ -197,10 +202,11 @@ namespace CF7Launcher.Guardian.WorldCompositor
         }
         public long EndpointConsumedSeq {get {if (_dev != null) return _dev.EndpointConsumedSeq; lock(_gate)return _state?.ReadConsumedSeq() ?? -1;}}
         public long EndpointCompletedSeq {get {if (_dev != null) return _dev.EndpointConsumedSeq; lock(_gate)return _state?.ReadAtomic(120) ?? -1;}}
-        internal Task<double> RepaintDevTextureAsync(int height,double after,double deadline,CancellationToken target)
+        internal ulong RootPaintPts => _dev?.PaintPts ?? 0;
+        internal Task<double> RepaintDevTextureAsync(int height,double after,double deadline,CancellationToken target,int samples=0)
         {
             if (_dev == null || height is < 1 or > 4096) throw new InvalidOperationException("Developer texture repaint requires an active projector");
-            return _dev.RepaintAsync(after,deadline,target,height);
+            return _dev.RepaintAsync(after,deadline,target,height,samples);
         }
         internal async Task<double> RepaintAsync(double after,double deadline,CancellationToken target)
         {

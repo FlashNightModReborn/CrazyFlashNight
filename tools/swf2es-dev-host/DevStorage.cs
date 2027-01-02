@@ -31,6 +31,7 @@ public sealed class DevStorage : IDevStorage
     readonly Action<string>? slowReadLog;
     int attempts, verified, errors;
     internal int Errors => errors;
+    internal bool Untouched { get { lock (gate) return attempts == 0 && errors == 0 && observed.Count == 0; } }
     internal string Summary => $"attempts={attempts} verified={verified} storageErrors={errors}";
 #if CF7_HOST_TESTS
     internal Action<string, string>? Probe;

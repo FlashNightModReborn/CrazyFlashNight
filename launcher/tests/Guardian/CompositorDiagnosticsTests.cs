@@ -26,6 +26,7 @@ public sealed class CompositorDiagnosticsTests
         Assert.Equal(88, Marshal.SizeOf<NativeCompositorSession.TimingStats>());
         Assert.Equal(232, Marshal.SizeOf<NativeCompositorSession.PresentationDiagStats>());
         Assert.Equal(80, Marshal.SizeOf<NativeCompositorSession.WorldGapStats>());
+        Assert.Equal(104, Marshal.SizeOf<NativeCompositorSession.SourceCounters>());
 
         Type t = typeof(NativeCompositorSession.WorldGapStats);
         Assert.Equal(0, Marshal.OffsetOf(t, nameof(NativeCompositorSession.WorldGapStats.Size)).ToInt32());
@@ -233,6 +234,87 @@ public sealed class CompositorDiagnosticsTests
         string frameLog = Assert.Single(logs);
         Assert.StartsWith("event=world_compositor_frame ", frameLog);
         Assert.Contains(" route=wgc longestNoNewWorldMs=112.4", frameLog);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TimingPayload_RecordsObservedSourceAndGapOnceForDeferredWriter(bool gpu)
+    {
+        var source = new NativeCompositorSession.SourceCounters
+        {
+            Size = 104, Mode = gpu ? 6u : 0u, Generation = 12, Sequence = 72, Reason = 0,
+            WgcSessionAttempts = gpu ? 0u : 1u, WgcFrames = gpu ? 0ul : 72ul, WgcConsumed = gpu ? 0ul : 69ul,
+            GpuFrames = gpu ? 72ul : 0ul, GpuConsumed = gpu ? 70ul : 0ul, GpuDiscarded = gpu ? 2ul : 0ul,
+        };
+        var gap = new NativeCompositorSession.WorldGapStats { Size = 80, Route = gpu ? 2u : 0u };
+        var stats = new NativeCompositorSession.Stats { State = 1, Presented = 85, Width = 1280, Height = 720 };
+        ulong last = 0;
+        int sourceReads = 0, gapReads = 0, postReads = 0, casReads = 0;
+        Func<JObject> build = null;
+        string flightRoute = null;
+        var logs = new List<string>();
+        WorldCompositorController.ProcessCompositorDiagnosticsSample(
+            stats, true, true, 1500.0, 1, 1600, 900, 0, 0,
+            hudCostEffective: false, defaultRoute: gpu ? "wgc" : "gpu_world", eligibleForTrigger: true,
+            lastReadyLight: 7.0, appliedHeight: 720, everReady: true, frameAdvancing: true, captureGeneration: 3,
+            focusTraceEnabled: false, includeSourceCounters: true, ref last,
+            () => null, () => { gapReads++; return gap; }, null, null,
+            () => { sourceReads++; return source; },
+            () => { postReads++; return new NativeCompositorSession.PostprocessStats {
+                CasEnabled = 1, AppliedSharpness = 0.25f, FeedbackEnabled = 1, HistoryValid = 1, HistoryWeight = 0.5f }; },
+            () => { casReads++; return new NativeCompositorSession.CasStageStats { AppliedStage = 2 }; },
+            (_, _, _, _, builder, _) => build = builder,
+            (_, _, _, _, _, route, _, _) => flightRoute = route, null, logs.Add,
+            (stage, ex) => Assert.Fail($"Unexpected error at {stage}: {ex}"));
+        string expectedRoute = gpu ? "gpu_world" : "wgc";
+        Assert.Equal(expectedRoute, flightRoute);
+        Assert.Contains(logs, line => line.Contains("world_compositor_source mode=" + expectedRoute + " "));
+        source = default;
+        gap = default;
+        JObject payload = build();
+        Assert.Equal((1, 1, 1, 1), (gapReads, sourceReads, postReads, casReads));
+        Assert.Equal(expectedRoute, payload.Value<string>("compositorRoute"));
+        Assert.Equal(gpu ? 2u : 0u, (uint)payload["gapRoute"]);
+        Assert.Equal(gpu ? 6u : 0u, (uint)payload["sourceMode"]);
+        Assert.Equal(3ul, (ulong)payload["captureGeneration"]);
+        Assert.Equal(12u, (uint)payload["sourceGeneration"]);
+        Assert.Equal(72u, (uint)payload["sourceSequence"]);
+        Assert.Equal(gpu ? 0u : 1u, (uint)payload["wgcSessionAttempts"]);
+        Assert.Equal(gpu ? 0ul : 72ul, (ulong)payload["wgcFrames"]);
+        Assert.Equal(gpu ? 0ul : 69ul, (ulong)payload["wgcConsumed"]);
+        Assert.Equal(gpu ? 72ul : 0ul, (ulong)payload["gpuFrames"]);
+        Assert.Equal(gpu ? 70ul : 0ul, (ulong)payload["gpuConsumed"]);
+        Assert.Equal(gpu ? 2ul : 0ul, (ulong)payload["gpuDiscarded"]);
+        Assert.Equal(0ul, (ulong)payload["sourceFallbacks"]);
+        Assert.Equal(0ul, (ulong)payload["sourceFailures"]);
+        Assert.True((bool)payload["casEnabled"]);
+        Assert.Equal(0.25, (double)payload["casSharpness"]);
+        Assert.Equal(2u, (uint)payload["casStage"]);
+        Assert.True((bool)payload["feedbackEnabled"]);
+        Assert.True((bool)payload["feedbackHistoryValid"]);
+        Assert.Equal(0.5, (double)payload["feedbackHistoryWeight"]);
+    }
+
+    [Fact]
+    public void TimingPayload_MissingExportsNeverProveZeroCapture()
+    {
+        ulong last = 0;
+        JObject payload = null;
+        WorldCompositorController.ProcessCompositorDiagnosticsSample(
+            default, true, true, 1500.0, 1, 1600, 900, 0, 0,
+            hudCostEffective: false, defaultRoute: "gpu_world", eligibleForTrigger: true,
+            lastReadyLight: 7.0, appliedHeight: 720, everReady: true, frameAdvancing: true, captureGeneration: 3,
+            focusTraceEnabled: false, includeSourceCounters: true, ref last,
+            null, () => null, null, null, () => null, null, null,
+            (_, _, _, _, builder, _) => payload = builder(), null, null, null,
+            (stage, ex) => Assert.Fail($"Unexpected error at {stage}: {ex}"));
+        Assert.Equal("gpu_world", (string)payload["compositorRoute"]);
+        Assert.False((bool)payload["worldGapAvailable"]);
+        foreach (string key in new[] { "gapRoute", "sourceMode", "wgcSessionAttempts", "wgcFrames", "wgcConsumed",
+            "gpuFrames", "gpuConsumed", "gpuDiscarded", "sourceFallbacks", "sourceFailures",
+            "casEnabled", "casSharpness", "casStage", "feedbackEnabled", "feedbackHistoryValid", "feedbackHistoryWeight" })
+            Assert.Equal(JTokenType.Null, payload[key].Type);
     }
 
     [Fact]

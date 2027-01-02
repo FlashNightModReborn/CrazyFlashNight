@@ -11,7 +11,7 @@ public sealed class DevBackendPreferenceTests : IDisposable
 {
     private const string Flash = "fp20";
     private const string Wgc = DevSwfBackend.Mode;
-    private const string Visual = DevSwfBackend.VisualMode;
+    private const string Gpu = DevSwfBackend.GpuMode;
     private readonly string _temp = Directory.CreateTempSubdirectory("cf7-git-player-").FullName;
     private string Root => Path.Combine(_temp, "Git 测试", "resources");
     private string Local => Path.Combine(_temp, "profile");
@@ -34,12 +34,12 @@ public sealed class DevBackendPreferenceTests : IDisposable
 
     [Theory]
     [InlineData(Wgc, "wgc", "PrewarmHandshakeHeld")]
-    [InlineData(Visual, "dcomp", "Ready")]
+    [InlineData(Gpu, "gpu", "Ready")]
     [InlineData(Flash, "fp20", "PrewarmHandshakeHeld")]
     public void OnlyAnAnswerFromTheNewPlayerConfirmsTheVersionIndependentChoice(
         string target, string stored, string state)
     {
-        Launch(Visual).Observe("Ready");
+        Launch(Gpu).Observe("Ready");
         var switched = Launch(target);
         Assert.Equal(target, switched.Selected);
         switched.Observe("Spawning");
@@ -54,14 +54,59 @@ public sealed class DevBackendPreferenceTests : IDisposable
     [Fact]
     public void FailedRememberedPlayerCannotLoopAtStartup()
     {
-        Launch(Visual).Observe("Ready");
-        Assert.Equal(Visual, Launch().Selected);
+        Launch(Gpu).Observe("Ready");
+        Assert.Equal(Gpu, Launch().Selected);
         var recovery = Launch();
         Assert.Equal(Flash, recovery.Selected);
         Assert.NotEmpty(recovery.Notice);
         recovery.Observe("Ready");
         Assert.Equal(Flash, Launch().Selected);
         Assert.Equal("fp20", File.ReadAllText(Record));
+    }
+
+    [Fact]
+    public void FreshCandidatePrefersWgcButNeverOverridesAnExplicitFlashChoice()
+    {
+        var first = new DevBackendPreference(Root, Local, null, true, defaultWgc: true);
+        Assert.Equal(Wgc, first.Selected);
+        first.Observe("PrewarmHandshakeHeld");
+        Launch(Flash).Observe("Ready");
+        Assert.Equal(Flash, new DevBackendPreference(Root, Local, null, true, defaultWgc: true).Selected);
+        Assert.Equal(Flash, new DevBackendPreference(Root, Local + "-other", null, false, defaultWgc: true).Selected);
+    }
+
+    [Fact]
+    public void OldDirectVisualPreferenceMigratesOnlyAfterWindowCaptureAnswers()
+    {
+        Launch(Flash).Observe("Ready");
+        File.WriteAllText(Record, "dcomp");
+        var migrated = Launch();
+        Assert.Equal(Wgc, migrated.Selected);
+        Assert.NotEmpty(migrated.Notice);
+        Assert.Equal("pending", File.ReadAllText(Record));
+        migrated.Observe("Ready");
+        Assert.Equal("wgc", File.ReadAllText(Record));
+    }
+
+    [Fact]
+    public void SafeWindowCaptureDoesNotReplaceTheGpuRecord()
+    {
+        Launch(Gpu).Observe("Ready");
+        var safe = new DevBackendPreference(Root, Local, null, true, graphicsSafe: true);
+        Assert.Equal(Wgc, safe.Selected);
+        safe.Observe("Ready");
+        Assert.Equal("gpu", File.ReadAllText(Record));
+        Assert.Equal(Gpu, Launch().Selected);
+    }
+
+    [Fact]
+    public void TrialAndOrdinaryPlayerChoicesAreIndependent()
+    {
+        string trial = Path.Combine(_temp, "tmp", "runtime-dev", "trials", "cf7_agent_r4_rc1_abcdef");
+        Launch(Flash).Observe("Ready");
+        new DevBackendPreference(Root, trial, Gpu, true).Observe("PrewarmHandshakeHeld");
+        Assert.Equal(Flash, Launch().Selected);
+        Assert.Equal(Gpu, new DevBackendPreference(Root, trial, null, true).Selected);
     }
 
     [Fact]
@@ -96,7 +141,7 @@ public sealed class DevBackendPreferenceTests : IDisposable
     [Theory]
     [InlineData(Flash)]
     [InlineData(Wgc)]
-    [InlineData(Visual)]
+    [InlineData(Gpu)]
     public void OnlyAnOrdinaryUiSwitchPassesTheConfirmationTicket(string target)
     {
         foreach (bool candidate in new[] { false, true })

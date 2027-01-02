@@ -8,6 +8,7 @@
 
 #ifndef CF7_C1_SCENE_COMPAT
 #include "CompositionScene.h"
+#include "GpuFramePublisher.h"
 #endif
 
 // Shared composition scene extracted from the C1 input-ownership fixture.

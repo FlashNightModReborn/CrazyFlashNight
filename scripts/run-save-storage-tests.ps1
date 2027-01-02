@@ -18,7 +18,7 @@ $focusedRun = @{
     )
     ExpectedTracePatterns = @(
         '(?m)^ArchiveBootstrapTest Cases: 17\r?$'
-        '(?m)^========== SaveManagerTest END: 511/511 passed, 0 failed ==========\r?$'
+        '(?m)^========== SaveManagerTest END: 566/566 passed, 0 failed ==========\r?$'
     )
     SuccessSummary = 'SaveManager storage/flow suite, zero failures'
     TimeoutSeconds = $TimeoutSeconds

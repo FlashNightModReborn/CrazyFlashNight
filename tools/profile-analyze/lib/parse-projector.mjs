@@ -5,6 +5,7 @@
 import { createReadStream, promises as fs } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
+import { readPacingFields } from './frame-source.mjs';
 import path from 'node:path';
 import {
   computeQpcElapsedMs,
@@ -19,7 +20,7 @@ import {
 } from './stats.mjs';
 
 const LINE_TS_RE = /^(\d{4}-\d{2}-\d{2}T\S+)\s+(.*)$/;
-const HOST_HEADER_RE = /^swf2es-([.\d]+)\s+Git host route=(wgc|visual-hud)$/;
+const HOST_HEADER_RE = /^swf2es-([.\d]+)\s+Git host route=([a-zA-Z0-9_-]+)$/;
 const WEBVIEW_VER_RE = /^WebView2\s+([0-9.]+)$/;
 const QPC_ANCHOR_KEYS = ['qpcOrigin', 'qpcFreq', 'localQpcTicks', 'localQpcFreq'];
 
@@ -111,6 +112,9 @@ export function createEmptyProjectorParseResult(sourceLabel = null) {
     packagerTailGapCount: 0,
     packagerTailGapBytes: 0,
     hostHeaders: [],
+    playerStarts: [],
+    gpuPublisher: [],
+    gpuRootEvents: [],
     webViewVersions: [],
     profileAnchor: null,
     profileAnchors: [],
@@ -182,7 +186,19 @@ export async function parseProjectorStream(readable, sourceLabel = null) {
     if (payload.startsWith('event=')) {
       const kv = parseKvTokens(payload);
       const ev = kv.event;
-      if (ev === 'dev_storage') {
+      if (ev === 'dev_gpu_world') {
+        result.gpuPublisher.push({
+          utc, state: kv.state, adapter: /^\d+$/.test(kv.adapter) ? kv.adapter : null,
+          hr: toFiniteNumber(kv.hr), format: toFiniteNumber(kv.format),
+          received: toFiniteNumber(kv.received), published: toFiniteNumber(kv.published),
+          dropped: toFiniteNumber(kv.dropped), replaced: toFiniteNumber(kv.replaced)
+        });
+      } else if (ev === 'dev_gpu_root') {
+        result.gpuRootEvents.push({
+          utc, state: kv.state, visible: parseBoolToken(kv.visible),
+          unparented: kv.parent === '0'
+        });
+      } else if (ev === 'dev_storage') {
         const entry = {
           utc,
           utcMs,
@@ -304,6 +320,7 @@ export async function parseProjectorStream(readable, sourceLabel = null) {
           pid: toFiniteNumber(row.pid),
           parentPid: toFiniteNumber(row.parentPid),
           route: typeof row.route === 'string' ? row.route : null,
+          gpuRoot: !Object.hasOwn(row, 'gpuRoot') ? undefined : typeof row.gpuRoot === 'boolean' ? row.gpuRoot : null,
           qpcOrigin: qpcOrigin.value,
           qpcFreq: qpcFreq.value,
           localQpcTicks: localQpcTicks.value,
@@ -320,8 +337,14 @@ export async function parseProjectorStream(readable, sourceLabel = null) {
         break;
       }
 
+      case 'log':
+        if (typeof row.message === 'string' && /^swf2es\s+\S+\s+started\b/.test(row.message))
+          result.playerStarts.push(/^swf2es\s+([\d.]+)\s+started\b/.exec(row.message)?.[1] ?? null);
+        break;
       case 'dev-settings':
         result.devSettings.push({
+          playerVersion: !Object.hasOwn(row, 'playerVersion') ? undefined :
+            typeof row.playerVersion === 'string' && /^[\d.]{1,24}$/.test(row.playerVersion) ? row.playerVersion : null,
           utc,
           utcMs,
           tMs: null,
@@ -335,6 +358,10 @@ export async function parseProjectorStream(readable, sourceLabel = null) {
             typeof row.autoDrawerReady === 'boolean' ? row.autoDrawerReady : null,
           phaseProfile: typeof row.phaseProfile === 'boolean' ? row.phaseProfile : null,
           visual: typeof row.visual === 'boolean' ? row.visual : null,
+          // Older WGC and visible GPU players omit false flags. Never coerce malformed flags.
+          gpuWorld: !Object.hasOwn(row, 'gpuWorld') ? false : typeof row.gpuWorld === 'boolean' ? row.gpuWorld : null,
+          gpuRoot: !Object.hasOwn(row, 'gpuRoot') ? false : typeof row.gpuRoot === 'boolean' ? row.gpuRoot : null,
+          ...readPacingFields(row),
           deProfile: typeof row.deProfile === 'boolean' ? row.deProfile : null,
           skipUnchanged: typeof row.skipUnchanged === 'boolean' ? row.skipUnchanged : null
         });
@@ -355,6 +382,10 @@ export async function parseProjectorStream(readable, sourceLabel = null) {
           bufferHeight: toFiniteNumber(row.bufferHeight),
           quality: typeof row.quality === 'string' ? row.quality : null,
           requestedSamples: toFiniteNumber(row.requestedSamples),
+          texture: typeof row.texture === 'boolean' ? row.texture : null,
+          gpuRoot: !Object.hasOwn(row, 'gpuRoot') ? undefined : typeof row.gpuRoot === 'boolean' ? row.gpuRoot : null,
+          requested: toFiniteNumber(row.requested),
+          skippedGpu: toFiniteNumber(row.skippedGpu),
           displayBitmapCount: toFiniteNumber(row.displayBitmapCount),
           displayBitmapBytes: toFiniteNumber(row.displayBitmapBytes),
           bitmaps: normalizeBitmapSnapshot(row.bitmaps),

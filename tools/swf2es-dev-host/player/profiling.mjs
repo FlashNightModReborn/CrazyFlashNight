@@ -7,11 +7,107 @@ export function devSettings(options) {
   return {
     phaseProfile,
     visual: options?.visual === true,
+    ...(options?.gpuWorld === true ? { gpuWorld: true } : {}),
+    ...(options?.gpuWorld === true && options?.gpuRoot === true ? { gpuRoot: true } : {}),
+    ...(options?.gpuWorld === true && options.gpuRoot === true && ['overlap','fresh'].includes(options.rootPace) &&
+       options.visual !== true && !phaseProfile && options.skipUnchanged !== true
+      ? { rootPace: options.rootPace } : {}),
+    ...(options?.paceStats === true ? { paceStats: true } : {}),
     imageDecoding: options?.firstUse === true ? 'first-use' : 'load',
     drawer: options?.gpuDrawer === true ? 'gpu' : 'auto',
     deProfile: phaseProfile && options?.deProfile === true,
     skipUnchanged: options?.skipUnchanged === true
   };
+}
+
+// Probe v1. A priority turn is an ordinary step. Samples contain no coordinates.
+// A write settles in the interval where its promise completes.
+const paceFields = ['gap', 'idle', 'busy', 'advance', 'draw', 'flush', 'submit', 'make', 'write', 'settle', 'late'];
+const roundPace = n => Math.round(n * 100) / 100;
+export class PaceStats {
+  constructor(begin) {
+    this.begin = begin;
+    this.end = null;
+    this.marks = [];
+    this.lastMove = -Infinity;
+    this.pending = 0;
+    this.reset();
+  }
+
+  reset() {
+    this.zeros = this.steps = this.multi = this.paints = this.skips = this.inputTurns = 0;
+    this.hiPending = this.pending;
+    this.costs = Object.create(null);
+    for (const name of paceFields)
+      this.costs[name] = { n: 0, sum: 0, max: 0, ge67: 0, ge100: 0 };
+  }
+
+  add(name, ms) {
+    if (!Number.isFinite(ms) || ms < 0) return;
+    const target = this.costs[name];
+    target.n++;
+    target.sum += ms;
+    if (ms > target.max) target.max = ms;
+    if (ms >= 67) target.ge67++;
+    if (ms >= 100) target.ge100++;
+  }
+
+  moved(at, dt, elapsed, steps) {
+    this.add('gap', dt);
+    if (this.end !== null) this.add('idle', at - this.end);
+    this.add('advance', elapsed);
+    this.steps += steps;
+    if (steps === 0) this.zeros++;
+    if (steps > 1) this.multi++;
+  }
+
+  complete(at, busy) {
+    this.end = at + busy;
+    this.add('busy', busy);
+  }
+
+  enqueued(pending) {
+    this.pending = pending;
+    if (pending > this.hiPending) this.hiPending = pending;
+  }
+
+  input(m, step, now) {
+    if (m.op === 'cancel' || m.op === 'paint') { this.marks.length = 0; return; }
+    if (m.op !== 'input' || !(m.acceptedQpcMs > 0) || !Number.isFinite(m.acceptedQpcMs)) return;
+    if (m.message === 512) {
+      if (now - this.lastMove < 80) return;
+      this.lastMove = now;
+    }
+    if (this.marks.length === 16) this.marks.shift();
+    this.marks.push({seq:m.seq, message:m.message, qpc:m.acceptedQpcMs, step, at:now});
+  }
+
+  published(step, pts, now, emit) {
+    for (const m of this.marks) {
+      if (step <= m.step || now - m.at > 2000) continue;
+      emit('event=gpu_input_submit seq=' + m.seq + ' message=' + m.message +
+        ' qpc=' + roundPace(m.qpc) + ' before=' + m.step + ' submitted=' + step +
+        ' pts=' + pts + ' jsMs=' + roundPace(now - m.at));
+    }
+    if (this.marks.length) this.marks = this.marks.filter(m => step <= m.step && now - m.at <= 2000);
+  }
+
+  drain(now) {
+    const costs = this.costs;
+    for (const name of paceFields) {
+      costs[name].sum = roundPace(costs[name].sum);
+      costs[name].max = roundPace(costs[name].max);
+    }
+    const out = {
+      v: 1, from: roundPace(this.begin), to: roundPace(now),
+      steps: this.steps, zero: this.zeros, multi: this.multi, rescues: 0, inputTurns: this.inputTurns,
+      paints: this.paints, skips: this.skips,
+      pending: this.pending, hiPending: this.hiPending, costs
+    };
+    this.begin = now;
+    this.reset();
+    return out;
+  }
 }
 
 const stages = ['gap', 'idle', 'advance', 'draw', 'flush', 'requestFrame', 'busy'];

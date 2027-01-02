@@ -75,6 +75,7 @@ namespace CF7Launcher.Guardian
         private double _sampleReceivedMs;
         private double _sourceFps;
         private bool _hasAcceptedSample;
+        private bool _acceptedHeld;
         private long _acceptedSampleFrame;
         private double _acceptedSampleReceivedMs;
         private double _acceptedFps;
@@ -162,6 +163,7 @@ namespace CF7Launcher.Guardian
                 PushLocked((float)sample.Fps);
                 _perfLevel = sample.Tier;
                 _hasAcceptedSample = true;
+                _acceptedHeld = sample.Held;
                 _acceptedSampleFrame = hostFrameOrdinal;
                 _acceptedSampleReceivedMs = receivedMs;
                 _acceptedFps = sample.Fps;
@@ -382,6 +384,19 @@ namespace CF7Launcher.Guardian
             }
         }
         public bool HasFreshSample => SampleAgeMs < FreshSampleLimitMs;
+        internal double? CurrentLogicHz
+        {
+            get
+            {
+                lock (_lock)
+                {
+                    if (!_hasAcceptedSample || _sampleRejectReason != null || _acceptedHeld
+                        || _paused != false || _foreground == false || _surfaceGate != true) return null;
+                    double age = _nowMs() - _acceptedSampleReceivedMs;
+                    return age is >= 0 and < FreshSampleLimitMs ? _acceptedFps : null;
+                }
+            }
+        }
         public int Count { get { lock (_lock) { return _count; } } }
         public int Capacity { get { return _data.Length; } }
 

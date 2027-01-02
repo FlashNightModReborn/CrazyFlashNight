@@ -27,6 +27,33 @@ namespace CF7Launcher.Tests.Tasks
             "切换武器键", "互动键", "武器技能键", "飞行键", "武器变形键", "奔跑键", "组合键"
         };
 
+        [Fact]
+        public void GraphicsPreferences_PersistSeparatelyAndRollbackOnFailure()
+        {
+            using var h = new Harness();
+            int calls = 0;
+            h.Task.SetHostPreferenceApplied((k,v) => calls++);
+            void Send(string key, JToken value, string id) =>
+                h.Send("host_set", new JObject { ["v"]=1, ["key"]=key, ["value"]=value }, id);
+            Send("displayMonitor", "true", "graphics.badbool");
+            Send("gpuPreference", "nvidia", "graphics.badmode");
+            Assert.Equal(0, calls);
+            Send("gpuPreference", "eco", "graphics.mode");
+            Send("displayMonitor", true, "graphics.meter");
+            Assert.Equal(2, calls);
+            Assert.True(h.Prefs.Save());
+            var reopened = h.ReopenPrefs();
+            Assert.Equal("eco", reopened.GpuPreference);
+            Assert.True(reopened.DisplayMonitorEnabled);
+            h.SaveResult = false;
+            Send("gpuPreference", "off", "graphics.rollback");
+            Send("displayMonitor", false, "graphics.revert");
+            Assert.Equal(2, calls);
+            Assert.True(h.Prefs.DisplayMonitorEnabled);
+            Assert.Equal("eco", h.Prefs.GpuPreference);
+            Assert.Empty(h.Flash);
+        }
+
         private sealed class Harness : IDisposable
         {
             public readonly List<string> Flash = new List<string>();

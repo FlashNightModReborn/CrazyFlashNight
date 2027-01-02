@@ -417,7 +417,7 @@ internal static partial class ProposedAdversarialBindings
             _surface=new WorldCompositionSurface(()=>_source.Handle,this,
                 physicalButtons:()=>_physical) {Bounds=new Rectangle(-5000,-5000,100,100)};
             Input.GestureInvalidated+=_invalidated.Add;
-            _surface.BindPassiveInput(Input);_surface.Show();
+            _surface.Input.BindPassiveInput(Input);_surface.Show();
         }
         private Point PointOnScreen=>_surface.PointToScreen(new Point(30,25));
         public long KeyboardEpoch=>Input.CurrentKeyboardEpoch;
@@ -425,17 +425,17 @@ internal static partial class ProposedAdversarialBindings
         public IReadOnlyList<long> InvalidatedGestures=>_invalidated;
         public void Map(long version,long sourceIncarnation,string target)
         {
-            _surface.SetCaptureInputBlocked(true);
+            _surface.Input.SetCaptureInputBlocked(true);
             _source.ClientSize=new Size(target=="A" ? 100 : 200,100);
-            _surface.SetCaptureInputBlocked(false);
+            _surface.Input.SetCaptureInputBlocked(false);
         }
         public long QueueDownAtSharedScreenPoint()
         {
-            _physical=1;_surface.IntakePointer(0x201,PointOnScreen,0);return Input.LastGestureId;
+            _physical=1;_surface.Input.IntakePointer(0x201,PointOnScreen,0);return Input.LastGestureId;
         }
-        public void DeliverQueuedDown()=>_surface.Drain();
-        public void UpAtSharedScreenPoint(){_physical=0;_surface.IntakePointer(0x202,PointOnScreen,0);}
-        public void HoverAtSharedScreenPoint(){_surface.IntakePointer(0x200,PointOnScreen,0);Flush();}
+        public void DeliverQueuedDown()=>_surface.Input.Drain();
+        public void UpAtSharedScreenPoint(){_physical=0;_surface.Input.IntakePointer(0x202,PointOnScreen,0);}
+        public void HoverAtSharedScreenPoint(){_surface.Input.IntakePointer(0x200,PointOnScreen,0);Flush();}
         public InputWireRecord? TakeWorldCancel()
             => Input.TryTakeOutput(out var control, controlOnly: true) ? control : null;
 
@@ -450,7 +450,7 @@ internal static partial class ProposedAdversarialBindings
             return Input.Receive(control.Connection, string.Join("|", fields) + "|1");
         }
 
-        public void Flush()=>_surface.FlushMove();
+        public void Flush()=>_surface.Input.FlushMove();
         public int OriginalDowns(string t)=>_deliveries.Count(p=>p==(0x201,t));
         public int OriginalReleases(string t)=>_deliveries.Count(p=>p==(0x202,t));
         public int BusinessClicks(string t)=>_clicks.Count(hit=>hit==t);

@@ -33,7 +33,7 @@ struct ProbeStats {
 // Optional ABI 13 extension. Counts source textures separately from successful
 // swap-chain submissions. None of these counters is physical scan-out.
 struct ProbeSourceCounters {
-    uint32_t size, mode, generation, sequence; // 0 WGC, 1 shared, 2 WGC fallback, 3 texture only, 4 WGC + discard
+    uint32_t size, mode, generation, sequence; // 0 WGC, 1..4 legacy trials, 5 DComp HUD, 6 GPU world
     uint32_t width, height, reason, wgcSessionAttempts; // formerly reserved
     uint64_t wgcFrames, wgcConsumed, gpuFrames, gpuDiscarded, gpuConsumed;
     uint64_t freshPresents, repeatPresents, fallbacks, failures;
@@ -183,7 +183,7 @@ static_assert(sizeof(ProbeTimingStats)==88,"Presentation timing diagnostic layou
 // Read under mutex_ only; never signals worker, acquires presentationMutex_, or triggers GPU work.
 struct ProbeWorldGapStats {
     uint32_t size;                  // 0:  sizeof == 80
-    uint32_t route;                 // 4:  0 = wgc, 1 = visual_only
+    uint32_t route;                 // 4:  0 = wgc, 1 = visual_only, 2 = GPU world or root
     uint64_t freshWorldFrames;      // 8:  successful presents where sourceSerial != lastPresentedSerial
     uint64_t repeatPresents;        // 16: successful presents where sourceSerial == lastPresentedSerial
     uint64_t over67Count;           // 24: new-world intervals > 66.7 ms while active & !held
@@ -228,6 +228,7 @@ __declspec(dllexport) int __cdecl ProbeSubmitWorldShake(void* handle, int32_t gr
     const float* impulses, int32_t count, float cameraX, float cameraY, float cameraScale);
 __declspec(dllexport) int __cdecl ProbeGetWorldShakeStats(void* handle, ProbeWorldShakeStats* stats);
 __declspec(dllexport) int __cdecl ProbeSetPostprocess(void* handle,int casEnabled,float sharpness,int feedbackEnabled);
+__declspec(dllexport) int __cdecl ProbeSetPostprocessV3(void* handle,int casEnabled,float sharpness,int feedbackEnabled,int casStage,int fixedStrength);
 __declspec(dllexport) int __cdecl ProbeSetPostprocessV2(void* handle,int casEnabled,float sharpness,int feedbackEnabled,int casStage);
 __declspec(dllexport) int __cdecl ProbeGetCasStageStats(void* handle,ProbeCasStageStats* stats);
 __declspec(dllexport) int __cdecl ProbeResetFeedback(void* handle);
@@ -285,6 +286,14 @@ __declspec(dllexport) void* __cdecl ProbeStartWorldVisual(HWND source, DWORD sou
 // Opt-in paired developer entry. In texture-only mode source is the player
 // client HWND (input geometry/liveness only), not the captured owner window.
 __declspec(dllexport) void* __cdecl ProbeStartDevHudVisual(HWND source, DWORD sourcePid, HWND output, uint32_t vendor, HANDLE surface);
+// Isolated root-only ABI. The output's client rectangle is the input/positioning authority.
+__declspec(dllexport) void* __cdecl ProbeStartGpuRoot(DWORD producerPid, HWND output, IUnknown* worldVisual, const wchar_t* id);
+__declspec(dllexport) int __cdecl ProbeGpuRootAttached(void* capture);
+// Returns the last root Present's matching pair or zeroes. PTS is the producer's
+// VideoFrame timestamp (microseconds), not the time this process received it.
+__declspec(dllexport) int __cdecl ProbeGetRootPresentedPts(void* session, uint64_t* mapping, uint64_t* pts);
+// Private GPU source. The source HWND provides identity and client-space layout only.
+__declspec(dllexport) void* __cdecl ProbeStartGpuWorld(HWND source, DWORD sourcePid, HWND output, uint32_t vendor, IUnknown* worldVisual, const wchar_t* id);
 __declspec(dllexport) void* __cdecl ProbeStartInterpolatedWorldVisual(HWND source, DWORD sourcePid, HWND output, uint32_t vendor, int borderless, IUnknown* visual);
 __declspec(dllexport) int __cdecl ProbeRequestBorderless();
 __declspec(dllexport) int __cdecl ProbeSetMatrix(void* handle, const float* settings);

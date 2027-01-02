@@ -14,6 +14,7 @@ import {
 } from './stats.mjs';
 import { PRUNED_BRANCH_KEYS } from './parse-session.mjs';
 import { alignProjectorTimeline } from './parse-projector.mjs';
+import { frameSourceEvidence, readPacingFields, formatPacing } from './frame-source.mjs';
 
 // H03: Return null counts when the sample population is empty so missing data never becomes 0.
 function summarizeRenderWindow(samples) {
@@ -88,6 +89,8 @@ function inspectDevSettingsReceipts(projector) {
       autoDrawerReady: null,
       phaseProfile: null,
       visual: null,
+      gpuWorld: null,
+      gpuRoot: null,
       deProfile: null,
       skipUnchanged: null
     };
@@ -101,6 +104,9 @@ function inspectDevSettingsReceipts(projector) {
     'autoDrawerReady',
     'phaseProfile',
     'visual',
+    'gpuWorld',
+    'gpuRoot',
+    'rootPace', 'gpuPacing', 'paceStats', 'rootController',
     'deProfile',
     'skipUnchanged'
   ];
@@ -125,6 +131,9 @@ function inspectDevSettingsReceipts(projector) {
     autoDrawerReady: first.autoDrawerReady,
     phaseProfile: first.phaseProfile,
     visual: first.visual,
+    gpuWorld: first.gpuWorld,
+    gpuRoot: first.gpuRoot,
+    ...readPacingFields(first),
     deProfile: first.deProfile,
     skipUnchanged: first.skipUnchanged
   };
@@ -212,6 +221,9 @@ function summarizeHeaderAndIdentity(session, projector, alignment) {
     runtimeMode: hdr?.runtimeMode ?? null,
     backendMode: hdr?.backendMode ?? null,
     compositorRoute: hdr?.compositorRoute ?? compositorRouteFromTiming ?? null,
+    gpuRoot: hdr?.gpuRoot ?? null,
+    ...readPacingFields(hdr),
+    frameSource: frameSourceEvidence(session, projector, devSettings, alignment),
     projectorRoute,
     webViewVersion: hdr?.webViewVersion ?? projector?.webViewVersions?.[0] ?? null,
     gpuPreferenceMode: hdr?.gpuPreferenceMode ?? null,
@@ -1927,8 +1939,19 @@ export function formatSummaryText(summary) {
   lines.push(
     `  flags: directVisualCombatFxSuppressed=${h.directVisualCombatFxSuppressed ?? 'n/a'}  trigger=${h.triggerEnabled ?? 'n/a'}  panelTiming=${h.panelTimingEnabled ?? 'n/a'}  hudProfile=${h.hudProfileRequested ?? 'n/a'}  deep=${h.profileDeepRequested ?? 'n/a'}`
   );
+  if (h.gpuRoot != null || h.rootPace !== undefined) lines.push('  controls: ' + formatPacing(h));
+  if (h.frameSource.playerVersion)
+    lines.push('  main player=' + h.frameSource.playerVersion + ' receipts=' + JSON.stringify(h.frameSource.playerVersions));
+  for (const issue of [...h.frameSource.versionIssues, ...h.frameSource.pacingIssues]) lines.push('  INVALID: ' + issue);
+  for (const warning of h.frameSource.warnings) lines.push('  WARNING: ' + warning);
   if (h.devSettings.present) {
     const ds = h.devSettings;
+    if (h.frameSource.gpuPresent || h.gpuRoot !== null) {
+      const src = h.frameSource;
+      lines.push(`  source: gpuWorld=${ds.gpuWorld} gpuRoot=${h.gpuRoot} consumed=${src.consumed} peakCounters=${JSON.stringify(src.peakCounters)}`);
+      if (src.warmup.probes) lines.push(`  projector: prewarm=${src.warmup.probes} before ${formatNum(src.warmup.excludeBeforeMs,1,'ms')} active=${src.activeProbes} buffers=${src.projectorBuffers} quality=${src.qualityAndSamples}`);
+      if (src.issues.length) lines.push('  source evidence: ' + src.issues.join(' | '));
+    }
     lines.push(
       `  dev-settings (n=${ds.count}${ds.hasConflict ? ' CONFLICT!' : ''}): imageDecoding=${ds.imageDecoding ?? 'n/a'} (imagesAtUse=${ds.imagesAtUse})  drawer=${ds.drawer ?? 'n/a'} (autoReady=${ds.autoDrawerReady})  visual=${ds.visual}  phaseProfile=${ds.phaseProfile}  deProfile=${ds.deProfile}  skipUnchanged=${ds.skipUnchanged}`
     );

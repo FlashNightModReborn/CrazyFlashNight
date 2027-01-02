@@ -106,7 +106,7 @@ export async function compareSessions(armAPath, armBPath, options = {}) {
       searchDir: options.searchDirB
     })
   ]);
-  return buildComparison(armA, armB);
+  return buildComparison(armA, armB, { frameSource: options.frameSource === true });
 }
 
 export async function inspectDiagnosticZip(zipPath, options = {}) {
@@ -121,7 +121,7 @@ function usageText() {
     '',
     'Usage:',
     '  node tools/profile-analyze/index.mjs summarize <perf-session.jsonl|dir> [--projector <projector.log>] [--search-dir <dir>] [--json]',
-    '  node tools/profile-analyze/index.mjs compare <armA.jsonl> <armB.jsonl> [--projectorA <a.log>] [--projectorB <b.log>] [--strict] [--json]',
+    '  node tools/profile-analyze/index.mjs compare <armA.jsonl> <armB.jsonl> [--projectorA <a.log>] [--projectorB <b.log>] [--frame-source] [--strict] [--json]',
     '  node tools/profile-analyze/index.mjs inspect-zip <diagnostic.zip> [--session <entryName>] [--json]',
     '',
     'Options:',
@@ -131,6 +131,7 @@ function usageText() {
     '  --projectorB <file>   Explicit projector-*.log for Arm B in compare mode',
     '  --session <name>      Select a specific perf-session entry inside diagnostic zip',
     '  --strict              Exit with code 2 when compare verdict is WARN or INVALID',
+    '  --frame-source        Compare WGC and GPU delivery on one swf2es build, with native source receipts',
     '  --json                Output machine-readable JSON instead of text report',
     '  -h, --help            Show this help message'
   ].join('\n');
@@ -138,7 +139,7 @@ function usageText() {
 
 const ALLOWED_FLAGS_BY_COMMAND = {
   summarize: new Set(['projector', 'search-dir', 'json', 'help']),
-  compare: new Set(['projectorA', 'projectorB', 'strict', 'json', 'help']),
+  compare: new Set(['projectorA', 'projectorB', 'frame-source', 'strict', 'json', 'help']),
   'inspect-zip': new Set(['session', 'json', 'help'])
 };
 
@@ -161,6 +162,8 @@ function parseCliArgs(argv) {
       flags.json = true;
     } else if (arg === '--strict') {
       flags.strict = true;
+    } else if (arg === '--frame-source') {
+      flags['frame-source'] = true;
     } else if (valueFlags.has(arg)) {
       // M12: Do not silently consume another flag token as the value of a value option.
       if (i + 1 >= argv.length || argv[i + 1].startsWith('--')) {
@@ -236,7 +239,8 @@ export async function runCli(
       }
       const cmp = await compareSessions(parsed.args[0], parsed.args[1], {
         projectorA: parsed.flags.projectorA,
-        projectorB: parsed.flags.projectorB
+        projectorB: parsed.flags.projectorB,
+        frameSource: parsed.flags['frame-source'] === true
       });
       io.out(parsed.flags.json ? JSON.stringify(cmp, null, 2) : formatComparisonText(cmp));
       if (parsed.flags.strict && !cmp.strictValid) return 2;

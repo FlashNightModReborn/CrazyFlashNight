@@ -1083,6 +1083,8 @@ class Program
 
         bool busOnly = Array.IndexOf(args, "--bus-only") >= 0;
         bool arenaWorker = workerPolicy != null || harnessPolicy != null;
+        GraphicsLaunch.ReadSafeStart(!arenaWorker && !busOnly && !IsLegacyHttpAutomationMode(args)
+            && unattendedBootstrapRequest == null && audioQualificationRunId == null && args.Length == 0);
         DevSwfBackend.Configure(projectRoot, isolatedRuntimeCandidate,
             !arenaWorker && !busOnly && !IsLegacyHttpAutomationMode(args) && audioQualificationRunId == null
             && unattendedBootstrapRequest == null && args.Length == 0
@@ -1255,9 +1257,6 @@ class Program
         if (workerPolicy == null && harnessPolicy == null && config.DevGpuProbeHotkey)
             form.EnableDevGpuProbeHotkey();
 
-        // UserGpuPreferences 在子进程创建时被 Windows 读取。WebView2 真正 spawn 发生在 Application.Run
-        // 触发 BootstrapPanel.Load 之后，所以这里写入仍然赶得上；放在日志通道就绪之后可以把诊断完整写进 launcher.log。
-        if (workerPolicy == null && harnessPolicy == null) GpuPreferenceManager.ApplyIfNeeded(projectRoot, config.GpuPreference);
         // Phase 2b: 用户级偏好 (lastPlayedSlot / introEnabled), 落盘到 launcher_user_prefs.json
         string acceptanceSlot = AgentHarnessPolicy.ArenaAcceptanceSlot(
             isolatedRuntimeCandidate && !arenaWorker && !busOnly && !legacyHttpAutomation
@@ -1267,9 +1266,13 @@ class Program
             ? new CF7Launcher.Config.UserPrefs(projectRoot, Path.Combine(workerPolicy.StateRoot, "preferences"))
             : (harnessPolicy != null
                 ? new CF7Launcher.Config.UserPrefs(projectRoot, Path.Combine(harnessPolicy.StateRoot, "preferences"))
-                : new CF7Launcher.Config.UserPrefs(stateRoot, DevSwfBackend.TrialPreferences(projectRoot) ?? (DevSwfBackend.Enabled ? stateRoot : acceptanceSlot == null ? null
+                : new CF7Launcher.Config.UserPrefs(projectRoot, DevSwfBackend.TrialPreferences(projectRoot) ?? (acceptanceSlot == null ? null
                     : Path.Combine(projectRoot, "tmp", "cfn520", acceptanceSlot, "preferences"))));
         if (acceptanceSlot != null) userPrefs.LastPlayedSlot = acceptanceSlot;
+        if (DevSwfBackend.TrialActive) userPrefs.LastPlayedSlot = DevSwfBackend.TrialSlot;
+        if (!arenaWorker && !busOnly)
+            GraphicsLaunch.Start(projectRoot, config, userPrefs, !legacyHttpAutomation
+                && unattendedBootstrapRequest == null && audioQualificationRunId == null && acceptanceSlot == null);
         CF7Launcher.Guardian.Hud.PlayerInfo.PlayerHudMotionSettings.Configure(userPrefs.HudMotionMode);
         void ApplyMousePrefs() => r1?.ConfigureWorldAim(userPrefs.MouseFireMode, userPrefs.MouseTurnMode, userPrefs.MouseSwap);
         ApplyMousePrefs();
@@ -1653,6 +1656,8 @@ class Program
         form.FormClosed += delegate { tooltipResponses.Dispose(); tooltipService.Dispose(); };
         HitNumberOverlay hnOverlay = new HitNumberOverlay(form, form.FlashHostPanel);
         FrameTask frameTask = new FrameTask(v8Runtime, hnOverlay);
+        CF7Launcher.Guardian.DisplayMonitor.Bind(frameTask.FpsBuffer);
+        GraphicsLaunch.UpdateMonitor(userPrefs.DisplayMonitorEnabled);
         int workerProjectionCatalogsReady = 0;
         void ObserveWorkerCatalogReady(int bit, bool available, bool sent)
         {
@@ -1789,16 +1794,22 @@ class Program
                     StringComparison.OrdinalIgnoreCase)
                     ? "formal"
                     : "dev");
-            string hdrBackendMode = DevSwfBackend.Enabled
-                ? (DevSwfBackend.DirectVisual ? DevSwfBackend.VisualMode : DevSwfBackend.Mode)
-                : "fp20";
-            string hdrCompositorRoute = busOnly ? "none" : (DevSwfBackend.DirectVisual ? "visual_only" : "wgc");
+            // Player identity and presentation route are independent comparison controls.
+            string hdrBackendMode = DevSwfBackend.Enabled ? DevSwfBackend.Mode : "fp20";
+            string hdrCompositorRoute = busOnly ? "none"
+                : CF7Launcher.Guardian.WorldCompositor.WorldCompositorController.ConfiguredCompositorRoute;
+            bool hdrGpuRoot = !busOnly && DevSwfBackend.GpuRoot;
+            string hdrPacing = hdrGpuRoot ? Environment.GetEnvironmentVariable("CF7_DEV_GPU_PACING") ?? "off" : "off";
+            bool activeRootController = hdrGpuRoot && Environment.GetEnvironmentVariable("CF7_DEV_GPU_ROOT_CONTROLLER") == "active";
+            bool overlap = hdrGpuRoot && Environment.GetEnvironmentVariable("CF7_DEV_GPU_ROOT_PACE") == "overlap";
+            bool fresh = hdrGpuRoot && Environment.GetEnvironmentVariable("CF7_DEV_GPU_ROOT_PACE") == "fresh";
+            bool hdrPaceStats = DevSwfBackend.Enabled && Environment.GetEnvironmentVariable("CF7_DEV_GPU_ROOT_STATS")=="1";
             ProfileSession.ReadRuntimeManifestHashes(
                 typeof(LogManager).Assembly.Location,
                 out string hdrPayloadClosureHash,
                 out string hdrCoreSha256);
             string hdrWebViewVersion = wv2ver;
-            string hdrGpuPref = config.GpuPreference;
+            string hdrGpuPref = GraphicsLaunch.Mode;
             string hdrPlayerLeaf = string.IsNullOrEmpty(selectedPlayer) ? null : Path.GetFileName(selectedPlayer);
             bool? hdrPlayerIs64 = ProfileSession.TryDetectExecutableIs64Bit(selectedPlayer);
             bool hdrPanelTiming = PerfTrace.PanelTimingEnabled;
@@ -1812,6 +1823,11 @@ class Program
                 ["runtimeMode"] = hdrRuntimeMode,
                 ["backendMode"] = hdrBackendMode,
                 ["compositorRoute"] = hdrCompositorRoute,
+                ["gpuRoot"] = hdrGpuRoot,
+                ["gpuPacing"] = hdrPacing is "baseline" or "arrival" ? hdrPacing : "off",
+                ["rootPace"] = fresh ? "fresh" : overlap ? "overlap" : "legacy",
+                ["rootController"] = activeRootController ? "active" : "default",
+                ["paceStats"] = hdrPaceStats,
                 ["payloadClosureHash"] = hdrPayloadClosureHash != null ? (JToken)hdrPayloadClosureHash : JValue.CreateNull(),
                 ["coreSha256"] = hdrCoreSha256 != null ? (JToken)hdrCoreSha256 : JValue.CreateNull(),
                 ["webViewVersion"] = hdrWebViewVersion != null ? (JToken)hdrWebViewVersion : JValue.CreateNull(),
@@ -2457,8 +2473,14 @@ class Program
         var renderSettings=RenderScheduleSettings.Load(Path.Combine(projectRoot,"launcher","data","world-lighting","render-schedule.json"));
         webOverlay.WorldDragInputRouter=worldCompositor.RouteCapturedPointer;
         worldCompositor.ReadFlashSourceSize=() => windowManager.ActualFlashSourceSize;
-        worldCompositor.ConfigurePostprocessing(workerPolicy==null && userPrefs.CasEnabled,
-            workerPolicy==null && userPrefs.MotionFeedbackEnabled);
+        void ApplyImagePreferences()
+        {
+            var custom = userPrefs.Performance.Custom;
+            worldCompositor.ConfigurePostprocessing(workerPolicy == null && (custom?.CasEnabled ?? userPrefs.CasEnabled),
+                workerPolicy == null && (custom?.MotionFeedbackEnabled ?? userPrefs.MotionFeedbackEnabled),
+                workerPolicy == null ? custom?.CasStrength : null);
+        }
+        ApplyImagePreferences();
         worldCompositor.PerformanceUnavailable=perfEngine.NotifyRenderUnavailable;
         worldCompositor.PerformanceRestoredAfterFault=perfEngine.ResetRenderSource;
         var initialRender=RenderSchedule.Stages(userPrefs.Performance,windowManager.AvailableFlashSourceHeight)[0];
@@ -2818,12 +2840,14 @@ class Program
         NativeGuidanceTask nativeGuidanceTask = null;
         SettingsTask settingsTask = new SettingsTask(socketServer, userPrefs);
         settingsInputAuthority=settingsTask;
+        settingsTask.SetPerformanceReportRoot(projectRoot);
         settingsTask.SetHitNumberLedgerProvider(frameTask.BuildHitNumberLedgerPage);
         settingsTask.SetHostPreferenceApplied(delegate(string key, JToken value)
         {
-            if(key=="casEnabled" || key=="motionFeedbackEnabled")
-                dispatchToUi(() => worldCompositor.ConfigurePostprocessing(
-                    workerPolicy==null && userPrefs.CasEnabled,workerPolicy==null && userPrefs.MotionFeedbackEnabled));
+            if (key == "displayMonitor")
+                GraphicsLaunch.UpdateMonitor(userPrefs.DisplayMonitorEnabled);
+            if (key is "casEnabled" or "motionFeedbackEnabled" or "performance" or "performanceUndo")
+                dispatchToUi(ApplyImagePreferences);
             if (key == "performance" || key == "performanceUndo")
                 perfEngine.ConfigurePerformancePolicy(userPrefs.Performance);
             if (key == "tutorialsAutoOpen" && nativeGuidanceTask != null)
@@ -5012,7 +5036,7 @@ class Program
                 FlashTrustManager.RevokeTrust();
 
             // UserGpuPreferences 注册表条目一律在退出时清理，避免玩家卸载后残留。
-            try { if (workerPolicy == null && harnessPolicy == null) GpuPreferenceManager.Revert(projectRoot); } catch { }
+            GraphicsLaunch.Stop();
             try { ProfileSession.ShutdownDiagnostics(1000); } catch { }
             try { PerfTrace.Shutdown(); } catch { }
             StartupDiagnostics.Mark("core.run_finally_complete");

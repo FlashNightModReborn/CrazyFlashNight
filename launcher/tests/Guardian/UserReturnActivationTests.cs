@@ -86,7 +86,7 @@ public sealed class UserReturnActivationTests
         SendMessage(world.Handle, Down, new IntPtr(1), position);
         fixture.Release();
         SendMessage(world.Handle, Up, IntPtr.Zero, position);
-        world.Drain();
+        world.Input.Drain();
         Assert.Single(fixture.Focus.Writes);
         Assert.Empty(fixture.Sink.Sent);
         Assert.Empty(widget.Events);
@@ -209,7 +209,7 @@ public sealed class UserReturnActivationTests
         using var fixture = new Fixture(hud);
         var other = R1UiAdapterTests.StartGameAuthority();
         if (fixture.Surface is WorldCompositionSurface world)
-            world.BindPassiveInput(other, () => false, fixture.Manager.HandleUserReturnWindowMessage);
+            world.Input.BindPassiveInput(other, () => false, fixture.Manager.HandleUserReturnWindowMessage);
         else ((NativeHudOverlay)fixture.Surface).BindPointerAuthority(other);
         Assert.Equal(ReturnPointerRoute.Normal, fixture.Observe(Down));
         Assert.Equal(new IntPtr(3), fixture.MouseActivate());
@@ -337,12 +337,12 @@ public sealed class UserReturnActivationTests
         // The Flash or system menu owns capture at LL Down. Windows can dismiss
         // it and deliver the original native Down to the exposed presentation HWND.
         capture = fixture.Root.FlashHostPanel.Handle;
-        Assert.False(world.RouteCapturedPointer(p.X, p.Y, down, (uint)data));
+        Assert.False(world.Input.RouteCapturedPointer(p.X, p.Y, down, (uint)data));
         capture = IntPtr.Zero;
         Assert.False(world.Capture);
         SendMessage(world.Handle, down, (IntPtr)data, (IntPtr)0x001E001E);
         bool captured = world.Capture;
-        bool consumed = world.RouteCapturedPointer(p.X, p.Y, up, (uint)data);
+        bool consumed = world.Input.RouteCapturedPointer(p.X, p.Y, up, (uint)data);
         if (!consumed) SendMessage(world.Handle, up, (IntPtr)(data & 0xffff0000), (IntPtr)0x001E001E);
         Assert.False(captured, "Presentation HWND acquired native capture on the menu dismissal Down");
         Assert.False(consumed, "Game swallowed the Up paired with a Windows Down");
@@ -361,13 +361,13 @@ public sealed class UserReturnActivationTests
         var world = Assert.IsType<WorldCompositionSurface>(fixture.Surface);
         var p = fixture.Hit;
         capture = fixture.Root.FlashHostPanel.Handle;
-        Assert.False(world.RouteCapturedPointer(p.X, p.Y, down, 0));
+        Assert.False(world.Input.RouteCapturedPointer(p.X, p.Y, down, 0));
         capture = IntPtr.Zero; // Menu disappeared before Up, exposing P.
-        Assert.False(world.RouteCapturedPointer(p.X, p.Y, up, 0));
+        Assert.False(world.Input.RouteCapturedPointer(p.X, p.Y, up, 0));
         Assert.Empty(fixture.Sink.Sent);
-        Assert.True(world.RouteCapturedPointer(p.X, p.Y, down, 0));
-        Assert.True(world.RouteCapturedPointer(p.X, p.Y, up, 0));
-        world.Drain();
+        Assert.True(world.Input.RouteCapturedPointer(p.X, p.Y, down, 0));
+        Assert.True(world.Input.RouteCapturedPointer(p.X, p.Y, up, 0));
+        world.Input.Drain();
         Assert.Collection(fixture.Sink.Sent, d => { Assert.Equal(down, d.Message); Assert.Equal(mask, d.Flags & mask); },
             u => { Assert.Equal(up, u.Message); Assert.Equal(0, u.Flags & mask); });
     });
@@ -397,20 +397,20 @@ public sealed class UserReturnActivationTests
         PlaceAboveDesktop(other);
         var p = fixture.Hit;
         Assert.Equal(other.Handle, WindowFromPoint(p)); // Overlap, including the taskbar case.
-        world.RetireLegacyHudGesture();
-        Assert.True(world.IsDragging);
-        Assert.False(world.RouteCapturedPointer(p.X, p.Y, Down, 0));
+        world.Input.RetireLegacyHudGesture();
+        Assert.True(world.Input.IsDragging);
+        Assert.False(world.Input.RouteCapturedPointer(p.X, p.Y, Down, 0));
         other.Hide();
         Assert.Equal(world.Handle, WindowFromPoint(p));
-        Assert.False(world.RouteCapturedPointer(p.X, p.Y, Up, 0));
-        Assert.True(world.IsDragging); // The original held button still gates business input.
+        Assert.False(world.Input.RouteCapturedPointer(p.X, p.Y, Up, 0));
+        Assert.True(world.Input.IsDragging); // The original held button still gates business input.
         Assert.Empty(fixture.Sink.Sent);
         held = 0;
-        world.FlushMove();
-        Assert.False(world.IsDragging);
-        Assert.True(world.RouteCapturedPointer(p.X, p.Y, Down, 0));
-        Assert.True(world.RouteCapturedPointer(p.X, p.Y, Up, 0));
-        world.Drain();
+        world.Input.FlushMove();
+        Assert.False(world.Input.IsDragging);
+        Assert.True(world.Input.RouteCapturedPointer(p.X, p.Y, Down, 0));
+        Assert.True(world.Input.RouteCapturedPointer(p.X, p.Y, Up, 0));
+        world.Input.Drain();
         Assert.Collection(fixture.Sink.Sent, d => Assert.Equal(Down, d.Message), u => Assert.Equal(Up, u.Message));
     });
 
@@ -422,18 +422,71 @@ public sealed class UserReturnActivationTests
         using var fixture = new Fixture(worldForeground: true);
         var world = Assert.IsType<WorldCompositionSurface>(fixture.Surface);
         var p = fixture.Hit;
-        Assert.True(world.RouteCapturedPointer(p.X, p.Y, down, 0));
-        world.Drain();
-        Assert.True(world.IsDragging);
-        Assert.False(world.RouteCapturedPointer(-32000, -32000, otherDown, 0));
-        Assert.False(world.RouteCapturedPointer(p.X, p.Y, otherUp, 0));
-        Assert.False(world.RouteCapturedPointer(-32000, -32000, 0x20A, 120u << 16));
-        Assert.True(world.RouteCapturedPointer(-32000, -32000, up, 0));
-        world.Drain();
-        Assert.False(world.IsDragging);
+        Assert.True(world.Input.RouteCapturedPointer(p.X, p.Y, down, 0));
+        world.Input.Drain();
+        Assert.True(world.Input.IsDragging);
+        Assert.False(world.Input.RouteCapturedPointer(-32000, -32000, otherDown, 0));
+        Assert.False(world.Input.RouteCapturedPointer(p.X, p.Y, otherUp, 0));
+        Assert.False(world.Input.RouteCapturedPointer(-32000, -32000, 0x20A, 120u << 16));
+        Assert.True(world.Input.RouteCapturedPointer(-32000, -32000, up, 0));
+        world.Input.Drain();
+        Assert.False(world.Input.IsDragging);
         Assert.Collection(fixture.Sink.Sent, d => Assert.Equal(down, d.Message), u => Assert.Equal(up, u.Message));
         Assert.False(world.Capture);
         Assert.Empty(fixture.Focus.Writes);
+    });
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GpuRootLeavesTheWindowFrameNativeAndKeepsTheClientDrag(bool childAnchor) => Sta(() =>
+    {
+        var work = Screen.PrimaryScreen.WorkingArea;
+        using var root = new QuietDialog { FormBorderStyle = FormBorderStyle.Sizable,
+            StartPosition = FormStartPosition.Manual, Location = new Point(work.Left + 50, work.Top + 100),
+            ClientSize = new Size(400, 200) };
+        Control anchor = root;
+        if (childAnchor) root.Controls.Add(anchor = new Panel { Dock = DockStyle.Fill });
+        root.Show();
+        PlaceAboveDesktop(root);
+        var sink = new RecordingSink();
+        using var input = new WorldPointerSession(root, anchor, () => root.Handle, sink,
+            physicalButtons: () => 0, captureWindow: () => IntPtr.Zero, foregroundWindow: () => root.Handle);
+        input.BindPassiveInput(R1UiAdapterTests.StartGameAuthority(), () => true);
+        input.PresentOutput();
+
+        // WindowFromPoint returns the same root HWND for the title and the caption buttons.
+        Point Caption() => root.PointToScreen(new Point(120, -7));
+        var title = Caption();
+        foreach (var p in new[] { title, root.PointToScreen(new Point(root.ClientSize.Width - 20, -12)),
+            root.PointToScreen(new Point(-1, 60)) })
+        {
+            Assert.Equal(root.Handle, WindowFromPoint(p));
+            Assert.False(input.RouteCapturedPointer(p.X, p.Y, Down, 0));
+            Assert.False(input.RouteCapturedPointer(p.X, p.Y, Up, 0));
+            Assert.False(input.RouteCapturedPointer(p.X, p.Y, 0x204, 0));
+            Assert.False(input.RouteCapturedPointer(p.X, p.Y, 0x205, 0));
+            Assert.False(input.RouteCapturedPointer(p.X, p.Y, 0x20A, 120u << 16));
+        }
+        input.Drain();
+        Assert.Empty(sink.Sent);
+        Assert.False(input.IsDragging);
+
+        // The old title pixel becomes client content after moving the window.
+        root.Top -= 40;
+        Assert.Equal(anchor.Handle, WindowFromPoint(title));
+        var outside = Caption();
+        Assert.Equal(root.Handle, WindowFromPoint(outside));
+        Assert.False(input.RouteCapturedPointer(outside.X, outside.Y, Down, 0));
+        Assert.True(input.RouteCapturedPointer(title.X, title.Y, Down, 0));
+        input.Drain();
+        Assert.False(input.RouteCapturedPointer(outside.X, outside.Y, 0x200, 0));
+        Assert.True(input.RouteCapturedPointer(outside.X, outside.Y, Up, 0));
+        input.Drain();
+        Assert.Collection(sink.Sent, d => Assert.Equal(Down, d.Message),
+            m => Assert.Equal(0x200, m.Message), u => Assert.Equal(Up, u.Message));
+        Assert.False(input.IsDragging);
+        Assert.False(root.Capture);
     });
 
     [Fact]
@@ -504,7 +557,7 @@ public sealed class UserReturnActivationTests
                 var world = new WorldCompositionSurface(() => Root.FlashHostPanel.Handle, Sink,
                     physicalButtons: physicalButtons ?? (() => 0), captureWindow: captureWindow ?? (() => IntPtr.Zero),
                     foregroundWindow: () => Root.Handle) { Owner = Root, Bounds = bounds };
-                world.BindPassiveInput(Authority, () => worldForeground, Manager.HandleUserReturnWindowMessage);
+                world.Input.BindPassiveInput(Authority, () => worldForeground, Manager.HandleUserReturnWindowMessage);
                 world.Show();
                 Surface = world;
             }

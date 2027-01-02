@@ -314,18 +314,21 @@ namespace CF7Launcher.Tests.Diagnostic
             Assert.Equal(2L * large.Length + sample.Length, JObject.Parse(text.Split('\n')[2]).Value<long>("truncatedBytes"));
         }
 
-        [Fact]
-        public void Pack_PreservesProjectorAnchorAndSettingsAcrossInterveningRowsWithinTwoMiB()
+        [Theory]
+        [InlineData("0.1.75")]
+        [InlineData("0.1.78")]
+        public void Pack_PreservesProjectorAnchorAndSettingsAcrossInterveningRowsWithinTwoMiB(string version)
         {
             const string name = "projector-123.log";
             string path = Path.Combine(_root, "tmp", "swf2es-dev", "profile", name);
             const string timestamp = "2026-12-31T08:50:19.6999263Z ";
-            const string prefix = timestamp + "swf2es-0.1.75 Git host route=wgc\n"
+            string prefix = timestamp + "swf2es-" + version + " Git host route=wgc\n"
                 + timestamp + "{\"type\":\"profile-anchor\",\"qpcOrigin\":9007199254740993}\n"
                 + timestamp + "WebView2 154.0.4258.53\n"
                 + timestamp + "player-ready\n"
                 + timestamp + "{\"type\":\"probe\",\"loaded\":false}\n"
-                + timestamp + "{\"type\":\"dev-settings\",\"imageDecoding\":\"first-use\",\"imagesAtUse\":true}\n";
+                + timestamp + "{\"type\":\"dev-settings\",\"playerVersion\":\"" + version
+                + "\",\"imageDecoding\":\"first-use\",\"imagesAtUse\":true}\n";
             const string last = timestamp + "event=dev_projector_log_stats incomplete=false\n";
             string sample = timestamp + "{\"type\":\"probe\",\"pad\":\"" + new string('x', 4096) + "\"}\n";
             using (var writer = new StreamWriter(path, false, new UTF8Encoding(false)))

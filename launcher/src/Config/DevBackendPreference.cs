@@ -8,7 +8,7 @@ using CF7Launcher.Save;
 namespace CF7Launcher.Config;
 
 // The guardian singleton serializes Git launches. Use one small non-roaming
-// record per checkout, independent of the player, SOL, slot and candidate ID.
+// record per checkout. A selectable trial uses its own validated directory.
 internal sealed class DevBackendPreference
 {
     private readonly string _path;
@@ -17,7 +17,8 @@ internal sealed class DevBackendPreference
     internal string Notice { get; private set; }
     internal bool CanRemember { get; private set; } = true;
 
-    internal DevBackendPreference(string root, string localAppData, string switchedTo, bool installed)
+    internal DevBackendPreference(string root, string localAppData, string switchedTo, bool installed,
+        bool defaultWgc = false, bool graphicsSafe = false)
     {
         try
         {
@@ -40,13 +41,17 @@ internal sealed class DevBackendPreference
             }
             else
             {
-                string saved = file.Exists ? File.ReadAllText(_path) : "fp20";
+                string saved = file.Exists ? File.ReadAllText(_path) : defaultWgc && installed ? "wgc" : "fp20";
                 switch (saved)
                 {
                     case "fp20": Selected = "fp20"; return;
                     case "wgc" when installed: Selected = DevSwfBackend.Mode; break;
-                    case "dcomp" when installed: Selected = DevSwfBackend.VisualMode; break;
-                    case "wgc" or "dcomp":
+                    case "gpu" when installed: Selected = DevSwfBackend.GpuMode; break;
+                    case "dcomp" when installed:
+                        Selected = DevSwfBackend.Mode;
+                        Notice = "旧版直显已停用，已切换至窗口捕获";
+                        break;
+                    case "wgc" or "dcomp" or "gpu":
                         Notice = "播放器组件缺失，已回到 FP20";
                         Selected = "fp20";
                         break;
@@ -60,6 +65,12 @@ internal sealed class DevBackendPreference
                         Selected = "fp20";
                         break;
                 }
+            }
+            if (graphicsSafe && Selected == DevSwfBackend.GpuMode)
+            {
+                Selected = DevSwfBackend.Mode;
+                Notice = "安全启动，本次使用窗口捕获";
+                return;
             }
             // Leave this marker in place until the new player actually answers.
             // If startup aborts, the next ordinary entry can always reach FP20.
@@ -80,7 +91,7 @@ internal sealed class DevBackendPreference
         string value = Selected switch
         {
             DevSwfBackend.Mode => "wgc",
-            DevSwfBackend.VisualMode => "dcomp",
+            DevSwfBackend.GpuMode => "gpu",
             _ => "fp20"
         };
         try { DurableFileWriter.WriteAllText(_path, value, Encoding.UTF8); }

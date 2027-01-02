@@ -10,7 +10,10 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using CF7Launcher.Guardian.WorldCompositor;
 
-namespace CF7Launcher.Config { internal static class DevSwfBackend { public static bool Enabled => true; } }
+namespace CF7Launcher.Config { internal static class DevSwfBackend {
+    public static bool Enabled => true;
+    public static bool GpuRoot { get; set; }
+} }
 namespace CF7Launcher.Guardian.InputOwnership { internal enum PassiveFlashInputMode { Disabled } }
 namespace CF7Launcher.Guardian { static class LogManager { internal static void Log(string line) => Console.WriteLine(line); } }
 
@@ -32,7 +35,9 @@ static class Probe
     static void Child(int host, IntPtr owner, string mode)
     {
         var target = new NativeWindow();
-        target.CreateHandle(new CreateParams { Parent = owner, Style = 0x40000000, Width = 1024, Height = 576 });
+        target.CreateHandle(mode == "root"
+            ? new CreateParams { Style = unchecked((int)0x80000000), Width = 1024, Height = 576 }
+            : new CreateParams { Parent = owner, Style = 0x40000000, Width = 1024, Height = 576 });
         using var ui = new Control();
         _ = ui.Handle;
         Console.WriteLine(target.Handle.ToInt64());
@@ -51,6 +56,16 @@ static class Probe
             long n = long.Parse(id.Substring(session.Length + 1));
             Assert(n > serial, "stale command");
             serial = n;
+            if (mode == "root" && e.GetProperty("op").GetString() != "cancel") {
+                int width = e.GetProperty("width").GetInt32(), height = e.GetProperty("height").GetInt32();
+                if (width != 800 || height != 450)
+                    throw new Exception($"Root dispatch read {width}x{height} instead of the guardian client");
+                if (e.GetProperty("op").GetString() == "paint") {
+                    r.TryHandleAck(JsonSerializer.Serialize(new { type="cf7-pointer-ack", id, ok=true,
+                        pts=1000+n, width, height }));
+                    return;
+                }
+            }
             int seq = e.GetProperty("seq").GetInt32();
             if (seq == 2 || seq == 3004) {
                 if (mode == "declined") { Ack(id, false); return; }
@@ -69,7 +84,7 @@ static class Probe
             if (seq > 2) Console.WriteLine($"input {seq}");
             Ack(id);
         }
-        r = new PointerReceiver(ui, host, OnPost);
+        r = new PointerReceiver(ui, host, OnPost, mode == "root");
         using (var wrong = new NamedPipeClientStream(".", $"CF7.DevPointer.{host}.{Environment.ProcessId}",
             PipeDirection.InOut, PipeOptions.Asynchronous)) {
             wrong.Connect(3000);
@@ -140,7 +155,7 @@ static class Probe
                 new Point(9, 11));
             Assert(Post(1, 512) == PointerPostStatus.Posted, "first event rejected");
             Until(() => bridge.EndpointCompletedSeq == 1);
-            if (mode is "eof" or "timeout" or "burst" or "fresh") {
+            if (mode is "eof" or "timeout" or "burst" or "fresh" or "root") {
                 if (mode is "eof" or "timeout") {
                     Assert(Post(2) == PointerPostStatus.Posted && Line() == "held", "unknown down");
                     var released = bridge.BeginSemanticCancel();
@@ -178,6 +193,7 @@ static class Probe
                 }
                 var t = Now();
                 Assert(Wait(bridge.RepaintAsync(t, t + 2000, default)) >= t, "no repaint receipt");
+                if (mode == "root") Assert(bridge.RootPaintPts > 1000, "root PTS missing");
                 Assert(Wait(bridge.CloseAsync(true)) && !child.HasExited, "normal JS cancellation not committed");
                 child.StandardInput.WriteLine("exit");
                 End();
@@ -218,6 +234,13 @@ static class Probe
     [STAThread]
     static void Main(string[] args)
     {
+        if (args.Length == 1 && args[0] == "--gpu-root") {
+            GpuRootChecks.Run();
+            CF7Launcher.Config.DevSwfBackend.GpuRoot = true;
+            using var root = new Form { FormBorderStyle=FormBorderStyle.None, ClientSize = new Size(800,450) };
+            Run(root.Handle, "root");
+            return;
+        }
         if (args.Length != 0) { Child(int.Parse(args[0]), new IntPtr(long.Parse(args[1])), args[2]); return; }
         using var owner = new Form(); // creates an unshown HWND, no focus or input
         foreach (var mode in new[] { "eof", "timeout", "burst", "declined", "prewarm", "fresh", "early", "late", "alive" })

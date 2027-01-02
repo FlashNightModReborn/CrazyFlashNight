@@ -15,7 +15,7 @@ namespace CF7Launcher.Guardian.Hud
     /// 保存和确认退出分开，两次均要求同一角色、版本、提交及活动连接。
     /// 位置：与 RightHudLayout 的条件状态槽共用锚点（viewport 右上 right:48px），
     /// Done 状态在同一 252×32 行内展开为“状态 / 取消 / 退出”，不向下新增一行；
-    /// 无操作 5 秒后按安全取消语义自动收起，悬停任一确认按钮时暂停倒计时。
+    /// 无操作 5 秒后自动取消。悬停暂停这段倒计时，确认阶段总计最多 25 秒。
     /// </summary>
     public class SafeExitPanelWidget : INativeHudWidget, INativeHudPointerSnapshot, IUiDataConsumer
     {
@@ -38,6 +38,17 @@ namespace CF7Launcher.Guardian.Hud
         private volatile SaveState _state = SaveState.Idle;
         private volatile bool _armed;        // 仅由 SAFEEXIT click 路径置 true；通用 sv 推送不会显示面板
         private volatile bool _dismissed;
+        private bool _checking;
+        private LauncherCommandRouter.ExitRequest _attempt;
+        private Timer _watchdog;
+        private long _idleUntil;
+        internal string ReceiptText => _state switch
+        {
+            SaveState.Saving => _checking ? "退出复核中…" : "存盘中…",
+            SaveState.Failed => _checking ? "已存·未退出" : "存盘未确认",
+            SaveState.Done => _attempt?.Paused == true ? "已存·已暂停" : "存盘成功",
+            _ => ""
+        };
         private volatile RightContextSlotOwner _slotOwner = RightContextSlotOwner.Hidden;
         private readonly object _exitAuthorizationGate =
             new object();
@@ -58,6 +69,12 @@ namespace CF7Launcher.Guardian.Hud
             _router = router;
             _mapper = new FlashCoordinateMapper(anchor, 1024f, 576f);
             _anchor.Resize += delegate { FireBounds(); };
+            _anchor.Disposed += delegate
+            {
+                Abandon("disposed");
+                _watchdog?.Dispose();
+                _watchdog = null;
+            };
         }
 
         private float Scale { get { return WidgetScaler.GetScale(_mapper); } }
@@ -81,6 +98,9 @@ namespace CF7Launcher.Guardian.Hud
         internal void ApplySlotOwner(RightContextSlotOwner owner)
         {
             _slotOwner = owner;
+            // Reconciliation already owns the layout pass. Do not recursively fire bounds.
+            if (owner != RightContextSlotOwner.TransactionDecision && _attempt != null)
+                Abandon("slot_lost");
         }
 
         public void Arm()
@@ -88,6 +108,8 @@ namespace CF7Launcher.Guardian.Hud
             lock (_exitAuthorizationGate)
             {
                 ++_inputGeneration;
+                _attempt = _router.CurrentSafeExit;
+                _checking = _attempt?.Phase == "check";
                 _armed = true;
                 _dismissed = false;
                 _hoverIndex = _downIndex = -1;
@@ -95,6 +117,18 @@ namespace CF7Launcher.Guardian.Hud
                 _state = SaveState.Saving;
             }
             FireBounds();
+            if (_attempt != null && !Visible) Abandon("hidden");
+            if (_attempt != null && _anchor.IsHandleCreated)
+            {
+                // The HUD animation timer stops under an overlay or while hovering.
+                // Keep the wall-clock and disconnect checks on the same UI thread.
+                if (_watchdog == null)
+                {
+                    _watchdog = new Timer { Interval = 200 };
+                    _watchdog.Tick += delegate { CheckDeadline(); };
+                }
+                _watchdog.Start();
+            }
             FireAnimationStateChanged();
         }
 
@@ -102,14 +136,16 @@ namespace CF7Launcher.Guardian.Hud
         {
             lock (_exitAuthorizationGate)
             {
-                if (!_gameReady || !_armed || _dismissed || _state != SaveState.Saving) return false;
+                if (!Visible || _state != SaveState.Saving || final != _checking) return false;
                 ++_inputGeneration;
                 if (final) Disarm();
                 else
                 {
+                    _attempt = _router.CurrentSafeExit;
                     _state = SaveState.Done;
                     _hoverIndex = _downIndex = -1;
                     _doneAutoDismissRemainingMs = DONE_AUTO_DISMISS_MS;
+                    _idleUntil = _router.NowSafeExitMs() + DONE_AUTO_DISMISS_MS;
                 }
             }
             FireBounds();
@@ -119,12 +155,46 @@ namespace CF7Launcher.Guardian.Hud
 
         private void Disarm()
         {
+            _watchdog?.Stop();
+            _attempt = null;
             _armed = false;
             _dismissed = false;
             _state = SaveState.Idle;
             _hoverIndex = -1;
             _downIndex = -1;
             _doneAutoDismissRemainingMs = 0;
+        }
+
+        private void Abandon(string reason, bool dismissed = false)
+        {
+            var attempt = _attempt;
+            Disarm();
+            _dismissed = dismissed;
+            _router.CancelSafeExit(attempt, reason);
+        }
+
+        private void Dismiss(string reason)
+        {
+            bool wasTicking = WantsAnimationTick;
+            Abandon(reason, dismissed: true);
+            FireBounds();
+            if (wasTicking) FireAnimationStateChanged();
+        }
+
+        private void CheckDeadline()
+        {
+            var request = _attempt;
+            if (request == null) return;
+            if (!_router.SafeExitConnected(request.Generation))
+            {
+                Dismiss("disconnected");
+                return;
+            }
+            long now = _router.NowSafeExitMs();
+            if (_state == SaveState.Saving && now - request.SentAt >= LauncherCommandRouter.SafeExitTimeoutMs)
+                FailAttempt();
+            else if (_state == SaveState.Done && (now >= request.ReadyUntil || _hoverIndex < 0 && now >= _idleUntil))
+                Dismiss("decision_timeout");
         }
 
         /// <summary>
@@ -134,15 +204,19 @@ namespace CF7Launcher.Guardian.Hud
         public void FailAttempt()
         {
             bool wasTicking = WantsAnimationTick;
+            var attempt = _attempt;
             lock (_exitAuthorizationGate)
             {
                 if (!_armed) return;
+                _attempt = null;
+                _watchdog?.Stop();
                 ++_inputGeneration;
                 _state = SaveState.Failed;
                 _hoverIndex = -1;
                 _downIndex = -1;
                 _doneAutoDismissRemainingMs = 0;
             }
+            _router.CancelSafeExit(attempt, "failed");
             FireBounds();
             if (wasTicking) FireAnimationStateChanged();
         }
@@ -153,10 +227,11 @@ namespace CF7Launcher.Guardian.Hud
         /// </summary>
         public bool TryAuthorizeExitConfirm()
         {
+            CheckDeadline();
             bool wasTicking = WantsAnimationTick;
             lock (_exitAuthorizationGate)
             {
-                if (!_armed || _state != SaveState.Done)
+                if (!Visible || _state != SaveState.Done)
                     return false;
                 Disarm();
             }
@@ -188,6 +263,14 @@ namespace CF7Launcher.Guardian.Hud
         internal void HandleUiData(UiDataPacket packet)
         {
             if (packet == null || packet.IsLegacy) return;
+            // The fallback tee can run on the socket thread.
+            if (_anchor.IsDisposed) return;
+            if (_anchor.InvokeRequired)
+            {
+                try { _anchor.BeginInvoke(new Action(() => HandleUiData(packet))); }
+                catch (InvalidOperationException) { } // Anchor was destroyed.
+                return;
+            }
             bool wasTicking = WantsAnimationTick;
             bool boundsDirty = false;
             foreach (KeyValuePair<string, string> pair
@@ -204,7 +287,7 @@ namespace CF7Launcher.Guardian.Hud
         /// </summary>
         internal ClickOutcome TryFireButtonClick(int upIdx)
         {
-            bool wasTicking = WantsAnimationTick;
+            CheckDeadline();
             int down = _downIndex;
             _downIndex = -1;
             string[] keys = _state == SaveState.Done
@@ -215,12 +298,7 @@ namespace CF7Launcher.Guardian.Hud
             string key = keys[upIdx];
             if (key == "EXIT_CANCEL")
             {
-                _armed = false;
-                _dismissed = true;
-                _hoverIndex = -1;
-                _doneAutoDismissRemainingMs = 0;
-                FireBounds();
-                if (wasTicking) FireAnimationStateChanged();
+                Dismiss("user");
                 return ClickOutcome.Cancelled;
             }
             if (key == "SAFEEXIT")
@@ -248,19 +326,13 @@ namespace CF7Launcher.Guardian.Hud
 
         public void Tick(int deltaMs)
         {
+            CheckDeadline();
             if (!WantsAnimationTick || deltaMs <= 0) return;
             _doneAutoDismissRemainingMs -= deltaMs;
             if (_doneAutoDismissRemainingMs > 0) return;
             if (_state == SaveState.Saving) { FailAttempt(); return; }
             // 超时等价于安全取消：只收起二级确认，不执行退出。玩家仍可再次点 × 重开。
-            _doneAutoDismissRemainingMs = 0;
-            _armed = false;
-            _dismissed = true;
-            _state = SaveState.Idle;
-            _hoverIndex = -1;
-            _downIndex = -1;
-            FireBounds();
-            FireAnimationStateChanged();
+            Dismiss("idle");
         }
 
         public Rectangle ScreenBounds
@@ -312,7 +384,7 @@ namespace CF7Launcher.Guardian.Hud
                         accent, 0.14f, 238);
                     NativeHudTheme.DrawPanel(g, statusRect, scale, statusFill,
                         accent, true);
-                    string statusText = saving ? "存盘中…" : (failed ? "退出未确认" : "存盘成功");
+                    string statusText = ReceiptText;
                     g.DrawString(statusText, statusFont, fg, statusRect, fmt);
 
                     if (hasActions)
@@ -328,7 +400,8 @@ namespace CF7Launcher.Guardian.Hud
                             Rectangle btn = new Rectangle(bx, localY, bw, statusH);
                             bool hover = (i == _hoverIndex);
                             NativeHudTheme.DrawButton(g, btn, scale, hover, false, false, !failed && i == 1);
-                            g.DrawString(labels[i], buttonFont, hover ? fgHover : (Brush)fg, btn, fmt);
+                            string label = failed && _checking && i == 1 ? "重新存盘" : labels[i];
+                            g.DrawString(label, buttonFont, hover ? fgHover : (Brush)fg, btn, fmt);
                         }
                     }
                 }
@@ -400,7 +473,16 @@ namespace CF7Launcher.Guardian.Hud
         private void SetHover(int idx)
         {
             if (_hoverIndex == idx) return;
+            CheckDeadline();
+            if (!Visible) return;
             bool wasTicking = WantsAnimationTick;
+            if (_state == SaveState.Done && _attempt != null)
+            {
+                long now = _router.NowSafeExitMs();
+                if (idx < 0) _idleUntil = now + _doneAutoDismissRemainingMs;
+                else if (_hoverIndex < 0)
+                    _doneAutoDismissRemainingMs = (int)Math.Min(_doneAutoDismissRemainingMs, Math.Max(0, _idleUntil - now));
+            }
             _hoverIndex = idx;
             FireRepaint();
             if (wasTicking != WantsAnimationTick) FireAnimationStateChanged();
@@ -421,10 +503,10 @@ namespace CF7Launcher.Guardian.Hud
             if (key == "s")
             {
                 bool ready = UiValueParser.ParseUiBoolValue(piece);
-                if (ready != _gameReady)
+                if (ready != _gameReady || !ready && _armed)
                 {
                     _gameReady = ready;
-                    if (!ready) Disarm(); // 游戏未就绪：彻底复位
+                    if (!ready) Abandon("not_ready");
                     return true;
                 }
             }
