@@ -418,6 +418,16 @@
          'modules/minigames/warlord/warlord-panel.js'],
         noop);
 
+    // ── cf6-highway（闪客快打6 A07 公路突围；史实线 / 61 计划双路线同步接入）──
+    Panels.registerLazy('cf6-highway',
+        ['modules/minigames/shared/host-bridge.js',
+         'modules/minigames/cf6-highway/cf6-highway-keys.js',
+         'modules/minigames/cf6-highway/cf6-highway-audio.js',
+         'modules/minigames/cf6-highway/cf6-highway-sim.js',
+         'modules/minigames/cf6-highway/cf6-highway-render.js',
+         'modules/minigames/cf6-highway/cf6-highway-panel.js'],
+        noop);
+
     // ── intelligence ──
     Panels.registerLazy('intelligence',
         ['modules/panel-runtime.js', 'modules/bookshelf-runtime.js', 'modules/lee-story-entry.js',

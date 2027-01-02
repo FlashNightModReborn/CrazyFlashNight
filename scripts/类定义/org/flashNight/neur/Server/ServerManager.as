@@ -1717,6 +1717,7 @@ class org.flashNight.neur.Server.ServerManager {
         AudioBridge.onTransportDisconnected();
         org.flashNight.arki.dialogue.NativeDialogueService.onTransportDisconnected();
         org.flashNight.arki.scene.BookComicService.onTransportDisconnected();
+        org.flashNight.arki.scene.Cf6VehicleWebService.onTransportDisconnected();
         org.flashNight.arki.ui.NativeGuidanceService.clear();
         org.flashNight.neur.Server.AgentHarnessService.onTransportDisconnected();
 

@@ -51,6 +51,20 @@ function getSuites() {
         warlord: {
             external: path.resolve(__dirname,
                 "../web/modules/minigames/warlord/dev/node-qa.mjs")
+        },
+        "cf6-highway": {
+            suite: require("../web/modules/minigames/cf6-highway/dev/qa-suite.js"),
+            args: [
+                require("../web/modules/minigames/cf6-highway/cf6-highway-sim.js"),
+                require("../web/modules/minigames/cf6-highway/cf6-highway-keys.js"),
+                require("../web/modules/minigames/cf6-highway/assets/manifest.json"),
+                {
+                    fs: require("fs"),
+                    path: path,
+                    assetsDir: path.resolve(__dirname, "../web/modules/minigames/cf6-highway/assets"),
+                    dressupDir: path.resolve(__dirname, "../web/assets/dressup")
+                }
+            ]
         }
     };
 }

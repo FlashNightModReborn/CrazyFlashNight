@@ -1,0 +1,911 @@
+/* CF6 A07 公路突围（Web 全屏载具小游戏）— 严格作用域在 .cf6-highway-panel 内。
+   视觉语言对齐基地收藏室（bookshelf.css 黑铁终端）与 CF6 过场漫画（book-comic.css 暗绿墨金），
+   兼顾 dev/harness.html 独立运行（全部引用变量均带显式回退色）。 */
+.cf6-highway-panel {
+  --cf6hw-bg: var(--book-comic-bg, #080c09);
+  --cf6hw-surface: rgba(11, 17, 21, 0.92);
+  --cf6hw-surface-deep: rgba(7, 11, 13, 0.95);
+  --cf6hw-accent: var(--book-comic-accent, #cbb579);
+  --cf6hw-accent-rgb: 203, 181, 121;
+  --cf6hw-accent-hi: #f0dfa8;
+  --cf6hw-accent-ink: var(--book-comic-primary-ink, #161d17);
+  --cf6hw-bone: var(--launcher-bone, #c8b28a);
+  --cf6hw-milk: var(--book-comic-text, #e8e2cf);
+  --cf6hw-muted: var(--book-comic-muted, #9da8a0);
+  --cf6hw-cyan: var(--dls-crystal-bright, #8be0f1);
+  --cf6hw-rust: var(--launcher-rust, #b83a2e);
+  --cf6hw-line: rgba(203, 181, 121, 0.28);
+  --cf6hw-line-soft: rgba(203, 181, 121, 0.14);
+  --cf6hw-face: 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif;
+  --cf6hw-num: Bahnschrift, 'Arial Narrow', Arial, sans-serif;
+  --cf6hw-mono: Consolas, var(--cf7-font-web-overlay-mono, monospace), monospace;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--cf6hw-bg);
+  color: var(--cf6hw-milk);
+  font-family: var(--cf6hw-face);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+/* 61 计划路线：与基地收藏室 is-cf6-type61 卡片保持一致的深钛晶体青语义 */
+.cf6-highway-panel .cf6hw-stage[data-route="type61"] {
+  --cf6hw-accent: var(--dls-crystal, #3dd5ff);
+  --cf6hw-accent-rgb: 61, 213, 255;
+  --cf6hw-accent-hi: var(--dls-crystal-bright, #8be0f1);
+  --cf6hw-accent-ink: #071319;
+  --cf6hw-surface: rgba(10, 18, 25, 0.93);
+  --cf6hw-surface-deep: rgba(6, 10, 15, 0.96);
+  --cf6hw-line: rgba(61, 213, 255, 0.28);
+  --cf6hw-line-soft: rgba(61, 213, 255, 0.14);
+}
+
+.cf6-highway-panel *,
+.cf6-highway-panel *::before,
+.cf6-highway-panel *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cf6-highway-panel [hidden] {
+  display: none !important;
+}
+
+.cf6-highway-panel .cf6hw-stage {
+  width: 1440px;
+  height: 810px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  overflow: hidden;
+  isolation: isolate;
+  contain: layout paint;
+  background: var(--cf6hw-bg);
+}
+
+.cf6-highway-panel .cf6hw-canvas,
+.cf6-highway-panel .cf6hw-home,
+.cf6-highway-panel .cf6hw-modal,
+.cf6-highway-panel .cf6hw-loading,
+.cf6-highway-panel .cf6hw-handoff {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cf6-highway-panel .cf6hw-canvas {
+  display: block;
+  touch-action: none;
+}
+
+/* ── 载入遮罩 ── */
+.cf6-highway-panel .cf6hw-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-weight: 700;
+  color: var(--cf6hw-milk);
+  letter-spacing: 3px;
+  background: var(--cf6hw-bg);
+  font-size: 22px;
+  z-index: 30;
+}
+
+.cf6-highway-panel .cf6hw-loading-kicker {
+  font: 600 12px/1.2 var(--cf6hw-mono);
+  letter-spacing: 3.5px;
+  color: var(--cf6hw-accent);
+  opacity: 0.85;
+}
+
+.cf6-highway-panel .cf6hw-loading-actions {
+  display: flex;
+  gap: 14px;
+  letter-spacing: 1px;
+  margin-top: 8px;
+}
+
+/* ── 冲卡尾杀 → 过场漫画（cf6-s5）无缝衔接层 ── */
+.cf6-highway-panel .cf6hw-handoff {
+  z-index: 25;
+  background: var(--book-comic-bg, #080c09);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 36px 40px;
+}
+
+.cf6-highway-panel .cf6hw-handoff-tag {
+  align-self: flex-start;
+  padding: 8px 16px;
+  background: var(--book-comic-tag-bg, rgba(16, 22, 16, 0.87));
+  border-left: 3px solid var(--book-comic-accent, #cbb579);
+  color: var(--book-comic-tag-text, #e8dfc5);
+  font: 700 16px/1.3 var(--cf6hw-face);
+  letter-spacing: 2.5px;
+}
+
+.cf6-highway-panel .cf6hw-handoff-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--book-comic-footer-rule, #283426);
+}
+
+.cf6-highway-panel .cf6hw-handoff-note {
+  color: var(--book-comic-text, #e8e2cf);
+  font: 600 19px/1.4 var(--cf6hw-face);
+  letter-spacing: 1.5px;
+}
+
+.cf6-highway-panel .cf6hw-handoff-meta {
+  color: var(--book-comic-muted, #bdbca5);
+  font: 500 16px/1.4 var(--cf6hw-mono);
+  letter-spacing: 0.8px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 通用按钮交互 ── */
+.cf6-highway-panel button,
+.cf6-highway-panel input {
+  cursor: pointer;
+}
+
+.cf6-highway-panel button {
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: filter 0.13s ease, background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
+}
+
+.cf6-highway-panel button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.cf6-highway-panel button:focus-visible,
+.cf6-highway-panel input:focus-visible {
+  outline: 2px solid var(--cf6hw-accent-hi);
+  outline-offset: 3px;
+}
+
+.cf6-highway-panel button:active {
+  transform: translateY(1px);
+}
+
+/* ── 局内右上角工具键（静音 / 暂停） ── */
+.cf6-highway-panel .cf6hw-tools {
+  display: flex;
+  position: absolute;
+  right: 32px;
+  top: 29px;
+  gap: 8px;
+  z-index: 12;
+}
+
+.cf6-highway-panel .cf6hw-stage[data-mode="home"] .cf6hw-tools {
+  top: 13px;
+}
+
+.cf6-highway-panel .cf6hw-tools button {
+  width: 50px;
+  height: 50px;
+  background: rgba(10, 15, 16, 0.88);
+  border: 1px solid rgba(var(--cf6hw-accent-rgb), 0.36);
+  border-radius: 3px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  color: var(--cf6hw-milk);
+}
+
+.cf6-highway-panel .cf6hw-tools button:hover {
+  background: rgba(20, 28, 30, 0.96);
+  border-color: var(--cf6hw-accent);
+  color: var(--cf6hw-accent-hi);
+}
+
+.cf6-highway-panel .cf6hw-tools svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+}
+
+/* ── 首页：与基地收藏室 / CF6 漫画统一的战术简报覆盖层 ── */
+.cf6-highway-panel .cf6hw-home {
+  z-index: 10;
+  background:
+    linear-gradient(90deg, rgba(6, 10, 9, 0.94) 0%, rgba(8, 12, 11, 0.86) 28%, rgba(8, 12, 11, 0.42) 48%, rgba(8, 12, 11, 0.06) 64%, transparent 76%),
+    linear-gradient(180deg, rgba(6, 10, 9, 0.84) 0%, transparent 18%, transparent 78%, rgba(6, 10, 9, 0.94) 100%);
+}
+
+.cf6-highway-panel .cf6hw-stage[data-route="type61"] .cf6hw-home {
+  background:
+    linear-gradient(90deg, rgba(5, 10, 14, 0.94) 0%, rgba(7, 13, 18, 0.86) 28%, rgba(7, 13, 18, 0.42) 48%, rgba(7, 13, 18, 0.06) 64%, transparent 76%),
+    linear-gradient(180deg, rgba(5, 10, 14, 0.84) 0%, transparent 18%, transparent 78%, rgba(5, 10, 14, 0.94) 100%);
+}
+
+.cf6-highway-panel .cf6hw-home::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.055;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(var(--cf6hw-accent-rgb), 0.28) 0,
+    rgba(var(--cf6hw-accent-rgb), 0.28) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  mask-image: linear-gradient(to right, black 0%, rgba(0, 0, 0, 0.5) 45%, transparent 65%);
+}
+
+/* 顶部战术眉栏（对齐 .bs-header + .term-heading-rule） */
+.cf6-highway-panel .cf6hw-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 76px;
+  padding: 14px 104px 12px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, rgba(10, 16, 17, 0.88), rgba(7, 11, 12, 0.42));
+  border-bottom: 1px solid var(--cf6hw-line-soft);
+}
+
+.cf6-highway-panel .cf6hw-topbar::after {
+  content: '';
+  position: absolute;
+  left: 48px;
+  bottom: -1px;
+  width: 112px;
+  height: 2px;
+  background: var(--cf6hw-accent);
+  box-shadow: 0 0 8px rgba(var(--cf6hw-accent-rgb), 0.55);
+}
+
+.cf6-highway-panel .cf6hw-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cf6-highway-panel .cf6hw-kicker {
+  font: 600 12px/1.1 var(--cf6hw-mono);
+  letter-spacing: 3px;
+  color: var(--cf6hw-accent);
+  opacity: 0.86;
+}
+
+.cf6-highway-panel .cf6hw-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cf6-highway-panel .cf6hw-brand-row b {
+  font: 700 22px/1.2 var(--cf6hw-face);
+  letter-spacing: 2px;
+  color: var(--cf6hw-milk);
+}
+
+.cf6-highway-panel .cf6hw-route-pill {
+  padding: 3px 10px;
+  border-radius: 2px;
+  border: 1px solid rgba(var(--cf6hw-accent-rgb), 0.52);
+  background: rgba(var(--cf6hw-accent-rgb), 0.14);
+  color: var(--cf6hw-accent-hi);
+  font: 700 13px/1.2 var(--cf6hw-face);
+  letter-spacing: 1.5px;
+}
+
+.cf6-highway-panel .cf6hw-chapter-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 600 15px/1.2 var(--cf6hw-face);
+  color: var(--cf6hw-muted);
+  letter-spacing: 1.5px;
+  padding-right: 64px;
+}
+
+.cf6-highway-panel .cf6hw-meta-code {
+  font: 700 13px/1.2 var(--cf6hw-mono);
+  letter-spacing: 2px;
+  color: var(--cf6hw-accent);
+}
+
+.cf6-highway-panel .cf6hw-meta-sep {
+  width: 1px;
+  height: 14px;
+  background: rgba(var(--cf6hw-accent-rgb), 0.34);
+}
+
+/* 左侧任务简报卡片（留出右侧完整画面展示 83 号车与装甲车） */
+.cf6-highway-panel .cf6hw-briefing {
+  position: absolute;
+  left: 48px;
+  top: 138px;
+  width: 540px;
+  padding: 32px 34px 30px;
+  border: 1px solid var(--cf6hw-line);
+  border-radius: 3px;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(var(--cf6hw-accent-rgb), 0.11), transparent 54%),
+    linear-gradient(175deg, var(--cf6hw-surface) 0%, var(--cf6hw-surface-deep) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(var(--cf6hw-accent-rgb), 0.16),
+    0 24px 54px rgba(0, 0, 0, 0.62);
+}
+
+/* 四方位 L 角标（对齐 terminal.css .corner-brackets） */
+.cf6-highway-panel .cf6hw-briefing::after,
+.cf6-highway-panel .cf6hw-plate::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--cf6hw-accent), var(--cf6hw-accent)), linear-gradient(var(--cf6hw-accent), var(--cf6hw-accent)),
+    linear-gradient(var(--cf6hw-accent), var(--cf6hw-accent)), linear-gradient(var(--cf6hw-accent), var(--cf6hw-accent)),
+    linear-gradient(var(--cf6hw-accent), var(--cf6hw-accent)), linear-gradient(var(--cf6hw-accent), var(--cf6hw-accent)),
+    linear-gradient(var(--cf6hw-accent), var(--cf6hw-accent)), linear-gradient(var(--cf6hw-accent), var(--cf6hw-accent));
+  background-repeat: no-repeat;
+  background-position:
+    left 6px top 6px, left 6px top 6px,
+    right 6px top 6px, right 6px top 6px,
+    left 6px bottom 6px, left 6px bottom 6px,
+    right 6px bottom 6px, right 6px bottom 6px;
+  background-size:
+    14px 2px, 2px 14px,
+    14px 2px, 2px 14px,
+    14px 2px, 2px 14px,
+    14px 2px, 2px 14px;
+  opacity: 0.52;
+}
+
+.cf6-highway-panel .cf6hw-episode {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.cf6-highway-panel .cf6hw-ep-code {
+  padding: 2px 10px;
+  border-radius: 2px;
+  background: rgba(var(--cf6hw-accent-rgb), 0.18);
+  border: 1px solid rgba(var(--cf6hw-accent-rgb), 0.5);
+  color: var(--cf6hw-accent-hi);
+  font: 700 17px/1.3 var(--cf6hw-mono);
+  letter-spacing: 1.5px;
+}
+
+.cf6-highway-panel .cf6hw-ep-arc {
+  font: 700 18px/1.3 var(--cf6hw-face);
+  letter-spacing: 3px;
+  color: var(--cf6hw-milk);
+}
+
+.cf6-highway-panel .cf6hw-ep-ready {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 13px/1.2 var(--cf6hw-face);
+  color: var(--cf6hw-muted);
+  letter-spacing: 0.6px;
+}
+
+.cf6-highway-panel .cf6hw-ep-ready i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--wb-semantic-success, #78bc73);
+  box-shadow: 0 0 6px var(--wb-semantic-success, #78bc73);
+}
+
+.cf6-highway-panel .cf6hw-title {
+  margin: 0 0 14px;
+  font: 900 84px/1.08 var(--cf6hw-face);
+  letter-spacing: 8px;
+  color: var(--cf6hw-milk);
+  background: linear-gradient(180deg, #faf6ea 0%, #e5dcc2 58%, var(--cf6hw-accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.68));
+}
+
+.cf6-highway-panel .cf6hw-stage[data-route="type61"] .cf6hw-title {
+  background: linear-gradient(180deg, #f3fbff 0%, #d3eaf4 60%, var(--cf6hw-accent-hi) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.cf6-highway-panel .cf6hw-subtitle {
+  margin: 0 0 18px;
+  padding-left: 14px;
+  border-left: 2px solid var(--cf6hw-accent);
+  color: #d6d4c9;
+  font: 500 18px/1.6 var(--cf6hw-face);
+  letter-spacing: 0.8px;
+}
+
+.cf6-highway-panel .cf6hw-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 26px;
+}
+
+.cf6-highway-panel .cf6hw-chip {
+  padding: 5px 11px;
+  border-radius: 2px;
+  border: 1px solid rgba(var(--cf6hw-accent-rgb), 0.34);
+  background: rgba(var(--cf6hw-accent-rgb), 0.09);
+  color: var(--cf6hw-accent-hi);
+  font: 600 13.5px/1.3 var(--cf6hw-face);
+  letter-spacing: 0.6px;
+}
+
+.cf6-highway-panel .cf6hw-chip.is-muted {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--cf6hw-muted);
+}
+
+.cf6-highway-panel .cf6hw-start {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* 主 CTA（对齐 book-comic.css primary 与 bookshelf.css term-btn primary） */
+.cf6-highway-panel .cf6hw-primary {
+  position: relative;
+  background: linear-gradient(180deg, var(--cf6hw-accent-hi) 0%, var(--cf6hw-accent) 100%);
+  border: 1px solid var(--cf6hw-accent-hi);
+  border-radius: 3px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  color: var(--cf6hw-accent-ink);
+  min-width: 210px;
+  height: 60px;
+  padding: 0 24px;
+  gap: 18px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  font-size: 22px;
+}
+
+.cf6-highway-panel .cf6hw-start .cf6hw-primary {
+  grid-column: 1 / 3;
+  justify-content: space-between;
+  padding: 0 26px;
+}
+
+.cf6-highway-panel .cf6hw-primary:hover {
+  filter: brightness(109%);
+  box-shadow: 0 8px 24px rgba(var(--cf6hw-accent-rgb), 0.28);
+}
+
+.cf6-highway-panel .cf6hw-primary svg {
+  transition: transform 0.16s ease;
+}
+
+.cf6-highway-panel .cf6hw-primary:hover svg {
+  transform: translateX(4px);
+}
+
+.cf6-highway-panel .cf6hw-secondary {
+  gap: 8px;
+  font-size: 16px;
+  letter-spacing: 1px;
+  font-weight: 600;
+  color: var(--cf6hw-milk);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 3px;
+  height: 46px;
+  padding: 0 14px;
+  background: rgba(16, 23, 24, 0.88);
+}
+
+.cf6-highway-panel .cf6hw-secondary:hover,
+.cf6-highway-panel .cf6hw-sub:hover {
+  border-color: var(--cf6hw-accent);
+  background: rgba(var(--cf6hw-accent-rgb), 0.16);
+  color: #ffffff;
+}
+
+.cf6-highway-panel .cf6hw-secondary.cf6hw-skip-btn {
+  border-color: rgba(203, 181, 121, 0.45);
+  color: #f0dfa8;
+  background: rgba(34, 30, 18, 0.84);
+}
+
+.cf6-highway-panel .cf6hw-secondary.cf6hw-skip-btn:hover {
+  border-color: #f0dfa8;
+  background: rgba(68, 56, 30, 0.9);
+  color: #fff9e6;
+}
+
+.cf6-highway-panel .cf6hw-secondary.cf6hw-retreat-btn {
+  border-color: rgba(184, 58, 46, 0.48);
+  color: #f0c0b8;
+  background: rgba(36, 16, 15, 0.82);
+}
+
+.cf6-highway-panel .cf6hw-secondary.cf6hw-retreat-btn:hover {
+  border-color: #df665b;
+  background: rgba(84, 29, 24, 0.9);
+  color: #ffffff;
+}
+
+/* 底部操作提示条（对齐 book-comic footer） */
+.cf6-highway-panel .cf6hw-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 76px;
+  padding: 0 48px;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  background: rgba(8, 12, 10, 0.92);
+  border-top: 1px solid var(--cf6hw-line-soft);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  color: #dce0dc;
+}
+
+.cf6-highway-panel .cf6hw-stage[data-route="type61"] .cf6hw-controls {
+  background: rgba(6, 10, 14, 0.92);
+}
+
+.cf6-highway-panel .cf6hw-controls div,
+.cf6-highway-panel .cf6hw-keys,
+.cf6-highway-panel .cf6hw-switches label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.cf6-highway-panel .cf6hw-controls .cf6hw-touch-guide {
+  display: none;
+}
+
+.cf6-highway-panel .cf6hw-keys {
+  gap: 4px;
+}
+
+.cf6-highway-panel kbd {
+  font: 700 15px/28px var(--cf6hw-mono);
+  border: 1px solid rgba(var(--cf6hw-accent-rgb), 0.42);
+  text-align: center;
+  display: block;
+  height: 30px;
+  min-width: 30px;
+  border-radius: 3px;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.45);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0 7px;
+  color: var(--cf6hw-accent-hi);
+}
+
+.cf6-highway-panel kbd.cf6hw-esc {
+  font-size: 13px;
+  min-width: 46px;
+}
+
+.cf6-highway-panel .cf6hw-controls .cf6hw-rule {
+  margin-left: auto;
+  color: var(--cf6hw-muted);
+  font: 600 14px/1.2 var(--cf6hw-mono);
+  letter-spacing: 1px;
+}
+
+/* ── 暂停 / 毁车 / 演练复盘弹窗（统一深钛终端卡片） ── */
+.cf6-highway-panel .cf6hw-modal {
+  z-index: 20;
+  background: rgba(5, 8, 9, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cf6-highway-panel .cf6hw-plate {
+  position: relative;
+  min-width: 680px;
+  max-width: 840px;
+  padding: 28px 40px 26px;
+  border: 1px solid var(--cf6hw-line);
+  border-top: 3px solid var(--cf6hw-accent);
+  border-radius: 3px;
+  background:
+    radial-gradient(ellipse at 14% 0%, rgba(var(--cf6hw-accent-rgb), 0.09), transparent 52%),
+    linear-gradient(175deg, var(--cf6hw-surface) 0%, var(--cf6hw-surface-deep) 100%);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+}
+
+.cf6-highway-panel .cf6hw-overline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--cf6hw-accent);
+  font: 700 14px/1.2 var(--cf6hw-mono);
+  letter-spacing: 2.2px;
+  white-space: pre;
+}
+
+.cf6-highway-panel .cf6hw-overline::before {
+  content: '';
+  width: 6px;
+  height: 16px;
+  display: inline-block;
+  background: var(--cf6hw-accent);
+}
+
+.cf6-highway-panel .cf6hw-headline {
+  font: 800 38px/1.2 var(--cf6hw-face);
+  margin: 10px 0 10px;
+  letter-spacing: 2px;
+  color: var(--cf6hw-milk);
+}
+
+.cf6-highway-panel .cf6hw-summary {
+  font: 500 18px/1.6 var(--cf6hw-face);
+  color: #cfd4ce;
+  white-space: pre-wrap;
+}
+
+.cf6-highway-panel .cf6hw-tune {
+  padding: 14px 2px;
+  border-block: 1px solid var(--cf6hw-line-soft);
+  margin: 14px 0;
+}
+
+.cf6-highway-panel .cf6hw-setting,
+.cf6-highway-panel .cf6hw-switches,
+.cf6-highway-panel .cf6hw-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.cf6-highway-panel .cf6hw-setting {
+  font-weight: 600;
+  font-size: 17px;
+  margin-bottom: 10px;
+}
+
+.cf6-highway-panel input[type='range'] {
+  flex: 1;
+  accent-color: var(--cf6hw-accent);
+}
+
+.cf6-highway-panel output {
+  color: var(--cf6hw-accent-hi);
+  text-align: right;
+  min-width: 78px;
+  font: 700 18px/1.25 var(--cf6hw-mono);
+}
+
+.cf6-highway-panel .cf6hw-switches {
+  font-size: 16px;
+  gap: 24px;
+}
+
+.cf6-highway-panel input[type='checkbox'] {
+  accent-color: var(--cf6hw-accent);
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.cf6-highway-panel .cf6hw-switches button {
+  color: var(--cf6hw-muted);
+}
+
+.cf6-highway-panel .cf6hw-switches button:hover {
+  color: var(--cf6hw-accent-hi);
+}
+
+.cf6-highway-panel .cf6hw-mix {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid var(--cf6hw-line-soft);
+  padding-bottom: 12px;
+  font-size: 16px;
+}
+
+.cf6-highway-panel .cf6hw-mix label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.cf6-highway-panel .cf6hw-mix output {
+  min-width: 52px;
+  font-size: 17px;
+}
+
+.cf6-highway-panel .cf6hw-bgm-note {
+  color: var(--cf6hw-muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.cf6-highway-panel .cf6hw-actions {
+  margin: 18px 0 8px;
+  flex-wrap: wrap;
+}
+
+.cf6-highway-panel .cf6hw-actions .cf6hw-primary {
+  min-width: 200px;
+  font-size: 20px;
+  height: 50px;
+}
+
+.cf6-highway-panel .cf6hw-sub {
+  font-size: 16px;
+  font-weight: 600;
+  padding: 11px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+  background: rgba(18, 25, 27, 0.9);
+  color: var(--cf6hw-milk);
+}
+
+.cf6-highway-panel .cf6hw-sub.cf6hw-skip-action {
+  border-color: rgba(203, 181, 121, 0.45);
+  color: #f0dfa8;
+  background: rgba(34, 30, 18, 0.85);
+}
+
+.cf6-highway-panel .cf6hw-sub.cf6hw-skip-action:hover {
+  border-color: #f0dfa8;
+  background: rgba(68, 56, 30, 0.92);
+  color: #fff9e6;
+}
+
+.cf6-highway-panel .cf6hw-sub.cf6hw-danger {
+  border-color: rgba(184, 58, 46, 0.5);
+  color: #f2b8b0;
+  background: rgba(38, 17, 16, 0.86);
+}
+
+.cf6-highway-panel .cf6hw-sub.cf6hw-danger:hover {
+  border-color: #df665b;
+  background: rgba(84, 29, 24, 0.92);
+  color: #ffffff;
+}
+
+.cf6-highway-panel .cf6hw-foot {
+  font: 500 15px/1.55 var(--cf6hw-face);
+  color: var(--cf6hw-muted);
+  margin: 12px 0 0;
+}
+
+.cf6-highway-panel .cf6hw-bridge-status {
+  margin-top: 8px;
+  min-height: 20px;
+  font: 600 15px/1.4 var(--cf6hw-face);
+  color: var(--cf6hw-accent-hi);
+}
+
+/* 练习/演练模式下的克制复盘行（淡化街机评分） */
+.cf6-highway-panel .cf6hw-modal.cf6hw-report .cf6hw-plate {
+  padding: 30px 44px 26px;
+  min-width: 700px;
+}
+
+.cf6-highway-panel .cf6hw-result {
+  border-block: 1px solid var(--cf6hw-line-soft);
+  padding: 14px 4px;
+  margin: 12px 0 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 32px;
+}
+
+.cf6-highway-panel .cf6hw-tally {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cf6-highway-panel .cf6hw-tally small {
+  font: 600 13px/1.2 var(--cf6hw-mono);
+  letter-spacing: 2px;
+  color: var(--cf6hw-muted);
+}
+
+.cf6-highway-panel .cf6hw-points {
+  font: 800 44px/1.05 var(--cf6hw-mono);
+  letter-spacing: 1px;
+  color: var(--cf6hw-accent-hi);
+}
+
+.cf6-highway-panel .cf6hw-rank {
+  font: 600 18px/1.3 var(--cf6hw-face);
+  color: var(--cf6hw-muted);
+  padding-left: 18px;
+  border-left: 2px solid var(--cf6hw-line);
+}
+
+/* ── 触屏辅助键 ── */
+.cf6-highway-panel .cf6hw-dash {
+  position: absolute;
+  right: 45px;
+  bottom: 39px;
+  border-radius: 50%;
+  width: 116px;
+  height: 116px;
+  background: rgba(6, 20, 28, 0.78);
+  border: 4px solid var(--cf6hw-cyan);
+  font-size: 25px;
+  font-weight: 800;
+  color: var(--cf6hw-cyan);
+  z-index: 12;
+}
+
+.cf6-highway-panel .cf6hw-intercept {
+  position: absolute;
+  bottom: 52px;
+  right: 180px;
+  width: 92px;
+  height: 92px;
+  border: 3px solid var(--cf6hw-accent);
+  border-radius: 50%;
+  font-size: 22px;
+  color: var(--cf6hw-milk);
+  background: rgba(24, 22, 16, 0.82);
+  font-weight: 800;
+  z-index: 12;
+}
+
+@media (pointer: coarse) {
+  .cf6-highway-panel .cf6hw-controls .cf6hw-touch-guide {
+    display: flex;
+  }
+  .cf6-highway-panel .cf6hw-controls .cf6hw-keyboard {
+    display: none;
+  }
+  .cf6-highway-panel .cf6hw-tools button {
+    width: 56px;
+    height: 52px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf6-highway-panel button {
+    transition: none;
+  }
+}

@@ -50,7 +50,10 @@ namespace CF7Launcher.Guardian
             _sceneSettlement=controller;
             controller.PanelAdmissionAvailable+=OnTransitionPanelAdmissionAvailable;
             controller.SettlementSurface.AttachHostLifetime(_hostLifetime);
-            controller.ConfigureExclusivePresentation(() => SceneTransitionController.IsExclusivePresentation(_activePanel, _activePanelInstanceId));
+            controller.ConfigureExclusivePresentation(
+                () => SceneTransitionController.IsExclusivePresentation(_activePanel, _activePanelInstanceId),
+                foreground => !_disposed && SceneTransitionController.IsExclusivePresentation(_activePanel, _activePanelInstanceId)
+                    && _web?.ActivatePanelForegroundFromTrustedSource(foreground) == true);
             bool ExactIntroEndpoint(string instance) => !_disposed && IsIntroComicEndpointPresented(
                 _activePanel,_activePanelInstanceId,instance,_web?.CanAcceptPanelDocumentMessages==true,_web);
             controller.ConfigureIntroPresentation(instance => {
@@ -74,7 +77,9 @@ namespace CF7Launcher.Guardian
                     && _additionalFocusGate() && !NativeInputBlocksGame()
                     && (EffectiveInputOwner.Kind==EffectiveInputOwnerKind.Game
                         || EffectiveInputOwner.Kind==EffectiveInputOwnerKind.Transition && Volatile.Read(ref _transitionInputHeld)!=0);
-            });
+            },
+            handoffComicForeground:(instance,foreground) =>
+                ExactIntroEndpoint(instance) && _web.ActivatePanelForegroundFromTrustedSource(foreground));
             controller.SettlementRequest+=p=>_web.HandleTransitionSettlementMessage(p);
             controller.SettlementTransportFailed+=()=>_web.HandleTransitionSettlementFailure();
             controller.SceneCompleted+=()=> {

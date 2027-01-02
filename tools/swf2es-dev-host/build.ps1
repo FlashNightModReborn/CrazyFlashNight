@@ -104,7 +104,11 @@ if ($producer -and $env:CF7_DOTNET_EXE) {
 $node = Get-Command node.exe -CommandType Application -All -ErrorAction SilentlyContinue |
     Where-Object { $_.Version -ge [Version]'22.18.0' } | Sort-Object Version -Descending | Select-Object -First 1
 if (!$node) { throw 'Node.js 22.18 or newer is required to build the development player.' }
-$npm = Join-Path (Split-Path -Parent (Get-Command npm.cmd -CommandType Application).Source) 'node_modules\npm\bin\npm-cli.js'
+$npm = Join-Path (Split-Path -Parent $node.Source) 'node_modules\npm\bin\npm-cli.js'
+if (!(Test-Path -LiteralPath $npm -PathType Leaf)) {
+    $npmCmd = Get-Command npm.cmd -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($npmCmd) { $npm = Join-Path (Split-Path -Parent $npmCmd.Source) 'node_modules\npm\bin\npm-cli.js' }
+}
 if (!(Test-Path -LiteralPath $npm -PathType Leaf)) { throw 'Install npm with Node.js before building the development player.' }
 # Runtime producers take a private, normalized snapshot, so neither npm ci nor
 # MSBuild write to a checked-out source directory. Keep offline output separate.

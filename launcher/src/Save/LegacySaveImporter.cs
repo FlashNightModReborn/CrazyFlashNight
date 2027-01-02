@@ -197,6 +197,28 @@ internal sealed class LegacySaveImporter
     private string IntentDirectory => Path.Combine(profile, "SharedObjects", "SWF2ES71", "localhost",
         swf[Path.GetPathRoot(swf).Length..]);
 
+    [ThreadStatic]
+    private static ListIndex activeListScope;
+
+    internal IDisposable BeginListScope(ListIndex index)
+    {
+        if (index == null) return null;
+        var previous = activeListScope;
+        activeListScope = index;
+        return new ListScope(previous);
+    }
+
+    private sealed class ListScope(ListIndex previous) : IDisposable
+    {
+        private bool disposed;
+        public void Dispose()
+        {
+            if (disposed) return;
+            disposed = true;
+            activeListScope = previous;
+        }
+    }
+
     // Lifetime is one FIFO list operation. This is a directory snapshot for
     // projection only. No action, migration, or grant may consume the index.
     internal sealed class ListIndex
@@ -205,6 +227,8 @@ internal sealed class LegacySaveImporter
         private readonly ILookup<string, string> fpSol, esSol;
         private readonly HashSet<string> entries = new(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> journals = new(StringComparer.OrdinalIgnoreCase);
+
+        internal LegacySaveImporter Owner => owner;
 
         internal ListIndex(LegacySaveImporter owner)
         {
@@ -220,6 +244,49 @@ internal sealed class LegacySaveImporter
             LegacySettingsJournal.IndexForList(Path.Combine(owner.profile, "SettingsWriteJournal"), journals);
         }
 
+        internal IEnumerable<string> DiscoverSlots()
+        {
+            foreach (var group in fpSol)
+                if (SaveSlotKey.IsValidExisting(group.Key)) yield return group.Key;
+            foreach (var group in esSol)
+                if (SaveSlotKey.IsValidExisting(group.Key)) yield return group.Key;
+            foreach (string path in entries)
+            {
+                string dir = Path.GetDirectoryName(path);
+                if (!string.Equals(dir, owner.Legacy, StringComparison.OrdinalIgnoreCase)
+                    && !string.Equals(dir, owner.Peer, StringComparison.OrdinalIgnoreCase)) continue;
+                string ext = Path.GetExtension(path);
+                if (!string.Equals(ext, ".json", StringComparison.OrdinalIgnoreCase)
+                    && !string.Equals(ext, ".tombstone", StringComparison.OrdinalIgnoreCase)) continue;
+                string slot = Path.GetFileNameWithoutExtension(path);
+                if (SaveSlotKey.IsValidExisting(slot)) yield return slot;
+            }
+        }
+
+        internal bool HasEntry(string path) => entries.Contains(path);
+        internal bool HasStoreTombstone(string slot) => entries.Contains(Path.Combine(owner.saves, slot + ".tombstone"));
+        internal bool HasLegacyTombstone(string slot) =>
+            entries.Contains(Path.Combine(owner.Legacy, slot + ".tombstone"))
+            || entries.Contains(Path.Combine(owner.Peer, slot + ".tombstone"));
+
+        internal bool HasJournal(string slot)
+        {
+            var key = new SettingsSaveContext(owner.context.ProjectRoot, owner.swf, slot);
+            return journals.Contains(SettingsCanonical.Digest(key.ContextId) + ".json");
+        }
+
+        internal string ResolveSol(SolFileLocator locator, string slot)
+        {
+            var lookup = ReferenceEquals(locator, owner.fp) ? fpSol : esSol;
+            string found = null;
+            foreach (string candidate in lookup[slot])
+            {
+                Require(found == null, "ambiguous_sol");
+                found = candidate;
+            }
+            return found;
+        }
+
         // Only ordinary, unmigrated roles use the fast path. Reopen and
         // validate every present source, including both SOL namespaces.
         internal bool CanPreview(string slot)
@@ -231,11 +298,48 @@ internal sealed class LegacySaveImporter
                 || entries.Contains(Path.Combine(owner.Peer, slot + ".tombstone"))
                 || entries.Contains(Path.Combine(owner.IntentDirectory, slot + ".sol.intent"))
                 || entries.Contains(owner.Handoff(slot))) return false;
-            var key = new SettingsSaveContext(owner.context.ProjectRoot, owner.swf, slot);
-            return !journals.Contains(SettingsCanonical.Digest(key.ContextId) + ".json");
+            return !HasJournal(slot);
         }
 
         internal bool ParallelReads => owner.parser is NativeSolParser;
+
+        // Fingerprint for read-only projection caching of quiescent legacy files.
+        // Freshly written files (< 2s) bypass the cache so rapid edits/tests never see stale data.
+        internal bool TryBuildLegacyFingerprint(string slot, out string fingerprint)
+        {
+            fingerprint = null;
+            string Present(string path) => entries.Contains(path) ? path : null;
+            string fpJson = Present(owner.OldJson(slot));
+            string esJson = Present(Path.Combine(owner.Peer, slot + ".json"));
+            string fpSolPath, esSolPath;
+            try
+            {
+                fpSolPath = ResolveSol(owner.fp, slot);
+                esSolPath = ResolveSol(owner.es, slot);
+            }
+            catch (InvalidDataException)
+            {
+                return false;
+            }
+            DateTime cutoff = DateTime.UtcNow.AddSeconds(-2);
+            var sb = new StringBuilder(128);
+            foreach (string path in new[] { fpJson, esJson, fpSolPath, esSolPath })
+            {
+                if (path == null) { sb.Append("-|"); continue; }
+                try
+                {
+                    var info = new FileInfo(path);
+                    if (!info.Exists || (info.Attributes & FileAttributes.ReparsePoint) != 0
+                        || info.LastWriteTimeUtc > cutoff)
+                        return false;
+                    sb.Append(path).Append(':').Append(info.Length).Append(':').Append(info.LastWriteTimeUtc.Ticks).Append('|');
+                }
+                catch (IOException) { return false; }
+                catch (UnauthorizedAccessException) { return false; }
+            }
+            fingerprint = sb.ToString();
+            return true;
+        }
 
         internal JsonRoleView Preview(string slot)
         {
@@ -265,20 +369,31 @@ internal sealed class LegacySaveImporter
     private Sources Capture(string slot, bool digestsOnly = false, bool allowTombstone = false)
     {
         JsonSaveStore.ValidateSlot(slot);
+        var scope = digestsOnly && activeListScope != null && ReferenceEquals(activeListScope.Owner, this)
+            ? activeListScope : null;
         var intent = Path.Combine(IntentDirectory, slot + ".sol.intent");
-        Require(!CheckBackupPath(intent), "legacy_sol_pending");
-        Require(!HasStoreTombstone(slot), "legacy_deleted");
-        bool deleted = HasLegacyTombstone(slot);
+        Require(!(scope != null ? scope.HasEntry(intent) : CheckBackupPath(intent)), "legacy_sol_pending");
+        Require(!(scope != null ? scope.HasStoreTombstone(slot) : HasStoreTombstone(slot)), "legacy_deleted");
+        bool deleted = scope != null ? scope.HasLegacyTombstone(slot) : HasLegacyTombstone(slot);
         Require(allowTombstone || !deleted, "legacy_deleted");
-        var key = new SettingsSaveContext(context.ProjectRoot, swf, slot);
-        LegacySettingsJournal.Check(fpJournal, key);
-        LegacySettingsJournal.Check(Path.Combine(profile, "SettingsWriteJournal"), key);
-        var sources = new Sources(digestsOnly) { Receipt = BackupBytes(Path.Combine(Handoff(slot), "state.json")) };
+        if (scope == null || scope.HasJournal(slot))
+        {
+            var key = new SettingsSaveContext(context.ProjectRoot, swf, slot);
+            LegacySettingsJournal.Check(fpJournal, key);
+            LegacySettingsJournal.Check(Path.Combine(profile, "SettingsWriteJournal"), key);
+        }
+        byte[] receipt = scope != null && !scope.HasEntry(Handoff(slot))
+            ? null : BackupBytes(Path.Combine(Handoff(slot), "state.json"));
+        var sources = new Sources(digestsOnly) { Receipt = receipt };
         // A removed marker can leave an empty original behind. Digest checks
         // still compare it with the preserved manifest. Live imports reject it.
         bool allowEmpty = deleted || (digestsOnly && allowTombstone);
-        CaptureImages(sources, OldJson(slot), Path.Combine(Peer, slot + ".json"),
-            Sol(fp, slot), Sol(es, slot), allowEmpty);
+        string fpJson = scope != null ? (scope.HasEntry(OldJson(slot)) ? OldJson(slot) : null) : OldJson(slot);
+        string esJsonPath = Path.Combine(Peer, slot + ".json");
+        string esJson = scope != null ? (scope.HasEntry(esJsonPath) ? esJsonPath : null) : esJsonPath;
+        string fpSol = scope != null ? scope.ResolveSol(fp, slot) : Sol(fp, slot);
+        string esSol = scope != null ? scope.ResolveSol(es, slot) : Sol(es, slot);
+        CaptureImages(sources, fpJson, esJson, fpSol, esSol, allowEmpty);
         // The old handoff certifies only the four role files. Bind each old
         // map to the imported child independently of its live checkpoint copy.
         if (deleted)
@@ -571,6 +686,7 @@ internal sealed class LegacySaveImporter
     }
 
     // No shadow can replace a missing or invalid committed head.
+    internal bool IsMigrated(JsonSaveStore store, string slot) => Migrated(store, slot);
     private bool Migrated(JsonSaveStore store, string slot, bool withdrawUnpublished = false) =>
         store.HasHistory(slot, withdrawUnpublished) || CheckBackupPath(Path.Combine(saves, slot + ".json"));
 

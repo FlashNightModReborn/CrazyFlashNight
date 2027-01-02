@@ -392,6 +392,7 @@ Bootstrap 建角遮罩按 `openRequestId` 关联，snapshot 与有效首帧（�
 | `gobang` | minigame | `modules/minigames/gobang/gobang-panel.js` |
 | `blackmarket` | minigame | `modules/minigames/blackmarket/blackmarket-panel.js` |
 | `warlord` | minigame | `modules/minigames/warlord/warlord-panel.js` |
+| `cf6-highway` | minigame | `modules/minigames/cf6-highway/cf6-highway-panel.js` |
 | `intelligence` | 业务 Panel | `modules/intelligence-panel.js` |
 | `meridians` | 业务 Panel | `modules/meridians-panel.js` |
 | `arena` | 工作台 | `modules/arena-panel.js` |
@@ -409,7 +410,8 @@ Bootstrap 建角遮罩按 `openRequestId` 关联，snapshot 与有效首帧（�
 - 镜头预览消费 AS2 `cameraPreview`；Agent Runtime 的 `settings_camera_preview` 只是观察目标，不授予 Flash pixels/input 或应用设置。战斗数字沙盒独立状态/虚拟主机，关闭或重绑时释放资源。
 - 合成持有量、嵌套配方定位、采购联动与战备箱前提见 [合成 ADR](../docs/合成工作台-持有量标记采购联动-P1-P4-ADR-2026-08-17.md)，不得把导航指引伪装成自动移动装备。
 
-Minigame 分域合同：[lockbox](web/modules/minigames/lockbox/README.md)、[pinalign](web/modules/minigames/pinalign/README.md)、[gobang](web/modules/minigames/gobang/README.md)、[blackmarket](web/modules/minigames/blackmarket/README.md)、[warlord](web/modules/minigames/warlord/README.md)。
+Minigame 分域合同：[lockbox](web/modules/minigames/lockbox/README.md)、[pinalign](web/modules/minigames/pinalign/README.md)、[gobang](web/modules/minigames/gobang/README.md)、
+[blackmarket](web/modules/minigames/blackmarket/README.md)、[warlord](web/modules/minigames/warlord/README.md)、[cf6-highway](web/modules/minigames/cf6-highway/README.md)。
 `blackmarket` 保持 dev/shadow-only、零生产写入；可选 O1 只读观察不能自动重试/关闭或修复。`warlord` 仅测试入口暴露，AS2 独占 GameStage 生命周期，handoff 有界且 duplicate 不重建，状态见 [基础闭环](../docs/军阀-基础闭环施工交接-2026-09-05.md)。
 
 ## 存档编辑与诊断

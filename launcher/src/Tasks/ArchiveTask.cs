@@ -149,6 +149,182 @@ namespace CF7Launcher.Tasks
 
         private int _pickerListVersion;
         private sealed record RoleList(string[] Keys, IDictionary<string, string> Names, LegacySaveImporter.ListIndex Index);
+        private sealed record CachedLegacyProjection(string Fingerprint, string SaveToken, bool Deleted, bool Corrupt, JObject Fields);
+        private sealed record CachedMigratedProjection(string Digest, bool Corrupt, JObject Fields);
+        private const int ProjectionCacheCapacity = 4096;
+        private readonly ConcurrentDictionary<string, CachedLegacyProjection> _legacyProjectionCache = new(StringComparer.OrdinalIgnoreCase);
+        private readonly ConcurrentDictionary<string, CachedMigratedProjection> _migratedProjectionCache = new(StringComparer.OrdinalIgnoreCase);
+
+        private void CacheLegacyProjection(string slot, CachedLegacyProjection value)
+        {
+            if (_legacyProjectionCache.Count >= ProjectionCacheCapacity) _legacyProjectionCache.Clear();
+            _legacyProjectionCache[slot] = value;
+        }
+
+        private void CacheMigratedProjection(string slot, CachedMigratedProjection value)
+        {
+            if (_migratedProjectionCache.Count >= ProjectionCacheCapacity) _migratedProjectionCache.Clear();
+            _migratedProjectionCache[slot] = value;
+        }
+
+        private bool TryReadUnmigratedProjection(string slot, LegacySaveImporter.ListIndex index,
+            out string saveToken, out bool deleted, out bool corrupt, out JObject fields)
+        {
+            saveToken = null;
+            deleted = false;
+            corrupt = false;
+            fields = null;
+            bool canCache = index.TryBuildLegacyFingerprint(slot, out string fingerprint);
+            if (canCache && _legacyProjectionCache.TryGetValue(slot, out var cached) && cached.Fingerprint == fingerprint)
+            {
+                saveToken = cached.SaveToken;
+                deleted = cached.Deleted;
+                corrupt = cached.Corrupt;
+                fields = cached.Fields;
+                return true;
+            }
+            try
+            {
+                var preview = index.Preview(slot);
+                deleted = preview?.Current?.Deleted == true || LegacySaveImporter.IsLegacyDeletedView(preview);
+                saveToken = preview?.Token;
+                if (!deleted && preview?.Data != null)
+                    fields = SlotProfileReader.ExtractDataFields(preview.Data, out corrupt);
+                if (canCache)
+                    CacheLegacyProjection(slot, new CachedLegacyProjection(fingerprint, saveToken, deleted, corrupt, fields));
+                return true;
+            }
+            catch (Exception ex) when (ex is InvalidDataException or Newtonsoft.Json.JsonException)
+            {
+                corrupt = true;
+                if (canCache)
+                    CacheLegacyProjection(slot, new CachedLegacyProjection(fingerprint, null, false, true, null));
+                return true;
+            }
+        }
+
+        private void ReadMigratedProjection(string slot, out JsonSaveSnapshot current, out JObject fields, out bool corrupt)
+        {
+            current = _jsonStore.Read(slot, includeDeleted: true);
+            fields = null;
+            corrupt = false;
+            if (current.Deleted) return;
+            if (_migratedProjectionCache.TryGetValue(slot, out var cached) && cached.Digest == current.Digest)
+            {
+                corrupt = cached.Corrupt;
+                fields = cached.Fields;
+                return;
+            }
+            fields = SlotProfileReader.ExtractDataFields(current.BusinessData(), out corrupt);
+            CacheMigratedProjection(slot, new CachedMigratedProjection(current.Digest, corrupt, fields));
+        }
+
+        // Batched read-only slot profile reader for Bookshelf snapshots.
+        // Uses a single ListIndex and parallelizes unmigrated legacy reads while
+        // still rechecking each migrated head on disk via JsonSaveStore.Read.
+        internal JObject ReadSlotProfiles(IReadOnlyList<(string Slot, string DisplayName)> targets, Func<string, string> lastPlayedLookup)
+            => RunOnFifo(() =>
+            {
+                var profiles = new JObject();
+                if (targets == null || targets.Count == 0) return profiles;
+                LegacySaveImporter.ListIndex index = null;
+                if (LegacyImporter != null)
+                {
+                    try { index = new LegacySaveImporter.ListIndex(LegacyImporter); }
+                    catch (Exception e) { LogManager.Log("[ArchiveTask] profile index unavailable: " + e.GetType().Name); }
+                }
+
+                var rows = new JObject[targets.Count];
+                var parallelSlots = new List<int>();
+                var sequentialSlots = new List<int>();
+                for (int i = 0; i < targets.Count; i++)
+                {
+                    string slot = targets[i].Slot;
+                    if (!AllowedSlot(slot) || !BookshelfTask.IsPermanentSlot(slot)) continue;
+                    if (index != null && index.CanPreview(slot)) parallelSlots.Add(i);
+                    else sequentialSlots.Add(i);
+                }
+
+                void ReadParallel(int idxPos)
+                {
+                    int i = parallelSlots[idxPos];
+                    var (slot, displayName) = targets[i];
+                    string jsonPath = Path.Combine(_savesDir, slot + ".json");
+                    bool hasJson = index.HasEntry(jsonPath);
+                    try
+                    {
+                        TryReadUnmigratedProjection(slot, index, out _, out bool deleted, out bool corrupt, out var fields);
+                        if (!deleted)
+                            rows[i] = SlotProfileReader.BuildProfile(jsonPath, slot, displayName, hasJson, fields, corrupt);
+                    }
+                    catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+                    {
+                        rows[i] = SlotProfileReader.BuildProfile(jsonPath, slot, displayName, false, null, false);
+                    }
+                    catch (Exception)
+                    {
+                        rows[i] = SlotProfileReader.BuildProfile(jsonPath, slot, displayName, hasJson, null, true);
+                    }
+                }
+
+                if (index?.ParallelReads == true && parallelSlots.Count > 1)
+                    Parallel.For(0, parallelSlots.Count, new ParallelOptions { MaxDegreeOfParallelism = 4 }, ReadParallel);
+                else
+                    for (int k = 0; k < parallelSlots.Count; k++) ReadParallel(k);
+
+                using (LegacyImporter?.BeginListScope(index))
+                {
+                    foreach (int i in sequentialSlots)
+                    {
+                        var (slot, displayName) = targets[i];
+                        string jsonPath = Path.Combine(_savesDir, slot + ".json");
+                        bool hasJson = index != null ? index.HasEntry(jsonPath) : File.Exists(jsonPath);
+                        try
+                        {
+                            if (index != null ? index.HasStoreTombstone(slot) : HasTombstoneFile(slot)) continue;
+                            if (index != null && index.HasLegacyTombstone(slot))
+                            {
+                                if (HasTombstoneFile(slot)) continue;
+                            }
+                            if (LegacyImporter == null || LegacyImporter.IsMigrated(_jsonStore, slot))
+                            {
+                                if (!AllowedSlot(slot) || !BookshelfTask.IsPermanentSlot(slot)) continue;
+                                ReadMigratedProjection(slot, out var current, out var fields, out bool corrupt);
+                                if (current.Deleted) continue;
+                                rows[i] = SlotProfileReader.BuildProfile(jsonPath, slot, displayName, hasJson, fields, corrupt);
+                            }
+                            else
+                            {
+                                var view = PreviewJsonSlot(slot, includeDeleted: true);
+                                if (view.Current?.Deleted == true || LegacySaveImporter.IsLegacyDeletedView(view)) continue;
+                                var fields = SlotProfileReader.ExtractDataFields(view.Data, out bool corrupt);
+                                rows[i] = SlotProfileReader.BuildProfile(jsonPath, slot, displayName, hasJson, fields, corrupt);
+                            }
+                        }
+                        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+                        {
+                            rows[i] = SlotProfileReader.BuildProfile(jsonPath, slot, displayName, false, null, false);
+                        }
+                        catch (Exception)
+                        {
+                            rows[i] = SlotProfileReader.BuildProfile(jsonPath, slot, displayName, hasJson, null, true);
+                        }
+                    }
+                }
+
+                for (int i = 0; i < targets.Count; i++)
+                {
+                    var profile = rows[i];
+                    if (profile == null) continue;
+                    string slot = targets[i].Slot;
+                    string lastPlayedIso = null;
+                    try { lastPlayedIso = lastPlayedLookup?.Invoke(slot); }
+                    catch (Exception) { /* Preference metadata is optional. */ }
+                    profile["lastPlayed"] = lastPlayedIso;
+                    profiles[slot] = profile;
+                }
+                return profiles;
+            });
 
         // A welcome page can show recent roles while the rest of a large
         // library is scanned. Only its latest refresh may finish. Yield the
@@ -255,10 +431,15 @@ namespace CF7Launcher.Tasks
                 {
                     try
                     {
-                        slots.UnionWith(LegacyImporter.Discover());
                         index = new LegacySaveImporter.ListIndex(LegacyImporter);
+                        slots.UnionWith(index.DiscoverSlots());
                     }
-                    catch (Exception e) { LogManager.Log("[ArchiveTask] legacy discovery unavailable: " + e.GetType().Name); }
+                    catch (Exception e)
+                    {
+                        LogManager.Log("[ArchiveTask] legacy discovery unavailable: " + e.GetType().Name);
+                        try { slots.UnionWith(LegacyImporter.Discover()); }
+                        catch (Exception) { /* Already logged above. */ }
+                    }
                 }
                 // A display-name alias cannot change the physical spelling of a discovered slot.
                 slots.UnionWith(names.Keys);
@@ -275,64 +456,121 @@ namespace CF7Launcher.Tasks
             void Preview(int i)
             {
                 if (plan.Index.CanPreview(keys[i]))
-                    rows[i] = BuildListEntry(keys[i], plan.Names, includeHistory, plan.Index);
+                    rows[i] = BuildListEntry(keys[i], plan.Names, includeHistory, plan.Index, null);
             }
             if (plan.Index?.ParallelReads == true && keys.Length > 1)
                 Parallel.For(0, keys.Length, new ParallelOptions { MaxDegreeOfParallelism = 4 }, Preview);
             else if (plan.Index != null)
                 for (int i = 0; i < keys.Length; i++) Preview(i);
-            for (int i = 0; i < keys.Length; i++)
-                rows[i] ??= BuildListEntry(keys[i], plan.Names, includeHistory, null);
+            using (LegacyImporter?.BeginListScope(plan.Index))
+            {
+                for (int i = 0; i < keys.Length; i++)
+                    rows[i] ??= BuildListEntry(keys[i], plan.Names, includeHistory, null, plan.Index);
+            }
             return rows;
         }
 
         private JObject BuildListEntry(string slot, IDictionary<string, string> displayNames, bool includeHistory,
-            LegacySaveImporter.ListIndex index)
+            LegacySaveImporter.ListIndex index, LegacySaveImporter.ListIndex scopeIndex)
         {
             string jsonPath = Path.Combine(_savesDir, slot + ".json");
-            bool hasJson = File.Exists(jsonPath);
+            bool hasJson = index != null ? index.HasEntry(jsonPath)
+                : scopeIndex != null ? scopeIndex.HasEntry(jsonPath)
+                : File.Exists(jsonPath);
             var entry = new JObject { ["slotKey"] = slot, ["slot"] = slot,
                 ["tombstoned"] = false, ["inconsistent"] = false };
             bool legacyTombstone = false;
             try
             {
-                var preview = index?.Preview(slot);
-                bool deleted = false;
-                if (index == null)
+                if (index != null)
                 {
-                    deleted = LegacySaveImporter.CheckBackupPath(Path.Combine(_savesDir, slot + ".tombstone"));
-                    legacyTombstone = LegacyImporter?.HasLegacyTombstone(slot) == true;
+                    TryReadUnmigratedProjection(slot, index, out string saveToken, out bool deleted, out bool corrupt, out var fields);
+                    if (deleted)
+                    {
+                        entry["tombstoned"] = true;
+                        entry["inconsistent"] = false;
+                        entry["saveToken"] = saveToken;
+                    }
+                    else if (corrupt && fields == null)
+                    {
+                        entry["corrupt"] = true;
+                    }
+                    else
+                    {
+                        entry["tombstoned"] = false;
+                        entry["inconsistent"] = false;
+                        entry["saveToken"] = saveToken;
+                        if (corrupt) entry["repairable"] = true;
+                        entry.Merge(SlotProfileReader.BuildArchiveFields(jsonPath, hasJson, fields, corrupt));
+                        if (entry.Value<bool?>("repairable") == true) entry["corrupt"] = true;
+                    }
+                }
+                else
+                {
+                    bool deleted = scopeIndex != null
+                        ? scopeIndex.HasStoreTombstone(slot)
+                        : LegacySaveImporter.CheckBackupPath(Path.Combine(_savesDir, slot + ".tombstone"));
+                    legacyTombstone = scopeIndex != null
+                        ? scopeIndex.HasLegacyTombstone(slot)
+                        : LegacyImporter?.HasLegacyTombstone(slot) == true;
                     entry["tombstoned"] = deleted || legacyTombstone;
                     entry["inconsistent"] = deleted && hasJson;
-                    if (!deleted) preview = PreviewJsonSlot(slot, includeDeleted: true);
-                }
-                if (preview?.Current?.Deleted == true || LegacySaveImporter.IsLegacyDeletedView(preview))
-                {
-                    deleted = true;
-                    entry["tombstoned"] = true;
-                    entry["inconsistent"] = false;
-                    entry["saveToken"] = preview.Token;
-                }
-                else if (preview != null)
-                {
-                    entry["tombstoned"] = false;
-                    entry["inconsistent"] = false;
-                    entry["saveToken"] = preview.Token;
-                    if (includeHistory && preview.Current is { } image && (image.Rev > 1 || image.Previous.Length > 0))
+                    if (!deleted)
                     {
-                        try
+                        if (LegacyImporter == null || LegacyImporter.IsMigrated(_jsonStore, slot))
                         {
-                            var history = ListJsonHistory(image);
-                            if (history.Length > 0) entry["jsonHistory"] = true;
-                            if (image.Request.Kind == "edit" && history.Any(image.Follows))
-                                entry["editUndoToken"] = preview.Token;
+                            if (!AllowedSlot(slot) || !BookshelfTask.IsPermanentSlot(slot))
+                                throw new InvalidDataException("invalid_permanent_slot");
+                            ReadMigratedProjection(slot, out var image, out var fields, out bool corrupt);
+                            if (image.Deleted)
+                            {
+                                entry["tombstoned"] = true;
+                                entry["inconsistent"] = false;
+                                entry["saveToken"] = image.Digest;
+                            }
+                            else
+                            {
+                                entry["tombstoned"] = false;
+                                entry["inconsistent"] = false;
+                                entry["saveToken"] = image.Digest;
+                                if (includeHistory && (image.Rev > 1 || image.Previous.Length > 0))
+                                {
+                                    try
+                                    {
+                                        var history = ListJsonHistory(image);
+                                        if (history.Length > 0) entry["jsonHistory"] = true;
+                                        if (image.Request.Kind == "edit" && history.Any(image.Follows))
+                                            entry["editUndoToken"] = image.Digest;
+                                    }
+                                    catch (Exception) { entry["historyUnavailable"] = true; }
+                                }
+                                if (corrupt) entry["repairable"] = true;
+                                entry.Merge(SlotProfileReader.BuildArchiveFields(jsonPath, hasJson, fields, corrupt));
+                                if (entry.Value<bool?>("repairable") == true) entry["corrupt"] = true;
+                            }
                         }
-                        catch (Exception) { entry["historyUnavailable"] = true; }
+                        else
+                        {
+                            var preview = PreviewJsonSlot(slot, includeDeleted: true);
+                            if (preview?.Current?.Deleted == true || LegacySaveImporter.IsLegacyDeletedView(preview))
+                            {
+                                entry["tombstoned"] = true;
+                                entry["inconsistent"] = false;
+                                entry["saveToken"] = preview.Token;
+                            }
+                            else if (preview != null)
+                            {
+                                entry["tombstoned"] = false;
+                                entry["inconsistent"] = false;
+                                entry["saveToken"] = preview.Token;
+                                var fields = SlotProfileReader.ExtractDataFields(preview.Data, out bool corrupt);
+                                if (corrupt) entry["repairable"] = true;
+                                entry.Merge(SlotProfileReader.BuildArchiveFields(jsonPath, hasJson, fields, corrupt));
+                                if (entry.Value<bool?>("repairable") == true) entry["corrupt"] = true;
+                            }
+                        }
                     }
-                    if (preview.Damaged) entry["repairable"] = true;
                 }
-                if (!deleted) entry.Merge(SlotProfileReader.ReadArchiveFields(jsonPath, slot, hasJson, preview.Data));
-                if (entry.Value<bool?>("repairable") == true) entry["corrupt"] = true;
             }
             catch (Exception)
             {

@@ -147,6 +147,7 @@ namespace CF7Launcher.Guardian
         internal CompositionHelpSurface SettlementSurface => _surface;
         private bool _handoffSent;
         private Func<bool> _exclusivePresentation = () => false;
+        private Func<IntPtr, bool> _handoffExclusiveForeground;
         private Func<long, bool> _allowHeadlessReveal;
         private BookshelfReturnPresentation _bookshelfReturn;
         internal bool AllowsHeadlessPresentation => _presentationPolicy.AllowsHeadlessPresentation;
@@ -157,7 +158,11 @@ namespace CF7Launcher.Guardian
             && _owner.Visible && (_presentationPolicy.AllowsHeadlessPresentation
                 || (_owner.WindowState != FormWindowState.Minimized && (_bookshelfReturn.OwnsForeground || _surface.CanRestoreGameFocus)));
         internal void RestoreRetainedBookshelfOrder() { if (!_disposed && BookshelfVisible) _bookshelfReturn.RestoreOrder(); }
-        internal void ConfigureExclusivePresentation(Func<bool> active) => _exclusivePresentation = active;
+        internal void ConfigureExclusivePresentation(Func<bool> active, Func<IntPtr, bool> handoffForeground = null)
+        {
+            _exclusivePresentation = active;
+            _handoffExclusiveForeground = handoffForeground;
+        }
 
         internal void ConfigureModifierForeground(Func<IntPtr, bool> ownsForeground)
         {
@@ -381,7 +386,16 @@ namespace CF7Launcher.Guardian
             }
             if(TickIntro())return;
             _bookshelfReturn?.RetryPauseRestore();
-            if (_exclusivePresentation()) { if (_fallback.Visible) _fallback.Hide(); _surface.SuppressTransition(); return; }
+            if (_exclusivePresentation()) {
+                if (!_presentationPolicy.NonActivating && (_fallback.Visible || _surface.Visible) && _admitted()) {
+                    IntPtr foreground = _surface.CaptureGameForeground();
+                    if (foreground != IntPtr.Zero && _handoffExclusiveForeground?.Invoke(foreground) != true)
+                        _handoffFocus(foreground);
+                }
+                if (_fallback.Visible) _fallback.Hide();
+                _surface.SuppressTransition();
+                return;
+            }
             if (_bookshelfReturn?.Active == true)
             {
                 // A return receipt may arrive after the ordinary curtain has gained focus.

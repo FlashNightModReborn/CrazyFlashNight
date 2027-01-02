@@ -350,6 +350,7 @@ namespace CF7Launcher.Guardian
             Sleep,
             Bookshelf,
             BookComic,
+            Cf6Highway,
             Gym,
             Settings,
             EquipmentTuning,
@@ -377,6 +378,7 @@ namespace CF7Launcher.Guardian
             if (domain == "sleep") return PanelDomainRoute.Sleep;
             if (domain == "bookshelf") return PanelDomainRoute.Bookshelf;
             if (domain == "book-comic") return PanelDomainRoute.BookComic;
+            if (domain == "cf6-highway") return PanelDomainRoute.Cf6Highway;
             if (domain == "gym") return PanelDomainRoute.Gym;
             if (domain == "settings") return PanelDomainRoute.Settings;
             if (domain == "equipment_tuning") return PanelDomainRoute.EquipmentTuning;
@@ -1334,12 +1336,32 @@ namespace CF7Launcher.Guardian
         private SubwaySelectTask _subwaySelectTask;
         private EggStageSelectTask _eggStageSelectTask;
         private BookComicTask _bookComicTask;
+        private Cf6HighwayTask _cf6HighwayTask;
         public void SetBookComicTask(BookComicTask task)
         {
             _bookComicTask = task;
             task.SetPostToWeb(PostToWeb,
                 a => { try { BeginInvoke(a); } catch {} },
                 CloseBookComicPresentation);
+        }
+
+        public void SetCf6HighwayTask(Cf6HighwayTask task)
+        {
+            _cf6HighwayTask = task;
+            task.SetPostToWeb(PostToWeb,
+                a => { try { BeginInvoke(a); } catch {} },
+                CloseCf6HighwayPresentation);
+        }
+
+        internal void CloseCf6HighwayPresentation(string instance)
+        {
+            if (_panelHost == null) return;
+            _panelHost.TryClosePanelExact("cf6-highway", instance, true,
+                delegate(bool closed)
+                {
+                    if (!closed) return;
+                    CommitAcceptedPanelCloseEffects("cf6-highway", false, false);
+                });
         }
 
         internal void CloseBookComicPresentation(string instance)
@@ -5877,6 +5899,57 @@ namespace CF7Launcher.Guardian
             return true;
         }
 
+        private bool TryFocusPresentedPanelFromTrustedForeground(
+            IntPtr overlayHwnd,
+            IntPtr expectedForeground,
+            Func<bool> isCurrent,
+            string errorLogContext)
+        {
+            if (!isCurrent()) return false;
+            bool IsOverlayForeground(IntPtr fg) => IsPanelFocusTargetForeground(
+                fg, overlayHwnd, fg != IntPtr.Zero && IsChild(overlayHwnd, fg));
+            IntPtr foreground = GetForegroundWindow();
+            if (!IsOverlayForeground(foreground))
+            {
+                if (expectedForeground == IntPtr.Zero || foreground != expectedForeground)
+                    return false;
+                SetForegroundWindow(overlayHwnd);
+            }
+            // Native activation can reenter the UI loop. Recheck the same
+            // session and foreground before focusing this WebView controller.
+            if (!isCurrent() || !IsOverlayForeground(GetForegroundWindow()))
+                return false;
+            try { TryGetWebViewController()?.MoveFocus(CoreWebView2MoveFocusReason.Programmatic); }
+            catch (Exception ex) { LogManager.Log("[Panel] " + errorLogContext + " Web focus failed: " + ex.Message); }
+            return true;
+        }
+
+        /// <summary>
+        /// Synchronously hands Win32 foreground from an already-verified same-session window
+        /// (such as the retiring transition curtain or game root) to this presented panel
+        /// before the predecessor window hides. Never steals focus from a foreign window.
+        /// </summary>
+        internal bool ActivatePanelForegroundFromTrustedSource(IntPtr expectedForeground)
+        {
+            if (_disposed || !_panelMode || !_panelTakeForeground
+                || !IsHandleCreated || NativeInteractionActive
+                || _managedCloseDepth != 0
+                || _owner == null || _owner.IsDisposed
+                || !_owner.Visible || _owner.WindowState == FormWindowState.Minimized)
+            {
+                return false;
+            }
+            long generation = _panelSessionGeneration;
+            long handleEpoch = _legacyHandleEpoch;
+            var webView = _webView;
+            bool Current() => !_disposed && _panelMode && generation == _panelSessionGeneration
+                && _managedCloseDepth == 0 && handleEpoch == _legacyHandleEpoch
+                && ReferenceEquals(webView, _webView) && !NativeInteractionActive
+                && _owner.Visible && _owner.WindowState != FormWindowState.Minimized;
+            return TryFocusPresentedPanelFromTrustedForeground(
+                Handle, expectedForeground, Current, "transition handoff");
+        }
+
         private void QueuePanelOpeningFocus(long generation)
         {
             if (!_panelTakeForeground || !IsHandleCreated || NativeInteractionActive) return;
@@ -5889,24 +5962,12 @@ namespace CF7Launcher.Guardian
                 && _managedCloseDepth == 0 && handleEpoch == _legacyHandleEpoch
                 && ReferenceEquals(webView, _webView) && !NativeInteractionActive
                 && _owner.Visible && _owner.WindowState != FormWindowState.Minimized;
-            bool IsOverlayForeground(IntPtr foreground) => IsPanelFocusTargetForeground(
-                foreground, overlayHwnd, foreground != IntPtr.Zero && IsChild(overlayHwnd, foreground));
             try
             {
                 BeginInvoke((Action)(() =>
                 {
-                    if (!Current()) return;
-                    IntPtr foreground = GetForegroundWindow();
-                    if (!IsOverlayForeground(foreground))
-                    {
-                        if (foreground != expectedForeground) return;
-                        SetForegroundWindow(overlayHwnd);
-                    }
-                    // Native activation can reenter the UI loop. Recheck the same
-                    // session and foreground before focusing this WebView controller.
-                    if (!Current() || !IsOverlayForeground(GetForegroundWindow())) return;
-                    try { TryGetWebViewController()?.MoveFocus(CoreWebView2MoveFocusReason.Programmatic); }
-                    catch (Exception ex) { LogManager.Log("[Panel] initial Web focus failed: " + ex.Message); }
+                    TryFocusPresentedPanelFromTrustedForeground(
+                        overlayHwnd, expectedForeground, Current, "initial");
                 }));
             }
             catch (InvalidOperationException) { }
@@ -7499,6 +7560,7 @@ namespace CF7Launcher.Guardian
                 return;
             }
             if (domainRoute == PanelDomainRoute.BookComic) { if (!HasExactActivePanelOwnerBinding(parsed, "book-comic")) { RespondPanelDomainError(parsed, "panel_instance_expired"); return; } _bookComicTask?.HandleWebRequest(cmd, parsed); return; }
+            if (domainRoute == PanelDomainRoute.Cf6Highway) { if (!HasExactActivePanelOwnerBinding(parsed, "cf6-highway")) { RespondPanelDomainError(parsed, "panel_instance_expired"); return; } _cf6HighwayTask?.HandleWebRequest(cmd, parsed); return; }
             if (domainRoute == PanelDomainRoute.Bookshelf)
             {
                 if (messagePanel == "intelligence")
@@ -9502,6 +9564,7 @@ namespace CF7Launcher.Guardian
             if (_subwaySelectTask != null) _subwaySelectTask.ClearPending();
             if (_eggStageSelectTask != null) _eggStageSelectTask.ClearPending();
             _bookComicTask?.OnDisconnected();
+            _cf6HighwayTask?.OnDisconnected();
             if (_bookshelfTask != null) _bookshelfTask.ClearPending();
             if (_gymTrainingTask != null) _gymTrainingTask.OnSocketDisconnected();
             if (_settingsTask != null) _settingsTask.ClearPending();

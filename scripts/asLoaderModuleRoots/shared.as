@@ -181,6 +181,7 @@ org.flashNight.arki.scene.WastelandRecruitDefinition;
 org.flashNight.arki.scene.WastelandRecruitRules;
 org.flashNight.arki.scene.WastelandRecruitService;
 org.flashNight.arki.scene.BookComicService;
+org.flashNight.arki.scene.Cf6VehicleWebService;
 org.flashNight.arki.scene.BookDefinition;
 org.flashNight.arki.scene.Cf6Type61Service;
 org.flashNight.arki.scene.Cf6SoldierActions;

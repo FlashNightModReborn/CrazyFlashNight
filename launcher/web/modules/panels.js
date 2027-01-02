@@ -48,7 +48,7 @@ var Panels = (function() {
                 || id === 'settings' || id === 'surgery'
                 || id === 'npcshop' || id === 'blackmarket' || id === 'team' || id === 'gym'
                 || id === 'warlord' || id === 'bookshelf' || id === 'book-comic'
-                || id === 'tablet') {
+                || id === 'cf6-highway' || id === 'tablet') {
             closeMessage.panelInstanceId = readPanelInstanceId(initData);
             if (id === 'npcshop' && isNpcShopOuterCloseReason(reason)) {
                 closeMessage.reason = reason;
@@ -67,7 +67,7 @@ var Panels = (function() {
             || id === 'settings' || id === 'surgery'
             || id === 'crafting' || id === 'kshop' || id === 'npcshop'
             || id === 'blackmarket' || id === 'team' || id === 'gym' || id === 'warlord' || id === 'bookshelf' || id === 'book-comic'
-            || id === 'tablet' || id === 'stage-film';
+            || id === 'cf6-highway' || id === 'tablet' || id === 'stage-film';
     }
 
     function safeBridgeSend(message, context) {
@@ -484,7 +484,7 @@ var Panels = (function() {
             // Loot 尚未完成 required-assets/lazy mount 时没有 authorityRevision/closeLease，
             // 因而不能把 ESC/backdrop 伪装成故障解绑，也不能猜测普通 close 写入。保持
             // pending；依赖完成后由已挂载的 LootPanel 统一提交 non-abandon suspend intent。
-            if (_pendingOpen.id === 'loot' || _pendingOpen.id === 'book-comic') {
+            if (_pendingOpen.id === 'loot' || _pendingOpen.id === 'book-comic' || _pendingOpen.id === 'cf6-highway') {
                 console.log('[Panels] ignore close intent while loot lazy open is pending');
                 return;
             }

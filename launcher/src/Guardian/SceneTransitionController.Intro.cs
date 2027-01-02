@@ -12,6 +12,7 @@ namespace CF7Launcher.Guardian
         private Func<string,bool> _introOwnsForeground = _ => false;
         private Func<string,bool> _introFocusAdmission = _ => false;
         private Func<bool> _introRootForeground;
+        private Func<string,IntPtr,bool> _handoffIntroComicForeground;
         private static Button IntroActionButton(string text) => new() { Text=text,AutoSize=true,
             ForeColor=Color.White,BackColor=Color.FromArgb(45,45,45),FlatStyle=FlatStyle.Flat,
             Font=new Font("Microsoft YaHei",10.5f),MinimumSize=new Size(128,36) };
@@ -19,12 +20,14 @@ namespace CF7Launcher.Guardian
         private readonly Button _introReturn = IntroActionButton("返回书架");
         private FlowLayoutPanel _introActions;
         internal void ConfigureIntroPresentation(Func<string,bool> present,Func<string,bool> ownsForeground,
-            Func<string,bool> focusAdmission=null, Func<bool> rootForeground=null)
+            Func<string,bool> focusAdmission=null, Func<bool> rootForeground=null,
+            Func<string,IntPtr,bool> handoffComicForeground=null)
         {
             _presentIntroComic=present;
             _introOwnsForeground=ownsForeground;
             _introFocusAdmission=focusAdmission ?? (_=>false);
             _introRootForeground=rootForeground;
+            _handoffIntroComicForeground=handoffComicForeground;
             _introActions=new FlowLayoutPanel { Dock=DockStyle.Bottom,Height=64,Padding=new Padding(12,8,12,8),
                 FlowDirection=FlowDirection.LeftToRight,BackColor=Color.Black,Visible=false };
             _introActions.Controls.AddRange(new Control[]{_introRetry,_introReturn});
@@ -109,6 +112,20 @@ namespace CF7Launcher.Guardian
             => ReferenceEquals(_intro,intro) && Task.Epoch==epoch && intro.Id==id && intro.Instance==instance
                 && intro.Matches(_latest,epoch) && _latest?.Value<string>("phase")=="intro"
                 && (intro.State is "narrative" or "resume") && _currentScene(scene) && _scenePresented(scene);
+        private void HandoffCurtainForegroundToPanel(string instance)
+        {
+            if (_presentationPolicy.NonActivating || (!_fallback.Visible && !_surface.Visible)) return;
+            IntPtr foreground = _surface.CaptureGameForeground();
+            if (foreground == IntPtr.Zero) return;
+            if (!string.IsNullOrEmpty(instance)
+                && _handoffIntroComicForeground?.Invoke(instance, foreground) == true)
+            {
+                return;
+            }
+            if (!_handoffFocus(foreground))
+                LogManager.Log("event=stage_intro_comic_handoff_failed id=" + (_intro?.Id ?? _identity) + " instance=" + (instance ?? ""));
+        }
+
         private bool TickIntro()
         {
             if(_intro==null || _latest?.Value<string>("phase")!="intro")return false;
@@ -149,10 +166,14 @@ namespace CF7Launcher.Guardian
                 return true;
             }
             if(_intro.SurfaceReady || _intro.Presented) {
+                if (_intro.Presented && !_intro.SurfaceReady) HandoffCurtainForegroundToPanel(_intro.Instance);
                 _surface.SuppressTransition(); _fallback.Hide(); _holdWorldInput(false); return true;
             }
             if(_intro.HasActivation && _currentScene(_intro.Scene) && _intro.TryActivate(_presentIntroComic)) {
                 // New opaque endpoint is above the old cover before that cover is withdrawn.
+                // Hand off Win32 foreground BEFORE hiding the active curtain; otherwise hiding
+                // the foreground owned window drops the entire game behind external desktop apps.
+                HandoffCurtainForegroundToPanel(_intro.Instance);
                 _surface.SuppressTransition(); _fallback.Hide(); _holdWorldInput(false);
                 LogManager.Log("event=stage_intro_comic_presented id="+_intro.Id+" instance="+_intro.Instance);
                 return true;

@@ -85,8 +85,14 @@ class org.flashNight.arki.scene.Cf6MapMechanism {
             url:"flashswf/backgrounds/cf6/CF6_A21_Transform.swf",x:0,y:0});
         loadLayers(s,layers);
         if(!s.failed && s.kind=="vehicle") {
-            s.vehicle=org.flashNight.arki.scene.Cf6VehicleService.begin(s,config.vehicle);
-            if(s.vehicle==null) {fail(s,"赛车未能取得本房间控制权");return;}
+            s.vehicle=org.flashNight.arki.scene.Cf6VehicleWebService.begin(s,config.vehicle);
+            if(s.vehicle!=null) {
+                s.vehicleIsWeb=true;
+            } else {
+                s.vehicleIsWeb=false;
+                s.vehicle=org.flashNight.arki.scene.Cf6VehicleService.begin(s,config.vehicle);
+                if(s.vehicle==null) {fail(s,"赛车未能取得本房间控制权");return;}
+            }
         }
         if(!s.failed && s.hasSpawnDoor) {
             s.dispatcher=world.dispatcher;
@@ -676,7 +682,8 @@ class org.flashNight.arki.scene.Cf6MapMechanism {
         noteCombatAdmissionFailed(s);
         org.flashNight.arki.scene.Cf6MapPresentation.clearLoadingCover(s.world,s.owner);
         s.lifeSuspended=false;
-        org.flashNight.arki.scene.Cf6VehicleService.dispose(s.vehicle);
+        if(s.vehicleIsWeb===true) org.flashNight.arki.scene.Cf6VehicleWebService.dispose(s.vehicle);
+        else org.flashNight.arki.scene.Cf6VehicleService.dispose(s.vehicle);
         org.flashNight.arki.camera.HorizontalScroller.releaseFocus(s.vehicleCamera);
         org.flashNight.arki.scene.Cf6ExitGuideService.end(s.exitGuide);
         org.flashNight.arki.scene.Cf6TransportService.end(s.transport);
@@ -894,6 +901,67 @@ class org.flashNight.arki.scene.Cf6MapMechanism {
         }
     }
     private static function tickVehicle(s:Object,hero:MovieClip):Void {
+        if(s.vehicleIsWeb===true) {
+            if(!alignBackdrop(s)) return;
+            if(s.pending>0) {
+                if(++s.loadFrames>900) fail(s,"赛车天空加载超时");
+                return;
+            }
+            if(org.flashNight.arki.scene.Cf6MapPresentation.hasLoadingCover(s.world,s.owner)) {
+                render(s);
+                if(!org.flashNight.arki.scene.Cf6MapPresentation.loadingCoverReady(s.world,s.owner)) return;
+            }
+            if(s.world.__stageIntroExecutionHeld!==true) noteRoomReady(s);
+            var webState:String=org.flashNight.arki.scene.Cf6VehicleWebService.tick(s.vehicle);
+            if(!current(s)) {teardown();return;}
+            if(webState=="cancelled") {teardown();return;}
+            if(webState=="fallback") {
+                org.flashNight.arki.scene.Cf6VehicleWebService.dispose(s.vehicle);
+                s.vehicleIsWeb=false;s.vehicleBootReleased=false;
+                s.vehicle=org.flashNight.arki.scene.Cf6VehicleService.begin(s,s.config.vehicle);
+                if(s.vehicle==null) {fail(s,"赛车回退未能取得本房间控制权");return;}
+                return;
+            }
+            if(webState=="retreating") {
+                s.world.允许通行=false;release(s);return;
+            }
+            if(webState=="failed") {fail(s,"公路突围Web面板已停止:"+s.vehicle.reason);return;}
+            if(webState!="loading" && webState!="playing" && webState!="complete") {fail(s,"公路突围Web面板返回了无效状态");return;}
+            if(s.vehicleBootReleased!==true && s.vehicle.status!="waiting_intro") {
+                s.vehicleBootReleased=true;release(s);
+            }
+            render(s);
+            if(s.failed || webState!="complete") return;
+            if(s.delivered!==true) {
+                s.phase="ready";s.clearRequested=true;s.delivered=true;s.earlyClear=null;s.manager=s.stageManager;
+                s.manager.clearStage();
+                if(!current(s)) return;
+                s.world.允许通行=false;
+            }
+            if(s.vehicleAdvanceStatus===undefined) {
+                if(!(hero.hp>0) || s.manager.isCleared!==true || PauseManager.isPausedExcept(s.lease)) return;
+                hold(s);
+                var webResult:String="rejected";
+                if(typeof s.manager.requestCf6VehicleAdvance=="function")
+                    webResult=s.manager.requestCf6VehicleAdvance(s.world,s.owner,s.stageIndex);
+                if(!current(s)) return;
+                s.world.允许通行=false;s.vehicleAdvanceStatus=webResult;s.vehicleAdvanceTicks=0;
+                if(webResult!=="accepted") {
+                    fail(s,webResult=="unknown" ? "赛车转场结果未确定，请使用过场界面的恢复或撤退"
+                        : "赛车转场未获受理，请解除当前操作后撤退");
+                }
+                return;
+            }
+            if(s.vehicleAdvanceStatus=="accepted") {
+                var webFade:Object=_root.淡出动画;s.vehicleAdvanceTicks++;
+                if(webFade.__transitionProjectionIdentity!==s.advanceReceipt.projection
+                        || webFade.__returnFadeActive!==true || s.vehicleAdvanceTicks>900) {
+                    s.vehicleAdvanceStatus="presentation-ended";
+                    fail(s,"赛车过场未完成，请使用过场界面的重试或返回；不会重复转场");
+                }
+            }
+            return;
+        }
         if(hero!=undefined && !(hero.hp>0)) {
             org.flashNight.arki.scene.Cf6MapPresentation.clearLoadingCover(s.world,s.owner);
             org.flashNight.arki.scene.Cf6VehicleService.tick(s.vehicle);
@@ -1048,7 +1116,8 @@ class org.flashNight.arki.scene.Cf6MapMechanism {
         if(s.roomReadyReported!==true) noteCombatAdmissionFailed(s);
         org.flashNight.arki.scene.Cf6MapPresentation.clearLoadingCover(s.world,s.owner);
         s.lifeSuspended=false;
-        org.flashNight.arki.scene.Cf6VehicleService.dispose(s.vehicle);
+        if(s.vehicleIsWeb===true) org.flashNight.arki.scene.Cf6VehicleWebService.dispose(s.vehicle);
+        else org.flashNight.arki.scene.Cf6VehicleService.dispose(s.vehicle);
         org.flashNight.arki.camera.HorizontalScroller.releaseFocus(s.vehicleCamera);
         org.flashNight.arki.scene.Cf6ExitGuideService.end(s.exitGuide);
         org.flashNight.arki.scene.Cf6TransportService.end(s.transport);

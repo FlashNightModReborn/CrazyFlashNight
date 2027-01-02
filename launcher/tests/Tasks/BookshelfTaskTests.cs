@@ -152,6 +152,110 @@ namespace Launcher.Tests.Tasks
         }
 
         [Fact]
+        public void MigratedProjectionCacheInvalidatesImmediatelyWhenHeadChanges()
+        {
+            using var fixture = new SlotProfileFixture();
+            const string slot = "slot_cache";
+            fixture.WriteSlot(slot, TestSaveData.BuildSnapshot("原角色", 5).ToString(Formatting.None));
+
+            var firstResp = fixture.RequestSnapshot();
+            fixture.Task.HandleFlashResponse(firstResp, null);
+            var firstProfiles = Assert.IsType<JObject>(fixture.Posted.Last()["slotProfiles"]);
+            Assert.Equal("原角色 Lv.5", firstProfiles[slot].Value<string>("mainProgress"));
+
+            // Update slot to a new Rev / Digest and verify cache misses immediately.
+            var head = fixture.Archive.PreviewJsonSlot(slot).Current;
+            var updated = TestSaveData.BuildSnapshot("进阶角色", 42).ToString(Formatting.None);
+            fixture.UpdateSlot(slot, head.SaveId, head.Rev, updated);
+
+            var secondReq = Request("snapshot", "call.2", "bookshelf.test.2");
+            fixture.Task.HandleWebRequest("snapshot", secondReq);
+            var secondResp = SlotProfileFixture.SnapshotResponse(fixture.Sent.Last());
+            fixture.Task.HandleFlashResponse(secondResp, null);
+            var secondProfiles = Assert.IsType<JObject>(fixture.Posted.Last()["slotProfiles"]);
+            Assert.Equal("进阶角色 Lv.42", secondProfiles[slot].Value<string>("mainProgress"));
+        }
+
+        private sealed class CountingSolParser : ISolParser
+        {
+            public int ParseCount;
+            public SolParseResult Parse(string path)
+            {
+                System.Threading.Interlocked.Increment(ref ParseCount);
+                return new SolParseResult { ReturnCode = SolParseResult.RC_OK, Data = JObject.Parse(File.ReadAllText(path)) };
+            }
+        }
+
+        [Fact]
+        public void LegacyQuiescentProjectionCacheHitsAndInvalidatesOnChangeOrDelete()
+        {
+            string root = Directory.CreateTempSubdirectory("cf7-bookshelf-legacy-cache-").FullName;
+            try
+            {
+                const string swf = @"C:\test-fixture\resources\fixture.swf";
+                const string slot = "crazyflasher7_saves_cache";
+                var fpRoot = Path.Combine(root, "fp");
+                var esRoot = Path.Combine(root, "tmp", "swf2es-dev", "profile", "SharedObjects");
+                var fp = new SolFileLocator(fpRoot);
+                var es = new SolFileLocator(esRoot);
+                var parser = new CountingSolParser();
+                var store = new JsonSaveStore(SaveResolutionContext.SavesPath(root));
+                var archive = new ArchiveTask(store);
+                var context = new SaveResolutionContext(fp, archive, swf, root);
+                archive.LegacyImporter = new LegacySaveImporter(context, fp, parser, es, Path.Combine(root, "fp-journal"));
+
+                try
+                {
+                    string solPath = Path.Combine(fpRoot, "hash", "localhost", swf[3..], slot + ".sol");
+                    Directory.CreateDirectory(Path.GetDirectoryName(solPath));
+                    void WriteSol(string name, int level, DateTime mtimeUtc)
+                    {
+                        var snap = TestSaveData.BuildSnapshot(name, level);
+                        File.WriteAllText(solPath, new JObject { ["test"] = snap }.ToString(Formatting.None));
+                        File.SetLastWriteTimeUtc(solPath, mtimeUtc);
+                    }
+
+                    // 1. Quiescent SOL file (>2s old): catalog parses once, batched profile read hits cache (0 extra parses).
+                    WriteSol("旧兵", 12, DateTime.UtcNow.AddMinutes(-5));
+                    var catalog1 = archive.JsonCatalog();
+                    Assert.Equal(slot, Assert.Single(catalog1).Value<string>("slot"));
+                    Assert.Equal(1, parser.ParseCount);
+
+                    var profiles1 = archive.ReadSlotProfiles(new[] { (slot, "旧兵") }, null);
+                    Assert.Equal("旧兵 Lv.12", profiles1[slot].Value<string>("mainProgress"));
+                    Assert.Equal(1, parser.ParseCount);
+
+                    // 2. Modified SOL (different length/mtime) invalidates cache immediately even if freshly written.
+                    WriteSol("新长官", 33, DateTime.UtcNow);
+                    var profiles2 = archive.ReadSlotProfiles(new[] { (slot, "新长官") }, null);
+                    Assert.Equal("新长官 Lv.33", profiles2[slot].Value<string>("mainProgress"));
+                    Assert.Equal(2, parser.ParseCount);
+
+                    // 3. Quiescent modified SOL caches the new projection on next read.
+                    File.SetLastWriteTimeUtc(solPath, DateTime.UtcNow.AddMinutes(-3));
+                    var profiles3 = archive.ReadSlotProfiles(new[] { (slot, "新长官") }, null);
+                    Assert.Equal("新长官 Lv.33", profiles3[slot].Value<string>("mainProgress"));
+                    Assert.Equal(3, parser.ParseCount);
+                    var profiles4 = archive.ReadSlotProfiles(new[] { (slot, "新长官") }, null);
+                    Assert.Equal("新长官 Lv.33", profiles4[slot].Value<string>("mainProgress"));
+                    Assert.Equal(3, parser.ParseCount);
+
+                    // 4. Deleted SOL disappears immediately from catalog without stale cache hits.
+                    File.Delete(solPath);
+                    Assert.Empty(archive.JsonCatalog());
+                }
+                finally
+                {
+                    Assert.True(archive.CloseJsonStore(10000));
+                }
+            }
+            finally
+            {
+                Directory.Delete(root, recursive: true);
+            }
+        }
+
+        [Fact]
         public void SlotProfilesExcludesTombstonedBookrunAndUnauthorizedSlots()
         {
             using var fixture = new SlotProfileFixture();
@@ -359,6 +463,13 @@ namespace Launcher.Tests.Tasks
                     Assert.Equal("confirmed", _store.Create(request, () => true).Status);
                 }
                 return path;
+            }
+
+            internal void UpdateSlot(string slot, string saveId, long expectedRev, string json)
+            {
+                var request = new JsonSaveRequest(slot, saveId, expectedRev, Guid.NewGuid().ToString("N"),
+                    "save", "profile", 1, "", json);
+                Assert.Equal("confirmed", _store.Commit(request, () => true).Status);
             }
 
             internal JObject RequestSnapshot()

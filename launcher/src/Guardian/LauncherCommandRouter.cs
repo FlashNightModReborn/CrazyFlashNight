@@ -179,9 +179,26 @@ namespace CF7Launcher.Guardian
         private readonly bool _preparationNavigationV1;
         private PanelHostController _panelHost;
         private BookComicTask _bookComicTask;
+        private Cf6HighwayTask _cf6HighwayTask;
         private ModifierOverlay _modifierOverlay;
         public void SetBookComicTask(BookComicTask task) { _bookComicTask = task; }
+        public void SetCf6HighwayTask(Cf6HighwayTask task) { _cf6HighwayTask = task; }
         internal void SetModifierOverlay(ModifierOverlay overlay) { _modifierOverlay = overlay; }
+        public string TryOpenCf6Highway(JObject request) {
+            var data = Cf6HighwayTask.BuildOpenData(request.Value<string>("source"), request["initData"]?.ToString(Formatting.None));
+            if (data == null || _cf6HighwayTask == null || _panelHost == null) {
+                return new JObject { ["success"] = false, ["accepted"] = false, ["bound"] = false, ["panel"] = "cf6-highway", ["sessionId"] = data?["sessionId"], ["error"] = "highway_open_rejected" }.ToString(Formatting.None);
+            }
+            if (!string.IsNullOrEmpty(_panelHost.ActivePanelName) || HasPendingPresentationHandoff) {
+                return new JObject { ["success"] = false, ["accepted"] = false, ["bound"] = false, ["panel"] = "cf6-highway", ["sessionId"] = data["sessionId"], ["error"] = "panel_busy" }.ToString(Formatting.None);
+            }
+            if (!_cf6HighwayTask.Reserve(data)) {
+                return new JObject { ["success"] = false, ["accepted"] = false, ["bound"] = false, ["panel"] = "cf6-highway", ["sessionId"] = data["sessionId"], ["error"] = "highway_open_rejected" }.ToString(Formatting.None);
+            }
+            bool accepted = OpenPanel("cf6-highway", data.ToString(Formatting.None));
+            if (!accepted) _cf6HighwayTask.RejectOpen(data);
+            return new JObject { ["success"] = accepted, ["accepted"] = accepted, ["bound"] = false, ["panel"] = "cf6-highway", ["sessionId"] = data["sessionId"], ["error"] = accepted ? "" : "highway_open_rejected" }.ToString(Formatting.None);
+        }
         public string TryOpenBookComic(JObject request) {
             var data = BookComicTask.BuildOpenData(request.Value<string>("source"), request["initData"]?.ToString(Formatting.None));
             bool accepted = data != null && _bookComicTask != null && _panelHost != null

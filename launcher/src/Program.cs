@@ -2797,6 +2797,13 @@ class Program
             sceneTransition.BeginIntroComicClose(instance);
         };
         webOverlay.DocumentAdvanced+=bookComicTask.OnDocumentInvalidated;
+        Cf6HighwayTask cf6HighwayTask = new Cf6HighwayTask(socketServer);
+        commandRouter.SetCf6HighwayTask(cf6HighwayTask);
+        panelHost?.SetCf6HighwayTask(cf6HighwayTask);
+        webOverlay.SetCf6HighwayTask(cf6HighwayTask);
+        webOverlay.DocumentAdvanced += cf6HighwayTask.OnDocumentInvalidated;
+        form.AppActivationChanged += cf6HighwayTask.OnWindowFocusChanged;
+        form.FormClosed += delegate { form.AppActivationChanged -= cf6HighwayTask.OnWindowFocusChanged; };
         SleepTask sleepTask = new SleepTask(socketServer);
         ModifierTask modifierTask = new ModifierTask(socketServer);
         ModifierOverlay modifierOverlay = new ModifierOverlay(form, webDir,
@@ -2975,6 +2982,7 @@ class Program
                 if (panelName == "egg-stage-select") eggStageSelectTask.ClearPending();
                 if (panelName == "sleep") sleepTask.ClearPending();
                 if (panelName == "book-comic") bookComicTask.OnHostClosed(panelInstanceId);
+                if (panelName == "cf6-highway") cf6HighwayTask.OnHostClosed(panelInstanceId);
                 if (panelName == "bookshelf") bookshelfTask.ClearPending();
                 if (panelName == "gym") gymTrainingTask.HandlePanelClosed(panelInstanceId);
                 if (panelName == "settings") settingsTask.HandleAuthoritativePanelClosed(panelInstanceId);
@@ -3598,7 +3606,7 @@ class Program
                     form.BeginInvoke(new Action(() => commandRouter.AcceptSafeExitResponse(message, generation)));
                 respond?.Invoke(null);
             });
-            TaskRegistry.RegisterAll(router, gomokuTask, toastTask, frameTask, stageOutcomeTask, warlordStageTask, warlordBattleTask, dataQueryTask, audioTask, dollBakeTask, shopTask, inventoryTask, lootTask, lootFeedTask, lootPanelCoordinator, npcShopTask, craftingTask, materialShopAccessTask, hairdresserTask, plasticSurgeryTask, garagePurchaseTask, subwaySelectTask, eggStageSelectTask, sleepTask, modifierTask, bookshelfTask, gymTrainingTask, settingsTask, equipmentTuningTask, characterBuildTask, itemUseTask, skillTask, mapTask, stageSelectTask, arenaTask, arenaCalibrationTask, agentControlTask, petTask, mercTask, taskTask, intelligenceTask, blackMarketTask, archiveTask, benchTask, fontPackTask, webOverlay, commandRouter, mapDomainTask, nativeInteractionTask, nativeDialogueTask, worldLightingTask, lutLabTask, nativeGuidanceTask, sceneTransition.Task, bookComicTask, tabletTask, meridiansTask, npcItemExchangeTask, stageAdmissionTask);
+            TaskRegistry.RegisterAll(router, gomokuTask, toastTask, frameTask, stageOutcomeTask, warlordStageTask, warlordBattleTask, dataQueryTask, audioTask, dollBakeTask, shopTask, inventoryTask, lootTask, lootFeedTask, lootPanelCoordinator, npcShopTask, craftingTask, materialShopAccessTask, hairdresserTask, plasticSurgeryTask, garagePurchaseTask, subwaySelectTask, eggStageSelectTask, sleepTask, modifierTask, bookshelfTask, gymTrainingTask, settingsTask, equipmentTuningTask, characterBuildTask, itemUseTask, skillTask, mapTask, stageSelectTask, arenaTask, arenaCalibrationTask, agentControlTask, petTask, mercTask, taskTask, intelligenceTask, blackMarketTask, archiveTask, benchTask, fontPackTask, webOverlay, commandRouter, mapDomainTask, nativeInteractionTask, nativeDialogueTask, worldLightingTask, lutLabTask, nativeGuidanceTask, sceneTransition.Task, bookComicTask, tabletTask, meridiansTask, npcItemExchangeTask, stageAdmissionTask, cf6HighwayTask);
         }
         StartupDiagnostics.Mark("task.registry_register_all_ok");
 
@@ -3803,7 +3811,7 @@ class Program
             materialShopAccessTask.Dispose();
             npcShopTask.Dispose();
             craftingTask.Dispose();
-            hairdresserTask.Dispose(); plasticSurgeryTask.Dispose(); garagePurchaseTask.Dispose(); subwaySelectTask.Dispose(); eggStageSelectTask.Dispose(); sleepTask.Dispose(); modifierOverlay.Dispose(); modifierTask.Dispose(); bookComicTask.Dispose();
+            hairdresserTask.Dispose(); plasticSurgeryTask.Dispose(); garagePurchaseTask.Dispose(); subwaySelectTask.Dispose(); eggStageSelectTask.Dispose(); sleepTask.Dispose(); modifierOverlay.Dispose(); modifierTask.Dispose(); bookComicTask.Dispose(); cf6HighwayTask.Dispose();
             bookshelfTask.Dispose(); gymTrainingTask.Dispose();
             // Settings must still be able to confirm the final projector checkpoint.
             stageOutcomeTask.Dispose();

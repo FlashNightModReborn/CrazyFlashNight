@@ -22,6 +22,71 @@ namespace CF7Launcher.Save
         internal static JObject ReadArchiveFields(string jsonPath, string slot, bool hasJson, JObject preview)
             => ReadFields(jsonPath, slot, null, hasJson, preview);
 
+        internal static JObject ExtractDataFields(JObject data, out bool corrupt)
+        {
+            var fields = new JObject();
+            corrupt = SaveCorruptionScanner.Scan(data).Total > 0;
+            fields["characterName"] = DeriveCharacterName(data);
+            fields["mainProgress"] = DeriveMainProgress(data);
+            AddAppearanceFields(fields, data);
+            return fields;
+        }
+
+        internal static JObject BuildArchiveFields(string jsonPath, bool hasJson, JObject extracted, bool corrupt)
+        {
+            long size = 0;
+            string lastModified = null;
+            if (hasJson)
+            {
+                try
+                {
+                    var file = new FileInfo(jsonPath);
+                    size = file.Length;
+                    lastModified = file.LastWriteTimeUtc.ToString("o");
+                }
+                catch (Exception) { corrupt = true; }
+            }
+            var fields = extracted != null ? (JObject)extracted.DeepClone() : new JObject();
+            fields["corrupt"] = corrupt;
+            fields["size"] = size;
+            fields["lastModified"] = lastModified;
+            if (fields.Property("mainProgress") == null) fields["mainProgress"] = null;
+            if (fields.Property("characterName") == null) fields["characterName"] = null;
+            return fields;
+        }
+
+        internal static JObject BuildProfile(string jsonPath, string slot, string resolvedDisplayName, bool hasJson, JObject extracted, bool corrupt)
+        {
+            long size = 0;
+            string lastModified = null;
+            if (hasJson)
+            {
+                var file = new FileInfo(jsonPath);
+                size = file.Length;
+                lastModified = file.LastWriteTimeUtc.ToString("o");
+            }
+            JObject source = !corrupt && extracted != null ? (JObject)extracted.DeepClone() : null;
+            var appearance = source?["appearance"] as JObject;
+            if (appearance != null)
+                appearance["equipment"] ??= new JObject();
+
+            return new JObject
+            {
+                ["slot"] = slot,
+                ["characterName"] = source?["characterName"],
+                ["displayName"] = resolvedDisplayName,
+                ["mainProgress"] = source?["mainProgress"],
+                ["storyProgress"] = int.TryParse(source?["storyProgress"]?.ToString(), out int story) ? story : (int?)null,
+                ["difficulty"] = source?["difficulty"],
+                ["gender"] = source?["gender"],
+                ["corrupt"] = corrupt,
+                ["hasJson"] = hasJson,
+                ["size"] = size,
+                ["lastModified"] = lastModified,
+                ["appearance"] = appearance
+            };
+        }
+
         internal static JObject ReadProfile(ArchiveTask archive, string slot, string resolvedDisplayName)
         {
             string jsonPath = Path.Combine(archive.SavesDir, slot + ".json");

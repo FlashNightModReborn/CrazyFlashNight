@@ -312,21 +312,15 @@ namespace CF7Launcher.Tasks
         }
         private JObject BuildSlotProfiles(JArray slots, ArchiveTask archive)
         {
-            var profiles = new JObject();
+            var targets = new List<(string Slot, string DisplayName)>();
             foreach (var row in slots.OfType<JObject>())
             {
                 string slot = Text(row["slot"]);
                 if (!IsPermanentSlot(slot) || _automationSlotAdmission != null && !_automationSlotAdmission(slot)) continue;
                 string displayName = Text(row["name"]);
-                var profile = SlotProfileReader.ReadProfile(archive, slot, string.IsNullOrEmpty(displayName) ? slot : displayName);
-                if (profile == null) continue;
-                string lastPlayedIso = null;
-                try { lastPlayedIso = _lastPlayedLookup?.Invoke(slot); }
-                catch (Exception) { /* Preference metadata is optional. */ }
-                profile["lastPlayed"] = lastPlayedIso;
-                profiles[slot] = profile;
+                targets.Add((slot, string.IsNullOrEmpty(displayName) ? slot : displayName));
             }
-            return profiles;
+            return archive.ReadSlotProfiles(targets, _lastPlayedLookup);
         }
         public void HandleWebRequest(string cmd, JObject parsed)
         {

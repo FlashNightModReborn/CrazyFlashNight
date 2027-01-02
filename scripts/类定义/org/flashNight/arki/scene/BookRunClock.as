@@ -53,6 +53,18 @@ class org.flashNight.arki.scene.BookRunClock {
             && current.playTimeMs === _session.elapsed && isFinite(current.playTimeMs)
             && current.playTimeMs > before.playTimeMs;
     }
+    /** 供外部 Web 玩法（如 CF6 A07 公路突围）在结束时回补 Host 单调活跃计时，只累加一次由调用方守卫。 */
+    public static function addExternalActiveMs(run:Object, deltaMs:Number):Boolean {
+        if (run == null || run.outcome !== "active" || run.clockVersion !== 1) return false;
+        if (typeof deltaMs != "number" || (deltaMs - deltaMs) != 0 || deltaMs < 0 || deltaMs > 3600000) return false;
+        if (!matches(run) && !resume(run)) return false;
+        var delta:Number = Math.floor(deltaMs);
+        if (delta > 0) {
+            _session.elapsed += delta;
+            run.playTimeMs = _session.elapsed;
+        }
+        return true;
+    }
     /** 单独的积分函数让暂停边界可用确定性毫秒序列测试，无需真实等待。 */
     public static function accumulate(state:Object, now:Number, nextPaused:Boolean):Number {
         var delta:Number = now - state.last;

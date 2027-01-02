@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>CF6 A07 公路突围 · Dev &amp; Production-Simulated Harness</title>
+<link rel="stylesheet" href="../cf6-highway.css">
+<style>
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #050506;
+    color: #edece8;
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  .harness-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+  }
+  .harness-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px;
+    background: #141519;
+    border-bottom: 1px solid #2b2d35;
+    font-size: 12px;
+    z-index: 20;
+  }
+  .harness-bar select, .harness-bar button, .harness-bar label {
+    font: inherit;
+    color: #e6e4de;
+  }
+  .harness-bar select, .harness-bar button {
+    background: #23252d;
+    border: 1px solid #3c3f4c;
+    border-radius: 3px;
+    padding: 3px 8px;
+    cursor: pointer;
+  }
+  .harness-bar button:hover { border-color: #ef9c24; }
+  .harness-pill {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #1d2630;
+    color: #9dd4ff;
+    font-variant-numeric: tabular-nums;
+  }
+  .harness-log {
+    margin-left: auto;
+    max-width: 38vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #f3c46b;
+  }
+  .harness-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    background: #000;
+  }
+  .harness-stage .cf6-highway-panel {
+    position: absolute;
+    inset: 0;
+  }
+</style>
+</head>
+<body>
+<div class="harness-shell">
+  <div class="harness-bar">
+    <strong>CF6 A07 Harness</strong>
+    <label>模式:
+      <select id="modeSel">
+        <option value="cf6_a07" selected>生产模拟 (cf6_a07)</option>
+        <option value="practice">练习/调参模式</option>
+      </select>
+    </label>
+    <label>路线:
+      <select id="routeSel">
+        <option value="historical" selected>史实线 (historical)</option>
+        <option value="type61">61 计划 (type61)</option>
+      </select>
+    </label>
+    <label>键位:
+      <select id="keySel">
+        <option value="default" selected>默认 WASD + J/K</option>
+        <option value="ijkl">自定义 IJKL + Z/X</option>
+        <option value="arrows">方向键 + Z/X</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="sfxChk" checked> Host SFX</label>
+    <button type="button" id="mountBtn">重新挂载</button>
+    <button type="button" id="disposeBtn">卸载 (dispose)</button>
+    <span class="harness-pill" id="clockBadge">Host 计时: 0 ms</span>
+    <span class="harness-log" id="lastEvent">等待挂载…</span>
+  </div>
+  <div class="harness-stage" id="mountPoint"></div>
+</div>
+
+<script src="../../../panel-scale.js"></script>
+<script src="../cf6-highway-keys.js"></script>
+<script src="../cf6-highway-audio.js"></script>
+<script src="../cf6-highway-sim.js"></script>
+<script src="../cf6-highway-render.js"></script>
+<script src="../cf6-highway-panel.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var KEY_PRESETS = {
+    default: { up: 87, down: 83, left: 65, right: 68, fire: 74, boost: 75 },
+    ijkl:    { up: 73, down: 75, left: 74, right: 76, fire: 90, boost: 88 },
+    arrows:  { up: 38, down: 40, left: 37, right: 39, fire: 90, boost: 88 }
+  };
+
+  var mountPoint = document.getElementById('mountPoint');
+  var modeSel = document.getElementById('modeSel');
+  var routeSel = document.getElementById('routeSel');
+  var keySel = document.getElementById('keySel');
+  var sfxChk = document.getElementById('sfxChk');
+  var clockBadge = document.getElementById('clockBadge');
+  var lastEventEl = document.getElementById('lastEvent');
+
+  var runtime = null;
+  var hostClock = { running: false, startedAt: 0, accMs: 0 };
+  var events = [];
+
+  function currentActiveMs() {
+    return Math.round(hostClock.accMs + (hostClock.running ? Math.max(0, performance.now() - hostClock.startedAt) : 0));
+  }
+
+  function setClockRunning(active) {
+    if (active && !hostClock.running) {
+      hostClock.running = true;
+      hostClock.startedAt = performance.now();
+    } else if (!active && hostClock.running) {
+      hostClock.accMs += Math.max(0, performance.now() - hostClock.startedAt);
+      hostClock.running = false;
+    }
+    clockBadge.textContent = 'Host 计时: ' + currentActiveMs() + ' ms';
+  }
+
+  setInterval(function () {
+    if (hostClock.running) clockBadge.textContent = 'Host 计时: ' + currentActiveMs() + ' ms';
+  }, 150);
+
+  function logEvent(name, detail) {
+    var rec = { at: Date.now(), name: name, detail: detail || {} };
+    events.push(rec);
+    lastEventEl.textContent = name + ' ' + JSON.stringify(rec.detail);
+  }
+
+  function unmount() {
+    setClockRunning(false);
+    if (runtime) {
+      runtime.dispose();
+      runtime = null;
+    }
+    mountPoint.innerHTML = '';
+    logEvent('disposed', {});
+  }
+
+  function mount(opts) {
+    unmount();
+    hostClock = { running: false, startedAt: 0, accMs: 0 };
+    clockBadge.textContent = 'Host 计时: 0 ms';
+    events = [];
+
+    var mode = (opts && opts.mode) || modeSel.value;
+    var route = (opts && opts.route) || routeSel.value;
+    var keys = (opts && opts.keys) || KEY_PRESETS[keySel.value] || KEY_PRESETS.default;
+
+    var panelEl = document.createElement('section');
+    panelEl.className = 'cf6-highway-panel';
+    mountPoint.appendChild(panelEl);
+
+    var initData = {
+      source: mode,
+      v: 1,
+      sessionId: mode === 'cf6_a07' ? 'cf6hw:9001' : '',
+      slot: 'harness_slot',
+      sceneId: 'scene:a07',
+      routeId: route,
+      seed: 2026,
+      keys: keys,
+      assetsBase: '../assets/',
+      dressupBase: '../../../../assets/dressup/'
+    };
+
+    runtime = Cf6HighwayPanel.createRuntime(panelEl, initData, {
+      onPrepared: function () {
+        logEvent('prepared', { route: route, mode: mode });
+      },
+      onActivity: function (active) {
+        setClockRunning(active);
+        logEvent('activity', { active: !!active, ms: currentActiveMs() });
+      },
+      onFinish: function (reason, meta) {
+        setClockRunning(false);
+        logEvent('finish', { reason: reason, activePlayMs: currentActiveMs(), meta: meta });
+        return true;
+      }
+    });
+    runtime.setHostSfxEnabled(sfxChk.checked);
+  }
+
+  document.getElementById('mountBtn').addEventListener('click', function () { mount(); });
+  document.getElementById('disposeBtn').addEventListener('click', unmount);
+  modeSel.addEventListener('change', function () { mount(); });
+  routeSel.addEventListener('change', function () { mount(); });
+  keySel.addEventListener('change', function () { mount(); });
+  sfxChk.addEventListener('change', function () {
+    if (runtime) runtime.setHostSfxEnabled(sfxChk.checked);
+  });
+
+  window.__cf6HighwayHarness = {
+    mount: mount,
+    unmount: unmount,
+    getRuntime: function () { return runtime; },
+    getEvents: function () { return events.slice(); },
+    getActiveMs: currentActiveMs
+  };
+
+  var params = new URLSearchParams(location.search);
+  if (params.get('mode') === 'practice') modeSel.value = 'practice';
+  if (params.get('route') === 'type61') routeSel.value = 'type61';
+  if (params.get('keys') && KEY_PRESETS[params.get('keys')]) keySel.value = params.get('keys');
+  mount();
+})();
+</script>
+</body>
+</html>

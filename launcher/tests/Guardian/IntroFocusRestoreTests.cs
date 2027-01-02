@@ -36,7 +36,9 @@ namespace CF7Launcher.Tests.Guardian
             internal readonly List<bool> Held=new();
             internal bool Admitted=true, Presented=true, Current=true, FocusAdmission=true;
             internal Action Tail;
-            internal int FocusCalls, TailCalls;
+            internal int FocusCalls, TailCalls, ComicHandoffCalls;
+            internal bool ComicHandoffSucceeds = true;
+            internal readonly List<(string Instance, IntPtr Foreground, bool CoverVisibleAtHandoff)> ComicHandoffs = new();
             internal readonly RootFocusApi FocusApi = new();
             private readonly WindowManager _windows;
             internal IntPtr Foreground { get => FocusApi.Foreground; set => FocusApi.Foreground = value; }
@@ -55,7 +57,12 @@ namespace CF7Launcher.Tests.Guardian
                 },presentationPolicy:policy);
                 Set(Controller,"_preparing",true);
                 Controller.ConfigureSettlement(_=>true,s=>Current && s==2);
-                Controller.ConfigureIntroPresentation(_=>true,_=>false,_=>FocusAdmission,()=>Foreground == Owner.Handle);
+                Controller.ConfigureIntroPresentation(_=>true,_=>false,_=>FocusAdmission,()=>Foreground == Owner.Handle,
+                    (instance,foreground)=> {
+                        ComicHandoffCalls++;
+                        ComicHandoffs.Add((instance,foreground,CoverVisible));
+                        return ComicHandoffSucceeds;
+                    });
                 Controller.SettlementSurface.ForegroundReaderForRecheck=()=>Foreground;
                 Owner.Show();Foreground=Owner.Handle;
             }
@@ -223,6 +230,67 @@ namespace CF7Launcher.Tests.Guardian
             r.Tick();
             Assert.True(h.SurfaceReady);Assert.Single(r.Sent);
             Assert.Equal(EffectiveInputOwnerKind.Game,host.EffectiveInputOwner.Kind);Assert.True(host.GameOwnsInput);
+        }
+        [Fact] public void EnteringIntroComicHandsOffCoverForegroundBeforeHidingCover() {
+            using var r = new Rig();
+            var intro = r.Show("opening");
+            Assert.True(r.CoverVisible);
+            r.Foreground = r.Cover.Handle;
+
+            bool activated = false;
+            r.Controller.QueueIntroActivation(Data(), "panel:comic1", () => activated = true);
+
+            Assert.True(activated);
+            Assert.True(intro.Presented);
+            Assert.False(r.CoverVisible);
+            var handoff = Assert.Single(r.ComicHandoffs);
+            Assert.Equal("panel:comic1", handoff.Instance);
+            Assert.Equal(r.Cover.Handle, handoff.Foreground);
+            Assert.True(handoff.CoverVisibleAtHandoff);
+            Assert.Equal(0, r.FocusCalls);
+        }
+        [Fact] public void EnteringIntroComicFallsBackToRootHandoffWhenComicActivationIsDisabled() {
+            using var r = new Rig { ComicHandoffSucceeds = false };
+            var intro = r.Show("opening");
+            Assert.True(r.CoverVisible);
+            r.Foreground = r.Cover.Handle;
+
+            r.Controller.QueueIntroActivation(Data(), "panel:comic2", () => { });
+
+            Assert.True(intro.Presented);
+            Assert.False(r.CoverVisible);
+            Assert.Equal(1, r.ComicHandoffCalls);
+            Assert.Equal(1, r.FocusCalls);
+            Assert.Equal(r.Owner.Handle, Assert.Single(r.FocusApi.ForegroundWrites));
+            Assert.Equal(r.Owner.Handle, r.Foreground);
+        }
+        [Fact] public void EnteringIntroComicNeverStealsForegroundFromExternalApp() {
+            using var r = new Rig();
+            using var external = new Form();
+            var intro = r.Show("opening");
+            Assert.True(r.CoverVisible);
+            r.Foreground = external.Handle;
+
+            r.Controller.QueueIntroActivation(Data(), "panel:comic3", () => { });
+
+            Assert.False(intro.Presented);
+            Assert.Equal(0, r.ComicHandoffCalls);
+            Assert.Equal(0, r.FocusCalls);
+            Assert.Empty(r.FocusApi.ForegroundWrites);
+        }
+        [Fact] public void EnteringIntroComicNonActivatingPolicyDoesNotTouchForeground() {
+            using var r = new Rig(SceneTransitionPresentationPolicy.ArenaWorker);
+            var intro = r.Show("opening");
+            Assert.True(r.CoverVisible);
+            r.Foreground = r.Cover.Handle;
+
+            r.Controller.QueueIntroActivation(Data(), "panel:comic4", () => { });
+
+            Assert.True(intro.Presented);
+            Assert.False(r.CoverVisible);
+            Assert.Equal(0, r.ComicHandoffCalls);
+            Assert.Equal(0, r.FocusCalls);
+            Assert.Empty(r.FocusApi.ForegroundWrites);
         }
         [Fact] public void SuccessorPanelKeepsFocusAndBlocksTheOldSurfaceReceipt() {
             using var task=new CF7Launcher.Tasks.BookComicTask(()=>true,_=>true);task.IntroAdmission=_=>true;
