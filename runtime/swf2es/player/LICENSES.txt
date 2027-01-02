@@ -1,10 +1,10 @@
-CF7 development projector / swf2es 0.1.75
+CF7 development projector / swf2es 0.1.78
 
-https://github.com/swf2es/swf2es/tree/v0.1.75/packages
+https://github.com/swf2es/swf2es/tree/v0.1.78/packages
 
 For the MPL components see the sources in the named packages at this tag and the avmplus links below.
 
-@swf2es/codegen 0.1.75 Apache-2.0 AND (Apache-2.0 OR MIT) AND MIT AND BSD-3-Clause
+@swf2es/codegen 0.1.78 Apache-2.0 AND (Apache-2.0 OR MIT) AND MIT AND BSD-3-Clause
 
                                  Apache License
                            Version 2.0, January 2004
@@ -385,9 +385,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
-@swf2es/context3d 0.1.75 Apache-2.0
+@swf2es/context3d 0.1.78 Apache-2.0
 
-@swf2es/format 0.1.75 Apache-2.0 AND (Apache-2.0 OR MIT)
+@swf2es/format 0.1.78 Apache-2.0 AND (Apache-2.0 OR MIT)
 
 Code from elsewhere in @swf2es/format, and its terms. The package's own
 code is under the Apache License 2.0 (LICENSE).
@@ -426,7 +426,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-@swf2es/native 0.1.75 Apache-2.0 AND Zlib AND LicenseRef-LZMA-SDK-Public-Domain AND CC0-1.0 AND SGI-B-2.0 AND BSD-2-Clause AND MIT AND W3C-20150513
+@swf2es/native 0.1.78 Apache-2.0 AND Zlib AND LicenseRef-LZMA-SDK-Public-Domain AND CC0-1.0 AND SGI-B-2.0 AND BSD-2-Clause AND MIT AND W3C-20150513
 
 Third-party code compiled into @swf2es/native's WebAssembly binaries, each
 notice verbatim. The package's own code is under the Apache License 2.0.
@@ -1808,7 +1808,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
-@swf2es/player 0.1.75 Apache-2.0 AND (Apache-2.0 OR MIT) AND W3C-20150513
+@swf2es/player 0.1.78 Apache-2.0 AND (Apache-2.0 OR MIT) AND W3C-20150513
 
 Code from elsewhere in @swf2es/player, and its terms. The package's own
 code is under the Apache License 2.0 (LICENSE).
@@ -1863,9 +1863,9 @@ W3C Software and Document License:
 https://www.w3.org/Consortium/Legal/2015/copyright-software-and-document
 
 
-@swf2es/render 0.1.75 Apache-2.0
+@swf2es/render 0.1.78 Apache-2.0
 
-@swf2es/runtime 0.1.75 Apache-2.0 AND MPL-2.0 AND (Apache-2.0 OR MIT)
+@swf2es/runtime 0.1.78 Apache-2.0 AND MPL-2.0 AND (Apache-2.0 OR MIT)
 
 Code from elsewhere in @swf2es/runtime, and its terms. The package's own
 code is under the Apache License 2.0 (LICENSE).
