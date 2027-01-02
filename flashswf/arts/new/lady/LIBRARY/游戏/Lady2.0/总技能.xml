@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="游戏/Lady2.0/总技能" itemID="69d8c150-00000509" lastModified="1798778167" lastUniqueIdentifier="183">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="游戏/Lady2.0/总技能" itemID="69d8c150-00000509" lastModified="1798906930" lastUniqueIdentifier="183">
   <timeline>
-    <DOMTimeline name="总技能" currentFrame="565" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-79&lt;/guideline&gt;&lt;guideline direction="h"&gt;0&lt;/guideline&gt;&lt;guideline direction="v"&gt;62&lt;/guideline&gt;&lt;guideline direction="h"&gt;-455&lt;/guideline&gt;&lt;/guidelines&gt;'>
+    <DOMTimeline name="总技能" currentFrame="268" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-79&lt;/guideline&gt;&lt;guideline direction="h"&gt;0&lt;/guideline&gt;&lt;guideline direction="v"&gt;62&lt;/guideline&gt;&lt;guideline direction="h"&gt;-455&lt;/guideline&gt;&lt;/guidelines&gt;'>
       <layers>
         <DOMLayer name="招式名字" color="#9933CC" locked="true" autoNamed="false">
           <frames>
@@ -81,7 +81,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="代码层" color="#9933CC" locked="true" current="true" isSelected="true" autoNamed="false">
+        <DOMLayer name="代码层" color="#9933CC" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="80" keyMode="9728">
               <Actionscript>
@@ -900,7 +900,7 @@ gotoAndPlay(_parent.近战招式);]]></script>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="位移层" color="#66FFFF" outline="true" useOutlineView="true" autoNamed="false">
+        <DOMLayer name="位移层" color="#66FFFF" locked="true" outline="true" useOutlineView="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="331" keyMode="9728">
               <elements/>
@@ -940,7 +940,7 @@ gotoAndPlay(_parent.近战招式);]]></script>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="伤害框" color="#00FF00" outline="true" useOutlineView="true" autoNamed="false">
+        <DOMLayer name="伤害框" color="#00FF00" locked="true" outline="true" useOutlineView="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="10" keyMode="9728">
               <elements/>
@@ -5798,7 +5798,7 @@ onClipEvent(load){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="调整区" color="#9933CC" locked="true" autoNamed="false">
+        <DOMLayer name="调整区" color="#9933CC" locked="true" current="true" isSelected="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="212" keyMode="9728">
               <elements/>
@@ -5822,7 +5822,478 @@ onClipEvent(load){
             <DOMFrame index="219" duration="2" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="221" duration="499" keyMode="9728">
+            <DOMFrame index="221" duration="47" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="268" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="153.2" ty="-633.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="269" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="1" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="153.2" ty="-633.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="270" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="2" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="153.2" ty="-633.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="271" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="3" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="153.2" ty="-633.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="272" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="4" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="153.2" ty="-633.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="273" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="5" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="153.2" ty="-633.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="274" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="6" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="153.2" ty="-633.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="275" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="7" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="153.2" ty="-633.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="276" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="5" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="277" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="6" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="278" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="7" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="279" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="8" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="280" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="9" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="281" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="10" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="282" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="11" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="283" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="12" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="284" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="6" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="285" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="7" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="286" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="8" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="287" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="9" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="288" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="10" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="289" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="11" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="290" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="12" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="291" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="13" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="292" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="6" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="293" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="7" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="294" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="8" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="295" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="9" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="296" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="10" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="297" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="11" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="298" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="12" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="299" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="13" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="300" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="14" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
+                  <matrix>
+                    <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.65"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="301" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="15" centerPoint3DX="679.2" centerPoint3DY="-349.1" loop="play once">
+                  <matrix>
+                    <Matrix a="2.63945007324219" b="0.0081024169921875" c="-0.00665283203125" d="2.193359375" tx="114.15" ty="-623.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.55"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="302" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="16" centerPoint3DX="679.2" centerPoint3DY="-349.1" loop="play once">
+                  <matrix>
+                    <Matrix a="2.63945007324219" b="0.0081024169921875" c="-0.00665283203125" d="2.193359375" tx="114.15" ty="-623.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.55"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="303" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="17" centerPoint3DX="679.2" centerPoint3DY="-349.1" loop="play once">
+                  <matrix>
+                    <Matrix a="2.63945007324219" b="0.0081024169921875" c="-0.00665283203125" d="2.193359375" tx="114.15" ty="-623.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.55"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="304" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="18" centerPoint3DX="679.2" centerPoint3DY="-349.1" loop="play once">
+                  <matrix>
+                    <Matrix a="2.63945007324219" b="0.0081024169921875" c="-0.00665283203125" d="2.193359375" tx="114.15" ty="-623.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.55"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="305" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="19" centerPoint3DX="679.2" centerPoint3DY="-349.1" loop="play once">
+                  <matrix>
+                    <Matrix a="2.63945007324219" b="0.0081024169921875" c="-0.00665283203125" d="2.193359375" tx="114.15" ty="-623.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.55"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="306" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="20" centerPoint3DX="679.2" centerPoint3DY="-349.1" loop="play once">
+                  <matrix>
+                    <Matrix a="2.63945007324219" b="0.0081024169921875" c="-0.00665283203125" d="2.193359375" tx="114.15" ty="-623.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="38.7" y="158.55"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="307" duration="413" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="720" duration="6" keyMode="9728">
@@ -62671,14 +63142,6 @@ onClipEvent(load){
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="153.2" ty="-633.95"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" loop="loop">
                   <matrix>
                     <Matrix a="1.06988525390625" b="-0.0045013427734375" c="0.0045013427734375" d="1.06988525390625" tx="-157.3" ty="-330.5"/>
@@ -62888,14 +63351,6 @@ onClipEvent(load){
                   <persistentData>
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
-                </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="1" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="153.2" ty="-633.95"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
                 </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" firstFrame="1" centerPoint3DX="45.2" centerPoint3DY="-271.95" loop="loop">
                   <matrix>
@@ -63107,14 +63562,6 @@ onClipEvent(load){
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="2" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="153.2" ty="-633.95"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" centerPoint3DX="44.65" centerPoint3DY="-271.8" loop="loop">
                   <matrix>
                     <Matrix a="1.06986999511719" b="-0.0045166015625" c="0.0045166015625" d="1.06986999511719" tx="-158.4" ty="-330.25"/>
@@ -63324,14 +63771,6 @@ onClipEvent(load){
                   <persistentData>
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
-                </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="3" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="153.2" ty="-633.95"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
                 </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" firstFrame="1" centerPoint3DX="44.15" centerPoint3DY="-271.7" loop="loop">
                   <matrix>
@@ -63543,14 +63982,6 @@ onClipEvent(load){
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="4" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="153.2" ty="-633.95"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" centerPoint3DX="43.65" centerPoint3DY="-271.6" loop="loop">
                   <matrix>
                     <Matrix a="1.06986999511719" b="-0.0045166015625" c="0.0045166015625" d="1.06986999511719" tx="-159.4" ty="-330.05"/>
@@ -63760,14 +64191,6 @@ onClipEvent(load){
                   <persistentData>
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
-                </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="5" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="153.2" ty="-633.95"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
                 </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" firstFrame="1" centerPoint3DX="43.15" centerPoint3DY="-271.45" loop="loop">
                   <matrix>
@@ -63979,14 +64402,6 @@ onClipEvent(load){
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="6" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="153.2" ty="-633.95"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" centerPoint3DX="42.6" centerPoint3DY="-271.35" loop="loop">
                   <matrix>
                     <Matrix a="1.06986999511719" b="-0.0045166015625" c="0.0045166015625" d="1.06986999511719" tx="-160.45" ty="-329.8"/>
@@ -64196,14 +64611,6 @@ onClipEvent(load){
                   <persistentData>
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
-                </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="7" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="153.2" ty="-633.95"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
                 </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" firstFrame="1" centerPoint3DX="42.1" centerPoint3DY="-271.25" loop="loop">
                   <matrix>
@@ -64415,14 +64822,6 @@ onClipEvent(load){
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="5" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" centerPoint3DX="41.6" centerPoint3DY="-271.1" loop="loop">
                   <matrix>
                     <Matrix a="1.06986999511719" b="-0.0045166015625" c="0.0045166015625" d="1.06986999511719" tx="-161.45" ty="-329.55"/>
@@ -64632,14 +65031,6 @@ onClipEvent(load){
                   <persistentData>
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
-                </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="6" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
                 </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" firstFrame="1" centerPoint3DX="41.1" centerPoint3DY="-271" loop="loop">
                   <matrix>
@@ -64851,14 +65242,6 @@ onClipEvent(load){
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="7" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" centerPoint3DX="40.55" centerPoint3DY="-270.85" loop="loop">
                   <matrix>
                     <Matrix a="1.06986999511719" b="-0.0045166015625" c="0.0045166015625" d="1.06986999511719" tx="-162.5" ty="-329.3"/>
@@ -65068,14 +65451,6 @@ onClipEvent(load){
                   <persistentData>
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
-                </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="8" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
                 </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" firstFrame="1" centerPoint3DX="40.05" centerPoint3DY="-270.75" loop="loop">
                   <matrix>
@@ -65287,14 +65662,6 @@ onClipEvent(load){
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="9" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" centerPoint3DX="39.55" centerPoint3DY="-270.65" loop="loop">
                   <matrix>
                     <Matrix a="1.06986999511719" b="-0.0045166015625" c="0.0045166015625" d="1.06986999511719" tx="-163.5" ty="-329.1"/>
@@ -65504,14 +65871,6 @@ onClipEvent(load){
                   <persistentData>
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
-                </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="10" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
                 </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" firstFrame="1" centerPoint3DX="39" centerPoint3DY="-270.5" loop="loop">
                   <matrix>
@@ -65723,14 +66082,6 @@ onClipEvent(load){
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="11" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" centerPoint3DX="38.5" centerPoint3DY="-270.4" loop="loop">
                   <matrix>
                     <Matrix a="1.06986999511719" b="-0.0045166015625" c="0.0045166015625" d="1.06986999511719" tx="-164.55" ty="-328.85"/>
@@ -65940,14 +66291,6 @@ onClipEvent(load){
                   <persistentData>
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
-                </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="12" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
                 </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" firstFrame="1" centerPoint3DX="38" centerPoint3DY="-270.3" loop="loop">
                   <matrix>
@@ -66159,14 +66502,6 @@ onClipEvent(load){
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="6" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" centerPoint3DX="37.5" centerPoint3DY="-270.15" loop="loop">
                   <matrix>
                     <Matrix a="1.06986999511719" b="-0.0045166015625" c="0.0045166015625" d="1.06986999511719" tx="-165.55" ty="-328.6"/>
@@ -66376,14 +66711,6 @@ onClipEvent(load){
                   <persistentData>
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
-                </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="7" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
                 </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" firstFrame="1" centerPoint3DX="36.95" centerPoint3DY="-270.05" loop="loop">
                   <matrix>
@@ -66595,14 +66922,6 @@ onClipEvent(load){
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="8" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" centerPoint3DX="36.45" centerPoint3DY="-269.95" loop="loop">
                   <matrix>
                     <Matrix a="1.06986999511719" b="-0.0045166015625" c="0.0045166015625" d="1.06986999511719" tx="-166.6" ty="-328.4"/>
@@ -66812,14 +67131,6 @@ onClipEvent(load){
                   <persistentData>
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
-                </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="9" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
                 </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" firstFrame="1" centerPoint3DX="35.95" centerPoint3DY="-269.8" loop="loop">
                   <matrix>
@@ -67031,14 +67342,6 @@ onClipEvent(load){
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="10" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" centerPoint3DX="35.45" centerPoint3DY="-269.7" loop="loop">
                   <matrix>
                     <Matrix a="1.06986999511719" b="-0.0045166015625" c="0.0045166015625" d="1.06986999511719" tx="-167.6" ty="-328.15"/>
@@ -67248,14 +67551,6 @@ onClipEvent(load){
                   <persistentData>
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
-                </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="11" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
                 </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" firstFrame="1" centerPoint3DX="34.9" centerPoint3DY="-269.6" loop="loop">
                   <matrix>
@@ -67467,14 +67762,6 @@ onClipEvent(load){
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="12" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" centerPoint3DX="34.4" centerPoint3DY="-269.45" loop="loop">
                   <matrix>
                     <Matrix a="1.06986999511719" b="-0.0045166015625" c="0.0045166015625" d="1.06986999511719" tx="-168.65" ty="-327.9"/>
@@ -67684,14 +67971,6 @@ onClipEvent(load){
                   <persistentData>
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
-                </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="13" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
                 </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" firstFrame="1" centerPoint3DX="33.9" centerPoint3DY="-269.35" loop="loop">
                   <matrix>
@@ -67903,14 +68182,6 @@ onClipEvent(load){
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="6" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" centerPoint3DX="33.4" centerPoint3DY="-269.25" loop="loop">
                   <matrix>
                     <Matrix a="1.06986999511719" b="-0.0045166015625" c="0.0045166015625" d="1.06986999511719" tx="-169.65" ty="-327.7"/>
@@ -68120,14 +68391,6 @@ onClipEvent(load){
                   <persistentData>
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
-                </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="7" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
                 </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" firstFrame="1" centerPoint3DX="32.85" centerPoint3DY="-269.1" loop="loop">
                   <matrix>
@@ -68339,14 +68602,6 @@ onClipEvent(load){
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="8" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" centerPoint3DX="32.35" centerPoint3DY="-269" loop="loop">
                   <matrix>
                     <Matrix a="1.06986999511719" b="-0.0045166015625" c="0.0045166015625" d="1.06986999511719" tx="-170.7" ty="-327.45"/>
@@ -68556,14 +68811,6 @@ onClipEvent(load){
                   <persistentData>
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
-                </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="9" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
                 </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" firstFrame="1" centerPoint3DX="31.85" centerPoint3DY="-268.9" loop="loop">
                   <matrix>
@@ -68775,14 +69022,6 @@ onClipEvent(load){
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="10" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" centerPoint3DX="31.3" centerPoint3DY="-268.75" loop="loop">
                   <matrix>
                     <Matrix a="1.06986999511719" b="-0.0045166015625" c="0.0045166015625" d="1.06986999511719" tx="-171.75" ty="-327.2"/>
@@ -68992,14 +69231,6 @@ onClipEvent(load){
                   <persistentData>
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
-                </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="11" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
                 </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" firstFrame="1" centerPoint3DX="30.8" centerPoint3DY="-268.65" loop="loop">
                   <matrix>
@@ -69211,14 +69442,6 @@ onClipEvent(load){
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="12" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" centerPoint3DX="30.3" centerPoint3DY="-268.5" loop="loop">
                   <matrix>
                     <Matrix a="1.06986999511719" b="-0.0045166015625" c="0.0045166015625" d="1.06986999511719" tx="-172.75" ty="-326.95"/>
@@ -69428,14 +69651,6 @@ onClipEvent(load){
                   <persistentData>
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
-                </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="13" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
                 </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" firstFrame="1" centerPoint3DX="29.8" centerPoint3DY="-268.4" loop="loop">
                   <matrix>
@@ -69647,14 +69862,6 @@ onClipEvent(load){
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="14" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
-                  <matrix>
-                    <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.65"/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" centerPoint3DX="29.25" centerPoint3DY="-268.3" loop="loop">
                   <matrix>
                     <Matrix a="1.06986999511719" b="-0.0045166015625" c="0.0045166015625" d="1.06986999511719" tx="-173.8" ty="-326.75"/>
@@ -69864,14 +70071,6 @@ onClipEvent(load){
                   <persistentData>
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
-                </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="15" centerPoint3DX="679.2" centerPoint3DY="-349.1" loop="play once">
-                  <matrix>
-                    <Matrix a="2.63945007324219" b="0.0081024169921875" c="-0.00665283203125" d="2.193359375" tx="114.15" ty="-623.75"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.55"/>
-                  </transformationPoint>
                 </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" firstFrame="1" centerPoint3DX="28.75" centerPoint3DY="-268.15" loop="loop">
                   <matrix>
@@ -70083,14 +70282,6 @@ onClipEvent(load){
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="16" centerPoint3DX="679.2" centerPoint3DY="-349.1" loop="play once">
-                  <matrix>
-                    <Matrix a="2.63945007324219" b="0.0081024169921875" c="-0.00665283203125" d="2.193359375" tx="114.15" ty="-623.75"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.55"/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" centerPoint3DX="28.25" centerPoint3DY="-268.05" loop="loop">
                   <matrix>
                     <Matrix a="1.06986999511719" b="-0.0045166015625" c="0.0045166015625" d="1.06986999511719" tx="-174.8" ty="-326.5"/>
@@ -70300,14 +70491,6 @@ onClipEvent(load){
                   <persistentData>
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
-                </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="17" centerPoint3DX="679.2" centerPoint3DY="-349.1" loop="play once">
-                  <matrix>
-                    <Matrix a="2.63945007324219" b="0.0081024169921875" c="-0.00665283203125" d="2.193359375" tx="114.15" ty="-623.75"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.55"/>
-                  </transformationPoint>
                 </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" firstFrame="1" centerPoint3DX="27.75" centerPoint3DY="-267.95" loop="loop">
                   <matrix>
@@ -70519,14 +70702,6 @@ onClipEvent(load){
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="18" centerPoint3DX="679.2" centerPoint3DY="-349.1" loop="play once">
-                  <matrix>
-                    <Matrix a="2.63945007324219" b="0.0081024169921875" c="-0.00665283203125" d="2.193359375" tx="114.15" ty="-623.75"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.55"/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器动画" symbolType="graphic" centerPoint3DX="27.2" centerPoint3DY="-267.8" loop="loop">
                   <matrix>
                     <Matrix a="1.06986999511719" b="-0.0045166015625" c="0.0045166015625" d="1.06986999511719" tx="-175.85" ty="-326.25"/>
@@ -70737,14 +70912,6 @@ onClipEvent(load){
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="19" centerPoint3DX="679.2" centerPoint3DY="-349.1" loop="play once">
-                  <matrix>
-                    <Matrix a="2.63945007324219" b="0.0081024169921875" c="-0.00665283203125" d="2.193359375" tx="114.15" ty="-623.75"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.55"/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器" symbolType="graphic" loop="loop">
                   <matrix>
                     <Matrix a="1.06988525390625" b="-0.004486083984375" c="0.004486083984375" d="1.06988525390625" tx="-176.35" ty="-326.15"/>
@@ -70954,14 +71121,6 @@ onClipEvent(load){
                   <persistentData>
                     <PD n="rigData" v='{"id":15,"parent":1,"rig":"R1768929247311","version":6,"snapTo":"2026_0_20_17_23_52_497"}'/>
                   </persistentData>
-                </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="20" centerPoint3DX="679.2" centerPoint3DY="-349.1" loop="play once">
-                  <matrix>
-                    <Matrix a="2.63945007324219" b="0.0081024169921875" c="-0.00665283203125" d="2.193359375" tx="114.15" ty="-623.75"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="38.7" y="158.55"/>
-                  </transformationPoint>
                 </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/人物的部件/武器素材/寒冰喷射器" symbolType="graphic" centerPoint3DX="21.55" centerPoint3DY="-267.4" loop="loop">
                   <matrix>
@@ -137488,10 +137647,10 @@ onClipEvent(load){
                   <edges>
                     <Edge fillStyle1="1" edges="!-12720 -4864|-12770 -5650!-12770 -5650[-12551 -3559 -10809 -2027!-10809 -2027|-10930 -2468!-10930 -2468|-10092 -1901!-10092 -1901|-10206 -2264!-10206 -2264|-9096.5 -1757!-9096.5 -1757[#FFD88B.F4 #FFFAE6.CE -8459 -132!-8459 -132[-11731
  -169 -12615 -3573"/>
-                    <Edge fillStyle1="2" edges="
-!-12615 -3573[-12616 -3575 -12616 -3576!-12616 -3576[-12624 -3601 -12629 -3628!-12629 -3628[-12652 -3719 -12673 -3810!-12673 -3810|-12720 -4864"/>
                     <Edge fillStyle0="2" fillStyle1="1" edges="
 !-12615 -3573|-12720 -4864"/>
+                    <Edge fillStyle0="2" edges="
+!-12720 -4864|-12673 -3810!-12673 -3810[-12652 -3719 -12629 -3628!-12629 -3628[-12624 -3601 -12616 -3576!-12616 -3576[-12616 -3575 -12615 -3573"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isDrawingObject="true">
