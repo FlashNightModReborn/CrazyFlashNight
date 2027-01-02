@@ -1,11 +1,24 @@
 import { describe, it, expect } from 'vitest';
-import { classifyField } from '../src/layering.js';
+import { classifyField, CONTRACT_FINGERPRINT } from '../src/layering.js';
 
 describe('classifyField', () => {
+  it('exposes a 64-hex contract fingerprint from layering.generated.ts', () => {
+    expect(CONTRACT_FINGERPRINT).toMatch(/^[0-9a-f]{64}$/);
+  });
+
   it('L0: 角色名 $[0][0]', () => {
     const r = classifyField(['0', '0']);
     expect(r.layer).toBe('L0');
     expect(r.fallbackWhenDictMiss).toBe('manual');
+  });
+
+  it('L0: $.ext 及其任意嵌套路径', () => {
+    for (const p of [['ext'], ['ext', 'note'], ['ext', 'bookshelf', 'lastRun'], ['ext', 'rewardInbox', 'entries', 0]]) {
+      const r = classifyField(p);
+      expect(r.layer).toBe('L0');
+      expect(r.kind).toBe('free_text');
+      expect(r.fallbackWhenDictMiss).toBe('manual');
+    }
   });
 
   it('L0: lastSaved', () => {

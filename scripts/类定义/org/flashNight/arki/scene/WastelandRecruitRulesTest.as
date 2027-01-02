@@ -271,6 +271,23 @@ class org.flashNight.arki.scene.WastelandRecruitRulesTest {
                 "persistent graduate survives projection with random identity intact");
             _root._saveExt = {wastelandRecruit:{v:1, graduates:[persisted, persisted]}};
             check(WastelandRecruitService.savedDefinitions().length === 1, "saved duplicate identities are collapsed on read");
+            var fullList:Array = [];
+            for (var gi:Number = 0; gi < 64; gi++) fullList.push({id:"wasteland:bookrun_cap_" + gi});
+            var fullFeature:Object = {v:1, graduates:fullList};
+            check(WastelandRecruitService.canAcceptGraduate(fullFeature, {id:"wasteland:bookrun_cap_0"}) === true
+                && WastelandRecruitService.canAcceptGraduate(fullFeature, {id:"wasteland:bookrun_new_65"}) === false
+                && WastelandRecruitService.canAcceptGraduate(fullFeature, null) === false,
+                "canAcceptGraduate enforces 64 cap while permitting duplicate idempotent id");
+            var unknownLoadoutRun:Object = WastelandRecruitRules.createRun(route, "bookrun_loadout_chk", "origin_fixture", 3000, 1729);
+            unknownLoadoutRun.loadout = [{name:"不存在的补给道具_BAD", count:2}, {name:"普通hp药剂", count:2}];
+            _root.物品栏 = {
+                背包:new org.flashNight.arki.item.itemCollection.ArrayInventory(null, 20),
+                装备栏:new org.flashNight.arki.item.itemCollection.EquipmentInventory(null)
+            };
+            check(WastelandRecruitService.initializeActor(unknownLoadoutRun)
+                && _root.物品栏.背包.getItem("0").name === "普通hp药剂"
+                && _root.物品栏.背包.getItem("1") == null,
+                "initializeActor constructs loadout supplies via BaseItem.create and skips unrestorable items");
         } finally {
             definition._data = previous;
             org.flashNight.arki.item.ItemUtil.itemDataDict = previousItemData;

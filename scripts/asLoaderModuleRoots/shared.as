@@ -27,6 +27,7 @@ org.flashNight.arki.scene.StageReturnSelection;
 LiteJSON;
 org.flashNight.arki.map.MapDomainBridge;
 org.flashNight.neur.Server.ArchiveCommitWire;
+org.flashNight.neur.Server.SaveSnapshotContract;
 org.flashNight.neur.Server.SaveSnapshotSchema;
 org.flashNight.neur.Server.SaveSnapshotBuilder;
 org.flashNight.neur.Server.WorldAimWire;

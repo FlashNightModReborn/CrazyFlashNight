@@ -154,95 +154,199 @@ namespace CF7Launcher.Save
 
         // These fields are indexed by name at runtime. An old empty ECMA array
         // can represent a dictionary, but we cannot infer keys from a list.
-        // Keep the ownership and version rules identical on import and on write.
+        // Driven by SaveSnapshotContract.NamedMapPaths (launcher/contracts/save-snapshot.v3.json);
+        // keep the ownership and version rules identical on import and on write.
         internal static IEnumerable<JToken> NamedMaps(JObject data)
+            => NamedMapEntries(data).Select(entry => entry.Value);
+
+        private static bool IsLegacyEmptyWastelandSkillsPath(string path)
+            => path is "ext.bookRun.actor.skills"
+                or "ext.wastelandRecruit.active.actor.skills"
+                or "ext.wastelandRecruit.graduates[*].skills";
+
+        private static IEnumerable<(string Path, JToken Value)> NamedMapEntries(JObject data)
         {
-            yield return data["others"];
+            if (data == null) yield break;
             var other = data["others"] as JObject;
-            yield return other?["击杀统计"];
             var stats = other?["击杀统计"] as JObject;
-            yield return stats?["byType"];
-            yield return stats?["dropPRD"];
-            if (data["4"] is JArray { Count: > 0 } group && group[0] is JArray roster)
+            var ext = data["ext"] as JObject;
+            var awards = ext?["成就"] as JObject;
+            bool awardsOwned = awards != null && (IsAbsent(awards["v"]) || HasExactVersion(awards, 1));
+            var stages = ext?["stageHistory"] as JObject;
+            var meridians = ext?["meridians"] as JObject;
+            var bookRun = ext?["bookRun"] as JObject;
+            var recruit = ext?["wastelandRecruit"] as JObject;
+
+            foreach (string path in SaveSnapshotContract.NamedMapPaths)
             {
-                foreach (var merc in roster.OfType<JArray>())
+                switch (path)
                 {
-                    if (merc.Count <= 19) continue;
-                    // Older hybrid records can carry [] here. Their library identity is unknown.
-                    yield return merc[19];
-                    if (merc[19] is JObject meta && meta["装备托管"] is JObject custody
-                        && HasExactVersion(custody, 1, "version"))
-                        yield return custody["slots"];
+                    case "ext":
+                    case "infrastructure":
+                    case "inventory.装备栏":
+                    case "collection.材料":
+                    case "collection.情报":
+                    case "tasks.tasks_finished":
+                    case "tasks.task_chains_progress":
+                    case "pets.宠物信息[*][5]":
+                        // Handled explicitly with top-level / SOL-mirror / legacy-numeric-XP rules.
+                        break;
+                    case "others":
+                        yield return (path, data["others"]);
+                        break;
+                    case "others.击杀统计":
+                        yield return (path, other?["击杀统计"]);
+                        break;
+                    case "others.击杀统计.byType":
+                        yield return (path, stats?["byType"]);
+                        break;
+                    case "others.击杀统计.dropPRD":
+                        yield return (path, stats?["dropPRD"]);
+                        break;
+                    case "4[0][*][19]":
+                        if (data["4"] is JArray { Count: > 0 } group && group[0] is JArray roster)
+                            foreach (var merc in roster.OfType<JArray>())
+                                if (merc.Count > 19) yield return (path, merc[19]);
+                        break;
+                    case "4[0][*][19].装备托管.slots":
+                        if (data["4"] is JArray { Count: > 0 } group2 && group2[0] is JArray roster2)
+                            foreach (var merc in roster2.OfType<JArray>())
+                                if (merc.Count > 19 && merc[19] is JObject meta
+                                    && meta["装备托管"] is JObject custody && HasExactVersion(custody, 1, "version"))
+                                    yield return (path, custody["slots"]);
+                        break;
+                    case "ext.stageAdmissionPending":
+                        if (ext != null) yield return (path, ext["stageAdmissionPending"]);
+                        break;
+                    case "ext.一次性领取":
+                        if (ext != null) yield return (path, ext["一次性领取"]);
+                        break;
+                    case "ext.宠物购买次数":
+                        if (ext != null) yield return (path, ext["宠物购买次数"]);
+                        break;
+                    case "ext.成就":
+                        if (ext != null) yield return (path, ext["成就"]);
+                        break;
+                    case "ext.成就.base":
+                        if (awardsOwned) yield return (path, awards["base"]);
+                        break;
+                    case "ext.成就.cnt":
+                        if (awardsOwned) yield return (path, awards["cnt"]);
+                        break;
+                    case "ext.成就.unl":
+                        if (awardsOwned) yield return (path, awards["unl"]);
+                        break;
+                    case "ext.成就.claimed":
+                        if (awardsOwned) yield return (path, awards["claimed"]);
+                        break;
+                    case "ext.stageHistory.stages":
+                        if (stages != null && HasExactVersion(stages, 1, "version"))
+                            yield return (path, stages["stages"]);
+                        break;
+                    case "ext.meridians.nodes":
+                        if (meridians != null && HasExactVersion(meridians, 1))
+                            yield return (path, meridians["nodes"]);
+                        break;
+                    case "ext.bookRun.actor.skills":
+                        if (bookRun != null && (string)bookRun["bookId"] == SaveSnapshotContract.WastelandBookId
+                            && bookRun["actor"] is JObject runActor)
+                            yield return (path, runActor["skills"]);
+                        break;
+                    case "ext.wastelandRecruit.active.actor.skills":
+                        if (recruit?["active"] is JObject active
+                            && (string)active["bookId"] == SaveSnapshotContract.WastelandBookId
+                            && active["actor"] is JObject activeActor)
+                            yield return (path, activeActor["skills"]);
+                        break;
+                    case "ext.wastelandRecruit.graduates[*].skills":
+                        if (recruit != null && HasExactVersion(recruit, 1) && recruit["graduates"] is JArray graduates)
+                            foreach (var grad in graduates.OfType<JObject>())
+                                yield return (path, grad["skills"]);
+                        break;
                 }
             }
-            if (data["ext"] is not JObject ext) yield break;
-            yield return ext["stageAdmissionPending"];
-            yield return ext["一次性领取"];
-            yield return ext["宠物购买次数"];
-            yield return ext["成就"];
-            if (ext["成就"] is JObject awards && (IsAbsent(awards["v"]) || HasExactVersion(awards, 1)))
-            {
-                yield return awards["base"];
-                yield return awards["cnt"];
-                yield return awards["unl"];
-                yield return awards["claimed"];
-            }
-            if (ext["stageHistory"] is JObject stages && HasExactVersion(stages, 1, "version"))
-                yield return stages["stages"];
-            if (ext["meridians"] is JObject meridians && HasExactVersion(meridians, 1))
-                yield return meridians["nodes"];
         }
 
         internal static void NormalizeKnownEmptyArrays(JObject mydata)
         {
-            NormalizeStageSettlementEmptyArrays(mydata);
-            NormalizeRewardStashEmptyArrays(mydata);
-        }
-
-        private static void NormalizeRewardStashEmptyArrays(JObject mydata)
-        {
+            if (mydata == null) return;
             var ext = mydata["ext"] as JObject;
-            var stash = ext?["rewardInbox"] as JObject;
-            if (!HasExactVersion(stash, 2)) return;
-            NormalizeKnownEmptyArrayField(stash, "entries");
-            if (stash["entries"] is JArray entries)
-                foreach (JObject entry in entries.OfType<JObject>())
-                    if (entry["item"] is JObject item && item["value"] is JObject equipment)
-                        NormalizeKnownEmptyArrayField(equipment, "mods");
-            if (stash["lastCommit"] is JObject commit && commit["result"] is JObject result)
-                foreach (string field in new[] { "accepted", "blocked", "packages" })
-                    NormalizeKnownEmptyArrayField(result, field);
-            if (stash["legacy"] is JObject legacy && HasExactVersion(legacy, 1))
-                foreach (string field in new[] { "batches", "receipts", "migrations", "supplyKeys" })
-                    NormalizeKnownEmptyArrayField(legacy, field);
-            if (ext?["mapStashSources"] is JObject sources && HasExactVersion(sources, 1))
-                NormalizeKnownEmptyArrayField(sources, "consumed");
-        }
+            if (ext == null) return;
+            var stageStore = ext["stageSettlement"] as JObject;
+            var stagePending = HasExactVersion(stageStore, 1) ? stageStore["pending"] as JObject : null;
+            bool stagePendingV1 = HasExactVersion(stagePending, 1);
+            var stageReport = stagePendingV1 ? stagePending["report"] as JObject : null;
+            bool stageReportV1Or2 = HasExactVersion(stageReport, 1) || HasExactVersion(stageReport, 2);
+            bool stageReportV2 = HasExactVersion(stageReport, 2);
+            var stash = ext["rewardInbox"] as JObject;
+            bool stashV2 = HasExactVersion(stash, 2);
+            var stashCommitResult = stashV2 ? (stash["lastCommit"] as JObject)?["result"] as JObject : null;
+            var stashLegacy = stashV2 ? stash["legacy"] as JObject : null;
+            bool stashLegacyV1 = HasExactVersion(stashLegacy, 1);
+            var mapSources = ext["mapStashSources"] as JObject;
+            bool mapSourcesV1 = HasExactVersion(mapSources, 1);
 
-        /// <summary>
-        /// AMF0 cannot distinguish an empty AS2 Array from an empty Object.
-        /// Repair only the array-shaped fields in the known v1 settlement
-        /// contract; unknown versions and non-empty objects remain untouched.
-        /// </summary>
-        private static void NormalizeStageSettlementEmptyArrays(JObject mydata)
-        {
-            JObject ext = mydata["ext"] as JObject;
-            JObject store = ext != null ? ext["stageSettlement"] as JObject : null;
-            if (!HasExactVersion(store, 1)) return;
-
-            JObject pending = store["pending"] as JObject;
-            if (!HasExactVersion(pending, 1)) return;
-
-            NormalizeKnownEmptyArrayField(pending, "manifest");
-            NormalizeKnownEmptyArrayField(pending, "remainingManifest");
-            NormalizeKnownEmptyArrayField(pending, "receipts");
-
-            JObject report = pending["report"] as JObject;
-            if (!HasExactVersion(report, 1) && !HasExactVersion(report, 2)) return;
-
-            NormalizeKnownEmptyArrayField(report, "kills");
-            NormalizeKnownEmptyArrayField(report, "itemFlows");
-            if (HasExactVersion(report, 2)) NormalizeKnownEmptyArrayField(report, "allies");
+            foreach (string path in SaveSnapshotContract.KnownEmptyArrayPaths)
+            {
+                switch (path)
+                {
+                    case "tasks.tasks_to_do":
+                    case "pets.宠物信息":
+                    case "pets.宠物信息[*]":
+                        break;
+                    case "ext.stageSettlement.pending.manifest":
+                        if (stagePendingV1) NormalizeKnownEmptyArrayField(stagePending, "manifest");
+                        break;
+                    case "ext.stageSettlement.pending.remainingManifest":
+                        if (stagePendingV1) NormalizeKnownEmptyArrayField(stagePending, "remainingManifest");
+                        break;
+                    case "ext.stageSettlement.pending.receipts":
+                        if (stagePendingV1) NormalizeKnownEmptyArrayField(stagePending, "receipts");
+                        break;
+                    case "ext.stageSettlement.pending.report.kills":
+                        if (stageReportV1Or2) NormalizeKnownEmptyArrayField(stageReport, "kills");
+                        break;
+                    case "ext.stageSettlement.pending.report.itemFlows":
+                        if (stageReportV1Or2) NormalizeKnownEmptyArrayField(stageReport, "itemFlows");
+                        break;
+                    case "ext.stageSettlement.pending.report.allies":
+                        if (stageReportV2) NormalizeKnownEmptyArrayField(stageReport, "allies");
+                        break;
+                    case "ext.rewardInbox.entries":
+                        if (stashV2) NormalizeKnownEmptyArrayField(stash, "entries");
+                        break;
+                    case "ext.rewardInbox.entries[*].item.value.mods":
+                        if (stashV2 && stash["entries"] is JArray entries)
+                            foreach (JObject entry in entries.OfType<JObject>())
+                                if (entry["item"] is JObject item && item["value"] is JObject equipment)
+                                    NormalizeKnownEmptyArrayField(equipment, "mods");
+                        break;
+                    case "ext.rewardInbox.lastCommit.result.accepted":
+                        if (stashCommitResult != null) NormalizeKnownEmptyArrayField(stashCommitResult, "accepted");
+                        break;
+                    case "ext.rewardInbox.lastCommit.result.blocked":
+                        if (stashCommitResult != null) NormalizeKnownEmptyArrayField(stashCommitResult, "blocked");
+                        break;
+                    case "ext.rewardInbox.lastCommit.result.packages":
+                        if (stashCommitResult != null) NormalizeKnownEmptyArrayField(stashCommitResult, "packages");
+                        break;
+                    case "ext.rewardInbox.legacy.batches":
+                        if (stashLegacyV1) NormalizeKnownEmptyArrayField(stashLegacy, "batches");
+                        break;
+                    case "ext.rewardInbox.legacy.receipts":
+                        if (stashLegacyV1) NormalizeKnownEmptyArrayField(stashLegacy, "receipts");
+                        break;
+                    case "ext.rewardInbox.legacy.migrations":
+                        if (stashLegacyV1) NormalizeKnownEmptyArrayField(stashLegacy, "migrations");
+                        break;
+                    case "ext.rewardInbox.legacy.supplyKeys":
+                        if (stashLegacyV1) NormalizeKnownEmptyArrayField(stashLegacy, "supplyKeys");
+                        break;
+                    case "ext.mapStashSources.consumed":
+                        if (mapSourcesV1) NormalizeKnownEmptyArrayField(mapSources, "consumed");
+                        break;
+                }
+            }
         }
 
         private static void NormalizeKnownEmptyArrayField(JObject owner, string fieldName)
@@ -288,7 +392,7 @@ namespace CF7Launcher.Save
         // SaveSnapshotSchema.savedGrowthNumber: AMF0 numbers are doubles. Legacy
         // numeric strings are accepted, but bool, blanks and grouped digits are not.
         // Worth can exceed the safe-integer bound after multiplication by base worth.
-        private static bool SavedInteger(JToken value, int minimum, double maximum = 9007199254740991d)
+        private static bool SavedInteger(JToken value, int minimum, double maximum = SaveSnapshotContract.MaxSafeInteger)
         {
             double n;
             if (value?.Type == JTokenType.String)
@@ -304,40 +408,52 @@ namespace CF7Launcher.Save
 
         /// <summary>Validate a normalized 3.0 snapshot without mutating its data.</summary>
         public static bool ValidateResolvedSnapshot(JObject mydata)
+            => ValidateResolvedSnapshot(mydata, allowLegacyEmptyWastelandSkills: false);
+
+        internal static bool ValidateResolvedSnapshot(JObject mydata, bool allowLegacyEmptyWastelandSkills)
         {
             if (mydata == null) return false;
 
             // version / lastSaved
-            if (mydata["version"] is not JValue { Value: "3.0" }) return false;
+            if (mydata["version"] is not JValue { Value: SaveSnapshotContract.Version }) return false;
             if (IsAbsent(mydata["lastSaved"]) || mydata["lastSaved"] is JContainer) return false;
             if (!IsAbsent(mydata["ext"]) && mydata["ext"] is not JObject) return false;
-            if (NamedMaps(mydata).Any(value => !IsAbsent(value) && value is not JObject)) return false;
+            if (NamedMapEntries(mydata).Any(entry =>
+                !IsAbsent(entry.Value)
+                && entry.Value is not JObject
+                && !(allowLegacyEmptyWastelandSkills
+                    && IsLegacyEmptyWastelandSkillsPath(entry.Path)
+                    && entry.Value is JArray { Count: 0 })))
+                return false;
+            // Match AS2 SaveManager._applyCore / validateItemsForWrite: ext.quarantinedItems must be absent or an array.
+            var quarantinedItems = (mydata["ext"] as JObject)?["quarantinedItems"];
+            if (!IsAbsent(quarantinedItems) && quarantinedItems is not JArray) return false;
             // SaveManager rejects newer drug schemas before loading either
             // the role or the rest of its inventory. Preserve the source as-is.
             var drugVersion = ((mydata["ext"] as JObject)?["drugLoadout"] as JObject)?["version"];
-            if (!IsAbsent(drugVersion) && !SavedInteger(drugVersion, 0, 3)) return false;
+            if (!IsAbsent(drugVersion) && !SavedInteger(drugVersion, 0, SaveSnapshotContract.DrugLoadoutMaxVersion)) return false;
             if (!SupportedInbox((mydata["ext"] as JObject)?["rewardInbox"])) return false;
 
             // mydata[0..7] character arrays
             JArray a0 = mydata["0"] as JArray;
-            if (a0 == null || a0.Count < 14) return false;
+            if (a0 == null || a0.Count < SaveSnapshotContract.A0MinLength) return false;
             if (a0[0] is not JValue name || string.IsNullOrEmpty(name.ToString())) return false;
-            if (!SavedInteger(a0[2], 0) || !SavedInteger(a0[9], 0)
-                || !SavedInteger(a0[3], 1) || !SavedInteger(a0[4], 0)
-                || !SavedInteger(a0[6], 0) || !SavedInteger(a0[8], 0, double.MaxValue)) return false;
+            if (!SavedInteger(a0[2], SaveSnapshotContract.MoneyMin) || !SavedInteger(a0[9], SaveSnapshotContract.KpointsMin)
+                || !SavedInteger(a0[3], SaveSnapshotContract.LevelMin) || !SavedInteger(a0[4], SaveSnapshotContract.ExpMin)
+                || !SavedInteger(a0[6], SaveSnapshotContract.SkillPointsMin) || !SavedInteger(a0[8], SaveSnapshotContract.WorthMin, double.MaxValue)) return false;
             JArray a1 = mydata["1"] as JArray;
-            if (a1 == null || a1.Count < 28) return false;
-            if (!SavedInteger(mydata["3"], 0)) return false;
+            if (a1 == null || a1.Count < SaveSnapshotContract.A1MinLength) return false;
+            if (!SavedInteger(mydata["3"], SaveSnapshotContract.MainProgressMin)) return false;
             JArray a4 = mydata["4"] as JArray;
-            if (a4 == null || a4.Count < 2) return false;
+            if (a4 == null || a4.Count < SaveSnapshotContract.A4MinLength) return false;
             if (!(mydata["5"] is JArray)) return false;
             JArray a7 = mydata["7"] as JArray;
-            if (a7 == null || a7.Count < 5) return false;
+            if (a7 == null || a7.Count < SaveSnapshotContract.A7MinLength) return false;
 
             // inventory
             JObject inv = mydata["inventory"] as JObject;
             if (inv == null || inv["装备栏"] is not JObject) return false;
-            string[] invKeys = new string[] { "背包", "药剂栏", "仓库", "战备箱" };
+            string[] invKeys = SaveSnapshotContract.InventoryContainers;
             for (int i = 0; i < invKeys.Length; i++)
             {
                 // Modern ItemCollection.toObject emits key maps, old snapshots
@@ -362,12 +478,12 @@ namespace CF7Launcher.Save
             JObject pets = mydata["pets"] as JObject;
             if (pets == null) return false;
             JArray petInfo = pets["宠物信息"] as JArray;
-            if (petInfo == null || petInfo.Count < 5) return false;
+            if (petInfo == null || petInfo.Count < SaveSnapshotContract.PetsInfoMinLength) return false;
             for (int i = 0; i < petInfo.Count; i++)
             {
                 if (petInfo[i] is not JArray pet || pet.Count > 5 && pet[5] is JArray) return false;
             }
-            if (!SavedInteger(pets["宠物领养限制"], 0)) return false;
+            if (!SavedInteger(pets["宠物领养限制"], SaveSnapshotContract.PetAdoptLimitMin)) return false;
 
             // shop
             JObject shop = mydata["shop"] as JObject;

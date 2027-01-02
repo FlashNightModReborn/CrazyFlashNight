@@ -2414,6 +2414,50 @@ class org.flashNight.arki.item.InventoryPanelServiceTest {
         assertTrue(_root.物品栏.背包.getItem("0") === sourceItem && _root.物品栏.仓库.getItem("0") == null,
             "第二端提交失败后第一端完整回滚，无部分写");
         assertTrue(_root.存档系统.dirtyMark == false, "回滚路径不设置 dirtyMark");
+
+        // #134: 回滚 transactionWrite 失败时必须显式回报 rollbackIncomplete 并标脏，防止静默失同步
+        resetInventories();
+        var stuckItem:Object = item("药剂", 2);
+        _root.物品栏.背包.add(0, stuckItem);
+        response = snapshot(10, 10);
+        var origWrite:Function = _root.物品栏.背包.transactionWrite;
+        var writeCount:Number = 0;
+        _root.物品栏.背包.transactionWrite = function(slot:Number, val:Object):Boolean {
+            writeCount++;
+            if (writeCount == 2) return false;
+            return origWrite.call(this, slot, val);
+        };
+        try {
+            InventoryPanelService.testOnlyFailNextCommit("仓库", 0);
+            result = InventoryPanelService.execute("move", {
+                v: 1, source: refFrom(response, 0, 0), target: refFrom(response, 1, 0)
+            });
+            assertTrue(!result.success && result.error == "commit_failed"
+                    && result.rollbackIncomplete === true && _root.存档系统.dirtyMark === true,
+                "回滚失败时必须回报 rollbackIncomplete 并标脏存档");
+        } finally {
+            _root.物品栏.背包.transactionWrite = origWrite;
+        }
+
+        // M05: 跨容器批量转移目标部分回滚失败时，即使源端回滚成功也必须回报 rollbackIncomplete 并标脏
+        resetInventories();
+        _root.物品栏.背包.add(0, item("药剂", 3));
+        var m05Before:Object = storagePairSnapshot("仓库");
+        var origTargetBatch:Function = _root.物品栏.仓库.transactionApplySlotChangesWithReceipt;
+        _root.物品栏.仓库.transactionApplySlotChangesWithReceipt = function(changes:Array):Object {
+            return {success:false, rollbackComplete:false};
+        };
+        try {
+            result = InventoryPanelService.execute("autoTransferBatch", {
+                v: 1, sources: refsFrom(m05Before, 0, 1), targetContainerId: "仓库",
+                policy: "mergeThenEmpty", windows: autoTransferBatchWindows("仓库")
+            });
+            assertTrue(!result.success && result.error == "commit_failed"
+                    && result.rollbackIncomplete === true && _root.存档系统.dirtyMark === true,
+                "目标端回滚不完整时跨容器批量转移必须回报 rollbackIncomplete 并标脏");
+        } finally {
+            _root.物品栏.仓库.transactionApplySlotChangesWithReceipt = origTargetBatch;
+        }
     }
 
     private static function testDiscardProjectionAndSuccess():Void {

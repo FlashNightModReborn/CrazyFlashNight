@@ -18,8 +18,8 @@ namespace CF7Launcher.Guardian.Handlers
             GameLaunchFlow launchFlow,
             ArchiveTask archiveTask)
         {
-            void Refuse(string reason) =>
-                BootstrapCommandHelpers.PostSlotFailure(bootForm, msg, "start_game_resp", reason);
+            void Refuse(string reason, JObject detail = null) =>
+                BootstrapCommandHelpers.PostSlotFailure(bootForm, msg, "start_game_resp", reason, detail);
             if (!BootstrapCommandHelpers.TryReadDiscoveredSlotKey(
                     msg, "slot", archiveTask, out string slot, out string slotError))
             {
@@ -36,7 +36,7 @@ namespace CF7Launcher.Guardian.Handlers
             //   requireFlashReveal — Flash 封面帧 (Flash 发 bootstrap_reveal_ready 才清)
             bool deferJs = msg.Value<bool?>("deferReveal") ?? false;
             bool reqFlash = msg.Value<bool?>("requireFlashReveal") ?? false;
-            launchFlow.StartGameFromBootstrap(slot, deferJs, reqFlash, Refuse);
+            launchFlow.StartGameFromBootstrapDetailed(slot, deferJs, reqFlash, Refuse);
         }
 
         /// <summary>Phase 2b-ext: JS 侧 reveal 信号 (片头视频播完 / 跳过 / 无片头直通)。</summary>

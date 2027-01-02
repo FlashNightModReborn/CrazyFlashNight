@@ -192,8 +192,16 @@ namespace CF7Launcher.Tests.Save
             {
                 archive.AdmitJsonSlot(origin, 1, true);
                 var first = await Save(archive.BindJsonSlot(origin, 1), parent, "create", "qa.first");
+                owner["entryOperation"] = "entry.qa";
+                owner["entryCost"] = 0;
                 var feature = new JObject { ["active"] = owner };
-                parent["ext"] = new JObject { ["bookshelf"] = feature };
+                parent["ext"] = new JObject
+                {
+                    ["bookshelf"] = feature,
+                    ["rewardInbox"] = JObject.Parse(@"{'v':2,'storeId':'s','sequence':0,'commitRevision':1,'legacy':{'v':1},
+                        'entries':[],'lastCommit':{'operationId':'entry.qa','fingerprint':'book.entry|" + Slot + @"',
+                        'beforeRevision':0,'afterRevision':1,'result':{'success':true}}}")
+                };
                 var registered = await Save(first, parent, "transition", "entry.qa");
                 var active = await Save(await Transfer(registered, "play", Slot), child, "create", "qa.child");
                 Assert.True(archive.StoreCf6Checkpoint(store,owner,body));

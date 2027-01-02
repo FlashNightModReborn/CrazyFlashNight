@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -64,6 +65,7 @@ public partial class ArchiveTask
             field = value;
             _jsonStore.LegacySourceMatches = value == null ? null : value.Matches;
             _jsonStore.LegacyRawExport = value == null ? null : value.ReadRawForExport;
+            _jsonStore.LegacyLinkedRunRawInfo = value == null ? null : value.ReadLegacyLinkedRunRawInfo;
         }
     }
 
@@ -109,8 +111,16 @@ public partial class ArchiveTask
         foreach (var active in JsonRole.Enrollments(slot, parent.BusinessData()))
         {
             string child = (string)active["slot"];
-            _jsonStore.ResolvePendingPublication(child);
-            JsonRole.Verify(active, _jsonStore.Read(child, reconcileHistory: true).BusinessData());
+            try
+            {
+                _jsonStore.ResolvePendingPublication(child);
+                JsonRole.Verify(active, _jsonStore.Read(child, reconcileHistory: true).BusinessData());
+            }
+            catch (Exception ex)
+            {
+                SaveFailureClassifier.AttachBookFailure(ex, slot, child, Text(active, "bookId"), Text(active, "routeId"), isSettledCursor: false);
+                throw;
+            }
         }
         return parent;
     }
@@ -132,14 +142,39 @@ public partial class ArchiveTask
         }
     }
 
-    private void RequireInactive(JsonSaveSnapshot expected, bool rebuilding = false)
+    private static bool HasDamagedBookSection(JObject data)
+    {
+        if (data?["ext"] is not JObject ext) return false;
+        foreach (string key in SaveSnapshotContract.BookSections)
+        {
+            if (ext[key] is JObject section && SaveCorruptionScanner.Scan(section).Total > 0)
+                return true;
+        }
+        return false;
+    }
+
+    private static bool HasActiveEnrollmentsForRestore(string slot, JObject data, bool allowCorruptBookSection)
+    {
+        try
+        {
+            return JsonRole.Enrollments(slot, data).Any();
+        }
+        catch (InvalidDataException) when (allowCorruptBookSection && HasDamagedBookSection(data))
+        {
+            return false;
+        }
+    }
+
+    private void RequireInactive(JsonSaveSnapshot expected, bool rebuilding = false, bool allowDamagedBookRestore = false)
     {
         if (expected == null || !BookshelfTask.IsPermanentSlot(expected.Slot)
             || !MaintenanceAllowed(expected.Slot))
             throw new InvalidOperationException("role_not_available");
         _jsonStore.ResolvePendingPublication(expected.Slot);
+        var currentData = expected.BusinessData();
+        bool currentDamaged = allowDamagedBookRestore && SaveCorruptionScanner.Scan(currentData).Total > 0;
         if (_jsonStore.Read(expected.Slot, reconcileHistory: true, includeDeleted: rebuilding) != expected
-            || JsonRole.Enrollments(expected.Slot, expected.BusinessData()).Any())
+            || HasActiveEnrollmentsForRestore(expected.Slot, currentData, currentDamaged))
             throw new InvalidOperationException("role_not_available");
     }
 
@@ -165,12 +200,17 @@ public partial class ArchiveTask
     {
         var data = backup.BusinessData();
         if (SaveCorruptionScanner.Scan(data).Total != 0) return false;
+        if (JsonRole.Enrollments(expected.Slot, data).Any()) return false;
         var current = expected.BusinessData();
-        if (JsonRole.Enrollments(expected.Slot, current).Any() || JsonRole.Enrollments(expected.Slot, data).Any())
+        bool currentDamaged = SaveCorruptionScanner.Scan(current).Total > 0;
+        if (HasActiveEnrollmentsForRestore(expected.Slot, current, currentDamaged))
             return false;
         // ListHistory and Restore both verify the exact immediate predecessor.
-        // Replacing the whole character revokes any authority over prior runs.
-        return expected.SaveId != backup.SaveId || JsonRole.SameBookState(current, data);
+        // Replacing the whole character revokes any authority over prior runs;
+        // a live U+FFFD-damaged book section may still restore a clean pre-corruption backup.
+        if (expected.SaveId != backup.SaveId) return true;
+        if (currentDamaged && HasDamagedBookSection(current)) return true;
+        return JsonRole.SameBookState(current, data);
     }
 
     internal JsonSaveSnapshot[] ListJsonHistory(JsonSaveSnapshot expected) =>
@@ -179,7 +219,7 @@ public partial class ArchiveTask
 
     internal JsonSaveSnapshot RestoreJsonSlot(JsonSaveSnapshot expected, JsonSaveSnapshot backup) => RunOnFifo(() =>
     {
-        RequireInactive(expected);
+        RequireInactive(expected, allowDamagedBookRestore: true);
         if (!CanRestore(expected, backup))
             throw new InvalidDataException("book_history_changed");
         return _jsonStore.Restore(expected, backup, () => MaintenanceAllowed(expected.Slot, publishing: true));
@@ -287,24 +327,183 @@ public partial class ArchiveTask
         }
     }
 
+    private void RequireUnusedRunForEntry(string run)
+    {
+        if (LegacyImporter != null)
+        {
+            LegacyImporter.RequireUnusedRun(_jsonStore, run);
+            return;
+        }
+        RequireNewRun(run);
+        if (HasTombstoneFile(run)
+            || Directory.Exists(Path.Combine(_jsonStore.SavesDir, ".history", run))
+            || Directory.Exists(Path.Combine(_jsonStore.SavesDir, "book-checkpoints", run)))
+            throw new InvalidDataException("entry_child_reserved");
+    }
+
     private void CheckParentWrite(JsonBinding binding, JsonSaveRequest request, JObject data)
     {
-        foreach (var active in JsonRole.Enrollments(binding.Slot, data))
+        var enrollments = JsonRole.Enrollments(binding.Slot, data).ToArray();
+        var settled = JsonRole.Settled(data).ToArray();
+        var allReceipts = JsonRole.AllReceipts(data).ToArray();
+
+        if (request.BaseRev == 0)
         {
-            if (active["entryOperation"] == null) continue;
-            string run = Text(active, "slot");
-            var prior = _jsonStore.Read(binding.Slot);
-            if (!Matches(binding, prior)) throw new InvalidDataException("baseline_changed");
-            // A checkpoint can carry its original registration, but it does
-            // not pay the entry cost a second time.
-            if (JsonRole.Enrollments(binding.Slot, prior.BusinessData()).Any(a => Text(a, "slot") == run))
-                continue;
-            LegacySaveImporter.CheckEntry(prior, request, data, active);
-            if (LegacyImporter != null) LegacyImporter.RequireUnusedRun(_jsonStore, run);
-            else RequireNewRun(run);
-            // Retry outstanding cleanup while the previous receipt is still present.
-            RetireLiveRuns(binding, prior);
+            if (enrollments.Length > 0 || allReceipts.Length > 0)
+                throw new InvalidDataException("invalid_entry");
+            return;
         }
+
+        // H09: Always load prior when BaseRev > 0 so silently omitted prior enrollments cannot orphan children.
+        var prior = _jsonStore.Read(binding.Slot);
+        if (!Matches(binding, prior)) throw new InvalidDataException("baseline_changed");
+        var priorData = prior.BusinessData();
+        var priorEnrollments = JsonRole.Enrollments(binding.Slot, priorData).ToArray();
+        var priorReceipts = JsonRole.AllReceipts(priorData).ToArray();
+
+        foreach (var active in enrollments)
+        {
+            string run = Text(active, "slot");
+            var existing = priorEnrollments.SingleOrDefault(a => Text(a, "slot") == run);
+            if (existing != null)
+            {
+                // A checkpoint or normal save can keep an existing enrollment,
+                // never mutate its identity or diverge from the child on disk.
+                JsonRole.VerifyEnrollmentIdentityPreserved(existing, active);
+                var child = _jsonStore.Read(run);
+                JsonRole.Verify(active, child.BusinessData());
+                continue;
+            }
+            if (active["entryOperation"] != null)
+            {
+                LegacySaveImporter.CheckEntry(prior, request, data, active);
+                RequireUnusedRunForEntry(run);
+                // Retry outstanding cleanup while the previous receipt is still present.
+                RetireLiveRuns(binding, prior);
+                PinPreBookRunMilestone(prior, priorEnrollments, active);
+            }
+            else
+            {
+                // A brand-new enrollment without a recoverable entry receipt requires
+                // an already-published, identity-verified child on disk.
+                var child = _jsonStore.Read(run);
+                JsonRole.Verify(active, child.BusinessData());
+                PinPreBookRunMilestone(prior, priorEnrollments, active);
+            }
+        }
+
+        // H10: Every newly introduced lastRun receipt must settle a previously active enrollment
+        // and verify against either the child on disk or a cryptographically verified tombstone.
+        var newlySettledRuns = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var receipt in allReceipts)
+        {
+            if (priorReceipts.Any(p => JsonSaveSnapshot.SameValue(p, receipt))) continue;
+            if (!settled.Any(s => JsonSaveSnapshot.SameValue(s, receipt)))
+                throw new InvalidDataException("book_identity_conflict");
+            string run = Text(receipt, "runId");
+            var settlingEnrollment = priorEnrollments.SingleOrDefault(a =>
+                Text(a, "slot") == run
+                && Text(a, "bookId") == Text(receipt, "bookId")
+                && (Text(a, "bookId") != "cf6-sting" || Text(a, "routeId") == Text(receipt, "routeId")));
+            if (settlingEnrollment == null)
+                throw new InvalidDataException("book_identity_conflict");
+            VerifyParentSettlement(binding.Slot, receipt);
+            newlySettledRuns.Add(run);
+        }
+
+        // H09: Every removed prior enrollment must have either a verified settlement above
+        // or an exact unused-entry refund.
+        foreach (var priorActive in priorEnrollments)
+        {
+            string run = Text(priorActive, "slot");
+            if (enrollments.Any(a => Text(a, "slot") == run)) continue;
+            if (newlySettledRuns.Contains(run)) continue;
+            VerifyRemovedEnrollmentRefund(binding.Slot, prior, priorData, request, data, priorActive);
+        }
+    }
+
+    private void VerifyRemovedEnrollmentRefund(string originSlot, JsonSaveSnapshot prior, JObject priorData,
+        JsonSaveRequest request, JObject data, JObject priorActive)
+    {
+        string run = Text(priorActive, "slot");
+        string entryOp = Text(priorActive, "entryOperation");
+        if (request.Kind != "reward" || request.Patch != ""
+            || string.IsNullOrWhiteSpace(entryOp) || request.OperationId != "refund." + entryOp)
+            throw new InvalidDataException("active_enrollment_removed");
+
+        RequireUnusedRunForEntry(run);
+
+        var beforeEntry = _jsonStore.ListHistory(prior).FirstOrDefault();
+        var expectedRefund = (JObject)priorData.DeepClone();
+        var priorActiveCopy = JsonRole.Enrollment(originSlot, expectedRefund, run);
+        LegacySaveImporter.CheckEntry(beforeEntry, prior.Request, expectedRefund, priorActiveCopy, refund: true);
+
+        string key = Text(priorActive, "bookId") == SaveSnapshotContract.WastelandBookId
+            ? "wastelandRecruit" : "bookshelf";
+        if (!JsonSaveSnapshot.SameValue(expectedRefund["0"], data["0"])
+            || !JsonSaveSnapshot.SameValue(expectedRefund["1"], data["1"])
+            || !JsonSaveSnapshot.SameValue(expectedRefund["inventory"], data["inventory"])
+            || !JsonSaveSnapshot.SameValue(expectedRefund["collection"], data["collection"])
+            || !JsonSaveSnapshot.SameValue(expectedRefund["ext"]?["rewardInbox"], data["ext"]?["rewardInbox"]))
+            throw new InvalidDataException("active_enrollment_removed");
+
+        var expectedSection = expectedRefund["ext"]?[key] as JObject;
+        var actualSection = data["ext"]?[key] as JObject;
+        if (actualSection != null)
+        {
+            actualSection = (JObject)actualSection.DeepClone();
+            if (actualSection["active"]?.Type == JTokenType.Null) actualSection.Remove("active");
+        }
+        if (!JsonSaveSnapshot.SameValue(expectedSection, actualSection))
+            throw new InvalidDataException("active_enrollment_removed");
+    }
+
+    private void PinPreBookRunMilestone(JsonSaveSnapshot prior, JObject[] priorEnrollments, JObject enteringActive)
+    {
+        if (prior == null || prior.Deleted) return;
+        var groupMeta = new JObject
+        {
+            ["enteringBookId"] = Text(enteringActive, "bookId") ?? "",
+            ["enteringRunSlot"] = Text(enteringActive, "slot") ?? "",
+            ["parentDigest"] = prior.Digest,
+            ["parentRev"] = prior.Rev
+        };
+        if (priorEnrollments != null && priorEnrollments.Length > 0)
+        {
+            var otherLanes = new JArray();
+            foreach (var other in priorEnrollments)
+            {
+                string otherSlot = Text(other, "slot");
+                var laneMeta = new JObject
+                {
+                    ["bookId"] = Text(other, "bookId") ?? "",
+                    ["runSlot"] = otherSlot ?? ""
+                };
+                try
+                {
+                    if (!string.IsNullOrEmpty(otherSlot))
+                        laneMeta["digest"] = _jsonStore.Read(otherSlot).Digest;
+                }
+                catch (Exception) { }
+                otherLanes.Add(laneMeta);
+            }
+            groupMeta["otherActiveLanes"] = otherLanes;
+        }
+        _jsonStore.PinMilestone(prior, "pre-bookrun", Text(enteringActive, "bookId"), groupMeta);
+    }
+
+    private void VerifyParentSettlement(string originSlot, JObject receipt)
+    {
+        string run = Text(receipt, "runId");
+        string tombstonePath = Path.Combine(_jsonStore.SavesDir, run + ".tombstone");
+        if (HasTombstoneFile(run))
+        {
+            if (!JsonSaveStore.VerifyTombstoneMatches(tombstonePath, originSlot, receipt, allowUnsignedLegacy: false))
+                throw new InvalidDataException("book_identity_conflict");
+            return;
+        }
+        var child = _jsonStore.Read(run);
+        JsonRole.VerifySettlement(originSlot, receipt, child.BusinessData());
     }
 
     // Called by the Host only after checking the bookshelf command. The latest
@@ -420,6 +619,11 @@ public partial class ArchiveTask
             }
             var snapshot = InspectRole(slot, allowCreate, cold: true);
             RetireSettledRuns(snapshot, () => MaintenanceAllowed(slot) && (generation == 0 || Live(generation)));
+            // Pin a session-start milestone on already-established saves (Rev > 1) so
+            // rapid exits/saves never flush away the last clean session baseline, while
+            // keeping freshly imported rev-1 .history/<slot> clean for cold-import invariants.
+            if (snapshot != null && !snapshot.Deleted && snapshot.Rev > 1)
+                _jsonStore.PinMilestone(snapshot, "session-start");
             lock (_jsonGate)
             {
                 if (_jsonClose != null || (generation != 0 && !Live(generation)))

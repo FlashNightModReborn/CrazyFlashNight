@@ -1399,6 +1399,7 @@ public sealed class LegacySaveImporterTests : IDisposable
     [InlineData("es")]
     [InlineData("other_field")]
     [InlineData("drop_state")]
+    [InlineData("bad_drop_state")]
     [InlineData("different_clock")]
     [InlineData("wrong_total")]
     [InlineData("regression")]
@@ -1431,6 +1432,7 @@ public sealed class LegacySaveImporterTests : IDisposable
         {
             case "other_field": sol["0"][4] = 999; break;
             case "drop_state": stats["dropPRD"]["item"] = 1; break;
+            case "bad_drop_state": stats["dropPRD"]["item"] = -1; break;
             case "different_clock": sol["lastSaved"] = "2026-01-01 00:00:01"; break;
             case "wrong_total": stats["total"] = 9; break;
             case "regression":
@@ -1452,9 +1454,16 @@ public sealed class LegacySaveImporterTests : IDisposable
             Assert.Throws<InvalidDataException>(() => archive.LegacyImporter.Preview(store, Run));
             return;
         }
-        if (scenario is not ("fp" or "es"))
+        if (scenario is not ("fp" or "es" or "drop_state" or "no_checkpoint"))
         {
-            Assert.Equal("cf6_progress_conflict", Assert.Throws<InvalidDataException>(() => archive.AdmitJsonSlot(Slot, 0)).Message);
+            var ex = Assert.Throws<InvalidDataException>(() => archive.AdmitJsonSlot(Slot, 0));
+            Assert.Equal("cf6_progress_conflict", ex.Message);
+            Assert.True(LegacySaveImporter.TryGetBookConflict(ex, out var info));
+            Assert.Equal("cf6_progress_conflict", info.Code);
+            Assert.Equal(Slot, info.OriginSlot);
+            Assert.Equal(Run, info.RunSlot);
+            Assert.Equal("cf6-sting", info.BookId);
+            Assert.Equal("type61", info.RouteId);
             Assert.False(File.Exists(Child));
             Assert.False(File.Exists(Primary));
             return;
@@ -1464,6 +1473,8 @@ public sealed class LegacySaveImporterTests : IDisposable
         var child = store.Read(Run);
         Assert.Equal(8, (int)child.BusinessData()["others"]["击杀统计"]["total"]);
         Assert.Equal(8, (int)child.BusinessData()["others"]["击杀统计"]["byType"]["敌人-CF6普通男僵尸"]);
+        if (scenario == "drop_state")
+            Assert.Equal(1, (int)child.BusinessData()["others"]["击杀统计"]["dropPRD"]["item"]);
         Assert.Equal(24, (int)child.BusinessData()["0"][4]);
         Assert.Equal(hashes, new[] { Hash(jsonFile), Hash(solFile) });
         foreach (string hash in hashes) Assert.Equal(hash, Hash(Path.Combine(Saves, ".legacy-originals", Run, hash + ".bak")));
@@ -2587,5 +2598,452 @@ public sealed class LegacySaveImporterTests : IDisposable
         }
         Assert.Equal(old, File.ReadAllBytes(Checkpoint(Legacy)));
         Assert.Equal(other, File.ReadAllBytes(Checkpoint(peer)));
+    }
+
+    private static string CorpusPath(string fileName)
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+        {
+            string candidate = Path.Combine(dir.FullName, "launcher", "tests", "Fixtures", "SaveCorpus", fileName);
+            if (File.Exists(candidate)) return candidate;
+        }
+        throw new FileNotFoundException("Corpus fixture not found: " + fileName);
+    }
+
+    private static JObject LoadCorpus(string fileName) => JObject.Parse(File.ReadAllText(CorpusPath(fileName), Encoding.UTF8));
+
+    [Fact]
+    public void LegacyActiveWastelandV2AcceptsSameFlushKillAndDropPrdWithoutCheckpointAndSurfacesStructuredConflict()
+    {
+        var fixture = LoadCorpus("legacy_wasteland_v2_kill_prd_pair.json");
+        string originSlot = (string)fixture["slot"];
+        string runSlot = (string)fixture["childSlot"];
+        string parentJson = Path.Combine(Legacy, originSlot + ".json");
+        string childJson = Path.Combine(Legacy, runSlot + ".json");
+        string childSol = Path.Combine(Path.GetDirectoryName(SolPath()), runSlot + ".sol");
+
+        Write(parentJson, (JObject)fixture["parent"]);
+        Write(childJson, (JObject)fixture["shadow"]);
+        Write(childSol, (JObject)fixture["sol"]);
+
+        var head = archive.AdmitJsonSlot(originSlot, 0);
+        var child = store.Read(runSlot);
+        var stats = child.BusinessData()["others"]["击杀统计"];
+        Assert.Equal(14, (int)stats["total"]);
+        Assert.Equal(0.5, (double)stats["dropPRD"]["普通hp药剂"]);
+        Assert.Equal(0.25, (double)stats["dropPRD"]["手枪通用弹药"]);
+        Assert.Equal(head, archive.AdmitJsonSlot(originSlot, 0));
+
+        // Real progress conflict (XP +1 in SOL) on a fresh wasteland-recruit run must throw book_progress_conflict with structured context.
+        string slot2 = "crazyflasher7_saves3";
+        string run2 = "bookrun_abcdef0123456789abcdef01";
+        var parent2 = (JObject)fixture["parent"].DeepClone();
+        var active2 = (JObject)parent2["ext"]["wastelandRecruit"]["active"];
+        active2["originSlot"] = slot2;
+        active2["slot"] = run2;
+        var shadow2 = (JObject)fixture["shadow"].DeepClone();
+        shadow2["ext"]["bookRun"]["originSlot"] = slot2;
+        shadow2["ext"]["bookRun"]["slot"] = run2;
+        var sol2 = (JObject)fixture["sol"].DeepClone();
+        sol2["test"]["ext"]["bookRun"]["originSlot"] = slot2;
+        sol2["test"]["ext"]["bookRun"]["slot"] = run2;
+        sol2["test"]["0"][4] = (long)sol2["test"]["0"][4] + 1;
+
+        Write(Path.Combine(Legacy, slot2 + ".json"), parent2);
+        Write(Path.Combine(Legacy, run2 + ".json"), shadow2);
+        Write(Path.Combine(Path.GetDirectoryName(SolPath()), run2 + ".sol"), sol2);
+
+        var ex = Assert.Throws<InvalidDataException>(() => archive.AdmitJsonSlot(slot2, 0));
+        Assert.Equal("book_progress_conflict", ex.Message);
+        Assert.True(LegacySaveImporter.TryGetBookConflict(ex, out var info));
+        Assert.Equal("book_progress_conflict", info.Code);
+        Assert.Equal(slot2, info.OriginSlot);
+        Assert.Equal(run2, info.RunSlot);
+        Assert.Equal("wasteland-recruit", info.BookId);
+    }
+
+    [Theory]
+    [InlineData("victory_grad")]
+    [InlineData("defeat_no_grad")]
+    [InlineData("abandoned_no_grad")]
+    [InlineData("defeat_bad_grad")]
+    [InlineData("victory_underlevel_grad")]
+    [InlineData("bad_version_same_startedAt")]
+    public void LegacyWastelandV1TerminalStartedAtDriftAdmitsValidOutcomesAndRejectsInvalid(string scenario)
+    {
+        var fixture = LoadCorpus("legacy_wasteland_v1_terminal_drift_pair.json");
+        string originSlot = (string)fixture["slot"];
+        string runSlot = (string)fixture["childSlot"];
+        var parent = (JObject)fixture["parent"];
+        var child = (JObject)fixture["child"];
+        var active = (JObject)parent["ext"]["wastelandRecruit"]["active"];
+        var run = (JObject)child["ext"]["bookRun"];
+
+        if (scenario == "victory_grad")
+        {
+            // Non-legacy Verify must still reject startedAt drift.
+            Assert.Throws<InvalidDataException>(() => JsonRole.Verify(active, child, legacyPair: false));
+        }
+        else if (scenario == "defeat_no_grad")
+        {
+            run["outcome"] = "defeat";
+            run["graduate"] = false;
+            run.Remove("graduateLevel");
+            run["actor"]["level"] = 12;
+        }
+        else if (scenario == "abandoned_no_grad")
+        {
+            run["outcome"] = "abandoned";
+            run["graduate"] = false;
+            run.Remove("graduateLevel");
+            run["actor"]["level"] = 8;
+        }
+        else if (scenario == "defeat_bad_grad")
+        {
+            run["outcome"] = "defeat";
+            run["graduate"] = true;
+        }
+        else if (scenario == "victory_underlevel_grad")
+        {
+            run["outcome"] = "victory";
+            run["graduate"] = true;
+            run["actor"]["level"] = 19;
+        }
+        else if (scenario == "bad_version_same_startedAt")
+        {
+            // Codex BAD_VERSION: v mismatch must be rejected unconditionally even without startedAt drift.
+            run["startedAt"] = active["startedAt"].DeepClone();
+            run["v"] = 2;
+        }
+
+        Write(Path.Combine(Legacy, originSlot + ".json"), parent);
+        Write(Path.Combine(Legacy, runSlot + ".json"), child);
+
+        if (scenario is "victory_grad" or "defeat_no_grad" or "abandoned_no_grad")
+        {
+            var admitted = archive.AdmitJsonSlot(originSlot, 0);
+            Assert.NotNull(admitted);
+            var storedChild = store.Read(runSlot).BusinessData();
+            Assert.Equal((long)active["startedAt"], (long)storedChild["ext"]["bookRun"]["startedAt"]);
+        }
+        else
+        {
+            Assert.Equal("book_identity_conflict",
+                Assert.Throws<InvalidDataException>(() => archive.AdmitJsonSlot(originSlot, 0)).Message);
+        }
+    }
+
+    [Theory]
+    [InlineData("corpus_ok")]
+    [InlineData("es_ok")]
+    [InlineData("xp_plus_one")]
+    [InlineData("gold_plus_one")]
+    [InlineData("different_clock")]
+    [InlineData("wrong_total")]
+    [InlineData("regression")]
+    [InlineData("bad_drop_prd")]
+    [InlineData("backend_mismatch")]
+    public void LegacyPermanentRoleAcceptsKillsOnlySolGrowthAndRejectsProgressDiff(string scenario)
+    {
+        var fixture = LoadCorpus("legacy_normal_kill_growth_pair.json");
+        string slot = (string)fixture["slot"];
+        var shadow = (JObject)fixture["shadow"];
+        var sol = (JObject)fixture["sol"]["test"];
+
+        switch (scenario)
+        {
+            case "xp_plus_one": sol["0"][4] = (long)sol["0"][4] + 1; break;
+            case "gold_plus_one": sol["0"][2] = (long)sol["0"][2] + 1; break;
+            case "different_clock": sol["lastSaved"] = "2026-04-15 15:03:29"; break;
+            case "wrong_total": sol["others"]["击杀统计"]["total"] = 20; break;
+            case "regression":
+                shadow["others"]["击杀统计"]["byType"]["黑铁会大叔"] = 10;
+                shadow["others"]["击杀统计"]["total"] = 15;
+                break;
+            case "bad_drop_prd": sol["others"]["击杀统计"]["dropPRD"]["普通hp药剂"] = -0.5; break;
+        }
+
+        bool es = scenario == "es_ok";
+        string jsonFile = es ? Path.Combine(Profile, "saves", slot + ".json") : Path.Combine(Legacy, slot + ".json");
+        string solFile = Path.Combine(Path.GetDirectoryName(SolPath(es || scenario == "backend_mismatch")), slot + ".sol");
+        Write(jsonFile, shadow);
+        Write(solFile, new JObject { ["test"] = sol });
+
+        if (scenario is "corpus_ok" or "es_ok")
+        {
+            var head = archive.AdmitJsonSlot(slot, 0);
+            Assert.Equal(19, (int)head.BusinessData()["others"]["击杀统计"]["total"]);
+            Assert.Equal(0.25, (double)head.BusinessData()["others"]["击杀统计"]["dropPRD"]["普通hp药剂"]);
+            Assert.Equal((long)shadow["0"][4], (long)head.BusinessData()["0"][4]);
+        }
+        else
+        {
+            Assert.Equal("legacy_progress_conflict",
+                Assert.Throws<InvalidDataException>(() => archive.AdmitJsonSlot(slot, 0)).Message);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ValidHandoffStrictlySupersedesKillGrowthTolerance(bool bookRun)
+    {
+        if (!bookRun)
+        {
+            var fixture = LoadCorpus("legacy_normal_kill_growth_pair.json");
+            var shadow = (JObject)fixture["shadow"];
+            var sol = (JObject)fixture["sol"];
+            Write(OldJson, shadow);
+            string solFile = SolPath();
+            Write(solFile, sol);
+            Write(Path.Combine(Handoff, "state.json"), new JObject
+            {
+                ["schema"] = 1,
+                ["slot"] = Slot,
+                ["generation"] = 2,
+                ["phase"] = "commit",
+                ["owner"] = "fp20",
+                ["sha256"] = Hash(OldJson),
+                ["images"] = new JObject
+                {
+                    ["fpJson"] = Hash(OldJson),
+                    ["fpSol"] = Hash(solFile),
+                    ["esJson"] = "-",
+                    ["esSol"] = "-"
+                }
+            });
+
+            var head = archive.AdmitJsonSlot(Slot, 0);
+            // Handoff points to fpJson (total=12), NOT fpSol (total=19).
+            Assert.Equal(12, (int)head.BusinessData()["others"]["击杀统计"]["total"]);
+            return;
+        }
+
+        var wl = LoadCorpus("legacy_wasteland_v2_kill_prd_pair.json");
+        string originSlot = (string)wl["slot"];
+        string runSlot = (string)wl["childSlot"];
+        string parentJson = Path.Combine(Legacy, originSlot + ".json");
+        string childJson = Path.Combine(Legacy, runSlot + ".json");
+        string childSol = Path.Combine(Path.GetDirectoryName(SolPath()), runSlot + ".sol");
+        Write(parentJson, (JObject)wl["parent"]);
+        Write(childJson, (JObject)wl["shadow"]);
+        Write(childSol, (JObject)wl["sol"]);
+        Write(Path.Combine(Legacy, ".runtime-handoff", runSlot, "state.json"), new JObject
+        {
+            ["schema"] = 1,
+            ["slot"] = runSlot,
+            ["generation"] = 2,
+            ["phase"] = "commit",
+            ["owner"] = "fp20",
+            ["sha256"] = Hash(childJson),
+            ["images"] = new JObject
+            {
+                ["fpJson"] = Hash(childJson),
+                ["fpSol"] = Hash(childSol),
+                ["esJson"] = "-",
+                ["esSol"] = "-"
+            }
+        });
+
+        archive.AdmitJsonSlot(originSlot, 0);
+        // Handoff points to child fpJson (total=6), NOT child fpSol (total=14).
+        Assert.Equal(6, (int)store.Read(runSlot).BusinessData()["others"]["击杀统计"]["total"]);
+    }
+
+    [Fact]
+    public void CodexN6_WastelandEmptySkillsAmf0NormalizesToObjectAndRejectsNonEmptyArray()
+    {
+        var fixture = LoadCorpus("legacy_wasteland_empty_skills_amf0.json");
+        string originSlot = (string)fixture["slot"];
+        string runSlot = (string)fixture["childSlot"];
+        var parent = (JObject)fixture["parent"];
+        var child = (JObject)fixture["child"];
+
+        // Raw empty-array skills fail validation before NormalizeMaps.
+        Assert.False(SaveMigrator.ValidateResolvedSnapshot(parent));
+        Assert.False(SaveMigrator.ValidateResolvedSnapshot(child));
+
+        // Add a graduate with empty-array skills as well to exercise graduates[*].skills.
+        parent["ext"]["wastelandRecruit"]["v"] = 1;
+        parent["ext"]["wastelandRecruit"]["graduates"] = new JArray(new JObject
+        {
+            ["id"] = "wasteland:bookrun_000000000000000000000001",
+            ["name"] = "老兵",
+            ["level"] = 20,
+            ["skills"] = new JArray()
+        });
+
+        Write(Path.Combine(Legacy, originSlot + ".json"), parent);
+        Write(Path.Combine(Legacy, runSlot + ".json"), child);
+
+        var admittedParent = archive.AdmitJsonSlot(originSlot, 0).BusinessData();
+        var admittedChild = store.Read(runSlot).BusinessData();
+        Assert.IsType<JObject>(admittedParent["ext"]["wastelandRecruit"]["active"]["actor"]["skills"]);
+        Assert.IsType<JObject>(admittedParent["ext"]["wastelandRecruit"]["graduates"][0]["skills"]);
+        Assert.IsType<JObject>(admittedChild["ext"]["bookRun"]["actor"]["skills"]);
+
+        // Non-empty array in actor.skills or graduates[*].skills must still be rejected.
+        string badSlot = "crazyflasher7_saves_badskills";
+        var badParent = Game();
+        badParent["ext"]["wastelandRecruit"] = new JObject
+        {
+            ["v"] = 1,
+            ["graduates"] = new JArray(new JObject { ["id"] = "g1", ["name"] = "坏兵", ["level"] = 20, ["skills"] = new JArray(1) })
+        };
+        string badPath = Path.Combine(Legacy, badSlot + ".json");
+        Write(badPath, badParent);
+        var originalBytes = File.ReadAllBytes(badPath);
+        Assert.Throws<InvalidDataException>(() => archive.AdmitJsonSlot(badSlot, 0));
+        Assert.Equal(originalBytes, File.ReadAllBytes(badPath));
+    }
+
+    [Fact]
+    public void DiscoverSkipsObviousNonRoleConfigJsonWithoutHidingRealOrCorruptSaves()
+    {
+        Directory.CreateDirectory(Legacy);
+        // Obvious non-role config/metadata JSONs sitting in legacy saves directory.
+        File.WriteAllText(Path.Combine(Legacy, "config.json"), "{\"theme\":\"dark\"}");
+        File.WriteAllText(Path.Combine(Legacy, "settings.json"), "{\"volume\":80}");
+        File.WriteAllText(Path.Combine(Legacy, "manifest.json"), "{\"files\":[]}");
+        File.WriteAllText(Path.Combine(Legacy, "custom_meta.json"), "{\"schema\":\"cf7.meta.v1\",\"items\":[]}");
+
+        // Real save, truncated/corrupt save, and a settings.json carrying save markers must NEVER be hidden.
+        Write(OldJson, Game());
+        File.WriteAllText(Path.Combine(Legacy, "broken_role.json"), "{\"0\":");
+        File.WriteAllText(Path.Combine(Legacy, "user_prefs.json"), "{\"version\":\"3.0\",\"0\":[]}");
+
+        var discovered = archive.LegacyImporter.Discover().ToHashSet(StringComparer.OrdinalIgnoreCase);
+        Assert.DoesNotContain("config", discovered);
+        Assert.DoesNotContain("settings", discovered);
+        Assert.DoesNotContain("manifest", discovered);
+        Assert.DoesNotContain("custom_meta", discovered);
+
+        Assert.Contains(Slot, discovered);
+        Assert.Contains("broken_role", discovered);
+        Assert.Contains("user_prefs", discovered);
+    }
+
+    // M01: SameFlushWithLaterKills rejects wiping, deleting, or shrinking existing dropPRD keys
+    [Theory]
+    [InlineData("wipe_null", false)]
+    [InlineData("remove_prop", false)]
+    [InlineData("delete_key_same_count", false)]
+    [InlineData("shrink_keys", false)]
+    [InlineData("keep_and_add_ok", true)]
+    public void M01_SameFlushWithLaterKillsRejectsWipingDeletingOrShrinkingDropPrd(string mode, bool accepted)
+    {
+        var fixture = LoadCorpus("legacy_normal_kill_growth_pair.json");
+        string slot = (string)fixture["slot"];
+        var shadow = (JObject)fixture["shadow"];
+        var sol = (JObject)fixture["sol"]["test"];
+
+        shadow["others"]["击杀统计"]["dropPRD"] = new JObject
+        {
+            ["普通hp药剂"] = 0.25,
+            ["手枪通用弹药"] = 0.5
+        };
+        var solStats = (JObject)sol["others"]["击杀统计"];
+        switch (mode)
+        {
+            case "wipe_null":
+                solStats["dropPRD"] = JValue.CreateNull();
+                break;
+            case "remove_prop":
+                solStats.Remove("dropPRD");
+                break;
+            case "delete_key_same_count":
+                solStats["dropPRD"] = new JObject
+                {
+                    ["普通hp药剂"] = 0.25,
+                    ["步枪通用弹药"] = 0.75
+                };
+                break;
+            case "shrink_keys":
+                solStats["dropPRD"] = new JObject
+                {
+                    ["普通hp药剂"] = 0.25
+                };
+                break;
+            case "keep_and_add_ok":
+                solStats["dropPRD"] = new JObject
+                {
+                    ["普通hp药剂"] = 0.5,
+                    ["手枪通用弹药"] = 0.5,
+                    ["步枪通用弹药"] = 0.25
+                };
+                break;
+        }
+
+        string jsonFile = Path.Combine(Legacy, slot + ".json");
+        string solFile = Path.Combine(Path.GetDirectoryName(SolPath()), slot + ".sol");
+        Write(jsonFile, shadow);
+        Write(solFile, new JObject { ["test"] = sol });
+
+        if (accepted)
+        {
+            var head = archive.AdmitJsonSlot(slot, 0);
+            var prd = (JObject)head.BusinessData()["others"]["击杀统计"]["dropPRD"];
+            Assert.Equal(0.5, (double)prd["普通hp药剂"]);
+            Assert.Equal(0.5, (double)prd["手枪通用弹药"]);
+            Assert.Equal(0.25, (double)prd["步枪通用弹药"]);
+        }
+        else
+        {
+            Assert.Equal("legacy_progress_conflict",
+                Assert.Throws<InvalidDataException>(() => archive.AdmitJsonSlot(slot, 0)).Message);
+        }
+    }
+
+    // M08: ReadRawForExport skips stale-JSON shortcut when Select picks SOL (P_KILL)
+    [Fact]
+    public void M08_ReadRawForExportSkipsStaleJsonShortcutWhenSolHasLaterKills()
+    {
+        var fixture = LoadCorpus("legacy_normal_kill_growth_pair.json");
+        string slot = (string)fixture["slot"];
+        Write(Path.Combine(Legacy, slot + ".json"), (JObject)fixture["shadow"]);
+        Write(Path.Combine(Path.GetDirectoryName(SolPath()), slot + ".sol"), (JObject)fixture["sol"]);
+
+        string raw = archive.LegacyImporter.ReadRawForExport(slot);
+        var envelope = JObject.Parse(raw);
+        Assert.NotNull(envelope["_rawExport"]);
+        Assert.Equal("legacy_raw_export", (string)envelope["_rawExport"]["kind"]);
+        Assert.Equal(12, (int)envelope["sources"]["fpJson"]["data"]["others"]["击杀统计"]["total"]);
+        Assert.Equal(19, (int)envelope["sources"]["fpSol"]["data"]["test"]["others"]["击杀统计"]["total"]);
+    }
+
+    // M09: ReadRawForExport collects linkedRuns from SOL-only legacy parents
+    [Fact]
+    public void M09_ReadRawForExportDiscoversLinkedRunsFromSolOnlyParent()
+    {
+        var parent = Game(450);
+        parent["ext"]["wastelandRecruit"] = new JObject
+        {
+            ["active"] = new JObject
+            {
+                ["bookId"] = "wasteland-recruit",
+                ["slot"] = Run,
+                ["originSlot"] = Slot,
+                ["seed"] = 777,
+                ["startedAt"] = 1700000000100L,
+                ["outcome"] = "active",
+                ["v"] = 1,
+                ["debug"] = false,
+                ["graduate"] = false,
+                ["route"] = new JArray("stage_a"),
+                ["actor"] = new JObject { ["name"] = "recruit", ["level"] = 1, ["experience"] = 0 }
+            }
+        };
+        // Write ONLY fpSol (no legacy JSON file for parent!).
+        Write(SolPath(), new JObject { ["test"] = parent });
+        Assert.False(File.Exists(OldJson));
+
+        string raw = archive.LegacyImporter.ReadRawForExport(Slot);
+        var envelope = JObject.Parse(raw);
+        Assert.NotNull(envelope["_rawExport"]);
+        Assert.NotNull(envelope["sources"]["fpSol"]);
+        Assert.Null(envelope["sources"]["fpJson"]);
+        Assert.NotNull(envelope["linkedRuns"]);
+        Assert.Equal("active", (string)envelope["linkedRuns"][Run]["relation"]);
+        Assert.Equal("missing", (string)envelope["linkedRuns"][Run]["status"]);
     }
 }

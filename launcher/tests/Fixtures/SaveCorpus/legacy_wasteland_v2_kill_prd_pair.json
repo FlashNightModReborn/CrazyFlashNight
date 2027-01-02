@@ -1,0 +1,242 @@
+{
+  "slot": "corpus_wasteland_v2_parent",
+  "childSlot": "bookrun_a1b2c3d4e5f60718293a4b5c",
+  "parent": {
+    "version": "3.0",
+    "lastSaved": "2026-06-15 18:55:00",
+    "0": ["母档测试角色", "男", 15000, 18, 42000, 175, 10, "无", 30000, 0, [], 0, [], ""],
+    "1": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "2": null,
+    "3": 8,
+    "4": [[], 0],
+    "5": [],
+    "6": null,
+    "7": [0, 0, 0, 0, 0],
+    "inventory": {
+      "背包": [],
+      "装备栏": {},
+      "药剂栏": [],
+      "仓库": [],
+      "战备箱": []
+    },
+    "collection": { "材料": {}, "情报": {} },
+    "infrastructure": {},
+    "tasks": {
+      "tasks_to_do": [],
+      "tasks_finished": {},
+      "task_chains_progress": { "主线": 8 }
+    },
+    "pets": {
+      "宠物信息": [[], [], [], [], []],
+      "宠物领养限制": 5
+    },
+    "shop": {
+      "商城已购买物品": [],
+      "商城购物车": []
+    },
+    "others": {},
+    "ext": {
+      "wastelandRecruit": {
+        "v": 1,
+        "active": {
+          "v": 2,
+          "bookId": "wasteland-recruit",
+          "slot": "bookrun_a1b2c3d4e5f60718293a4b5c",
+          "originSlot": "corpus_wasteland_v2_parent",
+          "seed": 42019,
+          "startedAt": 1750010000000,
+          "outcome": "active",
+          "route": [
+            "commercial-0",
+            "commercial-1",
+            "commercial-2",
+            "commercial-3",
+            "commercial-4",
+            "slum-0"
+          ],
+          "actor": {
+            "name": "林岳",
+            "gender": "男",
+            "height": 176,
+            "face": 0,
+            "hair": 12,
+            "level": 3,
+            "experience": 640,
+            "skills": { "小跳": 1 },
+            "quickSkills": ["小跳", "", "", "", "", "", "", "", "", "", "", ""]
+          },
+          "nextMapIndex": 1,
+          "graduate": false,
+          "debug": false,
+          "loadout": []
+        },
+        "history": [],
+        "graduates": []
+      }
+    }
+  },
+  "shadow": {
+    "version": "3.0",
+    "lastSaved": "2026-06-15 19:00:00",
+    "0": ["林岳", "男", 600, 3, 640, 176, 1, "无", 3000, 0, [], 0, [], ""],
+    "1": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "2": null,
+    "3": 0,
+    "4": [[], 0],
+    "5": [],
+    "6": null,
+    "7": [0, 0, 0, 0, 0],
+    "inventory": {
+      "背包": [],
+      "装备栏": {},
+      "药剂栏": [],
+      "仓库": [],
+      "战备箱": []
+    },
+    "collection": { "材料": {}, "情报": {} },
+    "infrastructure": {},
+    "tasks": {
+      "tasks_to_do": [],
+      "tasks_finished": {},
+      "task_chains_progress": { "主线": 0 }
+    },
+    "pets": {
+      "宠物信息": [[], [], [], [], []],
+      "宠物领养限制": 5
+    },
+    "shop": {
+      "商城已购买物品": [],
+      "商城购物车": []
+    },
+    "others": {
+      "击杀统计": {
+        "total": 6,
+        "byType": {
+          "僵尸.佝偻": 4,
+          "僵尸.眼镜男": 2
+        },
+        "dropPRD": {
+          "普通hp药剂": 0.25
+        }
+      }
+    },
+    "ext": {
+      "bookRun": {
+        "v": 2,
+        "bookId": "wasteland-recruit",
+        "slot": "bookrun_a1b2c3d4e5f60718293a4b5c",
+        "originSlot": "corpus_wasteland_v2_parent",
+        "seed": 42019,
+        "startedAt": 1750010000000,
+        "outcome": "active",
+        "route": [
+          "commercial-0",
+          "commercial-1",
+          "commercial-2",
+          "commercial-3",
+          "commercial-4",
+          "slum-0"
+        ],
+        "actor": {
+          "name": "林岳",
+          "gender": "男",
+          "height": 176,
+          "face": 0,
+          "hair": 12,
+          "level": 3,
+          "experience": 640,
+          "skills": { "小跳": 1 },
+          "quickSkills": ["小跳", "", "", "", "", "", "", "", "", "", "", ""]
+        },
+        "nextMapIndex": 1,
+        "graduate": false,
+        "debug": false,
+        "loadout": []
+      }
+    }
+  },
+  "sol": {
+    "test": {
+      "version": "3.0",
+      "lastSaved": "2026-06-15 19:00:00",
+      "0": ["林岳", "男", 600, 3, 640, 176, 1, "无", 3000, 0, [], 0, [], ""],
+      "1": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      "2": null,
+      "3": 0,
+      "4": [[], 0],
+      "5": [],
+      "6": null,
+      "7": [0, 0, 0, 0, 0],
+      "inventory": {
+        "背包": [],
+        "装备栏": {},
+        "药剂栏": [],
+        "仓库": [],
+        "战备箱": []
+      },
+      "collection": { "材料": {}, "情报": {} },
+      "infrastructure": {},
+      "tasks": {
+        "tasks_to_do": [],
+        "tasks_finished": {},
+        "task_chains_progress": { "主线": 0 }
+      },
+      "pets": {
+        "宠物信息": [[], [], [], [], []],
+        "宠物领养限制": 5
+      },
+      "shop": {
+        "商城已购买物品": [],
+        "商城购物车": []
+      },
+      "others": {
+        "击杀统计": {
+          "total": 14,
+          "byType": {
+            "僵尸.佝偻": 9,
+            "僵尸.眼镜男": 3,
+            "僵尸.黄衣男": 2
+          },
+          "dropPRD": {
+            "普通hp药剂": 0.5,
+            "手枪通用弹药": 0.25
+          }
+        }
+      },
+      "ext": {
+        "bookRun": {
+          "v": 2,
+          "bookId": "wasteland-recruit",
+          "slot": "bookrun_a1b2c3d4e5f60718293a4b5c",
+          "originSlot": "corpus_wasteland_v2_parent",
+          "seed": 42019,
+          "startedAt": 1750010000000,
+          "outcome": "active",
+          "route": [
+            "commercial-0",
+            "commercial-1",
+            "commercial-2",
+            "commercial-3",
+            "commercial-4",
+            "slum-0"
+          ],
+          "actor": {
+            "name": "林岳",
+            "gender": "男",
+            "height": 176,
+            "face": 0,
+            "hair": 12,
+            "level": 3,
+            "experience": 640,
+            "skills": { "小跳": 1 },
+            "quickSkills": ["小跳", "", "", "", "", "", "", "", "", "", "", ""]
+          },
+          "nextMapIndex": 1,
+          "graduate": false,
+          "debug": false,
+          "loadout": []
+        }
+      }
+    }
+  }
+}

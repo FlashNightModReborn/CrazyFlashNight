@@ -1,0 +1,233 @@
+{
+  "slot": "corpus_cf6_parent",
+  "childSlot": "bookrun_0123456789abcdef01234567",
+  "parent": {
+    "version": "3.0",
+    "lastSaved": "2026-06-15 19:50:00",
+    "0": ["母档测试角色", "男", 18000, 35, 120000, 175, 15, "无", 50000, 0, [], 0, [], ""],
+    "1": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "2": null,
+    "3": 12,
+    "4": [[], 0],
+    "5": [],
+    "6": null,
+    "7": [0, 0, 0, 0, 0],
+    "inventory": {
+      "背包": [],
+      "装备栏": {},
+      "药剂栏": [],
+      "仓库": [],
+      "战备箱": []
+    },
+    "collection": { "材料": {}, "情报": {} },
+    "infrastructure": {},
+    "tasks": {
+      "tasks_to_do": [],
+      "tasks_finished": {},
+      "task_chains_progress": { "主线": 12 }
+    },
+    "pets": {
+      "宠物信息": [[], [], [], [], []],
+      "宠物领养限制": 5
+    },
+    "shop": {
+      "商城已购买物品": [],
+      "商城购物车": []
+    },
+    "others": {},
+    "ext": {
+      "bookshelf": {
+        "active": {
+          "v": 1,
+          "bookId": "cf6-sting",
+          "routeId": "type61",
+          "slot": "bookrun_0123456789abcdef01234567",
+          "originSlot": "corpus_cf6_parent",
+          "seed": 912,
+          "startedAt": 1750020000000,
+          "outcome": "active"
+        },
+        "history": []
+      }
+    }
+  },
+  "shadow": {
+    "version": "3.0",
+    "lastSaved": "2026-06-15 20:00:00",
+    "0": ["行动队员", "男", 1000, 35, 24, 175, 5, "无", 10000, 0, [], 0, [], ""],
+    "1": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "2": null,
+    "3": 0,
+    "4": [[], 0],
+    "5": [],
+    "6": null,
+    "7": [0, 0, 0, 0, 0],
+    "inventory": {
+      "背包": [],
+      "装备栏": {},
+      "药剂栏": [],
+      "仓库": [],
+      "战备箱": []
+    },
+    "collection": { "材料": {}, "情报": {} },
+    "infrastructure": {},
+    "tasks": {
+      "tasks_to_do": [],
+      "tasks_finished": {},
+      "task_chains_progress": { "主线": 0 }
+    },
+    "pets": {
+      "宠物信息": [[], [], [], [], []],
+      "宠物领养限制": 5
+    },
+    "shop": {
+      "商城已购买物品": [],
+      "商城购物车": []
+    },
+    "others": {
+      "击杀统计": {
+        "total": 0,
+        "byType": {},
+        "dropPRD": {}
+      }
+    },
+    "ext": {
+      "bookRun": {
+        "v": 1,
+        "bookId": "cf6-sting",
+        "routeId": "type61",
+        "slot": "bookrun_0123456789abcdef01234567",
+        "originSlot": "corpus_cf6_parent",
+        "seed": 912,
+        "startedAt": 1750020000000,
+        "outcome": "active",
+        "started": true,
+        "clockVersion": 1,
+        "playTimeMs": 300
+      }
+    }
+  },
+  "sol": {
+    "test": {
+      "version": "3.0",
+      "lastSaved": "2026-06-15 20:00:00",
+      "0": ["行动队员", "男", 1000, 35, 24, 175, 5, "无", 10000, 0, [], 0, [], ""],
+      "1": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      "2": null,
+      "3": 0,
+      "4": [[], 0],
+      "5": [],
+      "6": null,
+      "7": [0, 0, 0, 0, 0],
+      "inventory": {
+        "背包": [],
+        "装备栏": {},
+        "药剂栏": [],
+        "仓库": [],
+        "战备箱": []
+      },
+      "collection": { "材料": {}, "情报": {} },
+      "infrastructure": {},
+      "tasks": {
+        "tasks_to_do": [],
+        "tasks_finished": {},
+        "task_chains_progress": { "主线": 0 }
+      },
+      "pets": {
+        "宠物信息": [[], [], [], [], []],
+        "宠物领养限制": 5
+      },
+      "shop": {
+        "商城已购买物品": [],
+        "商城购物车": []
+      },
+      "others": {
+        "击杀统计": {
+          "total": 8,
+          "byType": {
+            "敌人-CF6普通男僵尸": 8
+          },
+          "dropPRD": {}
+        }
+      },
+      "ext": {
+        "bookRun": {
+          "v": 1,
+          "bookId": "cf6-sting",
+          "routeId": "type61",
+          "slot": "bookrun_0123456789abcdef01234567",
+          "originSlot": "corpus_cf6_parent",
+          "seed": 912,
+          "startedAt": 1750020000000,
+          "outcome": "active",
+          "started": true,
+          "clockVersion": 1,
+          "playTimeMs": 300
+        }
+      }
+    }
+  },
+  "checkpoint": {
+    "mapId": "A03",
+    "body": {
+      "snapshot": {
+        "version": "3.0",
+        "lastSaved": "2026-06-15 19:58:00",
+        "0": ["行动队员", "男", 1000, 35, 24, 175, 5, "无", 10000, 0, [], 0, [], ""],
+        "1": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "2": null,
+        "3": 0,
+        "4": [[], 0],
+        "5": [],
+        "6": null,
+        "7": [0, 0, 0, 0, 0],
+        "inventory": {
+          "背包": [],
+          "装备栏": {},
+          "药剂栏": [],
+          "仓库": [],
+          "战备箱": []
+        },
+        "collection": { "材料": {}, "情报": {} },
+        "infrastructure": {},
+        "tasks": {
+          "tasks_to_do": [],
+          "tasks_finished": {},
+          "task_chains_progress": { "主线": 0 }
+        },
+        "pets": {
+          "宠物信息": [[], [], [], [], []],
+          "宠物领养限制": 5
+        },
+        "shop": {
+          "商城已购买物品": [],
+          "商城购物车": []
+        },
+        "others": {},
+        "ext": {
+          "bookRun": {
+            "v": 1,
+            "bookId": "cf6-sting",
+            "routeId": "type61",
+            "slot": "bookrun_0123456789abcdef01234567",
+            "originSlot": "corpus_cf6_parent",
+            "seed": 912,
+            "startedAt": 1750020000000,
+            "outcome": "active",
+            "started": true,
+            "clockVersion": 1,
+            "playTimeMs": 233
+          }
+        }
+      },
+      "entry": {
+        "v": 1,
+        "mapId": "A03",
+        "resources": { "hp": 210, "mp": 40, "hpMax": 300, "mpMax": 100 },
+        "taurusActive": false,
+        "cooldowns": [],
+        "emergency": null
+      }
+    }
+  }
+}

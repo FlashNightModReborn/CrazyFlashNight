@@ -32,12 +32,24 @@
         '<p class="confirm-dialog-detail" id="confirm-dialog-detail" hidden></p>' +
         (data.field ? '<label id="confirm-field-label"><span></span><input id="confirm-field" type="text"></label>' : '') +
         '<div class="confirm-dialog-actions">' +
+          renderExtraActions(data.extraActions) +
           (alertOnly ? '' : '<button type="button" id="confirm-dialog-cancel" class="term-btn">取消</button>') +
           '<button type="button" id="confirm-dialog-ok" class="term-btn'
             + (data.danger === false || alertOnly ? '' : ' confirm-dialog-ok-danger') + '">'
             + escapeText(data.okText || '确定') + '</button>' +
         '</div>' +
       '</div>';
+    if (Array.isArray(data.extraActions)) {
+      data.extraActions.forEach(function (act, idx) {
+        var btn = document.getElementById('confirm-dialog-extra-' + idx);
+        if (!btn || !act) return;
+        btn.onclick = function () {
+          var cb = typeof act.onClick === 'function' ? act.onClick : null;
+          settle(act.value !== undefined ? act.value : false);
+          if (cb) cb();
+        };
+      });
+    }
     document.getElementById('confirm-dialog-message').textContent = data.message || '';
     var detail = document.getElementById('confirm-dialog-detail');
     if (data.detail) {
@@ -64,6 +76,16 @@
     surface = null;
     if (active) active.resolve(active.field ? null : false);
     active = null;
+  }
+
+  function renderExtraActions(actions) {
+    if (!Array.isArray(actions) || !actions.length) return '';
+    return actions.map(function (act, idx) {
+      if (!act || !act.label) return '';
+      var cls = 'term-btn' + (act.primary ? ' front-primary' : '');
+      return '<button type="button" id="confirm-dialog-extra-' + idx + '" class="' + cls + '">'
+        + escapeText(act.label) + '</button>';
+    }).join('');
   }
 
   function escapeText(value) {

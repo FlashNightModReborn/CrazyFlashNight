@@ -33,9 +33,22 @@ namespace CF7Launcher.Guardian.Handlers
                 preview = archiveTask.PreviewJsonSlot(slot);
                 snapshot = preview.Data;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                PostDetectError(bootForm, msg, slot, "save_review_required", "无法核实存档来源，请保留原件。");
+                var info = SaveFailureClassifier.Classify(ex);
+                LogManager.Log("[RepairHandler] detect slot=" + slot + " blocked: code=" + info.Code
+                    + " category=" + info.Category + " detail=" + info.SafeLogText);
+                JObject extra = new JObject();
+                bool hasHistory = false, canAbandon = false;
+                try
+                {
+                    var inspected = archiveTask.InspectSlot(slot);
+                    hasHistory = inspected.Value<bool?>("jsonHistory") == true;
+                    canAbandon = inspected.Value<bool?>("canAbandonBook") == true;
+                }
+                catch (Exception) { }
+                info.WriteMetadataTo(extra, includeActions: true, hasRecoverableHistory: hasHistory, canAbandonBook: canAbandon);
+                PostDetectError(bootForm, msg, slot, "save_review_required", "无法核实存档来源，请保留原件。", extra);
                 return;
             }
 
@@ -121,10 +134,14 @@ namespace CF7Launcher.Guardian.Handlers
                 reply["ok"] = true;
                 reply["applied"] = applied;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                var info = SaveFailureClassifier.Classify(ex);
+                LogManager.Log("[RepairHandler] apply manual slot=" + slot + " blocked: code=" + info.Code
+                    + " category=" + info.Category + " detail=" + info.SafeLogText);
                 reply["error"] = "save_review_required";
                 reply["msg"] = "修复未获确认，请刷新存档列表并重新检查。";
+                info.WriteMetadataTo(reply);
             }
             return reply;
         }
@@ -441,7 +458,7 @@ namespace CF7Launcher.Guardian.Handlers
             return obj;
         }
 
-        private static void PostDetectError(BootstrapPanel bootForm, JObject request, string slot, string code, string msg)
+        private static void PostDetectError(BootstrapPanel bootForm, JObject request, string slot, string code, string msg, JObject extra = null)
         {
             JObject obj = new JObject();
             obj["type"] = "bootstrap";
@@ -451,6 +468,11 @@ namespace CF7Launcher.Guardian.Handlers
             if (slot != null) obj["slot"] = slot;
             obj["error"] = code;
             obj["msg"] = msg ?? "";
+            if (extra != null)
+            {
+                foreach (var prop in extra.Properties())
+                    if (obj[prop.Name] == null) obj[prop.Name] = prop.Value.DeepClone();
+            }
             bootForm.PostToWeb(obj.ToString(Formatting.None));
         }
 

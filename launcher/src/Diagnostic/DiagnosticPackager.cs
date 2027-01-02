@@ -118,11 +118,23 @@ namespace CF7Launcher.Diagnostic
                 warnings.Add("invalid save slot");
                 return;
             }
-            string saveJson = Path.Combine(CF7Launcher.Save.SaveResolutionContext.SavesPath(projectRoot), safeName + ".json");
-            if (File.Exists(saveJson))
-                AddFile(zip, saveJson, "save/" + safeName + ".json");
+            string rootFull = Path.GetFullPath(projectRoot).TrimEnd('\\', '/');
+            string savesDir = CF7Launcher.Save.SaveResolutionContext.SavesPath(projectRoot);
+            string legacyDir = CF7Launcher.Save.SaveResolutionContext.LegacyPath(projectRoot);
+            string esProfileDir = Path.Combine(rootFull, "tmp", "swf2es-dev", "profile");
+            string esSavesDir = Path.Combine(esProfileDir, "saves");
+
+            // Keep save/<safeName>.json strictly bound to saves/slots-v1/<safeName>.json
+            // (never promote legacy shadow or history to current save).
+            string saveJson = Path.Combine(savesDir, safeName + ".json");
+            if (File.Exists(saveJson) && WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(saveJson, rootFull))
+                AddFileShared(zip, saveJson, "save/" + safeName + ".json");
             else
                 warnings.Add("save json missing: " + Path.GetRelativePath(projectRoot, saveJson));
+
+            string saveTombstone = Path.Combine(savesDir, safeName + ".tombstone");
+            if (File.Exists(saveTombstone) && WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(saveTombstone, rootFull))
+                AddFileShared(zip, saveTombstone, "save/" + safeName + ".tombstone");
 
             // SOL：二进制原件复制（迁移期权威源对比需要原始字节）
             if (solLocator != null && !string.IsNullOrEmpty(swfPath))
@@ -143,6 +155,290 @@ namespace CF7Launcher.Diagnostic
             else
             {
                 warnings.Add("sol locator/swfPath unavailable; skipping sol");
+            }
+
+            // Bounded save recovery artifacts under separate subdirs (never promoted to save/<slot>.json).
+            PackBoundedTree(zip, Path.Combine(savesDir, ".history", safeName), rootFull,
+                "save/history/" + safeName, maxFiles: 24, warnings: warnings);
+            PackBoundedTree(zip, Path.Combine(savesDir, ".legacy-originals", safeName), rootFull,
+                "save/legacy-originals/" + safeName, maxFiles: 24, warnings: warnings);
+            PackRecentQuarantine(zip, Path.Combine(savesDir, ".quarantine", safeName), rootFull,
+                "save/quarantine/" + safeName, maxFolders: 5, maxFiles: 36, warnings: warnings);
+
+            // Legacy FP20 / SWF2ES JSON, tombstone, handoff & ES SOL for this specific slot.
+            PackSlotLegacySide(zip, legacyDir, rootFull, safeName, "save/legacy/fp", warnings);
+            PackSlotLegacySide(zip, esSavesDir, rootFull, safeName, "save/legacy/es", warnings);
+            if (!string.IsNullOrEmpty(swfPath))
+            {
+                try
+                {
+                    string fullSwf = Path.GetFullPath(swfPath, rootFull);
+                    string esSharedRoot = Path.Combine(esProfileDir, "SharedObjects", "SWF2ES71");
+                    if (Directory.Exists(esSharedRoot) && WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(esSharedRoot, rootFull))
+                    {
+                        var esLocator = new CF7Launcher.Save.SolFileLocator(esSharedRoot);
+                        string esSol = esLocator.FindSolFile(safeName, fullSwf);
+                        if (!string.IsNullOrEmpty(esSol) && File.Exists(esSol)
+                            && WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(esSol, rootFull))
+                            AddFileShared(zip, esSol, "save/legacy/es/" + safeName + ".sol");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    warnings.Add("es sol pack warning: " + ex.Message);
+                }
+            }
+
+            // Discover linked bookrun_* child slots from readable parent images and quarantine manifests.
+            var linkedRuns = DiscoverLinkedBookRunsForDiagnostics(
+                safeName, saveJson, Path.Combine(legacyDir, safeName + ".json"),
+                Path.Combine(esSavesDir, safeName + ".json"),
+                Path.Combine(savesDir, ".quarantine", safeName), rootFull);
+            foreach (string runSlot in linkedRuns.Take(10))
+            {
+                string runPrefix = "save/bookruns/" + runSlot;
+                PackSingleSaveFileIfSafe(zip, Path.Combine(savesDir, runSlot + ".json"), rootFull, runPrefix + "/slots-v1.json", warnings);
+                PackSingleSaveFileIfSafe(zip, Path.Combine(savesDir, runSlot + ".tombstone"), rootFull, runPrefix + "/slots-v1.tombstone", warnings);
+                PackBoundedTree(zip, Path.Combine(savesDir, ".history", runSlot), rootFull, runPrefix + "/history", maxFiles: 12, warnings: warnings);
+                PackSingleSaveFileIfSafe(zip, Path.Combine(legacyDir, runSlot + ".json"), rootFull, runPrefix + "/legacy-fp.json", warnings);
+                PackSingleSaveFileIfSafe(zip, Path.Combine(legacyDir, runSlot + ".tombstone"), rootFull, runPrefix + "/legacy-fp.tombstone", warnings);
+                PackSingleSaveFileIfSafe(zip, Path.Combine(legacyDir, ".runtime-handoff", runSlot, "state.json"), rootFull, runPrefix + "/handoff.state.json", warnings);
+                PackSingleSaveFileIfSafe(zip, Path.Combine(esSavesDir, runSlot + ".json"), rootFull, runPrefix + "/legacy-es.json", warnings);
+                PackSingleSaveFileIfSafe(zip, Path.Combine(esSavesDir, runSlot + ".tombstone"), rootFull, runPrefix + "/legacy-es.tombstone", warnings);
+                if (solLocator != null && !string.IsNullOrEmpty(swfPath))
+                {
+                    try
+                    {
+                        string runSol = solLocator.FindSolFile(runSlot, swfPath);
+                        if (!string.IsNullOrEmpty(runSol) && File.Exists(runSol))
+                            AddFile(zip, runSol, runPrefix + "/fp.sol");
+                    }
+                    catch (Exception ex) { warnings.Add("bookrun sol warning (" + runSlot + "): " + ex.Message); }
+                }
+                if (!string.IsNullOrEmpty(swfPath))
+                {
+                    try
+                    {
+                        string fullSwf = Path.GetFullPath(swfPath, rootFull);
+                        string esSharedRoot = Path.Combine(esProfileDir, "SharedObjects", "SWF2ES71");
+                        if (Directory.Exists(esSharedRoot) && WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(esSharedRoot, rootFull))
+                        {
+                            var esLocator = new CF7Launcher.Save.SolFileLocator(esSharedRoot);
+                            string esRunSol = esLocator.FindSolFile(runSlot, fullSwf);
+                            if (!string.IsNullOrEmpty(esRunSol) && File.Exists(esRunSol)
+                                && WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(esRunSol, rootFull))
+                                AddFileShared(zip, esRunSol, runPrefix + "/es.sol");
+                        }
+                    }
+                    catch (Exception) { }
+                }
+                PackBoundedTree(zip, Path.Combine(savesDir, "book-checkpoints", runSlot), rootFull,
+                    "save/book-checkpoints/" + runSlot + "/slots-v1", maxFiles: 12, warnings: warnings);
+                PackBoundedTree(zip, Path.Combine(legacyDir, "book-checkpoints", runSlot), rootFull,
+                    "save/book-checkpoints/" + runSlot + "/fp", maxFiles: 12, warnings: warnings);
+                PackBoundedTree(zip, Path.Combine(esSavesDir, "book-checkpoints", runSlot), rootFull,
+                    "save/book-checkpoints/" + runSlot + "/es", maxFiles: 12, warnings: warnings);
+            }
+
+            // Path-redacted SettingsWriteJournal JSONs (skip writer.lock to avoid lock contention).
+            string fpJournalDir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "CF7FlashNight", "SettingsWriteJournal",
+                CF7Launcher.Save.SettingsCanonical.Digest(Path.GetFullPath(projectRoot).ToUpperInvariant()));
+            PackSettingsJournalDir(zip, fpJournalDir, null, "save/settings-journal/fp", warnings);
+            PackSettingsJournalDir(zip, Path.Combine(esProfileDir, "SettingsWriteJournal"), rootFull, "save/settings-journal/es", warnings);
+        }
+
+        private const long MaxSingleSaveArtifactBytes = 16L * 1024 * 1024;
+
+        private static void PackSingleSaveFileIfSafe(ZipArchive zip, string sourcePath, string rootFull,
+            string entryName, List<string> warnings)
+        {
+            if (!File.Exists(sourcePath)) return;
+            if (!WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(sourcePath, rootFull))
+            {
+                warnings.Add("skipped unsafe/reparse save artifact: " + entryName);
+                return;
+            }
+            try
+            {
+                var fi = new FileInfo(sourcePath);
+                if (fi.Length > MaxSingleSaveArtifactBytes)
+                {
+                    warnings.Add("oversize save artifact skipped: " + entryName);
+                    return;
+                }
+                AddFileShared(zip, sourcePath, entryName);
+            }
+            catch (Exception ex)
+            {
+                warnings.Add("save artifact omitted (" + entryName + "): " + ex.Message);
+            }
+        }
+
+        private static void PackSlotLegacySide(ZipArchive zip, string dir, string rootFull, string safeName,
+            string zipPrefix, List<string> warnings)
+        {
+            if (!Directory.Exists(dir) || !WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(dir, rootFull)) return;
+            PackSingleSaveFileIfSafe(zip, Path.Combine(dir, safeName + ".json"), rootFull, zipPrefix + "/" + safeName + ".json", warnings);
+            PackSingleSaveFileIfSafe(zip, Path.Combine(dir, safeName + ".tombstone"), rootFull, zipPrefix + "/" + safeName + ".tombstone", warnings);
+            PackSingleSaveFileIfSafe(zip, Path.Combine(dir, ".runtime-handoff", safeName, "state.json"), rootFull,
+                zipPrefix + "/handoff-" + safeName + ".state.json", warnings);
+        }
+
+        private static void PackBoundedTree(ZipArchive zip, string dir, string rootFull, string zipPrefix,
+            int maxFiles, List<string> warnings)
+        {
+            if (!Directory.Exists(dir)) return;
+            if (!WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(dir, rootFull))
+            {
+                warnings.Add("skipped unsafe/reparse dir: " + zipPrefix);
+                return;
+            }
+            try
+            {
+                var files = Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories)
+                    .Where(f => WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(f, rootFull))
+                    .OrderByDescending(File.GetLastWriteTimeUtc)
+                    .ThenBy(f => f, StringComparer.Ordinal)
+                    .Take(maxFiles)
+                    .ToList();
+                foreach (string file in files)
+                {
+                    string rel = Path.GetRelativePath(dir, file).Replace('\\', '/');
+                    PackSingleSaveFileIfSafe(zip, file, rootFull, zipPrefix + "/" + rel, warnings);
+                }
+            }
+            catch (Exception ex)
+            {
+                warnings.Add("save tree warning (" + zipPrefix + "): " + ex.Message);
+            }
+        }
+
+        private static void PackRecentQuarantine(ZipArchive zip, string dir, string rootFull, string zipPrefix,
+            int maxFolders, int maxFiles, List<string> warnings)
+        {
+            if (!Directory.Exists(dir)) return;
+            if (!WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(dir, rootFull))
+            {
+                warnings.Add("skipped unsafe/reparse dir: " + zipPrefix);
+                return;
+            }
+            try
+            {
+                int remaining = maxFiles;
+                var folders = Directory.EnumerateDirectories(dir)
+                    .Where(d => WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(d, rootFull))
+                    .OrderByDescending(d => Path.GetFileName(d), StringComparer.Ordinal)
+                    .Take(maxFolders);
+                foreach (string folder in folders)
+                {
+                    if (remaining <= 0) break;
+                    string folderName = Path.GetFileName(folder);
+                    var files = Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
+                        .Where(f => WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(f, rootFull))
+                        .OrderBy(f => f, StringComparer.Ordinal)
+                        .Take(remaining)
+                        .ToList();
+                    foreach (string file in files)
+                    {
+                        string rel = Path.GetRelativePath(folder, file).Replace('\\', '/');
+                        PackSingleSaveFileIfSafe(zip, file, rootFull, zipPrefix + "/" + folderName + "/" + rel, warnings);
+                        remaining--;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                warnings.Add("quarantine pack warning: " + ex.Message);
+            }
+        }
+
+        private static string[] DiscoverLinkedBookRunsForDiagnostics(
+            string safeName, string slotsV1Json, string fpLegacyJson, string esLegacyJson,
+            string quarantineDir, string rootFull)
+        {
+            var found = new List<string>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            void ScanParentFile(string path)
+            {
+                if (string.IsNullOrEmpty(path) || !File.Exists(path)
+                    || !WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(path, rootFull)) return;
+                try
+                {
+                    var fi = new FileInfo(path);
+                    if (fi.Length == 0 || fi.Length > MaxSingleSaveArtifactBytes) return;
+                    string text = File.ReadAllText(path, Encoding.UTF8).TrimStart('\uFEFF');
+                    var obj = JObject.Parse(text);
+                    foreach (string run in CF7Launcher.Save.JsonRole.ExtractLinkedRunSlots(obj))
+                        if (seen.Add(run)) found.Add(run);
+                }
+                catch (Exception) { }
+            }
+            ScanParentFile(slotsV1Json);
+            ScanParentFile(fpLegacyJson);
+            ScanParentFile(esLegacyJson);
+
+            if (Directory.Exists(quarantineDir)
+                && WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(quarantineDir, rootFull))
+            {
+                try
+                {
+                    foreach (string folder in Directory.EnumerateDirectories(quarantineDir)
+                        .OrderByDescending(d => Path.GetFileName(d), StringComparer.Ordinal).Take(5))
+                    {
+                        string manifestPath = Path.Combine(folder, "manifest.json");
+                        if (!File.Exists(manifestPath)
+                            || !WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(manifestPath, rootFull)) continue;
+                        var m = JObject.Parse(File.ReadAllText(manifestPath, Encoding.UTF8));
+                        string run = m["runSlot"]?.Type == JTokenType.String ? (string)m["runSlot"] : null;
+                        if (CF7Launcher.Save.SaveSlotKey.IsRunSlot(run) && seen.Add(run)) found.Add(run);
+                    }
+                }
+                catch (Exception) { }
+            }
+            return found.ToArray();
+        }
+
+        private static void PackSettingsJournalDir(ZipArchive zip, string dir, string rootFull,
+            string zipPrefix, List<string> warnings)
+        {
+            if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) return;
+            if (rootFull != null && !WebViewFailureReportCollector.IsSafeNonReparseUnderRoot(dir, rootFull))
+            {
+                warnings.Add("skipped unsafe/reparse settings journal: " + zipPrefix);
+                return;
+            }
+            try
+            {
+                if ((File.GetAttributes(dir) & FileAttributes.ReparsePoint) != 0)
+                {
+                    warnings.Add("skipped reparse settings journal: " + zipPrefix);
+                    return;
+                }
+                bool hasLock = File.Exists(Path.Combine(dir, "writer.lock"));
+                AddText(zip, zipPrefix + "/_status.json",
+                    "{\"hasWriterLock\":" + (hasLock ? "true" : "false") + "}\n");
+                var files = Directory.EnumerateFiles(dir, "*.json", SearchOption.TopDirectoryOnly)
+                    .OrderBy(f => Path.GetFileName(f), StringComparer.Ordinal)
+                    .Take(20);
+                foreach (string file in files)
+                {
+                    if ((File.GetAttributes(file) & FileAttributes.ReparsePoint) != 0) continue;
+                    byte[] raw = WebViewFailureReportCollector.ReadSharedTail(file, 256 * 1024, out bool truncated, out string error);
+                    if (raw == null)
+                    {
+                        warnings.Add("settings journal omitted (" + (error ?? "unreadable") + "): " + Path.GetFileName(file));
+                        continue;
+                    }
+                    string text = RedactUserProfilePaths(Encoding.UTF8.GetString(raw));
+                    AddText(zip, zipPrefix + "/" + Path.GetFileName(file), text);
+                    if (truncated) warnings.Add(zipPrefix + "/" + Path.GetFileName(file) + " truncated");
+                }
+            }
+            catch (Exception ex)
+            {
+                warnings.Add("settings journal pack warning (" + zipPrefix + "): " + ex.Message);
             }
         }
 
@@ -634,7 +930,8 @@ namespace CF7Launcher.Diagnostic
             sb.Append("----\r\n");
             if (!string.IsNullOrEmpty(slot))
             {
-                sb.Append("save/        当前编辑的存档（JSON + 原始 SOL 二进制）\r\n");
+                sb.Append("save/        当前槽位存档（slots-v1 JSON + SOL + history/里程碑 + legacy-originals + quarantine +\r\n");
+                sb.Append("             旧版 FP20/SWF2ES 副本 + 关联 bookrun_* 子档与检查点 + 已脱敏 SettingsWriteJournal）\r\n");
             }
             sb.Append("logs/        launcher.log + launcher.log.1（最近两份运行日志，每份有界 4 MiB 尾部）\r\n");
             sb.Append("             bootstrap.log / bootstrap.log.old（引导器诊断，每份有界 2 MiB 尾部）\r\n");

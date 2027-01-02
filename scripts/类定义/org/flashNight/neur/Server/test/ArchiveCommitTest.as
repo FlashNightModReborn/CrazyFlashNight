@@ -403,6 +403,46 @@ class org.flashNight.neur.Server.test.ArchiveCommitTest {
             check(calls.length == n+1 && proofs.length == 2 && proofs[1].phase == "check"
                 && proofs[1].covered === false && sm.canBeginCheckpoint() && clock.exportClockExt(null).flowMinutes === 121,
                 "unmarked asset drift alongside a minute refuses exit without a successor");
+            var nAuto:Number = calls.length;
+            var pAuto:Number = proofs.length;
+            var oldBridgeSnap:Function = org.flashNight.arki.map.MapDomainBridge.snapshot;
+            var oldBridgeInv:Function = org.flashNight.arki.map.MapDomainBridge.invalidate;
+            var pendingCb:Function = null;
+            try {
+                org.flashNight.arki.task.TaskUtil.resetAutoAcceptPending();
+                org.flashNight.arki.map.MapDomainBridge.invalidate = function():Void {};
+                org.flashNight.arki.map.MapDomainBridge.snapshot = function(cb:Function, ids:Array):Void { pendingCb = cb; };
+                org.flashNight.arki.task.TaskUtil.requestAutoAcceptAfterFinish("999");
+                check(org.flashNight.arki.task.TaskUtil.hasPendingAutoAccept() === true,
+                    "in-flight task auto-accept marks pending state");
+                sm.safeExit({phase:"save", operationId:"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"});
+                check(calls.length === nAuto && proofs.length === pAuto + 1 && proofs[pAuto].covered === false,
+                    "safeExit refuses save while TaskUtil auto-accept snapshot is in flight");
+                if (pendingCb != null) pendingCb(false, "cancelled");
+                check(org.flashNight.arki.task.TaskUtil.hasPendingAutoAccept() === false,
+                    "settled auto-accept callback releases exitReady gate");
+
+                // M06: 切角重置后，角色 A 迟到的回调绝不能提前扣减角色 B 的计数器
+                pendingCb = null;
+                org.flashNight.arki.task.TaskUtil.requestAutoAcceptAfterFinish("999");
+                var staleCbA:Function = pendingCb;
+                org.flashNight.arki.task.TaskUtil.resetAutoAcceptPending();
+                pendingCb = null;
+                org.flashNight.arki.task.TaskUtil.requestAutoAcceptAfterFinish("998");
+                var liveCbB:Function = pendingCb;
+                if (staleCbA != null) staleCbA(false, "stale_from_A");
+                check(org.flashNight.arki.task.TaskUtil.hasPendingAutoAccept() === true,
+                    "late auto-accept callback from prior character cannot decrement new character pending count");
+                if (liveCbB != null) liveCbB(false, "cancelled");
+                check(org.flashNight.arki.task.TaskUtil.hasPendingAutoAccept() === false,
+                    "new character own callback releases pending auto-accept gate");
+            } finally {
+                org.flashNight.arki.map.MapDomainBridge.snapshot = oldBridgeSnap;
+                org.flashNight.arki.map.MapDomainBridge.invalidate = oldBridgeInv;
+                org.flashNight.arki.task.TaskUtil.resetAutoAcceptPending();
+                proofs.splice(pAuto);
+            }
+
             _root.金钱 = old.money;
 
             op = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";

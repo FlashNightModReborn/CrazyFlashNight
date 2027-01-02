@@ -225,8 +225,17 @@ class org.flashNight.arki.item.RewardInboxService {
             mydata.ext = {};
             changed = true;
         }
-        var normalized:Object = normalizeFeature(mydata.ext.rewardInbox);
-        if (!normalized.ok) return {ok:false, changed:changed, error:normalized.error};
+        var rawInbox:Object = mydata.ext.rewardInbox;
+        var normalized:Object = normalizeFeature(rawInbox);
+        if (!normalized.ok) {
+            // 与 v1 inspectRootLane 对齐：已识别的 v2 rewardInbox 畸形只隔离暂存/选奖车道，
+            // 原样保留 ext.rewardInbox 供后续诊断，不拖垮整档读入；顶层未知未来版本仍拒绝。
+            if (rawInbox != null && typeof rawInbox == "object" && !(rawInbox instanceof Array) && rawInbox.v === 2) {
+                return {ok:true, changed:changed, quarantined:true,
+                    diagnostic:String(normalized.error || "malformed_reward_stash")};
+            }
+            return {ok:false, changed:changed, error:normalized.error};
+        }
         mydata.ext.rewardInbox = normalized.feature;
         if (normalized.changed) changed = true;
 
@@ -312,8 +321,11 @@ class org.flashNight.arki.item.RewardInboxService {
             _root._saveExt = {};
         }
         var raw:Object = _root._saveExt.rewardInbox;
-        // v2 的旧 root/terminal/receipt 只作为有界兼容证明；不能重新 admit 旧奖励。
-        if (raw != null && raw.v === 2) return raw.legacy;
+        // v2 隔离态下禁止任何可变入口借 raw.legacy 改写诊断现场；合法 v2 的旧 root/terminal/receipt 仅作有界兼容证明。
+        if (raw != null && raw.v === 2) {
+            if (isStashLaneQuarantined()) return null;
+            return raw.legacy;
+        }
         var normalized:Object = normalizeFeature(raw);
         if (!normalized.ok) return null;
         _root._saveExt.rewardInbox = normalized.feature;
@@ -365,9 +377,11 @@ class org.flashNight.arki.item.RewardInboxService {
     }
 
     public static function recordReceipt(receipt:Object):Boolean {
+        if (isStashLaneQuarantined()) return false;
         var feature:Object = ensureFeature();
         if (feature == null || receipt == null
                 || inspectRootLane(feature).quarantined === true
+                || !(feature.receipts instanceof Array)
                 || typeof receipt.operationId != "string"
                 || findReceipt(feature, String(receipt.operationId)) != null) return false;
         feature.receipts.push(receipt);
@@ -381,10 +395,20 @@ class org.flashNight.arki.item.RewardInboxService {
         return feature == null || !(feature.receipts instanceof Array) ? null : findReceipt(feature, operationId);
     }
 
+    /** 只读检测：当前角色的 v2 rewardInbox 是否处于车道隔离态（原样保留、锁定领取与入账）。 */
+    public static function isStashLaneQuarantined():Boolean {
+        var raw:Object = _root._saveExt == null ? null : _root._saveExt.rewardInbox;
+        if (raw == null || typeof raw != "object" || raw instanceof Array || raw.v !== 2) return false;
+        var checked:Object = normalizeFeature(ObjectUtil.clone(raw));
+        return !checked.ok;
+    }
+
     public static function inboxSummary():Object {
         if (_cut != null) return sameCut(_cut) ? ObjectUtil.clone(_cut.summary) : null;
         var raw:Object = org.flashNight.arki.item.RewardStashService.committedFeature();
         if (raw != null && raw.v === 2) {
+            var checkedV2:Object = normalizeFeature(ObjectUtil.clone(raw));
+            if (!checkedV2.ok) return null;
             var legacyDiscovery:Object = rootDiscovery(raw.legacy);
             return {v:2, storeId:String(raw.storeId), batchCount:raw.entries.length > 0 ? 1 : 0,
                 remainingCount:raw.entries.length, capacity:0,

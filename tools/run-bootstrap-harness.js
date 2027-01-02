@@ -335,7 +335,7 @@ async function main() {
             });
             if (result.hidden || result.rows.length !== 1 || result.rows[0].title !== '存档需要核对'
                 || result.text !== result.rows[0].text || result.text !== result.title
-                || !result.text.includes('保留原件') || !result.text.includes('存档库'))
+                || !result.text.includes('保留原件') || !result.text.includes('导出诊断包'))
                 throw new Error('Missing recovery guidance ' + JSON.stringify(result));
             return 'one preservation warning and the same guidance on the launch page';
         });
@@ -1959,12 +1959,19 @@ async function main() {
             const first = await launch('first');
             await emit({...first,requestId:first.requestId+1});
             if (!await busy()) throw new Error('late refusal unlocked picker');
+            const listCountBefore = await page.evaluate(() => window.__bootstrapHarnessEvents
+                .filter(e => e.direction === 'out' && e.cmd === 'list').length);
             await emit(first);
             await page.waitForFunction(() => !document.getElementById('view-slots').hidden);
-            await page.waitForFunction(() => !document.querySelector('.save-row'));
+            await page.waitForFunction(() => window.__notices.length > 0);
+            const listCountAfter = await page.evaluate(() => window.__bootstrapHarnessEvents
+                .filter(e => e.direction === 'out' && e.cmd === 'list').length);
+            if (listCountAfter !== listCountBefore)
+                throw new Error('save_recovery_required triggered full-library list rescan (violates Codex N4)');
+            if (await page.locator('.save-row').count() !== 2)
+                throw new Error('Codex N4 refusal must preserve sibling slot rows in place');
             if (await busy() || !await page.evaluate(() => window.__notices[0]?.includes('保留原件')))
                 throw new Error('blocked role trapped the picker');
-            await list();
             const second = await launch('second');
             await emit(first);
             if (!await busy()) throw new Error('old refusal unlocked another role');

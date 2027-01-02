@@ -5,6 +5,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using CF7Launcher.Bus;
 using CF7Launcher.Guardian;
 using CF7Launcher.Save;
@@ -30,6 +31,29 @@ namespace CF7Launcher.Tasks
         // Freeze its response lease at dispatch; a later reader cannot receive old writes.
         private readonly Dictionary<string, Action<string>> _leeReplies = new();
         private readonly HashSet<string> _recruitReplies = new(StringComparer.Ordinal);
+        private readonly HashSet<string> _inFlightPrepareCalls = new(StringComparer.Ordinal);
+        private Action<Action> _backgroundDispatch;
+        private long _sessionEpoch;
+        private static void DispatchBackground(Action work)
+        {
+            Task.Run(() =>
+            {
+                try { work(); }
+                catch (Exception ex)
+                {
+                    LogManager.Log("[Bookshelf] background task faulted: " + SaveFailureClassifier.Classify(ex).SafeLogText);
+                }
+            });
+        }
+        internal bool UsesBackgroundDispatch { get { lock (_gate) return _backgroundDispatch != null; } }
+        internal void SetBackgroundDispatch(Action<Action> dispatch) { lock (_gate) _backgroundDispatch = dispatch; }
+        private string ResolveWastelandOriginSlot()
+        {
+            string liveSlot = _saves?.Archive?.LastActiveSlot;
+            return !string.IsNullOrWhiteSpace(liveSlot)
+                ? liveSlot
+                : CF7Launcher.RagTerminal.AgentSaveContext.CurrentSlotKey;
+        }
         internal void HandleWastelandRequest(JObject parsed)
         {
             lock (_gate)
@@ -40,8 +64,13 @@ namespace CF7Launcher.Tasks
                 if (Text(parsed?["type"]) != "panel" || Text(parsed?["panel"]) != "tasks"
                     || Text(parsed?["cmd"]) != "wastelandRecruitStart" || !Token(parsed?["token"]))
                 { RejectAndRemember(call, "wastelandRecruitStart", instance, "invalid_payload"); return; }
-                string origin = CF7Launcher.RagTerminal.AgentSaveContext.CurrentSlotKey;
-                if (!IsPermanentSlot(origin)) { RejectAndRemember(call, "wastelandRecruitStart", instance, "invalid_owner"); return; }
+                string origin = ResolveWastelandOriginSlot();
+                if (!IsPermanentSlot(origin))
+                {
+                    LogManager.Log("[Bookshelf] wastelandRecruitStart rejected: invalid_owner origin=" + (origin ?? "<null>"));
+                    RejectAndRemember(call, "wastelandRecruitStart", instance, "invalid_owner");
+                    return;
+                }
                 _activeSlot = origin;
                 bool resume = parsed["resume"]?.Type == JTokenType.Boolean && parsed.Value<bool>("resume");
                 var route = parsed["route"] as JArray;
@@ -94,8 +123,13 @@ namespace CF7Launcher.Tasks
                 if (Text(parsed?["type"]) != "panel" || Text(parsed?["panel"]) != "tasks"
                     || Text(parsed?["cmd"]) != "wastelandRecruitDelete" || !Token(parsed?["token"]))
                 { RejectAndRemember(call, "wastelandRecruitDelete", instance, "invalid_payload"); return; }
-                string origin = CF7Launcher.RagTerminal.AgentSaveContext.CurrentSlotKey;
-                if (!IsPermanentSlot(origin)) { RejectAndRemember(call, "wastelandRecruitDelete", instance, "invalid_owner"); return; }
+                string origin = ResolveWastelandOriginSlot();
+                if (!IsPermanentSlot(origin))
+                {
+                    LogManager.Log("[Bookshelf] wastelandRecruitDelete rejected: invalid_owner origin=" + (origin ?? "<null>"));
+                    RejectAndRemember(call, "wastelandRecruitDelete", instance, "invalid_owner");
+                    return;
+                }
                 _activeSlot = origin;
                 string target = Text(parsed?["runSlot"]);
                 if (!SaveSlotKey.IsValidExisting(target) || !target.StartsWith("bookrun_", StringComparison.Ordinal))
@@ -110,14 +144,14 @@ namespace CF7Launcher.Tasks
                     { RejectAndRemember(call, "wastelandRecruitDelete", instance, "invalid_target"); return; }
                     var canonical = new JObject { ["type"] = "panel", ["panel"] = "bookshelf", ["domain"] = "bookshelf",
                         ["cmd"] = "commit", ["callId"] = call, ["panelInstanceId"] = instance,
-                        ["payload"] = new JObject { ["v"] = 1, ["token"] = parsed["token"], ["kind"] = "settle", ["target"] = target } };
+                        ["payload"] = new JObject { ["v"] = 1, ["token"] = parsed["token"], ["kind"] = "settle", ["target"] = target, ["allowAbandonOnGraduateReject"] = true } };
                     _recruitReplies.Add(call);
                     HandleWebRequest("commit", canonical);
                     if (!_pending.IsKnownWebCallId(call)) _recruitReplies.Remove(call);
                 }
                 catch (Exception error)
                 {
-                    LogManager.Log("[Bookshelf] recruit delete resolution failed: " + error.GetType().Name);
+                    LogManager.Log("[Bookshelf] recruit delete resolution failed: " + SaveFailureClassifier.Classify(error).SafeLogText);
                     RejectAndRemember(call, "wastelandRecruitDelete", instance, "save_unavailable");
                 }
             }
@@ -128,13 +162,13 @@ namespace CF7Launcher.Tasks
             lock (_gate)
             {
                 string call = Text(parsed?["callId"]);
-                if (call == null || !Id.IsMatch(call) || _pending.IsKnownWebCallId(call)) return;
+                if (call == null || !Id.IsMatch(call) || _pending.IsKnownWebCallId(call) || _inFlightPrepareCalls.Contains(call)) return;
                 _leeReplies[call] = reply;
                 if (!IsLeeEnvelope(parsed) || cmd != Text(parsed["cmd"]))
                 { RejectAndRemember(call, cmd, Text(parsed?["panelInstanceId"]), "invalid_payload"); return; }
                 var canonical = (JObject)parsed.DeepClone(); canonical["panel"] = "bookshelf";
                 HandleWebRequest(cmd, canonical);
-                if (!_pending.IsKnownWebCallId(call)) _leeReplies.Remove(call);
+                if (!_pending.IsKnownWebCallId(call) && !_inFlightPrepareCalls.Contains(call)) _leeReplies.Remove(call);
             }
         }
         internal static bool IsLeeEnvelope(JObject p)
@@ -176,34 +210,65 @@ namespace CF7Launcher.Tasks
         private SaveResolutionContext _saves;
         private Cf6CheckpointStore _checkpoints;
 
-        private JObject CheckpointEnrollment(string origin)
+        private static JObject ResolveCheckpointEnrollment(string origin, Cf6CheckpointStore checkpoints,
+            Func<string, JObject> resolveSource, ArchiveTask archive, Func<string, bool> admission)
         {
-            if (!IsPermanentSlot(origin) || _checkpoints == null || (_automationSlotAdmission != null && !_automationSlotAdmission(origin))) return null;
-            var decision = ResolveRole(origin);
+            if (!IsPermanentSlot(origin) || checkpoints == null || (admission != null && !admission(origin))) return null;
+            JObject decision = resolveSource != null
+                ? resolveSource(origin) ?? throw new InvalidOperationException("save_unavailable")
+                : archive != null ? archive.InspectJsonSlot(origin).BusinessData()
+                : throw new InvalidOperationException("save_unavailable");
             var active = decision["ext"]?["bookshelf"]?["active"] as JObject;
             return Text(active?["originSlot"]) == origin ? active : null;
         }
 
+        private JObject CheckpointEnrollment(string origin)
+            => ResolveCheckpointEnrollment(origin, _checkpoints, _resolveSource, _saves?.Archive, _automationSlotAdmission);
+
         internal void CaptureCheckpoint(JObject message, Action<string> respond)
         {
-            var body = message?["payload"] as JObject;
+            var body = message?["payload"]?.DeepClone() as JObject;
             string map = Text(body?["entry"]?["mapId"]);
             var run = body?["snapshot"]?["ext"]?["bookRun"] as JObject;
             string slot = Text(run?["slot"]);
-            bool ok = false;
-            try
+            string originSlot = Text(run?["originSlot"]);
+            Action<Action> dispatch;
+            ArchiveTask archive;
+            Cf6CheckpointStore checkpoints;
+            Func<string, JObject> resolveSource;
+            Func<string, bool> admission;
+            lock (_gate)
             {
-                var active = CheckpointEnrollment(Text(run?["originSlot"]));
-                if (active != null && Text(active["slot"]) == slot)
+                if (_disposed)
                 {
-                    bool created = _saves.Archive.StoreCf6Checkpoint(_checkpoints, active, body);
-                    ok = true;
-                    LogManager.Log("[CF6] checkpoint " + (created ? "stored" : "retained") + " slot=" + slot + " map=" + map);
+                    respond?.Invoke(new JObject { ["task"] = "cmd", ["action"] = "cf6CheckpointReceipt", ["slot"] = slot,
+                        ["mapId"] = map, ["ok"] = false }.ToString(Formatting.None));
+                    return;
                 }
+                dispatch = _backgroundDispatch;
+                archive = _saves?.Archive;
+                checkpoints = _checkpoints;
+                resolveSource = _resolveSource;
+                admission = _automationSlotAdmission;
             }
-            catch (Exception ex) { LogManager.Log("[CF6] checkpoint write failed: " + ex.Message); }
-            respond?.Invoke(new JObject { ["task"]="cmd", ["action"]="cf6CheckpointReceipt", ["slot"]=slot,
-                ["mapId"]=map, ["ok"]=ok }.ToString(Formatting.None));
+            void Execute()
+            {
+                bool ok = false;
+                try
+                {
+                    var active = ResolveCheckpointEnrollment(originSlot, checkpoints, resolveSource, archive, admission);
+                    if (active != null && Text(active["slot"]) == slot && archive != null)
+                    {
+                        bool created = archive.StoreCf6Checkpoint(checkpoints, active, body);
+                        ok = true;
+                        LogManager.Log("[CF6] checkpoint " + (created ? "stored" : "retained") + " slot=" + slot + " map=" + map);
+                    }
+                }
+                catch (Exception ex) { LogManager.Log("[CF6] checkpoint write failed: " + ex.Message); }
+                respond?.Invoke(new JObject { ["task"] = "cmd", ["action"] = "cf6CheckpointReceipt", ["slot"] = slot,
+                    ["mapId"] = map, ["ok"] = ok }.ToString(Formatting.None));
+            }
+            if (dispatch == null) Execute(); else dispatch(Execute);
         }
         private readonly Func<JArray> _catalogSource;
         private readonly Func<string, JObject> _resolveSource;
@@ -248,7 +313,10 @@ namespace CF7Launcher.Tasks
         }
 
         public BookshelfTask(XmlSocketServer socket) : this(() => socket != null && socket.IsClientReady,
-            text => socket != null && socket.TrySend(text)) { }
+            text => socket != null && socket.TrySend(text))
+        {
+            _backgroundDispatch = DispatchBackground;
+        }
         public BookshelfTask(Func<bool> ready, Func<string, bool> send, int timeoutMs = 15000,
             Func<JArray> catalog = null, Func<string, JObject> resolve = null)
         {
@@ -279,8 +347,8 @@ namespace CF7Launcher.Tasks
             lock (_gate) return !_disposed && !_writePending && _unresolved == null && _pending.IsReady()
                 && _originalInstance == instance && _originalToken == token && instance != null && token != null;
         }
-        public void ClearPending() { lock (_gate) { _latestViewSnapshot = null; RevokeOriginal(); _pending.Clear(); _leeReplies.Clear(); _recruitReplies.Clear(); } }
-        public void Dispose() { lock (_gate) { _disposed = true; _unresolved = null; _latestViewSnapshot = null; RevokeOriginal(); _pending.Dispose(); _leeReplies.Clear(); _recruitReplies.Clear(); } }
+        public void ClearPending() { lock (_gate) { _sessionEpoch++; _latestViewSnapshot = null; _inFlightPrepareCalls.Clear(); RevokeOriginal(); _pending.Clear(); _leeReplies.Clear(); _recruitReplies.Clear(); } }
+        public void Dispose() { lock (_gate) { _disposed = true; _sessionEpoch++; _unresolved = null; _latestViewSnapshot = null; _inFlightPrepareCalls.Clear(); RevokeOriginal(); _pending.Dispose(); _leeReplies.Clear(); _recruitReplies.Clear(); } }
         internal static JObject BuildOpenData(string source, string extras)
         {
             if (source != "world_bookshelf") return null;
@@ -303,24 +371,25 @@ namespace CF7Launcher.Tasks
             return snapshot.BusinessData();
         }
 
-        private JArray Catalog()
+        private static JArray ReadCatalog(Func<JArray> catalogSource, ArchiveTask archive, Func<string, bool> admission)
         {
-            if (_catalogSource != null) return _catalogSource();
-            var rows = _saves?.Archive?.JsonCatalog() ?? new JArray();
-            return _automationSlotAdmission == null ? rows
-                : new JArray(rows.OfType<JObject>().Where(row => _automationSlotAdmission(Text(row["slot"]))));
+            if (catalogSource != null) return catalogSource();
+            var rows = archive?.JsonCatalog() ?? new JArray();
+            return admission == null ? rows
+                : new JArray(rows.OfType<JObject>().Where(row => admission(Text(row["slot"]))));
         }
-        private JObject BuildSlotProfiles(JArray slots, ArchiveTask archive)
+        private static JObject ReadSlotProfilesSnapshot(JArray slots, ArchiveTask archive,
+            Func<string, bool> admission, Func<string, string> lastPlayedLookup)
         {
             var targets = new List<(string Slot, string DisplayName)>();
             foreach (var row in slots.OfType<JObject>())
             {
                 string slot = Text(row["slot"]);
-                if (!IsPermanentSlot(slot) || _automationSlotAdmission != null && !_automationSlotAdmission(slot)) continue;
+                if (!IsPermanentSlot(slot) || (admission != null && !admission(slot))) continue;
                 string displayName = Text(row["name"]);
                 targets.Add((slot, string.IsNullOrEmpty(displayName) ? slot : displayName));
             }
-            return archive.ReadSlotProfiles(targets, _lastPlayedLookup);
+            return archive.ReadSlotProfiles(targets, lastPlayedLookup);
         }
         public void HandleWebRequest(string cmd, JObject parsed)
         {
@@ -334,22 +403,121 @@ namespace CF7Launcher.Tasks
             bool isWrite;
             if (!TryResolveCommand(cmd, out action, out isWrite)) { RejectAndRemember(callId, cmd, instance, "unsupported_cmd"); return; }
             var payload = parsed["payload"] as JObject;
+            bool allowAbandonOnGraduateReject = isWrite && Text(payload?["kind"]) == "settle"
+                && payload["allowAbandonOnGraduateReject"]?.Type == JTokenType.Boolean
+                && payload.Value<bool>("allowAbandonOnGraduateReject")
+                && _recruitReplies.Contains(callId);
             var expectedFields = isWrite && Text(payload?["target"]) == "wasteland-recruit"
                 ? new[] { "v", "token", "kind", "target", "route", "loadout", "skills", "quickSkills" }
+                : allowAbandonOnGraduateReject ? new[] { "v", "token", "kind", "target", "allowAbandonOnGraduateReject" }
                 : isWrite ? new[] { "v", "token", "kind", "target" } : new[] { "v", "token" };
             if (!Exact(payload, expectedFields)
                 || !BoundedInteger(payload?["v"], 1) || payload.Value<int>("v") != 1 || !Token(payload["token"]))
             { RejectAndRemember(callId, cmd, instance, "invalid_payload"); return; }
             var normalized = (JObject)payload.DeepClone();
+            void SendNormalizedFlashCommand(int fid)
+            {
+                _pending.Send(fid, PanelBridge.BuildFlashCommand(action, fid, normalized).ToString(Formatting.None) + "\0");
+            }
+            if (cmd == "snapshot")
+            {
+                Request snapshotContext;
+                Action<Action> dispatch;
+                Func<JArray> catalogSource;
+                ArchiveTask archive;
+                Func<string, bool> admission;
+                long epoch;
+                lock (_gate)
+                {
+                    if (_disposed || _pending.IsKnownWebCallId(callId) || !_inFlightPrepareCalls.Add(callId)) return;
+                    if (_writePending || _unresolved != null)
+                    {
+                        _inFlightPrepareCalls.Remove(callId);
+                        RejectAndRemember(callId, cmd, instance, "reconcile_required");
+                        return;
+                    }
+                    if (!_pending.IsReady())
+                    {
+                        _inFlightPrepareCalls.Remove(callId);
+                        RejectAndRemember(callId, cmd, instance, "disconnected");
+                        return;
+                    }
+                    if (_saves == null && _resolveSource == null)
+                    {
+                        _inFlightPrepareCalls.Remove(callId);
+                        RejectAndRemember(callId, cmd, instance, "save_unavailable");
+                        return;
+                    }
+                    snapshotContext = new Request
+                    {
+                        Cmd = cmd,
+                        Token = Text(payload["token"]),
+                        Instance = instance,
+                        IsWrite = false,
+                        IsViewSnapshot = !_leeReplies.ContainsKey(callId) && !_recruitReplies.Contains(callId)
+                    };
+                    if (snapshotContext.IsViewSnapshot) _latestViewSnapshot = snapshotContext;
+                    dispatch = _backgroundDispatch;
+                    catalogSource = _catalogSource;
+                    archive = _saves?.Archive;
+                    admission = _automationSlotAdmission;
+                    epoch = _sessionEpoch;
+                }
+                void CompleteSnapshotDispatch()
+                {
+                    JArray slots = null;
+                    Exception catalogError = null;
+                    try
+                    {
+                        slots = ReadCatalog(catalogSource, archive, admission);
+                    }
+                    catch (Exception error)
+                    {
+                        catalogError = error;
+                    }
+                    lock (_gate)
+                    {
+                        _inFlightPrepareCalls.Remove(callId);
+                        if (_disposed || epoch != _sessionEpoch || IsSupersededViewSnapshot(snapshotContext))
+                        {
+                            _leeReplies.Remove(callId);
+                            _recruitReplies.Remove(callId);
+                            return;
+                        }
+                        if (catalogError != null)
+                        {
+                            LogManager.Log("[Bookshelf] canonical resolution failed: " + SaveFailureClassifier.Classify(catalogError).SafeLogText);
+                            RejectAndRemember(callId, cmd, instance, "save_unavailable");
+                            return;
+                        }
+                        if (_writePending || _unresolved != null)
+                        {
+                            RejectAndRemember(callId, cmd, instance, "reconcile_required");
+                            return;
+                        }
+                        if (!_pending.IsReady())
+                        {
+                            RejectAndRemember(callId, cmd, instance, "disconnected");
+                            return;
+                        }
+                        normalized["slots"] = slots;
+                        snapshotContext.Origin = _activeSlot;
+                        if (!_pending.TryBegin(callId, snapshotContext, out int fid)) return;
+                        SendNormalizedFlashCommand(fid);
+                    }
+                }
+                if (dispatch == null) CompleteSnapshotDispatch(); else dispatch(CompleteSnapshotDispatch);
+                return;
+            }
             lock (_gate)
             {
+                if (_disposed || _pending.IsKnownWebCallId(callId) || _inFlightPrepareCalls.Contains(callId)) return;
                 if (_writePending || (_unresolved != null && (cmd != "query" || Text(payload["token"]) != _unresolved.Token)))
                 { RejectAndRemember(callId, cmd, instance, "reconcile_required"); return; }
                 if (!_pending.IsReady()) { RejectAndRemember(callId, cmd, instance, "disconnected"); return; }
                 if (_saves == null && _resolveSource == null) { RejectAndRemember(callId, cmd, instance, "save_unavailable"); return; }
                 try
                 {
-                    if (cmd == "snapshot") normalized["slots"] = Catalog();
                     if (cmd == "query" && _unresolved != null)
                     {
                         normalized["reconcileKind"] = _unresolved?.Kind;
@@ -404,6 +572,7 @@ namespace CF7Launcher.Tasks
                             || (kind == "settle" && SaveSlotKey.IsValidExisting(target) && target.StartsWith("bookrun_", StringComparison.Ordinal)))
                         {
                             if(_saves?.SettingsRecovery!=null && !_saves.CanMutate(target)) {
+                                LogManager.Log("[Bookshelf] commit rejected: settings_recovery_required kind=" + kind + " target=" + target);
                                 RejectAndRemember(callId,cmd,instance,"settings_recovery_required");return;
                             }
                             var resolved = ResolveRole(target);
@@ -417,7 +586,7 @@ namespace CF7Launcher.Tasks
                 }
                 catch (Exception error)
                 {
-                    LogManager.Log("[Bookshelf] canonical resolution failed: " + error.GetType().Name);
+                    LogManager.Log("[Bookshelf] canonical resolution failed: " + SaveFailureClassifier.Classify(error).SafeLogText);
                     RejectAndRemember(callId, cmd, instance, "save_unavailable"); return;
                 }
                 var context = new Request { Cmd = cmd, Token = Text(payload["token"]), Instance = instance, IsWrite = isWrite,
@@ -432,7 +601,12 @@ namespace CF7Launcher.Tasks
                         context.SettingsRollback=_saves.SettingsRecovery.PrepareReplacement(_activeSlot);
                         normalized["settingsAuthority"]=context.SettingsDestination.BootstrapMetadata();
                         normalized["settingsRollbackAuthority"]=context.SettingsRollback.BootstrapMetadata();
-                    } catch { RejectAndRemember(callId,cmd,instance,"settings_recovery_required");return; }
+                    } catch (Exception error) {
+                        LogManager.Log("[Bookshelf] commit rejected: settings_recovery_required kind=" + context.Kind
+                            + " origin=" + (_activeSlot ?? "<null>") + " dest=" + (context.Destination ?? "<null>")
+                            + " detail=" + SaveFailureClassifier.Classify(error).SafeLogText);
+                        RejectAndRemember(callId,cmd,instance,"settings_recovery_required");return;
+                    }
                 }
                 if (!_pending.TryBegin(callId, context, out int fid)) return;
                 if (context.IsViewSnapshot) _latestViewSnapshot = context;
@@ -443,7 +617,7 @@ namespace CF7Launcher.Tasks
                     _unresolved = context;
                     _contextObservationExpires = DateTime.UtcNow.AddMinutes(2);
                 }
-                _pending.Send(fid, PanelBridge.BuildFlashCommand(action, fid, normalized).ToString(Formatting.None) + "\0");
+                SendNormalizedFlashCommand(fid);
             }
         }
         private static bool TryResolveCommand(string cmd, out string action, out bool isWrite)
@@ -459,17 +633,19 @@ namespace CF7Launcher.Tasks
         }
         public void HandleFlashResponse(JObject message, Action<string> respond)
         {
+            Action<Action> enrichmentDispatch = null;
+            Action enrichmentWork = null;
             lock (_gate)
             {
                 int fid = BoundedInteger(message?["callId"], int.MaxValue) ? message.Value<int>("callId") : 0;
-                if (!_pending.TryComplete(fid, out PanelPendingCall<Request> call)) { respond?.Invoke(null); return; }
+                if (!_pending.TryComplete(fid, out PanelPendingCall<Request> call)) { goto Done; }
                 var request = call.Context;
                 // Retired reads cannot adopt the active slot or change the original-player lease.
-                if (IsSupersededViewSnapshot(request)) { respond?.Invoke(null); return; }
+                if (IsSupersededViewSnapshot(request)) { goto Done; }
                 if (request.IsContextObservation)
                 {
                     _contextReadPending = false;
-                    if (_unresolved?.Token != request.Token) { respond?.Invoke(null); return; }
+                    if (_unresolved?.Token != request.Token) { goto Done; }
                 }
                 if (request.IsWrite) _writePending = false;
                 bool envelope = BoundedInteger(message?["v"], 1) && message.Value<int>("v") == 1
@@ -551,24 +727,75 @@ namespace CF7Launcher.Tasks
                     && message["outcomePending"]?.Type == JTokenType.Boolean && !message.Value<bool>("outcomePending"))
                 { _originalInstance = request.Instance; _originalToken = request.Token; }
                 else RevokeOriginal();
-                if (state && !message.Value<bool>("inRun") && Text(message["pendingBookId"]) == "cf6-sting"
-                    && message.Value<bool>("canSwitch") && (phase == "editing" || phase == "applied"))
-                {
-                    try
-                    {
-                        var active = CheckpointEnrollment(_activeSlot);
-                        if (active != null && Text(active["slot"]) == Text(message["pendingRun"]))
-                            result["checkpoints"] = _checkpoints.List(active);
-                    }
-                    catch (Exception ex) { LogManager.Log("[CF6] checkpoint list failed: " + ex.Message); }
-                }
                 result.Remove("slotProfiles");
+                result.Remove("task");
+                bool needsCheckpoints = state && !message.Value<bool>("inRun") && Text(message["pendingBookId"]) == "cf6-sting"
+                    && message.Value<bool>("canSwitch") && (phase == "editing" || phase == "applied") && _checkpoints != null;
                 // A query can return to editing after reconciliation. Transition replies never need portraits.
-                if (state && phase == "editing" && result["slots"] is JArray slotList
-                    && _saves?.Archive is ArchiveTask archive && call.WebCallId is string webCallId
-                    && !_leeReplies.ContainsKey(webCallId) && !_recruitReplies.Contains(webCallId))
-                    result["slotProfiles"] = BuildSlotProfiles(slotList, archive);
-                result.Remove("task"); Send(result, call.WebCallId, request.Cmd, request.Instance);
+                bool needsProfiles = state && phase == "editing" && result["slots"] is JArray
+                    && _saves?.Archive != null && call.WebCallId is string webId
+                    && !_leeReplies.ContainsKey(webId) && !_recruitReplies.Contains(webId);
+                if (!needsCheckpoints && !needsProfiles)
+                {
+                    Send(result, call.WebCallId, request.Cmd, request.Instance);
+                    goto Done;
+                }
+                enrichmentDispatch = _backgroundDispatch;
+                long epoch = _sessionEpoch;
+                string activeSlot = _activeSlot;
+                string pendingRun = Text(message["pendingRun"]);
+                JArray slotList = needsProfiles ? (JArray)result["slots"].DeepClone() : null;
+                ArchiveTask archive = _saves?.Archive;
+                Cf6CheckpointStore checkpoints = _checkpoints;
+                Func<string, JObject> resolveSource = _resolveSource;
+                Func<string, bool> admission = _automationSlotAdmission;
+                Func<string, string> lastPlayedLookup = _lastPlayedLookup;
+                string webCallId = call.WebCallId;
+                enrichmentWork = () =>
+                {
+                    JToken checkpointList = null;
+                    if (needsCheckpoints)
+                    {
+                        try
+                        {
+                            var active = ResolveCheckpointEnrollment(activeSlot, checkpoints, resolveSource, archive, admission);
+                            if (active != null && Text(active["slot"]) == pendingRun)
+                                checkpointList = checkpoints.List(active);
+                        }
+                        catch (Exception ex) { LogManager.Log("[CF6] checkpoint list failed: " + ex.Message); }
+                    }
+                    JObject profiles = null;
+                    if (needsProfiles)
+                    {
+                        try
+                        {
+                            profiles = ReadSlotProfilesSnapshot(slotList, archive, admission, lastPlayedLookup);
+                        }
+                        catch (Exception ex)
+                        {
+                            if (!(ex is ObjectDisposedException))
+                                LogManager.Log("[Bookshelf] slot profile build failed: " + SaveFailureClassifier.Classify(ex).SafeLogText);
+                        }
+                    }
+                    lock (_gate)
+                    {
+                        if (_disposed || epoch != _sessionEpoch || IsSupersededViewSnapshot(request))
+                        {
+                            _leeReplies.Remove(webCallId);
+                            _recruitReplies.Remove(webCallId);
+                            return;
+                        }
+                        if (checkpointList != null) result["checkpoints"] = checkpointList;
+                        if (profiles != null) result["slotProfiles"] = profiles;
+                        Send(result, webCallId, request.Cmd, request.Instance);
+                    }
+                };
+                Done:;
+            }
+            if (enrichmentWork != null)
+            {
+                if (enrichmentDispatch == null) enrichmentWork();
+                else enrichmentDispatch(enrichmentWork);
             }
             respond?.Invoke(null);
         }
@@ -598,11 +825,14 @@ namespace CF7Launcher.Tasks
                 && (Text(result["bookId"]) != "cf6-sting" || BoundedInteger(result["sp"], 0))
                 && ((Text(result["bookId"]) != "lee-trial" && Text(result["bookId"]) != "cowboy-test") || BoundedInteger(result["sp"], 0)
                     && result["debug"]?.Type == JTokenType.Boolean && result.Value<bool>("debug")
-                    && (Text(result["reason"]) == "debug" || pending && Text(result["reason"]) == "pending"))
+                    && (Text(result["reason"]) == "debug"
+                        || (Text(result["reason"]) == "recovery_abandoned" && Text(result["outcome"]) == "abandoned")
+                        || pending && Text(result["reason"]) == "pending"))
                 && new[] { "victory", "failure", "defeat", "retreat", "abandoned" }.Contains(Text(result["outcome"]))
                 && BoundedInteger(result["elapsedMs"], 86399999) && BoundedInteger(result["completedAt"], 9007199254740991)
                 && BoundedInteger(result["sp"], 1000000) && result["debug"]?.Type == JTokenType.Boolean
                 && (new[] { "first_clear", "personal_best", "clear", "debug", "incomplete", "recruit_graduated" }.Contains(Text(result["reason"]))
+                    || (Text(result["reason"]) == "recovery_abandoned" && Text(result["outcome"]) == "abandoned" && result.Value<int>("sp") == 0)
                     || pending && Text(result["reason"]) == "pending" && result.Value<int>("sp") == 0);
         }
         private static bool ValidRecords(JObject records)

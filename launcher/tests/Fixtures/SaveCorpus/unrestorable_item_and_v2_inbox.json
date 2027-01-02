@@ -1,0 +1,95 @@
+{
+  "version": "3.0",
+  "lastSaved": "2026-06-15 22:00:00",
+  "0": ["测试角色", "女", 9800, 14, 21500, 168, 6, "无", 22000, 50, [], 0, [], ""],
+  "1": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  "2": null,
+  "3": 6,
+  "4": [[], 0],
+  "5": [],
+  "6": null,
+  "7": [5, 5, 5, 5, 5],
+  "inventory": {
+    "背包": [
+      {
+        "name": "已下线测试装备_UNRESTORABLE",
+        "value": { "level": 5, "mods": [] },
+        "lastUpdate": 1750000000000
+      }
+    ],
+    "装备栏": {
+      "上装装备": {
+        "name": "黑色功夫装",
+        "value": { "level": 4, "mods": [] },
+        "lastUpdate": 1750000000000
+      }
+    },
+    "药剂栏": [],
+    "仓库": [],
+    "战备箱": []
+  },
+  "collection": {
+    "材料": { "强化石": 3 },
+    "情报": {}
+  },
+  "infrastructure": {},
+  "tasks": {
+    "tasks_to_do": [],
+    "tasks_finished": {},
+    "task_chains_progress": { "主线": 6 }
+  },
+  "pets": {
+    "宠物信息": [[], [], [], [], []],
+    "宠物领养限制": 5
+  },
+  "shop": {
+    "商城已购买物品": [],
+    "商城购物车": []
+  },
+  "others": {},
+  "ext": {
+    "drugLoadout": { "version": 3 },
+    "rewardInbox": {
+      "v": 2,
+      "storeId": "corpus.store.v2",
+      "commitRevision": 3,
+      "sequence": 1,
+      "entries": [
+        {
+          "entryId": "corpus.store.v2.e1",
+          "revision": 1,
+          "item": {
+            "name": "黑色功夫装",
+            "lastUpdate": 1750000000000,
+            "value": { "level": 5, "mods": [], "tier": "二阶" }
+          }
+        }
+      ],
+      "choiceOffers": {
+        "v": 1,
+        "sequence": 2,
+        "offers": []
+      },
+      "lastCommit": {
+        "operationId": "op.corpus.1",
+        "result": {
+          "accepted": [],
+          "blocked": [],
+          "packages": []
+        }
+      },
+      "legacy": {
+        "v": 1,
+        "batches": [],
+        "receipts": [],
+        "migrations": ["reward_stash_v2"],
+        "supplyKeys": []
+      }
+    },
+    "mapStashSources": {
+      "v": 1,
+      "generation": 4,
+      "consumed": []
+    }
+  }
+}

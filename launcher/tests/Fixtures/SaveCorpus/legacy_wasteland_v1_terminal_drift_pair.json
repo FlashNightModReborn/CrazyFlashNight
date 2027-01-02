@@ -1,0 +1,151 @@
+{
+  "slot": "corpus_wasteland_v1_parent",
+  "childSlot": "bookrun_112233445566778899aabbcc",
+  "parent": {
+    "version": "3.0",
+    "lastSaved": "2026-06-14 10:00:00",
+    "0": ["母档测试角色", "女", 20000, 22, 85000, 168, 12, "无", 45000, 0, [], 0, [], ""],
+    "1": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "2": null,
+    "3": 10,
+    "4": [[], 0],
+    "5": [],
+    "6": null,
+    "7": [0, 0, 0, 0, 0],
+    "inventory": {
+      "背包": [],
+      "装备栏": {},
+      "药剂栏": [],
+      "仓库": [],
+      "战备箱": []
+    },
+    "collection": { "材料": {}, "情报": {} },
+    "infrastructure": {},
+    "tasks": {
+      "tasks_to_do": [],
+      "tasks_finished": {},
+      "task_chains_progress": { "主线": 10 }
+    },
+    "pets": {
+      "宠物信息": [[], [], [], [], []],
+      "宠物领养限制": 5
+    },
+    "shop": {
+      "商城已购买物品": [],
+      "商城购物车": []
+    },
+    "others": {},
+    "ext": {
+      "wastelandRecruit": {
+        "v": 1,
+        "active": {
+          "v": 1,
+          "bookId": "wasteland-recruit",
+          "slot": "bookrun_112233445566778899aabbcc",
+          "originSlot": "corpus_wasteland_v1_parent",
+          "seed": 77881,
+          "startedAt": 1749000000000,
+          "outcome": "active",
+          "route": [
+            "commercial-0",
+            "commercial-1",
+            "commercial-2",
+            "commercial-3",
+            "commercial-4",
+            "slum-0"
+          ],
+          "actor": {
+            "name": "林溪",
+            "gender": "女",
+            "height": 168,
+            "face": 1,
+            "hair": 24,
+            "level": 1,
+            "experience": 0,
+            "skills": { "小跳": 1 },
+            "quickSkills": ["小跳", "", "", "", "", "", "", "", "", "", "", ""]
+          },
+          "nextMapIndex": 0,
+          "graduate": false,
+          "debug": false,
+          "loadout": []
+        },
+        "history": [],
+        "graduates": []
+      }
+    }
+  },
+  "child": {
+    "version": "3.0",
+    "lastSaved": "2026-06-14 10:07:00",
+    "0": ["林溪", "女", 4200, 20, 198420, 168, 5, "无", 20000, 0, [], 0, [], ""],
+    "1": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "2": null,
+    "3": 0,
+    "4": [[], 0],
+    "5": [],
+    "6": null,
+    "7": [0, 0, 0, 0, 0],
+    "inventory": {
+      "背包": [],
+      "装备栏": {},
+      "药剂栏": [],
+      "仓库": [],
+      "战备箱": []
+    },
+    "collection": { "材料": {}, "情报": {} },
+    "infrastructure": {},
+    "tasks": {
+      "tasks_to_do": [],
+      "tasks_finished": {},
+      "task_chains_progress": { "主线": 0 }
+    },
+    "pets": {
+      "宠物信息": [[], [], [], [], []],
+      "宠物领养限制": 5
+    },
+    "shop": {
+      "商城已购买物品": [],
+      "商城购物车": []
+    },
+    "others": {},
+    "ext": {
+      "bookRun": {
+        "v": 1,
+        "bookId": "wasteland-recruit",
+        "slot": "bookrun_112233445566778899aabbcc",
+        "originSlot": "corpus_wasteland_v1_parent",
+        "seed": 77881,
+        "startedAt": 1749000000450,
+        "started": true,
+        "clockVersion": 1,
+        "playTimeMs": 420000,
+        "outcome": "victory",
+        "route": [
+          "commercial-0",
+          "commercial-1",
+          "commercial-2",
+          "commercial-3",
+          "commercial-4",
+          "slum-0"
+        ],
+        "actor": {
+          "name": "林溪",
+          "gender": "女",
+          "height": 168,
+          "face": 1,
+          "hair": 24,
+          "level": 20,
+          "experience": 198420,
+          "skills": { "小跳": 1 },
+          "quickSkills": ["小跳", "", "", "", "", "", "", "", "", "", "", ""]
+        },
+        "nextMapIndex": 6,
+        "graduate": true,
+        "graduateLevel": 20,
+        "debug": false,
+        "loadout": []
+      }
+    }
+  }
+}

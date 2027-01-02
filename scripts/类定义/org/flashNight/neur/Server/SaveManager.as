@@ -1,4 +1,5 @@
 ﻿import org.flashNight.neur.Server.ServerManager;
+import org.flashNight.neur.Server.SaveSnapshotContract;
 import org.flashNight.neur.Server.SaveSnapshotSchema;
 import org.flashNight.arki.item.itemCollection.ArrayInventory;
 import org.flashNight.arki.item.itemCollection.DrugInventory;
@@ -509,7 +510,7 @@ class org.flashNight.neur.Server.SaveManager {
         a.settings = {authority:_settingsAuthority, projection:projection, receipt:receipt};
         var snapshot:Object = buildSnapshot(projection, receipt);
         SaveSnapshotSchema.normalizeMaps(snapshot);
-        if (!validateMydata(snapshot))
+        if (!validateMydata(snapshot) || !validateItemsForWrite(snapshot))
             throw new Error("invalid_snapshot");
         a.data = ArchiveCommitWire.encodeSnapshot(snapshot);
         if (a.data == null || a.data.charAt(0) != "{") throw new Error("save_encoding_failed");
@@ -824,7 +825,8 @@ class org.flashNight.neur.Server.SaveManager {
         return settingsWriteAllowed() && !hasRewardCommitPending() && _root.__characterExitSeal == null
             && !org.flashNight.arki.ui.GymTrainingPanelService.hasUnconfirmedGrowth()
             && !org.flashNight.arki.item.LootContainerService.hasStageSettlementPending()
-            && !org.flashNight.arki.item.LootContainerService.hasPendingTransportDetach();
+            && !org.flashNight.arki.item.LootContainerService.hasPendingTransportDetach()
+            && !org.flashNight.arki.task.TaskUtil.hasPendingAutoAccept();
     }
 
     private function sendExitProof(operation:String, phase:String, proof:Object):Boolean {
@@ -1116,6 +1118,7 @@ class org.flashNight.neur.Server.SaveManager {
 
     private function resetPerCharacterMemory():Void {
         org.flashNight.arki.unit.PlayerStatRefreshCoordinator.production().resetContext(this,String(_root.savePath),_root._saveExt);
+        org.flashNight.arki.task.TaskUtil.resetAutoAcceptPending();
         _pending = null;
         _dirtyGeneration++;
 
@@ -1606,11 +1609,56 @@ class org.flashNight.neur.Server.SaveManager {
      * 校验 mydata 结构完整性 — 覆盖 unpackGameState + loadFromMydata 消费的全部字段。
      * 用于拦截截断/损坏的 JSON 数据（含边界截断导致尾部 tasks/pets/shop 丢失的场景）。
      */
+    private static function hasLoadedItemCatalog():Boolean {
+        var dict:Object = org.flashNight.arki.item.ItemUtil.itemDataDict;
+        if (dict == null) return false;
+        for (var key:String in dict) return true;
+        return false;
+    }
+
+    /** 写入侧物品对称守卫：阻止把无法在下次读档还原的物品写入新存档。 */
+    private function validateItemsForWrite(snapshot:Object):Boolean {
+        if (snapshot == null || snapshot.inventory == null) return false;
+        if (snapshot.ext != null && snapshot.ext.quarantinedItems != null
+                && !(snapshot.ext.quarantinedItems instanceof Array)) return false;
+        var bags:Array = SaveSnapshotContract.INVENTORY_CONTAINERS;
+        var drugLimit:Number = SaveSnapshotSchema.drugCapacity(snapshot.ext == null ? null : snapshot.ext.drugLoadout);
+        var catalogReady:Boolean = hasLoadedItemCatalog();
+        for (var i:Number = 0; i < bags.length; i++) {
+            var bag:Object = snapshot.inventory[bags[i]];
+            if (bag == null) continue;
+            for (var key:String in bag) {
+                var entry:Object = bag[key];
+                if (entry == null || (i == 2 && !SaveSnapshotSchema.drugSlot(key, drugLimit))) continue;
+                if (i == 1 && key == "手雷" && typeof entry.name == "string"
+                        && RewardInboxService.isLegacyTombstone(entry.name)) continue;
+                if (typeof entry.name != "string" || entry.name.length == 0 || !entry.value) return false;
+                if (entry.value instanceof Array && org.flashNight.arki.item.ItemUtil.isEquipment(entry.name)) return false;
+                if (catalogReady && !org.flashNight.arki.item.BaseItem.canRestore(entry)) {
+                    ServerManager.getInstance().sendServerMessage("[SaveManager] write_item_unrestorable " + bags[i] + "[" + key + "] " + String(entry.name));
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
+     * 读取侧逐项 L1 物品隔离：单件无法还原的物品不再拖垮整档登录，
+     * 而是原样封存进 ext.quarantinedItems（零删除、零折算、零虚造货币）并从活动容器摘除。
+     */
     private function canRestoreItems(mydata:Object):Boolean {
-        var bags:Array = ["背包", "装备栏", "药剂栏", "仓库", "战备箱"];
-        var drugLimit:Number = SaveSnapshotSchema.drugCapacity(mydata.ext.drugLoadout);
-        for (var i:Number=0; i<bags.length; i++) {
+        if (mydata.ext != null && typeof mydata.ext == "object" && !(mydata.ext instanceof Array)
+                && mydata.ext.quarantinedItems != null && !(mydata.ext.quarantinedItems instanceof Array)) {
+            return false;
+        }
+        var bags:Array = SaveSnapshotContract.INVENTORY_CONTAINERS;
+        var drugLimit:Number = SaveSnapshotSchema.drugCapacity(mydata.ext == null ? null : mydata.ext.drugLoadout);
+        var quarantinedCount:Number = 0;
+        var firstDetail:String = "";
+        for (var i:Number = 0; i < bags.length; i++) {
             var bag:Object = mydata.inventory[bags[i]];
+            var badKeys:Array = [];
             for (var key:String in bag) {
                 if (bag[key] == null || (i == 2 && !SaveSnapshotSchema.drugSlot(key, drugLimit))) continue;
                 // normalizeSaveData retires only these four legacy grenade
@@ -1618,13 +1666,35 @@ class org.flashNight.neur.Server.SaveManager {
                 if (i == 1 && key == "手雷" && typeof bag[key].name == "string"
                         && RewardInboxService.isLegacyTombstone(bag[key].name)) continue;
                 if (!org.flashNight.arki.item.BaseItem.canRestore(bag[key])) {
-                    var detail:String = bags[i] + "[" + key + "] " + String(bag[key].name);
-                    ServerManager.getInstance().sendServerMessage("[SaveManager] item_unavailable " + detail);
-                    if (typeof _root.最上层发布文字提示 == "function")
-                        _root.最上层发布文字提示("无法还原物品 " + detail + "，已保留原存档。请检查物品数据。");
-                    return false;
+                    badKeys.push(key);
                 }
             }
+            for (var b:Number = 0; b < badKeys.length; b++) {
+                var badKey:String = String(badKeys[b]);
+                var rawItem:Object = bag[badKey];
+                var detail:String = bags[i] + "[" + badKey + "] " + String(rawItem.name);
+                if (mydata.ext == null || (mydata.ext instanceof Array && mydata.ext.length == 0)) {
+                    mydata.ext = {};
+                }
+                if (mydata.ext.quarantinedItems == null) mydata.ext.quarantinedItems = [];
+                if (!(mydata.ext.quarantinedItems instanceof Array)) return false;
+                mydata.ext.quarantinedItems.push({
+                    v: 1,
+                    bag: bags[i],
+                    slot: badKey,
+                    reason: "item_unavailable",
+                    raw: org.flashNight.gesh.object.PersistedSnapshot.cloneData(rawItem)
+                });
+                var numKey:Number = Number(badKey);
+                if (bag instanceof Array && !isNaN(numKey) && String(numKey) == badKey) bag[numKey] = null;
+                else delete bag[badKey];
+                quarantinedCount++;
+                if (firstDetail == "") firstDetail = detail;
+                ServerManager.getInstance().sendServerMessage("[SaveManager] item_quarantined " + detail);
+            }
+        }
+        if (quarantinedCount > 0 && typeof _root.最上层发布文字提示 == "function") {
+            _root.最上层发布文字提示("发现 " + quarantinedCount + " 件无法还原物品（" + firstDetail + "），已隔离保留原数据，其余存档正常载入。");
         }
         return true;
     }
@@ -1639,7 +1709,18 @@ class org.flashNight.neur.Server.SaveManager {
      * 不做：tasks/pets/shop、dirtyMark、副作用链。
      */
     private function _applyCore(mydata:Object):Boolean {
-        if (!validateMydata(mydata) || !canRestoreItems(mydata) || !Cf6SoldierLootRules.acceptSaveRead(mydata)) return false;
+        if (!validateMydata(mydata)) return false;
+        if (mydata.ext != null && typeof mydata.ext == "object" && !(mydata.ext instanceof Array)
+                && mydata.ext.quarantinedItems != null && !(mydata.ext.quarantinedItems instanceof Array)) {
+            return false;
+        }
+        var lootRead:Object = typeof Cf6SoldierLootRules.inspectSaveRead == "function"
+            ? Cf6SoldierLootRules.inspectSaveRead(mydata, _root._saveExt.bookRun)
+            : {ok:Cf6SoldierLootRules.acceptSaveRead(mydata), quarantined:false, error:""};
+        if (!lootRead.ok) return false;
+        if (lootRead.quarantined === true) {
+            ServerManager.getInstance().sendServerMessage("[SaveManager] cf6_loot_lane_quarantined " + String(lootRead.error || ""));
+        }
         SaveSnapshotSchema.normalizeMaps(mydata);
         // 每次切换存档都从该存档重新判定迁移，不能继承上一个角色的待保存 latch。
         _settingsMigrationPending = false;
@@ -1660,7 +1741,12 @@ class org.flashNight.neur.Server.SaveManager {
             _rewardInboxSchemaRejected = true;
             return false;
         }
+        if (rewardSchema.quarantined === true) {
+            ServerManager.getInstance().sendServerMessage("[SaveManager] reward_lane_quarantined " + String(rewardSchema.diagnostic || ""));
+        }
         if (rewardSchema.changed) { _dirtyGeneration++; _rewardInboxMigrationPending = true; }
+        // 所有 fail-closed 结构门通过后才执行逐项 L1 物品隔离，避免拒绝读档时误改入参或误弹窗。
+        if (!canRestoreItems(mydata)) return false;
         // AMF0 空数组→空对象修复（幂等纯内存修复；修复结果随 _saveExt 与
         // tasks/pets 应用层进入运行时，下次存盘自然持久化）。
         org.flashNight.arki.scene.StageRunSession.normalizeSaveData(mydata);
@@ -1735,6 +1821,7 @@ class org.flashNight.neur.Server.SaveManager {
         if (!org.flashNight.neur.Server.SaveSnapshotSchema.validateGrowthData(主角储存数据)) return false;
 
         org.flashNight.arki.unit.PlayerStatRefreshCoordinator.production().resetContext(this,String(_root.savePath),_root._saveExt);
+        org.flashNight.arki.task.TaskUtil.resetAutoAcceptPending();
 
         // 主角数据
         _root.角色名 = 主角储存数据[0];

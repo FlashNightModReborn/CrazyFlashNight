@@ -331,7 +331,7 @@ if (($saveManagerSource -match 'function\s+(?:flushNow|flushDurableNow|flushBefo
     ($start -notmatch 'sendExchange\(a, false\);\s*return "pending"') -or
     ($finish -notmatch 'a\.domainSettled = true;[\s\S]*?covered:a\.rawConfirmed && sameCapture\(a\)[\s\S]*?_active = null;[\s\S]*?pushUiState\(a\.rawConfirmed \? "sv:2" : "sv:3"\)[\s\S]*?done\.call\(') -or
     ([regex]::Matches($saveManagerSource,'pushUiState\([^\r\n]*?"sv:').Count -ne 2) -or
-    ($saveManagerSource -notmatch 'if \(!proof.replyLive\) return;[\s\S]*?status == "confirmed" && exitReady\(\) && \(proof\.attempt === 2 \|\| coversCurrent\(proof\)\)') -or
+    ($saveManagerSource -notmatch 'if \(!proof\.replyLive(?:\s*\|\|\s*proof\.exitCancelled === true)?\)\s*\{?\s*(?:releaseExitPrompt\(proof\.operationId\);\s*)?return;[\s\S]*?status == "confirmed" && exitReady\(\) && \(proof\.attempt === 2 \|\| coversCurrent\(proof\)\)') -or
     ($saveManagerSource -notmatch 'difference = compareImage\(proof,false\);[\s\S]*?difference == "same" && !elapsed\(_exitAt,EXIT_HOLD_MS\)[\s\S]*?&& sendExitProof\(proof.operationId,"check",proof\)') -or
     ($saveManagerSource -notmatch 'Cf6SoldierLootRules\.prepareLegacyReplacement\([^\r\n]+\)[\s\S]{0,300}bindStore\(admitted,slot\)')) {
     throw 'A pending save cannot authorize exit, replace a player or advertise confirmed persistence.'
@@ -404,7 +404,6 @@ $focusedRun = @{
     DomainId = 'character-build'
     TemplateRelativePath = 'scripts\test-runners\character-build\TestLoader.as.template'
     SuiteRelativePaths = @(
-        'scripts\类定义\org\flashNight\neur\Server\test\SaveManagerTest.as'
         'scripts\类定义\org\flashNight\arki\item\itemCollection\EquipmentInventoryTest.as'
         'scripts\类定义\org\flashNight\arki\item\InventoryPanelServiceTest.as'
         'scripts\类定义\org\flashNight\arki\item\CharacterBuildTransactionSpikeTest.as'
@@ -414,7 +413,6 @@ $focusedRun = @{
         'scripts\类定义\org\flashNight\arki\unit\PlayerStatLifecycleTest.as'
     )
     SuiteFqns = @(
-        'org.flashNight.neur.Server.test.SaveManagerTest'
         'org.flashNight.arki.item.itemCollection.EquipmentInventoryTest'
         'org.flashNight.arki.item.InventoryPanelServiceTest'
         'org.flashNight.arki.item.CharacterBuildTransactionSpikeTest'
@@ -432,8 +430,6 @@ $focusedRun = @{
     )
     ExpectedTracePatterns = @(
         '(?m)^StatInventoryInheritanceReady: function:function:function\r?$'
-        '(?m)^========== SaveManagerTest END: (?<savePassed>[1-9][0-9]*)/\k<savePassed> passed, 0 failed ==========\r?$'
-        '(?m)^SaveManagerQuickItem4Tests END: 13/13 passed, 0 failed\r?$'
         '(?m)^EquipmentInventoryTest Tests Passed: [1-9][0-9]*\r?$'
         '(?m)^EquipmentInventoryTest Tests Failed: 0\r?$'
         '(?m)^InventoryPanelServiceTest Tests Passed: [1-9][0-9]*\r?$'
@@ -450,7 +446,7 @@ $focusedRun = @{
         '(?m)^PlayerStatLifecycleTest Tests Passed: [1-9][0-9]*\r?$'
         '(?m)^PlayerStatLifecycleTest Tests Failed: 0\r?$'
     )
-    SuccessSummary = 'SaveManager, EquipmentInventory, InventoryPanelService, transaction spike, RuntimeEquipmentProjection, CharacterBuildService, and PlayerInfoProvider suites completed with zero failures'
+    SuccessSummary = 'EquipmentInventory, InventoryPanelService, transaction spike, RuntimeEquipmentProjection, CharacterBuildService, PlayerInfoProvider, and PlayerStatLifecycle suites completed with zero failures'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }

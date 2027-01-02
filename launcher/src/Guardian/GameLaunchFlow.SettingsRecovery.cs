@@ -117,13 +117,26 @@ namespace CF7Launcher.Guardian
         {
             SettingsRecoveryAdmission admission;
             try { admission=await _saveCtx.SettingsRecovery.InspectAsync(slot, choice.Snapshot).ConfigureAwait(false); }
-            catch { RunOnUi(()=> { if(request==Interlocked.Read(ref _settingsRecoveryRequest))FailChoice(choice,"settings_metadata_unavailable"); });return; }
+            catch (Exception ex) {
+                var info = SaveFailureClassifier.Classify(ex);
+                var detail = new JObject();
+                info.WriteMetadataTo(detail, includeActions: true);
+                LogManager.Log("[LaunchFlow] settings metadata inspection failed: slot=" + slot + " detail=" + info.SafeLogText);
+                RunOnUi(()=> { if(request==Interlocked.Read(ref _settingsRecoveryRequest))FailChoice(choice,"settings_metadata_unavailable", detail); });
+                return;
+            }
             if (!DispatchSettingsRecovery(()=> {
                 lock (_stateLock) {
                     if(request!=Interlocked.Read(ref _settingsRecoveryRequest) || !ReferenceEquals(_launchChoice,choice))return;
                     _settingsAdmission=replacement && admission.Allowed ? admission.AsReplacement() : admission;
                 }
-                if(!admission.Allowed) { FailChoice(choice,admission.Error ?? "settings_recovery_required");return; }
+                if(!admission.Allowed) {
+                    string err = admission.Error ?? "settings_recovery_required";
+                    var detail = new JObject();
+                    SaveFailureClassifier.ClassifyCode(err).WriteMetadataTo(detail, includeActions: true);
+                    FailChoice(choice, err, detail);
+                    return;
+                }
                 continueLaunch();
             })) {
                 lock (_stateLock) if (ReferenceEquals(_launchChoice,choice)) _launchChoice=null;

@@ -1,9 +1,9 @@
 ﻿trace("FocusedTestRunId player-stat-refresh Start: __FOCUSED_RUN_ID__");
-// 与 E1 共用真实保存/容器/装备闭包；所有原断言照跑，再叠加数值与生命周期组合。
+// 与 E1 共用真实容器/装备闭包（SaveManagerTest 由 run-save-storage-tests.ps1 独立运行）；叠加数值与生命周期组合。
+var ownedItemDependency:Function = org.flashNight.arki.item.BaseItem;
 var 原生容器类型:Object=_global.org.flashNight.arki.item.itemCollection;
 trace("StatInventoryInheritanceReady: "+typeof(原生容器类型.Inventory.prototype.getItem)+":"+typeof(原生容器类型.ArrayInventory.prototype.getItem)+":"+typeof(原生容器类型.EquipmentInventory.prototype.getItem));
 org.flashNight.arki.ui.MeridianGetterRegistrationTest.runAllTests();
-org.flashNight.neur.Server.test.SaveManagerTest.runAllTests();
 org.flashNight.arki.item.itemCollection.EquipmentInventoryTest.runAllTests();
 org.flashNight.arki.item.InventoryPanelServiceTest.runAllTests();
 org.flashNight.arki.item.CharacterBuildTransactionSpikeTest.runAllTests();

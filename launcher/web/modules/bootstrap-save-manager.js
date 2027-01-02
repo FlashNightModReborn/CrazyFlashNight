@@ -148,10 +148,30 @@
       return name;
     }
 
+    function bookLabel(bookId) {
+      if (bookId === 'cf6-sting') return '《毒刺行动》';
+      if (bookId === 'wasteland-recruit') return '《废城肉鸽》';
+      if (bookId === 'repair-campus') return '《修理大学》';
+      if (bookId === 'lee-trial') return 'Lee 试炼';
+      if (bookId === 'cowboy-test') return '牛仔试炼';
+      return '临时局';
+    }
+
     function statusText(slot) {
-      if (slot.inconsistent) return '残留副本，仅供导出';
+      if (slot.inconsistent) return '残留副本，仅供排障导出';
       if (slot.tombstoned) return slot.saveToken ? '已删除，可在此槽位重新建角' : '已删除';
-      if (slot.corrupt) return '需要修复';
+      if (slot.settingsJournalBlocked) return '设置日志异常（只读）';
+      if (slot.corrupt || slot.canAbandonBook) {
+        var code = slot.errorCode || slot.detailCode || '';
+        if (code === 'cf6_progress_conflict') return '《毒刺行动》旧档冲突';
+        if (code === 'book_progress_conflict') return bookLabel(slot.bookId) + '旧档冲突';
+        if (slot.errorCategory === 'book_corrupt' || slot.errorCategory === 'book_checkpoint' || slot.canAbandonBook)
+          return bookLabel(slot.bookId) + '临时局异常';
+        if (slot.repairable || code === 'has_fffd') return '含乱码字符，可引导修复';
+        if (slot.errorCategory === 'legacy_conflict') return '旧版多份存档冲突';
+        if (slot.errorCategory === 'settings_journal') return '设置日志需核对';
+        return '需要检查修复';
+      }
       return '可选择';
     }
 
@@ -206,42 +226,51 @@
       }
       updateDetailSignature(slot);
       var protectedSlot = isDeleted(slot);
+      var blockedSlot = !!(slot.corrupt || slot.canAbandonBook || slot.settingsJournalBlocked);
       var busy = slot.slot === pendingDelete;
       setText('save-title', catalogName(slot));
-      detail.dataset.state = protectedSlot ? 'deleted' : slot.corrupt ? 'corrupt' : 'live';
+      detail.dataset.state = protectedSlot ? 'deleted' : blockedSlot ? 'corrupt' : 'live';
       var character = catalogName(slot);
       var alias = actions.displayName(slot);
-      var usable = !protectedSlot && !slot.corrupt;
+      var usable = !protectedSlot && !blockedSlot;
       var stamp = slot.lastPlayed || slot.lastModified;
       window.BootstrapAppearance.bindPortrait(portrait, slot, character);
       setText('save-alias', alias !== character && alias !== slot.slot ? alias : '');
       var progress = [progressLabel(slot, character), slot.difficulty,
         Number.isInteger(slot.storyProgress) ? '主线 ' + slot.storyProgress : ''].filter(Boolean);
-      setText('save-progress-detail', usable ? progress.join(' · ') : statusText(slot));
+      setText('save-progress-detail', usable ? progress.join(' · ')
+        : (slot.settingsJournalBlocked && progress.length ? statusText(slot) + ' · ' + progress.join(' · ') : statusText(slot)));
       var history = localTime(stamp);
       setText('save-history', history ? (slot.lastPlayed ? '最近游玩  ' : '最近保存  ') + history : '');
       detail.setAttribute('aria-label', character + '的存档操作');
       setText('save-key', slot.slot);
       setText('save-size', actions.formatBytes(slot.size) || '—');
       document.getElementById('save-title').title = character;
-      var writable = !protectedSlot && !!slot.saveToken && !slot.corrupt;
+      var writable = !protectedSlot && !!slot.saveToken && !blockedSlot;
       var available = {
-        start: !protectedSlot && !slot.corrupt,
+        start: !protectedSlot && !blockedSlot,
         recovery: !protectedSlot && slot.jsonHistory === true,
-        repair: !protectedSlot && !!slot.corrupt,
+        repair: !protectedSlot && (!!slot.corrupt || !!slot.canAbandonBook),
         undo: writable && !!slot.editUndoToken,
         edit: writable,
         export: !protectedSlot || slot.inconsistent,
+        diagnostic: !!(slot.corrupt || slot.inconsistent || slot.canAbandonBook || slot.settingsJournalBlocked || slot.errorCode),
         rename: !protectedSlot,
         delete: writable,
-        rebuild: !!slot.saveToken && !slot.inconsistent && !slot.corrupt
+        rebuild: !!slot.saveToken && !slot.inconsistent && !blockedSlot
       };
       Array.from(buttons.children).forEach(function (button) {
         var action = button.dataset.action;
         button.hidden = !available[action];
         if (action === 'recovery') {
-          button.classList.toggle('front-primary', !!slot.corrupt);
+          button.classList.toggle('front-primary', !!slot.corrupt && !slot.canAbandonBook);
           button.textContent = slot.corrupt ? '从可用版本恢复' : '版本与恢复';
+        }
+        if (action === 'repair') {
+          button.textContent = slot.repairable ? '检查修复' : '排查与恢复';
+        }
+        if (action === 'export') {
+          button.textContent = (slot.corrupt || slot.inconsistent) ? '导出原始排障件' : '导出便携副本';
         }
         button.disabled = busy || (action === 'delete' && !!pendingDelete) || (action === 'rename' && !!pendingRename);
         if (action === 'rename') button.textContent = slot.slot === pendingRename ? '重命名中…' : '重命名';
@@ -250,7 +279,8 @@
 
     function choose(index, focus) {
       var next = rows[index] ? rows[index].slot : '';
-      if (next !== selectedKey) technical.open = false;
+      var changed = next !== selectedKey;
+      if (changed) technical.open = false;
       selectedKey = next;
       var options = list.querySelectorAll('.save-row');
       options.forEach(function (button, i) {
@@ -258,6 +288,9 @@
         button.tabIndex = i === index ? 0 : -1;
       });
       drawDetail();
+      if (rows[index] && typeof actions.onSelect === 'function') {
+        actions.onSelect(rows[index], changed);
+      }
       var active = options[index];
       if (focus && active) {
         active.focus({preventScroll:true});
@@ -271,7 +304,7 @@
       button.className = 'save-row';
       button.setAttribute('aria-controls', 'save-detail');
       button.dataset.slot = slot.slot;
-      var state = isDeleted(slot) ? 'deleted' : slot.corrupt ? 'corrupt' : 'live';
+      var state = isDeleted(slot) ? 'deleted' : (slot.corrupt || slot.canAbandonBook) ? 'corrupt' : 'live';
       button.dataset.state = state;
       var character = catalogName(slot);
       var display = actions.displayName(slot);
@@ -420,7 +453,21 @@
         if (list.contains(target)) target.scrollIntoView({block:'nearest'});
       },
       setDeletePending: function (key) { pendingDelete = key || ''; drawDetail(); },
-      setRenamePending: function (key) { pendingRename = key || ''; drawDetail(); }
+      setRenamePending: function (key) { pendingRename = key || ''; drawDetail(); },
+      patchSlot: function (slotKey, patch) {
+        if (!slotKey || !patch) return false;
+        var changed = false;
+        slots = slots.map(function (s) {
+          if (s.slot !== slotKey) return s;
+          changed = true;
+          return Object.assign({}, s, patch);
+        });
+        if (!changed) return false;
+        if (!document.getElementById('view-slots').hidden) {
+          render();
+        }
+        return true;
+      }
     };
   }
 

@@ -1,0 +1,88 @@
+{
+  "version": "3.0",
+  "lastSaved": "2026-06-15 18:00:00",
+  "0": ["测试角色", "男", 12500, 12, 18400, 175, 8, "无", 24000, 150, [], 0, [], ""],
+  "1": ["发型-男式-黑暴走头", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  "2": null,
+  "3": 5,
+  "4": [[], 0],
+  "5": [
+    ["基础攻击", 1, true, "", true],
+    ["空翻踢", 3, false, "", true]
+  ],
+  "6": null,
+  "7": [10, 5, 4, 3, 2],
+  "inventory": {
+    "背包": [
+      { "name": "普通hp药剂", "value": 5, "lastUpdate": 1750000000000 }
+    ],
+    "装备栏": {
+      "上装装备": {
+        "name": "黑色功夫装",
+        "value": { "level": 3, "mods": [] },
+        "lastUpdate": 1750000000000
+      }
+    },
+    "药剂栏": [],
+    "仓库": [],
+    "战备箱": []
+  },
+  "collection": {
+    "材料": { "强化石": 12 },
+    "情报": { "资料": 4 }
+  },
+  "infrastructure": {},
+  "tasks": {
+    "tasks_to_do": [],
+    "tasks_finished": { "1": 1 },
+    "task_chains_progress": { "主线": 5 }
+  },
+  "pets": {
+    "宠物信息": [[], [], [], [], []],
+    "宠物领养限制": 5
+  },
+  "shop": {
+    "商城已购买物品": [],
+    "商城购物车": []
+  },
+  "others": {
+    "设置": { "jukeboxPlayMode": "singleLoop" },
+    "击杀统计": {
+      "total": 10,
+      "byType": {
+        "僵尸.佝偻": 6,
+        "僵尸.眼镜男": 4
+      },
+      "dropPRD": {
+        "普通hp药剂": 0.25
+      }
+    },
+    "物品来源缓存": {
+      "discoveredEnemies": ["僵尸.佝偻"],
+      "discoveredQuests": [],
+      "discoveredStages": ["第一关"],
+      "completedChallengeQuests": []
+    }
+  },
+  "ext": {
+    "drugLoadout": { "version": 3 },
+    "rewardInbox": {
+      "v": 2,
+      "storeId": "corpus.store.normal",
+      "commitRevision": 1,
+      "sequence": 0,
+      "entries": [],
+      "lastCommit": null,
+      "legacy": {
+        "v": 1,
+        "batches": [],
+        "receipts": [],
+        "migrations": ["reward_stash_v2"],
+        "supplyKeys": []
+      }
+    },
+    "成就": { "v": 1, "base": {}, "cnt": {}, "unl": {}, "claimed": {} },
+    "stageHistory": { "version": 1, "stages": {} },
+    "meridians": { "v": 1, "nodes": {} }
+  }
+}

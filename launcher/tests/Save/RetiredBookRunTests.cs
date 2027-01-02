@@ -317,4 +317,168 @@ public sealed class RetiredBookRunTests : IDisposable
         Assert.Equal(first.Parent, store.Read(Origin));
         Assert.Equal(other.Parent, store.Read("another_agent"));
     }
+
+    [Fact]
+    public void H10_SignedTombstoneVerificationValidatesChecksumOriginBookRouteOutcomeAndFailClosed()
+    {
+        var pair = Settle();
+        Assert.True(store.RetireBookRun(pair.Parent, pair.Receipt, () => true));
+        Assert.True(File.Exists(Marker));
+
+        Assert.True(JsonSaveStore.TryParseSignedTombstone(Marker, out var info, out bool hasSigned));
+        Assert.True(hasSigned);
+        Assert.Equal("retiredBookRun", info.Kind);
+        Assert.Equal(Run, info.RunId);
+        Assert.Equal(Origin, info.OriginSlot);
+        Assert.Equal("cf6-sting", info.BookId);
+        Assert.Equal("type61", info.RouteId);
+        Assert.Equal("victory", info.Outcome);
+
+        Assert.True(JsonSaveStore.VerifyTombstoneMatches(Marker, Origin, pair.Receipt, allowUnsignedLegacy: false));
+        Assert.False(JsonSaveStore.VerifyTombstoneMatches(Marker, "cf7_agent_other", pair.Receipt, allowUnsignedLegacy: true));
+
+        var wrongOutcome = (JObject)pair.Receipt.DeepClone();
+        wrongOutcome["outcome"] = "abandoned";
+        Assert.False(JsonSaveStore.VerifyTombstoneMatches(Marker, Origin, wrongOutcome, allowUnsignedLegacy: true));
+
+        var wrongRoute = (JObject)pair.Receipt.DeepClone();
+        wrongRoute["routeId"] = "historical";
+        Assert.False(JsonSaveStore.VerifyTombstoneMatches(Marker, Origin, wrongRoute, allowUnsignedLegacy: true));
+
+        // Renaming Run's signed tombstone to Second must fail closed even with allowUnsignedLegacy: true.
+        string renamedPath = Path.Combine(root, Second + ".tombstone");
+        File.Copy(Marker, renamedPath, true);
+        var secondReceipt = (JObject)pair.Receipt.DeepClone();
+        secondReceipt["runId"] = Second;
+        Assert.False(JsonSaveStore.TryParseSignedTombstone(renamedPath, out _, out bool renamedSigned));
+        Assert.True(renamedSigned);
+        Assert.False(JsonSaveStore.VerifyTombstoneMatches(renamedPath, Origin, secondReceipt, allowUnsignedLegacy: true));
+
+        // Tampered checksum fails closed even with allowUnsignedLegacy: true.
+        var tampered = JObject.Parse(File.ReadAllText(Marker));
+        tampered["outcome"] = "abandoned";
+        File.WriteAllText(renamedPath, tampered.ToString(Formatting.None));
+        Assert.False(JsonSaveStore.TryParseSignedTombstone(renamedPath, out _, out bool tamperedSigned));
+        Assert.True(tamperedSigned);
+        Assert.False(JsonSaveStore.VerifyTombstoneMatches(renamedPath, Origin, wrongOutcome, allowUnsignedLegacy: true));
+
+        // Truncated signed tombstone JSON still sets hasSignedMarker and fails closed.
+        File.WriteAllText(renamedPath, "{\"retiredBookRun\":1,\"runId\":");
+        Assert.False(JsonSaveStore.TryParseSignedTombstone(renamedPath, out _, out bool truncatedSigned));
+        Assert.True(truncatedSigned);
+        Assert.False(JsonSaveStore.VerifyTombstoneMatches(renamedPath, Origin, secondReceipt, allowUnsignedLegacy: true));
+
+        // Signed quarantinedBookRun tombstone matches abandoned receipt for same origin, rejects victory/foreign.
+        var qMarker = new JObject
+        {
+            ["quarantinedBookRun"] = 1,
+            ["runId"] = Second,
+            ["originSlot"] = Origin,
+            ["bookId"] = "wasteland-recruit",
+            ["outcome"] = "abandoned",
+            ["reason"] = "recovery_abandoned",
+            ["quarantinedAt"] = 1750000000000L
+        };
+        qMarker["checksum"] = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            System.Text.Encoding.UTF8.GetBytes(qMarker.ToString(Formatting.None))));
+        File.WriteAllText(renamedPath, qMarker.ToString(Formatting.None));
+        var wlAbandoned = new JObject { ["bookId"] = "wasteland-recruit", ["runId"] = Second, ["outcome"] = "abandoned" };
+        var wlVictory = new JObject { ["bookId"] = "wasteland-recruit", ["runId"] = Second, ["outcome"] = "victory" };
+        Assert.True(JsonSaveStore.TryParseSignedTombstone(renamedPath, out var qInfo, out bool qSigned));
+        Assert.True(qSigned);
+        Assert.Equal("quarantinedBookRun", qInfo.Kind);
+        Assert.True(JsonSaveStore.VerifyTombstoneMatches(renamedPath, Origin, wlAbandoned, allowUnsignedLegacy: false));
+        Assert.False(JsonSaveStore.VerifyTombstoneMatches(renamedPath, Origin, wlVictory, allowUnsignedLegacy: false));
+        Assert.False(JsonSaveStore.VerifyTombstoneMatches(renamedPath, "cf7_agent_other", wlAbandoned, allowUnsignedLegacy: true));
+
+        // Unsigned legacy tombstone: rejected in strict store mode, accepted only when allowUnsignedLegacy is true.
+        File.WriteAllText(renamedPath, "{}");
+        Assert.False(JsonSaveStore.TryParseSignedTombstone(renamedPath, out _, out bool legacySigned));
+        Assert.False(legacySigned);
+        Assert.False(JsonSaveStore.VerifyTombstoneMatches(renamedPath, Origin, wlAbandoned, allowUnsignedLegacy: false));
+        Assert.True(JsonSaveStore.VerifyTombstoneMatches(renamedPath, Origin, wlAbandoned, allowUnsignedLegacy: true));
+    }
+
+    [Fact]
+    public void H07_M07_ApplyAbandonedBookRunKeepsSecondTrialAdmissibleAndDistinguishesCursorRetirement()
+    {
+        // H07: Completed trial A (lastRun=Run, lastTrialRecord=Run) + active trial B (Second).
+        // Abandoning trial B overwrites lastTrialRecord AND clears dangling lastRun=Run so cold admit succeeds.
+        var parent = SaveMigratorTests.BuildValidMydata();
+        parent["ext"] = new JObject
+        {
+            ["bookshelf"] = new JObject
+            {
+                ["lastRun"] = Run,
+                ["lastTrialRecord"] = new JObject { ["bookId"] = "lee-trial", ["runId"] = Run, ["outcome"] = "victory", ["sp"] = 0 },
+                ["active"] = new JObject
+                {
+                    ["bookId"] = "lee-trial", ["slot"] = Second, ["originSlot"] = Origin,
+                    ["seed"] = 42, ["startedAt"] = 1000, ["outcome"] = "active"
+                }
+            }
+        };
+        var res = JsonRole.ApplyAbandonedBookRun(parent, Origin, Second, 1750000000000L);
+        Assert.Equal("bookshelf", res.Lane);
+        Assert.Equal("lee-trial", res.BookId);
+        Assert.True(res.ClearedActive);
+        Assert.Equal("abandoned", res.Disposition);
+        Assert.Equal(Second, (string)res.Record["runId"]);
+        Assert.Equal("recovery_abandoned", (string)res.Record["reason"]);
+        Assert.Null(parent["ext"]["bookshelf"]["active"]);
+        Assert.Null(parent["ext"]["bookshelf"]["lastRun"]);
+        Assert.Equal(Second, (string)parent["ext"]["bookshelf"]["lastTrialRecord"]["runId"]);
+        Assert.Empty(JsonRole.Enrollments(Origin, parent));
+        Assert.Empty(JsonRole.Settled(parent));
+
+        // H07 preservation: non-trial lastRun (in history) stays intact when abandoning an active trial.
+        const string third = "bookrun_0123456789abcdef01234569";
+        var parentKeepNonTrial = SaveMigratorTests.BuildValidMydata();
+        parentKeepNonTrial["ext"] = new JObject
+        {
+            ["bookshelf"] = new JObject
+            {
+                ["lastRun"] = third,
+                ["history"] = new JArray(new JObject { ["bookId"] = "repair-campus", ["runId"] = third, ["outcome"] = "victory", ["sp"] = 1 }),
+                ["lastTrialRecord"] = new JObject { ["bookId"] = "lee-trial", ["runId"] = Run, ["outcome"] = "victory", ["sp"] = 0 },
+                ["active"] = new JObject
+                {
+                    ["bookId"] = "cowboy-test", ["slot"] = Second, ["originSlot"] = Origin,
+                    ["seed"] = 43, ["startedAt"] = 1001, ["outcome"] = "active"
+                }
+            }
+        };
+        var keepRes = JsonRole.ApplyAbandonedBookRun(parentKeepNonTrial, Origin, Second, 1750000000001L);
+        Assert.Equal("abandoned", keepRes.Disposition);
+        Assert.Equal(third, (string)parentKeepNonTrial["ext"]["bookshelf"]["lastRun"]);
+        Assert.Equal(Second, (string)parentKeepNonTrial["ext"]["bookshelf"]["lastTrialRecord"]["runId"]);
+        Assert.Single(JsonRole.Settled(parentKeepNonTrial));
+
+        // M07: Retiring a settled lastRun cursor preserves victory record/assets and reports settled_cursor_retired.
+        var settledParent = SaveMigratorTests.BuildValidMydata();
+        settledParent["ext"] = new JObject
+        {
+            ["wastelandRecruit"] = new JObject
+            {
+                ["v"] = 1,
+                ["lastRun"] = Run,
+                ["history"] = new JArray(new JObject
+                {
+                    ["bookId"] = "wasteland-recruit", ["runId"] = Run, ["outcome"] = "victory", ["sp"] = 2
+                })
+            }
+        };
+        var cursorRes = JsonRole.ApplyAbandonedBookRun(settledParent, Origin, Run, 1750000000002L);
+        Assert.Equal("wastelandRecruit", cursorRes.Lane);
+        Assert.Equal("wasteland-recruit", cursorRes.BookId);
+        Assert.False(cursorRes.ClearedActive);
+        Assert.Equal("settled_cursor_retired", cursorRes.Disposition);
+        Assert.Equal("victory", (string)cursorRes.Record["outcome"]);
+        Assert.Null(settledParent["ext"]["wastelandRecruit"]["lastRun"]);
+        var history = Assert.IsType<JArray>(settledParent["ext"]["wastelandRecruit"]["history"]);
+        Assert.Single(history);
+        Assert.Equal("victory", (string)history[0]["outcome"]);
+        Assert.Empty(JsonRole.Enrollments(Origin, settledParent));
+        Assert.Empty(JsonRole.Settled(settledParent));
+    }
 }

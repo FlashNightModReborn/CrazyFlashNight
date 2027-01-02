@@ -126,6 +126,24 @@ namespace CF7Launcher.Tests.Guardian
             Assert.Empty(harness.LastPlayed);
         }
 
+        [Fact]
+        public void RefusedPickerChoiceDetailedSuppliesStructuredDetailCodeAndActions()
+        {
+            using var harness = new Harness();
+            const string slot = "cf7_agent_detailed_bad";
+            var path = Path.Combine(harness.Archive.SavesDir, slot + ".json");
+            File.WriteAllText(path, "{");
+            string reason = null;
+            JObject detail = null;
+            harness.Flow.StartGameFromBootstrapDetailed(slot, false, true, (r, d) => { reason = r; detail = d; });
+            Assert.Equal("save_recovery_required", reason);
+            Assert.NotNull(detail);
+            Assert.Equal("invalid_json", (string)detail["detailCode"]);
+            Assert.Equal("import_format", (string)detail["errorCategory"]);
+            Assert.Contains("export_diagnostic", ((JArray)detail["actions"]).Select(t => (string)t));
+            Assert.Equal("Idle", harness.Flow.CurrentState);
+        }
+
         [Theory]
         [InlineData(true)]
         [InlineData(false)]

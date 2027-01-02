@@ -192,9 +192,33 @@
   var _deleteRequestId;
   var _archiveSequence = 0;
   function nextArchiveRequestId() { return ++_archiveSequence; }
+  var _listGeneration = 0;
+  var _inspectedInGen = {};
+  var _inspectTimer = null;
+  var _pendingInspect = null;
+  var _pendingSlotDiagnostic = null;
+
+  function scheduleInspectSlot(slot) {
+    if (!slot || !slot.slot || window.BootstrapSaveManager.isDeleted(slot)) return;
+    if (viewSlots.hidden) return;
+    var key = slot.slot;
+    if (_inspectedInGen[key] === _listGeneration) return;
+    clearTimeout(_inspectTimer);
+    _inspectTimer = setTimeout(function () {
+      _inspectTimer = null;
+      if (viewSlots.hidden || _launchInFlight) return;
+      var current = window.BootstrapApp.getSlotMeta(key);
+      if (!current || window.BootstrapSaveManager.isDeleted(current)) return;
+      if (_inspectedInGen[key] === _listGeneration) return;
+      var req = { cmd: 'inspect_slot', slot: key, requestId: nextArchiveRequestId() };
+      _pendingInspect = req;
+      send(req);
+    }, 180);
+  }
+
   var saveManager = window.BootstrapSaveManager.create({
     primaryName: slotPrimaryName, displayName: slotDisplayName,
-    formatBytes: fmtBytes, run: runSlotAction
+    formatBytes: fmtBytes, run: runSlotAction, onSelect: scheduleInspectSlot
   });
 
   // Phase 2b: UserPrefs 字段, 初次 list_resp 前是未初始化占位 —
@@ -966,24 +990,195 @@
     }
   }
 
+  function bookDisplayTitle(bookId) {
+    if (bookId === 'cf6-sting') return '《毒刺行动》';
+    if (bookId === 'wasteland-recruit') return '《废城肉鸽》';
+    if (bookId === 'repair-campus') return '《修理大学》';
+    if (bookId === 'lee-trial') return 'Lee 试炼';
+    if (bookId === 'cowboy-test') return '牛仔试炼';
+    return '临时局';
+  }
+
+  function patchCachedSlot(slotKey, patch) {
+    if (!slotKey || !patch) return;
+    lastSlotsFromLauncher = lastSlotsFromLauncher.map(function (s) {
+      return s.slot === slotKey ? Object.assign({}, s, patch) : s;
+    });
+    saveManager.patchSlot(slotKey, patch);
+  }
+
+  function updateSettingsJournalBanner(journalError) {
+    var banner = document.getElementById('save-journal-banner');
+    if (!banner) return;
+    if (!journalError) {
+      banner.hidden = true;
+      banner.replaceChildren();
+      return;
+    }
+    banner.hidden = false;
+    banner.replaceChildren();
+    var text = document.createElement('span');
+    text.textContent = '设置写入日志状态异常（' + journalError + '）：健康角色仍可只读浏览，但启动与写入已暂时保护性锁定，请勿手动删改目录文件。';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'term-btn';
+    btn.textContent = '导出诊断包';
+    btn.onclick = function () {
+      _pendingSlotDiagnostic = (_welcomeSlot && _welcomeSlot.slot) || '';
+      saveNotice('正在导出诊断包…');
+      send({ cmd: 'diagnostic', slot: _pendingSlotDiagnostic || null });
+    };
+    banner.append(text, btn);
+  }
+
+  function describeImportDetail(detailCode) {
+    switch (detailCode) {
+      case 'has_store_header':
+        return '这是启动器内部签名文件（含 _store 头），无法直接导入。请使用「导出便携副本」生成的文件。';
+      case 'has_raw_export':
+        return '这是排障用原始导出件（含 _rawExport），不可直接导入。请先排查修复或使用便携备份。';
+      case 'has_active_bookrun':
+        return '该备份仍处于未结束的临时局/肉鸽状态，无法直接导入。请先结清或放弃故障临时局后再导出。';
+      case 'has_fffd':
+        return '该文件包含损坏字符（U+FFFD），无法直接导入。请先使用修复向导或清理损坏字符。';
+      case 'unsupported_schema':
+        return '该文件版本或数据结构与当前启动器不兼容（需要完整 3.0 存档格式）。';
+      case 'book_identity_conflict':
+        return '该存档包含未核实的临时局结算记录，无法作为便携备份导入。';
+      case 'settings_receipt_schema_unsupported':
+        return '该存档的设置凭据版本高于当前启动器，请更新启动器后再导入。';
+      case 'duplicate_json_key':
+        return 'JSON 文件存在重复字段名，无法安全导入。';
+      case 'invalid_json':
+        return '文件不是有效的 JSON 格式。';
+      case 'oversize':
+        return '文件体积超过 16 MB 上限。';
+      case 'invalid_utf8':
+        return '文件编码不是有效的 UTF-8。';
+      default:
+        return '无法读取该存档。请使用从存档库「导出便携副本」生成的完整角色文件。';
+    }
+  }
+
+  function receiveInspectSlot(msg) {
+    if (!msg || !msg.slot) return;
+    if (_pendingInspect && _pendingInspect.slot === msg.slot && _pendingInspect.requestId === msg.requestId) {
+      _pendingInspect = null;
+    }
+    if (!msg.ok) return;
+    _inspectedInGen[msg.slot] = _listGeneration;
+    if (msg.status === 'ready') {
+      patchCachedSlot(msg.slot, {
+        corrupt: false,
+        canAbandonBook: false,
+        errorCode: null,
+        detailCode: null,
+        errorCategory: null,
+        bookId: null,
+        runSlot: null,
+        routeId: null,
+        jsonHistory: msg.jsonHistory === true
+      });
+      return;
+    }
+    if (msg.status === 'blocked') {
+      var patch = {
+        corrupt: !msg.tombstoned && (msg.repairable === true || msg.errorCategory !== 'settings_journal'),
+        repairable: msg.repairable === true,
+        errorCode: msg.errorCode || msg.detailCode || null,
+        detailCode: msg.detailCode || msg.errorCode || null,
+        errorCategory: msg.errorCategory || null,
+        bookId: msg.bookId || null,
+        runSlot: msg.runSlot || null,
+        routeId: msg.routeId || null,
+        canAbandonBook: msg.canAbandonBook === true,
+        jsonHistory: msg.jsonHistory === true
+      };
+      patchCachedSlot(msg.slot, patch);
+    }
+  }
+
   function receiveStartRefusal(msg) {
     if (!pendingStart || msg.slot !== pendingStart.slot || msg.requestId !== pendingStart.requestId
         || msg.ok !== false) return;
     setLaunchInFlight(false);
     hideLaunchOverlay();
-    if (msg.error === 'cf6_progress_conflict') {
-      // The parent and its child were refused before publication. Keep
-      // the current selection instead of rescanning the whole library.
-      showSlots();
-      window.BootstrapAlert(friendlyErrorSummary(msg.error), {title:'《毒刺行动》进度冲突'});
+    if (msg.error === 'slot_not_found') {
+      var missingText = '选中的角色已不在存档库，请重新选择。';
+      reloadSlotList(msg.slot, missingText);
+      window.BootstrapAlert(missingText, { title: '未能进入角色' });
       return;
     }
-    var text = msg.error === 'slot_not_found' ? '选中的角色已不在存档库，请重新选择。'
-      : msg.error === 'not_idle' ? '启动器尚未空闲，请稍后再选。'
-      : msg.error === 'flash_start_failed' ? '播放器无法启动，请查看诊断日志。'
-      : friendlyErrorSummary('save_recovery_required');
-    reloadSlotList(msg.slot, text);
-    window.BootstrapAlert(text, {title:'未能进入角色'});
+    if (msg.error === 'not_idle' || msg.error === 'flash_start_failed') {
+      var simpleText = msg.error === 'not_idle' ? '启动器尚未空闲，请稍后再选。' : '播放器无法启动，请查看诊断日志。';
+      showSlots();
+      saveNotice(simpleText);
+      window.BootstrapAlert(simpleText, { title: '未能进入角色' });
+      return;
+    }
+
+    // Codex N4: Never fire a full-library {cmd:'list'} scan on start refusal.
+    // Patch only this slot in-place, keep selection, and surface structured recovery UX.
+    var isSettingsErr = msg.error === 'settings_metadata_unavailable'
+      || msg.error === 'settings_recovery_required'
+      || msg.error === 'settings_operation_unresolved'
+      || msg.error === 'settings_receipt_schema_unsupported';
+
+    patchCachedSlot(msg.slot, {
+      corrupt: !isSettingsErr,
+      settingsJournalBlocked: isSettingsErr,
+      errorCode: msg.detailCode || msg.error,
+      detailCode: msg.detailCode || msg.error,
+      errorCategory: msg.errorCategory || (isSettingsErr ? 'settings_journal' : null),
+      bookId: msg.bookId || null,
+      runSlot: msg.runSlot || null,
+      routeId: msg.routeId || null,
+      canAbandonBook: msg.canAbandonBook === true,
+      jsonHistory: msg.jsonHistory === true ? true : (window.BootstrapApp.getSlotMeta(msg.slot)?.jsonHistory === true)
+    });
+    _inspectedInGen[msg.slot] = _listGeneration;
+    showSlots();
+    var summary = friendlyErrorSummary(msg.error, msg);
+    saveNotice(summary);
+
+    var title = msg.error === 'cf6_progress_conflict' ? '《毒刺行动》进度冲突'
+      : msg.error === 'book_progress_conflict' ? bookDisplayTitle(msg.bookId) + '进度冲突'
+      : msg.error === 'settings_metadata_unavailable' ? '无法读取设置状态'
+      : isSettingsErr ? '设置保存需核对'
+      : '未能进入角色';
+    var detailLine = msg.detailCode
+      ? '错误码：' + msg.detailCode + (msg.runSlot ? ' · 关联子槽：' + msg.runSlot : '')
+      : '原存档未改动，可导出诊断包或查看可用恢复选项。';
+    var extraActions = [
+      {
+        label: '导出诊断包',
+        onClick: function () {
+          _pendingSlotDiagnostic = msg.slot;
+          saveNotice('正在导出诊断包…');
+          send({ cmd: 'diagnostic', slot: msg.slot });
+        }
+      }
+    ];
+    if (!isSettingsErr) {
+      extraActions.push({
+        label: msg.canAbandonBook ? '放弃故障临时局 / 恢复' : '排查与恢复',
+        primary: true,
+        onClick: function () {
+          openModal('repair-card', { slot: msg.slot, catalog: true, failure: msg });
+        }
+      });
+    }
+    window.BootstrapAlert(summary, {
+      title: title,
+      archive: true,
+      detail: detailLine,
+      extraActions: extraActions
+    });
+    if (!msg.detailCode) {
+      var req = { cmd: 'inspect_slot', slot: msg.slot, requestId: nextArchiveRequestId() };
+      _pendingInspect = req;
+      send(req);
+    }
   }
 
   // History is a slot operation. A prewarmed player may return to Idle before the
@@ -1035,6 +1230,10 @@
     document.getElementById('recovery-note').textContent = msg.versions.length ?
       '确认后，所选进度将替换当前进度。启动器会先备份当前版本。' :
       '原始文件仍保留。请从「关于与帮助」查看诊断信息，保留本地备份。';
+    function formatDelta(label, delta) {
+      if (typeof delta !== 'number' || !isFinite(delta) || delta === 0) return '';
+      return label + ' ' + (delta > 0 ? '+' + delta : String(delta));
+    }
     msg.versions.forEach(function (version, index) {
       var row = document.createElement('label');
       var input = document.createElement('input');
@@ -1046,10 +1245,38 @@
       title.textContent = version.name + '　Lv.' + version.level;
       var detail = document.createElement('span');
       detail.textContent = [version.saved, version.story != null ? '主线 ' + version.story : '',
+        version.money != null ? '金币 ' + version.money : '',
+        version.kpoint != null ? 'K点 ' + version.kpoint : '',
         version.zoom ? '镜头 ' + version.zoom + '×' : ''].filter(Boolean).join(' · ');
+      body.append(title, detail);
+      if (version.bookRunState) {
+        var metaLine = document.createElement('span');
+        metaLine.className = 'recovery-meta-line';
+        metaLine.textContent = '临时局状态：' + version.bookRunState;
+        body.appendChild(metaLine);
+      }
+      if (version.diff) {
+        var diffParts = [];
+        if (version.diff.corruptPrimary) {
+          diffParts.push('当前主档受损，恢复前将自动备份原主档至 .quarantine/');
+        } else {
+          diffParts = [
+            formatDelta('等级', version.diff.levelDelta),
+            formatDelta('金币', version.diff.moneyDelta),
+            formatDelta('K点', version.diff.kpointDelta),
+            formatDelta('主线', version.diff.storyDelta)
+          ].filter(Boolean);
+          if (diffParts.length) diffParts = ['较当前变化：' + diffParts.join(' · ')];
+        }
+        if (diffParts.length) {
+          var diffLine = document.createElement('span');
+          diffLine.className = 'recovery-diff-line';
+          diffLine.textContent = diffParts.join(' ');
+          body.appendChild(diffLine);
+        }
+      }
       var source = document.createElement('small');
       source.textContent = version.source;
-      body.append(title, detail);
       row.append(input, body, source);
       list.appendChild(row);
     });
@@ -1071,8 +1298,16 @@
       selectSlotAndReturn(s.slot, 'normal');
       launchSlot(s);
     }
-    if (action === 'repair' && s.corrupt && !isDeleted(s)) openModal('repair-card',
-      {slot:s.slot, catalog:!s.repairable});
+    if (action === 'repair' && (s.corrupt || s.canAbandonBook) && !isDeleted(s)) openModal('repair-card',
+      {slot:s.slot, catalog:!s.repairable, failure:s});
+    if (action === 'diagnostic') {
+      _pendingSlotDiagnostic = s.slot;
+      saveNotice('正在导出诊断包…');
+      if (!send({cmd:'diagnostic', slot:s.slot})) {
+        _pendingSlotDiagnostic = null;
+        saveNotice('无法发送诊断包请求。');
+      }
+    }
     if (action === 'edit') openModal('archive-editor', {slot:s.slot, slotMeta:s});
     if (action === 'undo' && s.editUndoToken && !pendingUndo) {
       window.BootstrapConfirm('撤销“' + name + '”的上次编辑？', {archive:true, title:'撤销存档编辑', okText:'撤销编辑', detail:'恢复这个槽位在上次编辑前的副本。'}).then(function (ok) {
@@ -1160,13 +1395,22 @@
     Embedding: '正在载入画面', WaitingGameReady: '正在连接游戏',
     Ready: '正在准备场景', Error: '启动失败', Resetting: '正在重置'
   };
-  function friendlyErrorSummary(msg) {
+  function friendlyErrorSummary(msg, detail) {
     var raw = String(msg || '').trim();
     if (!raw) return '可重试或查看日志。';
     if (raw === 'cf6_progress_conflict')
-      return '这个角色还有一局未结束的《毒刺行动》，旧存档里的进度不一致。请保留原件，勿覆盖或删除。可先选其他角色，并将诊断日志发给开发组。';
-    if (raw === 'save_recovery_required')
-      return '暂时无法核实这个角色的存档。请保留原件，勿手动覆盖或删除。可到存档库查看可恢复版本，或先选择其他角色。';
+      return '这个角色还有一局未结束的《毒刺行动》，旧存档里的进度不一致。请保留原件，勿覆盖或删除。可导出诊断包，或在恢复面板中放弃故障临时局并保留角色。';
+    if (raw === 'book_progress_conflict')
+      return '这个角色关联的' + bookDisplayTitle(detail && detail.bookId) + '有两份进度不一致的旧存档。请保留原件，勿覆盖或删除。可导出诊断包，或在恢复面板中放弃故障临时局并保留角色。';
+    if (raw === 'settings_metadata_unavailable')
+      return '启动器无法读取设置状态元数据，已保护性阻止本次启动。原存档未改动，请导出诊断包排查。';
+    if (raw === 'settings_recovery_required' || raw === 'settings_operation_unresolved' || raw === 'settings_receipt_schema_unsupported')
+      return '无法确认上次设置保存结果，已阻止载入以防覆盖设置与存档。请保留原件并导出诊断包。';
+    if (raw === 'save_recovery_required') {
+      var code = detail && detail.detailCode ? '（' + detail.detailCode + '）' : '';
+      var bookHint = detail && detail.bookId ? '关联的' + bookDisplayTitle(detail.bookId) + '临时局异常，' : '';
+      return '暂时无法核实这个角色的存档' + code + '。' + bookHint + '请保留原件，勿手动覆盖或删除。可导出诊断包、从历史/里程碑恢复或先选择其他角色。';
+    }
     if (/timeout/i.test(raw)) return '游戏响应超时，可重试或查看日志。';
     if (/handshake/i.test(raw)) return '与游戏连接握手失败，可重试或查看日志。';
     if (/exit|crash|terminated/i.test(raw)) return '游戏进程意外退出，可重试或查看日志。';
@@ -1247,7 +1491,7 @@
       // 全局 Error 不得误关 cancel/reopen 后的新租约。
       if (!_characterCreatePrepToken) hideLaunchOverlay();
       // The one-line welcome banner may truncate the data-preservation warning.
-      if (!_characterCreatePrepToken && (msg === 'save_recovery_required' || msg === 'cf6_progress_conflict')
+      if (!_characterCreatePrepToken && (msg === 'save_recovery_required' || msg === 'cf6_progress_conflict' || msg === 'book_progress_conflict')
           && prevState !== 'Error' && window.BootstrapAlert)
         window.BootstrapAlert(errorSummary, {title:'存档需要核对'});
       // 错误后 welcome 再可见, 确认按钮 .retry 样式 + 顶栏重试按钮
@@ -1514,6 +1758,7 @@
 
     if (msg.cmd === 'state')            applyState(msg.state, msg.msg);
     else if (msg.cmd === 'history_list_resp' || msg.cmd === 'history_restore_resp') receiveRecovery(msg);
+    else if (msg.cmd === 'inspect_slot_resp') receiveInspectSlot(msg);
     else if (msg.cmd === 'start_game_resp') receiveStartRefusal(msg);
     else if (msg.cmd === 'dev_backend_status_resp') acceptBackendStatus(msg);
     else if (msg.cmd === 'fullscreen_state' && typeof msg.enabled === 'boolean') {
@@ -1531,6 +1776,9 @@
       // keep the existing selection and review tokens until the full reply.
       if (msg.partial && _prefsReceived) return;
       _listFailed = false;
+      _listGeneration++;
+      _inspectedInGen = {};
+      updateSettingsJournalBanner(msg.settingsJournalError || null);
       if (msg.partial) saveNotice(partialNotice);
       else if ([partialNotice, '目录读取失败，可刷新重试。'].includes(document.getElementById('save-notice').textContent)) saveNotice('');
       lastSlotsFromLauncher = msg.slots;
@@ -1646,13 +1894,30 @@
     }
     else if (msg.cmd === 'export_resp') {
       if (msg.ok) {
-        saveNotice('已导出备份');
+        saveNotice(msg.raw ? '已导出原始排障副本（仅供排查，不可直接导入）' : '已导出便携备份（可直接重新导入）');
         logLine('tag-in', '导出成功: ' + (msg.path || ''));
         playUiCue('playSuccess');
       } else if (msg.error !== 'cancelled') {
-        saveNotice('导出失败' + ' · ' + (msg.error || '请重试'));
-        logLine('tag-err', '导出失败: ' + (msg.error || ''));
+        var exportHint = msg.detailCode === 'linked_import' || msg.detailCode === 'has_active_bookrun'
+          ? '存在未结束的临时局，无法导出便携副本；请使用「导出诊断包」或先结清临时局。'
+          : msg.detailCode === 'book_identity_conflict'
+          ? '关联临时局结算记录未核实，已阻止便携导出；请改用「导出诊断包」或「导出原始排障件」。'
+          : '导出失败 · ' + (msg.detailCode || msg.error || '请重试');
+        saveNotice(exportHint);
+        logLine('tag-err', '导出失败: ' + (msg.detailCode || msg.error || ''));
         playUiCue('playError');
+      }
+    }
+    else if (msg.cmd === 'diagnostic_resp') {
+      if (_pendingSlotDiagnostic !== null && (!msg.slot || msg.slot === _pendingSlotDiagnostic)) {
+        _pendingSlotDiagnostic = null;
+        if (msg.ok) {
+          saveNotice('已导出诊断包：' + (msg.zipName || 'diagnostic.zip') + '（已保存至 logs/ 目录）');
+          playUiCue('playSuccess');
+        } else {
+          saveNotice('诊断包导出失败 · ' + (msg.error || '请重试'));
+          playUiCue('playError');
+        }
       }
     }
     else if (msg.cmd === 'import_resp') {
@@ -1662,10 +1927,13 @@
         playUiCue('playSuccess');
         send({ cmd: 'list' });
       } else if (msg.error !== 'cancelled') {
-        saveNotice(msg.error === 'invalid_import' ? '无法读取该存档。请使用从存档库导出的完整角色文件。'
-          : msg.error === 'save_review_required' ? '导入未获确认。请刷新存档列表，重新选择文件和目标。'
-          : '导入失败' + ' · ' + (msg.error || '请重试'));
-        logLine('tag-err', '导入失败: ' + (msg.error || ''));
+        var importText = msg.error === 'invalid_import'
+          ? describeImportDetail(msg.detailCode)
+          : msg.error === 'save_review_required'
+          ? '导入未获确认（' + (msg.detailCode || '状态已变化') + '）。请刷新存档列表，重新选择文件和目标。'
+          : '导入失败 · ' + (msg.detailCode || msg.error || '请重试');
+        saveNotice(importText);
+        logLine('tag-err', '导入失败: ' + (msg.detailCode || msg.error || ''));
         playUiCue('playError');
       }
     }
@@ -1922,6 +2190,7 @@
       return null;
     },
     refreshList: function() { send({ cmd: 'list' }); },
+    openRecovery: function(slot) { if (slot) requestRecovery(slot); },
     openCharacterCreate: openCharacterCreate,
     openModal: openModal,
     closeModal: closeModal,

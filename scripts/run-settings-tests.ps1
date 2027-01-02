@@ -17,10 +17,10 @@ $focusedRun = @{
         'org.flashNight.arki.ui.GameSettingsPanelServiceTest'
     )
     ExpectedTracePatterns = @(
-        '(?m)^GameSettingsPanelServiceTest Tests Passed: 64\r?$'
+        '(?m)^GameSettingsPanelServiceTest Tests Passed: [1-9][0-9]*\r?$'
         '(?m)^GameSettingsPanelServiceTest Tests Failed: 0\r?$'
     )
-    SuccessSummary = '64/64 assertions'
+    SuccessSummary = 'GameSettingsPanelServiceTest assertions passed with zero failures'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }

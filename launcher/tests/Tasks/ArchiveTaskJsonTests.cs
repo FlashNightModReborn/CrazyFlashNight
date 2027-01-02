@@ -120,12 +120,51 @@ public sealed class ArchiveTaskJsonTests : IDisposable
     [InlineData("wastelandRecruit", "wasteland-recruit")]
     public async Task PortableResultsAndExactPreviousGenerationKeepEarningsWithoutCleanupAuthority(string key, string book)
     {
-        var commit = Commit(Enroll(), 0);
-        var actor = JObject.Parse((string)commit["data"]);
+        var first = await Send(Commit(Enroll(), 0));
+        Assert.Equal("confirmed", (string)first["status"]);
+        var active = new JObject
+        {
+            ["slot"] = Run, ["originSlot"] = Slot, ["bookId"] = book,
+            ["outcome"] = "active", ["seed"] = 46, ["startedAt"] = 237
+        };
+        if (book == "wasteland-recruit")
+        {
+            active["route"] = new JArray("m0");
+            active["actor"] = new JObject { ["name"] = "recruit", ["level"] = 1, ["experience"] = 0, ["skills"] = new JObject() };
+        }
+        var enrolled = await Send(EnrollBook(first, 1, "entry.portable", active, key));
+        Assert.Equal("confirmed", (string)enrolled["status"]);
+        var playGrant = archive.PrepareJsonTransition("play", Slot, Run, current, "entry.portable", (string)enrolled["grant"]);
+        var childCreate = Commit(playGrant, 0);
+        var childData = JObject.Parse((string)childCreate["data"]);
+        var childRun = (JObject)active.DeepClone();
+        childRun["outcome"] = "victory";
+        if (book == "wasteland-recruit")
+        {
+            childRun["actor"]["level"] = 20;
+            childRun["actor"]["experience"] = 50000;
+            childRun["graduate"] = true;
+        }
+        childData["ext"] = new JObject { ["bookRun"] = childRun };
+        childCreate["data"] = childData.ToString(Formatting.None);
+        var childCreated = await Send(childCreate);
+        Assert.Equal("confirmed", (string)childCreated["status"]);
+        var childMove = Commit(childCreated, 1);
+        childMove["kind"] = "transition";
+        childMove["operationId"] = "return.portable";
+        childMove["data"] = childData.ToString(Formatting.None);
+        var moved = await Send(childMove);
+        Assert.Equal("confirmed", (string)moved["status"]);
+        var home = archive.PrepareJsonTransition("return", Run, Slot, current, "return.portable", (string)moved["grant"]);
+
+        var settle = Commit(home, 2);
+        settle["kind"] = "reward";
+        var actor = JObject.Parse((string)settle["data"]);
+        actor["0"][4] = 1000;
         var record = new JObject { ["bookId"] = book, ["runId"] = Run, ["outcome"] = "victory", ["score"] = 72 };
         actor["ext"] = new JObject { [key] = new JObject { ["lastRun"] = Run, ["lastTrialRecord"] = record } };
-        commit["data"] = actor.ToString(Formatting.None);
-        Assert.Equal("confirmed", (string)(await Send(commit))["status"]);
+        settle["data"] = actor.ToString(Formatting.None);
+        Assert.Equal("confirmed", (string)(await Send(settle))["status"]);
         var prior = store.Read(Slot);
         var exported = await Maintenance("export", Slot);
         var portable = (string)exported["data"];
@@ -798,6 +837,28 @@ public sealed class ArchiveTaskJsonTests : IDisposable
         return payload;
     }
 
+    private static JObject EnrollBook(JObject grant, long revision, string operation, JObject activeOverride = null, string section = "bookshelf")
+    {
+        var payload = Book(grant, revision, operation, false);
+        var data = JObject.Parse((string)payload["data"]);
+        // Entry charge must preserve baseline character tuple (Commit(Enroll(), 0) wrote XP=1000).
+        data["0"][4] = 1000;
+        var active = activeOverride != null
+            ? (JObject)activeOverride.DeepClone()
+            : (JObject)data["ext"]["bookshelf"]["active"];
+        active["entryOperation"] = operation;
+        active["entryCost"] = 0;
+        data["ext"] = new JObject
+        {
+            [section] = new JObject { ["active"] = active },
+            ["rewardInbox"] = JObject.Parse(@"{'v':2,'storeId':'s','sequence':0,'commitRevision':1,'legacy':{'v':1},
+                'entries':[],'lastCommit':{'operationId':'" + operation + @"','fingerprint':'book.entry|" + (string)active["slot"] + @"',
+                'beforeRevision':0,'afterRevision':1,'result':{'success':true}}}")
+        };
+        payload["data"] = data.ToString(Formatting.None);
+        return payload;
+    }
+
     [Theory]
     [InlineData("recruit")]
     [InlineData("missing")]
@@ -813,25 +874,35 @@ public sealed class ArchiveTaskJsonTests : IDisposable
         }
         Seed(target, SaveMigratorTests.BuildValidMydata());
         var created = await Send(Commit(Enroll(), 0));
-        var payload = Book(created, 1, "switch.test", false);
+        JObject payload;
         if (lane != "ordinary")
         {
-            var parent = JObject.Parse((string)payload["data"]);
             var active = new JObject { ["slot"] = Run, ["originSlot"] = Slot, ["bookId"] = "wasteland-recruit",
                 ["outcome"] = "active", ["startedAt"] = 1000, ["seed"] = 123, ["route"] = new JArray("m0"),
                 ["actor"] = new JObject { ["name"] = "recruit" } };
-            parent["ext"] = new JObject { ["wastelandRecruit"] = new JObject { ["active"] = active } };
-            payload["data"] = parent.ToString(Formatting.None);
             if (lane == "recruit")
             {
                 var recruit = SaveMigratorTests.BuildValidMydata();
                 recruit["ext"] = new JObject { ["bookRun"] = active.DeepClone() };
                 Seed(Run, recruit);
+                payload = Book(created, 1, "switch.test", false);
+                var parent = JObject.Parse((string)payload["data"]);
+                parent["ext"] = new JObject { ["wastelandRecruit"] = new JObject { ["active"] = active } };
+                payload["data"] = parent.ToString(Formatting.None);
             }
+            else
+            {
+                payload = EnrollBook(created, 1, "entry.switch.test", active, "wastelandRecruit");
+            }
+        }
+        else
+        {
+            payload = EnrollBook(created, 1, "entry.switch.test");
         }
         var saved = await Send(payload);
         Assert.Equal("confirmed", (string)saved["status"]);
-        JObject Switch() => archive.PrepareJsonTransition("switch", Slot, target, current, "switch.test", (string)saved["grant"]);
+        string switchOp = lane == "recruit" ? "switch.test" : "entry.switch.test";
+        JObject Switch() => archive.PrepareJsonTransition("switch", Slot, target, current, switchOp, (string)saved["grant"]);
         if (lane == "recruit")
         {
             Assert.Equal(target, (string)Switch()["slot"]);
@@ -899,6 +970,29 @@ public sealed class ArchiveTaskJsonTests : IDisposable
         Assert.Equal("confirmed", (string)(await Send(checkpoint))["status"]);
     }
 
+    private static JObject RefundBook(JObject grant, long revision, string entryOperation, string runSlot = Run,
+        long refundedCost = 0, long restoredMoney = 1000, string section = "bookshelf", long priorInboxRev = 1,
+        JObject priorSectionState = null)
+    {
+        var payload = Commit(grant, revision);
+        payload["kind"] = "reward";
+        payload["operationId"] = "refund." + entryOperation;
+        var data = JObject.Parse((string)payload["data"]);
+        data["0"][2] = restoredMoney;
+        data["0"][4] = 1000;
+        var state = priorSectionState != null ? (JObject)priorSectionState.DeepClone() : new JObject();
+        state.Remove("active");
+        data["ext"] = new JObject
+        {
+            [section] = state,
+            ["rewardInbox"] = JObject.Parse(@"{'v':2,'storeId':'s','sequence':0,'commitRevision':" + (priorInboxRev + 1) + @",'legacy':{'v':1},
+                'entries':[],'lastCommit':{'operationId':'refund." + entryOperation + @"','fingerprint':'book.refund|" + runSlot + @"',
+                'beforeRevision':" + priorInboxRev + @",'afterRevision':" + (priorInboxRev + 1) + @",'result':{'success':true,'refunded':" + refundedCost + @"}}}")
+        };
+        payload["data"] = data.ToString(Formatting.None);
+        return payload;
+    }
+
     private static JObject Transfer(JObject proof, string op = "transfer") => new()
     {
         ["op"] = op, ["kind"] = "play", ["slot"] = Slot, ["target"] = Run,
@@ -910,7 +1004,7 @@ public sealed class ArchiveTaskJsonTests : IDisposable
     [InlineData(true)]
     public async Task TransferWireSurvivesDisconnectBeforeOrAfterActivationAndRollsBackAnUnpublishedChild(bool sent)
     {
-        var parent = await Send(Book(await Send(Commit(Enroll(), 0)), 1, "entry.test", false));
+        var parent = await Send(EnrollBook(await Send(Commit(Enroll(), 0)), 1, "entry.test"));
         var entry = Transfer(parent);
         var home = Transfer(parent, "rollback");
         var calls = new System.Collections.Generic.List<string>();
@@ -949,14 +1043,14 @@ public sealed class ArchiveTaskJsonTests : IDisposable
         var replay = await Send(home);
         Assert.Equal("ready", (string)replay["status"]);
         Assert.NotEqual((string)restored["grant"], (string)replay["grant"]);
-        Assert.Equal("confirmed", (string)(await Send(Commit(replay, 2)))["status"]);
+        Assert.Equal("confirmed", (string)(await Send(RefundBook(replay, 2, "entry.test")))["status"]);
         Assert.Equal("unknown", (string)(await Send(home))["status"]);
     }
 
     [Fact]
     public async Task TransferCannotReuseAnAuthorizationAfterRejectionOrSubstituteAnotherOriginal()
     {
-        var parent = await Send(Book(await Send(Commit(Enroll(), 0)), 1, "entry.test", false));
+        var parent = await Send(EnrollBook(await Send(Commit(Enroll(), 0)), 1, "entry.test"));
         var entry = Transfer(parent);
         foreach (string field in new[] { "slot", "grant", "operationId", "extra" })
         {
@@ -976,14 +1070,14 @@ public sealed class ArchiveTaskJsonTests : IDisposable
         Assert.Equal("not_committed", (string)replay["status"]);
         Assert.NotEqual((string)denied["grant"], (string)replay["grant"]);
         Assert.Equal(0, activations);
-        Assert.Equal("confirmed", (string)(await Send(Commit(replay, 2)))["status"]);
+        Assert.Equal("confirmed", (string)(await Send(RefundBook(replay, 2, "entry.test")))["status"]);
         Assert.Equal("unknown", (string)(await Send(entry))["status"]);
     }
 
     [Fact]
     public async Task AFailedPostActivationObserverCanRepeatButCannotUndoACommittedChild()
     {
-        var parent = await Send(Book(await Send(Commit(Enroll(), 0)), 1, "entry.test", false));
+        var parent = await Send(EnrollBook(await Send(Commit(Enroll(), 0)), 1, "entry.test"));
         var entry = Transfer(parent);
         archive.AuthorizeTransition = (_, _, _, _, _) => () => throw new IOException("settings unavailable");
         var lost = await Send(entry);
@@ -1005,24 +1099,24 @@ public sealed class ArchiveTaskJsonTests : IDisposable
     public async Task LostActivationAndReturnIssueOnlyTheMatchingRoleAndOnlyForTheApprovedOperation()
     {
         var first = await Send(Commit(Enroll(), 0));
-        var parent = await Send(Book(first, 1, "play.1", false));
+        var parent = await Send(EnrollBook(first, 1, "entry.play.1"));
         string grant = (string)parent["grant"];
         JObject Enter(string op) => archive.PrepareJsonTransition("play", Slot, Run, current, op, grant);
-        Assert.Throws<InvalidOperationException>(() => Enter("play.2"));
-        var child = Enter("play.1");
+        Assert.Throws<InvalidOperationException>(() => Enter("entry.play.2"));
+        var child = Enter("entry.play.1");
         Assert.Equal(0, (long)child["rev"]);
         Assert.Null(child["data"]);
-        Assert.True(JToken.DeepEquals(child, Enter("play.1")));
+        Assert.True(JToken.DeepEquals(child, Enter("entry.play.1")));
         Assert.Equal("unknown", (string)(await Send(Commit(parent, 2)))["status"]);
         Reconnect();
-        var reissued = Enter("play.1");
+        var reissued = Enter("entry.play.1");
         Assert.Equal((string)child["saveId"], (string)reissued["saveId"]);
         Assert.NotEqual((string)child["grant"], (string)reissued["grant"]);
         var rejected = await Send(Commit(reissued, 0));
         Assert.Equal("not_committed", (string)rejected["status"]);
         var created = await Send(Book(rejected, 0, "child.1", true));
         Assert.Equal("confirmed", (string)created["status"]);
-        Assert.Throws<InvalidOperationException>(() => archive.RollbackJsonTransition("play.1", grant, current));
+        Assert.Throws<InvalidOperationException>(() => archive.RollbackJsonTransition("entry.play.1", grant, current));
         var move = await Send(Book(created, 1, "return.1", true));
         string childGrant = (string)move["grant"];
         var home = archive.PrepareJsonTransition("return", Run, Slot, current, "return.1", childGrant);
@@ -1047,8 +1141,8 @@ public sealed class ArchiveTaskJsonTests : IDisposable
     public async Task OnlyAnActiveMatchingChildMayCheckpointAndOnlyAReceiptedRunCanRetire()
     {
         var first = await Send(Commit(Enroll(), 0));
-        var parent = await Send(Book(first, 1, "play.1", false));
-        var child = archive.PrepareJsonTransition("play", Slot, Run, current, "play.1", (string)parent["grant"]);
+        var parent = await Send(EnrollBook(first, 1, "entry.play.1"));
+        var child = archive.PrepareJsonTransition("play", Slot, Run, current, "entry.play.1", (string)parent["grant"]);
         var active = (JObject)store.Read(Slot).BusinessData()["ext"]["bookshelf"]["active"];
         var checkpoints = new Cf6CheckpointStore(root);
         Assert.Throws<InvalidOperationException>(() => archive.StoreCf6Checkpoint(checkpoints, active, new JObject()));
@@ -1148,5 +1242,505 @@ public sealed class ArchiveTaskJsonTests : IDisposable
         Assert.True(archive.CloseJsonStore(10000));
         using var next = new JsonSaveStore(root);
         Assert.Equal(2, next.Read(Slot).Rev);
+    }
+
+    [Theory]
+    [InlineData("BAD_NEW_LINK")]
+    [InlineData("BAD_NEW_LINK_CREATE")]
+    [InlineData("BAD_SEED")]
+    [InlineData("BAD_ACTOR")]
+    [InlineData("BAD_ROUTE")]
+    [InlineData("BAD_SETTLE")]
+    [InlineData("BAD_SETTLE_CREATE")]
+    [InlineData("BAD_VERSION")]
+    public async Task CheckParentWriteRejectsAllColdAdmitViolationsBeforeCommit(string scenario)
+    {
+        static JObject WastelandActive(int v = 2) => new()
+        {
+            ["v"] = v,
+            ["bookId"] = "wasteland-recruit",
+            ["slot"] = Run,
+            ["originSlot"] = Slot,
+            ["seed"] = 46,
+            ["startedAt"] = 237,
+            ["outcome"] = "active",
+            ["route"] = new JArray("m0", "m1"),
+            ["actor"] = new JObject
+            {
+                ["name"] = "废土新兵",
+                ["level"] = 1,
+                ["experience"] = 0,
+                ["skills"] = new JObject()
+            }
+        };
+
+        if (scenario == "BAD_NEW_LINK_CREATE")
+        {
+            var create = Commit(Enroll(), 0);
+            var d = JObject.Parse((string)create["data"]);
+            d["ext"] = new JObject { ["wastelandRecruit"] = new JObject { ["active"] = WastelandActive() } };
+            create["data"] = d.ToString(Formatting.None);
+            Assert.Equal("not_committed", (string)(await Send(create))["status"]);
+            Assert.Throws<FileNotFoundException>(() => store.Read(Slot));
+            return;
+        }
+
+        if (scenario == "BAD_SETTLE_CREATE")
+        {
+            var create = Commit(Enroll(), 0);
+            var d = JObject.Parse((string)create["data"]);
+            d["ext"] = new JObject
+            {
+                ["wastelandRecruit"] = new JObject
+                {
+                    ["lastRun"] = Run,
+                    ["history"] = new JArray(new JObject { ["bookId"] = "wasteland-recruit", ["runId"] = Run, ["outcome"] = "victory" })
+                }
+            };
+            create["data"] = d.ToString(Formatting.None);
+            Assert.Equal("not_committed", (string)(await Send(create))["status"]);
+            Assert.Throws<FileNotFoundException>(() => store.Read(Slot));
+            return;
+        }
+
+        var first = await Send(Commit(Enroll(), 0));
+        Assert.Equal("confirmed", (string)first["status"]);
+
+        if (scenario == "BAD_NEW_LINK")
+        {
+            // Brand-new active enrollment without entryOperation and without child on disk must be rejected.
+            var badLink = Commit(first, 1);
+            badLink["kind"] = "manual";
+            var d = JObject.Parse((string)badLink["data"]);
+            d["ext"] = new JObject { ["wastelandRecruit"] = new JObject { ["active"] = WastelandActive() } };
+            badLink["data"] = d.ToString(Formatting.None);
+            Assert.Equal("not_committed", (string)(await Send(badLink))["status"]);
+            Assert.Equal(1, store.Read(Slot).Rev);
+            return;
+        }
+
+        // Establish a valid wasteland enrollment + published active child on disk, then return to parent.
+        var active = WastelandActive(v: 2);
+        var enrolled = await Send(EnrollBook(first, 1, "entry.wl.1", active, "wastelandRecruit"));
+        Assert.Equal("confirmed", (string)enrolled["status"]);
+
+        var playGrant = archive.PrepareJsonTransition("play", Slot, Run, current, "entry.wl.1", (string)enrolled["grant"]);
+        var childCreate = Commit(playGrant, 0);
+        var childData = JObject.Parse((string)childCreate["data"]);
+        childData["ext"] = new JObject { ["bookRun"] = active.DeepClone() };
+        childCreate["data"] = childData.ToString(Formatting.None);
+        var childCreated = await Send(childCreate);
+        Assert.Equal("confirmed", (string)childCreated["status"]);
+
+        var childReturn = Commit(childCreated, 1);
+        childReturn["kind"] = "transition";
+        childReturn["operationId"] = "return.wl.1";
+        childReturn["data"] = childData.ToString(Formatting.None);
+        var moved = await Send(childReturn);
+        Assert.Equal("confirmed", (string)moved["status"]);
+        var home = archive.PrepareJsonTransition("return", Run, Slot, current, "return.wl.1", (string)moved["grant"]);
+
+        var beforeParent = store.Read(Slot);
+        var badParent = Commit(home, 2);
+        var parentData = beforeParent.BusinessData();
+        var parentActive = (JObject)parentData["ext"]["wastelandRecruit"]["active"];
+
+        switch (scenario)
+        {
+            case "BAD_SEED":
+                parentActive["seed"] = 9999;
+                break;
+            case "BAD_ACTOR":
+                parentActive["actor"]["name"] = "篡改角色";
+                break;
+            case "BAD_ROUTE":
+                parentActive["route"] = new JArray("m0", "m9");
+                break;
+            case "BAD_VERSION":
+                parentActive["v"] = 1; // child is v: 2, even with identical startedAt
+                break;
+            case "BAD_SETTLE":
+                badParent["kind"] = "reward";
+                parentData["ext"]["wastelandRecruit"] = new JObject
+                {
+                    ["active"] = JValue.CreateNull(),
+                    ["lastRun"] = Run,
+                    ["history"] = new JArray(new JObject
+                    {
+                        ["bookId"] = "wasteland-recruit",
+                        ["runId"] = Run,
+                        ["outcome"] = "victory" // child on disk is still "active"!
+                    })
+                };
+                break;
+        }
+        badParent["data"] = parentData.ToString(Formatting.None);
+        var rejected = await Send(badParent);
+        Assert.Equal("not_committed", (string)rejected["status"]);
+        Assert.Equal(beforeParent, store.Read(Slot));
+    }
+
+    [Fact]
+    public async Task WastelandFullLifecycleAllowsIntermediateParentSaveAndValidSettlement()
+    {
+        var first = await Send(Commit(Enroll(), 0));
+        var active = new JObject
+        {
+            ["v"] = 2,
+            ["bookId"] = "wasteland-recruit",
+            ["slot"] = Run,
+            ["originSlot"] = Slot,
+            ["seed"] = 777,
+            ["startedAt"] = 123456,
+            ["outcome"] = "active",
+            ["route"] = new JArray("m0", "m1"),
+            ["actor"] = new JObject { ["name"] = "废土新兵", ["level"] = 1, ["experience"] = 0, ["skills"] = new JObject() }
+        };
+        var enrolled = await Send(EnrollBook(first, 1, "entry.wl.ok", active, "wastelandRecruit"));
+        Assert.Equal("confirmed", (string)enrolled["status"]);
+
+        var playGrant = archive.PrepareJsonTransition("play", Slot, Run, current, "entry.wl.ok", (string)enrolled["grant"]);
+        var childCreate = Commit(playGrant, 0);
+        var childData = JObject.Parse((string)childCreate["data"]);
+        childData["ext"] = new JObject { ["bookRun"] = active.DeepClone() };
+        childCreate["data"] = childData.ToString(Formatting.None);
+        var childCreated = await Send(childCreate);
+        Assert.Equal("confirmed", (string)childCreated["status"]);
+
+        // Child reaches victory & level 20 graduation.
+        childData["ext"]["bookRun"]["outcome"] = "victory";
+        childData["ext"]["bookRun"]["graduate"] = true;
+        childData["ext"]["bookRun"]["actor"]["level"] = 20;
+        childData["ext"]["bookRun"]["actor"]["experience"] = 50000;
+        var childWin = Commit(childCreated, 1);
+        childWin["kind"] = "transition";
+        childWin["operationId"] = "return.wl.win";
+        childWin["data"] = childData.ToString(Formatting.None);
+        var won = await Send(childWin);
+        Assert.Equal("confirmed", (string)won["status"]);
+
+        var home = archive.PrepareJsonTransition("return", Run, Slot, current, "return.wl.win", (string)won["grant"]);
+
+        // Intermediate parent save preserving active identity while child is terminal must pass.
+        var parentSave = Commit(home, 2);
+        var parentData = store.Read(Slot).BusinessData();
+        parentData["ext"]["wastelandRecruit"]["active"]["reloaded"] = true;
+        parentSave["data"] = parentData.ToString(Formatting.None);
+        var kept = await Send(parentSave);
+        Assert.Equal("confirmed", (string)kept["status"]);
+
+        // Valid settlement matching child outcome="victory" succeeds and retires child into tombstone.
+        var settle = Commit(kept, 3);
+        settle["kind"] = "reward";
+        parentData["ext"]["wastelandRecruit"] = new JObject
+        {
+            ["active"] = JValue.CreateNull(),
+            ["lastRun"] = Run,
+            ["history"] = new JArray(new JObject
+            {
+                ["bookId"] = "wasteland-recruit",
+                ["runId"] = Run,
+                ["outcome"] = "victory"
+            })
+        };
+        settle["data"] = parentData.ToString(Formatting.None);
+        Assert.Equal("confirmed", (string)(await Send(settle))["status"]);
+        Assert.True(archive.HasTombstoneFile(Run));
+    }
+
+    [Theory]
+    [InlineData("silent_drop_with_child")]
+    [InlineData("silent_drop_without_child")]
+    [InlineData("refund_after_child_created")]
+    [InlineData("refund_wrong_money")]
+    [InlineData("exact_unused_refund_ok")]
+    public async Task H09_CheckParentWriteRejectsSilentEnrollmentDropAndAllowsExactUnusedRefund(string scenario)
+    {
+        var baseline = Commit(Enroll(), 0);
+        var baseData = JObject.Parse((string)baseline["data"]);
+        baseData["0"][2] = 125;
+        baseline["data"] = baseData.ToString(Formatting.None);
+        var first = await Send(baseline);
+        Assert.Equal("confirmed", (string)first["status"]);
+
+        var entry = EnrollBook(first, 1, "entry.h09");
+        var entryData = JObject.Parse((string)entry["data"]);
+        entryData["0"][2] = 100;
+        entryData["ext"]["bookshelf"]["active"]["entryCost"] = 25;
+        entry["data"] = entryData.ToString(Formatting.None);
+        var enrolled = await Send(entry);
+        Assert.Equal("confirmed", (string)enrolled["status"]);
+
+        JObject parentGrant = enrolled;
+        if (scenario is "silent_drop_with_child" or "refund_after_child_created")
+        {
+            var playGrant = archive.PrepareJsonTransition("play", Slot, Run, current, "entry.h09", (string)enrolled["grant"]);
+            var childCreated = await Send(Book(playGrant, 0, "start.h09", true));
+            Assert.Equal("confirmed", (string)childCreated["status"]);
+            var childReturn = await Send(Book(childCreated, 1, "return.h09", true));
+            Assert.Equal("confirmed", (string)childReturn["status"]);
+            parentGrant = archive.PrepareJsonTransition("return", Run, Slot, current, "return.h09", (string)childReturn["grant"]);
+        }
+
+        var beforeParent = store.Read(Slot);
+        JObject attempt;
+        if (scenario is "silent_drop_with_child" or "silent_drop_without_child")
+        {
+            attempt = Commit(parentGrant, 2);
+            var clean = JObject.Parse((string)attempt["data"]);
+            clean["0"][2] = 100;
+            clean["0"][4] = 1000;
+            clean["ext"] = new JObject { ["bookshelf"] = new JObject() };
+            attempt["data"] = clean.ToString(Formatting.None);
+        }
+        else if (scenario == "refund_wrong_money")
+        {
+            attempt = RefundBook(parentGrant, 2, "entry.h09", Run, refundedCost: 25, restoredMoney: 130);
+        }
+        else
+        {
+            attempt = RefundBook(parentGrant, 2, "entry.h09", Run, refundedCost: 25, restoredMoney: 125);
+        }
+
+        var result = await Send(attempt);
+        if (scenario == "exact_unused_refund_ok")
+        {
+            Assert.Equal("confirmed", (string)result["status"]);
+            var head = store.Read(Slot).BusinessData();
+            Assert.Equal(125, (int)head["0"][2]);
+            Assert.Null(head["ext"]["bookshelf"]["active"]);
+        }
+        else
+        {
+            Assert.Equal("not_committed", (string)result["status"]);
+            Assert.Equal(beforeParent, store.Read(Slot));
+        }
+    }
+
+    [Fact]
+    public async Task H09_UnusedRefundPreservesPreExistingSettledLastRunInSameSection()
+    {
+        const string run2 = "bookrun_fedcba9876543210fedcba98";
+        var first = await Send(Commit(Enroll(), 0));
+        var enrolled1 = await Send(EnrollBook(first, 1, "entry.r1"));
+        Assert.Equal("confirmed", (string)enrolled1["status"]);
+        var play1 = archive.PrepareJsonTransition("play", Slot, Run, current, "entry.r1", (string)enrolled1["grant"]);
+        var child1 = await Send(Book(play1, 0, "start.r1", true));
+        var ret1 = await Send(Book(child1, 1, "ret.r1", true));
+        var home1 = archive.PrepareJsonTransition("return", Run, Slot, current, "ret.r1", (string)ret1["grant"]);
+
+        var receipt1 = new JObject { ["bookId"] = "cf6-sting", ["runId"] = Run, ["routeId"] = "type61", ["outcome"] = "abandoned" };
+        var settled1 = Commit(home1, 2);
+        settled1["kind"] = "reward";
+        var settledData = store.Read(Slot).BusinessData();
+        settledData["ext"]["bookshelf"] = new JObject
+        {
+            ["lastRun"] = Run,
+            ["routes"] = new JObject { ["cf6-sting.type61"] = new JObject { ["history"] = new JArray(receipt1) } }
+        };
+        settled1["data"] = settledData.ToString(Formatting.None);
+        var afterSettle1 = await Send(settled1);
+        Assert.Equal("confirmed", (string)afterSettle1["status"]);
+        Assert.True(archive.HasTombstoneFile(Run));
+
+        // Now enroll run2 in the SAME bookshelf section while lastRun == Run, then refund unused run2.
+        var active2 = new JObject
+        {
+            ["slot"] = run2, ["originSlot"] = Slot, ["bookId"] = "cf6-sting",
+            ["routeId"] = "type61", ["outcome"] = "active", ["seed"] = 99, ["startedAt"] = 500,
+            ["entryOperation"] = "entry.r2", ["entryCost"] = 0
+        };
+        var enroll2 = Commit(afterSettle1, 3);
+        enroll2["kind"] = "transition";
+        enroll2["operationId"] = "entry.r2";
+        var enroll2Data = store.Read(Slot).BusinessData();
+        enroll2Data["ext"]["bookshelf"]["active"] = active2;
+        enroll2Data["ext"]["rewardInbox"]["commitRevision"] = 2;
+        enroll2Data["ext"]["rewardInbox"]["lastCommit"] = JObject.Parse(
+            @"{'operationId':'entry.r2','fingerprint':'book.entry|" + run2 + @"','beforeRevision':1,'afterRevision':2,'result':{'success':true}}");
+        enroll2["data"] = enroll2Data.ToString(Formatting.None);
+        var afterEnroll2 = await Send(enroll2);
+        Assert.Equal("confirmed", (string)afterEnroll2["status"]);
+
+        var priorSection = (JObject)store.Read(Slot).BusinessData()["ext"]["bookshelf"];
+        var refund2 = RefundBook(afterEnroll2, 4, "entry.r2", run2, refundedCost: 0, restoredMoney: 1000,
+            section: "bookshelf", priorInboxRev: 2, priorSectionState: priorSection);
+        Assert.Equal("confirmed", (string)(await Send(refund2))["status"]);
+        var finalBookshelf = store.Read(Slot).BusinessData()["ext"]["bookshelf"];
+        Assert.Null(finalBookshelf["active"]);
+        Assert.Equal(Run, (string)finalBookshelf["lastRun"]);
+    }
+
+    [Theory]
+    [InlineData("foreign_tombstone")]
+    [InlineData("replay_own_old_tombstone")]
+    [InlineData("unsigned_tombstone_in_store")]
+    [InlineData("tampered_signed_tombstone")]
+    [InlineData("mismatched_signed_tombstone_outcome")]
+    [InlineData("inject_lastRun_while_active")]
+    public async Task H10_CheckParentWriteRejectsReplayedForeignAndTamperedTombstoneReceipts(string scenario)
+    {
+        const string foreignSlot = "cf7_agent_foreign";
+        const string run2 = "bookrun_fedcba9876543210fedcba98";
+
+        if (scenario == "foreign_tombstone")
+        {
+            // Seed a real cryptographically signed tombstone belonging to foreignSlot.
+            var foreignActive = new JObject
+            {
+                ["slot"] = run2, ["originSlot"] = foreignSlot, ["bookId"] = "cf6-sting",
+                ["routeId"] = "type61", ["outcome"] = "active", ["seed"] = 17, ["startedAt"] = 100
+            };
+            var foreignChild = SaveMigratorTests.BuildValidMydata();
+            foreignChild["ext"] = new JObject { ["bookRun"] = foreignActive.DeepClone() };
+            foreignChild["ext"]["bookRun"]["outcome"] = "victory";
+            var foreignReceipt = new JObject { ["bookId"] = "cf6-sting", ["runId"] = run2, ["routeId"] = "type61", ["outcome"] = "victory" };
+            var foreignParent = SaveMigratorTests.BuildValidMydata();
+            foreignParent["ext"] = new JObject
+            {
+                ["bookshelf"] = new JObject
+                {
+                    ["lastRun"] = run2,
+                    ["routes"] = new JObject { ["cf6-sting.type61"] = new JObject { ["history"] = new JArray(foreignReceipt) } }
+                }
+            };
+            Assert.Equal("confirmed", store.Create(new JsonSaveRequest(foreignSlot, JsonSaveStore.NewSaveId(), 0,
+                "fc", "create", "setup", 1, "", foreignParent.ToString(Formatting.None)), () => true).Status);
+            Assert.Equal("confirmed", store.Create(new JsonSaveRequest(run2, JsonSaveStore.NewSaveId(), 0,
+                "fch", "create", "setup", 1, "", foreignChild.ToString(Formatting.None)), () => true).Status);
+            Assert.True(store.RetireBookRun(store.Read(foreignSlot), foreignReceipt, () => true));
+
+            var first = await Send(Commit(Enroll(), 0));
+            var before = store.Read(Slot);
+            var forged = Commit(first, 1);
+            forged["kind"] = "reward";
+            var data = before.BusinessData();
+            data["ext"] = new JObject
+            {
+                ["bookshelf"] = new JObject
+                {
+                    ["lastRun"] = run2,
+                    ["routes"] = new JObject { ["cf6-sting.type61"] = new JObject { ["history"] = new JArray(foreignReceipt) } }
+                }
+            };
+            forged["data"] = data.ToString(Formatting.None);
+            Assert.Equal("not_committed", (string)(await Send(forged))["status"]);
+            Assert.Equal(before, store.Read(Slot));
+            return;
+        }
+
+        var parentRev1 = await Send(Commit(Enroll(), 0));
+        var enrolled = await Send(EnrollBook(parentRev1, 1, "entry.h10"));
+        Assert.Equal("confirmed", (string)enrolled["status"]);
+
+        if (scenario == "replay_own_old_tombstone")
+        {
+            var play = archive.PrepareJsonTransition("play", Slot, Run, current, "entry.h10", (string)enrolled["grant"]);
+            var child = await Send(Book(play, 0, "start.h10", true));
+            var ret = await Send(Book(child, 1, "ret.h10", true));
+            var home = archive.PrepareJsonTransition("return", Run, Slot, current, "ret.h10", (string)ret["grant"]);
+            var receipt = new JObject { ["bookId"] = "cf6-sting", ["runId"] = Run, ["routeId"] = "type61", ["outcome"] = "abandoned" };
+            var settle = Commit(home, 2);
+            settle["kind"] = "reward";
+            var sData = store.Read(Slot).BusinessData();
+            sData["ext"]["bookshelf"] = new JObject
+            {
+                ["lastRun"] = Run,
+                ["routes"] = new JObject { ["cf6-sting.type61"] = new JObject { ["history"] = new JArray(receipt) } }
+            };
+            settle["data"] = sData.ToString(Formatting.None);
+            var afterSettle = await Send(settle);
+            Assert.Equal("confirmed", (string)afterSettle["status"]);
+            Assert.True(archive.HasTombstoneFile(Run));
+
+            // Clear lastRun on rev 4, then attempt to replay old tombstoned Run without prior enrollment.
+            var clearLast = Commit(afterSettle, 3);
+            var cData = store.Read(Slot).BusinessData();
+            ((JObject)cData["ext"]["bookshelf"]).Remove("lastRun");
+            clearLast["data"] = cData.ToString(Formatting.None);
+            var afterClear = await Send(clearLast);
+            Assert.Equal("confirmed", (string)afterClear["status"]);
+
+            var beforeReplay = store.Read(Slot);
+            var replay = Commit(afterClear, 4);
+            replay["kind"] = "reward";
+            var rData = beforeReplay.BusinessData();
+            rData["ext"]["bookshelf"]["lastRun"] = Run;
+            replay["data"] = rData.ToString(Formatting.None);
+            Assert.Equal("not_committed", (string)(await Send(replay))["status"]);
+            Assert.Equal(beforeReplay, store.Read(Slot));
+            return;
+        }
+
+        if (scenario == "inject_lastRun_while_active")
+        {
+            var play = archive.PrepareJsonTransition("play", Slot, Run, current, "entry.h10", (string)enrolled["grant"]);
+            var child = await Send(Book(play, 0, "start.h10", true));
+            var ret = await Send(Book(child, 1, "ret.h10", true));
+            var home = archive.PrepareJsonTransition("return", Run, Slot, current, "ret.h10", (string)ret["grant"]);
+            var before = store.Read(Slot);
+            var bad = Commit(home, 2);
+            var bData = before.BusinessData();
+            bData["ext"]["bookshelf"]["lastRun"] = run2;
+            bData["ext"]["bookshelf"]["history"] = new JArray(new JObject
+            {
+                ["bookId"] = "repair-campus", ["runId"] = run2, ["outcome"] = "victory"
+            });
+            bad["data"] = bData.ToString(Formatting.None);
+            Assert.Equal("not_committed", (string)(await Send(bad))["status"]);
+            Assert.Equal(before, store.Read(Slot));
+            return;
+        }
+
+        // Remaining scenarios: parent has active Run; test tombstone verification on settlement.
+        string tombstonePath = Path.Combine(root, Run + ".tombstone");
+        string settleOutcome = "abandoned";
+        if (scenario == "unsigned_tombstone_in_store")
+        {
+            File.WriteAllText(tombstonePath, "retired");
+        }
+        else
+        {
+            var markerObj = new JObject
+            {
+                ["quarantinedBookRun"] = 1,
+                ["runId"] = Run,
+                ["originSlot"] = Slot,
+                ["bookId"] = "cf6-sting",
+                ["outcome"] = "abandoned",
+                ["reason"] = "recovery_abandoned",
+                ["quarantinedAt"] = 1750000000000L,
+                ["routeId"] = "type61"
+            };
+            markerObj["checksum"] = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+                System.Text.Encoding.UTF8.GetBytes(markerObj.ToString(Formatting.None))));
+            if (scenario == "tampered_signed_tombstone")
+                markerObj["outcome"] = "victory"; // invalidates checksum
+            else if (scenario == "mismatched_signed_tombstone_outcome")
+                settleOutcome = "victory"; // valid abandoned tombstone, but parent claims victory
+            File.WriteAllText(tombstonePath, markerObj.ToString(Formatting.None));
+        }
+
+        var beforeSettle = store.Read(Slot);
+        var badSettle = Commit(enrolled, 2);
+        badSettle["kind"] = "reward";
+        var badData = beforeSettle.BusinessData();
+        badData["ext"]["bookshelf"] = new JObject
+        {
+            ["lastRun"] = Run,
+            ["routes"] = new JObject
+            {
+                ["cf6-sting.type61"] = new JObject
+                {
+                    ["history"] = new JArray(new JObject
+                    {
+                        ["bookId"] = "cf6-sting", ["runId"] = Run, ["routeId"] = "type61", ["outcome"] = settleOutcome
+                    })
+                }
+            }
+        };
+        badSettle["data"] = badData.ToString(Formatting.None);
+        Assert.Equal("not_committed", (string)(await Send(badSettle))["status"]);
+        Assert.Equal(beforeSettle, store.Read(Slot));
     }
 }

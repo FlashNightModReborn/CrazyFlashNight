@@ -1,0 +1,342 @@
+{
+  "schema": "cf7.save-snapshot.v3",
+  "version": "3.0",
+  "maxSafeInteger": 9007199254740991,
+  "arrayMinLengths": {
+    "a0": 14,
+    "a1": 28,
+    "a4": 2,
+    "a5": 0,
+    "a7": 5,
+    "petsInfo": 5
+  },
+  "growthBounds": {
+    "money": {
+      "path": "0[2]",
+      "min": 0,
+      "max": 9007199254740991,
+      "safeInteger": true,
+      "uiMax": 99999999,
+      "default": 0
+    },
+    "level": {
+      "path": "0[3]",
+      "min": 1,
+      "max": 9007199254740991,
+      "safeInteger": true,
+      "uiMax": 999,
+      "default": 1
+    },
+    "exp": {
+      "path": "0[4]",
+      "min": 0,
+      "max": 9007199254740991,
+      "safeInteger": true,
+      "uiMax": null,
+      "default": 0
+    },
+    "skillPoints": {
+      "path": "0[6]",
+      "min": 0,
+      "max": 9007199254740991,
+      "safeInteger": true,
+      "uiMax": 999999,
+      "default": 0
+    },
+    "worth": {
+      "path": "0[8]",
+      "min": 0,
+      "max": null,
+      "safeInteger": false,
+      "uiMax": null,
+      "default": 0
+    },
+    "kpoints": {
+      "path": "0[9]",
+      "min": 0,
+      "max": 9007199254740991,
+      "safeInteger": true,
+      "uiMax": null,
+      "default": 0
+    },
+    "mainProgress": {
+      "path": "3",
+      "min": 0,
+      "max": 9007199254740991,
+      "safeInteger": true,
+      "uiMax": null,
+      "default": 0
+    },
+    "petAdoptLimit": {
+      "path": "pets.宠物领养限制",
+      "min": 0,
+      "max": 9007199254740991,
+      "safeInteger": true,
+      "uiMax": null,
+      "default": 5
+    }
+  },
+  "drugLoadoutMaxVersion": 3,
+  "bookSections": [
+    "bookshelf",
+    "wastelandRecruit"
+  ],
+  "bookIds": [
+    "cf6-sting",
+    "wasteland-recruit",
+    "repair-campus",
+    "lee-trial",
+    "cowboy-test"
+  ],
+  "bookshelfBookIds": [
+    "cf6-sting",
+    "repair-campus",
+    "lee-trial",
+    "cowboy-test"
+  ],
+  "wastelandBookId": "wasteland-recruit",
+  "cf6RouteIds": [
+    "historical",
+    "type61"
+  ],
+  "bookRunOutcomes": [
+    "active",
+    "victory",
+    "failure",
+    "defeat",
+    "retreat",
+    "abandoned"
+  ],
+  "inventoryContainers": [
+    "背包",
+    "装备栏",
+    "药剂栏",
+    "仓库",
+    "战备箱"
+  ],
+  "equipmentSlots": [
+    "头部装备",
+    "上装装备",
+    "手部装备",
+    "下装装备",
+    "脚部装备",
+    "颈部装备",
+    "长枪",
+    "手枪",
+    "手枪2",
+    "刀",
+    "手雷"
+  ],
+  "namedMaps": [
+    { "path": "ext", "scope": "top" },
+    { "path": "infrastructure", "scope": "top" },
+    { "path": "inventory.装备栏", "scope": "top" },
+    { "path": "collection.材料", "scope": "top" },
+    { "path": "collection.情报", "scope": "top" },
+    { "path": "tasks.tasks_finished", "scope": "top" },
+    { "path": "tasks.task_chains_progress", "scope": "top" },
+    { "path": "others", "scope": "named" },
+    { "path": "others.击杀统计", "scope": "named" },
+    { "path": "others.击杀统计.byType", "scope": "named" },
+    { "path": "others.击杀统计.dropPRD", "scope": "named" },
+    { "path": "4[0][*][19]", "scope": "named" },
+    { "path": "4[0][*][19].装备托管.slots", "scope": "named", "versionField": "version", "versions": [1] },
+    { "path": "pets.宠物信息[*][5]", "scope": "petSlot" },
+    { "path": "ext.stageAdmissionPending", "scope": "named" },
+    { "path": "ext.一次性领取", "scope": "named" },
+    { "path": "ext.宠物购买次数", "scope": "named" },
+    { "path": "ext.成就", "scope": "named" },
+    { "path": "ext.成就.base", "scope": "named", "versionField": "v", "versions": [1], "allowAbsentVersion": true },
+    { "path": "ext.成就.cnt", "scope": "named", "versionField": "v", "versions": [1], "allowAbsentVersion": true },
+    { "path": "ext.成就.unl", "scope": "named", "versionField": "v", "versions": [1], "allowAbsentVersion": true },
+    { "path": "ext.成就.claimed", "scope": "named", "versionField": "v", "versions": [1], "allowAbsentVersion": true },
+    { "path": "ext.stageHistory.stages", "scope": "named", "versionField": "version", "versions": [1] },
+    { "path": "ext.meridians.nodes", "scope": "named", "versionField": "v", "versions": [1] },
+    { "path": "ext.bookRun.actor.skills", "scope": "named", "bookId": "wasteland-recruit" },
+    { "path": "ext.wastelandRecruit.active.actor.skills", "scope": "named", "bookId": "wasteland-recruit" },
+    { "path": "ext.wastelandRecruit.graduates[*].skills", "scope": "named", "versionField": "v", "versions": [1] }
+  ],
+  "knownEmptyArrays": [
+    { "path": "tasks.tasks_to_do" },
+    { "path": "pets.宠物信息", "defaultLength": 5 },
+    { "path": "pets.宠物信息[*]" },
+    { "path": "ext.stageSettlement.pending.manifest", "ownerVersions": { "stageSettlement": 1, "pending": 1 } },
+    { "path": "ext.stageSettlement.pending.remainingManifest", "ownerVersions": { "stageSettlement": 1, "pending": 1 } },
+    { "path": "ext.stageSettlement.pending.receipts", "ownerVersions": { "stageSettlement": 1, "pending": 1 } },
+    { "path": "ext.stageSettlement.pending.report.kills", "ownerVersions": { "stageSettlement": 1, "pending": 1, "report": [1, 2] } },
+    { "path": "ext.stageSettlement.pending.report.itemFlows", "ownerVersions": { "stageSettlement": 1, "pending": 1, "report": [1, 2] } },
+    { "path": "ext.stageSettlement.pending.report.allies", "ownerVersions": { "stageSettlement": 1, "pending": 1, "report": [2] } },
+    { "path": "ext.rewardInbox.entries", "ownerVersions": { "rewardInbox": 2 } },
+    { "path": "ext.rewardInbox.entries[*].item.value.mods", "ownerVersions": { "rewardInbox": 2 } },
+    { "path": "ext.rewardInbox.lastCommit.result.accepted", "ownerVersions": { "rewardInbox": 2 } },
+    { "path": "ext.rewardInbox.lastCommit.result.blocked", "ownerVersions": { "rewardInbox": 2 } },
+    { "path": "ext.rewardInbox.lastCommit.result.packages", "ownerVersions": { "rewardInbox": 2 } },
+    { "path": "ext.rewardInbox.legacy.batches", "ownerVersions": { "rewardInbox": 2, "legacy": 1 } },
+    { "path": "ext.rewardInbox.legacy.receipts", "ownerVersions": { "rewardInbox": 2, "legacy": 1 } },
+    { "path": "ext.rewardInbox.legacy.migrations", "ownerVersions": { "rewardInbox": 2, "legacy": 1 } },
+    { "path": "ext.rewardInbox.legacy.supplyKeys", "ownerVersions": { "rewardInbox": 2, "legacy": 1 } },
+    { "path": "ext.mapStashSources.consumed", "ownerVersions": { "mapStashSources": 1 } }
+  ],
+  "fieldLayering": {
+    "default": {
+      "layer": "L3",
+      "kind": "unknown",
+      "fallbackWhenDictMiss": "drop",
+      "dropMode": "splice"
+    },
+    "rules": [
+      {
+        "id": "l0.characterTuple",
+        "match": { "mode": "exact", "segments": ["0", "*"] },
+        "layer": "L0",
+        "kind": "free_text",
+        "fallbackWhenDictMiss": "manual",
+        "dropMode": "clear"
+      },
+      {
+        "id": "l0.ext",
+        "match": { "mode": "prefix", "minLength": 1, "segments": ["ext"] },
+        "layer": "L0",
+        "kind": "free_text",
+        "fallbackWhenDictMiss": "manual",
+        "dropMode": "clear"
+      },
+      {
+        "id": "l0.lastSaved",
+        "match": { "mode": "exact", "segments": ["lastSaved"] },
+        "layer": "L0",
+        "kind": "free_text",
+        "fallbackWhenDictMiss": "manual",
+        "dropMode": "clear"
+      },
+      {
+        "id": "l1.inventoryItemName",
+        "match": { "mode": "exact", "segments": ["inventory", "$inventoryContainers", "*", "name"] },
+        "layer": "L1",
+        "kind": "item",
+        "fallbackWhenDictMiss": "preserve",
+        "dropMode": "splice"
+      },
+      {
+        "id": "l1.inventoryItemMods",
+        "match": { "mode": "prefix", "minLength": 6, "segments": ["inventory", "$inventoryContainers", "*", "value", "mods"] },
+        "layer": "L1",
+        "kind": "mod",
+        "fallbackWhenDictMiss": "preserve",
+        "dropMode": "splice"
+      },
+      {
+        "id": "l1.inventoryEmergencyInjectionItemKey",
+        "match": { "mode": "exact", "segments": ["inventory", "$inventoryContainers", "*", "value", "emergencyInjection", "itemKey"] },
+        "layer": "L1",
+        "kind": "item",
+        "fallbackWhenDictMiss": "preserve",
+        "dropMode": "clear"
+      },
+      {
+        "id": "l1.equipmentSlotKey",
+        "match": { "mode": "exact", "segments": ["inventory", "装备栏", "*"] },
+        "layer": "L1",
+        "kind": "equipmentSlot",
+        "fallbackWhenDictMiss": "manual",
+        "dropMode": "key"
+      },
+      {
+        "id": "l2.tasksFinished",
+        "match": { "mode": "prefix", "minLength": 2, "segments": ["tasks", "tasks_finished"] },
+        "layer": "L2",
+        "kind": "questId",
+        "fallbackWhenDictMiss": "drop",
+        "dropMode": "key"
+      },
+      {
+        "id": "l2.taskChainsProgress",
+        "match": { "mode": "prefix", "minLength": 2, "segments": ["tasks", "task_chains_progress"] },
+        "layer": "L2",
+        "kind": "taskChain",
+        "fallbackWhenDictMiss": "drop",
+        "dropMode": "key"
+      },
+      {
+        "id": "l2.killStatsByType",
+        "match": { "mode": "prefix", "minLength": 3, "segments": ["others", "击杀统计", "byType"] },
+        "layer": "L2",
+        "kind": "enemy",
+        "fallbackWhenDictMiss": "drop",
+        "dropMode": "key"
+      },
+      {
+        "id": "l2.skillName",
+        "match": { "mode": "exact", "segments": ["5", "*", "0"] },
+        "layer": "L2",
+        "kind": "skill",
+        "fallbackWhenDictMiss": "drop",
+        "dropMode": "clear"
+      },
+      {
+        "id": "l3.skillMode",
+        "match": { "mode": "exact", "segments": ["5", "*", "3"] },
+        "layer": "L3",
+        "kind": "unknown",
+        "fallbackWhenDictMiss": "drop",
+        "dropMode": "clear"
+      },
+      {
+        "id": "l3.keyBindingLabel",
+        "match": { "mode": "exact", "segments": ["0", "10", "*", ["0", "1"]] },
+        "layer": "L3",
+        "kind": "unknown",
+        "fallbackWhenDictMiss": "drop",
+        "dropMode": "clear"
+      },
+      {
+        "id": "l2.hairstyle",
+        "match": { "mode": "exact", "segments": ["1", "*"] },
+        "layer": "L2",
+        "kind": "hairstyle",
+        "fallbackWhenDictMiss": "drop",
+        "dropMode": "clear"
+      },
+      {
+        "id": "l2.collection",
+        "match": { "mode": "prefix", "minLength": 2, "segments": ["collection", ["材料", "情报"]] },
+        "layer": "L2",
+        "kind": "item",
+        "fallbackWhenDictMiss": "drop",
+        "dropMode": "key"
+      },
+      {
+        "id": "l3.itemSourceCacheEnemies",
+        "match": { "mode": "prefix", "minLength": 3, "segments": ["others", "物品来源缓存", "discoveredEnemies"] },
+        "layer": "L3",
+        "kind": "enemy",
+        "fallbackWhenDictMiss": "drop",
+        "dropMode": "splice"
+      },
+      {
+        "id": "l3.itemSourceCacheQuests",
+        "match": { "mode": "prefix", "minLength": 3, "segments": ["others", "物品来源缓存", ["discoveredQuests", "completedChallengeQuests"]] },
+        "layer": "L3",
+        "kind": "questId",
+        "fallbackWhenDictMiss": "drop",
+        "dropMode": "splice"
+      },
+      {
+        "id": "l3.itemSourceCacheStages",
+        "match": { "mode": "prefix", "minLength": 3, "segments": ["others", "物品来源缓存", "discoveredStages"] },
+        "layer": "L3",
+        "kind": "stage",
+        "fallbackWhenDictMiss": "drop",
+        "dropMode": "splice"
+      },
+      {
+        "id": "l3.settings",
+        "match": { "mode": "prefix", "minLength": 2, "segments": ["others", "设置"] },
+        "layer": "L3",
+        "kind": "unknown",
+        "fallbackWhenDictMiss": "drop",
+        "dropMode": "key"
+      }
+    ]
+  }
+}

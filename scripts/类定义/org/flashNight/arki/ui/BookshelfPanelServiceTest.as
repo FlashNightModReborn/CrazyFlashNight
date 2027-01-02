@@ -985,6 +985,15 @@ class org.flashNight.arki.ui.BookshelfPanelServiceTest {
             malformedCf6.history=[foreignCf6,campusCf6];
             result=BookshelfPanelService.execute("snapshot",{v:1,token:token});
             check(result.cf6Records.history.length==0,"CF6 projection rejects foreign route and campus history without fabricating replacements");
+            var recoveredAbandon:Object=PersistedSnapshot.clone(cf6History.history[0]);
+            recoveredAbandon.runId="bookrun_cf6_recovered_abandon";recoveredAbandon.outcome="abandoned";recoveredAbandon.reason="recovery_abandoned";recoveredAbandon.sp=0;
+            var forgedRecoveredVictory:Object=PersistedSnapshot.clone(recoveredAbandon);
+            forgedRecoveredVictory.runId="bookrun_cf6_recovered_bad";forgedRecoveredVictory.outcome="victory";
+            malformedCf6.history=[recoveredAbandon,forgedRecoveredVictory];
+            result=BookshelfPanelService.execute("snapshot",{v:1,token:token});
+            check(result.cf6Records.history.length==1 && result.cf6Records.history[0].runId=="bookrun_cf6_recovered_abandon"
+                && result.cf6Records.history[0].reason=="recovery_abandoned" && result.cf6Records.history[0].outcome=="abandoned",
+                "CF6 projection admits recovery_abandoned only for zero-SP abandoned rows");
             malformedCf6.bestMs=Number.NaN;
             result=BookshelfPanelService.execute("snapshot",{v:1,token:token});
             check(result.cf6Records==undefined,"damaged CF6 summary is omitted instead of sending NaN or campus fallback");

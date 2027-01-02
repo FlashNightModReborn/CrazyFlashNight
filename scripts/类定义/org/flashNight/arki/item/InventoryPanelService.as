@@ -333,16 +333,22 @@ class org.flashNight.arki.item.InventoryPanelService {
             }
         }
 
-        var committed:Boolean;
+        var commitResult:Object;
         if (commandName == "move") {
-            committed = partial ? commitMovePartial(sourceCheck, targetCheck, quantity.count).success === true
+            commitResult = partial ? commitMovePartial(sourceCheck, targetCheck, quantity.count)
                 : commitMove(sourceCheck, targetCheck);
         } else if (commandName == "merge") {
-            committed = partial ? commitMergePartial(sourceCheck, targetCheck, quantity.count).success === true
+            commitResult = partial ? commitMergePartial(sourceCheck, targetCheck, quantity.count)
                 : commitMerge(sourceCheck, targetCheck);
-        } else committed = commitSwap(sourceCheck, targetCheck);
+        } else commitResult = commitSwap(sourceCheck, targetCheck);
 
-        if (!committed) {
+        if (commitResult == null || commitResult.success !== true) {
+            if (commitResult != null && commitResult.rollbackComplete === false) {
+                invalidateSlot(sourceCheck.containerId, sourceCheck.slot);
+                invalidateSlot(targetCheck.containerId, targetCheck.slot);
+                markDirty();
+                return failRollbackIncomplete("commit_failed");
+            }
             return fail("commit_failed");
         }
 
@@ -443,12 +449,18 @@ class org.flashNight.arki.item.InventoryPanelService {
             slot: targetSlot,
             item: targetItem
         };
-        var committed:Boolean = operation == "merge"
-            ? (partial ? commitMergePartial(sourceCheck, targetCheck, quantity.count).success === true
+        var commitResult:Object = operation == "merge"
+            ? (partial ? commitMergePartial(sourceCheck, targetCheck, quantity.count)
                 : commitMerge(sourceCheck, targetCheck))
-            : (partial ? commitMovePartial(sourceCheck, targetCheck, quantity.count).success === true
+            : (partial ? commitMovePartial(sourceCheck, targetCheck, quantity.count)
                 : commitMove(sourceCheck, targetCheck));
-        if (!committed) {
+        if (commitResult == null || commitResult.success !== true) {
+            if (commitResult != null && commitResult.rollbackComplete === false) {
+                invalidateSlot(sourceCheck.containerId, sourceCheck.slot);
+                invalidateSlot(targetCheck.containerId, targetCheck.slot);
+                markDirty();
+                return failRollbackIncomplete("commit_failed");
+            }
             return fail("commit_failed");
         }
 
@@ -504,11 +516,17 @@ class org.flashNight.arki.item.InventoryPanelService {
         var commitStarted:Number = getTimer();
         var commitResult:Object = commitAutoTransferBatch(requestCheck, plan);
         var commitElapsed:Number = getTimer() - commitStarted;
-        if (!commitResult.success) {
+        if (commitResult == null || commitResult.success !== true) {
             recordAutoTransferBatchPerf(
                 requestCheck.requestedCount, 0, scan.targetScanned,
                 planElapsed, commitElapsed, 0, getTimer() - totalStarted
             );
+            if (commitResult != null && commitResult.rollbackComplete === false) {
+                invalidateContainer(requestCheck.sourceContainerId);
+                invalidateContainer(requestCheck.targetContainerId);
+                markDirty();
+                return failRollbackIncomplete("commit_failed");
+            }
             return fail("commit_failed");
         }
 
@@ -706,13 +724,16 @@ class org.flashNight.arki.item.InventoryPanelService {
                     break;
                 }
                 operation = "move";
+                var splitAfterItem:Object = partial ? BaseItem.splitStack(source.item, amount) : source.item;
+                if (splitAfterItem == null) {
+                    failure = {index:i, error:"commit_failed"};
+                    break;
+                }
                 var targetSlot:Number = Number(scan.emptySlots[emptyIndex++]);
                 targetState = {
                     slot:targetSlot,
                     beforeItem:null,
-                    afterItem:partial
-                        ? new BaseItem(String(source.item.name), amount, Number(source.item.lastUpdate))
-                        : source.item,
+                    afterItem:splitAfterItem,
                     finalValue:isStack ? amount : 0,
                     hasFinalValue:false,
                     touched:true
@@ -788,8 +809,9 @@ class org.flashNight.arki.item.InventoryPanelService {
             targetChanges
         );
         if (!targetReceipt.success) {
-            var rolledBack:Boolean = request.sourceInventory.rollbackSlotTransaction(sourceReceipt);
-            return {success:false, rollbackComplete:rolledBack};
+            var targetRollbackOk:Boolean = targetReceipt.rollbackComplete !== false;
+            var rolledBack:Boolean = request.sourceInventory.rollbackSlotTransaction(sourceReceipt) === true;
+            return {success:false, rollbackComplete:rolledBack && targetRollbackOk};
         }
         return {success:true, sourceReceipt:sourceReceipt, targetReceipt:targetReceipt};
     }
@@ -914,36 +936,40 @@ class org.flashNight.arki.item.InventoryPanelService {
         };
     }
 
-    private static function commitMove(source:Object, target:Object):Boolean {
+    private static function commitMove(source:Object, target:Object):Object {
         var item:Object = source.item;
-        if (!commitSlot(source.containerId, source.inventory, source.slot, null)) return false;
-        if (!commitSlot(target.containerId, target.inventory, target.slot, item)) {
-            source.inventory.transactionWrite(source.slot, item);
-            return false;
+        if (!commitSlot(source.containerId, source.inventory, source.slot, null)) {
+            return {success:false, rollbackComplete:true};
         }
-        return true;
+        if (!commitSlot(target.containerId, target.inventory, target.slot, item)) {
+            var rolledBack:Boolean = source.inventory.transactionWrite(source.slot, item) === true;
+            return {success:false, rollbackComplete:rolledBack};
+        }
+        return {success:true, rollbackComplete:true};
     }
 
-    private static function commitSwap(source:Object, target:Object):Boolean {
+    private static function commitSwap(source:Object, target:Object):Object {
         var sourceItem:Object = source.item;
         var targetItem:Object = target.item;
-        if (!commitSlot(source.containerId, source.inventory, source.slot, targetItem)) return false;
-        if (!commitSlot(target.containerId, target.inventory, target.slot, sourceItem)) {
-            source.inventory.transactionWrite(source.slot, sourceItem);
-            return false;
+        if (!commitSlot(source.containerId, source.inventory, source.slot, targetItem)) {
+            return {success:false, rollbackComplete:true};
         }
-        return true;
+        if (!commitSlot(target.containerId, target.inventory, target.slot, sourceItem)) {
+            var rolledBack:Boolean = source.inventory.transactionWrite(source.slot, sourceItem) === true;
+            return {success:false, rollbackComplete:rolledBack};
+        }
+        return {success:true, rollbackComplete:true};
     }
 
-    private static function commitMerge(source:Object, target:Object):Boolean {
+    private static function commitMerge(source:Object, target:Object):Object {
         var sourceValue:Number = Number(source.item.value);
         var oldTargetValue:Number = Number(target.item.value);
         target.item.value = oldTargetValue + sourceValue;
         if (!commitSlot(source.containerId, source.inventory, source.slot, null)) {
             target.item.value = oldTargetValue;
-            return false;
+            return {success:false, rollbackComplete:true};
         }
-        return true;
+        return {success:true, rollbackComplete:true};
     }
 
     /**
@@ -954,19 +980,24 @@ class org.flashNight.arki.item.InventoryPanelService {
     private static function commitQuantityTransfer(source:Object, target:Object,
                                                    sourceChanges:Array, targetChanges:Array):Object {
         if (source.inventory === target.inventory) {
-            return commitSlotBatch(source.containerId, source.inventory,
+            var sameReceipt:Object = commitSlotBatch(source.containerId, source.inventory,
                 sourceChanges.concat(targetChanges));
+            if (sameReceipt == null || sameReceipt.success !== true) {
+                return {success:false, rollbackComplete:sameReceipt == null ? false : sameReceipt.rollbackComplete !== false};
+            }
+            return sameReceipt;
         }
         var sourceReceipt:Object = commitSlotBatch(source.containerId, source.inventory, sourceChanges);
         if (sourceReceipt == null || sourceReceipt.success !== true) {
-            return {success:false, rollbackComplete:true};
+            return {success:false, rollbackComplete:sourceReceipt == null ? true : sourceReceipt.rollbackComplete !== false};
         }
         var targetReceipt:Object = commitSlotBatch(target.containerId, target.inventory, targetChanges);
         if (targetReceipt == null || targetReceipt.success !== true) {
-            var rolledBack:Boolean = source.inventory.rollbackSlotTransaction(sourceReceipt);
-            return {success:false, rollbackComplete:rolledBack};
+            var targetRollbackOk:Boolean = targetReceipt != null && targetReceipt.rollbackComplete !== false;
+            var rolledBack:Boolean = source.inventory.rollbackSlotTransaction(sourceReceipt) === true;
+            return {success:false, rollbackComplete:rolledBack && targetRollbackOk};
         }
-        return {success:true, sourceReceipt:sourceReceipt, targetReceipt:targetReceipt};
+        return {success:true, rollbackComplete:true, sourceReceipt:sourceReceipt, targetReceipt:targetReceipt};
     }
 
     private static function commitMergePartial(source:Object, target:Object, count:Number):Object {
@@ -982,7 +1013,8 @@ class org.flashNight.arki.item.InventoryPanelService {
     }
 
     private static function commitMovePartial(source:Object, target:Object, count:Number):Object {
-        var split:BaseItem = new BaseItem(String(source.item.name), count, Number(source.item.lastUpdate));
+        var split:BaseItem = BaseItem.splitStack(source.item, count);
+        if (split == null) return {success:false, rollbackComplete:true};
         var sourceChanges:Array = [{
             slot:source.slot, expectedItem:source.item, item:source.item,
             hasFinalValue:true, finalValue:Number(source.item.value) - count
@@ -2398,6 +2430,10 @@ class org.flashNight.arki.item.InventoryPanelService {
 
     private static function fail(errorCode:String):Object {
         return {success: false, error: errorCode};
+    }
+
+    private static function failRollbackIncomplete(errorCode:String):Object {
+        return {success: false, error: errorCode, rollbackIncomplete: true};
     }
 
     private static function sendResponse(response:Object):Void {

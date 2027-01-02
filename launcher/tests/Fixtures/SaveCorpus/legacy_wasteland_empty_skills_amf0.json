@@ -1,0 +1,147 @@
+{
+  "slot": "corpus_wasteland_amf0_parent",
+  "childSlot": "bookrun_fedcba9876543210fedcba98",
+  "parent": {
+    "version": "3.0",
+    "lastSaved": "2026-06-15 17:00:00",
+    "0": ["母档测试角色", "男", 11000, 15, 25000, 175, 6, "无", 21000, 0, [], 0, [], ""],
+    "1": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "2": null,
+    "3": 6,
+    "4": [[], 0],
+    "5": [],
+    "6": null,
+    "7": [0, 0, 0, 0, 0],
+    "inventory": {
+      "背包": [],
+      "装备栏": {},
+      "药剂栏": [],
+      "仓库": [],
+      "战备箱": []
+    },
+    "collection": { "材料": {}, "情报": {} },
+    "infrastructure": {},
+    "tasks": {
+      "tasks_to_do": [],
+      "tasks_finished": {},
+      "task_chains_progress": { "主线": 6 }
+    },
+    "pets": {
+      "宠物信息": [[], [], [], [], []],
+      "宠物领养限制": 5
+    },
+    "shop": {
+      "商城已购买物品": [],
+      "商城购物车": []
+    },
+    "others": {},
+    "ext": {
+      "wastelandRecruit": {
+        "v": 1,
+        "active": {
+          "v": 2,
+          "bookId": "wasteland-recruit",
+          "slot": "bookrun_fedcba9876543210fedcba98",
+          "originSlot": "corpus_wasteland_amf0_parent",
+          "seed": 55102,
+          "startedAt": 1750005000000,
+          "outcome": "active",
+          "route": [
+            "commercial-0",
+            "commercial-1",
+            "commercial-2",
+            "commercial-3",
+            "commercial-4",
+            "slum-0"
+          ],
+          "actor": {
+            "name": "陈锋",
+            "gender": "男",
+            "height": 180,
+            "face": 0,
+            "hair": 6,
+            "level": 1,
+            "experience": 0,
+            "skills": [],
+            "quickSkills": ["", "", "", "", "", "", "", "", "", "", "", ""]
+          },
+          "nextMapIndex": 0,
+          "graduate": false,
+          "debug": false,
+          "loadout": []
+        },
+        "history": [],
+        "graduates": []
+      }
+    }
+  },
+  "child": {
+    "version": "3.0",
+    "lastSaved": "2026-06-15 17:02:00",
+    "0": ["陈锋", "男", 0, 1, 0, 180, 0, "无", 1000, 0, [], 0, [], ""],
+    "1": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "2": null,
+    "3": 0,
+    "4": [[], 0],
+    "5": [],
+    "6": null,
+    "7": [0, 0, 0, 0, 0],
+    "inventory": {
+      "背包": [],
+      "装备栏": {},
+      "药剂栏": [],
+      "仓库": [],
+      "战备箱": []
+    },
+    "collection": { "材料": {}, "情报": {} },
+    "infrastructure": {},
+    "tasks": {
+      "tasks_to_do": [],
+      "tasks_finished": {},
+      "task_chains_progress": { "主线": 0 }
+    },
+    "pets": {
+      "宠物信息": [[], [], [], [], []],
+      "宠物领养限制": 5
+    },
+    "shop": {
+      "商城已购买物品": [],
+      "商城购物车": []
+    },
+    "others": {},
+    "ext": {
+      "bookRun": {
+        "v": 2,
+        "bookId": "wasteland-recruit",
+        "slot": "bookrun_fedcba9876543210fedcba98",
+        "originSlot": "corpus_wasteland_amf0_parent",
+        "seed": 55102,
+        "startedAt": 1750005000000,
+        "outcome": "active",
+        "route": [
+          "commercial-0",
+          "commercial-1",
+          "commercial-2",
+          "commercial-3",
+          "commercial-4",
+          "slum-0"
+        ],
+        "actor": {
+          "name": "陈锋",
+          "gender": "男",
+          "height": 180,
+          "face": 0,
+          "hair": 6,
+          "level": 1,
+          "experience": 0,
+          "skills": [],
+          "quickSkills": ["", "", "", "", "", "", "", "", "", "", "", ""]
+        },
+        "nextMapIndex": 0,
+        "graduate": false,
+        "debug": false,
+        "loadout": []
+      }
+    }
+  }
+}

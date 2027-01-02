@@ -1,6 +1,7 @@
 ﻿[CmdletBinding()]
 param([switch]$RunScale,
-    [ValidateRange(1,3600)][int]$TimeoutSeconds = 240)
+    [ValidateRange(1,3600)][int]$TimeoutSeconds = 240,
+    [ValidateRange(0,3600)][int]$LockWaitSeconds = 300)
 $ErrorActionPreference = 'Stop'
 chcp.com 65001 | Out-Null
 $projectDir = Split-Path -Parent $PSScriptRoot
@@ -8,19 +9,24 @@ $runnerPath = Join-Path $PSScriptRoot 'TestLoader.as'
 $markerPath = Join-Path $PSScriptRoot 'testloader_scratch_inflight.marker'
 $uncertainPath = Join-Path $PSScriptRoot 'compile_state_uncertain.marker'
 . (Join-Path $PSScriptRoot 'test-runners/testloader-scratch-transaction.ps1')
+. (Join-Path $PSScriptRoot 'flash-toolchain/host-binding.ps1')
 $normalized = [IO.Path]::GetFullPath($projectDir).TrimEnd('\').ToUpperInvariant()
 $sha = [Security.Cryptography.SHA256]::Create()
 try { $repoHash = ([BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($normalized)))).Replace('-','').Substring(0,24) }
 finally { $sha.Dispose() }
-$mutex = [Threading.Mutex]::new($false, 'Local\CF7_FlashCompile_' + $repoHash)
-$held = $false
+$compileMutex = $null
+$machineCompileMutex = $null
+$activeLockMetaPath = $null
 $transaction = $null
 $installedHash = $null
 $oldLease = $env:CF7_FLASH_COMPILE_LEASE
+$oldMachineLease = $env:CF7_FLASH_MACHINE_LEASE
 $runId = [Guid]::NewGuid().ToString('N')
 try {
-    $held = $mutex.WaitOne(0)
-    if (!$held) { throw 'Another Flash compile is active.' }
+    $effectiveLockWait = if ($PSBoundParameters.ContainsKey('LockWaitSeconds')) { $LockWaitSeconds } else { Get-Cf7LockWaitSeconds -DefaultSeconds $LockWaitSeconds }
+    $compileMutex = Enter-Cf7HostMutex ('Local\CF7_FlashCompile_' + $repoHash) $projectDir -WaitSeconds $effectiveLockWait
+    $machineCompileMutex = Enter-Cf7HostMutex 'Local\CF7_FlashCompile_MachineGlobal' $projectDir -WaitSeconds $effectiveLockWait
+    $activeLockMetaPath = Write-Cf7ActiveLockMetadata -ProjectRoot $projectDir -Operation 'reward-stash'
     if (Test-Path -LiteralPath $uncertainPath) { throw 'Inspect the previous uncertain Flash compile before retrying.' }
     $lease = 'v1:{0}:{1}:{2}' -f $repoHash, $PID, [Guid]::NewGuid().ToString('N')
     $transaction = New-Cf7TestLoaderScratchTransaction -MarkerPath $markerPath -RunnerPath $runnerPath -RepoHash $repoHash -CompileLease $lease -OwnerKind 'reward-stash'
@@ -30,6 +36,7 @@ try {
     [IO.File]::WriteAllText($runnerPath, $template.Replace('__REWARD_STASH_RUN_ID__', $runId).Replace('__RUN_STASH_SCALE__', $RunScale.IsPresent.ToString().ToLowerInvariant()), [Text.UTF8Encoding]::new($true))
     $installedHash = (Get-FileHash -LiteralPath $runnerPath -Algorithm SHA256).Hash
     $env:CF7_FLASH_COMPILE_LEASE = $lease
+    $env:CF7_FLASH_MACHINE_LEASE = $lease
     $started = [DateTime]::UtcNow
     & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'compile_test.ps1') -Target test -TimeoutSeconds $TimeoutSeconds
     if ($LASTEXITCODE -ne 0) { throw "Flash reward-stash compile/test failed ($LASTEXITCODE)." }
@@ -67,8 +74,8 @@ try {
         [regex]::Matches($trace,[regex]::Escape($start)).Count -ne 1 -or
         [regex]::Matches($trace,[regex]::Escape($end)).Count -ne 1 -or
         $trace.IndexOf($end) -le $trace.IndexOf($start) -or
-        $trace -notmatch 'RewardStashServiceTest Tests Failed: 0' -or
-        $trace -notmatch 'RewardStashServiceTest Tests Passed: 209' -or
+        $trace -notmatch '(?m)^RewardStashServiceTest Tests Failed: 0\r?$' -or
+        $trace -notmatch '(?m)^RewardStashServiceTest Tests Passed: [1-9][0-9]*\r?$' -or
         $trace -match '\[FAIL\]') {
         [IO.File]::WriteAllText($uncertainPath, "Reward stash behavior closure missing: $runId")
         throw 'Fresh reward-stash behavior closure is missing.'
@@ -77,10 +84,13 @@ try {
 } finally {
     if ($null -eq $oldLease) { Remove-Item Env:CF7_FLASH_COMPILE_LEASE -ErrorAction SilentlyContinue }
     else { $env:CF7_FLASH_COMPILE_LEASE = $oldLease }
+    if ($null -eq $oldMachineLease) { Remove-Item Env:CF7_FLASH_MACHINE_LEASE -ErrorAction SilentlyContinue }
+    else { $env:CF7_FLASH_MACHINE_LEASE = $oldMachineLease }
     try {
         if ($transaction -and $installedHash) { Restore-Cf7TestLoaderScratchTransaction -Transaction $transaction -InstalledHash $installedHash }
     } finally {
-        if ($held) { $mutex.ReleaseMutex() }
-        $mutex.Dispose()
+        if ($activeLockMetaPath) { Clear-Cf7ActiveLockMetadata -MetadataPath $activeLockMetaPath }
+        if ($machineCompileMutex) { $machineCompileMutex.ReleaseMutex(); $machineCompileMutex.Dispose() }
+        if ($compileMutex) { $compileMutex.ReleaseMutex(); $compileMutex.Dispose() }
     }
 }

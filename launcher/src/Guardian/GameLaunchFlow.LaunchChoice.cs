@@ -68,9 +68,11 @@ namespace CF7Launcher.Guardian
             internal Action Resume;
             internal Action Cancel;
             internal Action<string> Refused;
+            internal Action<string, Newtonsoft.Json.Linq.JObject> RefusedDetailed;
             internal bool IntroComplete;
             internal bool Deferred;
             internal string FirstFailure;
+            internal Newtonsoft.Json.Linq.JObject FirstFailureDetail;
         }
 
         private LaunchChoice _launchChoice;
@@ -123,7 +125,7 @@ namespace CF7Launcher.Guardian
             }
         }
 
-        private void FailChoice(LaunchChoice choice, string reason)
+        private void FailChoice(LaunchChoice choice, string reason, Newtonsoft.Json.Linq.JObject detail = null)
         {
             bool returnToPicker;
             lock (_stateLock)
@@ -132,22 +134,27 @@ namespace CF7Launcher.Guardian
                 if (_state != State.Idle && ChoiceAvailableLocked())
                 {
                     choice.FirstFailure = reason;
+                    choice.FirstFailureDetail = detail;
                     choice.Deferred = true;
-                    choice.Resume = () => FailChoice(choice, reason);
+                    choice.Resume = () => FailChoice(choice, reason, detail);
                     DegradePrewarmFailureLocked(reason, true);
                     return;
                 }
                 _launchChoice = null;
                 // A refused selection before launch has no player to retry. Return the
                 // specific request to the picker. A teardown failure still enters Error.
-                returnToPicker = choice.Refused != null && _state == State.Idle && _pendingSlot == null
+                returnToPicker = (choice.Refused != null || choice.RefusedDetailed != null)
+                    && _state == State.Idle && _pendingSlot == null
                     && _currentFlashProcess == null && !_resetInFlight;
             }
             if (!returnToPicker) TransitionToErrorCore(reason, false, choice.Slot);
             else
             {
-                LogManager.Log("[LaunchFlow] role admission refused: " + reason);
-                choice.Refused(reason);
+                string detailCode = detail?["detailCode"]?.ToString();
+                LogManager.Log("[LaunchFlow] role admission refused: " + reason
+                    + (string.IsNullOrEmpty(detailCode) ? "" : " detailCode=" + detailCode));
+                if (choice.RefusedDetailed != null) choice.RefusedDetailed(reason, detail);
+                else choice.Refused(reason);
             }
         }
     }

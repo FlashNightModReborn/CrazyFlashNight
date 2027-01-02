@@ -617,6 +617,22 @@ namespace CF7Launcher.Guardian
                 refused: refused);
         }
 
+        internal void StartGameFromBootstrapDetailed(
+            string slot,
+            bool deferJsReveal,
+            bool requireFlashReveal,
+            Action<string, JObject> refusedDetailed)
+        {
+            StartGameInternal(
+                slot,
+                deferJsReveal,
+                requireFlashReveal,
+                false,
+                "load",
+                null,
+                refusedDetailed: refusedDetailed);
+        }
+
         /// <summary>
         /// Phase 2b-ext: 扩展签名支持 defer reveal.
         /// deferJsReveal: 前端要求等 reveal_ok 才真正 panel swap (典型: 片头视频播放中).
@@ -642,7 +658,8 @@ namespace CF7Launcher.Guardian
             string frontdoorMode,
             CharacterCreateOpenContext characterCreateContext,
             bool settingsRecoveryChecked=false,
-            Action<string> refused=null)
+            Action<string> refused=null,
+            Action<string, JObject> refusedDetailed=null)
         {
             LaunchChoice choice;
             lock (_stateLock)
@@ -650,10 +667,11 @@ namespace CF7Launcher.Guardian
                 if (_launchChoice != null || _resolvingChoice != null || !ChoiceAvailableLocked())
                 {
                     LogManager.Log("[LaunchFlow] StartGame ignored before save admission: state=" + _state);
-                    refused?.Invoke("not_idle");
+                    if (refusedDetailed != null) refusedDetailed("not_idle", null);
+                    else refused?.Invoke("not_idle");
                     return;
                 }
-                _launchChoice = choice = new LaunchChoice { Slot = slot, Refused = refused };
+                _launchChoice = choice = new LaunchChoice { Slot = slot, Refused = refused, RefusedDetailed = refusedDetailed };
             }
             ContinueGameChoice(choice, slot, deferJsReveal, requireFlashReveal, fresh,
                 frontdoorMode, characterCreateContext, settingsRecoveryChecked);
@@ -709,12 +727,25 @@ namespace CF7Launcher.Guardian
                 }
                 catch (Exception ex)
                 {
-                    // Only a stable reason code can leave the storage boundary.
-                    string reason = ex is (System.IO.InvalidDataException or InvalidOperationException)
-                        && System.Text.RegularExpressions.Regex.IsMatch(ex.Message, @"\A[a-z][a-z0-9_]{0,63}\z")
-                        ? ex.Message : ex.GetType().Name;
-                    LogManager.Log("[LaunchFlow] role blocked before admission: " + reason);
-                    FailChoice(choice, reason == "cf6_progress_conflict" ? reason : "save_recovery_required");
+                    var info = SaveFailureClassifier.Classify(ex);
+                    string topReason = info.Code is "cf6_progress_conflict" or "book_progress_conflict"
+                        ? info.Code : "save_recovery_required";
+                    var detail = new JObject();
+                    bool hasHistory = false;
+                    bool canAbandon = false;
+                    try
+                    {
+                        var inspected = _saveCtx.Archive.InspectSlot(slot);
+                        hasHistory = inspected.Value<bool?>("jsonHistory") == true;
+                        canAbandon = inspected.Value<bool?>("canAbandonBook") == true;
+                    }
+                    catch (Exception) { }
+                    info.WriteMetadataTo(detail, includeActions: true, hasRecoverableHistory: hasHistory, canAbandonBook: canAbandon);
+                    LogManager.Log("[LaunchFlow] role blocked before admission: slot=" + slot
+                        + " reason=" + topReason + " code=" + info.Code + " category=" + info.Category
+                        + " detail=" + info.SafeLogText
+                        + (info.HasBookContext ? " bookId=" + info.BookId + " runSlot=" + info.RunSlot : ""));
+                    FailChoice(choice, topReason, detail);
                     return;
                 }
                 finally

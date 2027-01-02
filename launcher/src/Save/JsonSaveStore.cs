@@ -164,7 +164,21 @@ internal sealed partial class JsonSaveStore : IDisposable
             try { decoded = Decode(bytes, slot); }
             catch (Exception) { /* Raw export also preserves damaged input. */ }
             if (decoded?.Deleted == true) throw new InvalidDataException("slot_deleted");
-            return Utf8.GetString(bytes);
+            return MaybeWrapWithBrokenLinkedRuns(slot, bytes, decoded);
+        }
+    }
+
+    // Display-only helper for Codex N2: read a migrated slot while ignoring ONLY a global
+    // legacy settings-journal failure so healthy slots are not painted red during list scan.
+    // Never grants admission, tokens, or writes.
+    internal JsonSaveSnapshot ReadForListDisplayIgnoringGlobalJournal(string slot, bool includeDeleted = false)
+    {
+        lock (gate)
+        {
+            CheckOpen();
+            var image = Current(slot, out _) ?? throw new FileNotFoundException("slot_absent");
+            if (image.Deleted && !includeDeleted) throw new InvalidDataException("slot_deleted");
+            return image;
         }
     }
 
@@ -720,7 +734,7 @@ internal sealed partial class JsonSaveStore : IDisposable
         var data = JsonSaveSnapshot.ParseBusinessData(request.Data);
         if (!SettingsRecoveryGate.SupportsReceipt(data))
             throw new InvalidDataException(SettingsRecoveryGate.UnsupportedReceipt);
-        if (!SaveMigrator.ValidateResolvedSnapshot(data))
+        if (!SaveMigrator.ValidateResolvedSnapshot(data, allowLegacyEmptyWastelandSkills: embedded))
             throw new InvalidDataException("invalid_character");
     }
 

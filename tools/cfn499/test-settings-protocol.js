@@ -36,7 +36,7 @@ function build(reader=source,old=false){
     const g={_root:r,_settingsBootstrap:undefined,_settingsContextBootstraps:{},_settingsLegacyReadOnly:!old,
         _settingsAuthority:null,_settingsAuthorityNamespace:undefined,_rewardCandidate:null,
         SettingsCanonical:{...canonical,encode:sample=>sample.canonical},SettingsCanonicalSchema:schema,
-        _active:null,_pending:null,_transfer:null,_reconnect:false,_exitHold:null,_requestSerial:0,_linkEpoch:1,
+        _active:null,_pending:null,_transfer:null,_reconnect:false,_exitHold:null,_exitPrompt:null,_requestSerial:0,_linkEpoch:1,
         _store:bind(r.savePath),_runtimeSaveLoaded:true,_runtimeSaveSource:'json',_dirtyGeneration:1,_busyCount:0,
         _queryCount:0,_reasonRegistry:null,SAVE_REASON_IDS:reasons,DEBOUNCE_MS:300,_lastReward:null,
         _protocol2Consumed:false,_bootstrapSnapshot:null,_jsonParser:JSON,ArchiveCommitWire:wire,
@@ -44,7 +44,7 @@ function build(reader=source,old=false){
         trace:message=>notices.push(message),KeyManager:{keyMigrationGeneration:()=>1,clearPendingKeySettingsMigration(){}},
         ReadRuntimeSettingsRaw:()=>({canonical:'fixed'}),getSettingsAuthority:()=>g._settingsAuthority,
         buildSnapshot:()=>({version:'3.0',level:r.等级}),SaveSnapshotSchema:{normalizeMaps(){}},
-        validateMydata:snapshot=>snapshot?.version==='3.0',hasPendingChanges:()=>!!r.存档系统.dirtyMark,
+        validateMydata:snapshot=>snapshot?.version==='3.0',validateItemsForWrite:()=>true,hasPendingChanges:()=>!!r.存档系统.dirtyMark,
         canWriteCurrentRootState:()=>true,PlayerAssetTransaction:transactions,
         org:{flashNight:{gesh:{object:{PersistedSnapshot:{cloneData:clone}}},arki:{
             item:{PlayerAssetTransaction:transactions},pause:{PauseManager:{setRewardCommitPending(){}}}}}}};

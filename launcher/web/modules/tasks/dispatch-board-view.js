@@ -321,8 +321,23 @@
             if (requestSession !== _session) return;
             if (showRecruitSettlement(data, brief)) return;
             var error = data && data.error || 'unknown';
-            _cfg.toast(({ invalid_target: '招募存档状态已变化，请重新读取', busy: '另一个存档操作正在进行',
-                disconnected: '连接已断开', save_unavailable: '存档服务暂不可用' })[error] || ('结束招募失败（' + error + '）'), 'error');
+            var deleteMessage = {
+                invalid_owner: '当前不在主存档状态，无法结束招募',
+                invalid_target: '招募存档状态已变化，请重新读取',
+                invalid_payload: '招募参数已失效，请重新打开面板后再试',
+                settings_recovery_required: '游戏设置尚未同步完成，请先保存或刷新设置后再试',
+                reconcile_required: '上次操作结果尚未确认，请稍后再试',
+                bookshelf_unavailable: '招募服务暂不可用，请稍后再试',
+                stale_token: '当前页面已过期，请重新打开面板后再试',
+                context_changed: '当前存档或场景已变化，请重新打开面板后再试',
+                timeout: '请求超时，请先确认状态后再试',
+                client_timeout: '请求超时，请先确认状态后再试',
+                automation_slot_denied: '当前模式限制切换该存档',
+                busy: '另一个存档操作正在进行',
+                disconnected: '连接已断开',
+                save_unavailable: '存档服务暂不可用'
+            }[error] || '结束招募未能完成，请稍后重试';
+            _cfg.toast(deleteMessage, 'error', { code: error, domain: 'tasks' });
         });
     }
 
@@ -354,13 +369,35 @@
                 return;
             }
             var error = data && data.error || 'unknown';
-            var message = { invalid_route: '路线不合法，请重新选择', locked: '当前无法开始招募',
-                invalid_loadout: '药品配置不合法，请重新选择', invalid_skills: '技能等级不合法，不能降级或学习其他技能',
-                invalid_quick_skills: '技能键位不合法，每个技能最多配置一个键位', level_locked: '该技能尚未到解锁等级',
+            var message = {
+                invalid_owner: '当前不在主存档状态，请返回主存档后再试',
+                invalid_route: '路线不合法，请重新选择',
+                locked: '当前无法开始招募',
+                invalid_loadout: '药品配置不合法，请重新选择',
+                invalid_skills: '技能等级不合法，不能降级或学习其他技能',
+                invalid_quick_skills: '技能键位不合法，每个技能最多配置一个键位',
+                invalid_target: '招募存档状态已变化，请重新读取',
+                invalid_payload: '招募参数已失效，请重新打开面板后再试',
+                level_locked: '该技能尚未到解锁等级',
                 insufficient_gold: '金币不足，无法支付招募、药品和技能升级费用',
-                checkpoint_unavailable: '续局存档暂不可用', entry_charge_failed: '费用提交失败，本次配置未保存', busy: '另一个存档操作正在进行',
-                disconnected: '连接已断开', save_unavailable: '存档服务暂不可用' }[error] || ('招募未能开始（' + error + '）');
-            _cfg.toast(message, 'error');
+                checkpoint_unavailable: '续局存档暂不可用',
+                entry_charge_failed: '费用提交失败，本次配置未保存',
+                settings_recovery_required: '游戏设置尚未同步完成，请先保存或刷新设置后再试',
+                reconcile_required: '上次操作结果尚未确认，请稍后再试',
+                bookshelf_unavailable: '招募服务暂不可用，请稍后再试',
+                config_unavailable: '招募配置尚未就绪，请稍后再试',
+                stale_token: '当前页面已过期，请重新打开面板后再试',
+                context_changed: '当前存档或场景已变化，请重新打开面板后再试',
+                timeout: '请求超时，请先确认状态后再试',
+                client_timeout: '请求超时，请先确认状态后再试',
+                automation_slot_denied: '当前模式限制切换该存档',
+                transition_rejected: '出发保存未完成，请稍后重试',
+                save_failed: '出发保存未完成，请稍后重试',
+                busy: '另一个存档操作正在进行',
+                disconnected: '连接已断开',
+                save_unavailable: '存档服务暂不可用'
+            }[error] || '招募未能开始，请稍后重试';
+            _cfg.toast(message, 'error', { code: error, domain: 'tasks' });
         });
     }
 

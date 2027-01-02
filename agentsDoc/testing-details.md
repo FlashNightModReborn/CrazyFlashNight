@@ -65,7 +65,7 @@
 - 单位 `id/key`、刷怪引用或其生成/解析边界变化：执行 [单位身份检查](../tools/unit-registry/README.md#离线验证)；涉及 AS2 时追加其 tracked `run-unit-registry-tests.ps1`，编译目标与共享 CS6/scratch 隔离仍遵守下文 Flash 合同。离线工具输出等价不代签真实 AVM1。
 - 近战/压制近战长枪的 `bullet`、`split` 或 `data*` 变体改动固定运行 `node tools/validate-melee-longgun-chain.js`。
 - 竞技场标准佣兵掉落固定运行 `node tools/validate-arena-drop-rules.js`、`powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-arena-drop-rule-tests.ps1 -TimeoutSeconds 240`（机器钉死 20/20）
-  与 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-boot-sequencer-tests.ps1 -TimeoutSeconds 240`（机器钉死 BootSequencer 117/117 + BootstrapHandshake 12/12），分别冻结 XML/物品目录/旧可达集合、规则顺序与概率语义、启动 fail-closed 和 `ItemObtainIndex → TooltipComposer` 来源投影。
+  与 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-boot-sequencer-tests.ps1 -TimeoutSeconds 240`（机器钉死 BootSequencer 122/122 + BootstrapHandshake 12/12；历史文本中的 117/117 为旧计数），分别冻结 XML/物品目录/旧可达集合、规则顺序与概率语义、启动 fail-closed 和 `ItemObtainIndex → TooltipComposer` 来源投影。
 
 - `compile_test`、游戏内人工验证按改动面追加；近战长枪静态门不代签 Flash 或实战命中，重启后人工回归多段主伤、同一目标一次多段命中只附加一份淬毒及暴君收割机副武器隔离。
 - 触及掉落 AS2 或启动加载时发布 `scripts/compile_test.ps1 -Target publish -TimeoutSeconds 900 -VerifySwf scripts/asLoader.swf`；Web/AS2 tooltip 消费链变化再追加 tooltip corpus 门（见 [Web、工作台与小游戏](#web)）。
@@ -302,17 +302,17 @@ AS2 必跑 `scripts/run-character-creation-tests.ps1`（机器钉死 40/40）、
 
 本机性能组新增覆盖：独立草稿、三预设与自动/固定、手填高度保留、只写 Host current/previous、保存失败/一次撤销、超时先读取，以及性能回读/其他偏好的迟到响应不覆盖另一份未提交草稿。Host 档位测试另覆盖 AS2 ACK 不代签尺寸、同高度质量/预算重绘、实际生效后计时、窗口缩小恢复不绕过升档等待、断连保持及坏命令/旧回调。预算/固定目标/DPI 与最终观感仍按同一人验单验证，不增加日常人工回执。
 
-**设置 Web Panel 门**：固定运行 `node tools/run-settings-panel-harness.js`、`node tools/run-settings-panel-visual-harness.js`、`node tools/run-kshop-harness.js`、两项 panel-contract 门、`launcher/tests/run_tests.ps1`、`scripts/run-settings-tests.ps1`（机器钉死 GameSettingsPanelServiceTest 47/47；
-文本中 42/42 为历史）与 `scripts/run-player-manual-input-tests.ps1`；设置样式还必须跑 `node tools/audit-workbench-ui.js` 与 `node tools/check-workbench-css-bundle.js`。Settings AS2 focused 必须为当前钉值 + `Compiler 0/0 + 32K retry=0`，再精确 publish/verify `scripts/asLoader.swf`。
+**设置 Web Panel 门**：固定运行 `node tools/run-settings-panel-harness.js`、`node tools/run-settings-panel-visual-harness.js`、`node tools/run-kshop-harness.js`、两项 panel-contract 门、`launcher/tests/run_tests.ps1`、`scripts/run-settings-tests.ps1`（动态核对 `GameSettingsPanelServiceTest` 非零通过项与 `0 failed`；
+历史文本中的 42/42、47/47、64/64 为当时快照）与 `scripts/run-player-manual-input-tests.ps1`；设置样式还必须跑 `node tools/audit-workbench-ui.js` 与 `node tools/check-workbench-css-bundle.js`。Settings AS2 focused 必须为非零通过 + `0 failed` + `Compiler 0/0 + 32K retry=0`，再精确 publish/verify `scripts/asLoader.swf`。
 真机按 [设置面板人工验收单](../docs/设置-Web-Panel-人工体验验收-2026-08-21.md) 覆盖双入口、启动前 Launcher 壳视觉、真实 Flash 原分辨率静态预览与全屏缩放模拟、键位迁移/冲突/Esc/订阅跟随、试听与 cancel/close/断线恢复、性能、偏好重开/重启、首页及作弊帮助、尝试复活/返回基地和保存重启读回。自动门不代签物理 WebView2、真实 socket/存档或听感。
 
 **双药剂组门（现役规则）**：当前 authority 固定为 `2 组 × 4 lane = 8` 个物理槽，`6` 只在上升沿切换，`7/8/9/0` 继续使用四条 `drug:0..3` 冷却，上下同列共享；`drug:switch` 独立冷却，切换不得重置 lane，成功切换同帧抑制用药并锁存四键到松开。存档保持 `3.0`，以 `ext.drugLoadout.version=2` 区分布局；无标记旧档只保留 `0..3` 并清除 ghost，v2 保留 `0..7`，future fail-closed，活动组不落盘。
-Settings 必须是 36 行、`keySchemaVersion=2`，保留历史占用 `6` 的动作并为切换键选择无冲突 fallback；Character Build 顶层仍 v1，但严格携 `drugLayout.v=2` 与 8 行 `slot/bank/lane/active`，Web 两排四列且没有第九假槽。AS2 手动输入 runner 现役机器钉死：LongGun 511/511 + ManualCooldown 57/57 + DrugInput 58/58 + KeyManagerMigration 14/14（`scripts/run-player-manual-input-tests.ps1`；
-文本中 474/474+50/50+28/28 与 486+57+55+14 为历史）。机器门不代签 `6 | 7 | 8 | 9 | 0` 观感、切换手感、旧档/重启读回或键位冲突迁移。下方文本若再出现 `4 槽`、`11+4`、17 路冷却及更旧计数只作历史。
+Settings 必须是 36 行、`keySchemaVersion=2`，保留历史占用 `6` 的动作并为切换键选择无冲突 fallback；Character Build 顶层仍 v1，但严格携 `drugLayout.v=2` 与 8 行 `slot/bank/lane/active`，Web 两排四列且没有第九假槽。AS2 手动输入 runner 现役机器门：LongGun 974/974 + PistolRecoil 动态非零通过 + ManualCooldown 57/57 + DrugInput 58/58 + KeyManagerMigration 14/14（`scripts/run-player-manual-input-tests.ps1`；
+文本中 474/474+50/50+28/28、486+57+55+14 与 511/511 均为历史）。机器门不代签 `6 | 7 | 8 | 9 | 0` 观感、切换手感、旧档/重启读回或键位冲突迁移。下方文本若再出现 `4 槽`、`11+4`、17 路冷却及更旧计数只作历史。
 
 Settings 写锁存/迟到 snapshot 的持久写合同见 [持久写与恢复](#save)。
 
-**Settings authority v2 增量门** 必跑 `scripts/run-settings-authority-model-tests.ps1`、`scripts/run-settings-components-tests.ps1` 与 `scripts/run-settings-storage-boundary-tests.ps1`。存储入口依次运行独立 SaveManager 与 reward TestLoader 闭包，按各 runner 的精确断言取证。SaveManagerTest 内的 ArchiveBootstrapTest 另核对 17 项启动包与弹药快照断言。保留独立宿主身份、原始失败 SWF、编译日志与 trace，只通过既有协议关闭自有 editor。
+**Settings authority v2 增量门** 必跑 `scripts/run-settings-authority-model-tests.ps1`、`scripts/run-settings-components-tests.ps1` 与 `scripts/run-settings-storage-boundary-tests.ps1`。存储入口依次运行独立 SaveManager 与 reward TestLoader 闭包，按各 runner 的动态非零通过与 `0 failed` 断言取证。SaveManagerTest 内的 `ArchiveBootstrapTest` 与 `SaveManagerQuickItem4Tests` 同样由 `run-save-storage-tests.ps1` 动态核对非零通过项与 `0 failed`。保留独立宿主身份、原始失败 SWF、编译日志与 trace，只通过既有协议关闭自有 editor。
 Host 以 `SettingsAuthorityTaskTests` 检查写入身份、晚到终态与新 owner 隔离，以 `SettingsRecoveryGateTests` 验证 JSON 当前设置投影，以 `LegacySaveImporterTests` 验证旧 SOL 只读导入。使用 [候选冷读探针](../tools/settings-recovery-smoke/README.md) 在隔离槽内写入并跨进程核对真实 JSON 文件。未来及非整数回执版本均须阻断。不合格旧版不得成为业务回滚候选。浏览器、Flash、候选冷读与真实 Bridge 的重开、重启和付费奖励旅程分别记证。
 
 新增或修改公开 Web 可写设置字段时，字段权威与白名单边界归 [运行时配置节](../launcher/README.md#运行时配置) 的用户偏好注册表：公开 Web 写入必须经 `config_set` 白名单，Host-only 字段不得因前端同名而获得写权限；注册表与面板注册的精确集合由文档巡检机器门核对，新增字段须同步登记。
@@ -321,9 +321,9 @@ Host 以 `SettingsAuthorityTaskTests` 检查写入身份、晚到终态与新 ow
 ### 角色构筑与装备调制（Web/Host/AS2）
 
 **focused 入口**：`powershell -ExecutionPolicy Bypass -File scripts/run-character-build-tests.ps1 -TimeoutSeconds 360`（视 runner 当前参数）。
-现役模板运行 `SaveManagerTest`、`EquipmentInventoryTest`、`InventoryPanelServiceTest`、`CharacterBuildTransactionSpikeTest`、`RuntimeEquipmentProjectionTest`、`CharacterBuildServiceTest`、`PlayerInfoProviderTest` 和 `PlayerStatLifecycleTest`。覆盖 SaveManager 的变更序号、确认、拒绝及未知结果查询，
+现役模板运行 `EquipmentInventoryTest`、`InventoryPanelServiceTest`、`CharacterBuildTransactionSpikeTest`、`RuntimeEquipmentProjectionTest`、`CharacterBuildServiceTest`、`PlayerInfoProviderTest` 和 `PlayerStatLifecycleTest`（`SaveManagerTest` 已收归 `scripts/run-save-storage-tests.ps1` 独立运行，避免在 character-build / player-stat-refresh / resource-transfer 三个 runner 重复编译执行）。覆盖
 EquipmentInventory 的 11 槽白名单/原始 mutation revision/无事件事务、背包 lease/candidate projection、跨容器事务反例、角色构筑 session generation/state/live 签名/药剂 revision/finalize 反例，以及旧 `populatePlayerInfo` 的 40+ 字段面和现役 snapshot 的 **9 组 47 行 exact rows**、稳定顺序、极端/缺 hero fail-closed、legacy renderer parity 和称号受限 spans/恶意畸形标签降级。
-各套汇总只要求动态的非零通过项与 `0 failed`（SaveManager 另要求 `passed/total` 相等）；该 runner 的 ExpectedTracePatterns 只钉非零通过，不钉具体数，文本中的合计计数均为各轮历史证据。`-SkipCompile` 仅验证 tracked suite/template/附加 AS2 源、UTF-8 BOM、精确 start/complete marker 与 scratch 恢复事务，不是 Flash 行为或编译通过证据。
+各套汇总只要求动态的非零通过项与 `0 failed`；该 runner 的 ExpectedTracePatterns 只钉非零通过，不钉具体数，文本中的合计计数均为各轮历史证据。`-SkipCompile` 仅验证 tracked suite/template/附加 AS2 源、UTF-8 BOM、精确 start/complete marker 与 scratch 恢复事务，不是 Flash 行为或编译通过证据。
 
 **Web 领域必跑**：
 
@@ -797,7 +797,7 @@ Crafting 商品图审阅必须在同段依次执行 `node tools/test-crafting-pr
 **A3 历史与当前入口**：2026-08-05 的单机裁决与 A3 完成条件见双栏工作台 ADR §16.5，历史结论按当时版本解释。共享实现或直接消费者变化仅重跑 shared 与受影响领域，保留专用槽恢复、身份分离、单次令牌、真实写后状态和新进程读回边界。
 Equipment、KShop、Crafting 各自的离线证据仍从 `tools/workbench-live-e2e/<领域>/bootstrap.js --check` 进入，并追加 `node tools/workbench-live-e2e/lib/self-test.js`。不得绕过各自 bootstrap 直接调用 runner 或 verifier。
 
-**NPC 商店（#557）**：`node tools/cf7-agent/npcshop --check` 已接入物品身份聚合门的 NPC 段。日常加跑 [商店专项](#suite-kshop-npc) 的浏览器及协议门。触及交易交互、权威或写入恢复时按 [隔离实机说明](../tools/cf7-agent/npcshop/README.md) 使用专用模板和明确选定的 Core。首开、重开与重启都须命中预期购买倍率。普通行与全售分开，整叠售价按 AS2 整行取整。检查完整库存、单次令牌、取消与拒绝零提交、新进程读回及 JSON/SOL 回收。未知写不重放，失败保留克隆。历史 NPC A3 入口退役，不签发旧 v5 回执。
+**NPC 商店（#557）**：`node tools/cf7-agent/npcshop --check` 已接入物品身份聚合门的 NPC 段。日常加跑 [商店专项](#suite-kshop-npc) 的浏览器及协议门。触及交易交互、权威或写入恢复时按 [隔离实机说明](../tools/cf7-agent/npcshop/README.md) 使用专用模板和明确选定的 Core。首开、重开与重启都须命中预期购买倍率。普通行与全售分开，整叠售价按 AS2 整行取整。检查完整库存、单次令牌、取消与拒绝零提交、新进程读回，以及现行 JSON 存档回收与旧 SOL 只读来源保护。未知写不重放，失败保留克隆。历史 NPC A3 入口退役，不签发旧 v5 回执。
 材料商店的共享协议、取证与资源依赖从 `shop-shared` 加载。NPC 的 Playwright 实机回归不能代签材料商店 A5 专项、物理输入或维护者人验。
 
 ### B4–B6 fixed post-close、Materials exact handoff 与 Intelligence exact admission
@@ -900,7 +900,7 @@ cycle 必须从 AS2 源精确派生并收到 14 个 summary 与各自 raw sample
 
 **存档与恢复**。修改存储协议时运行 `scripts/run-save-storage-tests.ps1`，核对 `ArchiveBootstrapTest`、`ArchiveCommitTest`、本轮唯一的完整 suite 结果、零失败与 Compiler `0/0`。Host 用 `JsonSaveStoreTests`、`ArchiveTaskJsonTests` 和 `LegacySaveImporterTests` 验证身份、修订、错误与未知结果、历史恢复和旧源保护。设置冷读另见[候选冷读探针](../tools/settings-recovery-smoke/README.md)。发布逻辑注入用 `-Target publish` 核对本轮 asLoader 产物。
 
-**环境与文件提交可靠性**。改 `FlashStorageEnvironment`、`DurableFileWriter` 或其调用方时，先运行对应 Host 定向测试，覆盖旧启动者 TEMP/TMP、临时目录拒写、同目录替换失败、部分替换与提交后异常对账，再跑 Launcher 全量测试。旧 SOL 后端的隔离写入和跨进程读回见[存盘探针说明](../tools/save-storage/README.md)。盘符别名与真实跨卷分别报告。此探针无法证明当前 JSON 存档已提交。
+**环境与文件提交可靠性**。改 `FlashStorageEnvironment`、`DurableFileWriter` 或其调用方时，先运行对应 Host 定向测试，覆盖旧启动者 TEMP/TMP、临时目录拒写、同目录替换失败、部分替换与提交后异常对账，再跑 Launcher 全量测试。现行存档统一以 `saves/<slot>.json` 为单一写权威，旧 SOL 仅保留只读兼容导入；[存盘探针说明](../tools/save-storage/README.md) 仅用于排查旧 SOL 后端环境隔离（盘符别名与真实跨卷分别报告），不属于现行 JSON 存档的日常必跑门，也无法证明当前 JSON 存档已提交。
 
 **触发**：SaveManager/R1、SafeExit、库存/共享收纳/暂存领取、交易、奖励或可能触达真实用户槽位的 E2E。未知写只走该域允许的 exact query/reconcile，不自动重试写；实写必须有明确测试范围，使用规定隔离/克隆槽，保护既有差异及原始字节，不反向覆盖玩家已有存档。
 
@@ -914,7 +914,7 @@ warlord 另跑包内 Node/Edge harness、`run-minigame-qa --game warlord` 与 pa
 
 ### 玩家物资异常安全门
 
-`scripts/run-player-asset-transaction-tests.ps1` 依次验证事务核心 **119/119**、资产快照 **12/12**、奖励暂存与任务候选 **209/209** 和 NPC 物资交互 **67/67**。各 suite 取得本轮 trace/output/errors、Compiler **0/0**、32K retry **0**。`-RunScale` 传给奖励暂存脚本，`-SkipCompile` 只验证静态合同。
+`scripts/run-player-asset-transaction-tests.ps1` 依次验证事务核心（`PlayerAssetTransactionTest`）、资产快照（`ItemUtilSnapshotTest`）、奖励暂存与任务候选（`RewardStashServiceTest`）和 NPC 物资交互（`NpcItemExchangeServiceTest`），各 suite 均以动态非零通过项与 `0 failed` 收口（历史文本中的 119/119、12/12、209/209、67/67 为当时快照），并取得本轮 trace/output/errors、Compiler **0/0**、32K retry **0**。`-RunScale` 传给奖励暂存脚本，`-SkipCompile` 只验证静态合同。
 旧 124 项中的 16 项 Quest 断言使用已退役的同步 throw/rollback 完成链，现由 `RewardStashServiceTest` 覆盖任务候选、pending、实例栅栏与 durable 后可选投影；任务面板提交后投影失败的两项断言保留并携带现役 instanceToken。静态门按脚本清单核对生产 begin 及 25 个直接标脏的 owner，并单独验证 reward candidate 的 snapshot/owner/完成顺序。
 runner 静态禁止 XFL 直连事务类，校验 asLoader 提供十个 `_root` 玩家物资门面（含异常结算、强制 dirty 与通用资产 snapshot/restore），冻结 production begin 精确集合，其中区分 direct-authority caller 与 XFL facade begin。AVM1 对 undefined owner 的成员赋值可能静默，已枚举 authority 首写必须经 `PlayerAssetTransaction.markDirtyRequired(saveOwner)` 显式验证、写入并读回 dirty；
 focused TestLoader 必须真实 `#include` 任务系统脚本，不能把 AdditionalAs 的 BOM 检查冒充 Quest 动态执行。`ItemUtil.acquire/submit` 必须以 raw before/after 判定请求是否完整兑现，receipt 才按请求 ownership budget 截断；同步监听器造成少发、错槽、over-acquire/over-remove 时返回 false，由现役复合领域 exact snapshot 恢复，不能用 capped receipt 反证成功。
@@ -1392,7 +1392,7 @@ JSONL call 30 秒，MCP active call 从 handler 到 buffered response copy/flush
 
 Worker D1/D2 与流式成本增量按 `38f24d4bc9d6d7a63941425639409cd4a3643df2` 加未提交施工核对：追加 `test-worker-projection.js`、Q1/Worker Host 定向回归（现役入口为 `scripts/run-visual-wire-q2-tests.ps1`）、`scripts/run-worker-projection-tests.ps1`、`scripts/run-worker-trail-geometry-tests.ps1` 与 `scripts/run-ray-rate-tests.ps1 -WorkerProjectionCompare`。真实 root EF 安装、旧投影自然清空、full/none 权威与 RNG 记录、none 队列上界、灯光保留和协议违约是不同断言；定向模型通过不免除 canonical 全量、publish 与隔离候选实际联调。合同和受控替代范围见[流式成本与 Worker D1/D2](../docs/stream-cost-worker-d1-d2-2026-10-11.md)。
 
-专用 Worker 存档保护须同时核对 `.json` 与真实 SOL；声明目标槽同目录的精确 `.json.previous-32hex` / `.json.tmp-32hex` 独立记录为 `targetArtifacts`，不等于提交确认或未知写锁解除。其他槽、其他 root 和未知后缀仍受保护；失败/未知写不重放，恢复副本不擅自删除。私有源码索引验证时，临时 Git fixture 必须隔离调用者的 Git 路径环境并 finally 恢复，原索引前后摘要保持相同。具体本轮回执与收益边界仍读上述唯一施工文档。
+专用 Worker 存档保护以现行 `saves/<slot>.json` 为写权威，并核对只读保护的旧 SOL 来源未被误写或篡改；声明目标槽同目录的精确 `.json.previous-32hex` / `.json.tmp-32hex` 独立记录为 `targetArtifacts`，不等于提交确认或未知写锁解除。其他槽、其他 root 和未知后缀仍受保护；失败/未知写不重放，恢复副本不擅自删除。私有源码索引验证时，临时 Git fixture 必须隔离调用者的 Git 路径环境并 finally 恢复，原索引前后摘要保持相同。具体本轮回执与收益边界仍读上述唯一施工文档。
 
 后台 Worker 还须验证实际场景过场：只有进程入口选择的无报告 v1 后台呈现策略可放行；盖幕必须由真实 Web 绘制回报，揭幕继续等待原生场景围栏。无玩家标定专用通知必须绑定当前执行、世界普通对象身份和过场代际；首局单位与计时须等待严格 released，旧世界、旧代际、取消和十字段不符的回调均拒绝。同世界 warm 运行也要核对已呈现的代际。AS2 运行 `scripts/run-scene-transition-tests.ps1`、Worker protocol 与 Map/Loot suite，覆盖真实 StageManager 令牌传递、Start 前身份捕获及普通到达事件隔离。Host focused 应覆盖普通入口不受影响、断线/隐藏/最小化/奖励/书架拒绝后台资格，以及实际窗口首显与调序不激活、不越过其他可见应用窗口。纯策略断言、遮罩下的战斗结果和等待期间的 render sample 都不能代替完整揭幕后的战斗帧时钟与最终原始结果。
 
@@ -1407,7 +1407,7 @@ Worker D1/D2 与流式成本增量按 `38f24d4bc9d6d7a63941425639409cd4a3643df2`
 
 **工作簿与 roster 绑定**：工作簿摄取必须绑定 `workbookSha256 + sheetName + cell + cellValueHash`，hash-bound override 只改派生产物，原 `.xlsx` 保持只读；roster `parameters/sourceId/hpPermille`、case `authorityContext`、显式 timeout、阵型与间距必须进入 manifest/case hash 并由 rerun 原样保留。
 真机必须验证从冷启动/已启动 launcher 通过 `agent_control` 进入专用标定存档，并在启动、恢复、重启各阶段硬核验 `runtimeMode/processPath/coreSha256/buildIdentity/payloadClosure` 与预选 formal/candidate 身份一致；受控进档顺序按 [持久写与恢复](#save) 的「受控进档」段执行。随后从普通场景自动跳关进入 StageManager 专用竞技场标定分支：不刷主角/同伴，覆盖跑完、timeout、abort、JSONL 写入、run-unattended 有限次数自动重启补跑与 `run-report.*` 失败清单；
-同时覆盖安全阀负例：runner 默认拒绝 `crazyflasher7_saves*` 正式槽和 `--fresh`，坏档通过直接 `agent_control start` 也必须停在 `save_decision_unsafe` / `runtime_save_not_loaded`，正向 ready 必须包含同一 `attemptId/savePath` 的 `saveRuntime.loaded=true`。每个真实 shard 还必须在跑前/收尾对专用目标槽以外的全部 现行 JSON 与受保护的旧 SOL 做 hash 快照，任一差异即失败。
+同时覆盖安全阀负例：runner 默认拒绝 `crazyflasher7_saves*` 正式槽和 `--fresh`，坏档通过直接 `agent_control start` 也必须停在 `save_decision_unsafe` / `runtime_save_not_loaded`，正向 ready 必须包含同一 `attemptId/savePath` 的 `saveRuntime.loaded=true`。每个真实 shard 还必须在跑前/收尾对专用目标槽以外的全部现行 JSON 与只读保护的旧 SOL 做 hash 快照，任一差异即失败。
 普通 `gameworld` smoke 只证明通信链路，不作为数值样本；AS2 runner 禁止直接替换带主角的普通 `gameworld`；StageInfo/跳转入口不可用时应返回 `stage_failed`。
 
 **生产 JSONL 与完成门**：改战场参数 / 阵型 / 多阶段接管 / 污染清扫时，生产 JSONL 原始行（不得先 normalization 丢字段）必须包含 `spawnDistance`（Host synthetic timeout 可缺省）、`blueFormation`、`redFormation`、`formationSpacing`、`blueSpawnPositions` / `redSpawnPositions` / `formationAudit`、`authorityContext`、`phaseSpawnCount` / `spawnedUnits`、

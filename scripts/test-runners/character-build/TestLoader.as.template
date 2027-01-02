@@ -1,7 +1,8 @@
 ﻿trace("FocusedTestRunId character-build Start: __FOCUSED_RUN_ID__");
+// Resolve the shared BaseItem dependency before traversing derived inventory classes.
+var ownedItemDependency:Function = org.flashNight.arki.item.BaseItem;
 var 原生容器类型:Object=_global.org.flashNight.arki.item.itemCollection;
 trace("StatInventoryInheritanceReady: "+typeof(原生容器类型.Inventory.prototype.getItem)+":"+typeof(原生容器类型.ArrayInventory.prototype.getItem)+":"+typeof(原生容器类型.EquipmentInventory.prototype.getItem));
-org.flashNight.neur.Server.test.SaveManagerTest.runAllTests();
 org.flashNight.arki.item.itemCollection.EquipmentInventoryTest.runAllTests();
 org.flashNight.arki.item.InventoryPanelServiceTest.runAllTests();
 org.flashNight.arki.item.CharacterBuildTransactionSpikeTest.runAllTests();

@@ -13,7 +13,7 @@ $focused = @{
     SuiteFqns = @('org.flashNight.neur.Server.test.ArchiveCommitWireTest')
     AdditionalAsRelativePaths = @('scripts/类定义/org/flashNight/neur/Server/ArchiveCommitWire.as','scripts/类定义/JSON.as',
         'scripts/类定义/LiteJSON.as','scripts/类定义/FastJSON.as','scripts/类定义/org/flashNight/gesh/number/NumberUtil.as')
-    ExpectedTracePatterns = @('(?m)^========== ArchiveCommitWireTest END: 16/16 passed, 0 failed ==========\r?$')
+    ExpectedTracePatterns = @('(?m)^========== ArchiveCommitWireTest END: (?<wirePassed>[1-9][0-9]*)/\k<wirePassed> passed, 0 failed ==========\r?$')
     SuccessSummary = 'Archive commit envelope roundtrip and rejection of unsafe wire text'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile

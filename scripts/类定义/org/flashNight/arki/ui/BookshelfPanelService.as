@@ -316,6 +316,8 @@ class org.flashNight.arki.ui.BookshelfPanelService {
                 || (!org.flashNight.arki.scene.BookDefinition.supports(recovered.bookId) && recovered.bookId !== "lee-trial" && recovered.bookId !== "cowboy-test")
                 || (recovered.bookId === "cf6-sting" && (!org.flashNight.arki.scene.BookDefinition.isCf6Route(recovered.routeId) || recovered.routeId !== settleFeature.active.routeId))) return fail(cmd, token, "invalid_target");
             r.result = PersistedSnapshot.clone(recovered);
+            r.allowAbandonOnGraduateReject = p.allowAbandonOnGraduateReject === true && r.wastelandEntry === true
+                && org.flashNight.arki.scene.WastelandRecruitService.isBook(recovered.bookId);
         } else return fail(cmd, token, "invalid_payload");
         if (kind != "settle" && SaveManager.getInstance().settingsProtocolV2()) {
             if (!SaveManager.registerSettingsDestination(p.settingsAuthority, r.destination)
@@ -661,9 +663,24 @@ class org.flashNight.arki.ui.BookshelfPanelService {
         if (state.active.slot !== result.slot || result.originSlot !== String(_root.savePath)
             || state.active.seed !== result.seed || state.active.bookId !== result.bookId
             || (result.bookId === "cf6-sting" && (!org.flashNight.arki.scene.BookDefinition.isCf6Route(result.routeId) || state.active.routeId !== result.routeId))) { rewardFailed(r,"context_changed"); return; }
-        if (org.flashNight.arki.scene.WastelandRecruitService.isBook(result.bookId)
-                && result.graduate === true && org.flashNight.arki.scene.WastelandRecruitService.graduateDefinition(result) == null) {
-            rewardFailed(r,"graduate_invalid"); return;
+        if (recruitResult && result.graduate === true) {
+            var gradDef:Object = org.flashNight.arki.scene.WastelandRecruitService.graduateDefinition(result);
+            var canAcceptGrad:Boolean = gradDef != null
+                && org.flashNight.arki.scene.WastelandRecruitService.canAcceptGraduate(state, gradDef);
+            if (!canAcceptGrad) {
+                if (r.allowAbandonOnGraduateReject === true) {
+                    // 结束本次招募遇到 64 毕业上限或非法毕业定义时转强制放弃：零奖励、零毕业、零战利品，释放 active 锁。
+                    result.outcome = "abandoned";
+                    result.graduate = false;
+                    delete result.graduateLevel;
+                    delete result.lootItems;
+                    result.lootMoney = 0;
+                    r.forcedAbandon = true;
+                } else {
+                    rewardFailed(r, gradDef == null ? "graduate_invalid" : "graduate_rejected");
+                    return;
+                }
+            }
         }
         r.waitFor = "reward"; r.phase = "save_pending";
         r.previousFeature = PersistedSnapshot.clone(state);
@@ -672,10 +689,19 @@ class org.flashNight.arki.ui.BookshelfPanelService {
             rewardFailed(r,"busy"); return;
         }
         state = recruitResult ? _root._saveExt.wastelandRecruit : _root._saveExt.bookshelf;
-        if (org.flashNight.arki.scene.WastelandRecruitService.isBook(result.bookId) && result.graduate === true
+        if (recruitResult && result.graduate === true
                 && !org.flashNight.arki.scene.WastelandRecruitService.settleGraduate(result)) {
-            org.flashNight.arki.item.RewardStashService.cancel("graduate_rejected");
-            rewardFailed(r,"graduate_rejected"); return;
+            if (r.allowAbandonOnGraduateReject === true) {
+                result.outcome = "abandoned";
+                result.graduate = false;
+                delete result.graduateLevel;
+                delete result.lootItems;
+                result.lootMoney = 0;
+                r.forcedAbandon = true;
+            } else {
+                org.flashNight.arki.item.RewardStashService.cancel("graduate_rejected");
+                rewardFailed(r,"graduate_rejected"); return;
+            }
         }
         var trial:Boolean = result.bookId === "lee-trial" || result.bookId === "cowboy-test";
         var recordState:Object=state;
@@ -821,7 +847,8 @@ class org.flashNight.arki.ui.BookshelfPanelService {
             if (row.bookId !== "cf6-sting" || row.routeId !== routeId || row.sp !== 0
                     || !validCf6RecordRunId(row.runId) || seen["$"+row.runId] === true
                     || typeof row.debug != "boolean" || typeof row.reason != "string"
-                    || (row.reason != "clear" && row.reason != "incomplete")
+                    || (row.reason != "clear" && row.reason != "incomplete"
+                        && !(row.reason == "recovery_abandoned" && row.outcome == "abandoned"))
                     || (row.outcome != "victory" && row.outcome != "failure" && row.outcome != "defeat" && row.outcome != "retreat" && row.outcome != "abandoned")
                     || typeof row.elapsedMs != "number" || isNaN(row.elapsedMs) || !isFinite(row.elapsedMs)
                     || row.elapsedMs < 0 || !(row.elapsedMs < 86400000) || Math.floor(row.elapsedMs) != row.elapsedMs
@@ -891,7 +918,14 @@ class org.flashNight.arki.ui.BookshelfPanelService {
                 }
             }
             else if (p.kind == "checkpoint") { allowed.runSlot=true; allowed.snapshot=true; allowed.entry=true; }
-            else if (p.kind == "switch" || p.kind == "return" || p.kind == "settle") allowed.snapshot = true;
+            else if (p.kind == "switch" || p.kind == "return") allowed.snapshot = true;
+            else if (p.kind == "settle") {
+                allowed.snapshot = true;
+                if (p.allowAbandonOnGraduateReject !== undefined) {
+                    if (typeof p.allowAbandonOnGraduateReject != "boolean") return false;
+                    allowed.allowAbandonOnGraduateReject = true;
+                }
+            }
             else return false;
         }
         for (var key:String in p) if (allowed[key] !== true) return false;

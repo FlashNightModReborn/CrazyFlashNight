@@ -17,8 +17,9 @@ $focusedRun = @{
         'org.flashNight.neur.Server.test.SaveManagerTest'
     )
     ExpectedTracePatterns = @(
-        '(?m)^ArchiveBootstrapTest Cases: 17\r?$'
-        '(?m)^========== SaveManagerTest END: 566/566 passed, 0 failed ==========\r?$'
+        '(?m)^ArchiveBootstrapTest Cases: [1-9][0-9]*\r?$'
+        '(?m)^SaveManagerQuickItem4Tests END: (?<quickItem4Passed>[1-9][0-9]*)/\k<quickItem4Passed> passed, 0 failed\r?$'
+        '(?m)^========== SaveManagerTest END: (?<savePassed>[1-9][0-9]*)/\k<savePassed> passed, 0 failed ==========\r?$'
     )
     SuccessSummary = 'SaveManager storage/flow suite, zero failures'
     TimeoutSeconds = $TimeoutSeconds

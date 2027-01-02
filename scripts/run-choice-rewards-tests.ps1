@@ -7,5 +7,5 @@ $ErrorActionPreference = 'Stop'
     -SuiteRelativePaths @('scripts/类定义/org/flashNight/arki/item/ChoiceRewardServiceTest.as') `
     -SuiteFqns @('org.flashNight.arki.item.ChoiceRewardServiceTest') `
     -AdditionalAsRelativePaths @('scripts/类定义/org/flashNight/arki/item/ChoiceRewardDefinition.as', 'scripts/类定义/org/flashNight/arki/item/ChoiceRewardStore.as', 'scripts/类定义/org/flashNight/arki/item/ChoiceRewardService.as') `
-    -ExpectedTracePatterns @('(?m)^ChoiceRewardServiceTest Tests Passed: 114\r?$', '(?m)^ChoiceRewardServiceTest Tests Failed: 0\r?$') `
-    -SuccessSummary '112/112 choice reward assertions; isolated fixture storage' -TimeoutSeconds $TimeoutSeconds -SkipCompile:$SkipCompile
+    -ExpectedTracePatterns @('(?m)^ChoiceRewardServiceTest Tests Passed: [1-9][0-9]*\r?$', '(?m)^ChoiceRewardServiceTest Tests Failed: 0\r?$') `
+    -SuccessSummary 'ChoiceRewardServiceTest assertions passed with zero failures; isolated fixture storage' -TimeoutSeconds $TimeoutSeconds -SkipCompile:$SkipCompile

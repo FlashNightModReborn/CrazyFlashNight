@@ -145,6 +145,7 @@
         </div>
       </header>
       <div class="launch-feedback" role="alert" hidden><strong>启动未完成</strong><span>可重试或查看日志。</span><button type="button" class="feedback-link" data-open-logs>诊断日志</button></div>
+      <div id="save-journal-banner" class="save-journal-banner" role="alert" hidden></div>
       <div class="save-body">
         <div class="archive-filter">
           <input id="save-search" type="search" aria-label="查找存档" placeholder="查找角色或存档名">
@@ -189,7 +190,8 @@
               <button type="button" class="term-btn btn-undo" data-action="undo">撤销上次编辑</button>
               <button type="button" class="term-btn btn-edit" data-action="edit">编辑</button>
               <button type="button" class="term-btn btn-rename" data-action="rename">重命名</button>
-              <button type="button" class="term-btn btn-export" data-action="export">导出</button>
+              <button type="button" class="term-btn btn-export" data-action="export">导出便携副本</button>
+              <button type="button" class="term-btn btn-diagnostic" data-action="diagnostic" hidden>导出诊断包</button>
               <button type="button" class="term-btn btn-delete archive-danger" data-action="delete">删除</button>
             </div>
           </section>

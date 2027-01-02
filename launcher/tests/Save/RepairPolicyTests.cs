@@ -371,6 +371,38 @@ namespace CF7Launcher.Tests.Save
         }
 
         [Fact]
+        public void L0_ExtSubtree_ManualRequired_NeverAutoDropped()
+        {
+            var extRule = SaveFieldLayering.Classify(new[] { "ext", "bookshelf", "note" });
+            Assert.Equal(SaveFieldLayer.L0, extRule.Layer);
+            Assert.Equal(SaveFieldFallback.Manual, extRule.Fallback);
+            Assert.Equal(SaveFieldKind.FreeText, extRule.Kind);
+
+            JObject s = FreshSnapshot();
+            s["ext"] = JObject.Parse(@"{
+                ""bookshelf"": { ""note"": ""受损\ufffd标记"" },
+                ""rewardInbox"": { ""v"": 2, ""entries"": [{ ""entryId"": ""e1"", ""item"": { ""name"": ""坏\ufffd奖"" } }] }
+            }");
+            JToken beforeExt = s["ext"].DeepClone();
+
+            RepairPlan plan = RepairPolicy.BuildPlan(s, BaseDict());
+            Assert.Equal(2, plan.Scan.Total);
+            Assert.Equal(2, plan.ManualRequired);
+            Assert.All(plan.Decisions, d =>
+            {
+                Assert.Equal(SaveFieldLayer.L0, SaveFieldLayering.Classify(d.Item.PathSegments).Layer);
+                Assert.Equal(RepairActionKind.ManualRequired, d.Action.Kind);
+            });
+
+            RepairApplyResult r = RepairPolicy.ApplyHighConfidenceOnly(s, plan, NowUtc);
+            Assert.Equal(0, r.Applied);
+            Assert.Equal(0, r.Drops);
+            Assert.Equal(2, r.SkippedManual);
+            Assert.Null(r.BumpedLastSaved);
+            Assert.True(JToken.DeepEquals(beforeExt, s["ext"]));
+        }
+
+        [Fact]
         public void CleanSnapshot_NoOp()
         {
             JObject s = FreshSnapshot();

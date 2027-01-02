@@ -3,6 +3,7 @@ using System.IO;
 using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using CF7Launcher.Save;
 using CF7Launcher.Tasks;
 
 namespace CF7Launcher.Guardian.Handlers
@@ -44,9 +45,20 @@ namespace CF7Launcher.Guardian.Handlers
                 };
                 bootForm.PostToWeb(response.ToString(Formatting.None));
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                BootstrapCommandHelpers.PostResp(bootForm, "import_resp", false, null, "invalid_import");
+                var info = SaveFailureClassifier.Classify(ex);
+                LogManager.Log("[ImportHandler] import rejected: code=" + info.Code
+                    + " category=" + info.Category + " detail=" + info.SafeLogText);
+                var resp = new JObject
+                {
+                    ["type"] = "bootstrap",
+                    ["cmd"] = "import_resp",
+                    ["ok"] = false,
+                    ["error"] = "invalid_import"
+                };
+                info.WriteMetadataTo(resp);
+                bootForm.PostToWeb(resp.ToString(Formatting.None));
             }
         }
     }

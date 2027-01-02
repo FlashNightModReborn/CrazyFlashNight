@@ -133,8 +133,10 @@ class org.flashNight.arki.scene.WastelandRecruitService {
         if (run.loadout instanceof Array) {
             for (var loadoutIndex:Number = 0; loadoutIndex < run.loadout.length; loadoutIndex++) {
                 var supply:Object = run.loadout[loadoutIndex];
-                if (supply != null && Number(supply.count) > 0)
-                    _root.物品栏.背包.add(-1, new BaseItem(String(supply.name), Number(supply.count), 1), null);
+                if (supply != null && Number(supply.count) > 0) {
+                    var supplyItem:BaseItem = BaseItem.create(String(supply.name), Number(supply.count), 1);
+                    if (supplyItem != null) _root.物品栏.背包.add(-1, supplyItem, null);
+                }
             }
         }
         var loadout:Object = actorSkillLoadout(actor);
@@ -260,6 +262,16 @@ class org.flashNight.arki.scene.WastelandRecruitService {
     }
     public static function graduateDefinition(run:Object):Object {
         return run == null ? null : org.flashNight.arki.scene.WastelandRecruitRules.graduate(run, run.outcome, run.mercEquipment);
+    }
+    /** 只读预检：判断当前毕业生表是否还能接纳该毕业定义（重复 ID 允许幂等接受，满 64 拒绝）。 */
+    public static function canAcceptGraduate(feature:Object, raw:Object):Boolean {
+        if (raw == null) return false;
+        if (feature == null) return true;
+        if (feature.v !== 1 || !(feature.graduates instanceof Array)) return false;
+        for (var i:Number = 0; i < feature.graduates.length; i++) {
+            if (feature.graduates[i].id === raw.id) return true;
+        }
+        return feature.graduates.length < 64;
     }
     public static function settleGraduate(run:Object):Boolean {
         var raw:Object = graduateDefinition(run);

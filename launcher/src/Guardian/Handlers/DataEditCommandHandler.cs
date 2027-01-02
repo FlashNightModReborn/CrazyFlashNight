@@ -26,8 +26,18 @@ namespace CF7Launcher.Guardian.Handlers
                 bool loadOk = result.Value<bool?>("success") ?? false;
                 if (!loadOk)
                 {
-                    string err = result.Value<string>("error");
-                    BootstrapCommandHelpers.PostResp(bootForm, "export_resp", false, slot, err ?? "load_failed");
+                    var failResp = new JObject
+                    {
+                        ["type"] = "bootstrap",
+                        ["cmd"] = "export_resp",
+                        ["ok"] = false,
+                        ["slot"] = slot,
+                        ["error"] = result.Value<string>("error") ?? "load_failed",
+                        ["raw"] = forceRaw
+                    };
+                    foreach (string metaField in new[] { "detailCode", "errorCategory", "bookId", "runSlot" })
+                        if (result[metaField] != null) failResp[metaField] = result[metaField];
+                    bootForm.PostToWeb(failResp.ToString(Formatting.None));
                     return;
                 }
 
@@ -62,6 +72,7 @@ namespace CF7Launcher.Guardian.Handlers
                             outMsg["cmd"] = "export_resp";
                             outMsg["slot"] = slot;
                             outMsg["ok"] = true;
+                            outMsg["raw"] = forceRaw;
                             outMsg["path"] = path;
                             bootForm.PostToWeb(outMsg.ToString(Formatting.None));
                         }

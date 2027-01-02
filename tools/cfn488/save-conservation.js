@@ -10,10 +10,19 @@ const {createSource} = require('../player-stat-refresh/source');
 const root = path.resolve(__dirname, '../..');
 const baseline = '9ea2a04af6b508eedc337e793954f28b1d137cc8';
 const savePath = 'scripts/类定义/org/flashNight/neur/Server/SaveManager.as';
+const contractPath = 'scripts/类定义/org/flashNight/neur/Server/SaveSnapshotContract.as';
 const schemaPath = 'scripts/类定义/org/flashNight/neur/Server/SaveSnapshotSchema.as';
 const builderPath = 'scripts/类定义/org/flashNight/neur/Server/SaveSnapshotBuilder.as';
 const wirePath = 'scripts/类定义/org/flashNight/neur/Server/ArchiveCommitWire.as';
 const source = createSource(root);
+const saveContract = (() => {
+    const text = source.read(contractPath).text;
+    const obj = {};
+    const re = /public\s+static\s+var\s+([A-Z0-9_]+)\s*:\s*(?:String|Number|Array)\s*=\s*([^;]+);/g;
+    let m;
+    while ((m = re.exec(text)) !== null) obj[m[1]] = JSON.parse(m[2]);
+    return obj;
+})();
 const definitionSources = [];
 function actorDefinition(relativePath) {
     const file=source.read(relativePath);
@@ -51,16 +60,19 @@ function build(reader = source) {
         ['savedGrowthNumber','validateGrowthData','validate','normalizeLearnedSkillLevels',
          'mapShape','emptyMap','normalizeMaps','container','drugCapacity','drugSlot','normalizeTaskAndPetShapes',
          'isEmptyOwnObject','repairEmptyArrayShape','repairPetsInfoShape','defaultPetsInfo'],
-        {Array,Number:as2Number,isNaN,Math});
+        {Array,Number:as2Number,isNaN,Math,SaveSnapshotContract:saveContract});
     const scene = {
         StageRunSession:{normalizeSaveData:()=>({changed:false}),resetForRestart:noop,restorePendingSettlement:()=>({success:true}),canNavigateAwayFromStage:()=>true},
         Cf6CheckpointService:{leave:noop},StageManager:{getInstance:()=>({clear:noop})},
         BookDefinition:{supports:()=>false},WastelandRecruitService:{isBook:()=>false},
         LeeTrialDefinition:{ready:()=>true,get:()=>({actor:leeActor})}
     };
-    const org = {flashNight:{neur:{Server:{SaveSnapshotSchema:schema}},
+    const org = {flashNight:{neur:{Server:{SaveSnapshotSchema:schema,SaveSnapshotContract:saveContract}},
         gesh:{object:{PersistedSnapshot:{clone,cloneData:clone}}},
-        arki:{scene,item:{PlayerAssetTransaction:{current:()=>null}},unit:{PlayerStatRefreshCoordinator:{production:()=>({resetContext:()=>counts.resetContext++})}},
+        arki:{scene,
+            task:{TaskUtil:{hasPendingAutoAccept:()=>false,resetAutoAcceptPending:noop}},
+            item:{PlayerAssetTransaction:{current:()=>null},BaseItem:{canRestore:()=>true},ItemUtil:{itemDataDict:null,isEquipment:()=>false}},
+            unit:{PlayerStatRefreshCoordinator:{production:()=>({resetContext:()=>counts.resetContext++})}},
             skill:{SkillLoadoutService:{refreshFeaturePreferences:noop}},ui:{MeridianPanelService:{resetContext:noop}}}}};
     function Inventory(value) {this.toObject=()=>value;}
     let sequence=0;
@@ -69,14 +81,14 @@ function build(reader = source) {
     const wire = source.methods(wirePath,['hex','validBinding'],{Math});
     const sendTaskToNode = () => { counts.writes++; throw Error('unexpected Host write'); };
     const globals = {Array,Number:as2Number,isNaN,Math,trace:noop,_root:r,org,
-        _rewardCandidate:null,_active:null,_settingsContextBootstraps:{},_transfer:null,
+        _rewardCandidate:null,_active:null,_exitPrompt:null,_settingsContextBootstraps:{},_transfer:null,
         _protocol2Consumed:false,_bootstrapSnapshot:null,_runtimeSaveLoaded:false,_settingsAuthority:null,
         _store:binding(r.savePath),_reconnect:false,_dirtyGeneration:0,ArchiveCommitWire:wire,
         _drugLoadoutMigrationSlot:undefined,_rewardInboxSchemaRejected:false,_drugLoadoutSchemaRejected:false,
         _drugLoadoutMigrationPending:false,_rewardInboxMigrationPending:false,_settingsMigrationPending:false,
         _dirtyMark:false,LATEST_VERSION:'3.0',
         ServerManager:{getInstance:()=>({isSocketConnected:false,sendServerMessage:noop,sendTaskToNode})},
-        Cf6SoldierLootRules:{acceptSaveRead:()=>true,prepareLegacyReplacement:()=>true},
+        Cf6SoldierLootRules:{acceptSaveRead:()=>true,inspectSaveRead:()=>({ok:true,quarantined:false,error:''}),prepareLegacyReplacement:()=>true},
         WeatherSystem:{getInstance:()=>({restoreClockTime:noop,exportClockExt:()=>null})},
         ItemObtainIndex:{getInstance:()=>({loadFromSave:noop,exportToSave:()=>({})})},
         DrugSlotAffinityService:{normalizeSavedFeature:feature=>({ok:true,feature:feature||{version:3}})},
@@ -87,7 +99,7 @@ function build(reader = source) {
         DictCollection:Inventory,InformationCollection:Inventory,
         PlayerAssetTransaction:org.flashNight.arki.item.PlayerAssetTransaction,settingsWriteAllowed:()=>true,settingsProtocolV2:()=>true,
         savePhysicalStats:()=>({packGameState:0}),packSettings:()=>({}),packTimestamp:()=>fixture().lastSaved,
-        normalizeCompanionData:noop,SaveSnapshotSchema:schema,
+        normalizeCompanionData:noop,SaveSnapshotSchema:schema,SaveSnapshotContract:saveContract,
         normalizeDrugLoadoutSchema:()=>({ok:true,changed:false}),rebindKillStatsExtensions:noop,
         persistedDrugKeyValidator:()=>noop,applySettings:noop,
         markRuntimeSaveLoaded:()=>counts.published++,
@@ -201,7 +213,7 @@ check('character_row_requires_both_balances',()=>{
     for(const length of [8,9])assert.equal(f.schema.validateGrowthData(fixture()[0].slice(0,length)),false);
 });
 check('schema_rejects_blank_strings_without_avm1_number_shim',()=>{
-    const portable=source.methods(schemaPath,['savedGrowthNumber','validateGrowthData'],{Array,Number,isNaN,Math,parseFloat});
+    const portable=source.methods(schemaPath,['savedGrowthNumber','validateGrowthData'],{Array,Number,isNaN,Math,parseFloat,SaveSnapshotContract:saveContract});
     for(const value of ['', '  ', '\t\r\n', '\u3000']) {
         const data=fixture();data[0][4]=value;assert.equal(portable.validateGrowthData(data[0]),false);
     }

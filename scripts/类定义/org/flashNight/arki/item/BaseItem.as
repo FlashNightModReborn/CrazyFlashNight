@@ -43,6 +43,24 @@ class org.flashNight.arki.item.BaseItem{
         return new BaseItem(__name, __value, __lastUpdate);
     }
 
+    /** 拆分已有数字堆叠的校验工厂：禁止把装备拆成伪数字堆，已知目录物品走 BaseItem.create 校验。 */
+    public static function splitStack(sourceItem:Object, count:Number):BaseItem {
+        if (sourceItem == null || typeof sourceItem.name != "string" || sourceItem.name.length == 0
+                || typeof sourceItem.value != "number" || !isFinite(sourceItem.value)
+                || typeof count != "number" || !isFinite(count) || Math.floor(count) != count
+                || count < 1 || count >= Number(sourceItem.value)) {
+            return null;
+        }
+        var itemName:String = String(sourceItem.name);
+        var lastUpdate:Number = Number(sourceItem.lastUpdate);
+        if (ItemUtil.isEquipment(itemName)) return null;
+        if (ItemUtil.isItem(itemName)) {
+            var created:BaseItem = create(itemName, count, lastUpdate);
+            return created != null && typeof created.value == "number" ? created : null;
+        }
+        return new BaseItem(itemName, count, lastUpdate);
+    }
+
     // 通过一个 initObject 创建物品对象。
     /** 与实际构造共享判定。载入前先查整组，避免失败项成为可覆写的空槽。 */
     public static function canRestore(raw:Object):Boolean {

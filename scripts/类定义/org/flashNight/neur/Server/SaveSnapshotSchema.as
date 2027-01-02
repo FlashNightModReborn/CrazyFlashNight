@@ -1,8 +1,10 @@
-﻿/** Pure checks for the snapshot shape consumed by the save reader. */
+﻿import org.flashNight.neur.Server.SaveSnapshotContract;
+
+/** Pure checks for the snapshot shape consumed by the save reader. */
 class org.flashNight.neur.Server.SaveSnapshotSchema {
     public static function validate(mydata:Object):Boolean {
         if (mydata == undefined) return false;
-        if (mydata.version != "3.0" || mydata._store !== undefined) return false;
+        if (mydata.version != SaveSnapshotContract.VERSION || mydata._store !== undefined) return false;
         if (mydata.ext != null && !mapShape(mydata.ext)) return false;
         if (mydata.others != null && !mapShape(mydata.others)) return false;
         var stats:Object = mydata.others == null ? null : mydata.others.击杀统计;
@@ -11,14 +13,14 @@ class org.flashNight.neur.Server.SaveSnapshotSchema {
         if (mydata.lastSaved == undefined) return false;
 
         // 数组槽位（unpackGameState 消费的最大索引+1）
-        if (!(mydata[0] instanceof Array) || mydata[0].length < 14) return false;
+        if (!(mydata[0] instanceof Array) || mydata[0].length < SaveSnapshotContract.A0_MIN_LENGTH) return false;
         if (mydata[0][0] == undefined || mydata[0][0] == null || String(mydata[0][0]).length == 0) return false;
         if (!validateGrowthData(mydata[0])) return false;
-        if (!(mydata[1] instanceof Array) || mydata[1].length < 28) return false;
-        if (!savedGrowthNumber(mydata[3], 0, true)) return false;
-        if (!(mydata[4] instanceof Array) || mydata[4].length < 2) return false;
+        if (!(mydata[1] instanceof Array) || mydata[1].length < SaveSnapshotContract.A1_MIN_LENGTH) return false;
+        if (!savedGrowthNumber(mydata[3], SaveSnapshotContract.MAIN_PROGRESS_MIN, true)) return false;
+        if (!(mydata[4] instanceof Array) || mydata[4].length < SaveSnapshotContract.A4_MIN_LENGTH) return false;
         if (!(mydata[5] instanceof Array)) return false;
-        if (!(mydata[7] instanceof Array) || mydata[7].length < 5) return false;
+        if (!(mydata[7] instanceof Array) || mydata[7].length < SaveSnapshotContract.A7_MIN_LENGTH) return false;
 
         // 对象字段
         if (!container(mydata.inventory) || mydata.inventory instanceof Array) return false;
@@ -39,7 +41,7 @@ class org.flashNight.neur.Server.SaveSnapshotSchema {
         if (!mapShape(mydata.tasks.task_chains_progress)) return false;
         if (!container(mydata.pets) || mydata.pets instanceof Array) return false;
         if (!container(mydata.pets.宠物信息)) return false;
-        if (!savedGrowthNumber(mydata.pets.宠物领养限制, 0, true)) return false;
+        if (!savedGrowthNumber(mydata.pets.宠物领养限制, SaveSnapshotContract.PET_ADOPT_LIMIT_MIN, true)) return false;
         if (!container(mydata.shop) || mydata.shop instanceof Array) return false;
         if (!container(mydata.shop.商城已购买物品)) return false;
         if (!container(mydata.shop.商城购物车)) return false;
@@ -55,9 +57,12 @@ class org.flashNight.neur.Server.SaveSnapshotSchema {
      */
     public static function validateGrowthData(character:Array):Boolean {
         if (!(character instanceof Array) || character.length < 10) return false;
-        return savedGrowthNumber(character[2], 0, true) && savedGrowthNumber(character[9], 0, true)
-            && savedGrowthNumber(character[3], 1, true) && savedGrowthNumber(character[4], 0, true)
-            && savedGrowthNumber(character[6], 0, true) && savedGrowthNumber(character[8], 0, false);
+        return savedGrowthNumber(character[2], SaveSnapshotContract.MONEY_MIN, true)
+            && savedGrowthNumber(character[9], SaveSnapshotContract.KPOINTS_MIN, true)
+            && savedGrowthNumber(character[3], SaveSnapshotContract.LEVEL_MIN, true)
+            && savedGrowthNumber(character[4], SaveSnapshotContract.EXP_MIN, true)
+            && savedGrowthNumber(character[6], SaveSnapshotContract.SKILL_POINTS_MIN, true)
+            && savedGrowthNumber(character[8], SaveSnapshotContract.WORTH_MIN, false);
     }
 
     // 旧 AMF 投影可能把空字典写成 []。非空数组不能猜成映射，也不能丢弃它的命名属性。
@@ -80,6 +85,28 @@ class org.flashNight.neur.Server.SaveSnapshotSchema {
         if (emptyMap(mydata.collection.情报)) mydata.collection.情报 = {};
         if (emptyMap(mydata.tasks.tasks_finished)) mydata.tasks.tasks_finished = {};
         if (emptyMap(mydata.tasks.task_chains_progress)) mydata.tasks.task_chains_progress = {};
+        var ext:Object = mydata.ext;
+        if (ext != null) {
+            var bookRun:Object = ext.bookRun;
+            if (bookRun != null && bookRun.bookId === SaveSnapshotContract.WASTELAND_BOOK_ID
+                    && bookRun.actor != null && emptyMap(bookRun.actor.skills)) {
+                bookRun.actor.skills = {};
+            }
+            var recruit:Object = ext.wastelandRecruit;
+            if (recruit != null) {
+                var activeRun:Object = recruit.active;
+                if (activeRun != null && activeRun.bookId === SaveSnapshotContract.WASTELAND_BOOK_ID
+                        && activeRun.actor != null && emptyMap(activeRun.actor.skills)) {
+                    activeRun.actor.skills = {};
+                }
+                if (recruit.v === 1 && recruit.graduates instanceof Array) {
+                    for (var gi:Number = 0; gi < recruit.graduates.length; gi++) {
+                        var grad:Object = recruit.graduates[gi];
+                        if (grad != null && emptyMap(grad.skills)) grad.skills = {};
+                    }
+                }
+            }
+        }
     }
 
     private static function emptyMap(value:Object):Boolean {
@@ -96,7 +123,7 @@ class org.flashNight.neur.Server.SaveSnapshotSchema {
         if (typeof value == "string" && isNaN(parseFloat(value))) return false;
         var numeric:Number = Number(value);
         return !isNaN(numeric) && isFinite(numeric) && numeric >= minimum
-            && (safeInteger !== true || numeric <= 9007199254740991) && Math.floor(numeric) == numeric;
+            && (safeInteger !== true || numeric <= SaveSnapshotContract.MAX_SAFE_INTEGER) && Math.floor(numeric) == numeric;
     }
 
     /**

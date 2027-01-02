@@ -148,8 +148,10 @@ namespace CF7Launcher.Tasks
             => QueueJson(message, generation, respond);
 
         private int _pickerListVersion;
-        private sealed record RoleList(string[] Keys, IDictionary<string, string> Names, LegacySaveImporter.ListIndex Index);
-        private sealed record CachedLegacyProjection(string Fingerprint, string SaveToken, bool Deleted, bool Corrupt, JObject Fields);
+        private sealed record RoleList(string[] Keys, IDictionary<string, string> Names,
+            LegacySaveImporter.ListIndex Index, string SettingsJournalError);
+        private sealed record CachedLegacyProjection(string Fingerprint, string SaveToken, bool Deleted,
+            bool Corrupt, JObject Fields, SaveFailureInfo ErrorInfo);
         private sealed record CachedMigratedProjection(string Digest, bool Corrupt, JObject Fields);
         private const int ProjectionCacheCapacity = 4096;
         private readonly ConcurrentDictionary<string, CachedLegacyProjection> _legacyProjectionCache = new(StringComparer.OrdinalIgnoreCase);
@@ -168,12 +170,13 @@ namespace CF7Launcher.Tasks
         }
 
         private bool TryReadUnmigratedProjection(string slot, LegacySaveImporter.ListIndex index,
-            out string saveToken, out bool deleted, out bool corrupt, out JObject fields)
+            out string saveToken, out bool deleted, out bool corrupt, out JObject fields, out SaveFailureInfo errorInfo)
         {
             saveToken = null;
             deleted = false;
             corrupt = false;
             fields = null;
+            errorInfo = null;
             bool canCache = index.TryBuildLegacyFingerprint(slot, out string fingerprint);
             if (canCache && _legacyProjectionCache.TryGetValue(slot, out var cached) && cached.Fingerprint == fingerprint)
             {
@@ -181,6 +184,7 @@ namespace CF7Launcher.Tasks
                 deleted = cached.Deleted;
                 corrupt = cached.Corrupt;
                 fields = cached.Fields;
+                errorInfo = cached.ErrorInfo;
                 return true;
             }
             try
@@ -191,14 +195,17 @@ namespace CF7Launcher.Tasks
                 if (!deleted && preview?.Data != null)
                     fields = SlotProfileReader.ExtractDataFields(preview.Data, out corrupt);
                 if (canCache)
-                    CacheLegacyProjection(slot, new CachedLegacyProjection(fingerprint, saveToken, deleted, corrupt, fields));
+                    CacheLegacyProjection(slot, new CachedLegacyProjection(fingerprint, saveToken, deleted, corrupt, fields, null));
                 return true;
             }
             catch (Exception ex) when (ex is InvalidDataException or Newtonsoft.Json.JsonException)
             {
                 corrupt = true;
+                errorInfo = SaveFailureClassifier.Classify(ex);
+                LogManager.Log("[ArchiveTask] list slot blocked: slot=" + slot
+                    + " code=" + errorInfo.Code + " category=" + errorInfo.Category + " detail=" + errorInfo.SafeLogText);
                 if (canCache)
-                    CacheLegacyProjection(slot, new CachedLegacyProjection(fingerprint, null, false, true, null));
+                    CacheLegacyProjection(slot, new CachedLegacyProjection(fingerprint, null, false, true, null, errorInfo));
                 return true;
             }
         }
@@ -228,10 +235,23 @@ namespace CF7Launcher.Tasks
                 var profiles = new JObject();
                 if (targets == null || targets.Count == 0) return profiles;
                 LegacySaveImporter.ListIndex index = null;
+                string settingsJournalError = null;
                 if (LegacyImporter != null)
                 {
-                    try { index = new LegacySaveImporter.ListIndex(LegacyImporter); }
-                    catch (Exception e) { LogManager.Log("[ArchiveTask] profile index unavailable: " + e.GetType().Name); }
+                    try
+                    {
+                        if (!LegacyImporter.ProbeGlobalSettingsJournals(out settingsJournalError))
+                            LogManager.Log("[ArchiveTask] profile global settings journal blocked: " + settingsJournalError);
+                        else
+                            index = new LegacySaveImporter.ListIndex(LegacyImporter);
+                    }
+                    catch (Exception e)
+                    {
+                        var info = SaveFailureClassifier.Classify(e);
+                        if (SaveFailureClassifier.IsGlobalSettingsJournalError(e, out string jCode))
+                            settingsJournalError = jCode;
+                        LogManager.Log("[ArchiveTask] profile index unavailable: " + info.SafeLogText);
+                    }
                 }
 
                 var rows = new JObject[targets.Count];
@@ -253,7 +273,7 @@ namespace CF7Launcher.Tasks
                     bool hasJson = index.HasEntry(jsonPath);
                     try
                     {
-                        TryReadUnmigratedProjection(slot, index, out _, out bool deleted, out bool corrupt, out var fields);
+                        TryReadUnmigratedProjection(slot, index, out _, out bool deleted, out bool corrupt, out var fields, out _);
                         if (!deleted)
                             rows[i] = SlotProfileReader.BuildProfile(jsonPath, slot, displayName, hasJson, fields, corrupt);
                     }
@@ -286,7 +306,16 @@ namespace CF7Launcher.Tasks
                             {
                                 if (HasTombstoneFile(slot)) continue;
                             }
-                            if (LegacyImporter == null || LegacyImporter.IsMigrated(_jsonStore, slot))
+                            if (settingsJournalError != null && LegacyImporter != null)
+                            {
+                                // Codex N2: display-only profile preview when global legacy SettingsWriteJournal
+                                // is broken; healthy slots remain readable in bookshelf without writes.
+                                var view = LegacyImporter.PreviewIgnoringGlobalJournal(_jsonStore, slot, includeDeleted: true);
+                                if (view.Current?.Deleted == true || LegacySaveImporter.IsLegacyDeletedView(view)) continue;
+                                var fields = SlotProfileReader.ExtractDataFields(view.Data, out bool corrupt);
+                                rows[i] = SlotProfileReader.BuildProfile(jsonPath, slot, displayName, hasJson, fields, corrupt);
+                            }
+                            else if (LegacyImporter == null || LegacyImporter.IsMigrated(_jsonStore, slot))
                             {
                                 if (!AllowedSlot(slot) || !BookshelfTask.IsPermanentSlot(slot)) continue;
                                 ReadMigratedProjection(slot, out var current, out var fields, out bool corrupt);
@@ -358,7 +387,11 @@ namespace CF7Launcher.Tasks
                                 rows.AddRange(ReadRows(plan, priority, true));
                                 remaining = remaining.Except(priority, StringComparer.Ordinal).ToArray();
                                 if (rows.Any(r => (bool?)r["tombstoned"] != true && (bool?)r["corrupt"] != true))
-                                    respond(new JObject { ["success"] = true, ["partial"] = true, ["slots"] = new JArray(rows) });
+                                {
+                                    var partial = new JObject { ["success"] = true, ["partial"] = true, ["slots"] = new JArray(rows) };
+                                    if (plan.SettingsJournalError != null) partial["settingsJournalError"] = plan.SettingsJournalError;
+                                    respond(partial);
+                                }
                             }
                         }
                     }
@@ -375,8 +408,15 @@ namespace CF7Launcher.Tasks
                     }
                     result = new JObject { ["success"] = true, ["slots"] = new JArray(
                         rows.OrderBy(row => (string)row["slot"], StringComparer.Ordinal)) };
+                    if (plan.SettingsJournalError != null) result["settingsJournalError"] = plan.SettingsJournalError;
                 }
-                catch (Exception) { result = new JObject { ["success"] = false, ["error"] = "archive_list_unavailable" }; }
+                catch (Exception ex)
+                {
+                    var info = SaveFailureClassifier.Classify(ex);
+                    LogManager.Log("[ArchiveTask] list failed: " + info.SafeLogText);
+                    result = new JObject { ["success"] = false, ["error"] = "archive_list_unavailable" };
+                    info.WriteMetadataTo(result);
+                }
                 if (recent == null || version == Volatile.Read(ref _pickerListVersion)) respond(result);
             }
             lock (_jsonGate)
@@ -403,6 +443,7 @@ namespace CF7Launcher.Tasks
             var names = _slotCatalog.ReadAll();
             var slots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             LegacySaveImporter.ListIndex index = null;
+            string settingsJournalError = null;
             if (TrialSlot != null)
             {
                 if (DiscoverSlot(TrialSlot) != false) slots.Add(TrialSlot);
@@ -425,27 +466,39 @@ namespace CF7Launcher.Tasks
                 }
                 catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)
                 {
-                    LogManager.Log("[ArchiveTask] history discovery unavailable: " + e.GetType().Name);
+                    LogManager.Log("[ArchiveTask] history discovery unavailable: " + SaveFailureClassifier.Classify(e).SafeLogText);
                 }
                 if (LegacyImporter != null)
                 {
                     try
                     {
-                        index = new LegacySaveImporter.ListIndex(LegacyImporter);
-                        slots.UnionWith(index.DiscoverSlots());
+                        if (!LegacyImporter.ProbeGlobalSettingsJournals(out settingsJournalError))
+                        {
+                            LogManager.Log("[ArchiveTask] global settings journal blocked: " + settingsJournalError);
+                            try { slots.UnionWith(LegacyImporter.Discover()); }
+                            catch (Exception de) { LogManager.Log("[ArchiveTask] legacy discovery unavailable: " + SaveFailureClassifier.Classify(de).SafeLogText); }
+                        }
+                        else
+                        {
+                            index = new LegacySaveImporter.ListIndex(LegacyImporter);
+                            slots.UnionWith(index.DiscoverSlots());
+                        }
                     }
                     catch (Exception e)
                     {
-                        LogManager.Log("[ArchiveTask] legacy discovery unavailable: " + e.GetType().Name);
+                        var info = SaveFailureClassifier.Classify(e);
+                        if (SaveFailureClassifier.IsGlobalSettingsJournalError(e, out string jCode))
+                            settingsJournalError = jCode;
+                        LogManager.Log("[ArchiveTask] legacy index unavailable: " + info.SafeLogText);
                         try { slots.UnionWith(LegacyImporter.Discover()); }
-                        catch (Exception) { /* Already logged above. */ }
+                        catch (Exception de) { LogManager.Log("[ArchiveTask] legacy discovery unavailable: " + SaveFailureClassifier.Classify(de).SafeLogText); }
                     }
                 }
                 // A display-name alias cannot change the physical spelling of a discovered slot.
                 slots.UnionWith(names.Keys);
             }
             return new RoleList(slots.Where(slot => AllowedSlot(slot) && BookshelfTask.IsPermanentSlot(slot))
-                .OrderBy(slot => slot, StringComparer.Ordinal).ToArray(), names, index);
+                .OrderBy(slot => slot, StringComparer.Ordinal).ToArray(), names, index, settingsJournalError);
         }
 
         private JObject[] ReadRows(RoleList plan, string[] keys, bool includeHistory)
@@ -456,7 +509,7 @@ namespace CF7Launcher.Tasks
             void Preview(int i)
             {
                 if (plan.Index.CanPreview(keys[i]))
-                    rows[i] = BuildListEntry(keys[i], plan.Names, includeHistory, plan.Index, null);
+                    rows[i] = BuildListEntry(keys[i], plan.Names, includeHistory, plan.Index, null, null);
             }
             if (plan.Index?.ParallelReads == true && keys.Length > 1)
                 Parallel.For(0, keys.Length, new ParallelOptions { MaxDegreeOfParallelism = 4 }, Preview);
@@ -465,13 +518,13 @@ namespace CF7Launcher.Tasks
             using (LegacyImporter?.BeginListScope(plan.Index))
             {
                 for (int i = 0; i < keys.Length; i++)
-                    rows[i] ??= BuildListEntry(keys[i], plan.Names, includeHistory, null, plan.Index);
+                    rows[i] ??= BuildListEntry(keys[i], plan.Names, includeHistory, null, plan.Index, plan.SettingsJournalError);
             }
             return rows;
         }
 
         private JObject BuildListEntry(string slot, IDictionary<string, string> displayNames, bool includeHistory,
-            LegacySaveImporter.ListIndex index, LegacySaveImporter.ListIndex scopeIndex)
+            LegacySaveImporter.ListIndex index, LegacySaveImporter.ListIndex scopeIndex, string settingsJournalError = null)
         {
             string jsonPath = Path.Combine(_savesDir, slot + ".json");
             bool hasJson = index != null ? index.HasEntry(jsonPath)
@@ -484,7 +537,7 @@ namespace CF7Launcher.Tasks
             {
                 if (index != null)
                 {
-                    TryReadUnmigratedProjection(slot, index, out string saveToken, out bool deleted, out bool corrupt, out var fields);
+                    TryReadUnmigratedProjection(slot, index, out string saveToken, out bool deleted, out bool corrupt, out var fields, out var errorInfo);
                     if (deleted)
                     {
                         entry["tombstoned"] = true;
@@ -494,13 +547,26 @@ namespace CF7Launcher.Tasks
                     else if (corrupt && fields == null)
                     {
                         entry["corrupt"] = true;
+                        if (errorInfo != null)
+                        {
+                            entry["errorCode"] = errorInfo.Code;
+                            entry["errorCategory"] = errorInfo.Category;
+                            if (!string.IsNullOrEmpty(errorInfo.BookId)) entry["bookId"] = errorInfo.BookId;
+                            if (!string.IsNullOrEmpty(errorInfo.RunSlot)) entry["runSlot"] = errorInfo.RunSlot;
+                            if (!string.IsNullOrEmpty(errorInfo.RouteId)) entry["routeId"] = errorInfo.RouteId;
+                        }
                     }
                     else
                     {
                         entry["tombstoned"] = false;
                         entry["inconsistent"] = false;
                         entry["saveToken"] = saveToken;
-                        if (corrupt) entry["repairable"] = true;
+                        if (corrupt)
+                        {
+                            entry["repairable"] = true;
+                            entry["errorCode"] = "has_fffd";
+                            entry["errorCategory"] = "storage_corrupt";
+                        }
                         entry.Merge(SlotProfileReader.BuildArchiveFields(jsonPath, hasJson, fields, corrupt));
                         if (entry.Value<bool?>("repairable") == true) entry["corrupt"] = true;
                     }
@@ -517,7 +583,55 @@ namespace CF7Launcher.Tasks
                     entry["inconsistent"] = deleted && hasJson;
                     if (!deleted)
                     {
-                        if (LegacyImporter == null || LegacyImporter.IsMigrated(_jsonStore, slot))
+                        bool globalJournalBlocked = settingsJournalError != null && LegacyImporter != null;
+                        if (globalJournalBlocked)
+                        {
+                            // Codex N2: display-only preview when global legacy SettingsWriteJournal
+                            // is broken; healthy slots stay readable without saveToken (no writes).
+                            var preview = LegacyImporter.PreviewIgnoringGlobalJournal(_jsonStore, slot, includeDeleted: true);
+                            if (preview?.Current?.Deleted == true || LegacySaveImporter.IsLegacyDeletedView(preview))
+                            {
+                                entry["tombstoned"] = true;
+                                entry["inconsistent"] = false;
+                            }
+                            else if (preview != null)
+                            {
+                                entry["tombstoned"] = false;
+                                entry["inconsistent"] = false;
+                                entry["settingsJournalBlocked"] = true;
+                                entry["errorCode"] = settingsJournalError;
+                                entry["errorCategory"] = "settings_journal";
+                                if (includeHistory && preview.Current is { } image)
+                                {
+                                    bool hasAnyHistory = false;
+                                    if (image.Rev > 1 || image.Previous.Length > 0)
+                                    {
+                                        try
+                                        {
+                                            var history = ListJsonHistory(image);
+                                            if (history.Length > 0) hasAnyHistory = true;
+                                        }
+                                        catch (Exception) { entry["historyUnavailable"] = true; }
+                                    }
+                                    if (!hasAnyHistory)
+                                    {
+                                        try { if (_jsonStore.ListRecoverableBackups(slot).Length > 0) hasAnyHistory = true; }
+                                        catch (Exception) { }
+                                    }
+                                    if (hasAnyHistory) entry["jsonHistory"] = true;
+                                }
+                                var fields = SlotProfileReader.ExtractDataFields(preview.Data, out bool corrupt);
+                                if (corrupt)
+                                {
+                                    entry["repairable"] = true;
+                                    entry["errorCode"] = "has_fffd";
+                                    entry["errorCategory"] = "storage_corrupt";
+                                }
+                                entry.Merge(SlotProfileReader.BuildArchiveFields(jsonPath, hasJson, fields, corrupt));
+                                if (entry.Value<bool?>("repairable") == true) entry["corrupt"] = true;
+                            }
+                        }
+                        else if (LegacyImporter == null || LegacyImporter.IsMigrated(_jsonStore, slot))
                         {
                             if (!AllowedSlot(slot) || !BookshelfTask.IsPermanentSlot(slot))
                                 throw new InvalidDataException("invalid_permanent_slot");
@@ -533,18 +647,33 @@ namespace CF7Launcher.Tasks
                                 entry["tombstoned"] = false;
                                 entry["inconsistent"] = false;
                                 entry["saveToken"] = image.Digest;
-                                if (includeHistory && (image.Rev > 1 || image.Previous.Length > 0))
+                                if (includeHistory)
                                 {
-                                    try
+                                    bool hasAnyHistory = false;
+                                    if (image.Rev > 1 || image.Previous.Length > 0)
                                     {
-                                        var history = ListJsonHistory(image);
-                                        if (history.Length > 0) entry["jsonHistory"] = true;
-                                        if (image.Request.Kind == "edit" && history.Any(image.Follows))
-                                            entry["editUndoToken"] = image.Digest;
+                                        try
+                                        {
+                                            var history = ListJsonHistory(image);
+                                            if (history.Length > 0) hasAnyHistory = true;
+                                            if (image.Request.Kind == "edit" && history.Any(image.Follows))
+                                                entry["editUndoToken"] = image.Digest;
+                                        }
+                                        catch (Exception) { entry["historyUnavailable"] = true; }
                                     }
-                                    catch (Exception) { entry["historyUnavailable"] = true; }
+                                    if (!hasAnyHistory)
+                                    {
+                                        try { if (_jsonStore.ListRecoverableBackups(slot).Length > 0) hasAnyHistory = true; }
+                                        catch (Exception) { }
+                                    }
+                                    if (hasAnyHistory) entry["jsonHistory"] = true;
                                 }
-                                if (corrupt) entry["repairable"] = true;
+                                if (corrupt)
+                                {
+                                    entry["repairable"] = true;
+                                    entry["errorCode"] = "has_fffd";
+                                    entry["errorCategory"] = "storage_corrupt";
+                                }
                                 entry.Merge(SlotProfileReader.BuildArchiveFields(jsonPath, hasJson, fields, corrupt));
                                 if (entry.Value<bool?>("repairable") == true) entry["corrupt"] = true;
                             }
@@ -564,7 +693,12 @@ namespace CF7Launcher.Tasks
                                 entry["inconsistent"] = false;
                                 entry["saveToken"] = preview.Token;
                                 var fields = SlotProfileReader.ExtractDataFields(preview.Data, out bool corrupt);
-                                if (corrupt) entry["repairable"] = true;
+                                if (corrupt)
+                                {
+                                    entry["repairable"] = true;
+                                    entry["errorCode"] = "has_fffd";
+                                    entry["errorCategory"] = "storage_corrupt";
+                                }
                                 entry.Merge(SlotProfileReader.BuildArchiveFields(jsonPath, hasJson, fields, corrupt));
                                 if (entry.Value<bool?>("repairable") == true) entry["corrupt"] = true;
                             }
@@ -572,10 +706,27 @@ namespace CF7Launcher.Tasks
                     }
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                var info = SaveFailureClassifier.Classify(ex);
+                LogManager.Log("[ArchiveTask] list slot blocked: slot=" + slot
+                    + " code=" + info.Code + " category=" + info.Category + " detail=" + info.SafeLogText);
                 if (legacyTombstone && hasJson) entry["inconsistent"] = true;
                 entry["corrupt"] = true;
+                entry["errorCode"] = info.Code;
+                entry["errorCategory"] = info.Category;
+                if (!string.IsNullOrEmpty(info.BookId)) entry["bookId"] = info.BookId;
+                if (!string.IsNullOrEmpty(info.RunSlot)) entry["runSlot"] = info.RunSlot;
+                if (!string.IsNullOrEmpty(info.RouteId)) entry["routeId"] = info.RouteId;
+                if (includeHistory)
+                {
+                    try
+                    {
+                        if (_jsonStore.ListRecoverableBackups(slot).Length > 0)
+                            entry["jsonHistory"] = true;
+                    }
+                    catch (Exception) { }
+                }
             }
             entry["displayName"] = _slotCatalog.ResolveDisplayName(
                 slot,

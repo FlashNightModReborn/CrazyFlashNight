@@ -47,6 +47,7 @@ class org.flashNight.arki.scene.Cf6SoldierLootRules {
             && incoming.slot===current.slot && incoming.seed===current.seed
             && incoming.startedAt===current.startedAt && incoming.planSeed===current.planSeed;
         var next:Object=same ? incoming.cf6SoldierLoot : null;
+        if(!normalizeLedger(old).ok)return !same || PersistedSnapshot.sameData(old,next);
         if(old.v===3)return !same || next.v===3;
         if(old.v!==2)return false;
         for(var key:String in old.records){
@@ -63,6 +64,7 @@ class org.flashNight.arki.scene.Cf6SoldierLootRules {
         var run:Object=_root._saveExt.bookRun;
         var old:Object=run.cf6SoldierLoot;
         if (run.bookId==="cf6-sting" && run.routeId==="type61" && old!=null && old.v!==3) {
+            if (isLedgerQuarantined(run)) return !checkSnapshot || preservesLoadedLedger(run,incoming);
             if (run.slot!==String(_root.savePath)) return false;
             var loot:Object=_global.org.flashNight.arki.scene.Cf6SoldierLoot;
             if (typeof loot.settleLegacyBeforeReplacement!="function" || loot.settleLegacyBeforeReplacement()!==true) return false;
@@ -70,18 +72,29 @@ class org.flashNight.arki.scene.Cf6SoldierLootRules {
         return !checkSnapshot || preservesLoadedLedger(_root._saveExt.bookRun,incoming);
     }
 
+    /** 只读判断当前局的 cf6SoldierLoot 是否因格式/版本异常处于车道隔离态。 */
+    public static function isLedgerQuarantined(run:Object):Boolean {
+        return run != null && run.cf6SoldierLoot != null && !normalizeLedger(run.cf6SoldierLoot).ok;
+    }
+
+    /** 读取阶段校验：活跃重入仍守住既有权利；畸形/未来账本只隔离本车道并原样保留数据，不拖垮整档登录。 */
+    public static function inspectSaveRead(data:Object,currentRun:Object):Object {
+        if (!preservesLoadedLedger(currentRun,data.ext.bookRun))
+            return {ok:false, quarantined:false, error:"ledger_entitlement_conflict"};
+        var raw:Object=data.ext.bookRun.cf6SoldierLoot;
+        if(raw==null)return {ok:true, quarantined:false, error:""};
+        var normalized:Object=normalizeLedger(raw);
+        if(!normalized.ok)return {ok:true, quarantined:true, error:String(normalized.error || "invalid_cf6_loot")};
+        if(normalized.changed)data.ext.bookRun.cf6SoldierLoot=normalized.feature;
+        return {ok:true, quarantined:false, error:""};
+    }
+
     public static function acceptSaveRead(data:Object):Boolean {
-        return normalizeSaveData(data, _root._saveExt.bookRun);
+        return inspectSaveRead(data, _root._saveExt.bookRun).ok === true;
     }
 
     public static function normalizeSaveData(data:Object,currentRun:Object):Boolean {
-        if (!preservesLoadedLedger(currentRun,data.ext.bookRun)) return false;
-        var raw:Object=data.ext.bookRun.cf6SoldierLoot;
-        if(raw==null)return true;
-        var normalized:Object=normalizeLedger(raw);
-        if(!normalized.ok)return false;
-        if(normalized.changed)data.ext.bookRun.cf6SoldierLoot=normalized.feature;
-        return true;
+        return inspectSaveRead(data, currentRun).ok === true;
     }
     public static function validWeapon(item:Object):Boolean {
         if(item==null || typeof item.name!="string" || item.name=="" || typeof item.lastUpdate!="number" || !isFinite(item.lastUpdate)
@@ -215,7 +228,7 @@ class org.flashNight.arki.scene.Cf6SoldierLootRules {
 
     public static function reserveGround(ledger:Object,id:String,eligible:Boolean,kind:String):Boolean {
         var key:String="u."+id,row:Object={eligible:eligible,kind:kind};
-        if(ledger.v!==3 || ledger.records[key]!==undefined || !validGroundRecord(key,row))return false;
+        if(ledger==null || ledger.v!==3 || !validLedger(ledger) || ledger.records[key]!==undefined || !validGroundRecord(key,row))return false;
         if(kind!="none" && (ledger.packages>=6
             || kind=="sidearm_pair" && (ledger.pairs>=2 || ledger.weaponInstances>6)
             || kind=="longgun" && ledger.weaponInstances>=8
@@ -309,7 +322,7 @@ class org.flashNight.arki.scene.Cf6SoldierLootRules {
         return packet;
     }
     public static function reserve(ledger:Object,packet:Object):Boolean {
-        if(ledger==null || ledger.records==null || ledger.records instanceof Array
+        if(ledger==null || ledger.v!==2 || !validLedger(ledger)
             || !validPacket(packet) || ledger.records["u."+packet.unitIdentity]!==undefined)return false;
         for(var key:String in ledger.records)if(ledger.records[key].sourceKey===packet.sourceKey)return false;
         if(packet.roll.reason=="first_weapon_guarantee" && (ledger.weaponInstances!==0

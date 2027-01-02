@@ -9,6 +9,13 @@ using Newtonsoft.Json.Linq;
 
 namespace CF7Launcher.Save;
 
+internal readonly record struct BookConflictInfo(
+    string Code,
+    string OriginSlot,
+    string RunSlot,
+    string BookId,
+    string RouteId);
+
 /// <summary>
 /// Admit a role and its linked runs as a group. The Host resolves legacy
 /// sources on first use and checks settlement or interrupted entry on later opens.
@@ -16,6 +23,40 @@ namespace CF7Launcher.Save;
 /// </summary>
 internal sealed class LegacySaveImporter
 {
+    internal const string BookConflictCodeKey = "cf7.bookConflict.code";
+    internal const string BookConflictOriginSlotKey = "cf7.bookConflict.originSlot";
+    internal const string BookConflictRunSlotKey = "cf7.bookConflict.runSlot";
+    internal const string BookConflictBookIdKey = "cf7.bookConflict.bookId";
+    internal const string BookConflictRouteIdKey = "cf7.bookConflict.routeId";
+
+    internal static InvalidDataException CreateBookProgressConflict(string code, string originSlot, string runSlot,
+        string bookId, string routeId, Exception innerException = null)
+    {
+        var ex = new InvalidDataException(code, innerException);
+        ex.Data[BookConflictCodeKey] = code ?? "";
+        ex.Data[BookConflictOriginSlotKey] = originSlot ?? "";
+        ex.Data[BookConflictRunSlotKey] = runSlot ?? "";
+        ex.Data[BookConflictBookIdKey] = bookId ?? "";
+        ex.Data[BookConflictRouteIdKey] = routeId ?? "";
+        return ex;
+    }
+
+    internal static bool TryGetBookConflict(Exception ex, out BookConflictInfo info)
+    {
+        if (ex is InvalidDataException && ex.Data[BookConflictCodeKey] is string code && code.Length > 0)
+        {
+            info = new BookConflictInfo(
+                code,
+                ex.Data[BookConflictOriginSlotKey] as string ?? "",
+                ex.Data[BookConflictRunSlotKey] as string ?? "",
+                ex.Data[BookConflictBookIdKey] as string ?? "",
+                ex.Data[BookConflictRouteIdKey] as string ?? "");
+            return true;
+        }
+        info = default;
+        return false;
+    }
+
     private readonly SaveResolutionContext context;
     private readonly SolFileLocator fp, es;
     private readonly ISolParser parser;
@@ -42,6 +83,15 @@ internal sealed class LegacySaveImporter
     private string Peer => Path.Combine(profile, "saves");
     private string Handoff(string slot) => Path.Combine(Legacy, ".runtime-handoff", slot);
     private string Originals(string slot) => Path.Combine(saves, ".legacy-originals", slot);
+    private string EsJournal => Path.Combine(profile, "SettingsWriteJournal");
+
+    internal bool ProbeGlobalSettingsJournals(out string error)
+    {
+        if (!LegacySettingsJournal.ProbeGlobal(fpJournal, out error)) return false;
+        if (!LegacySettingsJournal.ProbeGlobal(EsJournal, out error)) return false;
+        error = null;
+        return true;
+    }
 
     internal bool ProtectedFolder(string folder) =>
         string.Equals(folder, Legacy, StringComparison.OrdinalIgnoreCase)
@@ -57,6 +107,39 @@ internal sealed class LegacySaveImporter
             DurableFileWriter.TryCreateNewBytes(catalog.CatalogPath, bytes);
     }
 
+    private static readonly HashSet<string> NonRoleConfigStems = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "config", "settings", "prefs", "user_prefs", "user-prefs",
+        "launcher_config", "launcher-config", "manifest", "contexts", "state",
+        "package", "package-lock", "tsconfig",
+        "repair_dictionary", "repair-dictionary", "material_dictionary", "material-dictionary",
+        "slot_display_names", "slot-display-names", "display_names", "display-names"
+    };
+
+    private static readonly string[] SaveJsonMarkers =
+    {
+        "version", "0", "inventory", "tasks", "pets", "shop", "lastSaved", "_store", "deleted"
+    };
+
+    // Skip obvious non-role metadata/config JSONs sitting next to legacy saves,
+    // without ever hiding truncated/corrupt role saves or any file carrying save markers.
+    private static bool IsObviousNonRoleConfigJson(string path, string slot)
+    {
+        try
+        {
+            using var stream = File.OpenRead(path);
+            if (stream.Length == 0 || stream.Length > 1024 * 1024) return false;
+            using var doc = System.Text.Json.JsonDocument.Parse(stream);
+            if (doc.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object)
+                return NonRoleConfigStems.Contains(slot);
+            var root = doc.RootElement;
+            foreach (string marker in SaveJsonMarkers)
+                if (root.TryGetProperty(marker, out _)) return false;
+            return NonRoleConfigStems.Contains(slot) || root.TryGetProperty("schema", out _);
+        }
+        catch { return false; }
+    }
+
     internal IEnumerable<string> Discover()
     {
         foreach (var locator in new[] { fp, es })
@@ -68,7 +151,9 @@ internal sealed class LegacySaveImporter
                 foreach (var path in Directory.EnumerateFiles(directory, pattern))
                 {
                     string slot = Path.GetFileNameWithoutExtension(path);
-                    if (SaveSlotKey.IsValidExisting(slot)) yield return slot;
+                    if (!SaveSlotKey.IsValidExisting(slot)) continue;
+                    if (pattern == "*.json" && IsObviousNonRoleConfigJson(path, slot)) continue;
+                    yield return slot;
                 }
         }
     }
@@ -241,7 +326,7 @@ internal sealed class LegacySaveImporter
                          Path.Combine(owner.saves, ".history"), Path.Combine(owner.Legacy, ".runtime-handoff") })
                 if (CheckBackupPath(directory)) entries.UnionWith(Directory.EnumerateFileSystemEntries(directory));
             LegacySettingsJournal.IndexForList(owner.fpJournal, journals);
-            LegacySettingsJournal.IndexForList(Path.Combine(owner.profile, "SettingsWriteJournal"), journals);
+            LegacySettingsJournal.IndexForList(owner.EsJournal, journals);
         }
 
         internal IEnumerable<string> DiscoverSlots()
@@ -259,7 +344,9 @@ internal sealed class LegacySaveImporter
                 if (!string.Equals(ext, ".json", StringComparison.OrdinalIgnoreCase)
                     && !string.Equals(ext, ".tombstone", StringComparison.OrdinalIgnoreCase)) continue;
                 string slot = Path.GetFileNameWithoutExtension(path);
-                if (SaveSlotKey.IsValidExisting(slot)) yield return slot;
+                if (!SaveSlotKey.IsValidExisting(slot)) continue;
+                if (string.Equals(ext, ".json", StringComparison.OrdinalIgnoreCase) && IsObviousNonRoleConfigJson(path, slot)) continue;
+                yield return slot;
             }
         }
 
@@ -366,7 +453,7 @@ internal sealed class LegacySaveImporter
         sources.Stamp = sources.Manifest.Properties().All(p => (string)p.Value == "-") ? ""
             : Hash(Utf8.GetBytes(sources.Manifest.ToString(Formatting.None)));
 
-    private Sources Capture(string slot, bool digestsOnly = false, bool allowTombstone = false)
+    private Sources Capture(string slot, bool digestsOnly = false, bool allowTombstone = false, bool skipGlobalJournal = false)
     {
         JsonSaveStore.ValidateSlot(slot);
         var scope = digestsOnly && activeListScope != null && ReferenceEquals(activeListScope.Owner, this)
@@ -376,11 +463,11 @@ internal sealed class LegacySaveImporter
         Require(!(scope != null ? scope.HasStoreTombstone(slot) : HasStoreTombstone(slot)), "legacy_deleted");
         bool deleted = scope != null ? scope.HasLegacyTombstone(slot) : HasLegacyTombstone(slot);
         Require(allowTombstone || !deleted, "legacy_deleted");
-        if (scope == null || scope.HasJournal(slot))
+        if (!skipGlobalJournal && (scope == null || scope.HasJournal(slot)))
         {
             var key = new SettingsSaveContext(context.ProjectRoot, swf, slot);
             LegacySettingsJournal.Check(fpJournal, key);
-            LegacySettingsJournal.Check(Path.Combine(profile, "SettingsWriteJournal"), key);
+            LegacySettingsJournal.Check(EsJournal, key);
         }
         byte[] receipt = scope != null && !scope.HasEntry(Handoff(slot))
             ? null : BackupBytes(Path.Combine(Handoff(slot), "state.json"));
@@ -494,26 +581,35 @@ internal sealed class LegacySaveImporter
     }
 
     // Old SaveManager stored a live reference to killStats in the SharedObject,
-    // but serialized the JSON shadow immediately. Quitting in a CF6 map could
-    // flush later kills without changing lastSaved or any other game state.
+    // but serialized the JSON shadow immediately. Quitting mid-session (in an active
+    // BookRun or an ordinary permanent role) could flush later kills and non-economic
+    // dropPRD counters into SOL without changing lastSaved or any other game state.
     // Accept only a complete, monotone counter update in that exact save.
-    private static bool SameCf6FlushWithLaterKills(JObject shadow, JObject sol)
+    private static bool SameFlushWithLaterKills(JObject shadow, JObject sol, bool isBookRun)
     {
         if (shadow["lastSaved"] is not JValue { Value: string clock }
             || !DateTime.TryParseExact(clock, "yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture,
-                System.Globalization.DateTimeStyles.None, out _)
-            || shadow["ext"]?["bookRun"] is not JObject run
-            || !JToken.DeepEquals(run["outcome"], "active") || !JToken.DeepEquals(run["started"], true)
-            || !SettingsCanonical.Integer(run["v"], 1, 1, true, out _)
-            || !SettingsCanonical.Integer(run["clockVersion"], 1, 1, true, out _)
-            || !SettingsCanonical.Integer(run["playTimeMs"], 0, SettingsCanonical.MaxSafeInteger, true, out _)
-            || shadow["others"]?["击杀统计"] is not JObject before
+                System.Globalization.DateTimeStyles.None, out _)) return false;
+        if (isBookRun)
+        {
+            if (shadow["ext"]?["bookRun"] is not JObject run
+                || !JToken.DeepEquals(run["outcome"], "active")) return false;
+            if (run["started"] != null && !JToken.DeepEquals(run["started"], true)) return false;
+            if (run["v"] != null && !SettingsCanonical.Integer(run["v"], 1, SaveSnapshotContract.MaxSafeInteger, true, out _)) return false;
+            if (run["clockVersion"] != null && !SettingsCanonical.Integer(run["clockVersion"], 1, 1, true, out _)) return false;
+            if (run["playTimeMs"] != null && !SettingsCanonical.Integer(run["playTimeMs"], 0, SaveSnapshotContract.MaxSafeInteger, true, out _)) return false;
+        }
+        else if (shadow["ext"]?["bookRun"] != null || sol["ext"]?["bookRun"] != null)
+        {
+            return false;
+        }
+        if (shadow["others"]?["击杀统计"] is not JObject before
             || sol["others"]?["击杀统计"] is not JObject after) return false;
 
         static bool Counters(JObject stats, out Dictionary<string, long> counts, out long total)
         {
             counts = new(StringComparer.Ordinal);
-            if (!SettingsCanonical.Integer(stats["total"], 0, SettingsCanonical.MaxSafeInteger, true, out total)
+            if (!SettingsCanonical.Integer(stats["total"], 0, SaveSnapshotContract.MaxSafeInteger, true, out total)
                 || stats["byType"] is not JObject byType) return false;
             long remaining = total;
             foreach (var entry in byType.Properties())
@@ -526,17 +622,49 @@ internal sealed class LegacySaveImporter
             return remaining == 0;
         }
 
+        static bool ValidDropPrd(JToken token)
+        {
+            if (token == null || token.Type == JTokenType.Null) return true;
+            if (token is not JObject map) return false;
+            foreach (var entry in map.Properties())
+            {
+                if (string.IsNullOrWhiteSpace(entry.Name)) return false;
+                if (entry.Value?.Type is not (JTokenType.Integer or JTokenType.Float)) return false;
+                double v = (double)entry.Value;
+                if (!double.IsFinite(v) || v < 0) return false;
+            }
+            return true;
+        }
+
         if (!Counters(before, out var old, out long previous) || !Counters(after, out var next, out long current)
             || current <= previous || old.Any(p => next.GetValueOrDefault(p.Key) < p.Value)) return false;
+        if (!ValidDropPrd(before["dropPRD"]) || !ValidDropPrd(after["dropPRD"])) return false;
+        // M01: Never allow wiping, deleting, or shrinking existing dropPRD keys.
+        if (before["dropPRD"] is JObject beforePrd)
+        {
+            if (after["dropPRD"] is not JObject afterPrd || afterPrd.Count < beforePrd.Count)
+                return false;
+            foreach (var entry in beforePrd.Properties())
+                if (afterPrd.Property(entry.Name) == null) return false;
+        }
         var advanced = (JObject)shadow.DeepClone();
-        advanced["others"]["击杀统计"]["total"] = after["total"].DeepClone();
-        advanced["others"]["击杀统计"]["byType"] = after["byType"].DeepClone();
-        // This keeps dropPRD, the save clock, child identity and every asset in the comparison.
+        var statsTarget = (JObject)advanced["others"]["击杀统计"];
+        statsTarget["total"] = after["total"].DeepClone();
+        statsTarget["byType"] = after["byType"].DeepClone();
+        if (after.Property("dropPRD") != null)
+            statsTarget["dropPRD"] = after["dropPRD"].DeepClone();
+        else if (before.Property("dropPRD") != null)
+            return false;
+        // Keeps the save clock, child identity, XP/level/gold/K-points, inventory, tasks, pets and ext exact.
         return JsonSaveSnapshot.SameValue(advanced, sol);
     }
 
     private JObject Select(string slot, Sources sources, bool permitRepair = false, JObject enrollment = null)
+        => Select(slot, sources, permitRepair, enrollment, out _);
+
+    private JObject Select(string slot, Sources sources, bool permitRepair, JObject enrollment, out string selectedKey)
     {
+        selectedKey = null;
         var copies = new Dictionary<string, JObject>();
         var damaged = new HashSet<string>();
         foreach (var (key, file) in sources.Files)
@@ -561,22 +689,30 @@ internal sealed class LegacySaveImporter
                 && (long)receipt["generation"] > 0 && JToken.DeepEquals(receipt["images"], sources.Images)
                 && (string)receipt["sha256"] == (string)sources.Images[side] && copies.ContainsKey(side), "handoff_conflict");
             Require(permitRepair || !damaged.Contains(side), "legacy_damaged");
+            selectedKey = side;
             return copies[side];
         }
-        // Only the parent admission path supplies an enrollment. It still has
-        // to verify the run and every checkpoint before publishing either head.
-        if (copies.Count == 2 && damaged.Count == 0 && SaveSlotKey.IsRunSlot(slot)
-            && JToken.DeepEquals(enrollment?["bookId"], "cf6-sting")
-            && SettingsCanonical.Integer(enrollment["v"], 1, 1, true, out _))
+        // Valid .runtime-handoff/state.json (checked above) strictly supersedes kill-growth tolerance.
+        // For run slots, only the parent admission path supplies a known enrollment.
+        // For permanent slots, allow the same strictly kills-only (+ non-economic dropPRD) SOL growth.
+        bool isRunSlot = SaveSlotKey.IsRunSlot(slot);
+        bool enrolledRun = isRunSlot && enrollment?["bookId"]?.Type == JTokenType.String
+            && Array.IndexOf(SaveSnapshotContract.BookIds, (string)enrollment["bookId"]) >= 0;
+        if (copies.Count == 2 && damaged.Count == 0 && (!isRunSlot || enrolledRun))
         {
             string side = copies.ContainsKey("esJson") ? "es" : "fp";
             if (copies.TryGetValue(side + "Json", out var shadow) && copies.TryGetValue(side + "Sol", out var sol)
-                && sources.MapFiles.Keys.Any(k => k.StartsWith(side + ".", StringComparison.Ordinal))
-                && SameCf6FlushWithLaterKills(shadow, sol)) return sol;
+                && SameFlushWithLaterKills(shadow, sol, isRunSlot))
+            {
+                selectedKey = side + "Sol";
+                return sol;
+            }
         }
         static bool HasDamagedStamp(JToken token) =>
             token?.Type == JTokenType.String && ((string)token).Contains(SaveCorruptionScanner.FFFD);
-        var chosen = copies.Values.FirstOrDefault();
+        var first = copies.FirstOrDefault();
+        selectedKey = first.Key;
+        var chosen = first.Value;
         foreach (var candidate in copies.Values.Skip(1))
         {
             // Only the clock of the save operation may differ. Never
@@ -630,6 +766,304 @@ internal sealed class LegacySaveImporter
         return item;
     }
 
+    internal JObject ReadLegacyLinkedRunRawInfo(string runSlot)
+    {
+        if (!SaveSlotKey.IsRunSlot(runSlot)) return null;
+        var info = new JObject();
+        try
+        {
+            if (HasLegacyTombstone(runSlot)) info["legacyTombstone"] = true;
+            var fpBytes = BackupBytes(OldJson(runSlot));
+            if (fpBytes != null) info["fpJson"] = ExportJson(fpBytes);
+            var esBytes = BackupBytes(Path.Combine(Peer, runSlot + ".json"));
+            if (esBytes != null) info["esJson"] = ExportJson(esBytes);
+            var handoff = BackupBytes(Path.Combine(Handoff(runSlot), "state.json"));
+            if (handoff != null) info["handoff"] = ExportJson(handoff);
+            var fpPaths = fp.CollectSolCandidates(runSlot, swf).Order(StringComparer.Ordinal).ToArray();
+            if (fpPaths.Length > 0)
+            {
+                var arr = new JArray();
+                foreach (var p in fpPaths)
+                {
+                    var b = BackupBytes(p);
+                    if (b != null) arr.Add(ExportSol(p, b));
+                }
+                if (arr.Count > 0) info["fpSol"] = arr.Count == 1 ? arr[0] : arr;
+            }
+            var esPaths = es.CollectSolCandidates(runSlot, swf).Order(StringComparer.Ordinal).ToArray();
+            if (esPaths.Length > 0)
+            {
+                var arr = new JArray();
+                foreach (var p in esPaths)
+                {
+                    var b = BackupBytes(p);
+                    if (b != null) arr.Add(ExportSol(p, b));
+                }
+                if (arr.Count > 0) info["esSol"] = arr.Count == 1 ? arr[0] : arr;
+            }
+            var ckpts = new JArray();
+            foreach (var (side, dir) in new[] { ("fp", Legacy), ("es", Peer) })
+            {
+                string folder = Path.Combine(dir, "book-checkpoints", runSlot);
+                if (!CheckBackupPath(folder)) continue;
+                foreach (string f in Directory.EnumerateFiles(folder, "*.ckpt").Order(StringComparer.Ordinal))
+                    ckpts.Add(side + ":" + Path.GetFileNameWithoutExtension(f));
+            }
+            if (ckpts.Count > 0) info["checkpoints"] = ckpts;
+        }
+        catch (Exception ex)
+        {
+            info["readError"] = SaveFailureClassifier.ExtractSafeCode(ex);
+        }
+        return info;
+    }
+
+    internal Dictionary<string, byte[]> CollectLegacyFilesForQuarantine(string runSlot)
+    {
+        var files = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        if (!SaveSlotKey.IsRunSlot(runSlot)) return files;
+        void AddIfExists(string key, string path)
+        {
+            try
+            {
+                var bytes = BackupBytes(path);
+                if (bytes != null) files[key] = bytes;
+            }
+            catch (Exception) { }
+        }
+        AddIfExists("legacy/fp/" + runSlot + ".json", OldJson(runSlot));
+        AddIfExists("legacy/fp/" + runSlot + ".tombstone", Path.Combine(Legacy, runSlot + ".tombstone"));
+        AddIfExists("legacy/fp/handoff.state.json", Path.Combine(Handoff(runSlot), "state.json"));
+        AddIfExists("legacy/es/" + runSlot + ".json", Path.Combine(Peer, runSlot + ".json"));
+        AddIfExists("legacy/es/" + runSlot + ".tombstone", Path.Combine(Peer, runSlot + ".tombstone"));
+        try
+        {
+            int idx = 0;
+            foreach (var p in fp.CollectSolCandidates(runSlot, swf).Order(StringComparer.Ordinal))
+                AddIfExists("legacy/fp/sol-" + (idx++) + ".sol", p);
+            idx = 0;
+            foreach (var p in es.CollectSolCandidates(runSlot, swf).Order(StringComparer.Ordinal))
+                AddIfExists("legacy/es/sol-" + (idx++) + ".sol", p);
+        }
+        catch (Exception) { }
+        foreach (var (side, dir) in new[] { ("fp", Legacy), ("es", Peer) })
+        {
+            try
+            {
+                string folder = Path.Combine(dir, "book-checkpoints", runSlot);
+                if (!CheckBackupPath(folder)) continue;
+                foreach (string f in Directory.EnumerateFiles(folder, "*.ckpt").Order(StringComparer.Ordinal))
+                    AddIfExists("book-checkpoints/" + side + "/" + Path.GetFileName(f), f);
+            }
+            catch (Exception) { }
+        }
+        return files;
+    }
+
+    /// <summary>
+    /// H10: Strict tombstone verification for settled bookrun_* receipts.
+    /// In slots-v1, signed tombstones are verified cryptographically (checksum, originSlot,
+    /// runId, bookId, routeId, outcome) and unsigned tombstones are rejected.
+    /// Only pre-slots-v1 legacy directories permit unsigned legacy tombstone markers.
+    /// </summary>
+    internal bool VerifySettledTombstone(string originSlot, JObject receipt)
+    {
+        string run = (string)receipt?["runId"];
+        if (!SaveSlotKey.IsRunSlot(run)) return false;
+        string storeMarker = Path.Combine(saves, run + ".tombstone");
+        if (CheckBackupPath(storeMarker))
+            return JsonSaveStore.VerifyTombstoneMatches(storeMarker, originSlot, receipt, allowUnsignedLegacy: false);
+        string fpMarker = Path.Combine(Legacy, run + ".tombstone");
+        if (CheckBackupPath(fpMarker))
+            return JsonSaveStore.VerifyTombstoneMatches(fpMarker, originSlot, receipt, allowUnsignedLegacy: true);
+        string esMarker = Path.Combine(Peer, run + ".tombstone");
+        if (CheckBackupPath(esMarker))
+            return JsonSaveStore.VerifyTombstoneMatches(esMarker, originSlot, receipt, allowUnsignedLegacy: true);
+        return false;
+    }
+
+    /// <summary>
+    /// H01: Inspect legacy JSON, SOL, tombstone, and checkpoint files for runSlot to detect
+    /// whether the child authoritatively belongs to a different permanent character.
+    /// </summary>
+    internal string FindForeignChildOrigin(string expectedOriginSlot, string runSlot)
+    {
+        if (!Tasks.BookshelfTask.IsPermanentSlot(expectedOriginSlot) || !SaveSlotKey.IsRunSlot(runSlot))
+            return null;
+        string CheckOrigin(string observed) =>
+            Tasks.BookshelfTask.IsPermanentSlot(observed)
+            && !string.Equals(observed, expectedOriginSlot, StringComparison.Ordinal)
+                ? observed : null;
+
+        foreach (string path in new[] { OldJson(runSlot), Path.Combine(Peer, runSlot + ".json") })
+        {
+            var bytes = BackupBytes(path);
+            if (bytes == null) continue;
+            try
+            {
+                string origin = CheckOrigin(JsonSaveStore.TryExtractOriginSlotFromJsonBytes(bytes));
+                if (origin != null) return origin;
+            }
+            catch (Exception ex) when (ex is not UnauthorizedAccessException && (ex is not IOException || ex is FileNotFoundException || ex is DirectoryNotFoundException)) { }
+        }
+
+        foreach (string path in new[] { Path.Combine(Legacy, runSlot + ".tombstone"), Path.Combine(Peer, runSlot + ".tombstone") })
+        {
+            if (!CheckBackupPath(path)) continue;
+            try
+            {
+                if (JsonSaveStore.TryParseSignedTombstone(path, out var tomb, out _))
+                {
+                    string origin = CheckOrigin(tomb.OriginSlot);
+                    if (origin != null) return origin;
+                }
+            }
+            catch (Exception ex) when (ex is not UnauthorizedAccessException && (ex is not IOException || ex is FileNotFoundException || ex is DirectoryNotFoundException)) { }
+        }
+
+        foreach (var locator in new[] { fp, es })
+        {
+            var solPaths = locator.CollectSolCandidates(runSlot, swf).Order(StringComparer.Ordinal).ToArray();
+            foreach (var solPath in solPaths)
+            {
+                var bytes = BackupBytes(solPath);
+                if (bytes == null) continue;
+                try
+                {
+                    var parsed = ParseSol(solPath, bytes);
+                    if (parsed is { ReturnCode: SolParseResult.RC_OK, Data: JObject solData })
+                    {
+                        var solPayload = solData["test"] as JObject ?? solData;
+                        string origin = CheckOrigin(solPayload["ext"]?["bookRun"]?["originSlot"]?.ToString());
+                        if (origin != null) return origin;
+                    }
+                }
+                catch (Exception ex) when (ex is not UnauthorizedAccessException && (ex is not IOException || ex is FileNotFoundException || ex is DirectoryNotFoundException)) { }
+            }
+        }
+
+        foreach (string dir in new[] { Legacy, Peer })
+        {
+            string ckptDir = Path.Combine(dir, "book-checkpoints", runSlot);
+            if (!CheckBackupPath(ckptDir)) continue;
+            foreach (string f in Directory.EnumerateFiles(ckptDir, "*.ckpt"))
+            {
+                var bytes = BackupBytes(f);
+                if (bytes == null) continue;
+                try
+                {
+                    var obj = JObject.Parse(Utf8.GetString(bytes).TrimStart('\uFEFF'));
+                    string origin = CheckOrigin(obj["snapshot"]?["ext"]?["bookRun"]?["originSlot"]?.ToString());
+                    if (origin != null) return origin;
+                }
+                catch (Exception ex) when (ex is not UnauthorizedAccessException && (ex is not IOException || ex is FileNotFoundException || ex is DirectoryNotFoundException)) { }
+            }
+        }
+
+        return null;
+    }
+
+    private JObject BuildLegacyLinkedRunsExport(string slot, IEnumerable<JObject> parentCandidates, out bool anyBroken)
+    {
+        anyBroken = false;
+        if (parentCandidates == null || SaveSlotKey.IsRunSlot(slot)) return null;
+
+        var runSlots = new List<string>();
+        var seenRuns = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var activeByRun = new Dictionary<string, JObject>(StringComparer.OrdinalIgnoreCase);
+        var settledByRun = new Dictionary<string, JObject>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var candidate in parentCandidates)
+        {
+            if (candidate == null) continue;
+            foreach (string run in JsonRole.ExtractLinkedRunSlots(candidate))
+                if (seenRuns.Add(run)) runSlots.Add(run);
+            try
+            {
+                foreach (var active in JsonRole.Enrollments(slot, candidate))
+                    activeByRun.TryAdd((string)active["slot"], active);
+            }
+            catch (Exception) { anyBroken = true; }
+            try
+            {
+                foreach (var receipt in JsonRole.Settled(candidate))
+                    settledByRun.TryAdd((string)receipt["runId"], receipt);
+            }
+            catch (Exception) { anyBroken = true; }
+        }
+
+        if (runSlots.Count == 0) return null;
+
+        var linked = new JObject();
+        foreach (string runSlot in runSlots)
+        {
+            var entry = ReadLegacyLinkedRunRawInfo(runSlot) ?? new JObject();
+            bool isActive = activeByRun.TryGetValue(runSlot, out var activeObj);
+            bool isSettled = settledByRun.TryGetValue(runSlot, out var receiptObj);
+            entry["relation"] = isActive ? "active" : isSettled ? "lastRun" : "dangling";
+
+            string storeChildPath = Path.Combine(saves, runSlot + ".json");
+            if (CheckBackupPath(storeChildPath))
+                entry["storePrimary"] = ExportJson(BackupBytes(storeChildPath));
+            if (HasStoreTombstone(runSlot))
+                entry["storeTombstone"] = true;
+
+            if (isActive)
+            {
+                try
+                {
+                    var childSources = Capture(runSlot, skipGlobalJournal: true);
+                    var childData = Select(runSlot, childSources, permitRepair: true, enrollment: activeObj);
+                    if (childData == null) { entry["status"] = "missing"; anyBroken = true; }
+                    else
+                    {
+                        JsonRole.Verify(activeObj, childData, legacyPair: true);
+                        entry["status"] = "ok";
+                    }
+                }
+                catch (Exception ex)
+                {
+                    entry["status"] = SaveFailureClassifier.ExtractSafeCode(ex);
+                    anyBroken = true;
+                }
+            }
+            else if (isSettled)
+            {
+                if (HasTombstone(runSlot))
+                {
+                    if (VerifySettledTombstone(slot, receiptObj)) entry["status"] = "tombstoned";
+                    else { entry["status"] = "tombstone_mismatch"; anyBroken = true; }
+                }
+                else
+                {
+                    try
+                    {
+                        var childSources = Capture(runSlot, skipGlobalJournal: true);
+                        var childData = Select(runSlot, childSources, permitRepair: true);
+                        if (childData == null) { entry["status"] = "missing"; anyBroken = true; }
+                        else
+                        {
+                            JsonRole.VerifySettlement(slot, receiptObj, childData);
+                            entry["status"] = "ok";
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        entry["status"] = SaveFailureClassifier.ExtractSafeCode(ex);
+                        anyBroken = true;
+                    }
+                }
+            }
+            else
+            {
+                entry["status"] = "dangling";
+                anyBroken = true;
+            }
+            linked[runSlot] = entry;
+        }
+        return linked;
+    }
+
     // Export can inspect conflicting or unreadable sources without acquiring a
     // writer lease, creating a backup, or treating those sources as admissible.
     internal string ReadRawForExport(string slot)
@@ -645,24 +1079,56 @@ internal sealed class LegacySaveImporter
         var json = inputs.Files.Where(p => p.Value.Bytes != null).ToArray();
         if (json.Length == 0 && solCount == 0) return null;
 
+        JObject agreedCandidate = null;
         if (fpPaths.Length <= 1 && esPaths.Length <= 1)
         {
             inputs.Add("fpSol", fpPaths.SingleOrDefault(), allowEmpty: true);
             inputs.Add("esSol", esPaths.SingleOrDefault(), allowEmpty: true);
             if (json.Length == 1 && RawText(json[0].Value.Bytes) is { Length: > 0 } text)
             {
-                if (solCount == 0) return text;
+                if (solCount == 0)
+                {
+                    try { agreedCandidate = JsonSaveSnapshot.ParseBusinessBytes(json[0].Value.Bytes); }
+                    catch (Exception) { return text; }
+                    var linkedCheck = BuildLegacyLinkedRunsExport(slot, new[] { agreedCandidate }, out bool brokenSingle);
+                    if (!brokenSingle) return text;
+                    var singleSources = new JObject { [json[0].Key] = ExportJson(json[0].Value.Bytes) };
+                    if (inputs.Receipt != null) singleSources["handoff"] = ExportJson(inputs.Receipt);
+                    return new JObject
+                    {
+                        ["_rawExport"] = new JObject { ["schema"] = 1, ["slot"] = slot, ["kind"] = "legacy_raw_export" },
+                        ["sources"] = singleSources,
+                        ["linkedRuns"] = linkedCheck
+                    }.ToString(Formatting.None);
+                }
                 try
                 {
-                    if (inputs.Files.Count(p => p.Value.Bytes != null) == solCount + 1
-                        && Select(slot, inputs, permitRepair: true) != null) return text;
+                    if (inputs.Files.Count(p => p.Value.Bytes != null) == solCount + 1)
+                    {
+                        agreedCandidate = Select(slot, inputs, permitRepair: true, enrollment: null, out string selectedKey);
+                        // M08: Only return the plain JSON shortcut when Select actually chose the JSON
+                        // file itself (never return stale shadow JSON when SOL won e.g. P_KILL).
+                        if (agreedCandidate != null && selectedKey == json[0].Key)
+                        {
+                            var linkedCheck = BuildLegacyLinkedRunsExport(slot, new[] { agreedCandidate }, out bool brokenAgreed);
+                            if (!brokenAgreed) return text;
+                        }
+                    }
                 }
                 catch (Exception) { /* No agreement. Export every source below. */ }
             }
         }
 
         var sources = new JObject();
-        foreach (var (key, file) in json) sources[key] = ExportJson(file.Bytes);
+        var parentCandidates = new List<JObject>();
+        if (agreedCandidate != null) parentCandidates.Add(agreedCandidate);
+
+        foreach (var (key, file) in json)
+        {
+            sources[key] = ExportJson(file.Bytes);
+            try { parentCandidates.Add(JsonSaveSnapshot.ParseBusinessBytes(file.Bytes)); }
+            catch (Exception) { }
+        }
         void AddSols(string key, string[] paths)
         {
             if (paths.Length == 0) return;
@@ -671,18 +1137,27 @@ internal sealed class LegacySaveImporter
             {
                 var bytes = inputs.Files.TryGetValue(key, out var captured) ? captured.Bytes : BackupBytes(path);
                 Require(bytes != null, "sol_changed");
-                items.Add(ExportSol(path, bytes));
+                var exported = ExportSol(path, bytes);
+                items.Add(exported);
+                // M09: Collect linkedRuns from SOL parents too (covers SOL-only & conflicting pairs).
+                if (exported["data"] is JObject solObj)
+                    parentCandidates.Add(solObj["test"] as JObject ?? solObj);
             }
             sources[key] = items.Count == 1 ? items[0] : items;
         }
         AddSols("fpSol", fpPaths);
         AddSols("esSol", esPaths);
         if (inputs.Receipt != null) sources["handoff"] = ExportJson(inputs.Receipt);
-        return new JObject
+
+        var linkedRuns = BuildLegacyLinkedRunsExport(slot, parentCandidates, out _);
+
+        var envelope = new JObject
         {
             ["_rawExport"] = new JObject { ["schema"] = 1, ["slot"] = slot, ["kind"] = "legacy_raw_export" },
             ["sources"] = sources
-        }.ToString(Formatting.None);
+        };
+        if (linkedRuns != null && linkedRuns.HasValues) envelope["linkedRuns"] = linkedRuns;
+        return envelope.ToString(Formatting.None);
     }
 
     // No shadow can replace a missing or invalid committed head.
@@ -703,6 +1178,187 @@ internal sealed class LegacySaveImporter
             return new(slot, new JObject { ["deleted"] = true }, Token(slot, deleted), null);
         }
         return PreviewLegacy(slot, Capture(slot));
+    }
+
+    // Display-only preview when a global LegacySettingsJournal error (Codex N2) is already reported
+    // at list level. Never used for admission, tokens, or writes.
+    internal JsonRoleView PreviewIgnoringGlobalJournal(JsonSaveStore store, string slot, bool includeDeleted = false)
+    {
+        JsonSaveStore.ValidateSlot(slot);
+        if (Migrated(store, slot))
+            return JsonRoleView.From(store.ReadForListDisplayIgnoringGlobalJournal(slot, includeDeleted));
+        if (includeDeleted && HasLegacyTombstone(slot) && !HasStoreTombstone(slot))
+        {
+            var deleted = Capture(slot, allowTombstone: true, skipGlobalJournal: true);
+            Require(deleted.Manifest.ContainsKey("fpTombstone"), "source_changed");
+            return new(slot, new JObject { ["deleted"] = true }, Token(slot, deleted), null);
+        }
+        return PreviewLegacy(slot, Capture(slot, skipGlobalJournal: true));
+    }
+
+    // Strictly read-only full-group check for a single slot (Codex N4: inspect_slot, M04).
+    // Performs the same parent + child + checkpoint + settled checks as Admit() without
+    // acquiring writer leases, writing .legacy-originals, promoting .prepared backups,
+    // withdrawing first-*.pending reservations, or publishing to JsonSaveStore.
+    internal void InspectSlotGroup(JsonSaveStore store, string slot)
+    {
+        var parent = Inspect(store, slot, fresh: false, readOnly: true);
+        var copies = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+        var enrollments = JsonRole.Enrollments(slot, parent.Data).ToArray();
+        foreach (var active in enrollments)
+        {
+            string runSlot = (string)active["slot"];
+            string bookId = (string)active["bookId"];
+            string routeId = (string)active["routeId"];
+            try
+            {
+                Candidate child;
+                try { child = Inspect(store, runSlot, enrollment: active, readOnly: true); }
+                catch (InvalidDataException e) when (e.Message == "legacy_progress_conflict")
+                {
+                    string code = bookId == "cf6-sting" ? "cf6_progress_conflict" : "book_progress_conflict";
+                    throw CreateBookProgressConflict(code, slot, runSlot, bookId, routeId, e);
+                }
+                catch (FileNotFoundException e) when (e.Message == "slot_absent" && parent.Current != null)
+                {
+                    // Check if exact unpublished-entry refund would succeed on admission.
+                    RequireUnusedRun(store, runSlot, readOnly: true);
+                    var prior = store.ListHistory(parent.Current).FirstOrDefault();
+                    CheckEntry(prior, parent.Current.Request, (JObject)parent.Data.DeepClone(), active, refund: false);
+                    continue;
+                }
+                JsonRole.Verify(active, child.Data, legacyPair: parent.Inputs != null && child.Inputs != null);
+                if (parent.Current == null || child.Current == null) Checkpoints(active, true, copies);
+            }
+            catch (Exception ex)
+            {
+                SaveFailureClassifier.AttachBookFailure(ex, slot, runSlot, bookId, routeId, isSettledCursor: false);
+                throw;
+            }
+        }
+        foreach (var receipt in JsonRole.Settled(parent.Data))
+        {
+            string run = (string)receipt["runId"];
+            string bookId = (string)receipt["bookId"];
+            string routeId = (string)receipt["routeId"];
+            if (VerifySettledTombstone(slot, receipt)) continue;
+            try
+            {
+                Candidate child;
+                try { child = Inspect(store, run, readOnly: true); }
+                catch (FileNotFoundException e) when (e.Message == "slot_absent" && parent.Inputs != null)
+                {
+                    RequireUnusedRun(store, run, readOnly: true);
+                    JsonRole.ReleaseAbandonedCursor((JObject)parent.Data.DeepClone(), receipt);
+                    continue;
+                }
+                JsonRole.VerifySettlement(slot, receipt, child.Data);
+            }
+            catch (Exception ex)
+            {
+                SaveFailureClassifier.AttachBookFailure(ex, slot, run, bookId, routeId, isSettledCursor: true);
+                throw;
+            }
+        }
+    }
+
+    /// <summary>
+    /// H02 + M04: Strictly read-only per-run verification for a single requested bookrun_* slot.
+    /// Never inspects sibling enrollments or receipts, so a broken sibling lane can NEVER
+    /// authorize destroying a healthy targetRunSlot.
+    /// </summary>
+    internal void InspectSingleLinkedRunReadOnly(JsonSaveStore store, string originSlot, JObject parentData,
+        bool parentIsLegacy, string targetRunSlot)
+    {
+        var copies = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+        JObject matchingActive = null;
+        try
+        {
+            matchingActive = JsonRole.Enrollments(originSlot, parentData)
+                .FirstOrDefault(a => (string)a["slot"] == targetRunSlot);
+        }
+        catch (Exception ex)
+        {
+            SaveFailureClassifier.AttachBookFailure(ex, originSlot, targetRunSlot, "", "", isSettledCursor: false);
+            throw;
+        }
+        if (matchingActive != null)
+        {
+            string bookId = (string)matchingActive["bookId"];
+            string routeId = (string)matchingActive["routeId"];
+            try
+            {
+                Candidate child;
+                try { child = Inspect(store, targetRunSlot, enrollment: matchingActive, readOnly: true); }
+                catch (InvalidDataException e) when (e.Message == "legacy_progress_conflict")
+                {
+                    string code = bookId == "cf6-sting" ? "cf6_progress_conflict" : "book_progress_conflict";
+                    throw CreateBookProgressConflict(code, originSlot, targetRunSlot, bookId, routeId, e);
+                }
+                JsonRole.Verify(matchingActive, child.Data, legacyPair: parentIsLegacy && child.Inputs != null);
+                if (parentIsLegacy || child.Current == null) Checkpoints(matchingActive, true, copies);
+                return;
+            }
+            catch (Exception ex)
+            {
+                SaveFailureClassifier.AttachBookFailure(ex, originSlot, targetRunSlot, bookId, routeId, isSettledCursor: false);
+                throw;
+            }
+        }
+
+        JObject matchingReceipt = null;
+        try
+        {
+            matchingReceipt = JsonRole.Settled(parentData)
+                .FirstOrDefault(r => (string)r["runId"] == targetRunSlot);
+        }
+        catch (Exception ex)
+        {
+            SaveFailureClassifier.AttachBookFailure(ex, originSlot, targetRunSlot, "", "", isSettledCursor: true);
+            throw;
+        }
+        if (matchingReceipt != null)
+        {
+            string bookId = (string)matchingReceipt["bookId"];
+            string routeId = (string)matchingReceipt["routeId"];
+            if (VerifySettledTombstone(originSlot, matchingReceipt)) return;
+            try
+            {
+                Candidate child;
+                try { child = Inspect(store, targetRunSlot, readOnly: true); }
+                catch (FileNotFoundException e) when (e.Message == "slot_absent" && parentIsLegacy)
+                {
+                    RequireUnusedRun(store, targetRunSlot, readOnly: true);
+                    JsonRole.ReleaseAbandonedCursor((JObject)parentData.DeepClone(), matchingReceipt);
+                    return;
+                }
+                JsonRole.VerifySettlement(originSlot, matchingReceipt, child.Data);
+                return;
+            }
+            catch (Exception ex)
+            {
+                SaveFailureClassifier.AttachBookFailure(ex, originSlot, targetRunSlot, bookId, routeId, isSettledCursor: true);
+                throw;
+            }
+        }
+
+        var dangling = new InvalidDataException("book_identity_conflict");
+        SaveFailureClassifier.AttachBookFailure(dangling, originSlot, targetRunSlot, "", "", isSettledCursor: true);
+        throw dangling;
+    }
+
+    internal bool IsSettlementVerified(JsonSaveStore store, string originSlot, JObject receipt)
+    {
+        string run = (string)receipt["runId"];
+        if (string.IsNullOrEmpty(run)) return false;
+        if (VerifySettledTombstone(originSlot, receipt)) return true;
+        try
+        {
+            var child = Inspect(store, run, readOnly: true);
+            JsonRole.VerifySettlement(originSlot, receipt, child.Data);
+            return true;
+        }
+        catch (Exception) { return false; }
     }
 
     private JsonRoleView PreviewLegacy(string slot, Sources sources)
@@ -742,13 +1398,22 @@ internal sealed class LegacySaveImporter
     }
 
     private Candidate Inspect(JsonSaveStore store, string slot, bool fresh = false, string expected = null,
-        JObject repair = null, JObject enrollment = null)
+        JObject repair = null, JObject enrollment = null, bool readOnly = false)
     {
         JsonSaveStore.ValidateSlot(slot);
-        store.ResolvePendingPublication(slot);
-        if (Migrated(store, slot, withdrawUnpublished: true))
+        // M04: In strictly readOnly mode, never resolve pending publications, withdraw
+        // first-*.pending reservations, or promote .prepared history backups.
+        if (readOnly)
         {
-            var snapshot = store.Read(slot, reconcileHistory: true);
+            if (store.HasPendingPublication(slot)) throw new InvalidOperationException("json_recovery_required");
+        }
+        else
+        {
+            store.ResolvePendingPublication(slot);
+        }
+        if (Migrated(store, slot, withdrawUnpublished: !readOnly))
+        {
+            var snapshot = store.Read(slot, reconcileHistory: !readOnly);
             Require(!fresh, "slot_exists");
             Require(repair == null && (expected == null || expected == snapshot.Digest), "baseline_changed");
             return new(slot, snapshot.BusinessData(), null, snapshot);
@@ -773,6 +1438,8 @@ internal sealed class LegacySaveImporter
         }
         return new(slot, candidate, sources, null);
     }
+
+    internal FileStream LeaseRun(string slot) => Lease(slot);
 
     private FileStream Lease(string slot)
     {
@@ -852,9 +1519,9 @@ internal sealed class LegacySaveImporter
 
     // The only recoverable missing child is an interrupted first entry.
     // A prior publication, recovery evidence or an inaccessible source is not absence.
-    internal void RequireUnusedRun(JsonSaveStore store, string run)
+    internal void RequireUnusedRun(JsonSaveStore store, string run, bool readOnly = false)
     {
-        Require(!ExistsOrReserved(run) && Inspect(store, run, fresh: true) == null, "entry_child_reserved");
+        Require(!ExistsOrReserved(run) && Inspect(store, run, fresh: true, readOnly: readOnly) == null, "entry_child_reserved");
         foreach (var directory in new[] { saves, Legacy, Peer })
             Require(!CheckBackupPath(Path.Combine(directory, "book-checkpoints", run)), "entry_checkpoint_exists");
     }
@@ -874,7 +1541,7 @@ internal sealed class LegacySaveImporter
     {
         var operation = request.OperationId;
         string run = (string)active["slot"];
-        string key = (string)active["bookId"] == "wasteland-recruit" ? "wastelandRecruit" : "bookshelf";
+        string key = (string)active["bookId"] == SaveSnapshotContract.WastelandBookId ? "wastelandRecruit" : "bookshelf";
         Require(request.Kind == "transition" && request.Patch == ""
             && operation.StartsWith("entry.", StringComparison.Ordinal) && !string.IsNullOrWhiteSpace(operation[6..])
             && JToken.DeepEquals(active["entryOperation"], operation)
@@ -945,42 +1612,63 @@ internal sealed class LegacySaveImporter
         string unusedRun = null;
         foreach (var active in enrollments)
         {
+            string runSlot = (string)active["slot"];
+            string bookId = (string)active["bookId"];
+            string routeId = (string)active["routeId"];
             Candidate child;
-            try { child = Inspect(store, (string)active["slot"], enrollment: active); }
-            catch (InvalidDataException e) when (e.Message == "legacy_progress_conflict"
-                && JToken.DeepEquals(active["bookId"], "cf6-sting"))
+            try
             {
-                throw new InvalidDataException("cf6_progress_conflict", e);
+                try { child = Inspect(store, runSlot, enrollment: active); }
+                catch (InvalidDataException e) when (e.Message == "legacy_progress_conflict")
+                {
+                    string code = bookId == "cf6-sting" ? "cf6_progress_conflict" : "book_progress_conflict";
+                    throw CreateBookProgressConflict(code, slot, runSlot, bookId, routeId, e);
+                }
+                catch (FileNotFoundException e) when (e.Message == "slot_absent" && parent.Current != null
+                    && recoverEntry != null && refundPrior == null)
+                {
+                    unusedRun = runSlot;
+                    RequireUnusedRun(store, unusedRun);
+                    refundPrior = PrepareRefund(store, parent, active);
+                    continue;
+                }
+                JsonRole.Verify(active, child.Data, legacyPair: parent.Inputs != null && child.Inputs != null);
+                if (parent.Current == null || child.Current == null) Checkpoints(active, true, copies);
             }
-            catch (FileNotFoundException e) when (e.Message == "slot_absent" && parent.Current != null
-                && recoverEntry != null && refundPrior == null)
+            catch (Exception ex)
             {
-                unusedRun = (string)active["slot"];
-                RequireUnusedRun(store, unusedRun);
-                refundPrior = PrepareRefund(store, parent, active);
-                continue;
+                SaveFailureClassifier.AttachBookFailure(ex, slot, runSlot, bookId, routeId, isSettledCursor: false);
+                throw;
             }
-            JsonRole.Verify(active, child.Data, legacyPair: parent.Inputs != null && child.Inputs != null);
-            if (parent.Current == null || child.Current == null) Checkpoints(active, true, copies);
             children.Add(child);
         }
         var missing = new List<string>();
         foreach (var receipt in JsonRole.Settled(parent.Data))
         {
             string run = (string)receipt["runId"];
-            if (HasTombstone(run)) continue;
+            string bookId = (string)receipt["bookId"];
+            string routeId = (string)receipt["routeId"];
+            if (VerifySettledTombstone(slot, receipt)) continue;
             Candidate child;
-            try { child = Inspect(store, run); }
-            catch (FileNotFoundException e) when (e.Message == "slot_absent" && parent.Inputs != null)
+            try
             {
-                // The old bookshelf could settle a missing child as abandoned.
-                // Keep that record, without a refund, reward or invented run.
-                RequireUnusedRun(store, run);
-                JsonRole.ReleaseAbandonedCursor(parent.Data, receipt);
-                missing.Add(run);
-                continue;
+                try { child = Inspect(store, run); }
+                catch (FileNotFoundException e) when (e.Message == "slot_absent" && parent.Inputs != null)
+                {
+                    // The old bookshelf could settle a missing child as abandoned.
+                    // Keep that record, without a refund, reward or invented run.
+                    RequireUnusedRun(store, run);
+                    JsonRole.ReleaseAbandonedCursor(parent.Data, receipt);
+                    missing.Add(run);
+                    continue;
+                }
+                JsonRole.VerifySettlement(slot, receipt, child.Data);
             }
-            JsonRole.VerifySettlement(slot, receipt, child.Data);
+            catch (Exception ex)
+            {
+                SaveFailureClassifier.AttachBookFailure(ex, slot, run, bookId, routeId, isSettledCursor: true);
+                throw;
+            }
             children.Add(child);
         }
         var group = children.Append(parent).ToArray();
@@ -1031,6 +1719,123 @@ internal sealed class LegacySaveImporter
             });
             Require(store.Read(slot) == result, "parent_changed");
             return result;
+        }
+        finally { foreach (var lease in leases) lease.Dispose(); }
+    }
+
+    /// <summary>
+    /// Controlled Quarantine &amp; Abandon for an unmigrated legacy parent whose linked bookrun_*
+    /// child is conflicting/missing/corrupt. Preserves parent originals in .legacy-originals/,
+    /// archives raw parent + child into .quarantine/, tombstones the broken child, keeps any
+    /// other healthy book lane intact, records abandoned/sp=0 with zero refund/loot, and imports
+    /// the parent so cold AdmitJsonSlot succeeds immediately.
+    /// </summary>
+    internal JsonSaveSnapshot AdmitWithAbandonedBookRun(JsonSaveStore store, string slot, string targetRunSlot,
+        Func<bool> authorized, out string quarantineFolder, out string abandonedLane, out string abandonedBookId,
+        out string disposition, out bool foreignChildUntouched)
+    {
+        var parent = Inspect(store, slot, fresh: false);
+        Require(parent != null && parent.Current == null && parent.Inputs != null, "baseline_changed");
+        Require(SaveCorruptionScanner.Scan(parent.Data).Total == 0, "legacy_damaged");
+
+        // Verify any OTHER active book lane is still healthy so lane isolation is preserved.
+        var otherChildren = new List<Candidate>();
+        var copies = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+        var otherEnrollments = new List<JObject>();
+        foreach (var active in JsonRole.Enrollments(slot, parent.Data).ToArray())
+        {
+            string run = (string)active["slot"];
+            if (run == targetRunSlot) continue;
+            var child = Inspect(store, run, enrollment: active);
+            JsonRole.Verify(active, child.Data, legacyPair: child.Inputs != null);
+            Checkpoints(active, true, copies);
+            otherChildren.Add(child);
+            otherEnrollments.Add(active);
+        }
+        var missingOther = new List<string>();
+        foreach (var receipt in JsonRole.Settled(parent.Data).ToArray())
+        {
+            string run = (string)receipt["runId"];
+            if (run == targetRunSlot || VerifySettledTombstone(slot, receipt)) continue;
+            Candidate child;
+            try { child = Inspect(store, run); }
+            catch (FileNotFoundException e) when (e.Message == "slot_absent")
+            {
+                RequireUnusedRun(store, run);
+                JsonRole.ReleaseAbandonedCursor(parent.Data, receipt);
+                missingOther.Add(run);
+                continue;
+            }
+            JsonRole.VerifySettlement(slot, receipt, child.Data);
+            otherChildren.Add(child);
+        }
+
+        // H07 + M07: Mutate ONLY the target broken lane on parent data and validate structure BEFORE tombstoning.
+        var mutated = (JObject)parent.Data.DeepClone();
+        var abandonResult = JsonRole.ApplyAbandonedBookRun(mutated, slot, targetRunSlot,
+            DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+        abandonedLane = abandonResult.Lane;
+        abandonedBookId = abandonResult.BookId;
+        string routeId = abandonResult.RouteId;
+        disposition = abandonResult.Disposition;
+        Require(SaveMigrator.ValidateResolvedSnapshot(mutated), "invalid_character");
+
+        // H01: Verify child ownership before touching, leasing, quarantining, or tombstoning targetRunSlot.
+        string foreignOrigin = store.FindStoreForeignChildOrigin(slot, targetRunSlot)
+            ?? FindForeignChildOrigin(slot, targetRunSlot);
+        bool isForeign = !string.IsNullOrEmpty(foreignOrigin);
+
+        // Collect parent bytes (and broken child files ONLY when owned by slot).
+        var extraFiles = isForeign ? new Dictionary<string, byte[]>(StringComparer.Ordinal)
+            : CollectLegacyFilesForQuarantine(targetRunSlot);
+        foreach (var (key, file) in parent.Inputs.Files)
+            if (file.Bytes != null) extraFiles["parent-legacy/" + key + (key.EndsWith("Sol", StringComparison.Ordinal) ? ".sol" : ".json")] = file.Bytes;
+        if (parent.Inputs.Receipt != null)
+            extraFiles["parent-legacy/handoff.state.json"] = parent.Inputs.Receipt;
+
+        var leases = new List<FileStream>();
+        try
+        {
+            var leaseSlotsEnum = otherChildren.Select(c => c.Slot).Append(slot).Concat(missingOther);
+            if (!isForeign) leaseSlotsEnum = leaseSlotsEnum.Append(targetRunSlot);
+            var leaseSlots = leaseSlotsEnum.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal);
+            foreach (string id in leaseSlots) leases.Add(Lease(id));
+
+            Require(Unchanged(store, parent), "source_changed");
+            foreach (var c in otherChildren) Require(Unchanged(store, c), "source_changed");
+
+            // 1. Archive to .quarantine/ (and tombstone ONLY owned broken child) BEFORE mutating parent.
+            string reason = disposition == "settled_cursor_retired" ? "recovery_settled_cursor_retired" : "recovery_abandoned";
+            quarantineFolder = store.QuarantineAndTombstoneBookRun(slot, targetRunSlot, abandonedBookId, routeId,
+                reason, null, extraFiles, authorized, out foreignChildUntouched,
+                legacyForeignOriginProbe: FindForeignChildOrigin, skipChildMutation: isForeign, disposition: disposition);
+
+            // 2. Preserve legacy originals & publish any other healthy book lane children.
+            Preserve(slot, parent.Inputs);
+            foreach (var c in otherChildren)
+                if (c.Inputs != null) Preserve(c.Slot, c.Inputs);
+            foreach (var (file, bytes) in copies)
+            {
+                CheckBackupPath(file);
+                Directory.CreateDirectory(Path.GetDirectoryName(file));
+                DurableFileWriter.TryCreateNewBytes(file, bytes);
+                Require(bytes.AsSpan().SequenceEqual(BackupBytes(file)), "checkpoint_copy_unconfirmed");
+            }
+            var published = otherChildren.Select(c => Import(store, c)).ToArray();
+            foreach (var active in otherEnrollments) Checkpoints(active, false, copies);
+            foreach (var image in published) Require(store.Read(image.Slot) == image, "child_changed");
+
+            // 3. Publish cleaned parent into slots-v1 with its verified legacyStamp.
+            string idNew = JsonSaveStore.NewSaveId();
+            var request = new JsonSaveRequest(slot, idNew, 0, "import." + idNew, "import",
+                "abandon." + targetRunSlot, 1, "", mutated.ToString(Formatting.None));
+            var result = store.ImportVerified(request, parent.Inputs.Stamp, () =>
+            {
+                foreach (string run in missingOther) RequireUnusedRun(store, run);
+                return (authorized?.Invoke() ?? true) && Unchanged(store, parent);
+            });
+            Require(result.Status == "confirmed", "legacy_import_unconfirmed");
+            return store.Read(slot);
         }
         finally { foreach (var lease in leases) lease.Dispose(); }
     }

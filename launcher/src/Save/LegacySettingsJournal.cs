@@ -46,6 +46,31 @@ namespace CF7Launcher.Save
                 records.Add(Path.GetFileName(path));
         }
 
+        // Installation-level probe (Codex N2): detects missing writer.lock, active legacy lock,
+        // or corrupt contexts.json ONCE so listing can surface a single global settingsJournalError
+        // instead of painting every healthy save slot red.
+        internal static bool ProbeGlobal(string directory, out string error)
+        {
+            error = null;
+            try
+            {
+                if (!LegacySaveImporter.CheckBackupPath(directory)) return true;
+                using var lease = Lease(directory);
+                _ = ReadIndex(directory);
+                return true;
+            }
+            catch (IOException)
+            {
+                error = "legacy_journal_locked";
+                return false;
+            }
+            catch (Exception ex)
+            {
+                error = SaveFailureClassifier.ExtractSafeCode(ex);
+                return false;
+            }
+        }
+
         internal static void Check(string directory, SettingsSaveContext key)
         {
             if (!LegacySaveImporter.CheckBackupPath(directory)) return;

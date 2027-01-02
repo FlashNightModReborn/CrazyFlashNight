@@ -1,0 +1,64 @@
+{
+  "schema": "cf7.save-corpus.v1",
+  "contractSchema": "cf7.save-snapshot.v3",
+  "version": "3.0",
+  "anonymized": true,
+  "fixtures": [
+    {
+      "id": "valid_v3_normal",
+      "file": "valid_v3_normal.json",
+      "kind": "snapshot",
+      "purpose": "Baseline valid v3.0 business snapshot with clean growth, inventory, killStats, drugLoadout v3, and rewardInbox v2.",
+      "tags": ["baseline", "v3", "valid"]
+    },
+    {
+      "id": "legacy_normal_kill_growth_pair",
+      "file": "legacy_normal_kill_growth_pair.json",
+      "kind": "legacy_pair",
+      "purpose": "Normal-slot legacy JSON shadow vs SharedObject pair with same lastSaved and monotone kill-stats growth in SOL.",
+      "tags": ["legacy", "kill-growth", "p0-1a"]
+    },
+    {
+      "id": "legacy_wasteland_v2_kill_prd_pair",
+      "file": "legacy_wasteland_v2_kill_prd_pair.json",
+      "kind": "legacy_book_pair",
+      "purpose": "Active wasteland-recruit v2 run where SOL flushed monotone killStats plus dropPRD progression on the same lastSaved.",
+      "tags": ["legacy", "wasteland-recruit", "v2", "kill-growth", "dropPRD", "p0-1b"]
+    },
+    {
+      "id": "legacy_wasteland_v1_terminal_drift_pair",
+      "file": "legacy_wasteland_v1_terminal_drift_pair.json",
+      "kind": "legacy_book_pair",
+      "purpose": "Legacy wasteland-recruit v1 terminal victory run with graduate growth and +450ms first-entry startedAt clock drift.",
+      "tags": ["legacy", "wasteland-recruit", "v1", "terminal", "clock-drift", "p0-1c"]
+    },
+    {
+      "id": "legacy_wasteland_empty_skills_amf0",
+      "file": "legacy_wasteland_empty_skills_amf0.json",
+      "kind": "legacy_book_amf0",
+      "purpose": "AMF0 empty-map ambiguity where ext.wastelandRecruit.active.actor.skills and ext.bookRun.actor.skills decode as [] instead of {}.",
+      "tags": ["legacy", "wasteland-recruit", "amf0", "named-maps", "codex-n6"]
+    },
+    {
+      "id": "legacy_cf6_sting_kill_growth_pair",
+      "file": "legacy_cf6_sting_kill_growth_pair.json",
+      "kind": "legacy_book_pair",
+      "purpose": "Active cf6-sting v1 type61 run with checkpoint A03 and same-flush SOL kill-growth.",
+      "tags": ["legacy", "cf6-sting", "v1", "kill-growth", "checkpoint"]
+    },
+    {
+      "id": "corrupt_ext_fffd",
+      "file": "corrupt_ext_fffd.json",
+      "kind": "snapshot",
+      "purpose": "Structurally valid v3.0 snapshot with U+FFFD corruption isolated under ext.*, verifying L0 Manual classification.",
+      "tags": ["corruption", "fffd", "ext", "l0-manual", "p0-3"]
+    },
+    {
+      "id": "unrestorable_item_and_v2_inbox",
+      "file": "unrestorable_item_and_v2_inbox.json",
+      "kind": "snapshot",
+      "purpose": "Structurally valid v3.0 snapshot containing an unrestorable retired inventory item alongside a populated v2 rewardInbox with choiceOffers and mapStashSources.",
+      "tags": ["write-read-symmetry", "unrestorable-item", "reward-inbox-v2"]
+    }
+  ]
+}

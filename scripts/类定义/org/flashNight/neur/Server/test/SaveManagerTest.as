@@ -58,6 +58,7 @@ class org.flashNight.neur.Server.test.SaveManagerTest {
             setUpForLoadTest();
             _root.savePath = TEST_SLOT;
             sm.loadFromMydata(buildValidMydata(), "fixture");
+            testStage3PerLaneQuarantineAndWriteSymmetry();
             org.flashNight.neur.Server.test.ArchiveBootstrapTest.run(wireCalls,assert,buildValidMydata());
             org.flashNight.neur.Server.test.ArchiveCommitTest.run(wireCalls,assert);
         } finally {
@@ -1154,8 +1155,6 @@ class org.flashNight.neur.Server.test.SaveManagerTest {
     private static function test_missingDefinitionPreservesOwner():Void {
         setUpForLoadTest();
         var sm:SaveManager = SaveManager.getInstance();
-        var before:Object = _root.mydata;
-        var live:Object = _root.物品栏;
         var bags:Array = ["背包", "装备栏", "药剂栏", "仓库", "战备箱"];
         var slots:Array = ["3", "上装", "7", "1199", "399"];
         for (var i:Number = 0; i < bags.length; i++) {
@@ -1163,14 +1162,25 @@ class org.flashNight.neur.Server.test.SaveManagerTest {
             md.ext.drugLoadout = {version:2};
             var raw:Object = {name:"未加载的外部道具",value:2,lastUpdate:7};
             md.inventory[bags[i]][slots[i]] = raw;
-            assert(!sm.loadFromMydata(md,"json") && _root.mydata === before && _root.物品栏 === live
-                && md.inventory[bags[i]][slots[i]] === raw && raw.value === 2, "missing item kept in " + bags[i]);
+            assert(sm.loadFromMydata(md,"json") && _root.物品栏[bags[i]].getItem(slots[i]) == null
+                && _root._saveExt.quarantinedItems instanceof Array
+                && _root._saveExt.quarantinedItems.length == 1
+                && _root._saveExt.quarantinedItems[0].bag == bags[i]
+                && _root._saveExt.quarantinedItems[0].slot == slots[i]
+                && _root._saveExt.quarantinedItems[0].raw.name == "未加载的外部道具"
+                && _root._saveExt.quarantinedItems[0].raw.value === 2 && raw.value === 2,
+                "missing item quarantined without bricking save in " + bags[i]);
         }
         var broken:Object = buildValidMydata();
         var gear:Object = {name:"白色中山上装",value:[],lastUpdate:7};
         broken.inventory.装备栏.上装装备 = gear;
-        assert(!sm.loadFromMydata(broken,"json") && _root.mydata === before && _root.物品栏 === live
-            && gear.value instanceof Array && gear.value.mods == undefined,
+        assert(sm.loadFromMydata(broken,"json") && _root.物品栏.装备栏.getItem("上装装备") == null
+            && gear.value instanceof Array && gear.value.mods == undefined
+            && _root._saveExt.quarantinedItems instanceof Array
+            && _root._saveExt.quarantinedItems.length == 1
+            && _root._saveExt.quarantinedItems[0].raw.name == "白色中山上装"
+            && _root._saveExt.quarantinedItems[0].raw.value instanceof Array
+            && _root._saveExt.quarantinedItems[0].raw.value.mods == undefined,
             "an array cannot become an equipment dictionary with named properties");
         var valid:Object = buildValidMydata();
         valid.inventory.背包[0] = null;
@@ -1331,11 +1341,21 @@ class org.flashNight.neur.Server.test.SaveManagerTest {
         }
         var invalid:Object = buildValidMydata();
         invalid.inventory.背包[0] = {name:"新手礼包",value:1,lastUpdate:200};
-        assert(!sm.loadFromMydata(invalid,"wrong_slot") && invalid.inventory.背包[0].name == "新手礼包",
+        assert(sm.loadFromMydata(invalid,"wrong_slot") && !sm.hasPendingRewardInboxMigration()
+            && _root.物品栏.背包.getItem("0") == null
+            && _root._saveExt.quarantinedItems.length == 1
+            && _root._saveExt.quarantinedItems[0].bag == "背包"
+            && _root._saveExt.quarantinedItems[0].slot == "0"
+            && _root._saveExt.quarantinedItems[0].raw.name == "新手礼包",
             "a marker in another container cannot bypass item validation");
         var other:Object = buildValidMydata();
         other.inventory.装备栏.手雷 = {name:"unavailable_grenade_42",value:1,lastUpdate:200};
-        assert(!sm.loadFromMydata(other,"wrong_item") && other.inventory.装备栏.手雷 != null,
+        assert(sm.loadFromMydata(other,"wrong_item") && !sm.hasPendingRewardInboxMigration()
+            && _root.物品栏.装备栏.getItem("手雷") == null
+            && _root._saveExt.quarantinedItems.length == 1
+            && _root._saveExt.quarantinedItems[0].bag == "装备栏"
+            && _root._saveExt.quarantinedItems[0].slot == "手雷"
+            && _root._saveExt.quarantinedItems[0].raw.name == "unavailable_grenade_42",
             "unknown live items remain protected in the grenade slot");
         resetBootstrap();
     }
@@ -1778,6 +1798,114 @@ class org.flashNight.neur.Server.test.SaveManagerTest {
             _root.当前关卡名 = oldCurrentStageName;
             _root.当前关卡难度 = oldCurrentStageDifficulty;
             _root.基础身价值 = oldBaseWorth;
+        }
+    }
+
+    /** Stage 3: 逐项 L1 物品隔离、v2 rewardInbox / cf6SoldierLoot 车道隔离与写入侧对称守卫。 */
+    private static function testStage3PerLaneQuarantineAndWriteSymmetry():Void {
+        var sm:SaveManager = SaveManager.getInstance();
+        var mgr:Object = sm;
+        var prevDict:Object = org.flashNight.arki.item.ItemUtil.itemDataDict;
+        var prevEquipDict:Object = org.flashNight.arki.item.ItemUtil.equipmentDict;
+        try {
+            if (org.flashNight.arki.item.ItemUtil.itemDataDict == null) org.flashNight.arki.item.ItemUtil.itemDataDict = {};
+            if (org.flashNight.arki.item.ItemUtil.equipmentDict == null) org.flashNight.arki.item.ItemUtil.equipmentDict = {};
+            var prevValid:Object = org.flashNight.arki.item.ItemUtil.itemDataDict["普通hp药剂"];
+            var prevRemoved:Object = org.flashNight.arki.item.ItemUtil.itemDataDict["已下线测试装备_UNRESTORABLE"];
+            org.flashNight.arki.item.ItemUtil.itemDataDict["普通hp药剂"] = {name:"普通hp药剂", type:"消耗品", use:"药剂"};
+            delete org.flashNight.arki.item.ItemUtil.itemDataDict["已下线测试装备_UNRESTORABLE"];
+
+            // 1. 单件无法还原物品走 L1 隔离（原样封存进 ext.quarantinedItems，零删零折算，其余数据正常载入并可往返）
+            var mdItem:Object = buildValidMydata();
+            mdItem[0][2] = 7777;
+            mdItem.inventory.背包 = [
+                {name:"普通hp药剂", value:3, lastUpdate:100},
+                {name:"已下线测试装备_UNRESTORABLE", value:{level:5, mods:["测试插件"]}, lastUpdate:200}
+            ];
+            assert(sm.loadFromMydata(mdItem, "stage3_item_quarantine") === true,
+                "stage3_item_quarantine: unrestorable single item does not brick save load");
+            assert(_root.金钱 === 7777 && _root.物品栏.背包.getItem("0").name == "普通hp药剂"
+                    && _root.物品栏.背包.getItem("1") == null,
+                "stage3_item_quarantine: valid items and money preserved; bad slot vacated without splice");
+            assert(_root._saveExt.quarantinedItems instanceof Array
+                    && _root._saveExt.quarantinedItems.length == 1
+                    && _root._saveExt.quarantinedItems[0].bag == "背包"
+                    && _root._saveExt.quarantinedItems[0].slot == "1"
+                    && _root._saveExt.quarantinedItems[0].raw.name == "已下线测试装备_UNRESTORABLE"
+                    && _root._saveExt.quarantinedItems[0].raw.value.level == 5,
+                "stage3_item_quarantine: raw payload preserved verbatim in ext.quarantinedItems");
+            var packedAfterQuarantine:Object = sm.packGameState();
+            assert(packedAfterQuarantine.ext.quarantinedItems instanceof Array
+                    && packedAfterQuarantine.ext.quarantinedItems.length == 1
+                    && mgr.validateItemsForWrite(packedAfterQuarantine) === true,
+                "stage3_item_quarantine: ext.quarantinedItems roundtrips and clean active bag passes write guard");
+
+            // 写入侧对称守卫：目录已加载时拒绝将无法还原物品写入新快照
+            var badWriteSnap:Object = buildValidMydata();
+            badWriteSnap.inventory.背包 = [{name:"已下线测试装备_UNRESTORABLE", value:{level:5, mods:[]}, lastUpdate:200}];
+            assert(mgr.validateItemsForWrite(badWriteSnap) === false,
+                "stage3_write_symmetry: validateItemsForWrite rejects unrestorable item when catalog is loaded");
+
+            // 畸形非数组 ext.quarantinedItems 仍 fail-closed
+            var badQSnap:Object = buildValidMydata();
+            badQSnap.ext = {quarantinedItems:{corrupt:true}};
+            assert(sm.loadFromMydata(badQSnap, "stage3_bad_quarantine_shape") === false,
+                "stage3_item_quarantine: malformed non-array ext.quarantinedItems fails closed");
+
+            // 2. v2 rewardInbox 畸形只隔离奖励车道，原样保留且锁定暂存写入；顶层未来版本仍拒读
+            var mdV2Bad:Object = buildValidMydata();
+            mdV2Bad.ext = {rewardInbox:{v:2, storeId:"s.bad", commitRevision:1, sequence:0, entries:"corrupt", legacy:{v:1}}};
+            assert(sm.loadFromMydata(mdV2Bad, "stage3_v2_inbox_quarantine") === true,
+                "stage3_v2_inbox_quarantine: malformed v2 rewardInbox does not brick login");
+            assert(_root._saveExt.rewardInbox.entries === "corrupt"
+                    && org.flashNight.arki.item.RewardInboxService.isStashLaneQuarantined() === true
+                    && org.flashNight.arki.item.RewardInboxService.inboxSummary() == null
+                    && org.flashNight.arki.item.RewardInboxService.ensureFeature() == null
+                    && org.flashNight.arki.item.RewardInboxService.recordReceipt({operationId:"probe.quarantined"}) === false,
+                "stage3_v2_inbox_quarantine: raw v2 rewardInbox preserved untouched and mutable entries locked");
+            var mdFutureInbox:Object = buildValidMydata();
+            mdFutureInbox.ext = {rewardInbox:{v:99, opaque:true}};
+            assert(sm.loadFromMydata(mdFutureInbox, "stage3_v99_inbox_reject") === false,
+                "stage3_v2_inbox_quarantine: unknown top-level future rewardInbox v99 remains fail-closed");
+
+            // 3. cf6SoldierLoot 畸形只隔离掉率账本车道，原样保留不拖垮整档登录，且可变入口拒绝写脏账本
+            var mdCf6Bad:Object = buildValidMydata();
+            mdCf6Bad.ext = {bookRun:{bookId:"cf6-sting", routeId:"type61", slot:"bookrun_q1", seed:7, startedAt:9,
+                outcome:"active", cf6SoldierLoot:{v:2, rosterVersion:"r", policyVersion:"p", records:"corrupt"}}};
+            assert(sm.loadFromMydata(mdCf6Bad, "stage3_cf6_loot_quarantine") === true,
+                "stage3_cf6_loot_quarantine: malformed cf6SoldierLoot does not brick login");
+            var badGroundLedger:Object = {v:3, rosterVersion:"r", policyVersion:"p", records:{}, prd:{},
+                eligibleDeaths:0, packages:99, pairs:0, weaponInstances:0, materials:0};
+            assert(_root._saveExt.bookRun.cf6SoldierLoot.records === "corrupt"
+                    && org.flashNight.arki.scene.Cf6SoldierLootRules.isLedgerQuarantined(_root._saveExt.bookRun) === true
+                    && !org.flashNight.arki.scene.Cf6SoldierLootRules.normalizeLedger(_root._saveExt.bookRun.cf6SoldierLoot).ok
+                    && org.flashNight.arki.scene.Cf6SoldierLootRules.reserveGround(badGroundLedger, "q1", true, "none") === false
+                    && badGroundLedger.records["u.q1"] == undefined,
+                "stage3_cf6_loot_quarantine: raw cf6SoldierLoot preserved and ledger writes remain locked");
+
+            // 4. H14-AS2: 废城空数组 skills 经 normalizeMaps 归一为 {}，不影响已发布旧头解码
+            var mdWastelandSkills:Object = buildValidMydata();
+            mdWastelandSkills.ext = {
+                bookRun:{bookId:"wasteland-recruit", slot:"bookrun_h14", originSlot:"slot_a", actor:{skills:[]}},
+                wastelandRecruit:{
+                    v:1,
+                    active:{bookId:"wasteland-recruit", slot:"bookrun_h14", originSlot:"slot_a", actor:{skills:[]}},
+                    graduates:[{id:"wasteland:g1", skills:[]}]
+                }
+            };
+            assert(sm.loadFromMydata(mdWastelandSkills, "stage5r_h14_skills") === true
+                    && !(_root._saveExt.bookRun.actor.skills instanceof Array)
+                    && !(_root._saveExt.wastelandRecruit.active.actor.skills instanceof Array)
+                    && !(_root._saveExt.wastelandRecruit.graduates[0].skills instanceof Array),
+                "stage5r_h14_skills: wasteland empty-array skills normalize to plain objects on load");
+
+            if (prevValid == undefined) delete org.flashNight.arki.item.ItemUtil.itemDataDict["普通hp药剂"];
+            else org.flashNight.arki.item.ItemUtil.itemDataDict["普通hp药剂"] = prevValid;
+            if (prevRemoved != undefined) org.flashNight.arki.item.ItemUtil.itemDataDict["已下线测试装备_UNRESTORABLE"] = prevRemoved;
+        } finally {
+            org.flashNight.arki.item.ItemUtil.itemDataDict = prevDict;
+            org.flashNight.arki.item.ItemUtil.equipmentDict = prevEquipDict;
+            sm.loadFromMydata(buildValidMydata(), "fixture");
         }
     }
 }

@@ -111,6 +111,7 @@ namespace CF7Launcher.Guardian.Handlers
             JObject outMsg = new JObject();
             outMsg["type"] = "bootstrap";
             outMsg["cmd"] = "diagnostic_resp";
+            if (!string.IsNullOrEmpty(slot)) outMsg["slot"] = slot;
 
             if (saveCtx == null || string.IsNullOrEmpty(saveCtx.ProjectRoot))
             {

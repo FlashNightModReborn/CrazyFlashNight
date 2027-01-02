@@ -1,7 +1,10 @@
-﻿using System.Linq;
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+using CF7Launcher.Bus;
 using CF7Launcher.Tasks;
 using CF7Launcher.Save;
 using CF7Launcher.Tests.Save;
@@ -463,6 +466,20 @@ namespace Launcher.Tests.Tasks
                     Assert.Equal("confirmed", _store.Create(request, () => true).Status);
                 }
                 return path;
+            }
+
+            internal JObject BindPermanentSlot(string slot)
+            {
+                Archive.AdmitJsonSlot(slot, 1);
+                return Archive.BindJsonSlot(slot, 1);
+            }
+
+            internal void WriteTransitionRevision(string slot, string json, string operationId)
+            {
+                var current = _store.Read(slot);
+                var request = new JsonSaveRequest(slot, current.SaveId, current.Rev, Guid.NewGuid().ToString("N"),
+                    "transition", operationId, 1, "", json);
+                Assert.Equal("confirmed", _store.Commit(request, () => true, current.Digest).Status);
             }
 
             internal void UpdateSlot(string slot, string saveId, long expectedRev, string json)
@@ -1366,6 +1383,390 @@ namespace Launcher.Tests.Tasks
             task.HandleFlashResponse(response, _ => { });
             Assert.True(posted[0].Value<bool>("requiresReconcile"));
             Assert.Equal("malformed_response",posted[0].Value<string>("error"));
+        }
+
+        private static (JObject Parent, JObject Child) BuildActiveWastelandPair(string originSlot, string runSlot)
+        {
+            var route = new JArray("m0", "m1", "m2", "m3", "m4", "m5");
+            var actor = new JObject { ["name"] = "独行者", ["level"] = 1, ["experience"] = 0 };
+            var active = new JObject
+            {
+                ["v"] = 1, ["slot"] = runSlot, ["originSlot"] = originSlot, ["bookId"] = "wasteland-recruit",
+                ["seed"] = 12345, ["startedAt"] = 1000, ["outcome"] = "active", ["debug"] = false, ["graduate"] = false,
+                ["route"] = route.DeepClone(), ["actor"] = actor.DeepClone()
+            };
+            var parent = TestSaveData.BuildSnapshot("巡逻员", 17);
+            parent["ext"] = new JObject { ["wastelandRecruit"] = new JObject { ["active"] = active } };
+            var child = TestSaveData.BuildSnapshot("独行者", 1);
+            child["ext"] = new JObject { ["bookRun"] = (JObject)active.DeepClone() };
+            return (parent, child);
+        }
+
+        [Fact]
+        public void WastelandStartAndDeleteUseLiveArchiveSlotWhenAgentSaveContextIsNull()
+        {
+            string previous = CF7Launcher.RagTerminal.AgentSaveContext.CurrentSlotKey;
+            CF7Launcher.RagTerminal.AgentSaveContext.Clear();
+            try
+            {
+                Assert.Null(CF7Launcher.RagTerminal.AgentSaveContext.CurrentSlotKey);
+
+                // 1) wastelandRecruitStart (play) succeeds against live permanent ArchiveTask.LastActiveSlot.
+                using (var startFixture = new SlotProfileFixture())
+                {
+                    startFixture.WriteSlot("slot_a", TestSaveData.BuildSnapshot("巡逻员", 17).ToString(Formatting.None));
+                    startFixture.BindPermanentSlot("slot_a");
+                    Assert.Equal("slot_a", startFixture.Archive.LastActiveSlot);
+
+                    startFixture.Task.HandleWastelandRequest(RecruitStart("live.start"));
+                    var commit = Assert.Single(startFixture.Sent);
+                    Assert.Empty(startFixture.Posted);
+                    Assert.Equal("bookshelfCommit", commit.Value<string>("action"));
+                    Assert.Equal("play", commit.Value<string>("kind"));
+                    Assert.Equal("wasteland-recruit", commit.Value<string>("target"));
+                    Assert.StartsWith("bookrun_", commit.Value<string>("runSlot"));
+                }
+
+                // 2) wastelandRecruitDelete (settle) also resolves live permanent ArchiveTask.LastActiveSlot.
+                using (var deleteFixture = new SlotProfileFixture())
+                {
+                    const string runSlot = "bookrun_0123456789abcdef01234567";
+                    var (parent, child) = BuildActiveWastelandPair("slot_a", runSlot);
+                    deleteFixture.WriteSlot("slot_a", parent.ToString(Formatting.None));
+                    deleteFixture.WriteSlot(runSlot, child.ToString(Formatting.None));
+                    deleteFixture.BindPermanentSlot("slot_a");
+                    Assert.Equal("slot_a", deleteFixture.Archive.LastActiveSlot);
+
+                    deleteFixture.Task.HandleWastelandDelete(new JObject
+                    {
+                        ["type"] = "panel", ["panel"] = "tasks", ["cmd"] = "wastelandRecruitDelete",
+                        ["callId"] = "recruit.live.delete", ["panelInstanceId"] = "tasks.panel.1",
+                        ["token"] = "bookshelf.recruit.live.delete", ["runSlot"] = runSlot
+                    });
+                    var commit = Assert.Single(deleteFixture.Sent);
+                    Assert.Empty(deleteFixture.Posted);
+                    Assert.Equal("bookshelfCommit", commit.Value<string>("action"));
+                    Assert.Equal("settle", commit.Value<string>("kind"));
+                    Assert.Equal(runSlot, commit.Value<string>("target"));
+                }
+            }
+            finally
+            {
+                if (previous == null) CF7Launcher.RagTerminal.AgentSaveContext.Clear();
+                else CF7Launcher.RagTerminal.AgentSaveContext.Set(previous);
+            }
+        }
+
+        [Fact]
+        public void WastelandStartAndDeleteRejectNestedBookRunSlotEvenWhenAgentSaveContextHasPermanentSlot()
+        {
+            string previous = CF7Launcher.RagTerminal.AgentSaveContext.CurrentSlotKey;
+            CF7Launcher.RagTerminal.AgentSaveContext.Set("slot_a");
+            try
+            {
+                const string runSlot = "bookrun_fedcba9876543210fedcba98";
+                using var fixture = new SlotProfileFixture();
+                var (parent, child) = BuildActiveWastelandPair("slot_a", runSlot);
+                string parentJson = parent.ToString(Formatting.None);
+                fixture.WriteSlot("slot_a", parentJson);
+                fixture.WriteTransitionRevision("slot_a", parentJson, "op_enter_recruit");
+                fixture.WriteSlot(runSlot, child.ToString(Formatting.None));
+                var creds = fixture.BindPermanentSlot("slot_a");
+                fixture.Archive.PrepareJsonTransition("checkpoint", "slot_a", runSlot, 1, "op_enter_recruit", creds.Value<string>("grant"));
+                Assert.Equal(runSlot, fixture.Archive.LastActiveSlot);
+                Assert.Equal("slot_a", CF7Launcher.RagTerminal.AgentSaveContext.CurrentSlotKey);
+
+                fixture.Task.HandleWastelandRequest(RecruitStart("nested.start"));
+                fixture.Task.HandleWastelandDelete(new JObject
+                {
+                    ["type"] = "panel", ["panel"] = "tasks", ["cmd"] = "wastelandRecruitDelete",
+                    ["callId"] = "recruit.nested.delete", ["panelInstanceId"] = "tasks.panel.1",
+                    ["token"] = "bookshelf.recruit.nested.delete", ["runSlot"] = runSlot
+                });
+
+                Assert.Empty(fixture.Sent);
+                Assert.Equal(2, fixture.Posted.Count);
+                Assert.All(fixture.Posted, reply =>
+                {
+                    Assert.Equal("tasks", reply.Value<string>("panel"));
+                    Assert.False(reply.Value<bool>("success"));
+                    Assert.Equal("invalid_owner", reply.Value<string>("error"));
+                });
+            }
+            finally
+            {
+                if (previous == null) CF7Launcher.RagTerminal.AgentSaveContext.Clear();
+                else CF7Launcher.RagTerminal.AgentSaveContext.Set(previous);
+            }
+        }
+
+        [Fact]
+        public void ProductionSocketConstructorEnablesBackgroundDispatch()
+        {
+            using var task = new BookshelfTask((XmlSocketServer)null);
+            Assert.True(task.UsesBackgroundDispatch);
+        }
+
+        [Fact]
+        public void SnapshotCatalogRunsOffCallerThreadAndDropsSupersededSnapshots()
+        {
+            var sent = new List<JObject>();
+            var posted = new List<JObject>();
+            var gate = new object();
+            using var firstEntered = new ManualResetEventSlim(false);
+            using var releaseFirst = new ManualResetEventSlim(false);
+            using var secondSent = new ManualResetEventSlim(false);
+            int calls = 0;
+
+            using var task = new BookshelfTask(
+                () => true,
+                text =>
+                {
+                    lock (gate) sent.Add(Read(text));
+                    secondSent.Set();
+                    return true;
+                },
+                catalog: () =>
+                {
+                    int n = Interlocked.Increment(ref calls);
+                    if (n == 1)
+                    {
+                        firstEntered.Set();
+                        releaseFirst.Wait(5000);
+                    }
+                    return new JArray(new JObject { ["slot"] = "slot_a", ["name"] = "测试角色" });
+                },
+                resolve: _ => new JObject { ["version"] = "3.0" });
+            task.SetPostToWeb(text => { lock (gate) posted.Add(Read(text)); });
+            task.SetBackgroundDispatch(work => Task.Run(work));
+
+            try
+            {
+                // S1 returns immediately on caller thread without holding _gate while Catalog() is blocked.
+                task.HandleWebRequest("snapshot", Request("snapshot", "call.1", "bookshelf.test.1"));
+                Assert.True(firstEntered.Wait(5000));
+                Assert.False(task.IsReturning); // acquires _gate without blocking
+                lock (gate) Assert.Empty(sent);
+
+                // S2 supersedes S1 immediately and dispatches cleanly.
+                task.HandleWebRequest("snapshot", Request("snapshot", "call.2", "bookshelf.test.2"));
+                Assert.True(secondSent.Wait(5000));
+
+                // Release slow S1; it must be dropped without sending a second command or error.
+                releaseFirst.Set();
+                Thread.Sleep(50);
+
+                lock (gate)
+                {
+                    var only = Assert.Single(sent);
+                    Assert.Equal("bookshelf.test.2", only.Value<string>("token"));
+                    Assert.Empty(posted);
+                }
+            }
+            finally
+            {
+                releaseFirst.Set();
+            }
+        }
+
+        [Fact]
+        public void FlashResponseProfileBuildRunsOffSocketThreadAndDropsSupersededResponses()
+        {
+            using var fixture = new SlotProfileFixture();
+            fixture.WriteSlot("slot_a", TestSaveData.BuildSnapshot("巡逻员", 17).ToString(Formatting.None));
+            using var firstProfileEntered = new ManualResetEventSlim(false);
+            using var releaseFirstProfile = new ManualResetEventSlim(false);
+            using var secondSent = new ManualResetEventSlim(false);
+            using var secondPosted = new ManualResetEventSlim(false);
+            int lookupCalls = 0;
+
+            var sentSync = new List<JObject>();
+            var postedSync = new List<JObject>();
+            var gate = new object();
+            using var task = new BookshelfTask(
+                () => true,
+                text =>
+                {
+                    var msg = Read(text);
+                    lock (gate) sentSync.Add(msg);
+                    if (msg.Value<string>("token") == "bookshelf.test.2") secondSent.Set();
+                    return true;
+                });
+            task.SetSaveContext(new SaveResolutionContext(null, fixture.Archive, null));
+            task.SetLastPlayedLookup(slot =>
+            {
+                if (Interlocked.Increment(ref lookupCalls) == 1)
+                {
+                    firstProfileEntered.Set();
+                    releaseFirstProfile.Wait(5000);
+                }
+                return SlotProfileFixture.LastPlayed;
+            });
+            task.SetPostToWeb(text =>
+            {
+                var msg = Read(text);
+                lock (gate) postedSync.Add(msg);
+                if (msg.Value<string>("callId") == "call.2") secondPosted.Set();
+            });
+            task.SetBackgroundDispatch(work => Task.Run(work));
+
+            try
+            {
+                // Dispatch S1 and wait for its catalog + Flash send.
+                task.HandleWebRequest("snapshot", Request("snapshot", "call.1", "bookshelf.test.1"));
+                var deadline = DateTime.UtcNow.AddSeconds(5);
+                JObject firstWire = null;
+                while (DateTime.UtcNow < deadline)
+                {
+                    lock (gate) { if (sentSync.Count >= 1) { firstWire = sentSync[0]; break; } }
+                    Thread.Sleep(10);
+                }
+                Assert.NotNull(firstWire);
+
+                // Feed S1 Flash response; HandleFlashResponse must return immediately without waiting for ReadSlotProfiles.
+                bool respondCalled = false;
+                task.HandleFlashResponse(SlotProfileFixture.SnapshotResponse(firstWire), _ => respondCalled = true);
+                Assert.True(respondCalled);
+                Assert.True(firstProfileEntered.Wait(5000));
+                Assert.False(task.IsReturning); // _gate is NOT held by background profile build
+
+                // S2 arrives while S1 is still building profiles, superseding S1 immediately.
+                task.HandleWebRequest("snapshot", Request("snapshot", "call.2", "bookshelf.test.2"));
+                releaseFirstProfile.Set();
+
+                Assert.True(secondSent.Wait(5000));
+                JObject secondWire;
+                lock (gate) secondWire = sentSync[1];
+                task.HandleFlashResponse(SlotProfileFixture.SnapshotResponse(secondWire), _ => { });
+                Assert.True(secondPosted.Wait(5000));
+
+                lock (gate)
+                {
+                    var onlyReply = Assert.Single(postedSync);
+                    Assert.Equal("call.2", onlyReply.Value<string>("callId"));
+                    Assert.Equal("巡逻员 Lv.17", onlyReply["slotProfiles"]?["slot_a"]?.Value<string>("mainProgress"));
+                }
+            }
+            finally
+            {
+                releaseFirstProfile.Set();
+            }
+        }
+
+        [Fact]
+        public void LeeSnapshotPreservesReplySinkAcrossAsyncCatalogDispatch()
+        {
+            var sent = new List<JObject>();
+            var posted = new List<JObject>();
+            var gate = new object();
+            using var sentReady = new ManualResetEventSlim(false);
+            using var leeReady = new ManualResetEventSlim(false);
+            JObject leeReply = null;
+
+            using var task = new BookshelfTask(
+                () => true,
+                text =>
+                {
+                    lock (gate) sent.Add(Read(text));
+                    sentReady.Set();
+                    return true;
+                },
+                catalog: () => new JArray(new JObject { ["slot"] = "slot_a", ["name"] = "测试角色" }),
+                resolve: _ => new JObject { ["version"] = "3.0" });
+            task.SetPostToWeb(text => { lock (gate) posted.Add(Read(text)); });
+            task.SetBackgroundDispatch(work => Task.Run(work));
+
+            var req = Request("snapshot", "lee.async.1", "bookshelf.lee.1");
+            req["panel"] = "intelligence";
+            task.HandleLeeWebRequest("snapshot", req, text =>
+            {
+                leeReply = Read(text);
+                leeReady.Set();
+            });
+            Assert.True(sentReady.Wait(5000));
+
+            JObject wire;
+            lock (gate) wire = Assert.Single(sent);
+            task.HandleFlashResponse(SlotProfileFixture.SnapshotResponse(wire), null);
+            Assert.True(leeReady.Wait(5000));
+
+            Assert.NotNull(leeReply);
+            Assert.Equal("intelligence", leeReply.Value<string>("panel"));
+            Assert.True(leeReply.Value<bool>("success"));
+            Assert.Empty(posted);
+        }
+
+        [Fact]
+        public void ReadSlotProfilesHonorsGlobalSettingsJournalBlockReadOnly()
+        {
+            string root = Directory.CreateTempSubdirectory("cf7-bookshelf-journal-n2-").FullName;
+            try
+            {
+                const string swf = @"C:\test-fixture\resources\fixture.swf";
+                const string migratedSlot = "slot_healthy_migrated";
+                const string legacySlot = "slot_healthy_legacy";
+                var fpRoot = Path.Combine(root, "fp");
+                var esRoot = Path.Combine(root, "tmp", "swf2es-dev", "profile", "SharedObjects");
+                var fpJournalDir = Path.Combine(root, "fp-journal");
+                var legacySavesDir = Path.Combine(root, "saves");
+                Directory.CreateDirectory(fpJournalDir);
+                Directory.CreateDirectory(legacySavesDir);
+
+                var fp = new SolFileLocator(fpRoot);
+                var es = new SolFileLocator(esRoot);
+                var parser = new CountingSolParser();
+                var store = new JsonSaveStore(SaveResolutionContext.SavesPath(root));
+                var archive = new ArchiveTask(store);
+                try
+                {
+                    // Create a healthy migrated slot BEFORE wiring LegacyImporter, plus a healthy legacy JSON slot.
+                    var migratedSnap = TestSaveData.BuildSnapshot("坚韧队员", 25).ToString(Formatting.None);
+                    var req = new JsonSaveRequest(migratedSlot, JsonSaveStore.NewSaveId(), 0, Guid.NewGuid().ToString("N"),
+                        "create", "profile", 1, "", migratedSnap);
+                    Assert.Equal("confirmed", store.Create(req, () => true).Status);
+
+                    var legacySnap = TestSaveData.BuildSnapshot("旧档老兵", 14).ToString(Formatting.None);
+                    File.WriteAllText(Path.Combine(legacySavesDir, legacySlot + ".json"), legacySnap, new System.Text.UTF8Encoding(false));
+
+                    // Wire LegacyImporter and introduce a broken global SettingsWriteJournal (contexts.json without writer.lock, Codex N2).
+                    var context = new SaveResolutionContext(fp, archive, swf, root);
+                    archive.LegacyImporter = new LegacySaveImporter(context, fp, parser, es, fpJournalDir);
+                    File.WriteAllText(Path.Combine(fpJournalDir, "contexts.json"), "{}", new System.Text.UTF8Encoding(false));
+
+                    var profiles = archive.ReadSlotProfiles(new[] { (migratedSlot, "坚韧队员"), (legacySlot, "旧档老兵") }, null);
+                    var migratedProfile = Assert.IsType<JObject>(profiles[migratedSlot]);
+                    Assert.False(migratedProfile.Value<bool>("corrupt"));
+                    Assert.Equal("坚韧队员 Lv.25", migratedProfile.Value<string>("mainProgress"));
+                    var legacyProfile = Assert.IsType<JObject>(profiles[legacySlot]);
+                    Assert.False(legacyProfile.Value<bool>("corrupt"));
+                    Assert.Equal("旧档老兵 Lv.14", legacyProfile.Value<string>("mainProgress"));
+
+                    // Also verify ListJsonRoles reports global settingsJournalError and omits saveToken.
+                    JObject listResult = null;
+                    using var done = new ManualResetEventSlim(false);
+                    archive.ListJsonRoles(res => { listResult = res; done.Set(); });
+                    Assert.True(done.Wait(5000));
+                    Assert.Equal("legacy_journal_incomplete", listResult.Value<string>("settingsJournalError"));
+                    var rows = ((JArray)listResult["slots"]).OfType<JObject>().ToDictionary(r => r.Value<string>("slot"), StringComparer.Ordinal);
+                    Assert.Equal(2, rows.Count);
+                    foreach (string s in new[] { migratedSlot, legacySlot })
+                    {
+                        Assert.False(rows[s].Value<bool>("corrupt"));
+                        Assert.True(rows[s].Value<bool>("settingsJournalBlocked"));
+                        Assert.Null(rows[s]["saveToken"]);
+                    }
+                    Assert.Equal("坚韧队员 Lv.25", rows[migratedSlot].Value<string>("mainProgress"));
+                    Assert.Equal("旧档老兵 Lv.14", rows[legacySlot].Value<string>("mainProgress"));
+                }
+                finally
+                {
+                    Assert.True(archive.CloseJsonStore(10000));
+                }
+            }
+            finally
+            {
+                Directory.Delete(root, recursive: true);
+            }
         }
     }
 }

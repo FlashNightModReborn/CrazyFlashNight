@@ -1787,10 +1787,9 @@ class org.flashNight.arki.scene.StageManager {
             return false;
         }
         if(currentStage < stageInfoList.length - 1){
-            // 只有接收方已接受过图，才撤下本间的另一条出口。
+            // 只有接收方已接受过图，才推进招募进度并撤下本间的另一条出口。
             var accepted:Boolean;
             if (gameworld != null) gameworld.__autoAdvanceOnClearPending = false;
-            org.flashNight.arki.scene.WastelandRecruitService.noteAdvance();
             var destination:StageInfo=stageInfoList[currentStage+1];
             if (keyboardExit != null && keyboardExit === gameworld.门1.__battleDoorExit
                     && gameworld.允许通行 === true && isCleared && stageMode == "action"
@@ -1802,7 +1801,10 @@ class org.flashNight.arki.scene.StageManager {
                 _root.转场景记录数据();
                 accepted = org.flashNight.arki.scene.PlayerSceneLifecycle.requestFade("wuxianguotu_1");
             }
-            if (accepted) destroyEarlyExtractionBeacon();
+            if (accepted) {
+                org.flashNight.arki.scene.WastelandRecruitService.noteAdvance();
+                destroyEarlyExtractionBeacon();
+            }
             return accepted;
         }else{
             _root.返回基地();

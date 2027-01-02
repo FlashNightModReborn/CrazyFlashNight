@@ -18,6 +18,20 @@ class org.flashNight.arki.task.TaskUtil{
     // 任务进度引导数据
     public static var progress_guides:Object;
 
+    // 追踪尚未回调的异步自动接取请求，避免 SafeExit 在 save→check 间隙被迟到接取暗算。
+    // 以单调代际号隔离切角/重置后的迟到旧回调，避免 A 角色旧回调误把 B 角色计数器归零。
+    private static var _autoAcceptInFlight:Number = 0;
+    private static var _autoAcceptGen:Number = 0;
+
+    public static function hasPendingAutoAccept():Boolean{
+        return _autoAcceptInFlight > 0;
+    }
+
+    public static function resetAutoAcceptPending():Void{
+        _autoAcceptGen++;
+        _autoAcceptInFlight = 0;
+    }
+
 
     public static function getTaskData(index){
         return ObjectUtil.clone(tasks[index]);
@@ -264,30 +278,46 @@ class org.flashNight.arki.task.TaskUtil{
         var owner:Object = _root.存档系统;
         var slot:String = _root.savePath;
         var epoch:Number = org.flashNight.arki.map.MapDomainBridge.getSceneEpoch();
-        org.flashNight.arki.map.MapDomainBridge.invalidate();
-        org.flashNight.arki.map.MapDomainBridge.snapshot(function(ok:Boolean, error:String):Void {
-            if (!ok || epoch != org.flashNight.arki.map.MapDomainBridge.getSceneEpoch()
-                    || owner !== _root.存档系统 || slot !== _root.savePath
-                    || !org.flashNight.arki.map.MapDomainBridge.isCurrent()) return;
-            var pair:Object = autoAcceptPair(finishedTaskId);
-            if (pair == undefined || pair.allowed !== true || pair.nextTaskId == undefined) return;
-            var nextId:String = String(pair.nextTaskId);
-            if (org.flashNight.arki.task.TaskUtil.canAutoAcceptNextAtFinishNpc(
-                    org.flashNight.arki.task.TaskUtil.getRawTaskData(finishedTaskId),
-                    org.flashNight.arki.task.TaskUtil.getRawTaskData(nextId)) && _root.taskAvailable(nextId) === true) {
-                // 付款快照早于异步接取。GetTask 成功没有返回值，只为本次实际追加的任务补存。
-                var active:Array = _root.tasks_to_do;
-                var before:Number = active.length;
-                if (!org.flashNight.neur.Server.SaveManager.markDirtyForOwner(owner)) return;
-                _root.GetTask(nextId);
-                if (active !== _root.tasks_to_do || active.length != before + 1
-                        || String(active[before].id) != nextId || owner == undefined
-                        || owner !== _root.存档系统 || slot !== _root.savePath) return;
+        var gen:Number = _autoAcceptGen;
+        var settled:Boolean = false;
+        var finish:Function = function():Void {
+            if (settled) return;
+            settled = true;
+            if (gen === _autoAcceptGen && _autoAcceptInFlight > 0) _autoAcceptInFlight--;
+        };
+        _autoAcceptInFlight++;
+        try {
+            org.flashNight.arki.map.MapDomainBridge.invalidate();
+            org.flashNight.arki.map.MapDomainBridge.snapshot(function(ok:Boolean, error:String):Void {
+                try {
+                    if (!ok || gen !== _autoAcceptGen || epoch != org.flashNight.arki.map.MapDomainBridge.getSceneEpoch()
+                            || owner !== _root.存档系统 || slot !== _root.savePath
+                            || !org.flashNight.arki.map.MapDomainBridge.isCurrent()) return;
+                    var pair:Object = autoAcceptPair(finishedTaskId);
+                    if (pair == undefined || pair.allowed !== true || pair.nextTaskId == undefined) return;
+                    var nextId:String = String(pair.nextTaskId);
+                    if (org.flashNight.arki.task.TaskUtil.canAutoAcceptNextAtFinishNpc(
+                            org.flashNight.arki.task.TaskUtil.getRawTaskData(finishedTaskId),
+                            org.flashNight.arki.task.TaskUtil.getRawTaskData(nextId)) && _root.taskAvailable(nextId) === true) {
+                        // 付款快照早于异步接取。GetTask 成功没有返回值，只为本次实际追加的任务补存。
+                        var active:Array = _root.tasks_to_do;
+                        var before:Number = active.length;
+                        if (!org.flashNight.neur.Server.SaveManager.markDirtyForOwner(owner)) return;
+                        _root.GetTask(nextId);
+                        if (active !== _root.tasks_to_do || active.length != before + 1
+                                || String(active[before].id) != nextId || owner == undefined
+                                || owner !== _root.存档系统 || slot !== _root.savePath) return;
 
-                // 奖励已提交。未知写、拒绝或异常均保留脏标记，交给后续正常存档，绝不重放交付。
-                org.flashNight.neur.Server.SaveManager.getInstance().requestSave("task.auto_accept", true);
-            }
-        }, [finishedTaskId]);
+                        // 奖励已提交。未知写、拒绝或异常均保留脏标记，交给后续正常存档，绝不重放交付。
+                        org.flashNight.neur.Server.SaveManager.getInstance().requestSave("task.auto_accept", true);
+                    }
+                } finally {
+                    finish();
+                }
+            }, [finishedTaskId]);
+        } catch (autoAcceptError) {
+            finish();
+        }
     }
 
     public static function getTaskText(str:String):String{

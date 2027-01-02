@@ -182,8 +182,10 @@ test('manifest reason 均由 SaveManager 注册，transition 只允许已登记�
   }
   assert(manifest.callsites.find(c => c.callsiteId === 'A6').reasonId.includes('stage.return_base'));
   const calls = scanSource('manager.as',source).filter(c => c.scope === 'safeExit' && c.family === 'apiCheckpoint');
-  assert.deepEqual(calls.map(c => c.expression),[1,2].map(attempt =>
-    'checkpoint("safe_exit",{kind:"transition",operationId:op,attempt:'+attempt+',context:this,done:savedForExit})'));
+  assert.deepEqual(calls.map(c => c.expression),[
+    'checkpoint("safe_exit",{kind:"transition",operationId:op,attempt:1,pauseForExit:params.pauseForExit===true,context:this,done:savedForExit})',
+    'checkpoint("safe_exit",{kind:"transition",operationId:op,attempt:2,context:this,done:savedForExit})'
+  ]);
   assert(calls.every(c => c.consumed));
 });
 test('旧同步存盘、删除、商城单字段读写在脚本、XFL 和委托宿主中都须为零', () => {

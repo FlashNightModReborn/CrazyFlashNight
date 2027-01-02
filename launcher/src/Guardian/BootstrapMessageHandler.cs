@@ -92,6 +92,7 @@ namespace CF7Launcher.Guardian
                 case "load":
                 case "load_raw":
                 case "history_list":
+                case "inspect_slot":
                     BootstrapCommandHelpers.DispatchSlot(bootForm, archiveTask, msg, cmd);
                     return;
 
@@ -99,6 +100,7 @@ namespace CF7Launcher.Guardian
                 case "delete":
                 case "import_commit":
                 case "history_restore":
+                case "recovery_abandon_bookrun":
                 case "undo_edit":
                 case "save":
                     BootstrapCommandHelpers.RequireIdleOrTearDown(cmd, bootForm, launchFlow,

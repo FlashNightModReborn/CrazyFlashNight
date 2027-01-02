@@ -126,6 +126,7 @@ namespace CF7Launcher.Guardian.Handlers
             switch (cmd)
             {
                 case "history_restore": outCmd = "history_restore_resp"; break;
+                case "recovery_abandon_bookrun": outCmd = "recovery_abandon_bookrun_resp"; break;
                 case "undo_edit":     outCmd = "undo_edit_resp"; break;
                 case "save":          outCmd = "save_resp";   break;
                 case "delete":        outCmd = "delete_resp"; break;
@@ -150,9 +151,19 @@ namespace CF7Launcher.Guardian.Handlers
             if (!ok || !matches)
             {
                 reply["error"] = ok ? "archive_slot_mismatch" : result?.Value<string>("error") ?? "archive_task_failed";
+                if (!ok && result != null)
+                {
+                    foreach (string metaField in new[] { "detailCode", "errorCategory", "bookId", "runSlot",
+                        "routeId", "bookLane", "canAbandonBook", "jsonHistory", "actions" })
+                        if (result[metaField] != null) reply[metaField] = result[metaField];
+                }
                 return reply;
             }
-            foreach (string field in new[] { "data", "tombstoned", "corrupt", "saveToken" })
+            foreach (string field in new[] { "data", "tombstoned", "corrupt", "saveToken",
+                "status", "errorCode", "detailCode", "errorCategory", "bookId", "runSlot", "routeId",
+                "bookLane", "canAbandonBook", "jsonHistory", "recoverableHistoryCount", "repairable",
+                "actions", "decoupled", "quarantinePath", "abandonedRunSlot", "abandonedBookId",
+                "abandonedLane", "disposition", "foreignChildUntouched", "refunded" })
                 if (result[field] != null) reply[field] = result[field];
             if (cmd == "history_list_resp")
             {
@@ -162,9 +173,14 @@ namespace CF7Launcher.Guardian.Handlers
             return reply;
         }
 
-        internal static void PostSlotFailure(BootstrapPanel panel, JObject request, string cmd, string error)
+        internal static void PostSlotFailure(BootstrapPanel panel, JObject request, string cmd, string error, JObject extra = null)
         {
             var failure = new JObject { ["success"] = false, ["error"] = error };
+            if (extra != null)
+            {
+                foreach (var prop in extra.Properties())
+                    if (failure[prop.Name] == null) failure[prop.Name] = prop.Value.DeepClone();
+            }
             panel.PostToWeb(BuildSlotReply(request, cmd, failure).ToString(Formatting.None));
         }
 
@@ -202,6 +218,7 @@ namespace CF7Launcher.Guardian.Handlers
                     ["slots"] = result["slots"]
                 };
                 if ((bool?)result["partial"] == true) reply["partial"] = true;
+                if (result["settingsJournalError"] != null) reply["settingsJournalError"] = result["settingsJournalError"];
                 if (prefs != null)
                 {
                     if (!string.IsNullOrEmpty(prefs.LastPlayedSlot) && (archive.TrialSlot == null || prefs.LastPlayedSlot == archive.TrialSlot)) reply["lastPlayedSlot"] = prefs.LastPlayedSlot;
