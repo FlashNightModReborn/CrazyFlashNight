@@ -280,7 +280,7 @@ namespace CF7Launcher.Guardian.HitNumbers
             if (!string.IsNullOrEmpty(item.Deflection) && item.SemanticDensityScale > 0f)
             {
                 float pt = Clamp(labelPtBase * item.SemanticDensityScale, 4f, 40f);
-                // 并排的「暴 过穿」「暴 跳弹」同色，数字仍保留挡拆色。
+                // 并排的「暴 卸力」「暴 硬挡」同色，数字仍保留挡拆色。
                 Color deflectionColor = critScale > 0f ? Color.Gold : labelColor;
                 _segments.Add(new TextSegment(" " + item.Deflection, deflectionColor, pt, true));
             }

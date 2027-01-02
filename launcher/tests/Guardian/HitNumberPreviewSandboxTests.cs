@@ -173,5 +173,34 @@ namespace CF7Launcher.Tests.Guardian
                     "GDI handle delta exceeded threshold: before=" + gdiBefore + " after=" + gdiAfter);
             }
         }
+
+        [Fact]
+        public void Presets_DropLegacyPierceDummyAndEmitSingleDeflections()
+        {
+            bool sawHardBlock = false;
+            bool sawDeflect = false;
+            foreach (HitNumberPreviewPreset preset in HitNumberPreviewPresets.Catalog)
+            {
+                int totalTicks = (int)Math.Ceiling(preset.DurationMs * 60.0 / 1000.0);
+                for (int tick = 0; tick <= totalTicks; tick++)
+                {
+                    string payload = HitNumberPreviewPresets.BuildTickPayload(preset.Id, tick, 60);
+                    if (string.IsNullOrEmpty(payload)) continue;
+                    Assert.DoesNotContain("|穿|", payload);
+                    foreach (string entry in payload.Split(';'))
+                    {
+                        string[] fields = entry.Split('|');
+                        if (fields.Length < 11) continue;
+                        int packed = int.Parse(fields[3]);
+                        int expected = int.Parse(fields[10]);
+                        string label = HitNumberPacking.DeflectionLabel(packed, expected);
+                        if (label == "硬挡") sawHardBlock = true;
+                        if (label == "卸力") sawDeflect = true;
+                    }
+                }
+            }
+            Assert.True(sawHardBlock, "Expected preview presets to include a single-shot 硬挡 sample");
+            Assert.True(sawDeflect, "Expected preview presets to include a single-shot 卸力 sample");
+        }
     }
 }

@@ -419,8 +419,10 @@ test("damage ledger names single deflections and never attaches effects to a mis
   assert(start > 0 && end > start);
   const format = require("node:vm").runInNewContext(src.slice(start, end) + "\nledgerSegmentText");
   const s = { damage: 695, shieldAbsorb: 12, lifeSteal: 7 };
-  assert.equal(format(s, (10 << 18) | 64, 1), "695 · 暴 · 过穿");
-  assert.equal(format(s, (8 << 18), 1), "695 · 跳弹");
+  assert.equal(format(s, (10 << 18) | 64, 1), "695 · 暴 · 卸力(比例)");
+  assert.equal(format(s, (9 << 18) | 64, 1), "695 · 暴 · 卸力(比例)");
+  assert.equal(format(s, (8 << 18), 1), "695 · 硬挡(定额)");
+  assert.equal(format(s, (7 << 18), 1), "695 · 硬挡(定额)");
   assert.equal(format(s, (2 << 18), 1), "695");
   assert.equal(format(s, (10 << 18) | 64, 2), "695 · 暴");
   assert.equal(format(s, (10 << 18) | 1023, 1), "MISS");

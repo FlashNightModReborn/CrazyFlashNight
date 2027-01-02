@@ -144,8 +144,8 @@ namespace CF7Launcher.Guardian.HitNumbers
             if (count != 1 || expected != 1 || IsMiss(packed)) return string.Empty;
             return ((packed >> 18) & 15) switch
             {
-                7 or 8 => "跳弹",
-                9 or 10 => "过穿",
+                7 or 8 => "硬挡",
+                9 or 10 => "卸力",
                 _ => string.Empty
             };
         }

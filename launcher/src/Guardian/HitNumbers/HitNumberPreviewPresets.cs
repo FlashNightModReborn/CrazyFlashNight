@@ -59,6 +59,7 @@ namespace CF7Launcher.Guardian.HitNumbers
         private const int DamageTypeLabel = 8;
         private const int CrushLabel = 16;
         private const int LifeSteal = 32;
+        private const int Crit = 64;
         private const int IsEnemy = 128;
         private const int Shield = 256;
         private const int AllyHealPacked = 4194304;
@@ -174,6 +175,8 @@ namespace CF7Launcher.Guardian.HitNumbers
                         AppendDamage(sb, 842, 512f, 405f, 0, false, 30, 0, "", "", 0f, 0f, "dummy-center", "light-s-" + cycle, 1);
                     else if (offset == 18)
                         AppendDamage(sb, 1460, 512f, 405f, DamageTypeLabel | CrushLabel, false, 34, 2, "雷", "✦", 0f, 0f, "dummy-center", "light-c-" + cycle, 1);
+                    else if (offset == 32)
+                        AppendDamage(sb, 128, 512f, 405f, 0, false, 26, 8, "", "", 0f, 0f, "dummy-center", "light-df1-" + cycle, 1);
                     break;
                 case 1:
                     if (offset >= 2 && offset <= 5)
@@ -192,6 +195,8 @@ namespace CF7Launcher.Guardian.HitNumbers
                         AppendDamage(sb, 368, 512f, 405f, Toxic | DamageTypeLabel, false, 28, 6, "冰", "", 0f, 0f, "dummy-center", "light-tx-" + cycle, 1);
                     else if (offset == 26)
                         AppendDamage(sb, 0, 512f, 405f, 0, true, 28, 0, "", "", 0f, 0f, "dummy-center", "light-ms-" + cycle, 1);
+                    else if (offset == 36)
+                        AppendDamage(sb, 463, 512f, 405f, Crit, false, 28, 10, "", "", 0f, 0f, "dummy-center", "light-df2-" + cycle, 1);
                     break;
                 default:
                     if (offset >= 2 && offset <= 7)
@@ -200,7 +205,7 @@ namespace CF7Launcher.Guardian.HitNumbers
                         int color = seg % 2 == 0 ? 5 : 9;
                         int flags = seg == 5 ? (Execute | Crumble) : DamageTypeLabel;
                         AppendDamage(sb, seg == 5 ? 1288 : 196 + seg * 29, 512f, 405f, flags, false,
-                            seg == 5 ? 36 : 28, color, seg == 5 ? "" : (color == 5 ? "灵" : "穿"),
+                            seg == 5 ? 36 : 28, color, seg == 5 ? "" : (color == 5 ? "灵" : "冲"),
                             "", 0f, 0f, "dummy-center", "light-b6-" + cycle, 6);
                     }
                     break;
@@ -277,7 +282,7 @@ namespace CF7Launcher.Guardian.HitNumbers
             if (offset >= 35 && offset <= 38)
             {
                 int seg = offset - 35;
-                AppendDamage(sb, 98 + seg * 15, 380f, 404f, Shield | DamageTypeLabel, false, 28, 9, "穿", "",
+                AppendDamage(sb, 98 + seg * 15, 380f, 404f, Shield | DamageTypeLabel, false, 28, 9, "冲", "",
                     0f, 110f, "left", "crowd-l2-" + cycle, 4);
             }
             return sb.ToString();
@@ -387,7 +392,7 @@ namespace CF7Launcher.Guardian.HitNumbers
                 case 4: return "暗";
                 case 5: return "灵";
                 case 6: return "冰";
-                case 9: return "穿";
+                case 9: return "冲";
                 case 10: return "光";
                 default: return "热";
             }

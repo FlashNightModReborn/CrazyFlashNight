@@ -2963,8 +2963,8 @@
         // 旧联弹整组共用主色，只对明确的单段记录解释挡拆。
         if (expectedHitCount === 1) {
             var colorId = (packed >> 18) & 15;
-            if (colorId === 7 || colorId === 8) labels.push('跳弹');
-            if (colorId === 9 || colorId === 10) labels.push('过穿');
+            if (colorId === 7 || colorId === 8) labels.push('硬挡(定额)');
+            if (colorId === 9 || colorId === 10) labels.push('卸力(比例)');
         }
         if ((flags & 8) !== 0 && segment.effectText) labels.push(String(segment.effectText));
         if ((flags & 16) !== 0) labels.push(String(segment.effectEmoji || '') + String(segment.effectText || '破'));

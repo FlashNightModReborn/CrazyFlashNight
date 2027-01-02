@@ -1134,8 +1134,8 @@ namespace CF7Launcher.Tests.Guardian
         public void BalancedB1_AdaptiveWhiteFlashProtectsPaleBlockColorsFromWashingOut()
         {
             Color red = Color.FromArgb(0xFF, 0x00, 0x00);
-            Color paleYellow = Color.FromArgb(0xFF, 0xE7, 0x70); // 挡拆过穿浅黄
-            Color palePink = Color.FromArgb(0xFF, 0x7F, 0x7F);   // 敌方过穿浅粉
+            Color paleYellow = Color.FromArgb(0xFF, 0xE7, 0x70); // 挡拆卸力浅黄
+            Color palePink = Color.FromArgb(0xFF, 0x7F, 0x7F);   // 敌方卸力浅粉
 
             Color flashedRed = HitNumberBalancedLane.BlendTowardsWhiteAdaptive(red, 0.55f);
             Color flashedYellow = HitNumberBalancedLane.BlendTowardsWhiteAdaptive(paleYellow, 0.55f);
@@ -1390,10 +1390,10 @@ namespace CF7Launcher.Tests.Guardian
         }
 
         [Theory]
-        [InlineData(7, "跳弹")]
-        [InlineData(8, "跳弹")]
-        [InlineData(9, "过穿")]
-        [InlineData(10, "过穿")]
+        [InlineData(7, "硬挡")]
+        [InlineData(8, "硬挡")]
+        [InlineData(9, "卸力")]
+        [InlineData(10, "卸力")]
         public void SingleDeflectionIsVisibleWithoutInferringAnAggregateOutcome(int color, string label)
         {
             var shot = Segment(1, "first", 1.0, 695);

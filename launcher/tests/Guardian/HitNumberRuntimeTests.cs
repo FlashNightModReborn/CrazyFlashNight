@@ -986,8 +986,8 @@ namespace CF7Launcher.Tests.Guardian
         }
 
         [Theory]
-        [InlineData(8, "跳弹")]
-        [InlineData(10, "过穿")]
+        [InlineData(8, "硬挡")]
+        [InlineData(10, "卸力")]
         public void SingleDeflectionSharesOnlyVisibleCriticalGold(int colorId, string text)
         {
             string root = FindProjectRootForFonts();

@@ -501,7 +501,7 @@ namespace CF7Launcher.Guardian.HitNumbers
         internal static Color BlendTowardsWhiteAdaptive(Color baseColor, float amount)
         {
             if (amount <= 0.005f) return baseColor;
-            // 按感知亮度自适应降幅：深色/饱和伤害充分白闪，浅黄/浅粉挡拆过穿防洗白撞脸 MISS。
+            // 按感知亮度自适应降幅：深色/饱和伤害充分白闪，浅黄/浅粉挡拆卸力色防洗白撞脸 MISS。
             float lum = (0.299f * baseColor.R + 0.587f * baseColor.G + 0.114f * baseColor.B) / 255f;
             float damp = Math.Clamp(1.08f - lum * 0.82f, 0.22f, 1.0f);
             float w = Math.Clamp(amount, 0f, 0.85f) * damp;
