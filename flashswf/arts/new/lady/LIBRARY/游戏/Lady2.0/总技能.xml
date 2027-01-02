@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="游戏/Lady2.0/总技能" itemID="69d8c150-00000509" lastModified="1798906930" lastUniqueIdentifier="183">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="游戏/Lady2.0/总技能" itemID="69d8c150-00000509" lastModified="1798907976" lastUniqueIdentifier="183">
   <timeline>
-    <DOMTimeline name="总技能" currentFrame="268" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-79&lt;/guideline&gt;&lt;guideline direction="h"&gt;0&lt;/guideline&gt;&lt;guideline direction="v"&gt;62&lt;/guideline&gt;&lt;guideline direction="h"&gt;-455&lt;/guideline&gt;&lt;/guidelines&gt;'>
+    <DOMTimeline name="总技能" currentFrame="289" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-79&lt;/guideline&gt;&lt;guideline direction="h"&gt;0&lt;/guideline&gt;&lt;guideline direction="v"&gt;62&lt;/guideline&gt;&lt;guideline direction="h"&gt;-455&lt;/guideline&gt;&lt;/guidelines&gt;'>
       <layers>
         <DOMLayer name="招式名字" color="#9933CC" locked="true" autoNamed="false">
           <frames>
@@ -81,7 +81,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="代码层" color="#9933CC" locked="true" autoNamed="false">
+        <DOMLayer name="代码层" color="#9933CC" locked="true" current="true" isSelected="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="80" keyMode="9728">
               <Actionscript>
@@ -200,28 +200,29 @@ function 霰弹射击()
 	子弹属性.击倒率 = 7;
 	子弹属性.水平击退速度 = NaN;
 	子弹属性.垂直击退速度 = NaN;
-	//子弹属性.毒 = 30;
 	
-	//非常用
-	/*
-	子弹属性.发射效果 = "";
-	子弹属性.击中地图效果 = "火花";
-	子弹属性.击中后子弹的效果 = "";
-	子弹属性.命中率 = NaN;
-	子弹属性.固伤 = NaN;
-	子弹属性.百分比伤害 = NaN;
-	子弹属性.血量上限击溃 = NaN;
-	子弹属性.防御粉碎 = NaN;
-	子弹属性.区域定位area = this.area;
-	*/
-	/*
-	//已初始化内容，通常不需要重复赋值，可注释掉
-	子弹属性.发射者 = 子弹属性.发射者;
-	子弹属性.shootX = 子弹属性.shootX;
-	子弹属性.shootY = 子弹属性.shootY;
-	子弹属性.shootZ = 子弹属性.shootZ;
-	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-	*/
+	_root.子弹区域shoot传递(子弹属性);
+}
+function 寒冰喷射()
+{
+	if (!this.攻击点) return;
+	var 子弹属性 = _root.子弹属性初始化(this.攻击点, "透明子弹", _parent);
+	子弹属性.声音 = "";
+	子弹属性.霰弹值 = 1;
+	子弹属性.子弹散射度 = 0;
+	子弹属性.子弹种类 = "透明子弹";
+	子弹属性.子弹威力 = _parent.空手攻击力 * 0.4;
+	子弹属性.子弹速度 = 0;
+	子弹属性.Z轴攻击范围 = 30;
+	子弹属性.击倒率 = 10;
+	子弹属性.伤害类型 = "魔法";
+	子弹属性.魔法伤害属性 = "冷";
+
+	子弹属性.区域定位area = this.攻击点.area;
+	子弹属性.lightBinding = "area.ice-stream";
+	子弹属性.lightCastId = this.__projectileLightCast;
+	子弹属性.lightSourceSlot = 0;
+	子弹属性.lightFacing = _parent.方向 == "左" ? -1 : 1;
 	_root.子弹区域shoot传递(子弹属性);
 }
 
@@ -427,7 +428,7 @@ gotoAndPlay(_parent.近战招式);]]></script>
             <DOMFrame index="252" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="253" duration="65" keyMode="9728">
+            <DOMFrame index="253" duration="15" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[function 攻击时移动(慢速度, 快速度)
 {
@@ -463,6 +464,168 @@ function 攻击时四向移动(上, 下, 左, 右)
 }
 gotoAndPlay(_parent.近战招式);]]></script>
               </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="268" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[寒冰喷射();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="269" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="270" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[寒冰喷射();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="271" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="272" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="273" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[寒冰喷射();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="274" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="275" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="276" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[寒冰喷射();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="277" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="278" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="279" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[寒冰喷射();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="280" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="281" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="282" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="283" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[寒冰喷射();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="284" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="285" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="286" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[寒冰喷射();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="287" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="288" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="289" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[寒冰喷射();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="290" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="291" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="292" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[寒冰喷射();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="293" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="294" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="295" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[寒冰喷射();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="296" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="297" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="298" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[寒冰喷射();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="299" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="300" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="301" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[寒冰喷射();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="302" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="303" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[寒冰喷射();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="304" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="305" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[寒冰喷射();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="306" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="307" duration="11" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="318" keyMode="9728">
@@ -907,7 +1070,7 @@ gotoAndPlay(_parent.近战招式);]]></script>
             </DOMFrame>
             <DOMFrame index="331" duration="50" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/复制的攻击框1/Symbol 41 副本" name="位移点" selected="true" centerPoint3DX="7.4" centerPoint3DY="-33.95">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/复制的攻击框1/Symbol 41 副本" name="位移点" centerPoint3DX="7.4" centerPoint3DY="-33.95">
                   <matrix>
                     <Matrix a="8.25517272949219" d="3.90672302246094" tx="-5.1" ty="-46.45"/>
                   </matrix>
@@ -940,7 +1103,7 @@ gotoAndPlay(_parent.近战招式);]]></script>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="伤害框" color="#00FF00" locked="true" outline="true" useOutlineView="true" autoNamed="false">
+        <DOMLayer name="伤害框" color="#00FF00" outline="true" useOutlineView="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="10" keyMode="9728">
               <elements/>
@@ -1545,7 +1708,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="190" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/复制的攻击框1/Symbol 41" name="攻击点" selected="true" centerPoint3DX="342.7" centerPoint3DY="-274.25">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/复制的攻击框1/Symbol 41" name="攻击点" centerPoint3DX="342.7" centerPoint3DY="-274.25">
                   <matrix>
                     <Matrix a="0.526702880859375" d="0.516220092773438" tx="330.2" ty="-286.75"/>
                   </matrix>
@@ -1969,52 +2132,6 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-	子弹属性 = _root.子弹属性初始化(this);
-	
-	//以下部分只需要更改需要更改的属性,其余部分可注释掉
-	子弹属性.声音 = "";
-	子弹属性.霰弹值 = 1;
-	子弹属性.子弹散射度 = 0;
-	子弹属性.子弹种类 = "透明子弹";
-	子弹属性.子弹威力 =  _parent._parent.空手攻击力 * 0.4;
-	子弹属性.子弹速度 = 0;
-	子弹属性.Z轴攻击范围 = 30;
-	子弹属性.击倒率 = 10;
-	子弹属性.伤害类型 = "魔法";
-	子弹属性.魔法伤害属性 = "冷";
-	
-	//非常用
-	/*
-	子弹属性.水平击退速度 = NaN;
-	子弹属性.垂直击退速度 = NaN;
-	子弹属性.发射效果 = "";
-	子弹属性.击中地图效果 = "火花".
-	子弹属性.击中后子弹的效果 = "".
-	子弹属性.命中率 = NaN.
-	子弹属性.固伤 = NaN;
-	子弹属性.百分比伤害 = NaN;
-	子弹属性.血量上限击溃 = NaN;
-	子弹属性.防御粉碎 = NaN;
-	*/
-	子弹属性.区域定位area = this.area;
-	/*
-	//已初始化内容，通常不需要重复赋值，可注释掉
-	子弹属性.发射者 = 子弹属性.发射者.
-	子弹属性.shootX = 子弹属性.shootX;
-	子弹属性.shootY = 子弹属性.shootY;
-	子弹属性.shootZ = 子弹属性.shootZ;
-	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-	*/
-	子弹属性.lightBinding = "area.ice-stream";
-	子弹属性.lightCastId = _parent.__projectileLightCast;
-	子弹属性.lightSourceSlot = 0;
-	子弹属性.lightFacing = _parent._parent.方向 == "左" ? -1 : 1;
-	_root.子弹区域shoot传递(子弹属性);
-}
-]]></script>
-                  </Actionscript>
                   <color>
                     <Color alphaMultiplier="0"/>
                   </color>
@@ -2033,52 +2150,6 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point x="-9.55" y="-6.25"/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-	子弹属性 = _root.子弹属性初始化(this);
-	
-	//以下部分只需要更改需要更改的属性,其余部分可注释掉
-	子弹属性.声音 = "";
-	子弹属性.霰弹值 = 1;
-	子弹属性.子弹散射度 = 0;
-	子弹属性.子弹种类 = "透明子弹";
-	子弹属性.子弹威力 =  _parent._parent.空手攻击力 * 2.5;
-	子弹属性.子弹速度 = 0;
-	子弹属性.Z轴攻击范围 = 30;
-	子弹属性.击倒率 = 10;
-	子弹属性.伤害类型 = "魔法";
-	子弹属性.魔法伤害属性 = "冷";
-	
-	//非常用
-	/*
-	子弹属性.水平击退速度 = NaN;
-	子弹属性.垂直击退速度 = NaN;
-	子弹属性.发射效果 = "";
-	子弹属性.击中地图效果 = "火花".
-	子弹属性.击中后子弹的效果 = "".
-	子弹属性.命中率 = NaN.
-	子弹属性.固伤 = NaN;
-	子弹属性.百分比伤害 = NaN;
-	子弹属性.血量上限击溃 = NaN;
-	子弹属性.防御粉碎 = NaN;
-	*/
-	子弹属性.区域定位area = this.area;
-	/*
-	//已初始化内容，通常不需要重复赋值，可注释掉
-	子弹属性.发射者 = 子弹属性.发射者.
-	子弹属性.shootX = 子弹属性.shootX;
-	子弹属性.shootY = 子弹属性.shootY;
-	子弹属性.shootZ = 子弹属性.shootZ;
-	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-	*/
-	子弹属性.lightBinding = "area.ice-stream";
-	子弹属性.lightCastId = _parent.__projectileLightCast;
-	子弹属性.lightSourceSlot = 0;
-	子弹属性.lightFacing = _parent._parent.方向 == "左" ? -1 : 1;
-	_root.子弹区域shoot传递(子弹属性);
-}
-]]></script>
-                  </Actionscript>
                   <color>
                     <Color alphaMultiplier="0"/>
                   </color>
@@ -2100,52 +2171,6 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point x="-11.4" y="2.85"/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-	子弹属性 = _root.子弹属性初始化(this);
-	
-	//以下部分只需要更改需要更改的属性,其余部分可注释掉
-	子弹属性.声音 = "";
-	子弹属性.霰弹值 = 1;
-	子弹属性.子弹散射度 = 0;
-	子弹属性.子弹种类 = "透明子弹";
-	子弹属性.子弹威力 =  _parent._parent.空手攻击力 * 4.5;
-	子弹属性.子弹速度 = 0;
-	子弹属性.Z轴攻击范围 = 30;
-	子弹属性.击倒率 = 10;
-	子弹属性.伤害类型 = "魔法";
-	子弹属性.魔法伤害属性 = "冷";
-	
-	//非常用
-	/*
-	子弹属性.水平击退速度 = NaN;
-	子弹属性.垂直击退速度 = NaN;
-	子弹属性.发射效果 = "";
-	子弹属性.击中地图效果 = "火花".
-	子弹属性.击中后子弹的效果 = "".
-	子弹属性.命中率 = NaN.
-	子弹属性.固伤 = NaN;
-	子弹属性.百分比伤害 = NaN;
-	子弹属性.血量上限击溃 = NaN;
-	子弹属性.防御粉碎 = NaN;
-	*/
-	子弹属性.区域定位area = this.area;
-	/*
-	//已初始化内容，通常不需要重复赋值，可注释掉
-	子弹属性.发射者 = 子弹属性.发射者.
-	子弹属性.shootX = 子弹属性.shootX;
-	子弹属性.shootY = 子弹属性.shootY;
-	子弹属性.shootZ = 子弹属性.shootZ;
-	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-	*/
-	子弹属性.lightBinding = "area.ice-stream";
-	子弹属性.lightCastId = _parent.__projectileLightCast;
-	子弹属性.lightSourceSlot = 0;
-	子弹属性.lightFacing = _parent._parent.方向 == "左" ? -1 : 1;
-	_root.子弹区域shoot传递(子弹属性);
-}
-]]></script>
-                  </Actionscript>
                   <color>
                     <Color alphaMultiplier="0"/>
                   </color>
@@ -2167,52 +2192,6 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point x="-11.4" y="2.85"/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-	子弹属性 = _root.子弹属性初始化(this);
-	
-	//以下部分只需要更改需要更改的属性,其余部分可注释掉
-	子弹属性.声音 = "";
-	子弹属性.霰弹值 = 1;
-	子弹属性.子弹散射度 = 0;
-	子弹属性.子弹种类 = "透明子弹";
-	子弹属性.子弹威力 =  _parent._parent.空手攻击力 * 4.5;
-	子弹属性.子弹速度 = 0;
-	子弹属性.Z轴攻击范围 = 30;
-	子弹属性.击倒率 = 10;
-	子弹属性.伤害类型 = "魔法";
-	子弹属性.魔法伤害属性 = "冷";
-	
-	//非常用
-	/*
-	子弹属性.水平击退速度 = NaN;
-	子弹属性.垂直击退速度 = NaN;
-	子弹属性.发射效果 = "";
-	子弹属性.击中地图效果 = "火花".
-	子弹属性.击中后子弹的效果 = "".
-	子弹属性.命中率 = NaN.
-	子弹属性.固伤 = NaN;
-	子弹属性.百分比伤害 = NaN;
-	子弹属性.血量上限击溃 = NaN;
-	子弹属性.防御粉碎 = NaN;
-	*/
-	子弹属性.区域定位area = this.area;
-	/*
-	//已初始化内容，通常不需要重复赋值，可注释掉
-	子弹属性.发射者 = 子弹属性.发射者.
-	子弹属性.shootX = 子弹属性.shootX;
-	子弹属性.shootY = 子弹属性.shootY;
-	子弹属性.shootZ = 子弹属性.shootZ;
-	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-	*/
-	子弹属性.lightBinding = "area.ice-stream";
-	子弹属性.lightCastId = _parent.__projectileLightCast;
-	子弹属性.lightSourceSlot = 0;
-	子弹属性.lightFacing = _parent._parent.方向 == "左" ? -1 : 1;
-	_root.子弹区域shoot传递(子弹属性);
-}
-]]></script>
-                  </Actionscript>
                   <color>
                     <Color alphaMultiplier="0"/>
                   </color>
@@ -2234,52 +2213,6 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point x="-11.4" y="2.85"/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-	子弹属性 = _root.子弹属性初始化(this);
-	
-	//以下部分只需要更改需要更改的属性,其余部分可注释掉
-	子弹属性.声音 = "";
-	子弹属性.霰弹值 = 1;
-	子弹属性.子弹散射度 = 0;
-	子弹属性.子弹种类 = "透明子弹";
-	子弹属性.子弹威力 =  _parent._parent.空手攻击力 * 4.5 ;
-	子弹属性.子弹速度 = 0;
-	子弹属性.Z轴攻击范围 = 30;
-	子弹属性.击倒率 = 10;
-	子弹属性.伤害类型 = "魔法";
-	子弹属性.魔法伤害属性 = "冷";
-	
-	//非常用
-	/*
-	子弹属性.水平击退速度 = NaN;
-	子弹属性.垂直击退速度 = NaN;
-	子弹属性.发射效果 = "";
-	子弹属性.击中地图效果 = "火花".
-	子弹属性.击中后子弹的效果 = "".
-	子弹属性.命中率 = NaN.
-	子弹属性.固伤 = NaN;
-	子弹属性.百分比伤害 = NaN;
-	子弹属性.血量上限击溃 = NaN;
-	子弹属性.防御粉碎 = NaN;
-	*/
-	子弹属性.区域定位area = this.area;
-	/*
-	//已初始化内容，通常不需要重复赋值，可注释掉
-	子弹属性.发射者 = 子弹属性.发射者.
-	子弹属性.shootX = 子弹属性.shootX;
-	子弹属性.shootY = 子弹属性.shootY;
-	子弹属性.shootZ = 子弹属性.shootZ;
-	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-	*/
-	子弹属性.lightBinding = "area.ice-stream";
-	子弹属性.lightCastId = _parent.__projectileLightCast;
-	子弹属性.lightSourceSlot = 0;
-	子弹属性.lightFacing = _parent._parent.方向 == "左" ? -1 : 1;
-	_root.子弹区域shoot传递(子弹属性);
-}
-]]></script>
-                  </Actionscript>
                   <color>
                     <Color alphaMultiplier="0"/>
                   </color>
@@ -2304,52 +2237,6 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point x="-11.4" y="2.85"/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-	子弹属性 = _root.子弹属性初始化(this);
-	
-	//以下部分只需要更改需要更改的属性,其余部分可注释掉
-	子弹属性.声音 = "";
-	子弹属性.霰弹值 = 1;
-	子弹属性.子弹散射度 = 0;
-	子弹属性.子弹种类 = "透明子弹";
-	子弹属性.子弹威力 =  _parent._parent.空手攻击力 * 4.5 ;
-	子弹属性.子弹速度 = 0;
-	子弹属性.Z轴攻击范围 = 30;
-	子弹属性.击倒率 = 10;
-	子弹属性.伤害类型 = "魔法";
-	子弹属性.魔法伤害属性 = "冷";
-	
-	//非常用
-	/*
-	子弹属性.水平击退速度 = NaN;
-	子弹属性.垂直击退速度 = NaN;
-	子弹属性.发射效果 = "";
-	子弹属性.击中地图效果 = "火花".
-	子弹属性.击中后子弹的效果 = "".
-	子弹属性.命中率 = NaN.
-	子弹属性.固伤 = NaN;
-	子弹属性.百分比伤害 = NaN;
-	子弹属性.血量上限击溃 = NaN;
-	子弹属性.防御粉碎 = NaN;
-	*/
-	子弹属性.区域定位area = this.area;
-	/*
-	//已初始化内容，通常不需要重复赋值，可注释掉
-	子弹属性.发射者 = 子弹属性.发射者.
-	子弹属性.shootX = 子弹属性.shootX;
-	子弹属性.shootY = 子弹属性.shootY;
-	子弹属性.shootZ = 子弹属性.shootZ;
-	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-	*/
-	子弹属性.lightBinding = "area.ice-stream";
-	子弹属性.lightCastId = _parent.__projectileLightCast;
-	子弹属性.lightSourceSlot = 0;
-	子弹属性.lightFacing = _parent._parent.方向 == "左" ? -1 : 1;
-	_root.子弹区域shoot传递(子弹属性);
-}
-]]></script>
-                  </Actionscript>
                   <color>
                     <Color alphaMultiplier="0"/>
                   </color>
@@ -2371,52 +2258,6 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point x="-11.4" y="2.85"/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-	子弹属性 = _root.子弹属性初始化(this);
-	
-	//以下部分只需要更改需要更改的属性,其余部分可注释掉
-	子弹属性.声音 = "";
-	子弹属性.霰弹值 = 1;
-	子弹属性.子弹散射度 = 0;
-	子弹属性.子弹种类 = "透明子弹";
-	子弹属性.子弹威力 =  _parent._parent.空手攻击力 * 4.5 ;
-	子弹属性.子弹速度 = 0;
-	子弹属性.Z轴攻击范围 = 30;
-	子弹属性.击倒率 = 10;
-	子弹属性.伤害类型 = "魔法";
-	子弹属性.魔法伤害属性 = "冷";
-	
-	//非常用
-	/*
-	子弹属性.水平击退速度 = NaN;
-	子弹属性.垂直击退速度 = NaN;
-	子弹属性.发射效果 = "";
-	子弹属性.击中地图效果 = "火花".
-	子弹属性.击中后子弹的效果 = "".
-	子弹属性.命中率 = NaN.
-	子弹属性.固伤 = NaN;
-	子弹属性.百分比伤害 = NaN;
-	子弹属性.血量上限击溃 = NaN;
-	子弹属性.防御粉碎 = NaN;
-	*/
-	子弹属性.区域定位area = this.area;
-	/*
-	//已初始化内容，通常不需要重复赋值，可注释掉
-	子弹属性.发射者 = 子弹属性.发射者.
-	子弹属性.shootX = 子弹属性.shootX;
-	子弹属性.shootY = 子弹属性.shootY;
-	子弹属性.shootZ = 子弹属性.shootZ;
-	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-	*/
-	子弹属性.lightBinding = "area.ice-stream";
-	子弹属性.lightCastId = _parent.__projectileLightCast;
-	子弹属性.lightSourceSlot = 0;
-	子弹属性.lightFacing = _parent._parent.方向 == "左" ? -1 : 1;
-	_root.子弹区域shoot传递(子弹属性);
-}
-]]></script>
-                  </Actionscript>
                   <color>
                     <Color alphaMultiplier="0"/>
                   </color>
@@ -2438,52 +2279,6 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point x="-11.4" y="2.85"/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-	子弹属性 = _root.子弹属性初始化(this);
-	
-	//以下部分只需要更改需要更改的属性,其余部分可注释掉
-	子弹属性.声音 = "";
-	子弹属性.霰弹值 = 1;
-	子弹属性.子弹散射度 = 0;
-	子弹属性.子弹种类 = "透明子弹";
-	子弹属性.子弹威力 =  _parent._parent.空手攻击力 * 4.5 ;
-	子弹属性.子弹速度 = 0;
-	子弹属性.Z轴攻击范围 = 30;
-	子弹属性.击倒率 = 10;
-	子弹属性.伤害类型 = "魔法";
-	子弹属性.魔法伤害属性 = "冷";
-	
-	//非常用
-	/*
-	子弹属性.水平击退速度 = NaN;
-	子弹属性.垂直击退速度 = NaN;
-	子弹属性.发射效果 = "";
-	子弹属性.击中地图效果 = "火花".
-	子弹属性.击中后子弹的效果 = "".
-	子弹属性.命中率 = NaN.
-	子弹属性.固伤 = NaN;
-	子弹属性.百分比伤害 = NaN;
-	子弹属性.血量上限击溃 = NaN;
-	子弹属性.防御粉碎 = NaN;
-	*/
-	子弹属性.区域定位area = this.area;
-	/*
-	//已初始化内容，通常不需要重复赋值，可注释掉
-	子弹属性.发射者 = 子弹属性.发射者.
-	子弹属性.shootX = 子弹属性.shootX;
-	子弹属性.shootY = 子弹属性.shootY;
-	子弹属性.shootZ = 子弹属性.shootZ;
-	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-	*/
-	子弹属性.lightBinding = "area.ice-stream";
-	子弹属性.lightCastId = _parent.__projectileLightCast;
-	子弹属性.lightSourceSlot = 0;
-	子弹属性.lightFacing = _parent._parent.方向 == "左" ? -1 : 1;
-	_root.子弹区域shoot传递(子弹属性);
-}
-]]></script>
-                  </Actionscript>
                   <color>
                     <Color alphaMultiplier="0"/>
                   </color>
@@ -2505,52 +2300,6 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point x="-11.4" y="2.85"/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-	子弹属性 = _root.子弹属性初始化(this);
-	
-	//以下部分只需要更改需要更改的属性,其余部分可注释掉
-	子弹属性.声音 = "";
-	子弹属性.霰弹值 = 1;
-	子弹属性.子弹散射度 = 0;
-	子弹属性.子弹种类 = "透明子弹";
-	子弹属性.子弹威力 =  _parent._parent.空手攻击力 * 4.5 ;
-	子弹属性.子弹速度 = 0;
-	子弹属性.Z轴攻击范围 = 30;
-	子弹属性.击倒率 = 10;
-	子弹属性.伤害类型 = "魔法";
-	子弹属性.魔法伤害属性 = "冷";
-	
-	//非常用
-	/*
-	子弹属性.水平击退速度 = NaN;
-	子弹属性.垂直击退速度 = NaN;
-	子弹属性.发射效果 = "";
-	子弹属性.击中地图效果 = "火花".
-	子弹属性.击中后子弹的效果 = "".
-	子弹属性.命中率 = NaN.
-	子弹属性.固伤 = NaN;
-	子弹属性.百分比伤害 = NaN;
-	子弹属性.血量上限击溃 = NaN;
-	子弹属性.防御粉碎 = NaN;
-	*/
-	子弹属性.区域定位area = this.area;
-	/*
-	//已初始化内容，通常不需要重复赋值，可注释掉
-	子弹属性.发射者 = 子弹属性.发射者.
-	子弹属性.shootX = 子弹属性.shootX;
-	子弹属性.shootY = 子弹属性.shootY;
-	子弹属性.shootZ = 子弹属性.shootZ;
-	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-	*/
-	子弹属性.lightBinding = "area.ice-stream";
-	子弹属性.lightCastId = _parent.__projectileLightCast;
-	子弹属性.lightSourceSlot = 0;
-	子弹属性.lightFacing = _parent._parent.方向 == "左" ? -1 : 1;
-	_root.子弹区域shoot传递(子弹属性);
-}
-]]></script>
-                  </Actionscript>
                   <color>
                     <Color alphaMultiplier="0"/>
                   </color>
@@ -2572,52 +2321,6 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point x="-11.4" y="2.85"/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-	子弹属性 = _root.子弹属性初始化(this);
-	
-	//以下部分只需要更改需要更改的属性,其余部分可注释掉
-	子弹属性.声音 = "";
-	子弹属性.霰弹值 = 1;
-	子弹属性.子弹散射度 = 0;
-	子弹属性.子弹种类 = "透明子弹";
-	子弹属性.子弹威力 =  _parent._parent.空手攻击力 * 4.5 ;
-	子弹属性.子弹速度 = 0;
-	子弹属性.Z轴攻击范围 = 30;
-	子弹属性.击倒率 = 10;
-	子弹属性.伤害类型 = "魔法";
-	子弹属性.魔法伤害属性 = "冷";
-	
-	//非常用
-	/*
-	子弹属性.水平击退速度 = NaN;
-	子弹属性.垂直击退速度 = NaN;
-	子弹属性.发射效果 = "";
-	子弹属性.击中地图效果 = "火花".
-	子弹属性.击中后子弹的效果 = "".
-	子弹属性.命中率 = NaN.
-	子弹属性.固伤 = NaN;
-	子弹属性.百分比伤害 = NaN;
-	子弹属性.血量上限击溃 = NaN;
-	子弹属性.防御粉碎 = NaN;
-	*/
-	子弹属性.区域定位area = this.area;
-	/*
-	//已初始化内容，通常不需要重复赋值，可注释掉
-	子弹属性.发射者 = 子弹属性.发射者.
-	子弹属性.shootX = 子弹属性.shootX;
-	子弹属性.shootY = 子弹属性.shootY;
-	子弹属性.shootZ = 子弹属性.shootZ;
-	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-	*/
-	子弹属性.lightBinding = "area.ice-stream";
-	子弹属性.lightCastId = _parent.__projectileLightCast;
-	子弹属性.lightSourceSlot = 0;
-	子弹属性.lightFacing = _parent._parent.方向 == "左" ? -1 : 1;
-	_root.子弹区域shoot传递(子弹属性);
-}
-]]></script>
-                  </Actionscript>
                   <color>
                     <Color alphaMultiplier="0"/>
                   </color>
@@ -2639,52 +2342,6 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point x="-11.4" y="2.85"/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-	子弹属性 = _root.子弹属性初始化(this);
-	
-	//以下部分只需要更改需要更改的属性,其余部分可注释掉
-	子弹属性.声音 = "";
-	子弹属性.霰弹值 = 1;
-	子弹属性.子弹散射度 = 0;
-	子弹属性.子弹种类 = "透明子弹";
-	子弹属性.子弹威力 =  _parent._parent.空手攻击力 * 4.5 ;
-	子弹属性.子弹速度 = 0;
-	子弹属性.Z轴攻击范围 = 30;
-	子弹属性.击倒率 = 10;
-	子弹属性.伤害类型 = "魔法";
-	子弹属性.魔法伤害属性 = "冷";
-	
-	//非常用
-	/*
-	子弹属性.水平击退速度 = NaN;
-	子弹属性.垂直击退速度 = NaN;
-	子弹属性.发射效果 = "";
-	子弹属性.击中地图效果 = "火花".
-	子弹属性.击中后子弹的效果 = "".
-	子弹属性.命中率 = NaN.
-	子弹属性.固伤 = NaN;
-	子弹属性.百分比伤害 = NaN;
-	子弹属性.血量上限击溃 = NaN;
-	子弹属性.防御粉碎 = NaN;
-	*/
-	子弹属性.区域定位area = this.area;
-	/*
-	//已初始化内容，通常不需要重复赋值，可注释掉
-	子弹属性.发射者 = 子弹属性.发射者.
-	子弹属性.shootX = 子弹属性.shootX;
-	子弹属性.shootY = 子弹属性.shootY;
-	子弹属性.shootZ = 子弹属性.shootZ;
-	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-	*/
-	子弹属性.lightBinding = "area.ice-stream";
-	子弹属性.lightCastId = _parent.__projectileLightCast;
-	子弹属性.lightSourceSlot = 0;
-	子弹属性.lightFacing = _parent._parent.方向 == "左" ? -1 : 1;
-	_root.子弹区域shoot传递(子弹属性);
-}
-]]></script>
-                  </Actionscript>
                   <color>
                     <Color alphaMultiplier="0"/>
                   </color>
@@ -2706,52 +2363,6 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point x="-11.4" y="2.85"/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-	子弹属性 = _root.子弹属性初始化(this);
-	
-	//以下部分只需要更改需要更改的属性,其余部分可注释掉
-	子弹属性.声音 = "";
-	子弹属性.霰弹值 = 1;
-	子弹属性.子弹散射度 = 0;
-	子弹属性.子弹种类 = "透明子弹";
-	子弹属性.子弹威力 =  _parent._parent.空手攻击力 * 3.5 ;
-	子弹属性.子弹速度 = 0;
-	子弹属性.Z轴攻击范围 = 30;
-	子弹属性.击倒率 = 10;
-	子弹属性.伤害类型 = "魔法";
-	子弹属性.魔法伤害属性 = "冷";
-	
-	//非常用
-	/*
-	子弹属性.水平击退速度 = NaN;
-	子弹属性.垂直击退速度 = NaN;
-	子弹属性.发射效果 = "";
-	子弹属性.击中地图效果 = "火花".
-	子弹属性.击中后子弹的效果 = "".
-	子弹属性.命中率 = NaN.
-	子弹属性.固伤 = NaN;
-	子弹属性.百分比伤害 = NaN;
-	子弹属性.血量上限击溃 = NaN;
-	子弹属性.防御粉碎 = NaN;
-	*/
-	子弹属性.区域定位area = this.area;
-	/*
-	//已初始化内容，通常不需要重复赋值，可注释掉
-	子弹属性.发射者 = 子弹属性.发射者.
-	子弹属性.shootX = 子弹属性.shootX;
-	子弹属性.shootY = 子弹属性.shootY;
-	子弹属性.shootZ = 子弹属性.shootZ;
-	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-	*/
-	子弹属性.lightBinding = "area.ice-stream";
-	子弹属性.lightCastId = _parent.__projectileLightCast;
-	子弹属性.lightSourceSlot = 0;
-	子弹属性.lightFacing = _parent._parent.方向 == "左" ? -1 : 1;
-	_root.子弹区域shoot传递(子弹属性);
-}
-]]></script>
-                  </Actionscript>
                   <color>
                     <Color alphaMultiplier="0"/>
                   </color>
@@ -2770,52 +2381,6 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point x="-11.4" y="2.85"/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-	子弹属性 = _root.子弹属性初始化(this);
-	
-	//以下部分只需要更改需要更改的属性,其余部分可注释掉
-	子弹属性.声音 = "";
-	子弹属性.霰弹值 = 1;
-	子弹属性.子弹散射度 = 0;
-	子弹属性.子弹种类 = "透明子弹";
-	子弹属性.子弹威力 =  _parent._parent.空手攻击力 * 2;
-	子弹属性.子弹速度 = 0;
-	子弹属性.Z轴攻击范围 = 30;
-	子弹属性.击倒率 = 10;
-	子弹属性.伤害类型 = "魔法";
-	子弹属性.魔法伤害属性 = "冷";
-	
-	//非常用
-	/*
-	子弹属性.水平击退速度 = NaN;
-	子弹属性.垂直击退速度 = NaN;
-	子弹属性.发射效果 = "";
-	子弹属性.击中地图效果 = "火花".
-	子弹属性.击中后子弹的效果 = "".
-	子弹属性.命中率 = NaN.
-	子弹属性.固伤 = NaN;
-	子弹属性.百分比伤害 = NaN;
-	子弹属性.血量上限击溃 = NaN;
-	子弹属性.防御粉碎 = NaN;
-	*/
-	子弹属性.区域定位area = this.area;
-	/*
-	//已初始化内容，通常不需要重复赋值，可注释掉
-	子弹属性.发射者 = 子弹属性.发射者.
-	子弹属性.shootX = 子弹属性.shootX;
-	子弹属性.shootY = 子弹属性.shootY;
-	子弹属性.shootZ = 子弹属性.shootZ;
-	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-	*/
-	子弹属性.lightBinding = "area.ice-stream";
-	子弹属性.lightCastId = _parent.__projectileLightCast;
-	子弹属性.lightSourceSlot = 0;
-	子弹属性.lightFacing = _parent._parent.方向 == "左" ? -1 : 1;
-	_root.子弹区域shoot传递(子弹属性);
-}
-]]></script>
-                  </Actionscript>
                   <color>
                     <Color alphaMultiplier="0"/>
                   </color>
@@ -2834,52 +2399,6 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point x="-11.85" y="-8.05"/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-	子弹属性 = _root.子弹属性初始化(this);
-	
-	//以下部分只需要更改需要更改的属性,其余部分可注释掉
-	子弹属性.声音 = "";
-	子弹属性.霰弹值 = 1;
-	子弹属性.子弹散射度 = 0;
-	子弹属性.子弹种类 = "透明子弹";
-	子弹属性.子弹威力 =  _parent._parent.空手攻击力 * 0.5;
-	子弹属性.子弹速度 = 0;
-	子弹属性.Z轴攻击范围 = 30;
-	子弹属性.击倒率 = 10;
-	子弹属性.伤害类型 = "魔法";
-	子弹属性.魔法伤害属性 = "冷";
-	
-	//非常用
-	/*
-	子弹属性.水平击退速度 = NaN;
-	子弹属性.垂直击退速度 = NaN;
-	子弹属性.发射效果 = "";
-	子弹属性.击中地图效果 = "火花".
-	子弹属性.击中后子弹的效果 = "".
-	子弹属性.命中率 = NaN.
-	子弹属性.固伤 = NaN;
-	子弹属性.百分比伤害 = NaN;
-	子弹属性.血量上限击溃 = NaN;
-	子弹属性.防御粉碎 = NaN;
-	*/
-	子弹属性.区域定位area = this.area;
-	/*
-	//已初始化内容，通常不需要重复赋值，可注释掉
-	子弹属性.发射者 = 子弹属性.发射者.
-	子弹属性.shootX = 子弹属性.shootX;
-	子弹属性.shootY = 子弹属性.shootY;
-	子弹属性.shootZ = 子弹属性.shootZ;
-	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-	*/
-	子弹属性.lightBinding = "area.ice-stream";
-	子弹属性.lightCastId = _parent.__projectileLightCast;
-	子弹属性.lightSourceSlot = 0;
-	子弹属性.lightFacing = _parent._parent.方向 == "左" ? -1 : 1;
-	_root.子弹区域shoot传递(子弹属性);
-}
-]]></script>
-                  </Actionscript>
                   <color>
                     <Color alphaMultiplier="0"/>
                   </color>
@@ -3215,7 +2734,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="463" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/复制的攻击框1/Symbol 41" name="攻击点" selected="true" centerPoint3DX="345.15" centerPoint3DY="-345.95">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/复制的攻击框1/Symbol 41" name="攻击点" centerPoint3DX="345.15" centerPoint3DY="-345.95">
                   <matrix>
                     <Matrix a="0.526702880859375" d="0.516220092773438" tx="332.65" ty="-358.45"/>
                   </matrix>
@@ -5079,7 +4598,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="685" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/复制的攻击框1/Symbol 41" name="攻击点" selected="true" centerPoint3DX="341.1" centerPoint3DY="54.85">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/复制的攻击框1/Symbol 41" name="攻击点" centerPoint3DX="341.1" centerPoint3DY="54.85">
                   <matrix>
                     <Matrix a="31.2489624023438" d="19.2726440429688" tx="107.2" ty="-251.65"/>
                   </matrix>
@@ -5798,7 +5317,7 @@ onClipEvent(load){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="调整区" color="#9933CC" locked="true" current="true" isSelected="true" autoNamed="false">
+        <DOMLayer name="调整区" color="#9933CC" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="212" keyMode="9728">
               <elements/>
@@ -5827,7 +5346,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="268" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="153.2" ty="-633.95"/>
                   </matrix>
@@ -5839,7 +5358,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="269" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="1" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="1" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="153.2" ty="-633.95"/>
                   </matrix>
@@ -5851,7 +5370,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="270" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="2" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="2" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="153.2" ty="-633.95"/>
                   </matrix>
@@ -5863,7 +5382,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="271" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="3" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="3" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="153.2" ty="-633.95"/>
                   </matrix>
@@ -5875,7 +5394,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="272" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="4" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="4" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="153.2" ty="-633.95"/>
                   </matrix>
@@ -5887,7 +5406,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="273" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="5" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="5" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="153.2" ty="-633.95"/>
                   </matrix>
@@ -5899,7 +5418,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="274" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="6" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="6" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="153.2" ty="-633.95"/>
                   </matrix>
@@ -5911,7 +5430,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="275" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="7" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="7" centerPoint3DX="719" centerPoint3DY="-360.85" loop="play once">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="153.2" ty="-633.95"/>
                   </matrix>
@@ -5923,7 +5442,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="276" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="5" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="5" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
                   </matrix>
@@ -5935,7 +5454,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="277" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="6" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="6" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
                   </matrix>
@@ -5947,7 +5466,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="278" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="7" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="7" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
                   </matrix>
@@ -5959,7 +5478,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="279" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="8" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="8" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
                   </matrix>
@@ -5971,7 +5490,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="280" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="9" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="9" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
                   </matrix>
@@ -5983,7 +5502,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="281" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="10" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="10" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
                   </matrix>
@@ -5995,7 +5514,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="282" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="11" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="11" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
                   </matrix>
@@ -6007,7 +5526,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="283" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="12" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="12" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
                   </matrix>
@@ -6019,7 +5538,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="284" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="6" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="6" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
                   </matrix>
@@ -6031,7 +5550,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="285" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="7" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="7" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
                   </matrix>
@@ -6043,7 +5562,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="286" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="8" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="8" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
                   </matrix>
@@ -6055,7 +5574,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="287" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="9" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="9" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
                   </matrix>
@@ -6067,7 +5586,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="288" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="10" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="10" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
                   </matrix>
@@ -6079,7 +5598,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="289" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="11" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="11" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
                   </matrix>
@@ -6091,7 +5610,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="290" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="12" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="12" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
                   </matrix>
@@ -6103,7 +5622,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="291" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="13" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="13" centerPoint3DX="706.3" centerPoint3DY="-351.7" loop="loop">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="140.5" ty="-624.8"/>
                   </matrix>
@@ -6115,7 +5634,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="292" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="6" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="6" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
                   </matrix>
@@ -6127,7 +5646,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="293" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="7" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="7" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
                   </matrix>
@@ -6139,7 +5658,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="294" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="8" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="8" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
                   </matrix>
@@ -6151,7 +5670,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="295" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="9" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="9" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
                   </matrix>
@@ -6163,7 +5682,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="296" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="10" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="10" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
                   </matrix>
@@ -6175,7 +5694,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="297" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="11" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="11" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
                   </matrix>
@@ -6187,7 +5706,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="298" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="12" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="12" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
                   </matrix>
@@ -6199,7 +5718,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="299" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="13" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="13" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
                   </matrix>
@@ -6211,7 +5730,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="300" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="14" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="14" centerPoint3DX="699" centerPoint3DY="-351.7" loop="loop">
                   <matrix>
                     <Matrix a="2.639892578125" d="2.19384765625" tx="133.2" ty="-624.8"/>
                   </matrix>
@@ -6223,7 +5742,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="301" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="15" centerPoint3DX="679.2" centerPoint3DY="-349.1" loop="play once">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="15" centerPoint3DX="679.2" centerPoint3DY="-349.1" loop="play once">
                   <matrix>
                     <Matrix a="2.63945007324219" b="0.0081024169921875" c="-0.00665283203125" d="2.193359375" tx="114.15" ty="-623.75"/>
                   </matrix>
@@ -6235,7 +5754,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="302" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="16" centerPoint3DX="679.2" centerPoint3DY="-349.1" loop="play once">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="16" centerPoint3DX="679.2" centerPoint3DY="-349.1" loop="play once">
                   <matrix>
                     <Matrix a="2.63945007324219" b="0.0081024169921875" c="-0.00665283203125" d="2.193359375" tx="114.15" ty="-623.75"/>
                   </matrix>
@@ -6247,7 +5766,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="303" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="17" centerPoint3DX="679.2" centerPoint3DY="-349.1" loop="play once">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="17" centerPoint3DX="679.2" centerPoint3DY="-349.1" loop="play once">
                   <matrix>
                     <Matrix a="2.63945007324219" b="0.0081024169921875" c="-0.00665283203125" d="2.193359375" tx="114.15" ty="-623.75"/>
                   </matrix>
@@ -6259,7 +5778,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="304" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="18" centerPoint3DX="679.2" centerPoint3DY="-349.1" loop="play once">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="18" centerPoint3DX="679.2" centerPoint3DY="-349.1" loop="play once">
                   <matrix>
                     <Matrix a="2.63945007324219" b="0.0081024169921875" c="-0.00665283203125" d="2.193359375" tx="114.15" ty="-623.75"/>
                   </matrix>
@@ -6271,7 +5790,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="305" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="19" centerPoint3DX="679.2" centerPoint3DY="-349.1" loop="play once">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="19" centerPoint3DX="679.2" centerPoint3DY="-349.1" loop="play once">
                   <matrix>
                     <Matrix a="2.63945007324219" b="0.0081024169921875" c="-0.00665283203125" d="2.193359375" tx="114.15" ty="-623.75"/>
                   </matrix>
@@ -6283,7 +5802,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="306" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" selected="true" symbolType="graphic" firstFrame="20" centerPoint3DX="679.2" centerPoint3DY="-349.1" loop="play once">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/3武器特效和子弹/冰喷射特效素材/冰喷射特效" symbolType="graphic" firstFrame="20" centerPoint3DX="679.2" centerPoint3DY="-349.1" loop="play once">
                   <matrix>
                     <Matrix a="2.63945007324219" b="0.0081024169921875" c="-0.00665283203125" d="2.193359375" tx="114.15" ty="-623.75"/>
                   </matrix>
@@ -137647,10 +137166,10 @@ onClipEvent(load){
                   <edges>
                     <Edge fillStyle1="1" edges="!-12720 -4864|-12770 -5650!-12770 -5650[-12551 -3559 -10809 -2027!-10809 -2027|-10930 -2468!-10930 -2468|-10092 -1901!-10092 -1901|-10206 -2264!-10206 -2264|-9096.5 -1757!-9096.5 -1757[#FFD88B.F4 #FFFAE6.CE -8459 -132!-8459 -132[-11731
  -169 -12615 -3573"/>
-                    <Edge fillStyle0="2" fillStyle1="1" edges="
-!-12615 -3573|-12720 -4864"/>
-                    <Edge fillStyle0="2" edges="
-!-12720 -4864|-12673 -3810!-12673 -3810[-12652 -3719 -12629 -3628!-12629 -3628[-12624 -3601 -12616 -3576!-12616 -3576[-12616 -3575 -12615 -3573"/>
+                    <Edge fillStyle1="2" edges="
+!-12615 -3573[-12616 -3575 -12616 -3576!-12616 -3576[-12624 -3601 -12629 -3628!-12629 -3628[-12652 -3719 -12673 -3810!-12673 -3810|-12720 -4864"/>
+                    <Edge fillStyle0="1" fillStyle1="2" edges="
+!-12720 -4864|-12615 -3573"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isDrawingObject="true">
